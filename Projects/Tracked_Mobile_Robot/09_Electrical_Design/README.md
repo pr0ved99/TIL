@@ -1,5 +1,7 @@
 # Electrical Design
 
+**12/01 모니터 쉴드.** 정식 J1~J8 장착도와 J9 후보 장착도, K1 보호 BOM, CAN 종단 측정 근거를 대조했다. [12/01 실측과 다음 작업](../docs/progress/2026-12-01_progress.md)
+
 **11/28 모니터 쉴드 RevA.** 전류·온도 필터를 재배치하고 아랫면에 공통 GND 면을 적용했다. KiCad 검사에서 전체 미배선 0건, 규칙 위반 0건이다. [채널별 배선과 검사 결과 PDF](KiCAD/TMR_Monitor_Shield_RevA/exports/TMR_Monitor_Shield_RevA_routing_review.pdf)
 
 **11/27 재개점.** Gazebo GATE-02와 SIM-06 세 채널 재생을 마쳤다. 외부 입력 여섯 핀과 VREFINT의 7채널 DMA 출력을 확인했다. 집에서는 상태 B의 60초 연속 수신과 TIM2 중단·재시작을 확인한다. [7채널 벤치 실측](../docs/verification/50_ADC_DMA_7_Channel_Bench_2026-11-27_ko.md) [현재 인수인계](../docs/handoff/CURRENT_SESSION_CONTEXT.md) [11/24 실측과 재개점](../docs/progress/2026-11-24_progress.md)

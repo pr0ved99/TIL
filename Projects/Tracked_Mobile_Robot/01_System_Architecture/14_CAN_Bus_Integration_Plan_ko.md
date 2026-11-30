@@ -8,7 +8,7 @@
 
 사용자가 STM32 센서/구동 집중 + ESP32 무선 게이트웨이 + 두 MCU 사이 CAN + 개발용 CANable 관측 구성을 채택했다. 별도 센서 MCU는 추가하지 않는다. STM32가 전류2·온도2·전압2채널과 기존 IMU/엔코더를 처리하고 최종 출력/안전 판단을 유지한다. ESP32는 Wi-Fi와 CAN 사이의 명령/상태 게이트웨이다.
 
-각 MCU에 별도 CAN 트랜시버가 필요하다. STM 측은 보유 MCU-230 활용을 검토하고 ESP 측은 별도 트랜시버를 확보한다. 두 트랜시버는 공통 버스 하나의 노드이며, CANable은 개발 시 같은 버스의 관측/시험 노드다. 평상시 무선 운용에는 CANable을 분리할 수 있다.
+각 MCU에 별도 CAN 트랜시버가 필요하다. 두 MCU에 보유 MCU-230을 한 개씩 사용한다. 12/01 무전원 단품 종단은 STM32용 119.2 Ω, ESP32용 118.3 Ω였다. CANable은 개발 시 두 끝점 사이에 짧게 분기하고 120R 점퍼를 뺀다. [종단 실측](../docs/progress/2026-12-01_progress.md) 두 트랜시버는 공통 버스 하나의 노드이며, CANable은 개발 시 같은 버스의 관측/시험 노드다. 평상시 무선 운용에는 CANable을 분리할 수 있다.
 
 기존 UART는 검증 기준으로 유지하고 CAN 상태 송수신 → 명령/단절/오류·복구 검증 → 제어 입력 전환 순서로 구현한다. PC 시험 명령과 ESP 명령, UART/CAN의 동시 제어권을 자동 허용하지 않는다. 이 채택은 후속 목표이며 기존 MVP의 새 선행 조건·펌웨어 변경·CAN 시험 완료가 아니다.
 
@@ -146,7 +146,7 @@ Required hardware:
 | --- | --- | --- |
 | STM32 NUCLEO-F446RE | CAN controller | 내부 bxCAN peripheral 사용 |
 | CAN transceiver module | STM32 logic CAN RX/TX를 CANH/CANL로 변환 | 초기 STM32 test에는 3.3 V-compatible transceiver 권장 |
-| USB-CAN adapter | PC-side CAN node와 debugger | CANable V2.0 Pro 사용자 보유 확인10/22. 실제 firmware/USB mode·host 도구·종단/통신 검증 필요, 중복 구매 제외 |
+| USB-CAN adapter | PC-side CAN node와 debugger | CANable V2.0 Pro 사용자 보유 확인10/22. 120R 점퍼 장착 119.3 Ω·분리 30.1 kΩ 확인. 펌웨어·USB 모드·호스트 도구·프레임 통신은 검증 예정, 중복 구매 제외 |
 | 120 ohm resistors | Bus termination | 물리적 bus 양 끝에 하나씩 |
 | Twisted pair wire | CANH/CANL bus wiring | 첫 bench test는 짧은 배선도 가능 |
 | Common ground wire | Node 사이 기준 전위 | Bench prototype에서는 권장 |
@@ -560,7 +560,7 @@ CAN1 RX=PA11/TX=PA12 예약을 따른다. 모듈 보유는 실제 CAN 배선·�
 
 나중에 확정할 항목:
 
-- 보유 MCU-230 모듈의 실제 단자 순서, RS 연결, 내장 종단저항 유무·설정과 실장 치수
+- MCU-230 핀열과 개별 종단 실측 완료. RS 연결, 조립 높이, 배선 후 버스 전체 저항 및 프레임 통신은 후속
 - 정확한 USB-CAN adapter
 - Wiring test 이후 final bitrate
 - CAN을 FreeRTOS 이전에 통합할지 이후에 통합할지

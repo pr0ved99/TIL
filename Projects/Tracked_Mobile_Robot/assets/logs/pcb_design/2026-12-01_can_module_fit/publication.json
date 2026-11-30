@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-01",
+  "evidence_commit": "add3fcb5b829e492c0d1c878aa68f16a71870adb",
+  "evidence_commit_verified_on_origin": true,
+  "google_calendar": {
+    "event": "g3llg86c3mskh0obukpikjjbsg",
+    "url": "https://www.google.com/calendar/event?eid=ZzNsbGc4NmMzbXNraDBvYnVrcGlrampic2cgZXloMTI1QG0",
+    "description_read_back": true,
+    "original_start_end_and_title_verified": true
+  },
+  "notion": [
+    {
+      "area": "프로젝트",
+      "url": "https://app.notion.com/p/3fca7326f87b8124b0eee212822ce80d?pvs=204",
+      "read_back": true
+    },
+    {
+      "area": "프로젝트 홈",
+      "url": "https://app.notion.com/p/3bba7326f87b803db34afab526f55bf7?pvs=204",
+      "read_back": true
+    },
+    {
+      "area": "TMR-04",
+      "url": "https://app.notion.com/p/3fca7326f87b8139b949d339de80d870?pvs=204",
+      "read_back": true
+    },
+    {
+      "area": "기술 자료",
+      "url": "https://app.notion.com/p/3fca7326f87b81289979cec9503cac85?pvs=204",
+      "read_back": true
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # TMR Monitor Shield RevA — 노트북 설계 시작점
 
+**12/01 제작 전 확인.** [정식 J1~J8 장착도](exports/TMR_Monitor_Shield_RevA_fit_1to1.pdf)에서 확인선 50 mm와 J1·J2 양 끝 정렬을 실물 대조했다. [J9 소켓 후보 도면](../../../assets/logs/pcb_design/2026-12-01_can_module_fit/mcu230_socket_fit_1to1.pdf)은 시험 복사본의 배치다. 정식 CAD 반영 전에 3.3 V 공급과 역급전, 버스 하네스를 결정한다. 구매 목록은 [쉴드 후보 BOM](bom_candidates.csv), [보유품 확인표](BOM_Bench_Check_2026-11-27_ko.md), [차체 부자재](bom_chassis_candidates.csv)를 함께 대조한다. [12/01 실측과 다음 작업](../../../docs/progress/2026-12-01_progress.md)
+
 **11/28 필터 재배치와 아랫면 접지.** R1~R6, C1~C3, TP3~TP6의 위치 또는 방향을 바꾸고 B.Cu에 공통 GND 면을 채웠다. 필터에서 ADC 헤더까지 왼쪽 온도는 51.03 → 21.91 mm, 왼쪽 전류는 43.52 → 34.85 mm, 오른쪽 전류는 44.31 → 25.75 mm다. 오른쪽 온도는 8.66 mm다. 재배선 후 미배선·DRC 위반·회로도 대조 오류는 각 0건이다. [배선 근접 구간 확대 · 품질 검토 2쪽](exports/TMR_Monitor_Shield_RevA_quality_audit.pdf) · [기능별 배치 전후 PDF](exports/TMR_Monitor_Shield_RevA_functional_placement_review.pdf) · [전체 배선 PDF](exports/TMR_Monitor_Shield_RevA_routing_review.pdf) · [검사와 비교 원본](../../../assets/logs/pcb_design/2026-11-28_filter_relayout/README.md)
 
 ### 재배치 이전의 검토와 설계 이력
