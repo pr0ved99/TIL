@@ -23,7 +23,7 @@
 부품 본문 기준: **2026-09-23**, 센서/계측기 상태는 **11/4 수령 보고·11/5 외부 관측을 11/12 대조**했다. 보유·사용 여부와 정량 검증 완료 여부는 구분한다.
 [현재 작업 현황](../docs/handoff/CURRENT_SESSION_CONTEXT.md)을 재개 기준으로 사용한다.
 
-**10/22 추가 보유 확인:** 사용자가 `CANable V2.0 Pro CANbus 트랜시버 CAN2.0 USBCAN`을 집에 보유한다고 보고했다. PC 측 USB-CAN 어댑터 보유로 반영하고 추가 구매에서 제외한다. 상품명은 확인됐지만 실제 제조사·PCB 리비전·펌웨어/USB 인식·절연·단자/종단은 미확인이다. STM 측 MCU-230과 역할이 다르며 CAN 통신 검증 완료가 아니다. 아래10/19 USB-CAN 구매 후보는 이 확인 전의 이력이다.
+**10/22 추가 보유 확인:** 사용자가 `CANable V2.0 Pro CANbus 트랜시버 CAN2.0 USBCAN`을 집에 보유한다고 보고했다. PC 측 USB-CAN 어댑터 보유로 반영하고 추가 구매에서 제외한다. 10/22 당시에는 상품명만 확인했다. 12/01 실물 식별과 CAN 종단 측정 결과는 아래 보유품 표에 반영했다. STM 측 MCU-230과 역할이 다르며 CAN 통신 검증 완료가 아니다. 아래10/19 USB-CAN 구매 후보는 이 확인 전의 이력이다.
 
 ## 계측 장비와 센서 — 11/4~5 후속 반영
 
@@ -96,8 +96,8 @@ USB-CAN 사전 조사 근거:
 |---|---|---|---|
 | MCU | NUCLEO-F446RE | low-level motor controller | STM32 firmware main target |
 | MCU | ESP32-S3 DevKitC | support controller | wireless/UI/sensor test candidate |
-| Communication | SN65HVD230-based MCU-230 CAN transceiver module | future CAN physical interface | USER-REPORTED OWNED / MODEL IDENTIFIED 2026-09-15; nominal 3.3 V transceiver IC; module terminal order, RS wiring, termination and dimensions not yet checked |
-| Communication | CANable V2.0 Pro CANbus / CAN2.0 USBCAN adapter | PC-side USB-CAN node/debugger | USER-REPORTED OWNED 2026-10-22; exact manufacturer/PCB, firmware, USB mode, isolation and termination unverified; no additional adapter purchase |
+| Communication | SN65HVD230-based MCU-230 CAN transceiver module | future CAN physical interface | User reported the module is about 16 × 14 mm, with one row along the 16 mm edge labelled 3V3, GND, CTX, CRX, CANH, CANL in that order (2026-11-28). The sample measured on Dec 1 has ~2.54 mm pin pitch and ~1.0 mm from the pin row to the near long edge. Individual CANH–CANL readings on the two modules were reported as 119.2 and 118.3 (meter requested in Ω), consistent with 120 Ω termination on each. Both front faces show a resistor marked `121`; no termination jumper was visible on either face of the ESP32-side module. RS wiring remains unverified. |
+| Communication | CANable V2.0 Pro CANbus / CAN2.0 USBCAN adapter | PC-side USB-CAN node/debugger | PCB marked MKS CANable V2.0 Pro. Unpowered CANH–CANL measured 119.3 Ω with the 120R jumper fitted and 30.1 kΩ with it removed (2026-12-01). Firmware, USB mode and isolation remain unverified. No additional adapter purchase |
 | Firmware | STM32 HAL / CubeMX | initial bring-up | validate PWM, encoder, ADC, UART first |
 | Firmware | FreeRTOS | required later firmware architecture | task, queue, timing, safety separation |
 | Firmware | STM32 LL Driver | advanced migration target | timing-critical paths after HAL validation |
