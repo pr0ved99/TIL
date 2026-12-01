@@ -1,6 +1,6 @@
 # Electrical Design
 
-**12/01 모니터 쉴드.** 정식 J1~J8 장착도와 J9 후보 장착도, K1 보호 BOM, CAN 종단 측정 근거를 대조했다. [12/01 실측과 다음 작업](../docs/progress/2026-12-01_progress.md)
+**12/02 모니터 쉴드 RevA.3.** J9·J10과 C9, 동박 외곽 이격 0.50 mm를 반영한 제조 ZIP, 기본 도면 및 한 세트 구매표를 대조했다. [마감과 남은 작업](../docs/progress/2026-12-02_progress.md) · [발주 수량표](KiCAD/TMR_Monitor_Shield_RevA/RevA3_Order_BOM_2026-12-01.xlsx)
 
 **11/28 모니터 쉴드 RevA.** 전류·온도 필터를 재배치하고 아랫면에 공통 GND 면을 적용했다. KiCad 검사에서 전체 미배선 0건, 규칙 위반 0건이다. [채널별 배선과 검사 결과 PDF](KiCAD/TMR_Monitor_Shield_RevA/exports/TMR_Monitor_Shield_RevA_routing_review.pdf)
 
@@ -27,20 +27,20 @@
 
 **이전 · 11/13 감지 분기 검토:** [설계30 조건표·보호 방식 비교](30_Voltage_Sense_Branch_Protection_Comparison_2026-11-13_ko.md)를 작성했다. 출발점 직렬2.2kΩ을 우선 검토값으로 제안하며 정상 전달비/지속 단락 전력을 대조했다. 다음은 감지선·커넥터·설치 조건과 부품 정격 대조다. 실제 CAD/BOM에는 추가 전이며 아래 기본 PDF는 현재 저장 회로도를 반영한다.
 
-## 최신 회로도 PDF — 2026-11-12 내보내기 동기화
+## 최신 회로도와 PCB 도면
 
 | 도면 | 기본 열람 경로 | 현재 저장 회로도 범위 |
 | --- | --- | --- |
-| Monitor Shield | [최신 회로도 PDF](KiCAD/TMR_Monitor_Shield_RevA/exports/TMR_Monitor_Shield_RevA_schematic.pdf) | 40부품, 전류·온도·전압 각 2채널, J7/J8 및 TPS/TMUX 포함 |
+| Monitor Shield | [최신 회로도 PDF](KiCAD/TMR_Monitor_Shield_RevA/exports/TMR_Monitor_Shield_RevA_schematic.pdf) | RevA.3 43부품. 전류·온도·전압 각 2채널과 J9·J10·C9 포함 |
 | 기존 MVP 기능 회로 | [최신 회로도 PDF](KiCAD/Tracked_Mobile_Robot_Wiring_RevB/exports/Tracked_Mobile_Robot_Wiring_RevB_schematic.pdf) | 48부품, 11/7 부품 표기·상태 정정 반영 |
 
-11/7 갱신본을 검토 로그에만 게시하고 기본 `exports` 경로를 갱신하지 않은 누락을 수정했다. 두 PDF를 현재 `.kicad_sch`에서 다시 생성했으며 11/7 게시본과 본문·렌더링이 일치한다. 제목란의 설계 날짜는 11/7을 유지한다. 회로 변경이나 새 설계 승인이 아니다. [내보내기 확인 기록](../assets/logs/pcb_design/2026-11-12_export_sync/README.md).
+11/12 당시 11/7 갱신본을 검토 로그에만 게시하고 기본 `exports` 경로를 갱신하지 않은 누락을 수정했다. 두 PDF를 현재 `.kicad_sch`에서 다시 생성했으며 11/7 게시본과 본문·렌더링이 일치한다. 제목란의 설계 날짜는 11/7을 유지한다. 회로 변경이나 새 설계 승인이 아니다. [내보내기 확인 기록](../assets/logs/pcb_design/2026-11-12_export_sync/README.md).
 
-이후 회로도 변경 시 해당 프로젝트의 위 고정 경로 PDF와 README를 함께 갱신한다. 날짜가 붙은 검토 로그·체크포인트 PDF는 당시 상태를 보존한다. Shield의 `placement.pdf`는 22풋프린트 PCB 초안으로, 40부품 회로도를 반영한 배치도가 아니다.
+쉴드의 기본 배치·배선도와 제조 파일은 RevA.3 열람 안내에서 확인한다. 11/12 내보내기 점검과 날짜별 도면은 해당 시점의 자료다. [RevA.3 도면과 검사](KiCAD/TMR_Monitor_Shield_RevA/README.md)
 
 **이전11/13 마감·재개점:** 41-5까지 자료와 기본 exports/reports 최신화를 마감한다. 현재 필기/질문 뒤41-6 보호 경로·검증 기준으로 이어간다. 사용자 수기/이해·실측 완료는 별도다. 아래는 날짜별 당시 이력이다.
 
-**11/12 자료 감사 후속:** 기본 Shield netlist/ERC/DRC·부품 목록/검사기와 MVP netlist/ERC도 최신 저장본으로 갱신했다. [Shield 현재 보고서](KiCAD/TMR_Monitor_Shield_RevA/reports/README.md) · [MVP 현재 보고서](KiCAD/Tracked_Mobile_Robot_Wiring_RevB/reports/README.md) · [전체 누락 점검](../assets/logs/pcb_design/2026-11-12_material_freshness_audit/README.md). PCB는22풋프린트/미배선 상태이며 회로도 대조21건을 그대로 남긴다.
+**11/12 자료 감사 후속:** 기본 Shield netlist/ERC/DRC·부품 목록/검사기와 MVP netlist/ERC도 최신 저장본으로 갱신했다. [Shield 현재 보고서](KiCAD/TMR_Monitor_Shield_RevA/reports/README.md) · [MVP 현재 보고서](KiCAD/Tracked_Mobile_Robot_Wiring_RevB/reports/README.md) · [전체 누락 점검](../assets/logs/pcb_design/2026-11-12_material_freshness_audit/README.md). 당시 PCB는 22풋프린트/미배선 상태였고 회로도 대조 21건을 당시 기록에 남겼다.
 
 **이전 · 2026-11-12 마감:** 40-2의 블록 평균·G(f)·두 단계 alias와 40-3 온도 창 비교를 정리했다. 온도 A(1초 평균)를 비교 기준으로 유지하며 B(최근0.5초 평균/출력1Hz)는 응답 개선 대안이다. 사용자는 마지막 B안의 진폭비/alias 구분 이해를 보고했다. 자료 작성·사용자 수기·실제 구현/검증은 별도다. **다음은 포트·전원 조건표**이며 새 정현파/PWM/FFT 실습을 추가하지 않는다.
 

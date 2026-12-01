@@ -1,17 +1,18 @@
 {
   "status": "SCHEMATIC_CONTRACT_PASS_PCB_REVIEW_OPEN",
-  "date": "2026-11-28T04:51:51",
+  "date": "2026-12-02T02:38:54",
   "kicad_version": "10.0.8",
   "reference": "assets/logs/pcb_design/2026-11-07_cad_closeout/shield_current.xml",
   "reference_sha256": "a01236916449de47004ba54e358e3a28e529a2c2b265a2e48a21ace3d6d51588",
   "source_hashes": {
-    "TMR_Monitor_Shield_RevA.kicad_sch": "ecab7a7140009f8c7a2256f0d72b6e1ecc90f7ed84dc42ff1a720ed4e38dcf9e",
-    "TMR_Monitor_Shield_RevA.kicad_pcb": "2d9137acc41da4927c122165093d573265f0fc44528822748f292dbfbaa12ab3",
-    "TMR_Monitor_Shield_RevA.kicad_pro": "c98adddcbd1216c9d6cdb85e60aec6bb04869d4fdd3a303291882fea1e787621",
+    "TMR_Monitor_Shield_RevA.kicad_sch": "1ff3e4117fb85d41ee709f9508c7f197525c2cbd59bd30efbb33e93a3fba43bd",
+    "TMR_Monitor_Shield_RevA.kicad_pcb": "9aa254daee0218714abf1a4882596408571ef29d6c7fdd7bdaaf52f03428411a",
+    "TMR_Monitor_Shield_RevA.kicad_pro": "8b27f32282e6f1cc75e915656aeb684840dd726a8d66df09394e55b3d45a704b",
     "TMR_Monitor.kicad_sym": "5788aad8719532076bbf13dca433e74d5665ee8a513513d14e5e83c238ff7c91",
     "sym-lib-table": "7ae6c55597376336d426ad3cf26ad96c7bee35f1b88fbe7269d57e378ee3f5c6",
     "fp-lib-table": "90701793175a2a6fab7bcbb8fae38e3131b04d31a8eceae3813cad6a3de7dbd3",
-    "TMR_Monitor.pretty/JST_PA_B02B-PASK-1_1x02_P2.00mm_Vertical.kicad_mod": "1e23878b8d50fa173510d88613128a5bf574e082384a0e2c322d597034d5eb1f"
+    "TMR_Monitor.pretty/JST_PA_B02B-PASK-1_1x02_P2.00mm_Vertical.kicad_mod": "1e23878b8d50fa173510d88613128a5bf574e082384a0e2c322d597034d5eb1f",
+    "TMR_Monitor.pretty/JST_PA_B03B-PASK-1_1x03_P2.00mm_Vertical.kicad_mod": "ba9ad5cd6ec31b25e48f595344dbe1dd43c0bd8631366b46354df8fe1f600077"
   },
   "sources_unchanged": true,
   "schematic_matches_reviewed_reference": false,
@@ -64,7 +65,8 @@
   },
   "decoupling_capacitor_selection_matches_schematic_and_bom": {
     "C7": true,
-    "C8": true
+    "C8": true,
+    "C9": true
   },
   "voltage_header_pads": {
     "J1.32": {
@@ -113,6 +115,14 @@
       "rotation_deg": 90.0,
       "matches": true
     }
+  },
+  "can_socket_decoupling_placement": {
+    "position_mm": [
+      144.0,
+      77.48
+    ],
+    "rotation_deg": 90.0,
+    "matches": true
   },
   "voltage_resistor_placements": {
     "R7": {
@@ -222,7 +232,7 @@
       "matches": true
     }
   },
-  "placed_electrical_components": 40,
+  "placed_electrical_components": 43,
   "same_net_pad_center_straight_line_mm": {
     "C4.1 - J1.37": 6.91,
     "R8.2 - C5.1": 9.21,
@@ -240,9 +250,9 @@
   },
   "schematic_matches_reference_with_reviewed_assignments": true,
   "footprints_unassigned": [],
-  "schematic_components": 40,
-  "active_nets_checked": 22,
-  "all_nets": 91,
+  "schematic_components": 43,
+  "active_nets_checked": 26,
+  "all_nets": 93,
   "erc_errors": 0,
   "erc_warnings": 0,
   "erc_violations": 0,
@@ -264,7 +274,7 @@
       "key": "footprint_filter"
     }
   ],
-  "pcb_footprints": 43,
+  "pcb_footprints": 46,
   "missing_on_pcb": [],
   "pcb_extra_references": [
     "H1",
@@ -278,7 +288,7 @@
   "schematic_parity_issues": 0,
   "unrouted_connections": 0,
   "routing_complete": true,
-  "active_net_pads_checked": 94,
+  "active_net_pads_checked": 107,
   "voltage_routed_groups": {
     "/GND": {
       "required_pads": [
@@ -290,13 +300,16 @@
         "C6.2",
         "C7.2",
         "C8.2",
+        "C9.2",
         "J1.20",
+        "J10.1",
         "J3.2",
         "J4.2",
         "J5.2",
         "J6.2",
         "J7.1",
         "J8.1",
+        "J9.5",
         "R11.2",
         "R14.2",
         "R16.2",
@@ -313,7 +326,7 @@
       ],
       "missing_or_disconnected": [],
       "net_segment_length_mm_by_layer": {
-        "F.Cu": 60.94,
+        "F.Cu": 64.07,
         "B.Cu": 0.0
       },
       "net_vias": 3
@@ -528,16 +541,18 @@
     },
     "/STM_3V3": {
       "required_pads": [
+        "C9.1",
         "J1.16",
         "J3.1",
         "J4.1",
+        "J9.6",
         "R3.1",
         "R5.1",
         "TP1.1"
       ],
       "missing_or_disconnected": [],
       "net_segment_length_mm_by_layer": {
-        "F.Cu": 18.61,
+        "F.Cu": 25.02,
         "B.Cu": 67.33
       },
       "net_vias": 1
@@ -599,8 +614,117 @@
       "net_vias": 0
     }
   },
-  "tracks": 206,
-  "track_segments": 194,
+  "can_routed_groups": {
+    "/CAN_TX": {
+      "required_pads": [
+        "J2.12",
+        "J9.4"
+      ],
+      "missing_or_disconnected": [],
+      "net_segment_length_mm_by_layer": {
+        "F.Cu": 21.78,
+        "B.Cu": 0.0
+      },
+      "net_vias": 0
+    },
+    "/CAN_RX": {
+      "required_pads": [
+        "J2.14",
+        "J9.3"
+      ],
+      "missing_or_disconnected": [],
+      "net_segment_length_mm_by_layer": {
+        "F.Cu": 0.0,
+        "B.Cu": 23.88
+      },
+      "net_vias": 0
+    },
+    "/CANL": {
+      "required_pads": [
+        "J10.2",
+        "J9.1"
+      ],
+      "missing_or_disconnected": [],
+      "net_segment_length_mm_by_layer": {
+        "F.Cu": 10.31,
+        "B.Cu": 0.0
+      },
+      "net_vias": 0
+    },
+    "/CANH": {
+      "required_pads": [
+        "J10.3",
+        "J9.2"
+      ],
+      "missing_or_disconnected": [],
+      "net_segment_length_mm_by_layer": {
+        "F.Cu": 8.08,
+        "B.Cu": 0.0
+      },
+      "net_vias": 0
+    },
+    "/GND": {
+      "required_pads": [
+        "C1.2",
+        "C2.2",
+        "C3.2",
+        "C4.2",
+        "C5.2",
+        "C6.2",
+        "C7.2",
+        "C8.2",
+        "C9.2",
+        "J1.20",
+        "J10.1",
+        "J3.2",
+        "J4.2",
+        "J5.2",
+        "J6.2",
+        "J7.1",
+        "J8.1",
+        "J9.5",
+        "R11.2",
+        "R14.2",
+        "R16.2",
+        "R9.2",
+        "TP2.1",
+        "U1.3",
+        "U2.10",
+        "U2.11",
+        "U2.12",
+        "U2.13",
+        "U2.7",
+        "U2.8",
+        "U2.9"
+      ],
+      "missing_or_disconnected": [],
+      "net_segment_length_mm_by_layer": {
+        "F.Cu": 64.07,
+        "B.Cu": 0.0
+      },
+      "net_vias": 3
+    },
+    "/STM_3V3": {
+      "required_pads": [
+        "C9.1",
+        "J1.16",
+        "J3.1",
+        "J4.1",
+        "J9.6",
+        "R3.1",
+        "R5.1",
+        "TP1.1"
+      ],
+      "missing_or_disconnected": [],
+      "net_segment_length_mm_by_layer": {
+        "F.Cu": 25.02,
+        "B.Cu": 67.33
+      },
+      "net_vias": 1
+    }
+  },
+  "tracks": 225,
+  "track_segments": 213,
   "vias": 12,
   "zones": 1,
   "rule_areas": 3,
@@ -608,17 +732,18 @@
   "physical_fit_verified": false,
   "protection_design_complete": false,
   "input_hashes": {
-    "TMR_Monitor_Shield_RevA.kicad_sch": "ecab7a7140009f8c7a2256f0d72b6e1ecc90f7ed84dc42ff1a720ed4e38dcf9e",
-    "TMR_Monitor_Shield_RevA.kicad_pcb": "2d9137acc41da4927c122165093d573265f0fc44528822748f292dbfbaa12ab3",
-    "TMR_Monitor_Shield_RevA.kicad_pro": "c98adddcbd1216c9d6cdb85e60aec6bb04869d4fdd3a303291882fea1e787621",
+    "TMR_Monitor_Shield_RevA.kicad_sch": "1ff3e4117fb85d41ee709f9508c7f197525c2cbd59bd30efbb33e93a3fba43bd",
+    "TMR_Monitor_Shield_RevA.kicad_pcb": "9aa254daee0218714abf1a4882596408571ef29d6c7fdd7bdaaf52f03428411a",
+    "TMR_Monitor_Shield_RevA.kicad_pro": "8b27f32282e6f1cc75e915656aeb684840dd726a8d66df09394e55b3d45a704b",
     "TMR_Monitor.kicad_sym": "5788aad8719532076bbf13dca433e74d5665ee8a513513d14e5e83c238ff7c91",
     "sym-lib-table": "7ae6c55597376336d426ad3cf26ad96c7bee35f1b88fbe7269d57e378ee3f5c6",
     "fp-lib-table": "90701793175a2a6fab7bcbb8fae38e3131b04d31a8eceae3813cad6a3de7dbd3",
     "TMR_Monitor.pretty/JST_PA_B02B-PASK-1_1x02_P2.00mm_Vertical.kicad_mod": "1e23878b8d50fa173510d88613128a5bf574e082384a0e2c322d597034d5eb1f",
-    "bom_candidates.csv": "111158f39293c66dfaee771b3f981f28891b0e2b3bee25cee3544fd7bf8954d5",
-    "reports/netlist.xml": "cb08c36c6bf3ee25efb70a19e15e5a026c773204bc3b84d26185dcb3e01bee76",
-    "reports/erc.json": "7283dc58283040b1aaf2bd30a2574c03409abb4526dbff757035d1117ad5bdfe",
-    "reports/drc_unrouted.json": "e402eb877ad1e6bce68d3d245c9e1deacfe426e0d71e28bb40e96646954b6df8"
+    "TMR_Monitor.pretty/JST_PA_B03B-PASK-1_1x03_P2.00mm_Vertical.kicad_mod": "ba9ad5cd6ec31b25e48f595344dbe1dd43c0bd8631366b46354df8fe1f600077",
+    "bom_candidates.csv": "7d4d2d0f66013c6317fa3c24f6476d9230f9ced0ee965de7257ff6ac37a68c12",
+    "reports/netlist.xml": "b447df7870ba60e5378c652a3d91631067cd7336f3f549d23f58f9a7ea1d7e8d",
+    "reports/erc.json": "b9b40bc74f2116b3f5f99ea60288252ee66fb475a4483c5950a39eab7f3ac636",
+    "reports/drc_unrouted.json": "e3360325f052114ab3cde91109aab7bd7cd9bb2bb0735d9da2702d0deaeaa9b0"
   },
-  "limits": "Copper continuity is checked against the schematic pad list for every active net. DRC reports enabled rule checks, unrouted items and schematic parity. Fabrication review, power and protection behavior, ADC performance and assembled mechanical fit remain open."
+  "limits": "Copper continuity is checked against the schematic pad list for every active net. DRC reports enabled rule checks, unrouted items and schematic parity. For manufacturing output, compare this PCB hash with reports/fabrication_cam.json when available. Power and protection behavior, ADC performance and assembled mechanical fit require hardware checks."
 }

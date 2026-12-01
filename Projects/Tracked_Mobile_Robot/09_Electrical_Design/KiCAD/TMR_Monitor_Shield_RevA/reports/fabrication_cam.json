@@ -1,0 +1,73 @@
+{
+  "board": "TMR Monitor Shield RevA.3",
+  "date": "2026-12-01",
+  "scope": "Bare PCB artwork. JLCPCB standard single-board CNC routing used as design and quotation basis; vendor order and assembly pending.",
+  "manufacturer_rule_url": "https://jlcpcb.com/capabilities/pcb-capabilities",
+  "board_assumptions": {
+    "layers": 2,
+    "material": "FR-4",
+    "thickness_mm": 1.6,
+    "outer_copper_oz": 1,
+    "outline_process": "routed",
+    "supplier_min_mm": 0.2,
+    "project_copper_edge_mm": 0.5
+  },
+  "source_sha256": {
+    "TMR_Monitor_Shield_RevA.kicad_pcb": "9aa254daee0218714abf1a4882596408571ef29d6c7fdd7bdaaf52f03428411a",
+    "TMR_Monitor_Shield_RevA.kicad_sch": "1ff3e4117fb85d41ee709f9508c7f197525c2cbd59bd30efbb33e93a3fba43bd",
+    "TMR_Monitor_Shield_RevA.kicad_pro": "8b27f32282e6f1cc75e915656aeb684840dd726a8d66df09394e55b3d45a704b"
+  },
+  "archive": "TMR_Monitor_Shield_RevA3_routed_0p50_2026-12-01.zip",
+  "archive_sha256": "841e98938b11840e617b60a1de4405b2e109b019f9db38949b346b68f629b055",
+  "member_sha256": {
+    "TMR_Monitor_Shield_RevA-B_Cu.gbl": "9ff6b6163e7615c3ecae4075c7815cf464601dad932a5f224db4d55ea063d4b0",
+    "TMR_Monitor_Shield_RevA-B_Mask.gbs": "3895b970d08d9e8efe699016f61c7755d2b48d9e275b6203c9315e9f3993c091",
+    "TMR_Monitor_Shield_RevA-B_Silkscreen.gbo": "99ac4b701020be49754a939923a48db33a4304415a1c6d6fd8af1060ba0d829f",
+    "TMR_Monitor_Shield_RevA-Edge_Cuts.gm1": "02037c03e0c8404b5ce055f61963f9aa58f0e5798ff8d6f44c75b3f3c530aac3",
+    "TMR_Monitor_Shield_RevA-F_Cu.gtl": "966827de4611c02db7abab609093d52c7bf3bd4cce203b6cc808af67c94944d3",
+    "TMR_Monitor_Shield_RevA-F_Mask.gts": "4c50420a5b5401bcb213a2522956c40bca318a0825a58a8ddf86b4ca87eb0f83",
+    "TMR_Monitor_Shield_RevA-F_Silkscreen.gto": "55f9c04cd150903f6703c11fe71352343e788e604561f4a9dbfc37fb5ccadd55",
+    "TMR_Monitor_Shield_RevA-NPTH.drl": "d9ee1a17e01b65af092df1042395f7984483eb0a0ff17058fcf3a149ddede3d2",
+    "TMR_Monitor_Shield_RevA-PTH.drl": "8f60be995d9cded1164a15e2e1db9dc69eb886728b0e41931d50058c24b2fdf6"
+  },
+  "cam_reader": "Gerbonara 1.6.3",
+  "kicad": "10.0.8",
+  "closed_outline_count": 1,
+  "outline_centerline_size_mm": [
+    70.0,
+    57.5
+  ],
+  "outline_primitives": {
+    "Arc": 8,
+    "Line": 12
+  },
+  "bottom_fill_leftmost_x_mm": 102.0005,
+  "left_edge_x_mm": 101.5,
+  "left_outline_to_bottom_fill_mm": 0.5005,
+  "matching_drill_count": 147,
+  "max_drill_coordinate_rounding_per_axis_mm": 0.0005,
+  "all_drill_coordinates_diameters_plating_match_cad_at_export_precision": true,
+  "all_plated_centers_registered_on_both_copper_layers": true,
+  "drill_diameter_mm_and_count": {
+    "PTH": {
+      "0.4": 12,
+      "0.7": 6,
+      "0.75": 7,
+      "0.8": 24,
+      "0.95": 6,
+      "1.0": 86
+    },
+    "NPTH": {
+      "1.15": 3,
+      "3.2": 3
+    }
+  },
+  "strict_drc_violations": 0,
+  "unconnected": 0,
+  "schematic_parity_errors": 0,
+  "reader_messages": [
+    "TMR_Monitor_Shield_RevA-NPTH.drl:14 \"G90\": G90 header statement found after end of header",
+    "TMR_Monitor_Shield_RevA-PTH.drl:22 \"G90\": G90 header statement found after end of header"
+  ],
+  "reader_message_interpretation": "G90 specifies absolute coordinates after the Excellon header. All 147 hole coordinates match KiCad at 0.001 mm output precision."
+}

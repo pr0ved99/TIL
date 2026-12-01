@@ -1,0 +1,71 @@
+{
+  "kicad_version": "10.0.8",
+  "source_sha256": {
+    "baseline": "ecab7a7140009f8c7a2256f0d72b6e1ecc90f7ed84dc42ff1a720ed4e38dcf9e",
+    "candidate": "5329a4d37eade98827208f7917fb21ce0e4232165a17138e3ff90817970769bc"
+  },
+  "components_before": 40,
+  "components_after": 42,
+  "existing_pins_checked": 163,
+  "existing_pins_unchanged": 161,
+  "existing_pins_reassigned": {
+    "J2.12": "/CAN_TX",
+    "J2.14": "/CAN_RX"
+  },
+  "existing_component_value_and_footprint_changes": 0,
+  "new_connectors": {
+    "J9": {
+      "footprint": "Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical",
+      "pins": {
+        "1": "/CANL",
+        "2": "/CANH",
+        "3": "/CAN_RX",
+        "4": "/CAN_TX",
+        "5": "/GND",
+        "6": "/STM_3V3"
+      }
+    },
+    "J10": {
+      "footprint": "TMR_Monitor:JST_PA_B03B-PASK-1_1x03_P2.00mm_Vertical",
+      "pins": {
+        "1": "/GND",
+        "2": "/CANL",
+        "3": "/CANH"
+      }
+    }
+  },
+  "signal_nets": {
+    "/CAN_TX": [
+      "J2.12",
+      "J9.4"
+    ],
+    "/CAN_RX": [
+      "J2.14",
+      "J9.3"
+    ],
+    "/CANL": [
+      "J10.2",
+      "J9.1"
+    ],
+    "/CANH": [
+      "J10.3",
+      "J9.2"
+    ]
+  },
+  "existing_rails": {
+    "GND": {
+      "reference": "J1.20",
+      "added": [
+        "J9.5",
+        "J10.1"
+      ]
+    },
+    "STM_3V3": {
+      "reference": "J1.16",
+      "added": [
+        "J9.6"
+      ]
+    }
+  },
+  "erc_errors_and_warnings": 0
+}

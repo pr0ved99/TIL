@@ -109,9 +109,9 @@
 <text x="1206.0" y="580.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">11/24 – 11/27</text>
 <rect x="1007.62" y="569.0" width="15.19" height="12" rx="3" fill="#137465"/>
 </g>
-<g><title>K1 보호·쉴드 장착·CAN 종단 · 12/01 · 실적. 분기 보호 결정, J1·J2 정렬, 두 MCU-230과 CANable 종단을 확인했다.</title>
+<g><title>K1 보호·장착·RevA.3 제조 검토 · 12/01 · 실적. K1과 CAN 종단 확인, J9·J10·C9 배선, Gerber·드릴 대조와 한 세트 구매 수량 정리.</title>
 <path d="M 35 590 H 1206" stroke="#dce4e9" stroke-width=".8"/>
-<text x="38.0" y="610.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">K1 보호·쉴드 장착·CAN 종단</text>
+<text x="38.0" y="610.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">K1 보호·장착·RevA.3 제조 검토</text>
 <text x="1206.0" y="610.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/01</text>
 <path d="M 1036.10 598.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
 </g>
@@ -127,9 +127,9 @@
 <text x="690.3" y="717.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">1월</text>
 <rect x="820.14" y="700" width="217.86" height="388" fill="#f0f4f7"/>
 <text x="929.1" y="717.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">2월</text>
-<g><title>J9 전원·배선과 제조 검토 · 12/02 – 12/03 · 계획. J9 CAD 반영, 제조사 외곽 규칙, Gerber·드릴과 BOM을 대조한다.</title>
+<g><title>납기·보유품·제조 미리보기 · 12/02 – 12/03 · 계획. U2와 감지 하네스 납기, 미확인 보유품과 제작업체 미리보기를 대조한다.</title>
 <path d="M 35 728 H 1206" stroke="#dce4e9" stroke-width=".8"/>
-<text x="38.0" y="748.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">J9 전원·배선과 제조 검토</text>
+<text x="38.0" y="748.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">납기·보유품·제조 미리보기</text>
 <text x="1206.0" y="748.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/02 – 12/03</text>
 <rect x="309.00" y="737.0" width="16.76" height="12" rx="3" fill="#315bbc"/>
 </g>

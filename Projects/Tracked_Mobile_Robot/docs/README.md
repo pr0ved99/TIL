@@ -1,6 +1,6 @@
 # 분야별 문서 색인
 
-**12/01 모니터 쉴드.** K1과 CAN 실측, 발주 전 J9 검토 순서를 날짜별 기록에 모았다. [12/01 실측과 다음 작업](progress/2026-12-01_progress.md)
+**12/02 모니터 쉴드.** 최종 RevA.3의 기본 회로도·배치·배선 PDF와 제조 ZIP, 한 세트 구매 수량표를 연결했다. 발주 전 납기·실물 재고·업체 미리보기가 남았다. [12/02 마감과 재개점](progress/2026-12-02_progress.md) · [발주 수량표](../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/RevA3_Order_BOM_2026-12-01.xlsx)
 
 **11/27 · 실물 계측과 시뮬레이션.** TMR이 Gazebo에서 벽 뒤 목표 P05에 도착했다. Nav2는 4.30 cm, A* 경로·AMCL 위치 보정·PPO 속도 제어는 두 번 실행해 8.49 cm와 8.10 cm 오차였다. 세 회차 모두 장애물 접촉 0회와 2초 이상 정지를 확인했다. 기본 주행은 Nav2다. 노트북에서는 ELEC-01 보호 회로를 검토한다. 외부 입력 여섯 핀과 VREFINT의 7채널 DMA 출력을 확인했다. 집에서는 상태 B의 60초 연속 수신과 TIM2 중단·재시작을 확인한다. [7채널 벤치 실측](verification/50_ADC_DMA_7_Channel_Bench_2026-11-27_ko.md) [결과·실패 회차·재현 명령](verification/48_Simulation_Gate02_2026-11-24_ko.md)
 
@@ -17,7 +17,7 @@
 
 기초부터 실제 코드를 공부하려면 [STM32·ESP32 펌웨어 교과서](../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/STM32_ESP32_Firmware_Textbook_ko.md)를 읽는다. 순차 본문·PC 예제·문제 해설·소스 지도를 포함하며, 현재 상태를 판정하는 검증 보고서와는 별도다.
 
-최신 도면은 [전기 설계 기본 PDF 안내](../09_Electrical_Design/README.md), 이번 영향 범위의 최신화 결과는 [11/14 점검 기록](../assets/logs/pcb_design/2026-11-14_sampling_closeout/README.md)을, 이전 광범위 감사는 [11/12 기록](../assets/logs/pcb_design/2026-11-12_material_freshness_audit/README.md)을 따른다. 날짜별 로그 PDF와 초기 검사는 현재 회로/실물 판정으로 재사용하지 않는다.
+기본 열람용 회로도는 [전기 설계 PDF](../09_Electrical_Design/README.md), RevA.3의 파생 도면·파일 대조는 [12/02 마감](progress/2026-12-02_progress.md), 다른 영역을 포함한 이전 점검은 [11/22 당시 기록](progress/2026-11-22_progress.md#프로젝트-자료-점검)에 있다.
 
 ## 기획과 요구사항
 

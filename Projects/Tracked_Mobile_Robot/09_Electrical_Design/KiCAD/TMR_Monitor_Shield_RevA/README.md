@@ -1,8 +1,20 @@
 # TMR Monitor Shield RevA — 노트북 설계 시작점
 
-**12/01 제작 전 확인.** [정식 J1~J8 장착도](exports/TMR_Monitor_Shield_RevA_fit_1to1.pdf)에서 확인선 50 mm와 J1·J2 양 끝 정렬을 실물 대조했다. [J9 소켓 후보 도면](../../../assets/logs/pcb_design/2026-12-01_can_module_fit/mcu230_socket_fit_1to1.pdf)은 시험 복사본의 배치다. 정식 CAD 반영 전에 3.3 V 공급과 역급전, 버스 하네스를 결정한다. 구매 목록은 [쉴드 후보 BOM](bom_candidates.csv), [보유품 확인표](BOM_Bench_Check_2026-11-27_ko.md), [차체 부자재](bom_chassis_candidates.csv)를 함께 대조한다. [12/01 실측과 다음 작업](../../../docs/progress/2026-12-01_progress.md)
+**12/01 정식 RevA.3.** JP6 장착 조건으로 STM32용 MCU-230 소켓 J9와 CAN 하네스 J10을 회로도·PCB·BOM에 반영했다. J10을 위로 분리할 공간을 사용자가 1:1 대조에서 확인했다. J9의 3.3 V·GND에는 C9(100 nF)를 넣었으며 각 배선은 윗면 3.13 mm다. KiCad에서 활성 26개 네트의 107개 패드가 연결됐다. JLCPCB 일반 절삭을 기준으로 외곽 이격을 0.50 mm로 설정하고 GND 면을 다시 채웠다. [제조 파일 검토 PDF](exports/TMR_Monitor_Shield_RevA_fabrication_review.pdf) · [제조용 ZIP](exports/TMR_Monitor_Shield_RevA3_routed_0p50_2026-12-01.zip) · [CAM 대조 결과](reports/fabrication_cam.json) [CAN 배선 확대도](exports/TMR_Monitor_Shield_RevA_can_routing.pdf) · [정식 회로도](exports/TMR_Monitor_Shield_RevA_schematic.pdf) · [장착 대조 1:1](exports/TMR_Monitor_Shield_RevA_fit_1to1.pdf) · [쉴드 BOM](bom_candidates.csv) · [차체 부자재](bom_chassis_candidates.csv) · [12/01 검증 기록](../../../docs/progress/2026-12-01_progress.md)
 
-**11/28 필터 재배치와 아랫면 접지.** R1~R6, C1~C3, TP3~TP6의 위치 또는 방향을 바꾸고 B.Cu에 공통 GND 면을 채웠다. 필터에서 ADC 헤더까지 왼쪽 온도는 51.03 → 21.91 mm, 왼쪽 전류는 43.52 → 34.85 mm, 오른쪽 전류는 44.31 → 25.75 mm다. 오른쪽 온도는 8.66 mm다. 재배선 후 미배선·DRC 위반·회로도 대조 오류는 각 0건이다. [배선 근접 구간 확대 · 품질 검토 2쪽](exports/TMR_Monitor_Shield_RevA_quality_audit.pdf) · [기능별 배치 전후 PDF](exports/TMR_Monitor_Shield_RevA_functional_placement_review.pdf) · [전체 배선 PDF](exports/TMR_Monitor_Shield_RevA_routing_review.pdf) · [검사와 비교 원본](../../../assets/logs/pcb_design/2026-11-28_filter_relayout/README.md)
+**11/28 필터 재배치와 아랫면 접지.** R1~R6, C1~C3, TP3~TP6의 위치 또는 방향을 바꾸고 B.Cu에 공통 GND 면을 채웠다. 필터에서 ADC 헤더까지 왼쪽 온도는 51.03 → 21.91 mm, 왼쪽 전류는 43.52 → 34.85 mm, 오른쪽 전류는 44.31 → 25.75 mm다. 오른쪽 온도는 8.66 mm다. 재배선 후 미배선·DRC 위반·회로도 대조 오류는 각 0건이다. [배선 근접 구간 확대 · 품질 검토 2쪽](../../../assets/logs/pcb_design/2026-11-28_filter_relayout/after/exports/TMR_Monitor_Shield_RevA_quality_audit.pdf) · [기능별 배치 전후 PDF](../../../assets/logs/pcb_design/2026-11-28_filter_relayout/after/exports/TMR_Monitor_Shield_RevA_functional_placement_review.pdf) · [전체 배선 PDF](exports/TMR_Monitor_Shield_RevA_routing_review.pdf) · [검사와 비교 원본](../../../assets/logs/pcb_design/2026-11-28_filter_relayout/README.md)
+
+## RevA.3 발주·도면 안내
+
+기본 배치·배선 PDF는 제조 ZIP에 대응하는 PCB `9aa254daee02`에서 출력했다. 1:1 PDF의 첫 쪽은 현재 J9·J10 비교도, 둘째 쪽은 J1~J8 실물 대조에 쓴 50 mm 확인선이다. 해당 자리의 패드와 외곽 좌표는 RevA.3과 일치한다.
+
+| 필요한 자료 | 열람 경로 |
+| --- | --- |
+| 부품 배치와 장착 | [배치](exports/TMR_Monitor_Shield_RevA_placement.pdf) · [기능별 배치](exports/TMR_Monitor_Shield_RevA_functional_placement_review.pdf) · [장착 1:1](exports/TMR_Monitor_Shield_RevA_fit_1to1.pdf) |
+| 배선 | [양면 배선](exports/TMR_Monitor_Shield_RevA_routing_review.pdf) · [전류](exports/TMR_Monitor_Shield_RevA_current_routing.pdf) · [전압](exports/TMR_Monitor_Shield_RevA_voltage_routing.pdf) · [CAN·C9](exports/TMR_Monitor_Shield_RevA_can_routing.pdf) |
+| 제조 검토 | [발주 전 품질 대조](exports/TMR_Monitor_Shield_RevA_quality_audit.pdf) · [제조 파일 검토](exports/TMR_Monitor_Shield_RevA_fabrication_review.pdf) |
+
+11/28 필터 재배치 전후의 경로 길이와 당시 평가를 상세 도면으로 보존했다. [11/28 비교 기록](../../../assets/logs/pcb_design/2026-11-28_filter_relayout/README.md) · [12/02 마감 기록](../../../docs/progress/2026-12-02_progress.md)
 
 ### 재배치 이전의 검토와 설계 이력
 
@@ -76,7 +88,7 @@ J3.2와 C1.2는 아랫면 구리로 C6.2를 거쳐 CN7-20 GND에 연결했다. C
 | 좌우 모터 전류 2채널 | 외부 #5241의 전원·출력 신호 접속, 입력 필터·보호 | PC0/PC1 초안 있음. 모터 전류가 통과하는 센서 주전류 단자·배선은 외부 유지 |
 | 좌우 모터 온도 2채널 | 외부 NTC 접속, 분압·필터·보호 | PC2/PC3 초안 있음. 보호·단선 판정·실물 부품 대조 미완료 |
 | **K1 전단·후단 전압 2채널** | 분압·필터·보호·측정점 추가 설계 대상 | 10/23 당시 PA4/PB0 예약 단계였다. 11/7 이후 회로도의 반영 상태는 위 최신 PDF를 따른다. 상류 `VBAT_PROTECTED_SENSE`와 하류 `MOTOR_VBAT_SAFE_SENSE` 구분 |
-| **CAN** | 트랜시버 접속, CANH/CANL/GND 커넥터, 종단 선택·디커플링·보호 검토 | PA12 TX/PA11 RX 예약. 보유 MCU-230의 외형과 단자 표기 확인. 핀 피치·결합 방향·RS 배선·내장 종단은 미확인. 현재 CAD에는 없음 |
+| **CAN** | 트랜시버 접속, CANH/CANL/GND 커넥터, 종단 선택·디커플링·보호 검토 | 12/01 RevA.3에서 J9·J10과 소켓 전원 C9 배선. PA12 TX/PA11 RX를 J9에 직접 연결하고 CANH·CANL·GND를 J10에 배정. 내부 고정 하네스 조건으로 추가 TVS 없이 유지. 조립 후 통신 시험 예정. [외부 포트 사용 시 재검토 조건](../../19_CAN_GPIO_and_Connector_Contract_2026-10-23_ko.md#j10-과도전압-보호와-reva3-발주-조건) |
 | IMU | **기존 만능기판 위치·배선 유지. 새 PCB에 중복 실장하지 않음** | PB8/PB9 I2C, PB1 INT, PC4 RESET 보존. 기존 JDBG 접근·상면 간섭만 검토. 새 IMU 커넥터도 기본 추가 대상이 아님 |
 | 로직 전원·유지보수 | 센서와 CAN을 포함한 3.3V 부하 예산, 전원 디커플링·입력 보호·역급전 경로, 전원/신호 시험점 검토 | 기존 XL4015 전원 경계와 USB 전환 정책 유지. 기존 UART/엔코더/제어/SWD/RESET 접근 보존; 모든 신호의 커넥터 중복 추가는 불필요 |
 | 향후 LiDAR·상위 컴퓨터 | 모델 선정 전까지 필요한 전원·데이터 연결 조건과 하네스 통로를 미결 항목으로 관리 | 별도 장착이 기존 방향. 공급 전압·정상/기동 전류·USB/UART/Ethernet 등 실제 인터페이스·커넥터가 정해진 뒤 PCB 포함 여부 결정. 지금 레귤레이터·USB 허브·레벨 변환기를 임의로 추가하지 않음 |
@@ -84,7 +96,7 @@ J3.2와 C1.2는 아랫면 구리로 C6.2를 거쳐 CN7-20 GND에 연결했다. C
 
 따라서 기존 계획을 합치면 **아날로그 6채널(전류 2 + 온도 2 + 전압 2)과 CAN**이 새 확장 PCB의 주요 검토 범위다. 전단 전압 입력을 배터리 상태 관측에도 활용하는 안이므로 별도 배터리 ADC를 자동으로 더해 7채널로 세지 않는다. 현재 리포 알람의 사용자 보고 검증과 앞으로 구현할 ADC 측정은 별개다.
 
-CANable V2.0 Pro는 보유한 **PC 측 USB-CAN 장치**다. 새 PCB 실장 부품이나 추가 구매 대상으로 세지 않는다. CAN 종단은 물리 버스 양 끝의 120Ω 구성을 기준으로 하되, 보유 모듈의 내장 종단부터 확인해 중복 추가를 피한다. LiDAR 데이터 경로는 해당 모델과 상위 ROS 2 컴퓨터의 연결을 별도로 정하며, CAN 포트가 LiDAR 데이터 포트를 대신한다고 가정하지 않는다.
+CANable V2.0 Pro는 보유한 **PC 측 USB-CAN 장치**다. 새 PCB 실장 부품이나 추가 구매 대상으로 세지 않는다. CAN 종단은 물리 버스 양 끝의 120Ω 구성을 기준으로 하되, 보유 모듈 두 개의 양단 실측 119.2 Ω·118.3 Ω을 반영해 쉴드에 종단을 추가하지 않았다. LiDAR 데이터 경로는 해당 모델과 상위 ROS 2 컴퓨터의 연결을 별도로 정하며, CAN 포트가 LiDAR 데이터 포트를 대신한다고 가정하지 않는다.
 
 MDD10A·XL4015·K1·버스바·퓨즈·배터리는 기존 별도 전력 구역을 유지한다. 엔코더 조정부, PWM/DIR 풀다운, E-stop 감지와 ESP32 UART 회로도 기존 기판에 남긴다. 새 PCB의 부품 수와 면적은 이 경계를 기준으로 산정한다.
 
@@ -94,21 +106,21 @@ MDD10A·XL4015·K1·버스바·퓨즈·배터리는 기존 별도 전력 구역�
 
 1. [KiCad 프로젝트](TMR_Monitor_Shield_RevA.kicad_pro)를 연다.
 2. [회로도](TMR_Monitor_Shield_RevA.kicad_sch)를 먼저 보고, [PCB](TMR_Monitor_Shield_RevA.kicad_pcb)에서 배치를 확인한다.
-3. 편집 없이 확인하려면 [최신 회로도 PDF](exports/TMR_Monitor_Shield_RevA_schematic.pdf)를 사용한다. [PCB 윗면 배치 PDF](exports/TMR_Monitor_Shield_RevA_placement.pdf)는 회로 부품 40개와 장착 홀 3개의 위치를 축척 1:1로 표시한다. 실물 대조용 인쇄는 실제 크기(100%)를 사용한다.
+3. 편집 없이 확인하려면 [최신 회로도 PDF](exports/TMR_Monitor_Shield_RevA_schematic.pdf)를 사용한다. [PCB 윗면 배치 PDF](exports/TMR_Monitor_Shield_RevA_placement.pdf)는 회로 부품 43개와 장착 홀 3개의 위치를 축척 1:1로 표시한다. 실물 대조용 인쇄는 실제 크기(100%)를 사용한다.
 
-[부품 후보 CSV](bom_candidates.csv)에서 40개 참조번호의 보유 상태, 구매 후보와 풋프린트 검토안을 확인한다. 11/27에 추가한 조달 검토 열에는 최종 선정 전 후보도 포함된다. [발주 전 실물 확인표](BOM_Bench_Check_2026-11-27_ko.md)에 소켓·케이블·보유 부품 실측을 모은다.
+[부품 후보 CSV](bom_candidates.csv)에서 43개 참조번호의 보유 상태, 구매 후보와 풋프린트 검토안을 확인한다. 12/01 시제품 한 세트의 주문 수량, 판매처, 납기 확인 항목은 아래 수량표에 모았다. [RevA.3 발주 수량표 · Excel](RevA3_Order_BOM_2026-12-01.xlsx) [발주 전 실물 확인표](BOM_Bench_Check_2026-11-27_ko.md)에 소켓·케이블·보유 부품 실측을 모은다.
 
 차체에 장착하는 K1 감지선 보호 저항용 소형 만능기판은 [차체 부속 후보 BOM](bom_chassis_candidates.csv)에서 수량과 구매 조건을 확인한다.
 
 | 산출물 | 현재 범위 |
 | --- | --- |
-| 회로도 | Morpho 암 소켓 2개, 외부 측정 커넥터 6개, 저항 16개, 커패시터 8개, IC 2개, 시험점 6개: 총 40부품. PWR_FLAG 2개 별도 |
-| PCB | 40부품 모두 풋프린트 지정. 40개 전부 배치, 기구 전용 장착 홀 3개 별도. 구리 선분 194개, 관통 비아 12개, 아랫면 GND 영역 1개, 기구 홀 구리 금지 영역 3개, 미배선 0건 |
-| ERC | 11/28 재검사에서 40부품 회로도 오류 0/경고 0, 기존 무시 규칙 4개 유지 |
-| DRC | 11/28 PCB 검사에서 배치·배선 위반 0건, 회로도 대조 오류 0건, 미배선 0건 |
-| 연결 대조 | 11/28 저장 회로도에서 추출한 전체 91개 네트(활성 22개)의 핀 연결이 11/7 검토본과 일치. 헤더·외부 포트 활성 핀 23개를 대조 |
+| 회로도 | Morpho 암 소켓 2개, 외부 측정 커넥터 6개, 저항 16개, 커패시터 9개, IC 2개, 시험점 6개, CAN 소켓·버스 헤더 각 1개로 총 43부품. PWR_FLAG 2개 별도 |
+| PCB | 회로 부품 43개 모두 풋프린트 지정·배치, 기구 전용 장착 홀 3개 별도. 구리 선분 213개, 관통 비아 12개, 아랫면 GND 영역 1개, 기구 홀 구리 금지 영역 3개, 미배선 0건 |
+| ERC | 12/01 재검사에서 43부품 회로도 오류 0/경고 0, 기존 무시 규칙 4개 유지 |
+| DRC | 12/01 PCB 검사에서 배치·배선 위반 0건, 회로도 대조 오류 0건, 미배선 0건 |
+| 연결 대조 | 전체 93개 네트 중 활성 26개. 기존 핀에서 J2-12·J2-14만 새 CAN 신호로 변경. J9·J10의 9핀과 C9 두 패드를 포함해 활성 패드 107개의 구리 연결을 확인 |
 
-현재 연결·ERC·PCB 대조·BOM은 [기본 보고서 안내](reports/README.md)와 [검사 결과](reports/design_review.json)를 따른다. 기본 `netlist.xml`/ERC/DRC/부품 목록과 `check_design.py`를 40부품 회로도 기준으로 갱신했다. 계산 기록과 초기 템플릿 근거는 적용 시점을 별도로 표시한다. ERC/DRC는 입력 보호·ADC 성능·실물 간섭의 검증을 대신하지 않는다.
+현재 연결·ERC·PCB 대조·BOM은 [기본 보고서 안내](reports/README.md)와 [검사 결과](reports/design_review.json)를 따른다. 기본 `netlist.xml`/ERC/DRC/부품 목록과 `check_design.py`를 43부품 회로도 기준으로 갱신했다. 계산 기록과 초기 템플릿 근거는 적용 시점을 별도로 표시한다. ERC/DRC는 입력 보호·ADC 성능·실물 간섭의 검증을 대신하지 않는다.
 
 ## 기능과 핀 계약
 
@@ -285,7 +297,7 @@ STM_3V3 ─ R3 10k ─┬─ R4 1k ─┬─ PC2 후보 (CN7-35)
 4. 전류 12kΩ 후보의 누설 오차·ADC 획득 시간·샘플링 조건. 필터 계산만으로 실측 성능을 확정하지 않는다.
 5. 각 부품의 실제 몸체/리드/소켓/하우징 도면, 사용자가 가진 부품과의 대응.
 6. CN7-36/38 보드 설정과 상면 점유, 소켓 높이·부품 간섭·기구 지지·케이블 당김 처리.
-7. 현재 회로의 두 층 배선과 프로젝트 규칙 검사를 완료했다. 제작 전 1:1 기구 대조, 제조사 규칙, Gerber·드릴 출력 검토가 남았다.
+7. J1·J2의 1:1 정렬, J10 상부 탈착 공간, 외곽 규칙, 제조 ZIP의 외곽과 147개 홀을 확인했다. 실제 제작업체·옵션과 해당 업체의 최종 미리보기는 주문 때 대조한다. 부품 배치·배선 PDF는 같은 위치와 경로를 보여주며 외곽 이격은 위 제조 파일 검토 PDF에서 확인한다.
 
 현재 10kΩ 저항은 보유품의 허용오차가 미확인이다. 0.1% 추가 구매를 요구하지 않는다. 입력값/온도 환산을 확정할 때 실제 사용값을 반영한다.
 

@@ -6,11 +6,285 @@
 	(paper "A3")
 	(title_block
 		(title "TMR Monitor Shield")
-		(date "2026-11-07")
-		(rev "RevA.1-DRAFT")
+		(date "2026-12-01")
+		(rev "RevA.3")
 		(comment 1 "NOT FOR FABRICATION - protection / mechanical review open")
 	)
 	(lib_symbols
+		(symbol "Connector_Generic:Conn_01x06"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_01x06"
+				(at 0 -10.16 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic connector, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_1x??_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_01x06_1_1"
+				(rectangle
+					(start -1.27 6.35)
+					(end 1.27 -8.89)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 5.207)
+					(end 0 4.953)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 2.667)
+					(end 0 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -4.953)
+					(end 0 -5.207)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -7.493)
+					(end 0 -7.747)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 5.08 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -5.08 0)
+					(length 3.81)
+					(name "Pin_5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -7.62 0)
+					(length 3.81)
+					(name "Pin_6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Connector:TestPoint"
 			(pin_numbers
 				(hide yes)
@@ -2686,9 +2960,9 @@
 		)
 		(uuid "0de8e428-2dcc-4525-b59f-08e005f68cd0")
 	)
-	(text "CN7: 16=3V3, 20=GND; 32=PA4, 34=PB0\n35=PC2, 37=PC3; 36=PC1/PB9*, 38=PC0/PB8*\n* Verify solder bridges; preserve IMU PB8/PB9.\nCN10: 7=AVDD (TPS / TMUX supply). Other pins unused here.\nNC marks do not alter the NUCLEO wiring."
+	(text "CN7: 16=3V3, 20=GND; 32=PA4, 34=PB0\n35=PC2, 37=PC3; 36=PC1/PB9*, 38=PC0/PB8*\n* Verify solder bridges; preserve IMU PB8/PB9.\nCN10: 7=AVDD, 12=PA12 / CAN_TX, 14=PA11 / CAN_RX.\nNC marks do not alter the NUCLEO wiring."
 		(exclude_from_sim no)
-		(at 17.78 114.3 0)
+		(at 17.78 107.95 0)
 		(effects
 			(font
 				(size 1.016 1.016)
@@ -2807,7 +3081,7 @@
 		)
 		(uuid "dda2f94b-90ab-5f4e-a268-15a8f958b513")
 	)
-	(text "TMR MONITOR SHIELD | RevA.0 FUNCTIONAL LAYOUT"
+	(text "TMR MONITOR SHIELD | RevA SENSOR AND CAN INTERFACES"
 		(exclude_from_sim no)
 		(at 12.7 12.7 0)
 		(effects
@@ -2941,10 +3215,6 @@
 		(uuid "1494b207-2cff-4007-a346-d1475a4532c8")
 	)
 	(no_connect
-		(at 101.6 66.04)
-		(uuid "1906c25a-aa90-4dc5-b2b6-857dc3fdf205")
-	)
-	(no_connect
 		(at 35.56 66.04)
 		(uuid "1eeb9d7c-5404-497c-a3b8-f22a87fe120e")
 	)
@@ -2963,10 +3233,6 @@
 	(no_connect
 		(at 88.9 76.2)
 		(uuid "3a3c5542-933e-4e2a-afa4-4d49add8c79f")
-	)
-	(no_connect
-		(at 101.6 68.58)
-		(uuid "3e7d71c8-c66a-43ea-92f8-9df829395b72")
 	)
 	(no_connect
 		(at 88.9 58.42)
@@ -9103,6 +9369,161 @@
 			)
 		)
 	)
+	(wire (pts (xy 101.6 66.04) (xy 105.41 66.04)) (stroke (width 0) (type default)) (uuid "60e50ab9-7955-5b11-961a-7ac1b958aad4"))
+	(label "CAN_TX" (at 105.41 66.04 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid "36ebabb3-5080-5d22-aaf9-9f4cac867ab5"))
+	(wire (pts (xy 101.6 68.58) (xy 105.41 68.58)) (stroke (width 0) (type default)) (uuid "fe8a290f-c4d0-5a28-9f46-6747af406494"))
+	(label "CAN_RX" (at 105.41 68.58 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid "e40ebd4c-1ae1-5326-8266-621c7c4829b1"))
+	(wire (pts (xy 29.21 130.81) (xy 48.26 130.81)) (stroke (width 0) (type default)) (uuid "1dee3c82-78c2-5841-bcb6-782768990c00"))
+	(label "CANL" (at 29.21 130.81 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid "fc244dec-9a56-5cff-9649-6c266ef2b8ef"))
+	(wire (pts (xy 29.21 133.35) (xy 48.26 133.35)) (stroke (width 0) (type default)) (uuid "fd8cddc3-b2b4-5adf-bf30-c2276f8e043d"))
+	(label "CANH" (at 29.21 133.35 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid "1ad7422d-8a15-5f1d-838c-767dbe148116"))
+	(wire (pts (xy 29.21 135.89) (xy 48.26 135.89)) (stroke (width 0) (type default)) (uuid "7471fc13-c1a9-5452-b7af-7af0dc212714"))
+	(label "CAN_RX" (at 29.21 135.89 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid "cdf43647-f629-5500-8500-fd7f3b49d668"))
+	(wire (pts (xy 29.21 138.43) (xy 48.26 138.43)) (stroke (width 0) (type default)) (uuid "02255d92-caea-526e-9b9b-8261b2ee791a"))
+	(label "CAN_TX" (at 29.21 138.43 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid "0c5f38ad-97b0-55f9-99b0-7b9e15dffd06"))
+	(wire (pts (xy 29.21 140.97) (xy 48.26 140.97)) (stroke (width 0) (type default)) (uuid "6a61ff78-0248-5f44-a74e-562bd1f966f9"))
+	(label "GND" (at 29.21 140.97 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid "b929ea7d-5653-5609-8888-2840c9b7b4c1"))
+	(wire (pts (xy 29.21 143.51) (xy 48.26 143.51)) (stroke (width 0) (type default)) (uuid "a58f8abc-a56d-54d1-bc8a-e0a0ea94a63b"))
+	(label "STM_3V3" (at 29.21 143.51 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid "6f8dcad2-0fc3-581c-8360-d4176252de0a"))
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x06") (at 53.34 135.89 0) (unit 1) (body_style 1)
+		(exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "16c9b5f9-2f50-5c26-a456-d2cc4e9f64f3")
+		(property "Reference" "J9" (at 53.34 125.73 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "STM MCU-230" (at 53.34 128.27 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical" (at 53.34 135.89 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "335976eb-3193-5a79-a3e0-e77d773e32b7"))
+		(pin "2" (uuid "20a24d53-f735-5c50-ad97-4bed55a8a842"))
+		(pin "3" (uuid "6ef36a6c-cc68-5b9f-b25d-7ee2a0251738"))
+		(pin "4" (uuid "6d8472b6-5071-5d11-a274-f45208c42455"))
+		(pin "5" (uuid "7ce75b4e-6269-59f6-ad9a-63a4d155642e"))
+		(pin "6" (uuid "b33509bd-94c2-5f9f-8ec2-5f0f79804713"))
+		(instances (project "TMR_Monitor_Shield_RevA" (path "/ab81a25e-fef6-4674-b67e-a1a5021f20d1" (reference "J9") (unit 1))))
+	)
+	(wire (pts (xy 78.74 133.35) (xy 92.71 133.35)) (stroke (width 0) (type default)) (uuid "b1ab02d3-547b-5782-a20b-d54727af8bba"))
+	(label "GND" (at 78.74 133.35 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid "3eb560bb-e893-5056-a96c-b134e2235471"))
+	(wire (pts (xy 78.74 135.89) (xy 92.71 135.89)) (stroke (width 0) (type default)) (uuid "68d3f757-ba83-5290-9eed-a2a4dfbecb3f"))
+	(label "CANL" (at 78.74 135.89 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid "3a445c85-85a3-5ced-988d-b4f7389efb01"))
+	(wire (pts (xy 78.74 138.43) (xy 92.71 138.43)) (stroke (width 0) (type default)) (uuid "d0908eea-ec41-5e67-b3da-634f3a423b67"))
+	(label "CANH" (at 78.74 138.43 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid "050863fb-96c9-5f29-b17e-01eaade1dd75"))
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x03") (at 97.79 135.89 0) (unit 1) (body_style 1)
+		(exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (dnp no) (uuid "1ac6ca91-8205-588a-9316-de05ae9d1421")
+		(property "Reference" "J10" (at 97.79 128.27 0) (effects (font (size 1.27 1.27))))
+		(property "Value" "CAN BUS / JST PA" (at 97.79 130.81 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "TMR_Monitor:JST_PA_B03B-PASK-1_1x03_P2.00mm_Vertical" (at 97.79 135.89 0) (hide yes) (effects (font (size 1.27 1.27))))
+		(pin "1" (uuid "c8b0aedb-ddeb-5449-a6b6-7b9f675192a2"))
+		(pin "2" (uuid "8de65576-a425-57da-9217-230a23c9cccc"))
+		(pin "3" (uuid "e3dd6412-657d-5e78-9595-c13df5f71b58"))
+		(instances (project "TMR_Monitor_Shield_RevA" (path "/ab81a25e-fef6-4674-b67e-a1a5021f20d1" (reference "J10") (unit 1))))
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 64.7700 135.8900 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "e7dfb5c7-5991-56e9-966c-74a1a52073c7")
+		(property "Reference" "C9"
+			(at 68.5800 134.6199 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 68.5800 137.1599 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 65.7352 139.7000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://search.kemet.com/component-documentation/download/specsheet/C0805C104K5RACTU"
+			(at 64.7700 135.8900 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 64.7700 135.8900 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "KEMET"
+			(at 64.7700 135.8900 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "C0805C104K5RACTU"
+			(at 64.7700 135.8900 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "bd646a09-528e-5655-a7a2-753d3a01aca9")
+		)
+		(pin "2"
+			(uuid "d0ea49f7-e4de-5463-b8c7-463b0aebe5e9")
+		)
+		(instances
+			(project "TMR_Monitor_Shield_RevA"
+				(path "/ab81a25e-fef6-4674-b67e-a1a5021f20d1"
+					(reference "C9")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire (pts (xy 64.77 132.08) (xy 64.77 128.27)) (stroke (width 0) (type default)) (uuid "e01f90b4-3780-59cf-aa0e-a319d3787cea"))
+	(label "STM_3V3" (at 64.77 128.27 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid "3d3ce3c7-e985-5c7f-bb0f-9cd8fb552fd5"))
+	(wire (pts (xy 64.77 139.7) (xy 64.77 143.51)) (stroke (width 0) (type default)) (uuid "51d797f6-8664-5f07-ac4f-067053b50359"))
+	(label "GND" (at 64.77 143.51 0) (effects (font (size 1.016 1.016)) (justify left bottom)) (uuid "1a1b65ce-678e-503a-ad72-3a8bd0465ab7"))
 	(sheet_instances
 		(path "/"
 			(page "1")

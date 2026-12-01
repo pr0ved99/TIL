@@ -26,7 +26,11 @@ CAP_FOOTPRINT = 'Capacitor_THT:C_Disc_D5.1mm_W3.2mm_P5.00mm'
 CAP_DATASHEET = 'https://www.vishay.com/docs/45171/kseries.pdf'
 CAP_FIELDS = {'Manufacturer': 'Vishay', 'MPN': 'K104K15X7RF53H5'}
 REVIEWED_FOOTPRINTS.update(dict.fromkeys(FILTER_CAPS, CAP_FOOTPRINT))
-DECOUPLING_CAPS = {'C7': ('220n', 'C0805C224K5RACTU'), 'C8': ('100n', 'C0805C104K5RACTU')}
+DECOUPLING_CAPS = {
+    'C7': ('220n', 'C0805C224K5RACTU'),
+    'C8': ('100n', 'C0805C104K5RACTU'),
+    'C9': ('100n', 'C0805C104K5RACTU'),
+}
 KEMET_SPECS = 'https://search.kemet.com/component-documentation/download/specsheet/'
 REVIEWED_FOOTPRINTS.update(dict.fromkeys(DECOUPLING_CAPS, 'Capacitor_SMD:C_0805_2012Metric'))
 RESISTOR_DATASHEETS = {
@@ -44,6 +48,17 @@ for refs, manufacturer, mpn, footprint in (
     VOLTAGE_RESISTORS.update(dict.fromkeys(refs, (manufacturer, mpn)))
     REVIEWED_FOOTPRINTS.update(dict.fromkeys(refs, footprint))
 SOURCES += [P/'fp-lib-table', P/'TMR_Monitor.pretty'/(PA_HEADER + '.kicad_mod')]
+CAN_HEADER = 'JST_PA_B03B-PASK-1_1x03_P2.00mm_Vertical'
+SOURCES.append(P/'TMR_Monitor.pretty'/(CAN_HEADER + '.kicad_mod'))
+# Additional connections independently checked against the module and the harness pinout, 2026-12-01.
+CAN_CONNECTIONS = {
+    '/CAN_TX': [('J2', '12'), ('J9', '4')],
+    '/CAN_RX': [('J2', '14'), ('J9', '3')],
+    '/CANL': [('J9', '1'), ('J10', '2')],
+    '/CANH': [('J9', '2'), ('J10', '3')],
+    '/GND': [('J9', '5'), ('J10', '1')],
+    '/STM_3V3': [('J9', '6')],
+}
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -91,6 +106,7 @@ def main():
     sch_matches = parts == ref_parts and nets == ref_nets
     # Compare against the reviewed parts while preserving the original electrical contract.
     expected_parts = {ref: dict(part) for ref, part in ref_parts.items()}
+    expected_parts['C9'] = dict(ref_parts['C8'], uuids=['e7dfb5c7-5991-56e9-966c-74a1a52073c7'])
     for ref, footprint in REVIEWED_FOOTPRINTS.items():
         expected_parts[ref]['footprint'] = footprint
     for ref in FILTER_CAPS:
@@ -99,7 +115,20 @@ def main():
         expected_parts[ref]['datasheet'] = RESISTOR_DATASHEETS[manufacturer]
     for ref, (value, mpn) in DECOUPLING_CAPS.items():
         expected_parts[ref].update(value=value, datasheet=KEMET_SPECS + mpn)
-    reviewed_matches = parts == expected_parts and nets == ref_nets
+    expected_parts['J9'] = dict(value='STM MCU-230', datasheet='',
+        footprint='Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical',
+        uuids=['16c9b5f9-2f50-5c26-a456-d2cc4e9f64f3'])
+    expected_parts['J10'] = dict(value='CAN BUS / JST PA', datasheet='',
+        footprint='TMR_Monitor:' + CAN_HEADER, uuids=['1ac6ca91-8205-588a-9316-de05ae9d1421'])
+    expected_nets = {name: list(nodes) for name, nodes in ref_nets.items()}
+    for pin in ('12', '14'):
+        del expected_nets[f'unconnected-(J2-Pin_{pin}-Pad{pin})']
+    for name, connections in CAN_CONNECTIONS.items():
+        added = [(ref, pin, f'Pin_{pin}_{pin}', 'passive') for ref, pin in connections]
+        expected_nets[name] = sorted(expected_nets.get(name, []) + added)
+    for name, pin in [('/STM_3V3', '1'), ('/GND', '2')]:
+        expected_nets[name] = sorted(expected_nets[name] + [('C9', pin, None, 'passive')])
+    reviewed_matches = parts == expected_parts and nets == expected_nets
     pcb_refs = {f.GetReference() for f in board.GetFootprints()}
     active = {n: pins for n, pins in nets.items() if not n.startswith('unconnected-')}
     footprints = {f.GetReference(): f for f in board.GetFootprints()}
@@ -114,7 +143,7 @@ def main():
         }
     placements = {}
     common_refs = ('U1', 'U2', 'C7', 'C8')
-    for ref in (*common_refs, *VOLTAGE_RESISTORS):
+    for ref in (*common_refs, 'C9', *VOLTAGE_RESISTORS):
         fp = footprints.get(ref)
         part = parts[ref]
         expected_pads = {pin: name for name, nodes in nets.items() for r, pin, _, _ in nodes if r == ref}
@@ -227,12 +256,13 @@ def main():
         'reference': str(REFERENCE.relative_to(PROJECT)).replace('\\','/'), 'reference_sha256': sha(REFERENCE),
         'source_hashes': hashes, 'sources_unchanged': True,
         'schematic_matches_reviewed_reference': sch_matches, 'bom_matches_schematic': bom_matches,
-        'reviewed_footprint_assignments_2026_11_27': REVIEWED_FOOTPRINTS,
+        'reviewed_footprint_assignments_2026_11_27': {ref: fp for ref, fp in REVIEWED_FOOTPRINTS.items() if ref != 'C9'},
         'filter_capacitors': {**CAP_FIELDS, 'schematic_fields_board_fields_footprint_and_pad_nets_match': cap_matches},
         'voltage_resistor_selection_matches_schematic_and_bom': resistor_matches,
         'decoupling_capacitor_selection_matches_schematic_and_bom': decoupling_matches,
         'voltage_header_pads': sense_header_pads,
         'voltage_common_placements': {r: placements[r] for r in common_refs},
+        'can_socket_decoupling_placement': placements['C9'],
         'voltage_resistor_placements': {r: placements[r] for r in VOLTAGE_RESISTORS},
         'board_only_mounting_holes': mounting_holes,
         'placed_electrical_components': len(pcb_refs & set(parts)),
@@ -255,12 +285,13 @@ def main():
         'voltage_routed_groups': {net: routed_groups[net] for net in voltage_nets},
         'current_routed_groups': {net: routed_groups[net] for net in current_nets},
         'temperature_routed_groups': {net: routed_groups[net] for net in temperature_nets},
+        'can_routed_groups': {net: routed_groups[net] for net in CAN_CONNECTIONS if net in routed_groups},
         'tracks': len(copper), 'track_segments': len(segments), 'vias': len(vias), 'zones': sum(not zone.GetIsRuleArea() for zone in board.Zones()),
         'rule_areas': sum(zone.GetIsRuleArea() for zone in board.Zones()),
         'full_drc_pass': drc_pass, 'physical_fit_verified': False, 'protection_design_complete': False,
         'input_hashes': {str(f.relative_to(P)).replace('\\','/'): sha(f) for f in
                         [*SOURCES, P/'bom_candidates.csv', REPORTS/'netlist.xml', REPORTS/'erc.json', REPORTS/'drc_unrouted.json']},
-        'limits': 'Copper continuity is checked against the schematic pad list for every active net. DRC reports enabled rule checks, unrouted items and schematic parity. Fabrication review, power and protection behavior, ADC performance and assembled mechanical fit remain open.',
+        'limits': 'Copper continuity is checked against the schematic pad list for every active net. DRC reports enabled rule checks, unrouted items and schematic parity. For manufacturing output, compare this PCB hash with reports/fabrication_cam.json when available. Power and protection behavior, ADC performance and assembled mechanical fit require hardware checks.',
     }
     (REPORTS/'design_review.json').write_text(json.dumps(result, indent=2, ensure_ascii=False)+'\n', encoding='utf-8')
     pin_nets = {r: {} for r in parts}

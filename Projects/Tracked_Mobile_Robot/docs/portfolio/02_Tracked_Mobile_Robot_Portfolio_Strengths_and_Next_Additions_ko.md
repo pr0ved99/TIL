@@ -176,7 +176,7 @@ UART 정본은 [`../verification/01_UART_MVP_Requirements_ko.md`](../verificatio
 | ROS 2 시뮬레이션 | 바퀴 모드 20/20회 도착·정지, 장애물 접촉 0회. EKF 모드 P05 별도 재현 | SIM-06 재생 16/16과 P05 Nav2·PPO 조합 주행 확인. 실물 ADC·센서 연동은 후속. [11/23 시험 기록](../progress/2026-11-23_progress.md) · [11/24 실측과 재개점](../progress/2026-11-24_progress.md) |
 | 실물 ADC | PA4 세 입력에서 raw 변화, PC CSV·수신 중단과 복귀 확인 | PA4·VREFINT 설계, 제작 회로와 다채널 정량 검증. [11/24 실측과 재개점](../progress/2026-11-24_progress.md) |
 | 소개·시연 | 구조·담당 역할·근거·한계가 있는 README와 149초 통합 영상 | 문서 최신성 유지, 검증 범위를 넘는 표현 방지 |
-| 모니터링 회로 | 전류/NTC/전압6채널 Shield40부품·ERC, RC/공차/정착 학습 | PCB22풋프린트·미배선, 포트 보호/기구·제작·ADC 잡음/보정 실측 |
+| 모니터링 회로 | 전류·온도·전압 6채널 RevA.3 43부품, 양면 PCB 검사와 Gerber·드릴 대조. [12/02 설계 근거](../progress/2026-12-02_progress.md) | 시제품 발주·조립, ADC 오차·잡음, 전원 보호와 CAN 프레임 실측 |
 
 [검증 매트릭스](../verification/05_Final_MVP_Requirements_and_Verification_Matrix_ko.md) · [거리·MVP 판정](../verification/41_MVP_Acceptance_Disposition_2026-10-24_ko.md) · [통합 영상](../../assets/logs/wifi_link/2026-10-24_carpet_s0_demo_run01/README.md) · [11/5 외부 계측](../../assets/logs/mvp_measurements/2026-11-05_external_current_temperature_air_run01/README.md).
 
@@ -193,6 +193,6 @@ UART 정본은 [`../verification/01_UART_MVP_Requirements_ko.md`](../verificatio
 
 ## 포트폴리오 설명 문장
 
-> STM32F446RE와 ESP32-S3를 연결한 궤도형 로봇의 하위 구동 플랫폼을 개발했습니다. Wi-Fi/UART 명령·최종 출력 안전 판단·PWM/DIR·엔코더를 통합하고, 저속 지상 주행·정지와 1m 실제/추정 거리 기록 및 시연을 남겼습니다. 현재는 전류·온도·전압 측정 Shield의 회로/보호 조건을 검토하고 있으며 정량 ADC·전체 하드웨어 인수는 진행 중입니다.
+> STM32F446RE와 ESP32-S3를 연결한 궤도형 로봇의 하위 구동 플랫폼을 개발했습니다. Wi-Fi/UART 명령·최종 출력 안전 판단·PWM/DIR·엔코더를 통합하고, 저속 지상 주행·정지와 1m 실제/추정 거리 기록 및 시연을 남겼습니다. 전류·온도·전압 측정 쉴드는 RevA.3 회로와 양면 PCB를 설계하고 제조 파일을 검사했습니다. 시제품 조립 후 ADC 정확도와 전원 보호를 검증할 예정입니다.
 
 소유 범위는 사용자 설계·코드 입력·배선/조립·빌드/플래시·실측과 Codex의 검토·분석/문서 지원을 구분한다. 최신 재개점은 [현재 인수인계](../handoff/CURRENT_SESSION_CONTEXT.md)를 따른다.
