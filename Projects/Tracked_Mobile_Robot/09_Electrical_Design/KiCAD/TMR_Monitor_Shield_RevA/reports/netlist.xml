@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>/home/pvd/workspace/github-repos/TIL/Projects/Tracked_Mobile_Robot/09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/TMR_Monitor_Shield_RevA.kicad_sch</source>
-    <date>2026-12-02T02:38:51</date>
+    <date>2026-12-02T02:42:14</date>
     <tool>Eeschema 10.0.8-10.0.8~ubuntu24.04.1</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -11,7 +11,7 @@
         <rev>RevA.3</rev>
         <date>2026-12-01</date>
         <source>TMR_Monitor_Shield_RevA.kicad_sch</source>
-        <comment number="1" value="NOT FOR FABRICATION - protection / mechanical review open"/>
+        <comment number="1" value="FABRICATION CANDIDATE - vendor CAM preview and assembly validation pending"/>
         <comment number="2" value=""/>
         <comment number="3" value=""/>
         <comment number="4" value=""/>

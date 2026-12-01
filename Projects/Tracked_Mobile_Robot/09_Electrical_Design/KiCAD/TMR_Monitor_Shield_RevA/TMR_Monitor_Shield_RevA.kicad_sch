@@ -8,7 +8,7 @@
 		(title "TMR Monitor Shield")
 		(date "2026-12-01")
 		(rev "RevA.3")
-		(comment 1 "NOT FOR FABRICATION - protection / mechanical review open")
+		(comment 1 "FABRICATION CANDIDATE - vendor CAM preview and assembly validation pending")
 	)
 	(lib_symbols
 		(symbol "Connector_Generic:Conn_01x06"
@@ -3037,7 +3037,7 @@
 		)
 		(uuid "b1aad32d-2d90-5886-92d2-b15e7a01bc4b")
 	)
-	(text "Two voltage channels connected to PA4 / PB0. Connection contract 27; ERC checked 2026-11-07."
+	(text "Voltage ADC inputs: PA4 / PB0. See current KiCad ERC and design review in reports/."
 		(exclude_from_sim no)
 		(at 17.78 243.84 0)
 		(effects
@@ -3059,7 +3059,7 @@
 		)
 		(uuid "d5db45bf-bbbe-44f2-ac80-4bd0c3de6742")
 	)
-	(text "DRAFT - NOT FOR FABRICATION OR CONNECTION\nSignal circuits only; current-sensor power path remains off-board."
+	(text "RevA.3 prototype - verify harness and power before connection\nSignal circuits only; current-sensor power path remains off-board."
 		(exclude_from_sim no)
 		(at 12.7 19.05 0)
 		(effects

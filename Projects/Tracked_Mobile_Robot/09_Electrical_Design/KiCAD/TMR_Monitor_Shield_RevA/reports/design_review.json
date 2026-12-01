@@ -1,11 +1,11 @@
 {
   "status": "SCHEMATIC_CONTRACT_PASS_PCB_REVIEW_OPEN",
-  "date": "2026-12-02T02:38:54",
+  "date": "2026-12-02T02:42:17",
   "kicad_version": "10.0.8",
   "reference": "assets/logs/pcb_design/2026-11-07_cad_closeout/shield_current.xml",
   "reference_sha256": "a01236916449de47004ba54e358e3a28e529a2c2b265a2e48a21ace3d6d51588",
   "source_hashes": {
-    "TMR_Monitor_Shield_RevA.kicad_sch": "1ff3e4117fb85d41ee709f9508c7f197525c2cbd59bd30efbb33e93a3fba43bd",
+    "TMR_Monitor_Shield_RevA.kicad_sch": "b4b1a6fa68bc42072702782d92e5e208017c19cae7577a8cf72be96416926ec6",
     "TMR_Monitor_Shield_RevA.kicad_pcb": "9aa254daee0218714abf1a4882596408571ef29d6c7fdd7bdaaf52f03428411a",
     "TMR_Monitor_Shield_RevA.kicad_pro": "8b27f32282e6f1cc75e915656aeb684840dd726a8d66df09394e55b3d45a704b",
     "TMR_Monitor.kicad_sym": "5788aad8719532076bbf13dca433e74d5665ee8a513513d14e5e83c238ff7c91",
@@ -732,7 +732,7 @@
   "physical_fit_verified": false,
   "protection_design_complete": false,
   "input_hashes": {
-    "TMR_Monitor_Shield_RevA.kicad_sch": "1ff3e4117fb85d41ee709f9508c7f197525c2cbd59bd30efbb33e93a3fba43bd",
+    "TMR_Monitor_Shield_RevA.kicad_sch": "b4b1a6fa68bc42072702782d92e5e208017c19cae7577a8cf72be96416926ec6",
     "TMR_Monitor_Shield_RevA.kicad_pcb": "9aa254daee0218714abf1a4882596408571ef29d6c7fdd7bdaaf52f03428411a",
     "TMR_Monitor_Shield_RevA.kicad_pro": "8b27f32282e6f1cc75e915656aeb684840dd726a8d66df09394e55b3d45a704b",
     "TMR_Monitor.kicad_sym": "5788aad8719532076bbf13dca433e74d5665ee8a513513d14e5e83c238ff7c91",
@@ -741,9 +741,9 @@
     "TMR_Monitor.pretty/JST_PA_B02B-PASK-1_1x02_P2.00mm_Vertical.kicad_mod": "1e23878b8d50fa173510d88613128a5bf574e082384a0e2c322d597034d5eb1f",
     "TMR_Monitor.pretty/JST_PA_B03B-PASK-1_1x03_P2.00mm_Vertical.kicad_mod": "ba9ad5cd6ec31b25e48f595344dbe1dd43c0bd8631366b46354df8fe1f600077",
     "bom_candidates.csv": "7d4d2d0f66013c6317fa3c24f6476d9230f9ced0ee965de7257ff6ac37a68c12",
-    "reports/netlist.xml": "b447df7870ba60e5378c652a3d91631067cd7336f3f549d23f58f9a7ea1d7e8d",
-    "reports/erc.json": "b9b40bc74f2116b3f5f99ea60288252ee66fb475a4483c5950a39eab7f3ac636",
-    "reports/drc_unrouted.json": "e3360325f052114ab3cde91109aab7bd7cd9bb2bb0735d9da2702d0deaeaa9b0"
+    "reports/netlist.xml": "95a6d5d394e5da2b2d90c1627c437240b83b9789e7bf8478e643c54381c6754e",
+    "reports/erc.json": "7e52a04414c0d8cb7e03249e182d9b489f033186fac347343206622b6b0da037",
+    "reports/drc_unrouted.json": "98702a17e0991255bb232aee82b560308d8af0a39cc110717fb02cb154df0979"
   },
   "limits": "Copper continuity is checked against the schematic pad list for every active net. DRC reports enabled rule checks, unrouted items and schematic parity. For manufacturing output, compare this PCB hash with reports/fabrication_cam.json when available. Power and protection behavior, ADC performance and assembled mechanical fit require hardware checks."
 }

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
-  "date": "2026-12-02T02:38:54",
-  "source_sha256": "1ff3e4117fb85d41ee709f9508c7f197525c2cbd59bd30efbb33e93a3fba43bd",
+  "date": "2026-12-02T02:42:17",
+  "source_sha256": "b4b1a6fa68bc42072702782d92e5e208017c19cae7577a8cf72be96416926ec6",
   "scope": "Current schematic identity and pin/net inventory; not placement coordinates or a fabrication BOM.",
   "parts": {
     "C1": {
