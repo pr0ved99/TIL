@@ -1,5 +1,7 @@
 # 진행 기록
 
+**12/03 RevA.3 발주 준비 완료 · 주문 전.** 시간대별 장바구니와 업체 뷰어의 147개 홀 대조를 기록했다. [12/03 마감과 발주 순서](2026-12-03_progress.md) · [예비분 포함 최종 구매표](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/RevA3_DeviceMart_Cart_2026-12-03.xlsx)
+
 **12/02** · RevA.3 발주 준비 마감. 쉴드 43자리와 차체 부자재 10종의 구매 수량을 대조하고 기본 PDF와 일정표를 갱신했다. U2 1개·감지 하네스 2개 납기, 집에서 확인할 품목, 실제 제작업체 미리보기가 남았다. [12/02 마감과 재개점](2026-12-02_progress.md) · [발주 수량표](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/RevA3_Order_BOM_2026-12-01.xlsx)
 
 [12/01 K1·CAN 실측, CAD와 제조 파일](2026-12-01_progress.md) · [11/28 모니터 쉴드 필터 재배치 · GND 면·양면 배선 검증](2026-11-28_progress.md) · [11/27 집 벤치와 기상 후 작업](2026-11-27_progress.md) · [11/25 진행·재개점](2026-11-25_progress.md) · [11/24 G1·GATE-02](2026-11-24_progress.md)

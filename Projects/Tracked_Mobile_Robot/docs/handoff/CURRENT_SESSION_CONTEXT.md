@@ -1,5 +1,7 @@
 # Current Session Context
 
+**12/03 RevA.3 발주 준비 완료 · 주문 전.** J7·J8은 24 AWG로 각 450 mm 직접 조립한다. J10은 내부 고정·무전원 착탈을 전제로 보유 26 AWG로 짧은 벤치 케이블을 만든다. 디바이스마트 17종과 K1 전선의 국내 배송 포함 예정액은 43,633원이다. JLCPCB 기판 5장과 한국 배송 견적은 US$13.25다. [12/03 마감과 발주 순서](../progress/2026-12-03_progress.md) · [예비분 포함 최종 구매표](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/RevA3_DeviceMart_Cart_2026-12-03.xlsx)
+
 **12/02 현재.** RevA.3의 J9·J10과 C9, 외곽 동박 이격 0.50 mm를 반영한 기본 PDF와 제조 ZIP을 대조했다. 쉴드 43자리·차체 10종의 한 세트 수량표를 작성했다. 다음은 U2 1개 국내 도착일과 450 mm 감지 하네스 2개 제작 납기 확인이다. 집에서는 C7·J10 보유량과 CAN 하네스 길이, 링 단자·분기와 모듈용 100 nF 패키지를 확인한다. 제작업체 미리보기에서는 외곽 70 × 57.5 mm, 도금홀 141개와 비도금홀 6개를 대조한다. J10의 전제는 차체 내부 고정 배선과 무전원 착탈이다. [12/02 마감과 재개점](../progress/2026-12-02_progress.md) · [발주 수량표](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/RevA3_Order_BOM_2026-12-01.xlsx)
 
 **11/27~28 마감.** RevA 회로 부품 40개 풋프린트 지정·배치와 양면 배선, 필터 13개 부품 재배치, 아랫면 GND 면을 마쳤다. 최종 PCB의 DRC·미배선·회로도 대조 오류가 각각 0건이다. ChatGPT 독립 검토 답변을 받았다. 기존 GND 면의 외곽 0.0005 mm를 확인했고, 복사본의 0.50 mm 재채움은 DRC 0건이다. [검토 대조](../../assets/logs/pcb_design/2026-11-28_filter_relayout/external_review/review_check.md) 보호 분기 결정, 1:1 적층·하네스 확인과 제조 파일 대조가 발주 전에 남아 있다. 11/30 회로 판단, 12/04 발주는 조건부다. [11/27~28 쉴드 마감](../progress/2026-11-28_progress.md#112728-마감) · [검토 자료](../../assets/logs/pcb_design/2026-11-28_filter_relayout/external_review/README.md)

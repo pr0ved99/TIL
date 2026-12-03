@@ -1,0 +1,265 @@
+
+		<html xmlns:v='urn:schemas-microsoft-com:vml' xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:x='urn:schemas-microsoft-com:office:excel' xmlns='http://www.w3.org/TR/REC-html40'>
+		<head></head>
+		
+		<meta http-equiv="Content-Type" content="application/vnd.ms-excel;charset=utf-8">
+		<style>
+		<!--table
+			{mso-displayed-decimal-separator:"\.";
+			mso-displayed-thousand-separator:"\,";}
+		@page
+		{margin:1.0in .75in 1.0in .75in;
+		mso-header-margin:.5in;
+		mso-footer-margin:.5in;}
+		.number {mso-number-format:"@"}
+		*{
+			color:black;
+			font-family:돋움, monospace;
+			font-size:10.0pt;
+		}
+		td  {mso-number-format:\@;}
+		-->
+		</style>
+		
+				<table width='100%' border='1' bordercolor='#dedede' cellpadding='0' cellspacing='0'>
+				<thead>
+				<tr align='center'>
+					<td style='background:#FFCC99;font-size:9pt' nowrap>번호</td>
+					<td style='background:#FFCC99;font-size:9pt' nowrap>상품코드</td>
+					<td style='background:#FFCC99;font-size:9pt' nowrap>상품명(옵션명)</td>
+					<td style='background:#FFCC99;font-size:9pt' nowrap>제조사</td>
+					<td style='background:#FFCC99;font-size:9pt' nowrap>링크</td>
+					<td style='background:#FFCC99;font-size:9pt' nowrap>수량</td>
+					<td style='background:#FFCC99;font-size:9pt' nowrap>단가</td>
+					<td style='background:#FFCC99;font-size:9pt' nowrap>합계금액</td>
+				</tr>
+		</thead>
+		
+		<tbody>
+
+		
+					<tr>
+
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>1</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>12840438</td>
+						<td style='font-size:9pt;text-align:left;width:400px' nowrap>TMUX1511PWR</td>
+						<td style='font-size:9pt;text-align:left;width:160px' nowrap>Texas Instruments</td>
+						<td style='font-size:9pt;text-align:center;width:350px' nowrap>http://www.devicemart.co.kr/goods/view?no=12840438</td>
+						
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>2</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>1,220</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>2,440</td>
+						</tr>
+
+				
+					<tr>
+
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>2</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>16210166</td>
+						<td style='font-size:9pt;text-align:left;width:400px' nowrap>TNPW080512K0BEEA</td>
+						<td style='font-size:9pt;text-align:left;width:160px' nowrap>Vishay Dale</td>
+						<td style='font-size:9pt;text-align:center;width:350px' nowrap>http://www.devicemart.co.kr/goods/view?no=16210166</td>
+						
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>4</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>640</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>2,560</td>
+						</tr>
+
+				
+					<tr>
+
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>3</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>8181170</td>
+						<td style='font-size:9pt;text-align:left;width:400px' nowrap>TNPW12064K70BEEA</td>
+						<td style='font-size:9pt;text-align:left;width:160px' nowrap>Vishay Dale</td>
+						<td style='font-size:9pt;text-align:center;width:350px' nowrap>http://www.devicemart.co.kr/goods/view?no=8181170</td>
+						
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>2</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>730</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>1,460</td>
+						</tr>
+
+				
+					<tr>
+
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>4</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>16210167</td>
+						<td style='font-size:9pt;text-align:left;width:400px' nowrap>RNCF2512BKE1K00</td>
+						<td style='font-size:9pt;text-align:left;width:160px' nowrap>Stackpole Electronics Inc</td>
+						<td style='font-size:9pt;text-align:center;width:350px' nowrap>http://www.devicemart.co.kr/goods/view?no=16210167</td>
+						
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>2</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>680</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>1,360</td>
+						</tr>
+
+				
+					<tr>
+
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>5</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>8202755</td>
+						<td style='font-size:9pt;text-align:left;width:400px' nowrap>TNPW080547K0BEEA</td>
+						<td style='font-size:9pt;text-align:left;width:160px' nowrap>Vishay Dale</td>
+						<td style='font-size:9pt;text-align:center;width:350px' nowrap>http://www.devicemart.co.kr/goods/view?no=8202755</td>
+						
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>2</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>680</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>1,360</td>
+						</tr>
+
+				
+					<tr>
+
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>6</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>15677403</td>
+						<td style='font-size:9pt;text-align:left;width:400px' nowrap>C0805C104K5RACTU</td>
+						<td style='font-size:9pt;text-align:left;width:160px' nowrap>KEMET</td>
+						<td style='font-size:9pt;text-align:center;width:350px' nowrap>http://www.devicemart.co.kr/goods/view?no=15677403</td>
+						
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>5</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>280</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>1,400</td>
+						</tr>
+
+				
+					<tr>
+
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>7</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>15282184</td>
+						<td style='font-size:9pt;text-align:left;width:400px' nowrap>B02B-PASK-1</td>
+						<td style='font-size:9pt;text-align:left;width:160px' nowrap>JST Sales America Inc.</td>
+						<td style='font-size:9pt;text-align:center;width:350px' nowrap>http://www.devicemart.co.kr/goods/view?no=15282184</td>
+						
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>2</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>340</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>680</td>
+						</tr>
+
+				
+					<tr>
+
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>8</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>16210168</td>
+						<td style='font-size:9pt;text-align:left;width:400px' nowrap>PR01000102201FA500</td>
+						<td style='font-size:9pt;text-align:left;width:160px' nowrap>Vishay / BC Components</td>
+						<td style='font-size:9pt;text-align:center;width:350px' nowrap>http://www.devicemart.co.kr/goods/view?no=16210168</td>
+						
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>2</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>730</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>1,460</td>
+						</tr>
+
+				
+					<tr>
+
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>9</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>12897391</td>
+						<td style='font-size:9pt;text-align:left;width:400px' nowrap>TPS3840PL30DBVR</td>
+						<td style='font-size:9pt;text-align:left;width:160px' nowrap>Texas Instruments</td>
+						<td style='font-size:9pt;text-align:center;width:350px' nowrap>http://www.devicemart.co.kr/goods/view?no=12897391</td>
+						
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>2</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>1,350</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>2,700</td>
+						</tr>
+
+				
+					<tr>
+
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>10</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>10571568</td>
+						<td style='font-size:9pt;text-align:left;width:400px' nowrap>280756-4</td>
+						<td style='font-size:9pt;text-align:left;width:160px' nowrap>TE Connectivity AMP Connectors</td>
+						<td style='font-size:9pt;text-align:center;width:350px' nowrap>http://www.devicemart.co.kr/goods/view?no=10571568</td>
+						
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>4</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>1,210</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>4,840</td>
+						</tr>
+
+				
+					<tr>
+
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>11</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>15239991</td>
+						<td style='font-size:9pt;text-align:left;width:400px' nowrap>C0805C224K5RACTU</td>
+						<td style='font-size:9pt;text-align:left;width:160px' nowrap>KEMET</td>
+						<td style='font-size:9pt;text-align:center;width:350px' nowrap>http://www.devicemart.co.kr/goods/view?no=15239991</td>
+						
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>2</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>480</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>960</td>
+						</tr>
+
+				
+					<tr>
+
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>12</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>9872611</td>
+						<td style='font-size:9pt;text-align:left;width:400px' nowrap>B03B-PASK-1</td>
+						<td style='font-size:9pt;text-align:left;width:160px' nowrap>JST Sales America Inc.</td>
+						<td style='font-size:9pt;text-align:center;width:350px' nowrap>http://www.devicemart.co.kr/goods/view?no=9872611</td>
+						
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>1</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>400</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>400</td>
+						</tr>
+
+				
+					<tr>
+
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>13</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>10381767</td>
+						<td style='font-size:9pt;text-align:left;width:400px' nowrap>PAP-03V-S</td>
+						<td style='font-size:9pt;text-align:left;width:160px' nowrap>JST Sales America Inc.</td>
+						<td style='font-size:9pt;text-align:center;width:350px' nowrap>http://www.devicemart.co.kr/goods/view?no=10381767</td>
+						
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>1</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>190</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>190</td>
+						</tr>
+
+				
+					<tr>
+
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>14</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>15691931</td>
+						<td style='font-size:9pt;text-align:left;width:400px' nowrap>SPHD-001T-P0.5</td>
+						<td style='font-size:9pt;text-align:left;width:160px' nowrap>JST Commercial</td>
+						<td style='font-size:9pt;text-align:center;width:350px' nowrap>http://www.devicemart.co.kr/goods/view?no=15691931</td>
+						
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>6</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>150</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>900</td>
+						</tr>
+
+				
+					<tr>
+
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>15</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>10827022</td>
+						<td style='font-size:9pt;text-align:left;width:400px' nowrap>원터치 전선연결 커넥터 221-413 (3핀)</td>
+						<td style='font-size:9pt;text-align:left;width:160px' nowrap>WAGO</td>
+						<td style='font-size:9pt;text-align:center;width:350px' nowrap>http://www.devicemart.co.kr/goods/view?no=10827022</td>
+						
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>1</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>510</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>510</td>
+						</tr>
+
+				
+					<tr>
+
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>16</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>15534004</td>
+						<td style='font-size:9pt;text-align:left;width:400px' nowrap>ProtoBoard - Square 1inch Single Sided [PRT-08808]</td>
+						<td style='font-size:9pt;text-align:left;width:160px' nowrap>Sparkfun</td>
+						<td style='font-size:9pt;text-align:center;width:350px' nowrap>http://www.devicemart.co.kr/goods/view?no=15534004</td>
+						
+						<td style='font-size:9pt;text-align:center;width:50px' nowrap>1</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>5,400</td>
+						<td style='font-size:9pt;text-align:center;width:100px' nowrap>5,400</td>
+						</tr>
+
+				</tbody>
+</table>

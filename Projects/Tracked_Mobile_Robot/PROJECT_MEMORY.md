@@ -1,5 +1,7 @@
 # Tracked Mobile Robot Project Memory
 
+**12/03 RevA.3 발주 준비 완료 · 주문 전.** J7·J8은 보유 24 AWG로 직접 조립하고 J10 첫 벤치는 보유 26 AWG 세 가닥을 쓴다. 디바이스마트 17종과 K1 전선의 국내 배송 포함 예정액은 43,633원이다. JLCPCB 기판 5장과 한국 배송 견적은 US$13.25다. [12/03 마감과 발주 순서](docs/progress/2026-12-03_progress.md) · [예비분 포함 최종 구매표](09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/RevA3_DeviceMart_Cart_2026-12-03.xlsx)
+
 **12/02 RevA.3.** 외곽 구리 이격 0.50 mm를 적용한 제조 ZIP과 쉴드 43자리·차체 10종의 발주표를 대조했다. J10은 차체 내부 고정 하네스와 무전원 착탈 조건이다. U2 1개와 J7·J8 감지 하네스 2개의 납기, 조건부 품목의 실물 수량과 제작업체 미리보기 확인이 남았다. 12/03 준비, 12/04 조건부 발주가 목표다. [12/02 마감과 재개점](docs/progress/2026-12-02_progress.md) · [발주 수량표](09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/RevA3_Order_BOM_2026-12-01.xlsx)
 
 **11/28 모니터 쉴드 RevA.** RevA 회로 부품 40개 풋프린트 지정·배치와 양면 배선, 필터 13개 부품 재배치, 아랫면 GND 면을 마쳤다. 최종 PCB의 DRC·미배선·회로도 대조 오류가 각각 0건이다. ChatGPT 검토 자료를 준비했고 답변 수신을 기다린다. 보호 분기 결정, 1:1 적층·하네스 확인과 제조 파일 대조가 발주 전에 남아 있다. STM32 CAN 트랜시버는 쉴드, ESP32 쪽은 가까운 만능기판에 배치하기로 했다. 실제 쉴드에는 CAN 장착·배선을 추가할 단계가 남아 있다. [전후 비교](assets/logs/pcb_design/2026-11-28_filter_relayout/README.md) · [후속 일정](docs/plans/2026-11-27_TMR_Milestone_Deadlines_ko.md)

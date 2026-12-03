@@ -1,5 +1,7 @@
 # Electrical Design
 
+**12/03 RevA.3 발주 준비 완료 · 주문 전.** 제조 미리보기와 홀 중심 147개를 대조했다. [12/03 마감과 발주 순서](../docs/progress/2026-12-03_progress.md) · [예비분 포함 최종 구매표](KiCAD/TMR_Monitor_Shield_RevA/RevA3_DeviceMart_Cart_2026-12-03.xlsx)
+
 **12/02 모니터 쉴드 RevA.3.** J9·J10과 C9, 동박 외곽 이격 0.50 mm를 반영한 제조 ZIP, 기본 도면 및 한 세트 구매표를 대조했다. [마감과 남은 작업](../docs/progress/2026-12-02_progress.md) · [발주 수량표](KiCAD/TMR_Monitor_Shield_RevA/RevA3_Order_BOM_2026-12-01.xlsx)
 
 **11/28 모니터 쉴드 RevA.** 전류·온도 필터를 재배치하고 아랫면에 공통 GND 면을 적용했다. KiCad 검사에서 전체 미배선 0건, 규칙 위반 0건이다. [채널별 배선과 검사 결과 PDF](KiCAD/TMR_Monitor_Shield_RevA/exports/TMR_Monitor_Shield_RevA_routing_review.pdf)

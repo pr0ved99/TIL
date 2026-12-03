@@ -65,6 +65,8 @@ USB 쪽을 위로 둔 윗면 기준으로 J10은 J9 오른쪽, J3 위에 놓인�
 
 회로도 복사본에서 PA12(J2-12) → J9-4 CTX, J9-3 CRX → PA11(J2-14), 위 표의 J10 세 핀과 J9-6의 STM_3V3를 네트리스트로 대조했다. ERC 오류·경고 0건이며 기존 161핀의 네트 배정을 유지했다. 이후 동일한 핀 계약으로 정식 RevA.2를 배선했다. 윗면에 CAN_TX·CANH·CANL, 아랫면에 CAN_RX를 놓고 J9-6을 STM_3V3에, J9-5·J10-1을 공통 GND에 연결했다. [정식 배선 확대도](KiCAD/TMR_Monitor_Shield_RevA/exports/TMR_Monitor_Shield_RevA_can_routing.pdf) [검토 회로도](../assets/logs/pcb_design/2026-12-01_can_module_fit/schematic_review/j9_j10_schematic_review.pdf) · [대조 결과](../assets/logs/pcb_design/2026-12-01_can_module_fit/schematic_review/netcheck.json)
 
+**12/03 첫 벤치 하네스.** J10의 2번 CANL과 3번 CANH는 보유 26 AWG 연선을 꼬아 한 쌍으로 쓰고, 1번 GND를 나란히 보낸다. 조립 때 SPHD-001T-P0.5에 들어가는 개별 피복 지름과 압착 상태를 확인한다. 이 선의 특성 임피던스와 실차 통신 성능은 미검증이다. [12/03 마감 기록](../docs/progress/2026-12-03_progress.md)
+
 #### J10 과도전압 보호와 RevA.3 발주 조건
 
 **12/01 판단.** 평상시 J10은 차체 안의 STM32 쉴드와 ESP32 만능기판을 잇는다. CANable을 얼마나 자주, 어디에서, 전원이 켜진 채로 연결할지는 사용자가 아직 정하지 않았다. 시제품은 아래와 같이 나눠 준비할 수 있다.

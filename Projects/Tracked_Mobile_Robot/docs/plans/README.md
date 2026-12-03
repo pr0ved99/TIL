@@ -1,5 +1,7 @@
 # 실행 계획
 
+**12/03 RevA.3 발주 준비 완료 · 주문 전.** 12/14는 디바이스마트 발송 예정일, 12/18은 수령 목표다. [12/03 마감과 발주 순서](../progress/2026-12-03_progress.md) · [예비분 포함 최종 구매표](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/RevA3_DeviceMart_Cart_2026-12-03.xlsx)
+
 **12/02 발주 일정.** RevA.3 제조 ZIP과 한 세트 구매 수량을 대조했다. 12/03까지 U2·감지 하네스 납기와 조건부 수량을 확인하고, 실제 제작업체 미리보기를 통과하면 12/04에 발주한다. [12/02 마감과 재개점](../progress/2026-12-02_progress.md) · [발주 수량표](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/RevA3_Order_BOM_2026-12-01.xlsx)
 
 **11/28 일정 갱신.** RevA 회로 부품 40개 풋프린트 지정·배치와 양면 배선, 필터 13개 부품 재배치, 아랫면 GND 면을 마쳤다. 최종 PCB의 DRC·미배선·회로도 대조 오류가 각각 0건이다. ChatGPT 검토 자료를 준비했고 답변 수신을 기다린다. 보호 분기 결정, 1:1 적층·하네스 확인과 제조 파일 대조가 발주 전에 남아 있다. [마일스톤](2026-11-27_TMR_Milestone_Deadlines_ko.md) · [11/27~28 쉴드 마감](../progress/2026-11-28_progress.md#112728-마감)

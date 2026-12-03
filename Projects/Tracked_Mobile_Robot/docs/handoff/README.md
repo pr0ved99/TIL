@@ -1,5 +1,7 @@
 # Handoff Notes
 
+**12/03 RevA.3 발주 준비 완료 · 주문 전.** 다음 세션은 금액과 실제 납기를 확인하는 데서 시작한다. [12/03 마감과 발주 순서](../progress/2026-12-03_progress.md) · [예비분 포함 최종 구매표](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/RevA3_DeviceMart_Cart_2026-12-03.xlsx)
+
 **12/01 재개점.** J9 전원·역급전과 버스 하네스를 검토한 뒤 제조사 외곽 규칙을 정식 PCB에 적용한다. [12/01 실측과 다음 작업](../progress/2026-12-01_progress.md)
 
 **12/02 발주 준비 재개점.** [RevA.3 마감과 남은 작업](../progress/2026-12-02_progress.md) · [발주 수량표](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/RevA3_Order_BOM_2026-12-01.xlsx)

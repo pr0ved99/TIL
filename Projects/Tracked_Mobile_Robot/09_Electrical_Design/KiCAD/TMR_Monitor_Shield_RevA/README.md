@@ -10,6 +10,7 @@
 
 | 필요한 자료 | 열람 경로 |
 | --- | --- |
+| 12/04 조건부 발주 | [12/03 마감과 발주 순서](../../../docs/progress/2026-12-03_progress.md) · [예비분 포함 최종 구매표](RevA3_DeviceMart_Cart_2026-12-03.xlsx) |
 | 부품 배치와 장착 | [배치](exports/TMR_Monitor_Shield_RevA_placement.pdf) · [기능별 배치](exports/TMR_Monitor_Shield_RevA_functional_placement_review.pdf) · [장착 1:1](exports/TMR_Monitor_Shield_RevA_fit_1to1.pdf) |
 | 배선 | [양면 배선](exports/TMR_Monitor_Shield_RevA_routing_review.pdf) · [전류](exports/TMR_Monitor_Shield_RevA_current_routing.pdf) · [전압](exports/TMR_Monitor_Shield_RevA_voltage_routing.pdf) · [CAN·C9](exports/TMR_Monitor_Shield_RevA_can_routing.pdf) |
 | 제조 검토 | [발주 전 품질 대조](exports/TMR_Monitor_Shield_RevA_quality_audit.pdf) · [제조 파일 검토](exports/TMR_Monitor_Shield_RevA_fabrication_review.pdf) |

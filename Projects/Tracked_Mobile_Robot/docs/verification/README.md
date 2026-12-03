@@ -1,5 +1,7 @@
 # Verification Documentation
 
+**12/03 RevA.3 발주 준비 완료 · 주문 전.** JLCPCB 미리보기에서 외곽 70 × 57.5 mm와 홀 중심 147개를 대조했다. 조립 후 ADC·보호·CAN 시험은 후속이다. [12/03 마감과 발주 순서](../progress/2026-12-03_progress.md) · [예비분 포함 최종 구매표](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/RevA3_DeviceMart_Cart_2026-12-03.xlsx)
+
 [실물·시뮬레이션 시험 보고서 위치](../../06_Test_Report/README.md)
 
 **12/02 · RevA.3 제작 전 검사.** ERC·DRC·미배선·회로도 대조 오류는 각 0건이고 Gerber·드릴에서 외곽과 147개 홀을 대조했다. 제작업체 미리보기와 조립 후 ADC·보호·CAN 동작 확인이 남았다. [발주 준비 마감](../progress/2026-12-02_progress.md)

@@ -1,5 +1,7 @@
 # 분야별 문서 색인
 
+**12/03 RevA.3 발주 준비 완료 · 주문 전.** 제조 ZIP과 업체 미리보기의 외곽·홀 중심 147개를 대조했다. [12/03 마감과 발주 순서](progress/2026-12-03_progress.md) · [예비분 포함 최종 구매표](../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/RevA3_DeviceMart_Cart_2026-12-03.xlsx)
+
 **12/02 모니터 쉴드.** 최종 RevA.3의 기본 회로도·배치·배선 PDF와 제조 ZIP, 한 세트 구매 수량표를 연결했다. 발주 전 납기·실물 재고·업체 미리보기가 남았다. [12/02 마감과 재개점](progress/2026-12-02_progress.md) · [발주 수량표](../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/RevA3_Order_BOM_2026-12-01.xlsx)
 
 **11/27 · 실물 계측과 시뮬레이션.** TMR이 Gazebo에서 벽 뒤 목표 P05에 도착했다. Nav2는 4.30 cm, A* 경로·AMCL 위치 보정·PPO 속도 제어는 두 번 실행해 8.49 cm와 8.10 cm 오차였다. 세 회차 모두 장애물 접촉 0회와 2초 이상 정지를 확인했다. 기본 주행은 Nav2다. 노트북에서는 ELEC-01 보호 회로를 검토한다. 외부 입력 여섯 핀과 VREFINT의 7채널 DMA 출력을 확인했다. 집에서는 상태 B의 60초 연속 수신과 TIM2 중단·재시작을 확인한다. [7채널 벤치 실측](verification/50_ADC_DMA_7_Channel_Bench_2026-11-27_ko.md) [결과·실패 회차·재현 명령](verification/48_Simulation_Gate02_2026-11-24_ko.md)
