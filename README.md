@@ -19,7 +19,7 @@ SSAFY 임베디드 로봇 트랙에서 시작한 학습 기록입니다. 데이�
 | 임베디드 | [STM32 보드 실습](Embedded/STM32/) · [CAN](Embedded/STM32/CAN/) · [FreeRTOS](Embedded/STM32/RTOS/) · [ESP32-S3](Embedded/ESP32-S3/) · [Jetson](Embedded/Jetson/) |
 | 로보틱스 | [ROS 2](Robotics/ROS2/) · [VSLAM](Robotics/VSLAM/) |
 | 인공지능 | [강화학습](AI/Reinforcement_Learning/) |
-| 개발 기초와 도구 | [Git](CS/Git/) · [운영체제](CS/Operating_System/) · [개발 도구](Tools/) |
+| 개발 기초와 도구 | [Git](CS/Git/) · [운영체제](CS/Operating_System/) · [개발 도구](Tools/) · [HP Victus 듀얼부팅 Bluetooth 오디오 점검](Tools/Bluetooth/SRS-XB100-Windows-Ubuntu.md) |
 | 알고리즘 | [Daily Algorithm](https://github.com/pr0ved99/daily-algorithm)에서 C++ 문제 풀이와 구현 연습을 관리합니다. |
 
 2026년 상반기에 세운 목표는 AI 의존도를 줄이고 데이터시트를 직접 읽어 기술적 판단을 내리는 것입니다. 매일 배운 것을 제 언어로 기록하고, 다른 사람이 동작 원리와 선택 이유를 따라갈 수 있게 쓰려고 합니다. [학습 로드맵](Career-Roadmap/Goal_Roadmap.md)
