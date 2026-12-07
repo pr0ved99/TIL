@@ -1,6 +1,6 @@
 # 실행 계획
 
-**12/03 RevA.3 발주 준비 완료 · 주문 전.** 12/14는 디바이스마트 발송 예정일, 12/18은 수령 목표다. [12/03 마감과 발주 순서](../progress/2026-12-03_progress.md) · [예비분 포함 최종 구매표](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/RevA3_DeviceMart_Cart_2026-12-03.xlsx)
+**12/08 주문 완료.** 국내 부품과 RevA.3 미실장 PCB 5장 주문 완료. 12/18은 수령 목표이고 실제 도착 예정일은 미확인이다. [12/08 발주 기록](../progress/2026-12-08_progress.md)
 
 **12/02 발주 일정.** RevA.3 제조 ZIP과 한 세트 구매 수량을 대조했다. 12/03까지 U2·감지 하네스 납기와 조건부 수량을 확인하고, 실제 제작업체 미리보기를 통과하면 12/04에 발주한다. [12/02 마감과 재개점](../progress/2026-12-02_progress.md) · [발주 수량표](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/RevA3_Order_BOM_2026-12-01.xlsx)
 

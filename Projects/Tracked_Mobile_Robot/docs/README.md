@@ -1,6 +1,6 @@
 # 분야별 문서 색인
 
-**12/03 RevA.3 발주 준비 완료 · 주문 전.** 제조 ZIP과 업체 미리보기의 외곽·홀 중심 147개를 대조했다. [12/03 마감과 발주 순서](progress/2026-12-03_progress.md) · [예비분 포함 최종 구매표](../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/RevA3_DeviceMart_Cart_2026-12-03.xlsx)
+**12/08 주문 완료.** RevA.3 미실장 PCB 5장과 국내 부품 주문을 완료했다. 입고 추적과 기존 NUCLEO의 7채널 연속 수집이 다음 작업이다. [12/08 발주 기록](progress/2026-12-08_progress.md)
 
 **12/02 모니터 쉴드.** 최종 RevA.3의 기본 회로도·배치·배선 PDF와 제조 ZIP, 한 세트 구매 수량표를 연결했다. 발주 전 납기·실물 재고·업체 미리보기가 남았다. [12/02 마감과 재개점](progress/2026-12-02_progress.md) · [발주 수량표](../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/RevA3_Order_BOM_2026-12-01.xlsx)
 

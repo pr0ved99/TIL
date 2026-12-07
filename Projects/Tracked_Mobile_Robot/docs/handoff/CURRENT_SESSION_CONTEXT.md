@@ -1,5 +1,9 @@
 # Current Session Context
 
+**12/08 주문 완료.** 국내 부품과 JLCPCB RevA.3 미실장 PCB 5장 주문 완료. 배송 포함 PCB 실결제액과 도착 예정일은 미확인이다. 12/18은 수령 목표다. 다음 집 작업은 기존 NUCLEO 상태 B의 7채널 UART 60초 수집이다. [12/08 발주 기록](../progress/2026-12-08_progress.md)
+
+**12/07 견적 비교.** 국내 부품 주문을 확인했고 PCB 제작업체로 JLCPCB를 선택했다. [견적 비교](../progress/2026-12-07_progress.md)
+
 **12/03 RevA.3 발주 준비 완료 · 주문 전.** J7·J8은 24 AWG로 각 450 mm 직접 조립한다. J10은 내부 고정·무전원 착탈을 전제로 보유 26 AWG로 짧은 벤치 케이블을 만든다. 디바이스마트 17종과 K1 전선의 국내 배송 포함 예정액은 43,633원이다. JLCPCB 기판 5장과 한국 배송 견적은 US$13.25다. [12/03 마감과 발주 순서](../progress/2026-12-03_progress.md) · [예비분 포함 최종 구매표](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/RevA3_DeviceMart_Cart_2026-12-03.xlsx)
 
 **12/02 현재.** RevA.3의 J9·J10과 C9, 외곽 동박 이격 0.50 mm를 반영한 기본 PDF와 제조 ZIP을 대조했다. 쉴드 43자리·차체 10종의 한 세트 수량표를 작성했다. 다음은 U2 1개 국내 도착일과 450 mm 감지 하네스 2개 제작 납기 확인이다. 집에서는 C7·J10 보유량과 CAN 하네스 길이, 링 단자·분기와 모듈용 100 nF 패키지를 확인한다. 제작업체 미리보기에서는 외곽 70 × 57.5 mm, 도금홀 141개와 비도금홀 6개를 대조한다. J10의 전제는 차체 내부 고정 배선과 무전원 착탈이다. [12/02 마감과 재개점](../progress/2026-12-02_progress.md) · [발주 수량표](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/RevA3_Order_BOM_2026-12-01.xlsx)

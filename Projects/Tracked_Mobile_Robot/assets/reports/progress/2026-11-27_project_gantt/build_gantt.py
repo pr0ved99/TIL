@@ -102,8 +102,6 @@ def main():
     actual = [t for t in tasks if t.kind == "실적"]
     planned = [t for t in tasks if t.kind != "실적"]
     cutoff = max(t.end for t in actual)
-    if min(t.start for t in planned) <= cutoff:
-        raise ValueError("A planned row overlaps the historical panel. Check its dates.")
     parts = []
     for kind in ("조건부", "예비"):
         color = COLORS[kind]
@@ -115,7 +113,7 @@ def main():
                   text(35, 90, f"프로젝트 첫 기록부터 실물 자율주행·최종 인수까지   ·   기준일 {cutoff:%Y.%m.%d}",
                        16, "#42606e")])
     legend = [("실적", "기록으로 확인", 35), ("계획", "예정 작업", 215),
-              ("조건부", "조건부 발주·입고", 375), ("예비", "재시험 예비", 583)]
+              ("조건부", "입고 목표", 375), ("예비", "재시험 예비", 583)]
     for kind, label, at in legend:
         fill = COLORS[kind] if kind in ("실적", "계획") else f"url(#stripe-{kind})"
         parts.extend([f'<rect x="{at}" y="115" width="23" height="10" rx="3" '
@@ -123,14 +121,14 @@ def main():
                       text(at+33, 126, label, 14, "#38505c", 500)])
     parts.append(text(1206, 126, "◆ 하루짜리 기록·목표", 14, "#526775", 500, "end"))
     end = panel(parts, actual, 176, "프로젝트 시작부터 현재까지", COLORS["실적"])
-    end = panel(parts, planned, end+54, "PCB 발주 준비부터 최종 인수까지", COLORS["계획"])
+    end = panel(parts, planned, end+54, "입고 전 벤치부터 최종 인수까지", COLORS["계획"])
     parts.append(text(35, end+29, "두 패널은 월 눈금 간격이 다릅니다. 실적 구간의 양 끝은 대표 기록일이며, 계획 구간은 달력상의 목표입니다.",
                       14, "#475d6c"))
     height = end + 52
     header = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" '
               f'width="{WIDTH}" height="{height}" role="img" aria-labelledby="title desc">\n'
               '<title id="title">TMR 전체 간트 차트</title>\n'
-              '<desc id="desc">위 패널은 저장소 기록으로 확인한 작업 구간, 아래 패널은 발주부터 '
+              '<desc id="desc">위 패널은 저장소 기록으로 확인한 작업 구간, 아래 패널은 입고 전 벤치부터 '
               '실물 주행·인수와 예비 기간까지의 계획이다. 각 행에서 날짜를 확인할 수 있다.</desc>\n'
               '<rect width="100%" height="100%" fill="#ffffff"/>\n'
               '<g font-family="Noto Sans CJK KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif">')

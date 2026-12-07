@@ -1,6 +1,6 @@
 # Tracked Mobile Robot Project Memory
 
-**12/03 RevA.3 발주 준비 완료 · 주문 전.** J7·J8은 보유 24 AWG로 직접 조립하고 J10 첫 벤치는 보유 26 AWG 세 가닥을 쓴다. 디바이스마트 17종과 K1 전선의 국내 배송 포함 예정액은 43,633원이다. JLCPCB 기판 5장과 한국 배송 견적은 US$13.25다. [12/03 마감과 발주 순서](docs/progress/2026-12-03_progress.md) · [예비분 포함 최종 구매표](09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/RevA3_DeviceMart_Cart_2026-12-03.xlsx)
+**12/08 주문 완료.** 국내 부품과 JLCPCB 미실장 PCB 5장의 주문 완료를 확인했다. 배송 포함 결제액·도착 예정일은 미확인이다. 다음 집 작업은 상태 B의 7채널 UART 60초 수집이다. [12/08 발주 기록](docs/progress/2026-12-08_progress.md)
 
 **12/02 RevA.3.** 외곽 구리 이격 0.50 mm를 적용한 제조 ZIP과 쉴드 43자리·차체 10종의 발주표를 대조했다. J10은 차체 내부 고정 하네스와 무전원 착탈 조건이다. U2 1개와 J7·J8 감지 하네스 2개의 납기, 조건부 품목의 실물 수량과 제작업체 미리보기 확인이 남았다. 12/03 준비, 12/04 조건부 발주가 목표다. [12/02 마감과 재개점](docs/progress/2026-12-02_progress.md) · [발주 수량표](09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/RevA3_Order_BOM_2026-12-01.xlsx)
 

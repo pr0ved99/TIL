@@ -1,6 +1,6 @@
 # Handoff Notes
 
-**12/03 RevA.3 발주 준비 완료 · 주문 전.** 다음 세션은 금액과 실제 납기를 확인하는 데서 시작한다. [12/03 마감과 발주 순서](../progress/2026-12-03_progress.md) · [예비분 포함 최종 구매표](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/RevA3_DeviceMart_Cart_2026-12-03.xlsx)
+**12/08 주문 완료.** PCB·부품 주문 완료. 다음 세션은 기존 NUCLEO 상태 B의 60초 UART 수집에서 재개하고, 배송 정보가 나오면 입고 계획에 반영한다. [12/08 발주 기록](../progress/2026-12-08_progress.md)
 
 **12/01 재개점.** J9 전원·역급전과 버스 하네스를 검토한 뒤 제조사 외곽 규칙을 정식 PCB에 적용한다. [12/01 실측과 다음 작업](../progress/2026-12-01_progress.md)
 
@@ -78,7 +78,7 @@ ChatGPT Pro에서 Plus로 전환할 때만 [`2026-07-29_codex_plus_transition_ha
 
 | Date | File | Use |
 | --- | --- | --- |
-| Current | [현재 작업 현황](CURRENT_SESSION_CONTEXT.md) | RevA 발주 전 보호·기구·제조 검토와 별도 ADC 벤치 재개점. |
+| Current | [현재 작업 현황](CURRENT_SESSION_CONTEXT.md) | RevA.3 주문 확인, 입고 추적과 기존 보드 7채널 벤치 재개점. |
 | 2026-10-17 | [최신 진행 기록](../progress/2026-10-17_progress.md) / [보고서37](../verification/37_Zero_Only_ACS_Bench_Closeout_2026-10-17_ko.md) | AC-S01~08 선택 zero-only 마감·Git/Notion 최신화·미해결 관측 |
 | 2026-10-16 | [진행 기록](../progress/2026-10-16_progress.md) / [보고서36](../verification/36_UART_Line_Cancel_Recovery_2026-10-16_ko.md) | UART 줄 취소·부분 CMD/ARM 실물 검증과 mode0 복원 이력 |
 | 2026-10-15 | [실물 기록](../progress/2026-10-15_progress.md) / [보고서35](../verification/35_WiFi_Zero_Control_Fault_Recovery_2026-10-15_ko.md) | zero-only 정지·리셋·S0·두 연결·UART 단절 기능과 AC-S 미완료 조건 |

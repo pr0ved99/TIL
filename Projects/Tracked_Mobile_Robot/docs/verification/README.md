@@ -1,6 +1,6 @@
 # Verification Documentation
 
-**12/03 RevA.3 발주 준비 완료 · 주문 전.** JLCPCB 미리보기에서 외곽 70 × 57.5 mm와 홀 중심 147개를 대조했다. 조립 후 ADC·보호·CAN 시험은 후속이다. [12/03 마감과 발주 순서](../progress/2026-12-03_progress.md) · [예비분 포함 최종 구매표](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/RevA3_DeviceMart_Cart_2026-12-03.xlsx)
+**12/08 주문 완료.** JLCPCB 미실장 PCB 5장 주문을 확인했다. 제조 전 147홀 대조와 조립 후 ADC·보호·CAN 실측은 다른 단계다. 다음 벤치는 기존 NUCLEO의 7채널 UART 60초 수집이다. [12/08 발주 기록](../progress/2026-12-08_progress.md)
 
 [실물·시뮬레이션 시험 보고서 위치](../../06_Test_Report/README.md)
 
