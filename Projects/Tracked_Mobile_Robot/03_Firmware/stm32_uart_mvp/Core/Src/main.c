@@ -20,6 +20,7 @@
 #include "main.h"
 #include "adc.h"
 #include "dma.h"
+#include "i2c.h"
 #include "tim.h"
 #include "usart.h"
 #include "gpio.h"
@@ -388,6 +389,95 @@ static void motor_output_pin_test_process(void){
         Error_Handler();
     }
 }
+#if TMR_ADC_BENCH_ENABLED
+static uint16_t imu_packet_length(const uint8_t *header)
+{
+  return (uint16_t)(header[0] | ((uint16_t)(header[1] & 0x7FU) << 8));
+}
+
+/* 보정 자이로의 2바이트 부호 있는 Q9 값을 mrad/s로 반올림한다. */
+static long imu_gyro_mrad_s(const uint8_t *bytes)
+{
+  long raw = (long)bytes[0] + 256L * bytes[1];
+  if (raw >= 32768L) {
+    raw -= 65536L;
+  }
+  return (raw * 1000L + (raw < 0L ? -256L : 256L)) / 512L;
+}
+
+/* 한 번 호출할 때 패킷 하나까지 수신하고 자이로 한 줄까지 출력한다. */
+static const char *imu_poll_gyro(uint32_t *last_report_ms)
+{
+  static uint8_t packet[276];
+  static uint16_t cursor, end;
+  static uint32_t rx_ms;
+
+  if (cursor == end) {
+    uint8_t header[4];
+    if (HAL_GPIO_ReadPin(IMU_INT_GPIO_Port, IMU_INT_Pin) == GPIO_PIN_SET) {
+      return NULL;
+    }
+    if (HAL_I2C_Master_Receive(&hi2c1, 0x4BU << 1, header, 4U, 8U) != HAL_OK) {
+      return "header_read";
+    }
+
+    uint16_t length = imu_packet_length(header);
+    if (length == 0U || length == 4U) {
+      return NULL;
+    }
+    if (length < 4U || length > sizeof packet) {
+      return "packet_size";
+    }
+    /* 두 번째 읽기에도 4바이트 헤더가 붙는다. 길이와 채널을 대조한다. */
+    if (HAL_I2C_Master_Receive(&hi2c1, 0x4BU << 1, packet, length, 35U) != HAL_OK) {
+      return "payload_read";
+    }
+    if (imu_packet_length(packet) != length || packet[2] != header[2]) {
+      return "header_mismatch";
+    }
+    if (header[2] != 3U) {
+      return NULL;
+    }
+    if ((header[1] & 0x80U) != 0U) {
+      return "fragmented_input";
+    }
+    rx_ms = HAL_GetTick();
+    cursor = 4U;
+    end = length;
+  }
+
+  while (cursor < end) {
+    const uint8_t *report = &packet[cursor];
+    uint16_t remaining = (uint16_t)(end - cursor);
+    if (report[0] == 0xFBU || report[0] == 0xFAU) {
+      if (remaining < 5U) {
+        return "short_timestamp";
+      }
+      cursor += 5U;
+      continue;
+    }
+    if (report[0] != 0x02U || remaining < 10U) {
+      return "unexpected_gyro_report";
+    }
+
+    char line[112];
+    int n = snprintf(line, sizeof line,
+                     "IMU_GYRO,rx_ms=%lu,seq=%u,x_mrad_s=%ld,y_mrad_s=%ld,z_mrad_s=%ld\r\n",
+                     (unsigned long)rx_ms, (unsigned)report[1],
+                     imu_gyro_mrad_s(report + 4), imu_gyro_mrad_s(report + 6),
+                     imu_gyro_mrad_s(report + 8));
+    if (n <= 0 || (size_t)n >= sizeof line ||
+        HAL_UART_Transmit(&huart2, (uint8_t *)line, (uint16_t)n, 15U) != HAL_OK) {
+      return "uart_write";
+    }
+    cursor += 10U;
+    *last_report_ms = rx_ms;
+    break;
+  }
+  return NULL;
+}
+#endif
+
 /* USER CODE END 0 */
 
 /**
@@ -427,8 +517,76 @@ int main(void)
   MX_TIM5_Init();
   MX_ADC1_Init();
   MX_TIM2_Init();
+  MX_I2C1_Init();
   /* USER CODE BEGIN 2 */
 #if TMR_ADC_BENCH_ENABLED
+  uint32_t wait_start = HAL_GetTick();
+  GPIO_PinState imu_int;
+  char imu_line[64];
+  int imu_len;
+
+  do {
+    imu_int = HAL_GPIO_ReadPin(IMU_INT_GPIO_Port, IMU_INT_Pin);
+  } while (imu_int == GPIO_PIN_SET && HAL_GetTick() - wait_start < 500U);
+
+  if (imu_int == GPIO_PIN_SET) {
+    imu_len = snprintf(imu_line, sizeof imu_line, "IMU_PKT,INT_TIMEOUT\r\n");
+  } else {
+    static uint8_t packet[276];
+    HAL_StatusTypeDef status = HAL_I2C_Master_Receive(
+        &hi2c1, 0x4BU << 1, packet, sizeof packet, 100U);
+
+    if (status != HAL_OK) {
+      imu_len = snprintf(imu_line, sizeof imu_line,
+                         "IMU_PKT,READ_FAIL=%u\r\n", (unsigned)status);
+    } else {
+      unsigned length = ((unsigned)(packet[1] & 0x7FU) << 8) | packet[0];
+      unsigned continuation = (unsigned)packet[1] >> 7;
+
+      if (length == sizeof packet && continuation == 0U) {
+        imu_len = snprintf(imu_line, sizeof imu_line,
+                           "IMU_PKT,len=%u,ch=%u,seq=%u,data0=%02X\r\n",
+                           length, (unsigned)packet[2], (unsigned)packet[3],
+                           (unsigned)packet[4]);
+      } else {
+        imu_len = snprintf(imu_line, sizeof imu_line,
+                           "IMU_PKT,OTHER,len=%u,ch=%u,cont=%u\r\n",
+                           length, (unsigned)packet[2], continuation);
+      }
+    }
+  }
+
+  if (imu_len > 0 && (size_t)imu_len < sizeof imu_line) {
+    (void)HAL_UART_Transmit(&huart2, (uint8_t *)imu_line, (uint16_t)imu_len, 20U);
+  }
+
+  uint8_t gyro_request[] = {
+      0x15, 0x00, 0x02, 0x00,  /* 21바이트, 제어 채널 2, 첫 송신 순번 0 */
+      0xFD, 0x02,              /* Set Feature, 보정된 자이로 */
+      0x00, 0x00, 0x00,        /* 기능 플래그, 변화량 기준 */
+      0xA0, 0x86, 0x01, 0x00,  /* 보고 주기 100,000 us */
+      0x00, 0x00, 0x00, 0x00,  /* 여러 샘플을 모아 보내는 지연 시간 0 */
+      0x00, 0x00, 0x00, 0x00   /* 센서별 추가 설정 0 */
+  };
+
+  HAL_StatusTypeDef gyro_tx = HAL_I2C_Master_Transmit(
+      &hi2c1, 0x4BU << 1, gyro_request, sizeof gyro_request, 100U);
+
+  if (gyro_tx == HAL_OK) {
+    imu_len = snprintf(imu_line, sizeof imu_line, "IMU_GYRO,TX_OK\r\n");
+  } else {
+    imu_len = snprintf(imu_line, sizeof imu_line,
+                       "IMU_GYRO,TX_FAIL=%u\r\n", (unsigned)gyro_tx);
+  }
+
+  if (imu_len > 0 && (size_t)imu_len < sizeof imu_line) {
+    (void)HAL_UART_Transmit(&huart2, (uint8_t *)imu_line,
+                            (uint16_t)imu_len, 20U);
+  }
+
+  bool gyro_stream_enabled = (gyro_tx == HAL_OK);
+  uint32_t gyro_last_report_ms = HAL_GetTick();
+
   uint32_t last_block = 0U;
   uint32_t last_ms = HAL_GetTick();
   const char *fault = NULL;
@@ -456,9 +614,23 @@ int main(void)
         fault = "block_timeout";
         break;
       }
+      if (gyro_stream_enabled && now_ms - last_ms < 35U) {
+        const char *reason = imu_poll_gyro(&gyro_last_report_ms);
+        if (reason == NULL && HAL_GetTick() - gyro_last_report_ms >= 1000U) {
+          reason = "no_report_1s";
+        }
+        if (reason != NULL) {
+          gyro_stream_enabled = false;
+          int n = snprintf(imu_line, sizeof imu_line, "IMU_GYRO,ERROR,%s\r\n", reason);
+          if (n > 0 && (size_t)n < sizeof imu_line) {
+            (void)HAL_UART_Transmit(&huart2, (uint8_t *)imu_line, (uint16_t)n, 15U);
+          }
+        }
+      }
       __WFI();
       continue;
     }
+
 
     if (block - last_block != 1U) {
       fault = "missed_block";
@@ -480,7 +652,7 @@ int main(void)
       fault = "block_changed";
       break;
     }
-
+    
     for (uint32_t slot = 0; slot < ADC_BENCH_CHANNELS; ++slot) {
       mean_x100[slot] =
           (sums[slot] * 100U + ADC_BENCH_SCANS_PER_HALF / 2U)
@@ -501,6 +673,44 @@ int main(void)
         HAL_UART_Transmit(&huart2, (uint8_t *)line, (uint16_t)len, 20U) != HAL_OK) {
       fault = "uart";
       break;
+    }
+
+    enum {
+    	TEMP_BLOCKS_PER_WINDOW = 10U,
+    	TEMP_SAMPLES_PER_WINDOW = TEMP_BLOCKS_PER_WINDOW * ADC_BENCH_SCANS_PER_HALF
+    };
+    static uint32_t temp_blocks = 0U;
+    static uint32_t pc2_sum = 0U;
+    static uint32_t pc3_sum = 0U;
+
+    if (now_ms - last_ms != 100U) {
+    	temp_blocks = 0U;
+    }
+    if (temp_blocks == 0U) {
+    	pc2_sum = 0U;
+    	pc3_sum = 0U;
+    }
+
+    pc2_sum += sums[ADC_SLOT_PC2];
+    pc3_sum += sums[ADC_SLOT_PC3];
+    ++temp_blocks;
+
+    if (temp_blocks == TEMP_BLOCKS_PER_WINDOW) {
+    	const uint32_t pc2_x100 =
+    			(pc2_sum * 100U + TEMP_SAMPLES_PER_WINDOW / 2U) / TEMP_SAMPLES_PER_WINDOW;
+    	const uint32_t pc3_x100 =
+    			(pc3_sum * 100U + TEMP_SAMPLES_PER_WINDOW / 2U) / TEMP_SAMPLES_PER_WINDOW;
+
+    	len = snprintf(line, sizeof(line),
+    			"TEMP_AVG,seq=%lu,ms=%lu,pc2_x100=%lu,pc3_x100=%lu,valid=1\r\n",
+				(unsigned long)block, (unsigned long)now_ms,
+				(unsigned long)pc2_x100, (unsigned long)pc3_x100);
+    	if (len <= 0 || (size_t)len >= sizeof(line) ||
+    			HAL_UART_Transmit(&huart2, (uint8_t *)line, (uint16_t)len, 20U) != HAL_OK) {
+    		fault = "uart";
+    		break;
+    	}
+    	temp_blocks = 0U;
     }
 
     last_block = block;

@@ -1,0 +1,5 @@
+source_line,message,seq,board_ms,pc_s_since_arm,valid,reason,pa4_counts,pb0_counts,pc0_counts,pc1_counts,pc2_counts,pc3_counts,vrefint_counts,vrefint_cal_counts,voltage_status,vdda_v,pa4_pin_v,pb0_pin_v,pc0_pin_v,pc1_pin_v,pc2_pin_v,pc3_pin_v,k1_upstream_nominal_v,k1_downstream_nominal_v
+1,ADC_BLOCK,1,100,,1,,2047.68,0.00,0.00,0.00,0.00,0.00,1508.00,1508,ok,3.300000,1.650145,0.000000,0.000000,0.000000,0.000000,0.000000,11.999987,0.000000
+2,ADC_BLOCK,2,200,,1,,2036.82,1018.41,0.00,0.00,0.00,0.00,1500.00,1508,ok,3.317600,1.650148,0.825074,0.000000,0.000000,0.000000,0.000000,12.000005,6.000002
+3,ADC_BLOCK,3,300,,1,,1018.41,2036.82,0.00,0.00,0.00,0.00,1500.00,1508,ok,3.317600,0.825074,1.650148,0.000000,0.000000,0.000000,0.000000,6.000002,12.000005
+4,ADC_BLOCK,,,,0,block_timeout,,,,,,,,1508,invalid_block,,,,,,,,,

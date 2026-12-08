@@ -1,12 +1,14 @@
 # Electrical Design
 
+**12/09 만능기판 IMU 전원.** CN7-16에서 IMU 소켓 VCC까지 연결했고 모듈 장착 후 3.31 V를 측정했다. [현행 배선도 PDF](VeroRoute/exports/TMR_Perfboard_RevC_IMU_3V3_2026-12-09.pdf) · [소켓 핀표와 VRT](VeroRoute/README.md)
+
 **12/08 주문 완료.** RevA.3 미실장 PCB 5장을 JLCPCB에 주문했다. 입고 뒤 제조 도면으로 수량·외관·홀 위치를 대조한다. [12/08 발주 기록](../docs/progress/2026-12-08_progress.md)
 
 **12/02 모니터 쉴드 RevA.3.** J9·J10과 C9, 동박 외곽 이격 0.50 mm를 반영한 제조 ZIP, 기본 도면 및 한 세트 구매표를 대조했다. [마감과 남은 작업](../docs/progress/2026-12-02_progress.md) · [발주 수량표](KiCAD/TMR_Monitor_Shield_RevA/RevA3_Order_BOM_2026-12-01.xlsx)
 
 **11/28 모니터 쉴드 RevA.** 전류·온도 필터를 재배치하고 아랫면에 공통 GND 면을 적용했다. KiCad 검사에서 전체 미배선 0건, 규칙 위반 0건이다. [채널별 배선과 검사 결과 PDF](KiCAD/TMR_Monitor_Shield_RevA/exports/TMR_Monitor_Shield_RevA_routing_review.pdf)
 
-**11/27 재개점.** Gazebo GATE-02와 SIM-06 세 채널 재생을 마쳤다. 외부 입력 여섯 핀과 VREFINT의 7채널 DMA 출력을 확인했다. 집에서는 상태 B의 60초 연속 수신과 TIM2 중단·재시작을 확인한다. [7채널 벤치 실측](../docs/verification/50_ADC_DMA_7_Channel_Bench_2026-11-27_ko.md) [현재 인수인계](../docs/handoff/CURRENT_SESSION_CONTEXT.md) [11/24 실측과 재개점](../docs/progress/2026-11-24_progress.md)
+**11/27 재개점.** Gazebo GATE-02와 SIM-06 세 채널 재생을 마쳤다. 외부 입력 여섯 핀과 VREFINT의 7채널 DMA 출력을 확인했다. 12/08에 상태 B의 60.2초 연속 수신과 TIM2 중단·복구를 확인했다. [측정 기록](../docs/progress/2026-12-08_progress.md) [7채널 벤치 실측](../docs/verification/50_ADC_DMA_7_Channel_Bench_2026-11-27_ko.md) [현재 인수인계](../docs/handoff/CURRENT_SESSION_CONTEXT.md) [11/24 실측과 재개점](../docs/progress/2026-11-24_progress.md)
 
 **11/20 비실물 대조:** [결과46](../docs/verification/46_MVP_Nonphysical_Closeout_2026-11-20_ko.md) — 부품/선재 기록과 계산·기존 시험 대조 완료. 현재 남은 설계/기록 수용과 실물 증거를 구분하며 이전 날짜의 다음 작업을 재실행하지 않는다.
 
@@ -105,8 +107,7 @@ XL4015 #1 세팅 후 두 보드 연결 상태5.02V 사용자 보고. 앞선 USB�
 - Tool: KiCad 10.0
 - Scope: RevA 기능 연결에 MDD10A DIR/PWM 네 신호의 reset-safe `10 kΩ` pull-down을 반영한 단계
 - Not included: PCB layout, 만능기판 실장 좌표, 실제 하네스 길이·AWG·커넥터 footprint, 제조 승인
-- 현재 만능기판 도면: VeroRoute `...ENC_Conditioning_WIP.vrt`와 exports의 동일 이름 PDF.
-  [report 28](../docs/verification/28_Encoder_Conditioning_Assembly_and_Electrical_Check_Report_2026-09-23_ko.md)에 좌표·Net·19개 Flying Wire pad와 실물 검사 범위를 기록했다.
+- [현재 만능기판 도면과 핀표](VeroRoute/README.md)에는 NUCLEO CN7-16에서 IMU 소켓으로 직접 연결한 3V3 선이 표시돼 있다. 9/23 기준 엔코더 배선의 좌표·Net·19개 Flying Wire pad와 실물 검사 범위는 [report 28](../docs/verification/28_Encoder_Conditioning_Assembly_and_Electrical_Check_Report_2026-09-23_ko.md)에 있다.
 - 구현: K2 bottom-view 해석 수정 뒤 UART/CTRL/ENC/IMU 헤더 배선 완료. 새 엔코더 조정부
   저항·연결 검사와 JENC_1/2 +5.05V는 사용자 보고 PASS다. 이후 실제 엔코더 네 A/B LOW0V/HIGH 약2.86V와 손회전·좌우 정정 검사를 통과했다. [report 30](../docs/verification/30_Actual_Encoder_and_Power_Bench_Closeout_2026-09-27_ko.md)을 따른다.
 - 전원/E-stop: conditioned PC7 전압 기능과 T004 firmware/PWM PASS. 두 버스바 및
@@ -185,13 +186,13 @@ ERC `0 Errors / 0 Warnings`는 KiCad 연결 규칙 검사를 통과했다는 뜻
 - F1 10 A/F2 1 A 선정값의 실물 식별과 최종 보호 협조; F1 ordered 287/actual 257 대조
 - XL4015 #1/#2 connector/wire current, voltage-drop and temperature release evidence; retain the fixed no-USB buck-only policy
 - MDD10A A=left/M1·B=right/M2와 전진 부호는 reports29/31/32에서 확인. 최종 하네스/기구 통합 후 조건이 바뀐 경우의 대조·양쪽 동시 구동/주행은 미완료
-- BNO085 power and I2C wiring
+- BNO085 소켓은 빈 상태와 모듈 장착 상태 모두 3.31 V였다. I²C1으로 자이로를 수신했다. 다음 확인 항목은 USB 전원 재연결 시 자이로 설정에 대한 센서의 응답이다.
 - 버스바·실제 선재/단자 접속부의 전류·전압강하·온도 적합성; 현재 연결·AWG는 report 27에 기록
 - Powered-motor encoder noise and input-filter validation
 - Conditioned PC7 LOW/HIGH/wire-open 기능은 report 25에서 PASS; LED-loop current, 계측 metadata와 정식 evidence package 보완
 - K1/K2 pickup/drop-out and rail-decay timing, K1 load/thermal/voltage-drop, F1/F2 coordination,
   T005A rail-off 수용 기준·nominal no-auto-motion 전체 판정; rail-sense divider/protection·discrepancy는 post-MVP
-- Frozen VeroRoute FINAL은 과거 기준본으로 보존; 최신 ENC_Conditioning_WIP/PDF와 실물의 최종 release 대조
+- 12/09 VeroRoute 작업본·PDF와 최종 실물 전체 배선 대조
 - K1 main terminal의 as-built 14 AWG와 `280756-4` documented AWG 12~10 범위 사이 released-harness
   coordination; actual high-current loop length와 connector/holder 정격 확인
 

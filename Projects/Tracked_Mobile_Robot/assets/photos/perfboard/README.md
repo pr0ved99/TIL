@@ -1,5 +1,7 @@
 # Perfboard Photos
 
+[12/09 실물 사진](2026-12-09_bno085_socket_labels.jpg) · BNO085 모듈의 전원·통신·축 표기. 실제 소켓 배선은 VeroRoute 기록에서 확인한다.
+
 실제 `150 x 100 mm`, `2.54 mm pitch` 만능기판의 고정 점유 상태와 low-current dry-placement
 입력을 보존한다.
 

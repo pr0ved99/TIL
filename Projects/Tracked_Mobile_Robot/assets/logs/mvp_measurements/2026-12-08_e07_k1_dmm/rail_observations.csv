@@ -1,0 +1,8 @@
+observation,date_kst,time_kst,lipo,s1,s0,motor2_m2a_m2b,red_probe,black_probe,dc_v,source
+1,2026-12-08,,disconnected,OFF,locked,connected,Bar+ (K1 upstream),Bar-,0.431,user_dmm_report
+2,2026-12-08,,disconnected,OFF,locked,connected,Bar+ (K1 upstream),Bar-,0.429,user_dmm_report_after_requested_30s_wait
+3,2026-12-08,,disconnected,OFF,locked,connected,MDD10A B+ (K1 downstream),Bar-,0.0182,user_dmm_report_18.2_mV
+4,2026-12-08,,connected,OFF,locked,connected,Bar+ (K1 upstream),Bar-,0.428,user_dmm_report_unit_inferred_V
+5,2026-12-08,,connected,OFF,locked,connected,MDD10A B+ (K1 downstream),Bar-,0.0237,user_dmm_report_23.7_mV
+6,2026-12-08,,connected,ON,locked,connected,Bar+ (K1 upstream),Bar-,12.37,user_dmm_report
+7,2026-12-08,,connected,ON,locked,connected,MDD10A B+ (K1 downstream),Bar-,0.0236,user_dmm_report_23.6_mV

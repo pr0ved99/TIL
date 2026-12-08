@@ -4,6 +4,10 @@
 
 현재 7채널 벤치에서는 ST-LINK 가상 시리얼(USART2)에서 `ADC_BLOCK` 원문을 저장한다. 각 `*_x100` 필드는 200표본의 평균 카운트 × 100이다. [7채널 UART 판독](../docs/verification/50_ADC_DMA_7_Channel_Bench_2026-11-27_ko.md)
 
+[오프라인 CSV 변환기](tools/export_adc_blocks.py)는 `--vrefint-cal`에 해당 STM32에서 읽은 공장 보정 카운트를 주면 여섯 핀의 전압을 함께 기록한다. RevA.3의 두 2.2 kΩ 감지선이 연결되고 기록 구간 전체에서 U2가 켜진 조건을 알고 있을 때 `--reva3-k1-u2-on`을 추가하면 PA4·PB0로부터 K1 전단·후단의 명목 전압을 각각 계산한다. UART 프레임에는 U2 상태가 없다. [모의 입력과 재현 명령](../docs/progress/2026-12-08_progress.md#k1-전단후단-모의-입력의-csv-검증)
+
+전류 센서를 연결한 채널에는 같은 회차에서 잰 무부하 핀 전압을 `--pc0-zero-v` 또는 `--pc1-zero-v`로 전달한다. 온도 채널은 `--pc2-fixed-ohm` 또는 `--pc3-fixed-ohm`으로 실측 풀업저항을 지정한다. 전류는 유효한 100 ms 블록에서, 온도는 분압기와 ADC의 기준 전원이 같다는 조건에서 완성된 1초 평균으로 계산한다. 범위 밖의 온도는 `outside_rt_table`, 수집 중단은 `block_timeout`으로 구분한다. [실제 로그의 명령과 계산 예제](../docs/progress/2026-12-09_progress.md)
+
 > **현재 용도 대조 · 2026-11-12:** 이 도구/절차는 초기 PC 직결 UART bench 경로다. 현재 로봇의 production 명령 입구는 ESP Wi-Fi이고 STM USART2는 bench logger다. 최신 펌웨어에 초기 runbook을 그대로 적용하지 않는다. [현재 운용 절차](../docs/handoff/CURRENT_MVP_OPERATION_RUNBOOK_ko.md)와 [현재 앱](../03_Firmware/README.md)을 따른다.
 
 This folder contains PC-side UART command, telemetry logging, and dashboard mock tools.

@@ -1,0 +1,4 @@
+condition,clamp_a_reported,source
+battery_connected_before_on,-0.004,사용자 클램프 표시 보고. 이번 1차 조작 당시 연속 ADC 캡처는 미시작
+load_on,+0.925,사용자 클램프 표시 보고. 이번 1차 조작 당시 연속 ADC 캡처는 미시작
+after_off,+0.005,사용자 클램프 표시 보고. 이번 1차 조작 당시 연속 ADC 캡처는 미시작

@@ -1,0 +1,6 @@
+condition,clamp_min_a_reported,clamp_max_a_reported,adc_seq_start,adc_seq_end,pc1_mean_v,observation
+battery_disconnected_after_zero,0.002,0.003,,,,정방향 배선 후 영점 조정 시 사용자 보고
+battery_disconnected_before_connection,-0.003,-0.003,,,,LiPo 연결 직전 사용자 보고
+before_load,-0.004,-0.003,2903,3003,1.658077,LiPo 연결 후 S1 OFF. 상승 직전 10초 평균
+load,-0.924,-0.922,3292,3392,1.698770,상승 구간 중앙 10초 평균. 클램프 표시 시각은 ADC와 독립
+after_return,-0.015,-0.015,3681,3704,1.658717,S1 OFF 후 첫 복귀 블록 제외. 후속 24개 평균

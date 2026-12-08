@@ -1,0 +1,4 @@
+ADC_BLOCK,seq=1,ms=100,pa4_x100=204768,vrefint_x100=150800,pb0_x100=0,pc0_x100=0,pc1_x100=0,pc2_x100=0,pc3_x100=0,valid=1
+ADC_BLOCK,seq=2,ms=200,pa4_x100=203682,vrefint_x100=150000,pb0_x100=101841,pc0_x100=0,pc1_x100=0,pc2_x100=0,pc3_x100=0,valid=1
+ADC_BLOCK,seq=3,ms=300,pa4_x100=101841,vrefint_x100=150000,pb0_x100=203682,pc0_x100=0,pc1_x100=0,pc2_x100=0,pc3_x100=0,valid=1
+ADC_BLOCK,valid=0,reason=block_timeout

@@ -1,0 +1,9 @@
+capture,setup,signal_pin,dmm_out_v,adc_signal_mean_v,interpretation
+sensor2_pc1_zero_191729_795875,센서 2 무전류,PC1,1.654,1.659583,101개 연속 블록
+sensor1_pc0_zero_192032_379780,센서 1 무전류,PC1,1.654,1.6588,사용자가 실제 연결 핀을 PC1로 정정함. 파일명의 pc0은 당시 예정 핀
+sensor1_pin_recheck_192206_443313,배선 재확인 중,,,,7번째 줄에서 두 프레임이 이어지고 순번이 건너뛰어 비교에서 제외
+sensor1_pin_recheck_live_192243_781583,센서 1 무전류,PC0,1.654,1.658783,수신 버퍼 정리 후 101개 연속 블록. DMM은 직전 사용자 보고값
+sensor1_pc0_preload_200403_608536,센서 1 단자대와 USB 저항 부하 연결 후 부하 전원 OFF,PC0,,1.659774,NUCLEO USB 전원. 101개 연속 블록. 이번 부하 비교의 영점이며 동시 멀티미터 측정은 없음
+sensor2_pc1_reverse_preload_202157_117853,센서 2 역방향 배선 후 부하 전원 OFF,PC1,,1.659167,NUCLEO USB 전원. 101개 연속 블록. 역방향 부하 시험 전 기준값.
+sensor2_pc1_forward_preload_203332_566616,센서 2 정방향 배선 후 LiPo 분리,PC1,,1.659031,NUCLEO USB 전원. 101개 연속 블록. 사용자 보고 클램프 영점 조정 후 +0.002~+0.003 A.
+sensor1_pc0_reverse_preload_204326_423060,센서 1 역방향 배선 후 LiPo 분리,PC0,,1.658829,NUCLEO USB만 연결. 101개 연속 블록. 클램프 표시 0.000 → +0.001 A 사용자 보고.

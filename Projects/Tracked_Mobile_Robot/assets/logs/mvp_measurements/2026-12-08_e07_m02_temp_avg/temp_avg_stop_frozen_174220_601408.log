@@ -1,0 +1,6 @@
+ADC_BLOCK,seq=1,ms=100,pa4_x100=283,vrefint_x100=149997,pb0_x100=258,pc0_x100=271,pc1_x100=243,pc2_x100=222347,pc3_x100=222409,valid=1
+ADC_BLOCK,seq=2,ms=200,pa4_x100=252,vrefint_x100=150002,pb0_x100=262,pc0_x100=261,pc1_x100=264,pc2_x100=222353,pc3_x100=222329,valid=1
+ADC_BLOCK,seq=3,ms=300,pa4_x100=263,vrefint_x100=150008,pb0_x100=289,pc0_x100=277,pc1_x100=278,pc2_x100=222361,pc3_x100=222358,valid=1
+ADC_BLOCK,seq=4,ms=400,pa4_x100=271,vrefint_x100=150009,pb0_x100=296,pc0_x100=244,pc1_x100=281,pc2_x100=222379,pc3_x100=222333,valid=1
+ADC_BLOCK,seq=5,ms=500,pa4_x100=249,vrefint_x100=149999,pb0_x100=260,pc0_x100=288,pc1_x100=267,pc2_x100=222376,pc3_x100=222437,valid=1
+ADC_BLOCK,valid=0,reason=block_timeout

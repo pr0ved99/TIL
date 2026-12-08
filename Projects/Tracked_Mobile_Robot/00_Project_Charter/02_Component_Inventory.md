@@ -1,5 +1,7 @@
 # Component Inventory
 
+**12/09 주문·입고 추적.** RPLIDAR C1은 디바이스마트에 주문했다. 입고 후 구성품과 첫 스캔을 확인한다. [주문 및 검수 항목](../docs/progress/2026-12-09_progress.md)
+
 11/20 공식 FHAC062923-B 표 대조: F1 **FHAC0002ZXJ30A/32V**, F2 **FHAC0001ZXJA20A/32V**. 설치10A/1A 퓨즈와 명목 비교 충족. 전체 고장 보호협조 PASS와 구분한다.
 
 
@@ -159,7 +161,6 @@ terminal first-article crimp, cavity map, 6x6 continuity/isolation, seal/retenti
 |---|---|
 | BMS | not used with finished RC LiPo pack in this project phase |
 | USB-CAN adapter | CANable V2.0 Pro reported owned 2026-10-22; verify actual device/firmware and CAN communication later, no additional purchase |
-| LiDAR | drivetrain and odometry first |
 | large 5000mAh battery | current 3S LiPo is enough for initial validation |
 
 ## Missing Or Optional

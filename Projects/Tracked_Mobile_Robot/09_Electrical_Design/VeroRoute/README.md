@@ -1,10 +1,27 @@
 # VeroRoute 만능기판 배치 작업 파일
 
-이 폴더는 150 x 100 mm, 55 x 37홀 만능기판의 납땜 전 디지털 배치 검토 파일을 보관한다.
+이 폴더에는 150 × 100 mm, 55 × 37홀 만능기판의 배치도와 실물에서 확인한 배선 기록이 있다.
 
-## 현재 작업 파일
+## 현재 작업 파일 · 2026-12-09 IMU 소켓
 
-- **2026-09-23 현재:** [ENC Conditioning VRT](Tracked_Mobile_Robot_Perfboard_RevC_Estop_Logic_Power_UART_Debug_ENC_Conditioning_WIP.vrt)와
+[VeroRoute 원본 열기](TMR_Perfboard_RevC_IMU_3V3_2026-12-09.vrt) · [배선도 PDF 열기](exports/TMR_Perfboard_RevC_IMU_3V3_2026-12-09.pdf)
+
+| IMU 신호 | 소켓 위치 | 반대쪽 연결 | 확인 근거 |
+|---|---|---|---|
+| VCC_3V3 | C33/R10 · 10번 | NUCLEO CN7-16의 3V3(C13/R28)에서 직접 연결 · Net11 | 12/09 사용자 배선 확인. 빈 소켓과 모듈 장착 상태 모두 GND 기준 +3.31 V |
+| GND | C33/R9 · 9번 | 만능기판 공통 GND · Net5 | 위 전압 측정의 기준 핀 |
+| RST | C33/R3 · 3번 | STM32 PC4 ↔ JDBG_IMU 1번 · Net23 | 9/19 무전원 도통 확인 |
+| INT | C33/R4 · 4번 | STM32 PB1 ↔ JDBG_IMU 2번 · Net24 | 9/19 무전원 도통 확인 |
+| SDA | C33/R7 · 7번 | STM32 PB9 ↔ JDBG_IMU 3번 · Net25 | 9/19 무전원 도통 확인 |
+| SCL | C33/R8 · 8번 | STM32 PB8 ↔ JDBG_IMU 4번 · Net26 | 9/19 무전원 도통 확인 |
+
+도면의 점선 양끝에는 `FW_3V3_SRC`와 `FW_3V3_IMU` 표시가 있다. 두 표시는 인접한 홀에서 같은 3V3 배선을 식별하기 위한 것으로, 실물 전선의 두 끝은 표의 C13/R28과 C33/R10이다. 저장본을 다시 열어 두 핀이 Net11로 이어지고 기존 RST·INT·SDA·SCL의 Net이 유지됨을 확인했다.
+
+9/19 실물 기록에서 디버그 헤더 JDBG_IMU는 6핀(5번 미사용, 6번 GND)이고 기준 VRT에서는 5핀으로 표현된다. 위 네 신호의 위치는 두 자료에서 일치한다. 모듈 장착 후에도 3.31 V를 측정했고 I²C1으로 자이로를 수신했다. USB 전원 재연결 후 첫 표본이 들어오지 않아 기동 응답을 추적한다. RST·INT 핀의 개별 파형 실측은 남아 있다. [9/19 배선 검사 기록](../../docs/plans/2026-09-16_UART_Debug_IMU_Soldering_Sequence_ko.md) · [12/09 측정 기록](../../docs/progress/2026-12-09_progress.md#imu-소켓-전원과-신호-배선)
+
+## 2026-09-23 엔코더 배선 저장본
+
+- [ENC Conditioning VRT](Tracked_Mobile_Robot_Perfboard_RevC_Estop_Logic_Power_UART_Debug_ENC_Conditioning_WIP.vrt)와
   [동일 이름 PDF](exports/Tracked_Mobile_Robot_Perfboard_RevC_Estop_Logic_Power_UART_Debug_ENC_Conditioning_WIP.pdf).
   VRT 02:32 저장/182,515 bytes/SHA `09c1546d04eeaf581bc55ea9717965a56fd6dac742b565f9796924bdf8fbef78`.
   PDF 02:36 export/172,045 bytes. 1kΩ 직렬+15kΩ 풀다운 네 채널, JENC_1/2와 Flying Wire Pad 19개,

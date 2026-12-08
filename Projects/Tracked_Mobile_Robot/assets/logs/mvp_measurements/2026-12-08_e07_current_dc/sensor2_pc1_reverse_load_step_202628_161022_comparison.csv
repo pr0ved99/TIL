@@ -1,0 +1,6 @@
+condition,clamp_min_a_reported,clamp_max_a_reported,adc_seq_start,adc_seq_end,pc1_mean_v,observation
+empty_clamp,-0.001,0,,,,전선을 물리지 않은 상태. 사용자 보고
+battery_disconnected,0.008,0.009,,,,S1 OFF 배터리 분리 상태에서 빨간선 한 가닥을 물린 클램프 표시
+before_load,0.004,0.005,3387,3487,1.658116,S1 OFF 배터리 연결 후 클램프 표시 범위. A4 하강 직전 10초 평균
+load,-0.941,-0.941,3598,3698,1.616694,사용자 보고 클램프 표시. A4 하강 구간 중앙 10초 평균. 두 계기 시각은 별도
+after_return,-0.009,-0.009,3810,3834,1.658103,S1 OFF 후 클램프 표시. 과도 블록 제외 후 A4 복귀 구간 25개 평균

@@ -1,5 +1,7 @@
 # Power Bring-up Photos
 
+[12/09 실물 사진](2026-12-09_ltc3780_module.jpg) · LTC3780 모듈의 각인과 단자 표기. 출력과 전류 제한은 별도 시험한다.
+
 이 폴더는 3S LiPo, fuse, main switch, switched battery rail 검증 사진을 저장한다.
 
 ## Files

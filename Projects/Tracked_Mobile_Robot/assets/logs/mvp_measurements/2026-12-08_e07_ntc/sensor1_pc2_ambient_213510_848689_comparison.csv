@@ -1,0 +1,2 @@
+temperature_t1_c_reported,pc2_dmm_v_reported,pc2_adc_mean_v,pc2_adc_min_v,pc2_adc_max_v,adc_blocks,timing
+27.6,1.620,1.667681,1.651866,1.677751,101,멀티미터를 읽은 시각 미기록. ADC는 USB 연결 후 첫 수집 구간.

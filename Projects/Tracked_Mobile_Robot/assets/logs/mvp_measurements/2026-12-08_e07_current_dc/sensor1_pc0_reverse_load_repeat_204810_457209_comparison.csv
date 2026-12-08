@@ -1,0 +1,4 @@
+condition,clamp_a_reported,adc_seq_start,adc_seq_end,pc0_mean_v,observation
+before_load,,3862,3962,1.658884,재시험 직전 10초 평균. 이 회차 ON 직전 클램프 미보고
+load,+0.936,4027,4127,1.618114,하강 구간 중앙 10초 평균. 클램프 시각은 ADC와 동기화하지 않음
+after_return,+0.020,4193,4217,1.658872,A5 복귀 후 25개 블록 평균. OFF 클램프는 사용자 보고
