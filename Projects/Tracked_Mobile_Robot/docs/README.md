@@ -1,5 +1,7 @@
 # 분야별 문서 색인
 
+**12/11 실물 LiDAR.** RPLIDAR C1을 수령해 동봉 USB 어댑터로 실물 `/scan`을 확인했다. 상자를 가까이 옮기자 앞면이 48.9 cm에서 39.4 cm로 이동했다. 다음은 차체 가배치와 스캔 방향 실측이다. [12/11 스캔·비교 그림](progress/2026-12-11_progress.md)
+
 **12/08 주문 완료.** RevA.3 미실장 PCB 5장과 국내 부품 주문을 완료했다. 기존 NUCLEO의 7채널 연속 수집과 중단 복구를 확인했다. B2 리셋에서는 첫 자이로 표본이 3/3회, USB 전원 재연결에서는 0/3회 수신됐다. [6채널 PC 환산·IMU 기록](progress/2026-12-09_progress.md) [12/08 발주 기록](progress/2026-12-08_progress.md)
 
 **12/02 모니터 쉴드.** 최종 RevA.3의 기본 회로도·배치·배선 PDF와 제조 ZIP, 한 세트 구매 수량표를 연결했다. 발주 전 납기·실물 재고·업체 미리보기가 남았다. [12/02 마감과 재개점](progress/2026-12-02_progress.md) · [발주 수량표](../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/RevA3_Order_BOM_2026-12-01.xlsx)

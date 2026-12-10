@@ -1,5 +1,7 @@
 # 시스템 아키텍처 문서 안내
 
+**12/11 실물 센서 경로.** RPLIDAR C1의 USB 어댑터에서 노트북 ROS 2 Jazzy까지 스캔 수신을 확인했다. 차체에서는 전용 UART로 ESP32-S3에 연결하고 상위 ROS 2로 전달하는 구성을 검토한다. STM32는 기존 IMU와 주행·정지 제어를 담당한다. [실물 스캔·장착 계획](../docs/progress/2026-12-11_progress.md)
+
 **11/27 재개점.** Gazebo GATE-02와 SIM-06 세 채널 재생을 마쳤다. 외부 입력 여섯 핀과 VREFINT의 7채널 DMA 출력을 확인했다. 12/08에 상태 B의 60.2초 연속 수신과 TIM2 중단·복구를 확인했다. [측정 기록](../docs/progress/2026-12-08_progress.md) [7채널 벤치 실측](../docs/verification/50_ADC_DMA_7_Channel_Bench_2026-11-27_ko.md) [현재 인수인계](../docs/handoff/CURRENT_SESSION_CONTEXT.md) [11/24 실측과 재개점](../docs/progress/2026-11-24_progress.md)
 
 **11/20 비실물 대조:** [결과46](../docs/verification/46_MVP_Nonphysical_Closeout_2026-11-20_ko.md) — 부품/선재 기록과 계산·기존 시험 대조 완료. 현재 남은 설계/기록 수용과 실물 증거를 구분하며 이전 날짜의 다음 작업을 재실행하지 않는다.

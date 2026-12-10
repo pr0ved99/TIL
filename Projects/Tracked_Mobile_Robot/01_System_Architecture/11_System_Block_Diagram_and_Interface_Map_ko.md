@@ -1,5 +1,7 @@
 # 시스템 블록 다이어그램과 인터페이스 맵
 
+**12/11 센서 인터페이스.** 벤치에서 확인한 경로는 C1 → USB 어댑터 → 노트북의 ROS 2 Jazzy `/scan`이다. 차체용 후보 경로는 C1 → ESP32-S3의 별도 UART → 무선 → 노트북 ROS 2다. STM32는 IMU를 읽고 구동 명령과 정지를 처리한다. 전원 분기와 UART 핀은 가배치 후 대조한다. [12/11 검증 근거](../docs/progress/2026-12-11_progress.md)
+
 > 문서 역할·상태 대조: **2026-09-30** — 시스템 연결·역할 지도. 배선 완료·펌웨어 설정·제한 검증을 구분한다.
 > [현재 구현·검증 범위와 문서 안내](README.md) · [최신 검증 판정](../docs/verification/05_Final_MVP_Requirements_and_Verification_Matrix_ko.md). 날짜별 과거 수치·판정은 당시 기록이다.
 

@@ -1,5 +1,7 @@
 # TMR ROS 2 시뮬레이션 인터페이스
 
+**실물 LiDAR · 12/11.** RPLIDAR C1을 수령해 동봉 USB 어댑터로 실물 `/scan`을 확인했다. 상자를 가까이 옮기자 앞면이 48.9 cm에서 39.4 cm로 이동했다. 다음은 차체 가배치와 스캔 방향 실측이다. [12/11 스캔·비교 그림](../docs/progress/2026-12-11_progress.md)
+
 SIM-01에서 정한 토픽과 TF 기준, SIM-02에서 작성한 첫 [TMR 모델](src/tmr_description/urdf/tmr.urdf.xacro)을 담고 있다. 첫 TMR 모델은 좌우 궤도를 차동 구동으로 근사한다. Gazebo에서 기본 주행을 확인했다. 가상 LiDAR, 고정 지도와 AMCL 초기화·전진 후 위치 갱신을 확인했다. NAV-02에서 Gazebo 오도메트리로 목표 도착·취소 후 정지·추가 벽 우회를 확인했다. 가상 IMU의 좌·우회전 각속도와 정지를 확인했다. 별도 EKF로 직진·회전을 비교했다. EKF 모드 패키지 런처로 Nav2 연결과 P05 도착을 확인했다. [EKF 주행 근거](../assets/logs/ros2/2026-11-23_tmr_nav_ekf/README.md) [EKF 측정](../assets/logs/ros2/2026-11-23_tmr_ekf_comparison/README.md) [IMU 측정 결과](../assets/logs/ros2/2026-11-23_tmr_imu_turns/result.json) [시뮬레이션 로드맵](../docs/plans/2026-11-17_Ubuntu_Nav2_Simulation_and_RL_Roadmap_ko.md)
 
 독립 Python 2D 환경에서 전후진·회전 명령, 규칙 제어기와 PPO 모델을 실행할 수 있다. RL-04에서는 두 배치와 세 개의 PPO 학습 시드로 주행 결과를 비교했다. RL-05에서는 Gazebo에서 P01 직접 PPO, P05 지도 경로·AMCL·PPO의 도착과 정지를 확인했다. [2D 실습과 독립 평가](rl/README.md#rl-04-독립-평가) · [Gazebo 목표 도착·재현](../docs/verification/48_Simulation_Gate02_2026-11-24_ko.md)
