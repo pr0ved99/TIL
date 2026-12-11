@@ -142,7 +142,7 @@ NUCLEO 보드에서 분압 입력 PA4와 내부 기준 VREFINT를 차례로 읽�
 | --- | --- |
 | **실물 주행**　카펫에서 무선 전후진·회전·정지와 재출발을 관측했습니다. 1 m 시험 두 회차에서 실측은 각각 1,002 mm, 엔코더 추정은 1,002.64 mm와 1,000.95 mm였습니다. | 정밀 직진성과 기계적 제동 거리, 엔코더 전기적 여유와 전체 보호 회로의 수용 근거가 남아 있습니다. [MVP 잔여 항목](docs/verification/46_MVP_Nonphysical_Closeout_2026-11-20_ko.md) |
 | **보드 계측**　외부 입력 여섯 핀과 VREFINT의 DMA 블록 평균을 UART로 수집했습니다. | K1 감지선 보호 방식을 정하고 JLCPCB 미리보기에서 외곽과 147개 홀을 대조했습니다. RevA.3 미실장 PCB 5장과 국내 부품 주문을 마쳤습니다. 기존 NUCLEO에서 60.2초 연속 수신과 타이머 중단·복구를 확인했습니다. BNO085의 첫 자이로 표본은 B2 리셋 3/3회, USB 재연결 0/3회 수신했습니다. [센서 계측·기동 로그](docs/progress/2026-12-09_progress.md) [12/08 발주 기록](docs/progress/2026-12-08_progress.md) · [현재 작업 현황](docs/handoff/CURRENT_SESSION_CONTEXT.md) |
-| **시뮬레이션**　고정 지도와 LiDAR로 위치를 추정하고 Nav2로 벽을 우회했습니다. | 실물 C1은 노트북 USB에서 상자 이동을 포착했습니다. 차체 장착·실차 주행은 후속입니다. [실물 스캔](docs/progress/2026-12-11_progress.md) [ROS 2 실습과 실행 방법](05_ROS2_Integration/README.md) |
+| **시뮬레이션**　고정 지도와 LiDAR로 위치를 추정하고 Nav2로 벽을 우회했습니다. | 차체의 C1에서 ESP32-S3와 공유기를 거쳐 실시간 거리와 왼쪽 방향을 확인했습니다. 실물 odom·IMU 연결과 Nav2 주행이 남았습니다. [실물 스캔·RViz](docs/progress/2026-12-12_progress.md) [ROS 2 실습과 실행 방법](05_ROS2_Integration/README.md) |
 
 <details>
 <summary>이전 검증 기준점과 지상 1 m 기록을 재현하는 방법</summary>

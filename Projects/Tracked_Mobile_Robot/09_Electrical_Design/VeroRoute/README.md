@@ -2,7 +2,23 @@
 
 이 폴더에는 150 × 100 mm, 55 × 37홀 만능기판의 배치도와 실물에서 확인한 배선 기록이 있다.
 
-## 현재 작업 파일 · 2026-12-09 IMU 소켓
+## 현재 작업 파일 · 2026-12-11 RPLIDAR C1 전원과 UART
+
+[편집용 VeroRoute 원본](TMR_Perfboard_RevC_LiDAR_Power_UART_2026-12-11.vrt) · [C1 부품면·납땜면 배선도 PDF](exports/TMR_Perfboard_RevC_LiDAR_Power_UART_2026-12-11.pdf)
+
+| JLIDAR 핀 | 부품면 위치 | 실물에서 연결한 반대쪽 핀 | VeroRoute 네트 |
+|---|---|---|---|
+| 1 · 빨강 · +5 V | C45/R20 | JENC_1 핀 4 · C50/R14 | 13 |
+| 2 · 노랑 · C1 TX | C46/R20 | ESP GPIO15 (RX) · C45/R26 | 30 |
+| 3 · 초록 · C1 RX | C47/R20 | ESP GPIO16 (TX) · C44/R26 | 31 |
+| 4 · 검정 · GND | C48/R20 | JENC_1 핀 1 · C50/R11 | 5 |
+| 5 · 미사용 | C49/R20 | 빈 자리 | 미할당 |
+
+표의 좌표는 커넥터의 실제 핀이다. VeroRoute의 `FW_C1_*` 표시는 바로 옆 홀에서 같은 점퍼의 양 끝을 찾는 데 쓴다. 저장본을 다시 열어 네 연결과 미사용 핀을 확인했다. 실물에서는 신호선 도통 확인 후 ESP가 보낸 `GET_INFO`에 C1이 응답했다. [12/11 실물 결과](../../docs/progress/2026-12-11_progress.md#c1-차체-전원-분기-검토)
+
+12/12에는 이 배선으로 구동 명령 없이 공유기 경유 C1 스캔을 수신했다. 두 엔코더 연결 후 JLIDAR 관측값은 최저 4.95 V, 유지 4.99 V였다. [연속 스캔·측정 조건](../../docs/progress/2026-12-12_progress.md)
+
+## 2026-12-09 IMU 소켓
 
 [VeroRoute 원본 열기](TMR_Perfboard_RevC_IMU_3V3_2026-12-09.vrt) · [배선도 PDF 열기](exports/TMR_Perfboard_RevC_IMU_3V3_2026-12-09.pdf)
 

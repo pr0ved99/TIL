@@ -1,6 +1,7 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="tmr">
   <xacro:arg name="gazebo_drive" default="false"/>
+  <xacro:arg name="physical_c1" default="false"/>
   <!-- Measured assembly inputs and pitch-based rolling distance. SI units. -->
   <xacro:property name="total_mass" value="3.25"/>
   <xacro:property name="track_center_spacing" value="0.233"/>
@@ -126,8 +127,24 @@
   <joint name="laser_joint" type="fixed">
     <parent link="base_link"/>
     <child link="laser_frame"/>
-    <origin xyz="0.065 0 0.045"/>
+    <xacro:if value="$(arg physical_c1)">
+      <!-- C1 base 92.350 mm above ground; optical plane 29.8 mm above base. -->
+      <origin xyz="0.081378 0 ${0.092350 + 0.0298 - body_center_z}" rpy="0 0 ${pi}"/>
+    </xacro:if>
+    <xacro:unless value="$(arg physical_c1)">
+      <origin xyz="0.065 0 0.045"/>
+    </xacro:unless>
   </joint>
+
+  <xacro:if value="$(arg physical_c1)">
+    <!-- The ESP scan uses +X for the same forward ray as the USB driver's -X. -->
+    <link name="c1_live_laser"/>
+    <joint name="c1_live_laser_joint" type="fixed">
+      <parent link="laser_frame"/>
+      <child link="c1_live_laser"/>
+      <origin xyz="0 0 0" rpy="0 0 ${pi}"/>
+    </joint>
+  </xacro:if>
 
   <link name="imu_link"/>
   <joint name="imu_joint" type="fixed">

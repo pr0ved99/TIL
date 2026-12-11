@@ -1,5 +1,7 @@
 # Electrical Design
 
+**12/12 JLIDAR 배선 실측.** [현재 만능기판 원본과 핀표](VeroRoute/README.md) 및 [전원·UART 양면 PDF](VeroRoute/exports/TMR_Perfboard_RevC_LiDAR_Power_UART_2026-12-11.pdf)에 반영한 네 가닥으로 스캔을 수신했다. 엔코더 두 개 연결 시 JLIDAR 유지 전압은 사용자 실측 4.99 V였다. [12/12 기록](../docs/progress/2026-12-12_progress.md)
+
 **12/09 만능기판 IMU 전원.** CN7-16에서 IMU 소켓 VCC까지 연결했고 모듈 장착 후 3.31 V를 측정했다. [현행 배선도 PDF](VeroRoute/exports/TMR_Perfboard_RevC_IMU_3V3_2026-12-09.pdf) · [소켓 핀표와 VRT](VeroRoute/README.md)
 
 **12/08 주문 완료.** RevA.3 미실장 PCB 5장을 JLCPCB에 주문했다. 입고 뒤 제조 도면으로 수량·외관·홀 위치를 대조한다. [12/08 발주 기록](../docs/progress/2026-12-08_progress.md)

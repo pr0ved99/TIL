@@ -1,6 +1,14 @@
 # Current Session Context
 
-**12/11 현재.** RPLIDAR C1을 수령해 동봉 USB 어댑터로 실물 `/scan`을 확인했다. 상자를 가까이 옮기자 앞면이 48.9 cm에서 39.4 cm로 이동했다. 다음은 차체 가배치와 스캔 방향 실측이다. [12/11 스캔·비교 그림](../progress/2026-12-11_progress.md)
+**12/12 · 실물 Wi-Fi 스캔과 차체 왼쪽 방향 확인.** 공유기 STA에서 구동 명령 없이 `/c1_live/scan` 290프레임(순번 2~580)을 수신했다. 순번 108~306의 100프레임에서 Wi-Fi 5.001 Hz, 유선 5.006 Hz였다. 사용자는 RViz에서 실시간 거리 변화와 차체 전진 기준 왼쪽 표적이 `base_link`의 `+Y`에 표시되는 것을 확인했다. [Wi-Fi 수신 원본](../../assets/logs/esp32_uart_bridge/2026-12-12_rplidar_c1_wifi_run01.txt)
+
+**왼쪽 표적 회차.** 새 ROS bag에는 720칸 스캔 282개가 있다. 센서 기준 좌우 90°±15°, 거리 25~45 cm에서 반사점이 나온 스캔은 왼쪽 28개, 오른쪽 8개였다. 마지막 20개에서는 모두 왼쪽에서 관측됐고 같은 조건의 오른쪽 반사점은 0개였다. 이 20개에서 스캔별 Y 중앙값의 중앙값은 +26.4 cm였다. 실물 위치·자세 추정은 후속이며, 현재 RViz의 고정 좌표계는 `base_link`다. [실물 스캔 bag](../../assets/logs/esp32_uart_bridge/2026-12-12_rplidar_c1_wifi_left_target/wifi_scan_0.mcap) · [스캔별 좌우 결과](../../assets/logs/esp32_uart_bridge/2026-12-12_rplidar_c1_wifi_left_target/side_sectors.csv)
+
+**12/12 · 유선 벤치 기록.** RPLIDAR C1 → ESP32-S3 UART → USB → ROS 2 `/c1_live/scan` → RViz까지 확인했다. 사용자가 플래시를 완료했고, 두 바퀴마다 한 프레임을 보내는 설정에서 연속 100프레임(scan 108~306) 발행률은 5.01 Hz였다. 전방 약 43 cm 상자는 원시 각도 0° 부근에서 약 43.3 cm로 관측됐다. 두 엔코더를 연결한 뒤 사용자가 보고한 JLIDAR 전압은 최저 4.95 V, 유지 4.99 V, 시험 종료 뒤 5.00 V였다. [5 Hz 브리지 원본 로그](../../assets/logs/esp32_uart_bridge/2026-12-12_rplidar_c1_usb_5hz.txt) · [전방 상자 기록](../../assets/logs/esp32_uart_bridge/2026-12-12_rplidar_c1_front_box.txt)
+
+**다음 실물 작업은 BNO085 냉기동이다.** 12/09 B2 리셋 3/3회·USB 재연결 0/3회 로그에서 출발해 기동 알림, 설정 요청·응답, 첫 표본 또는 타임아웃을 ADC와 같은 MCU 시각으로 기록한다. 12/14 자재 도착 시 J7·J8을 검사하고 12/15는 냉기동과 별도 부하 제한전원 확인에 쓴다. 12/18은 PCB 수령 목표다. [12/12 마감·재현 절차](../progress/2026-12-12_progress.md) · [일자별 계획](../plans/2026-11-27_TMR_Daily_Plan_ko.md)
+
+**12/11 당시.** RPLIDAR C1을 수령해 동봉 USB 어댑터로 실물 `/scan`을 확인했다. 상자를 가까이 옮기자 앞면이 48.9 cm에서 39.4 cm로 이동했다. 다음은 차체 가배치와 스캔 방향 실측이다. [12/11 스캔·비교 그림](../progress/2026-12-11_progress.md)
 
 **12/09 현재.** 6채널 PC 환산·무효 처리, [1호 보드 입고 시험표](../verification/51_RevA3_First_Board_Inspection_ko.md) 작성, 기존 NUCLEO의 BNO085 정지·수동 회전 수신을 완료했다. B2 리셋에서는 첫 자이로 표본이 3/3회, USB 전원 재연결에서는 0/3회 수신됐다. USB 전원 재연결 때 기동 알림과 자이로 설정 응답을 MCU 시각순으로 기록해 첫 표본이 끊기는 위치를 찾는다. 12/11에는 별도 부하로 제한전원을 확인한다. 조립 쉴드 보정과 차체 장착 IMU 검증은 실물 통합 단계에 남아 있다. [원본·측정 근거](../progress/2026-12-09_progress.md) · [일자별 일정](../plans/2026-11-27_TMR_Daily_Plan_ko.md)
 

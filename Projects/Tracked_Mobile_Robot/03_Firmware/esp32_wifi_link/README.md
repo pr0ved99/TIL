@@ -1,5 +1,11 @@
 # ESP32 Wi-Fi · STM UART 상태와 방향 제어
 
+## C1 스캔 전용 모드 · 2026-12-12
+
+현재 소스의 `C1_INFO_BENCH_MODE=2`는 C1 전용 UART2(460800 bit/s, TX GPIO16, RX GPIO15)를 사용한다. STM32 제어 UART와 구동 명령 처리기는 시작하지 않는다. 공유기 사용 시 비공개 `main/wifi_link_config.h`에 `WIFI_LINK_USE_AP=0`과 해당 네트워크 접속 정보를 지정한다. 첫 `GET /c1/scan` 요청부터 약 60초간 두 회전당 한 프레임을 보낸다. 새 회차는 ESP 재시작 후 수집한다.
+
+모드 1은 USB 콘솔 스캔 벤치, 모드 0은 아래에 기록된 STM32 제어용 경로다. [12/12 기록](../../docs/progress/2026-12-12_progress.md)
+
 STM32의 UART TEL을 브라우저에 전달하고 PING/DISARM 및 ARM과 방향 CMD를 UART 응답·새 TEL과 연결하는 ESP-IDF 프로젝트다.
 
 ## 현재 상태 — 2026-10-24

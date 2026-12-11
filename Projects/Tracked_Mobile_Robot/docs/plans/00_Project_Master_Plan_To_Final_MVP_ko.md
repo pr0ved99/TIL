@@ -1,6 +1,6 @@
 # 최종 MVP까지의 전체 실행 계획
 
-**12/11 현재 진행.** 실물 C1 수령과 노트북 USB 첫 스캔을 완료했다. 다음은 차체 가배치, 스캔 중심 실측과 전원·ESP 연결 설계다. PCB 수령 목표는 12/18이다. [측정과 재개 순서](../progress/2026-12-11_progress.md) · [일자별 계획](2026-11-27_TMR_Daily_Plan_ko.md)
+**12/12 현재 진행.** C1의 차체 가배치·ESP 배선·Wi-Fi 스캔과 RViz 방향 검증을 마쳤다. 다음 실물 벤치는 BNO085 냉기동과 쉴드용 제한전원 확인이다. 12/18 PCB 수령을 목표로 실제 입고에 맞춰 1호 보드 시험을 진행한다. [측정 근거](../progress/2026-12-12_progress.md) · [일자별 계획](2026-11-27_TMR_Daily_Plan_ko.md)
 
 **11/27 재개점.** Gazebo GATE-02와 SIM-06 세 채널 재생을 마쳤다. 외부 입력 여섯 핀과 VREFINT의 7채널 DMA 출력을 확인했다. 집에서는 상태 B의 60초 연속 수신과 TIM2 중단·재시작을 확인한다. [7채널 벤치 실측](../verification/50_ADC_DMA_7_Channel_Bench_2026-11-27_ko.md) [현재 인수인계](../handoff/CURRENT_SESSION_CONTEXT.md) [11/24 실측과 재개점](../progress/2026-11-24_progress.md)
 

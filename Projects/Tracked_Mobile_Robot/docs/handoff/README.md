@@ -1,5 +1,7 @@
 # Handoff Notes
 
+**12/12 재개점.** C1 공유기 경유 스캔·차체 왼쪽 방향 확인을 마쳤다. [다음 세션](NEXT_SESSION_START_PROMPT.md)은 기존 NUCLEO에서 BNO085 냉기동 응답을 추적한다. [12/12 기록](../progress/2026-12-12_progress.md)
+
 **12/08 주문 완료.** PCB·부품 주문 완료. 기존 NUCLEO 60.2초 수집과 복구를 완료했다. 다음 세션은 [IMU 냉기동 설정 응답 추적](NEXT_SESSION_START_PROMPT.md)에서 재개한다. [12/08 발주 기록](../progress/2026-12-08_progress.md)
 
 **12/01 재개점.** J9 전원·역급전과 버스 하네스를 검토한 뒤 제조사 외곽 규칙을 정식 PCB에 적용한다. [12/01 실측과 다음 작업](../progress/2026-12-01_progress.md)

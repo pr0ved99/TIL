@@ -5,5 +5,5 @@ idf_component_register(
     PRIV_REQUIRES
         esp_wifi esp_event esp_netif esp_http_server
         esp_timer esp_system esp_hw_support nvs_flash freertos
-        esp_driver_uart
+        esp_driver_uart esp_rom mbedtls
 )

@@ -1,5 +1,7 @@
 # 펌웨어 앱과 검사 안내
 
+**12/12 ESP32-S3.** C1 전용 UART2에서 받은 스캔을 공유기 STA의 HTTP로 보냈다. [ESP 벤치 설정](esp32_wifi_link/README.md)과 PC 로그를 함께 보관했다. [12/12 기록](../docs/progress/2026-12-12_progress.md)
+
 **12/09 BNO085.** B2 리셋에서는 첫 자이로 표본이 3/3회, USB 전원 재연결에서는 0/3회 수신됐다. USB 재연결에서는 ADC 블록은 이어졌고 자이로에서 1초 타임아웃이 발생했다. [UART 원본과 재개점](../docs/progress/2026-12-09_progress.md)
 
 **11/27 재개점.** Gazebo GATE-02와 SIM-06 세 채널 재생을 마쳤다. 외부 입력 여섯 핀과 VREFINT의 7채널 DMA 출력을 확인했다. 12/08에 상태 B의 60.2초 연속 수신과 TIM2 중단·복구를 확인했다. [측정 기록](../docs/progress/2026-12-08_progress.md) [7채널 벤치 실측](../docs/verification/50_ADC_DMA_7_Channel_Bench_2026-11-27_ko.md) [현재 인수인계](../docs/handoff/CURRENT_SESSION_CONTEXT.md) [11/24 실측과 재개점](../docs/progress/2026-11-24_progress.md)

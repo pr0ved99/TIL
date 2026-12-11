@@ -1,0 +1,31 @@
+I (260) main_task: Calling app_main()
+I (1770) c1_info: Sending GET_INFO
+I (1770) c1_info: GET_INFO OK model=0x41 firmware=1.02 hardware=18
+I (1770) c1_scan: SCAN accepted
+I (2770) c1_scan: window=1 bytes=0
+I (3770) c1_scan: window=2 bytes=0
+I (3950) c1_point: window=3 axis=0 angle=358.86 deg distance=3542.5 mm
+I (3990) c1_point: window=3 axis=180 angle=181.73 deg distance=175.5 mm
+I (4770) c1_scan: window=3 bytes=21504
+I (4800) c1_point: window=4 axis=0 angle=358.38 deg distance=3540.5 mm
+I (4850) c1_point: window=4 axis=180 angle=179.12 deg distance=187.8 mm
+I (5770) c1_scan: window=4 bytes=25472
+I (5820) c1_point: window=5 axis=0 angle=358.33 deg distance=3542.5 mm
+I (5870) c1_point: window=5 axis=180 angle=181.86 deg distance=175.5 mm
+I (6770) c1_scan: window=5 bytes=25600
+I (6820) c1_point: window=6 axis=0 angle=358.38 deg distance=3543.2 mm
+I (6870) c1_point: window=6 axis=180 angle=182.02 deg distance=174.0 mm
+I (7770) c1_scan: window=6 bytes=25472
+I (7810) c1_point: window=7 axis=0 angle=358.45 deg distance=3542.2 mm
+I (7860) c1_point: window=7 axis=180 angle=178.92 deg distance=185.8 mm
+I (8770) c1_scan: window=7 bytes=25472
+I (8810) c1_point: window=8 axis=0 angle=358.42 deg distance=3544.2 mm
+I (8860) c1_point: window=8 axis=180 angle=178.92 deg distance=186.5 mm
+I (9770) c1_scan: window=8 bytes=25472
+I (9810) c1_point: window=9 axis=0 angle=358.80 deg distance=3543.0 mm
+I (9860) c1_point: window=9 axis=180 angle=177.33 deg distance=242.8 mm
+I (10770) c1_scan: window=9 bytes=25472
+I (10810) c1_point: window=10 axis=0 angle=358.22 deg distance=3538.5 mm
+I (10860) c1_point: window=10 axis=180 angle=179.14 deg distance=186.5 mm
+I (11770) c1_scan: window=10 bytes=25600
+I (11770) main_task: Returned from app_main()

@@ -17,6 +17,8 @@
 #include "esp_log.h"
 #include "esp_netif.h"
 #include "esp_random.h"
+#include "esp_rom_crc.h"
+#include "mbedtls/base64.h"
 #include "esp_system.h"
 #include "esp_timer.h"
 #include "esp_wifi.h"
@@ -2807,6 +2809,100 @@ static void stm_uart_rx_task(void *arg)
     }
 }
 
+// 0: STM control, 1: C1 USB console, 2: C1 Wi-Fi scan bench.
+#define C1_INFO_BENCH_MODE 2
+#define C1_FRAME_INTERVAL_SCANS 2U
+#if C1_INFO_BENCH_MODE < 0 || C1_INFO_BENCH_MODE > 2
+#error "C1_INFO_BENCH_MODE must be 0, 1, or 2"
+#endif
+
+typedef struct {
+    unsigned scan;
+    unsigned bins;
+    uint16_t ranges_q2[720];
+} c1_bench_frame_t;
+
+static QueueHandle_t s_c1_wifi_frames;
+static SemaphoreHandle_t s_c1_capture_start;
+
+static esp_err_t c1_scan_get(httpd_req_t *req)
+{
+    // The HTTP server runs this handler serially in its own task.
+    static bool capture_requested;
+    static c1_bench_frame_t frame;
+    static unsigned char encoded[4U * ((sizeof(frame.ranges_q2) + 2U) / 3U) + 1U];
+    static char line[1984];
+
+    if (!capture_requested) {
+        capture_requested = true;
+        xSemaphoreGive(s_c1_capture_start);
+    }
+
+    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    if (xQueuePeek(s_c1_wifi_frames, &frame, 0) != pdTRUE || frame.scan == 0U) {
+        httpd_resp_set_status(req, "204 No Content");
+        return httpd_resp_send(req, NULL, 0);
+    }
+
+    const uint8_t *data = (const uint8_t *)frame.ranges_q2;
+    size_t length = 0;
+    if (mbedtls_base64_encode(encoded, sizeof(encoded), &length,
+                              data, sizeof(frame.ranges_q2)) != 0) {
+        return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "C1 encode failed");
+    }
+
+    encoded[length] = '\0';
+    const uint32_t crc = esp_rom_crc32_le(0, data, sizeof(frame.ranges_q2));
+    int written = snprintf(line, sizeof(line), "C1B1 %u %u %08" PRIx32 " %s\n",
+                           frame.scan, frame.bins, crc, (const char *)encoded);
+    if (written < 0 || (size_t)written >= sizeof(line)) {
+        return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "C1 frame too large");
+    }
+    httpd_resp_set_type(req, "text/plain");
+    return httpd_resp_send(req, line, written);
+}
+
+static void wifi_network_ready(void)
+{
+    if (C1_INFO_BENCH_MODE != 2) {
+        server_start();
+        return;
+    }
+    if (s_server != NULL) {
+        return;
+    }
+
+    httpd_config_t config = HTTPD_DEFAULT_CONFIG();
+    config.stack_size = 6144;
+    config.max_open_sockets = 2;
+    config.max_uri_handlers = 1;
+    config.lru_purge_enable = true;
+    config.recv_wait_timeout = 1;
+    config.send_wait_timeout = 1;
+
+    const httpd_uri_t scan_uri = {
+        .uri = "/c1/scan",
+        .method = HTTP_GET,
+        .handler = c1_scan_get
+    };
+    ESP_ERROR_CHECK(httpd_start(&s_server, &config));
+    ESP_ERROR_CHECK(httpd_register_uri_handler(s_server, &scan_uri));
+
+    esp_netif_ip_info_t info;
+    ESP_ERROR_CHECK(esp_netif_get_ip_info(s_netif, &info));
+    ESP_LOGI(TAG, "C1 scan URL: http://" IPSTR "/c1/scan", IP2STR(&info.ip));
+}
+
+static void wifi_network_down(void)
+{
+    if (C1_INFO_BENCH_MODE != 2) {
+        server_stop();
+    } else if (s_server != NULL) {
+        ESP_ERROR_CHECK(httpd_stop(s_server));
+        s_server = NULL;
+    }
+}
+
 static void wifi_event(
     void *arg, esp_event_base_t base, int32_t id, void *event_data)
 {
@@ -2815,9 +2911,9 @@ static void wifi_event(
 
 #if WIFI_LINK_USE_AP
     if (base == WIFI_EVENT && id == WIFI_EVENT_AP_START) {
-        server_start();
+        wifi_network_ready();
     } else if (base == WIFI_EVENT && id == WIFI_EVENT_AP_STOP) {
-        server_stop();
+        wifi_network_down();
     } else if (base == WIFI_EVENT && id == WIFI_EVENT_AP_STACONNECTED) {
         ESP_LOGI(TAG, "AP client connected");
     } else if (base == WIFI_EVENT && id == WIFI_EVENT_AP_STADISCONNECTED) {
@@ -2827,7 +2923,7 @@ static void wifi_event(
     if (base == WIFI_EVENT && id == WIFI_EVENT_STA_START) {
         ESP_ERROR_CHECK(esp_wifi_connect());
     } else if (base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) {
-        server_stop();
+        wifi_network_down();
         if (s_retry_count < 5U) {
             ++s_retry_count;
             ESP_LOGW(TAG, "STA reconnect attempt %u/5", s_retry_count);
@@ -2837,13 +2933,206 @@ static void wifi_event(
         }
     } else if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) {
         s_retry_count = 0U;
-        server_start();
+        wifi_network_ready();
     }
 #endif
 }
 
+static void c1_print_frames(void *argument)
+{
+    QueueHandle_t frames = (QueueHandle_t)argument;
+    static c1_bench_frame_t frame;
+    static unsigned char encoded[4U * ((sizeof(frame.ranges_q2) + 2U) / 3U) + 1U];
+
+    while (xQueueReceive(frames, &frame, portMAX_DELAY) == pdTRUE) {
+        if (frame.scan == 0U) {
+            break;
+        }
+        const uint8_t *data = (const uint8_t *)frame.ranges_q2;
+        size_t length = 0;
+        if (mbedtls_base64_encode(encoded, sizeof(encoded), &length,
+                                  data, sizeof(frame.ranges_q2)) != 0) {
+            ESP_LOGW("c1_frame", "Could not encode scan %u", frame.scan);
+            continue;
+        }
+        encoded[length] = '\0';
+        uint32_t crc = esp_rom_crc32_le(0, data, sizeof(frame.ranges_q2));
+        printf("C1B1 %u %u %08" PRIx32 " %s\n",
+               frame.scan, frame.bins, crc, (const char *)encoded);
+        fflush(stdout);
+    }
+    vQueueDelete(frames);
+    vTaskDelete(NULL);
+}
+
+static void c1_collect_frames(uart_port_t port)
+{
+    QueueHandle_t frames = s_c1_wifi_frames;
+    if (C1_INFO_BENCH_MODE == 1) {
+        frames = xQueueCreate(1, sizeof(c1_bench_frame_t));
+        if (frames == NULL) {
+            ESP_LOGE("c1_scan", "Frame queue allocation failed");
+            return;
+        }
+        if (xTaskCreate(c1_print_frames, "c1_print", 4096, frames, 1, NULL) != pdPASS) {
+            ESP_LOGE("c1_scan", "Frame output task allocation failed");
+            vQueueDelete(frames);
+            return;
+        }
+    }
+
+    static c1_bench_frame_t frame;
+    uint8_t data[128];
+    uint8_t point[5];
+    size_t used = 0;
+    bool have_scan_start = false;
+    unsigned completed_scans = 0;
+    TickType_t start = xTaskGetTickCount();
+    while (xTaskGetTickCount() - start < pdMS_TO_TICKS(60000)) {
+        int received = uart_read_bytes(port, data, sizeof(data), pdMS_TO_TICKS(50));
+        if (received < 0) {
+            ESP_LOGE("c1_scan", "UART read failed");
+            break;
+        }
+        for (int i = 0; i < received; ++i) {
+            point[used++] = data[i];
+            if (used < sizeof(point)) {
+                continue;
+            }
+
+            unsigned flags = point[0] & 3U;
+            unsigned angle_q6 = (((unsigned)point[2] << 8) | point[1]) >> 1;
+            if ((flags != 1U && flags != 2U) || (point[1] & 1U) == 0U ||
+                angle_q6 >= 360U * 64U) {
+                memmove(point, point + 1, sizeof(point) - 1);
+                used = sizeof(point) - 1;
+                continue;
+            }
+            used = 0;
+            if (flags == 1U) {
+                if (have_scan_start) {
+                    ++completed_scans;
+                    if (completed_scans % C1_FRAME_INTERVAL_SCANS == 0U) {
+                        frame.scan = completed_scans;
+                        xQueueOverwrite(frames, &frame);
+                    }
+                }
+                have_scan_start = true;
+                frame.bins = 0;
+                memset(frame.ranges_q2, 0, sizeof(frame.ranges_q2));
+            }
+
+            unsigned distance_q2 = ((unsigned)point[4] << 8) | point[3];
+            if (have_scan_start && distance_q2 != 0U) {
+                unsigned bin = ((angle_q6 + 16U) / 32U) % 720U;
+                if (frame.ranges_q2[bin] == 0U) {
+                    ++frame.bins;
+                    frame.ranges_q2[bin] = distance_q2;
+                } else if (distance_q2 < frame.ranges_q2[bin]) {
+                    frame.ranges_q2[bin] = distance_q2;
+                }
+            }
+        }
+    }
+
+    // Zero ends USB output and clears the Wi-Fi snapshot.
+    frame.scan = 0U;
+    xQueueOverwrite(frames, &frame);
+    ESP_LOGI("c1_scan", "Capture ended after %u complete revolutions", completed_scans);
+}
+
+static void c1_read_device_info(void)
+{
+    const uart_port_t port = UART_NUM_2;
+    const int tx_pin = 16; // ESP TX -> C1 RX
+    const int rx_pin = 15; // ESP RX <- C1 TX
+    const uart_config_t config = {
+        .baud_rate = 460800,
+        .data_bits = UART_DATA_8_BITS,
+        .parity = UART_PARITY_DISABLE,
+        .stop_bits = UART_STOP_BITS_1,
+        .flow_ctrl = UART_HW_FLOWCTRL_DISABLE,
+        .source_clk = UART_SCLK_DEFAULT
+    };
+
+    const uint8_t request[] = {0xA5, 0x50};
+    const uint8_t descriptor[] = {0xA5, 0x5A, 0x14, 0x00, 0x00, 0x00, 0x04};
+    uint8_t reply[sizeof(descriptor) + 20];
+
+    ESP_ERROR_CHECK(uart_driver_install(port, 8192, 0, 0, NULL, 0));
+    ESP_ERROR_CHECK(uart_param_config(port, &config));
+    ESP_ERROR_CHECK(uart_set_pin(port, tx_pin, rx_pin,
+                    UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE));
+
+    const uint8_t stop_cmd[] = {0xA5, 0x25};
+
+    vTaskDelay(pdMS_TO_TICKS(1500));
+
+    if (uart_write_bytes(port, stop_cmd, sizeof(stop_cmd)) != (int)sizeof(stop_cmd)) {
+        ESP_LOGE("c1_info", "Startup STOP TX failed");
+        return;
+    }
+    ESP_ERROR_CHECK(uart_wait_tx_done(port, pdMS_TO_TICKS(100)));
+
+    vTaskDelay(pdMS_TO_TICKS(100));
+    ESP_ERROR_CHECK(uart_flush_input(port));
+
+    ESP_LOGI("c1_info", "Sending GET_INFO");
+    if (uart_write_bytes(port, request, sizeof(request)) != sizeof(request)) {
+        ESP_LOGI("c1_info", "GET_INFO TX failed");
+        return;
+    }
+
+    int count = uart_read_bytes(port, reply, sizeof(reply), pdMS_TO_TICKS(1000));
+    if (count != (int)sizeof(reply)) {
+        ESP_LOGW("c1_info", "Expected 27 response bytes, received %d", count);
+        return;
+    }
+    if (memcmp(reply, descriptor, sizeof(descriptor)) != 0) {
+        ESP_LOGW("c1_info", "Unexpected response header");
+        ESP_LOG_BUFFER_HEX("c1_info", reply, sizeof(descriptor));
+        return;
+    }
+
+    const uint8_t *info = reply + sizeof(descriptor);
+    ESP_LOGI("c1_info", "GET_INFO OK model=0x%02X firmware=%u.%02u hardware=%u",
+             (unsigned)info[0], (unsigned)info[2],
+             (unsigned)info[1], (unsigned)info[3]);
+
+    const uint8_t scan_cmd[] = {0xA5, 0x20};
+    const uint8_t scan_header[] = {0xA5, 0x5A, 0x05, 0x00, 0x00, 0x40, 0x81};
+    uint8_t header[sizeof(scan_header)];
+
+    if (uart_write_bytes(port, scan_cmd, sizeof(scan_cmd)) != (int)sizeof(scan_cmd)) {
+        ESP_LOGE("c1_scan", "SCAN TX failed");
+        return;
+    }
+
+    int received = uart_read_bytes(port, header, sizeof(header), pdMS_TO_TICKS(2000));
+    if (received == (int)sizeof(header) &&
+        memcmp(header, scan_header, sizeof(header)) == 0) {
+        ESP_LOGI("c1_scan", "SCAN accepted; streaming one frame per %u revolutions for 60 seconds",
+                 C1_FRAME_INTERVAL_SCANS);
+        c1_collect_frames(port);
+    } else {
+        ESP_LOGW("c1_scan", "Unexpected SCAN header, received=%d", received);
+        if (received > 0) {
+            ESP_LOG_BUFFER_HEX("c1_scan", header, received);
+        }
+    }
+
+    if (uart_write_bytes(port, stop_cmd, sizeof(stop_cmd)) != (int)sizeof(stop_cmd)) {
+        ESP_LOGE("c1_scan", "STOP TX failed");
+    }
+}
+
 void app_main(void)
 {
+    if (C1_INFO_BENCH_MODE == 1) {
+        c1_read_device_info();
+        return;
+    }
+
     const size_t ssid_length = strlen(WIFI_LINK_SSID);
     const size_t password_length = strlen(WIFI_LINK_PASSWORD);
 
@@ -2854,32 +3143,47 @@ void app_main(void)
         return;
     }
 
-    s_server_lock = xSemaphoreCreateMutex();
-    s_stm_lock = xSemaphoreCreateMutex();
-    s_wifi_command_queue = xQueueCreate(
-        WIFI_COMMAND_QUEUE_LENGTH,
-        sizeof(wifi_command_request_t));
-    s_wifi_command_result_queue = xQueueCreate(
-        WIFI_COMMAND_RESULT_QUEUE_LENGTH,
-        sizeof(wifi_command_result_t));
+    if (C1_INFO_BENCH_MODE == 2) {
+        s_c1_wifi_frames = xQueueCreate(1, sizeof(c1_bench_frame_t));
+        s_c1_capture_start = xSemaphoreCreateBinary();
+        if (s_c1_wifi_frames == NULL || s_c1_capture_start == NULL) {
+            ESP_LOGE(TAG, "C1 frame queue or start semaphore allocation failed");
+            return;
+        }
+    } else {
+        s_server_lock = xSemaphoreCreateMutex();
+        s_stm_lock = xSemaphoreCreateMutex();
+        s_wifi_command_queue = xQueueCreate(
+            WIFI_COMMAND_QUEUE_LENGTH,
+            sizeof(wifi_command_request_t));
+        s_wifi_command_result_queue = xQueueCreate(
+            WIFI_COMMAND_RESULT_QUEUE_LENGTH,
+            sizeof(wifi_command_result_t));
 
-    if (s_server_lock == NULL || s_stm_lock == NULL ||
-        s_wifi_command_queue == NULL || s_wifi_command_result_queue == NULL) {
-        ESP_LOGE(TAG, "Mutex/command/result queue allocation failed");
-        return;
+        if (s_server_lock == NULL || s_stm_lock == NULL ||
+            s_wifi_command_queue == NULL || s_wifi_command_result_queue == NULL) {
+            ESP_LOGE(TAG, "Mutex/command/result queue allocation failed");
+            return;
+        }
     }
 
     esp_err_t result = nvs_flash_init();
     if (result == ESP_ERR_NVS_NO_FREE_PAGES ||
         result == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        if (C1_INFO_BENCH_MODE == 2) {
+            ESP_LOGE(TAG, "C1 Wi-Fi bench NVS initialization failed: %s", esp_err_to_name(result));
+            return;
+        }
         ESP_ERROR_CHECK(nvs_flash_erase());
         result = nvs_flash_init();
     }
     ESP_ERROR_CHECK(result);
 
-    s_boot_id = esp_random();
-    wifi_control_executor_init(&s_control, s_boot_id);
-    wifi_control_ticket_pool_init(&s_ticket_pool, s_boot_id);
+    if (C1_INFO_BENCH_MODE != 2) {
+        s_boot_id = esp_random();
+        wifi_control_executor_init(&s_control, s_boot_id);
+        wifi_control_ticket_pool_init(&s_ticket_pool, s_boot_id);
+    }
     ESP_ERROR_CHECK(esp_netif_init());
     ESP_ERROR_CHECK(esp_event_loop_create_default());
 
@@ -2918,7 +3222,19 @@ void app_main(void)
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wifi));
 #endif
-    
+
+    if (C1_INFO_BENCH_MODE == 2) {
+#if !WIFI_LINK_USE_AP
+        ESP_ERROR_CHECK(esp_wifi_set_ps(WIFI_PS_NONE));
+#endif
+        ESP_LOGI(TAG, "C1 Wi-Fi bench: waiting for the first GET /c1/scan (%s)",
+                 WIFI_LINK_MODE_NAME);
+        ESP_ERROR_CHECK(esp_wifi_start());
+        xSemaphoreTake(s_c1_capture_start, portMAX_DELAY);
+        c1_read_device_info();
+        return;
+    }
+
     stm_uart_init();
 
     if (xTaskCreate(

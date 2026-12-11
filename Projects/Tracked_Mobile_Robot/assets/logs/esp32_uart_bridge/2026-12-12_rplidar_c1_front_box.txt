@@ -1,0 +1,39 @@
+# RPLIDAR C1 · ESP32-S3 UART 정면 상자 시험
+# 현재 장착 방향에서 사용자가 로봇 정면에 상자를 놓고 axis=0이 앞이라고 확인했다.
+# 비교 로그: 2026-12-12_rplidar_c1_first_decoded_points.txt
+# 원시 0° 부근은 3538.5~3544.2 mm에서 432.0~434.2 mm로 바뀌었다.
+# 별도 USB/ROS 시험에서는 같은 차체 정면이 laser_frame의 −X였다.
+# 사용자가 보고한 라이다 회전 중심에서 정면 상자 앞면까지의 수평 거리는 약 43 cm다.
+# 원시 0° 부근에서 8개 구간 모두 43.20~43.42 cm를 읽어 실측 근삿값과 일치했다.
+# 실측이 근삿값이므로 절대 거리 오차는 산정하지 않았다.
+
+I (1815) c1_info: Sending GET_INFO
+I (1815) c1_info: GET_INFO OK model=0x41 firmware=1.02 hardware=18
+I (1815) c1_scan: SCAN accepted
+I (2815) c1_scan: window=1 bytes=0
+I (3815) c1_scan: window=2 bytes=0
+I (3875) c1_point: window=3 axis=180 angle=177.16 deg distance=237.8 mm
+I (3915) c1_point: window=3 axis=0 angle=357.75 deg distance=432.0 mm
+I (4815) c1_scan: window=3 bytes=24448
+I (4845) c1_point: window=4 axis=180 angle=177.20 deg distance=240.8 mm
+I (4895) c1_point: window=4 axis=0 angle=357.58 deg distance=433.5 mm
+I (5815) c1_scan: window=4 bytes=25472
+I (5825) c1_point: window=5 axis=0 angle=357.41 deg distance=434.2 mm
+I (5875) c1_point: window=5 axis=180 angle=178.69 deg distance=185.2 mm
+I (6815) c1_scan: window=5 bytes=25472
+I (6825) c1_point: window=6 axis=0 angle=357.45 deg distance=433.5 mm
+I (6875) c1_point: window=6 axis=180 angle=178.98 deg distance=183.2 mm
+I (7815) c1_scan: window=6 bytes=25600
+I (7815) c1_point: window=7 axis=0 angle=357.61 deg distance=433.8 mm
+I (7865) c1_point: window=7 axis=180 angle=178.80 deg distance=180.0 mm
+I (8815) c1_scan: window=7 bytes=25472
+I (8825) c1_point: window=8 axis=0 angle=357.27 deg distance=433.8 mm
+I (8875) c1_point: window=8 axis=180 angle=181.02 deg distance=173.0 mm
+I (9815) c1_scan: window=8 bytes=25472
+I (9815) c1_point: window=9 axis=0 angle=357.19 deg distance=434.2 mm
+I (9865) c1_point: window=9 axis=180 angle=180.91 deg distance=175.0 mm
+I (10815) c1_scan: window=9 bytes=25472
+I (10815) c1_point: window=10 axis=0 angle=357.42 deg distance=433.8 mm
+I (10875) c1_point: window=10 axis=180 angle=180.97 deg distance=174.2 mm
+I (11815) c1_scan: window=10 bytes=25600
+I (11815) main_task: Returned from app_main()

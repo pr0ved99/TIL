@@ -1,5 +1,7 @@
 # 전원 분배와 안전 아키텍처
 
+**12/12 C1 보조 전원 분기.** JLIDAR는 XL4015 #2의 JENC_1 쪽 5 V·GND에서 분기했다. 두 엔코더를 연결한 스캔 벤치에서 사용자가 관측한 단자 전압은 최저 4.95 V, 유지 4.99 V였다. 리플·기동 과도는 미측정이다. [현행 배선과 핀표](../09_Electrical_Design/VeroRoute/README.md) · [실측 기록](../docs/progress/2026-12-12_progress.md)
+
 **현재 대조 · 2026-11-19:** [전원 검토43 §9](../docs/verification/43_MVP_Closeout_Evidence_Review_2026-11-19_ko.md#9-후속-판정--전원-근거와-실제-잔여-조건). 현행 USB/buck 분리·두2P 운용 규칙 REQ-POWER-003은 PASS다. 전체 전력 경로 MVP-003과 기존 buck 부하 수용은 각각 PARTIAL/CONDITIONAL PASS로 구분한다. 회로·전원 규칙은 변경하지 않았고 기존 완료 시험을 재개하지 않는다.
 
 > 문서 역할·상태 대조: **2026-09-30** — 현재 전원 분배와 안전 경계. 초기 RevA 경로는 과거 비교 자료로 보존한다.
@@ -486,7 +488,7 @@ Decision:
 현재 후속 항목:
 
 - CAN bus power integration
-- LiDAR power integration
+- 최종 장착에서 LiDAR 전원 분기의 기동 과도·동시 부하 확인
 - ROS2 computer power integration
 - custom power distribution PCB
 - high-load driving

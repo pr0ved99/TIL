@@ -1,5 +1,7 @@
 # Tracked Mobile Robot — 세부 설계부터 최종 완성까지의 실행 계획
 
+**12/12 · R02 실물 기록.** C1 무선 스캔·차체 좌표·RViz 거리와 왼쪽 축을 확인했다. 엔코더 odom·IMU 동시 bag, 취득 시각·지연·단절과 최종 장착 검증은 R02에 남아 있다. 실행 날짜는 [일자별 계획](2026-11-27_TMR_Daily_Plan_ko.md)을 따른다. [12/12 기록](../progress/2026-12-12_progress.md)
+
 **11/27 집 재개점.** 노트북 SIM-06과 GATE-02를 마쳤다. 실물 첫 자율주행 기본 구성은 Nav2이며 PPO는 선택 연구로 남긴다. 외부 입력 여섯 핀과 VREFINT의 7채널 DMA 출력을 확인했다. 집에서는 상태 B의 60초 연속 수신과 TIM2 중단·재시작을 확인한다. [7채널 벤치 실측](../verification/50_ADC_DMA_7_Channel_Bench_2026-11-27_ko.md) [GATE-02 검증](../verification/48_Simulation_Gate02_2026-11-24_ko.md) · [실물 인계](../handoff/NEXT_SESSION_START_PROMPT.md)
 
 첫 실제 ADC 기록(A11~A14)은 보유 NUCLEO-F446RE, 허용 범위의 저전압 시험 입력·임시 배선, 시리얼 연결로 진행한다. 핀과 입력 조건 확인 후 입력 변화에 따른 raw·시간/순번을 PC CSV로 남긴다. 측정용 Shield 제작 전 별도 실물 작업으로 진행할 수 있다. Ubuntu·가상 로봇·Nav2 및 PCB 설계는 이 시험과 독립 착수한다.
