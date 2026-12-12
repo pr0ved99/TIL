@@ -1,0 +1,25 @@
+{
+  "uart_input": "assets/logs/sensor_design/2026-12-12_bno085/ready_cold_usb_run02/uart.log",
+  "sha256": "0e0e1836c0156aa1d16b7ed4496e8a97232a9a71cc1a1b39292cf34ffe7bc59d",
+  "transport": "raw Linux pseudo-terminal, STM32 pacing, localhost ROS 2 Jazzy",
+  "encoder_input": 238,
+  "gyro_input": 235,
+  "received": {
+    "/odom": 237,
+    "/imu/data": 235,
+    "/joint_states": 237,
+    "/tf": 237
+  },
+  "gyro_axes_compared": 705,
+  "gyro_source_seq": [
+    0,
+    234
+  ],
+  "gyro_source_ms": [
+    699,
+    24100
+  ],
+  "gyro_ros_stamp_rate_hz": 10.0,
+  "stationary_odom_matches_tf_and_joints": true,
+  "bridge_uart_tx_bytes": 0
+}

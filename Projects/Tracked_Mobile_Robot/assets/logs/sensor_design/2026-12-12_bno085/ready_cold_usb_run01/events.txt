@@ -1,0 +1,4 @@
+2026-12-12T20:14:51.186+09:00 ARMED Projects/Tracked_Mobile_Robot/assets/logs/sensor_design/2026-12-12_bno085/ready_cold_usb_run01 port_present=False
+2026-12-12T20:17:00.704+09:00 ST-LINK enumerated /dev/ttyACM1
+2026-12-12T20:17:00.708+09:00 VCP open read-only application capture; 115200 8N1
+2026-12-12T20:17:24.728+09:00 capture finished bytes=63506

@@ -1,0 +1,303 @@
+2026-12-12 KST | WASD | saved ESP32 source | native PC + offline Chrome
+No MCU build, flash, serial I/O or physical drive test.
+SHA256  d67f5bd246d244aa43d521ad70e45fb08bd79db7aee271742679b68813ef2162  03_Firmware/esp32_wifi_link/main/wifi_link_main.c
+SHA256  d8cb13ad65e8e967325d0d815e98c28e5f48e594aedb85e23b1a74583e8c53c4  WASD.html
+Browser suites share 46 baseline cases. Unique total = 46 + 13 + 21 + 28 + 10 = 118.
+Chrome rows contain simulated [phase, vx_mmps, w_mradps].
+Chrome sequence: idle, arm, W, W+A, W, release, S+D, Space, arm, W+A, repeat A only.
+
+[test_wifi_wasd_page.js]
+PASS Connection registration sends HELLO only, never ARM/PING/CMD
+PASS No ticket or no startup completion prevents ARM
+PASS Manual ARM consumes one ticket and sends exact contract
+PASS First zero CMD follows matching ARM result and CMD ticket
+PASS No CMD before ARM ACK even if state arrives first
+PASS Zero stream observes 80 ms target and needs fresh one-use tickets
+PASS Repeating a ticket snapshot does not extend its original client deadline
+PASS ARM stays available at the ticket cutoff but a click waits instead of sending
+PASS Short TTL tickets wait for a new ticket to fulfil exactly one manual ARM click
+PASS A delayed browser timer cannot allow a late ARM click to send
+PASS Repeated decreasing TTL snapshots reserve the margin only once
+PASS Zero CMD waits for a new ticket when the send cutoff meets its next interval
+PASS Transit margin blocks a click that would reach a simulated peer after expiry
+PASS IDLE button stays enabled through repeated ticket renewals without sending
+PASS A stale control offer disables ARM instead of keeping an idle button live forever
+PASS Repeated clicks cannot extend the bounded ARM preparation wait
+PASS A fresh offer at the ARM wait deadline is refused even if its timer is delayed
+PASS A control stream gap cancels preparation before a late fresh offer can revive it
+PASS Blur and hidden events cancel an unsent ARM even after focus returns
+PASS DISARM cancels an unsent ARM and leaves it cancelled after its own OK
+PASS PING cannot compete with an unsent manual ARM preparation
+PASS ARM preparation is cancelled by NONE, STOPPING, BLOCKED or a different active owner
+PASS Fault or stale telemetry cancels an unsent ARM before the control snapshot catches up
+PASS Disconnect, offline and boot changes cannot move a waiting ARM into a new session
+PASS A rejected ARM sent after preparation is not retried on subsequent tickets
+PASS ACTIVE keeps the ARM button disabled through changing CMD tickets
+PASS DISARM is enabled during ARM wait and supersedes its pending result
+PASS Blur sends one DISARM; returning focus never auto-arms
+PASS Hidden tab stops; hidden/unfocused ARM is rejected locally
+PASS Stale control stream closes socket even with otherwise live telemetry
+PASS STOPPING and BLOCKED snapshots revoke local stream without auto-retry
+PASS Server rejection of ARM stops intent and requests DISARM
+PASS Failed control result prevents further zero commands
+PASS Wrong boot/session results cannot complete ARM
+PASS Wrong control id cannot complete pending CMD
+PASS Malformed control state or a changed mode closes the connection
+PASS Rejected malformed diagnostic request preserves last valid result
+PASS PING diagnostic still follows request/notice/result flow
+PASS DISARM can preempt a waiting diagnostic PING
+PASS Disconnect/reconnect clears command intent and only sends HELLO
+PASS Old socket events cannot change the new session
+PASS ESP boot change closes and requires a new manual request
+PASS Send exception cancels local intent and starts one reconnect
+PASS Telemetry watchdog preserves last good values on timeout
+PASS Malformed telemetry preserves last data and closes
+PASS Idle never starts ARM/CMD automatically and no speed textbox exists
+46 browser cases PASS; simulated DOM/clock/WebSocket only
+PASS WASD MONITOR, no ARM, zero only and initial zero all reject keys
+PASS WASD all eight signed requests, without a distance goal
+PASS WASD release either key, then the last, including a changed keyup target
+PASS WASD opposite directions and an old pending CMD require zero before moving again
+PASS WASD keyup before ACK cannot be overwritten by the next key
+PASS WASD ignore untrusted, IME, editing, shortcuts and repeats that did not start here
+PASS WASD pointer and keyboard never take over one another
+PASS WASD stop keys, window blur, hidden tab and modifier cancel pending motion
+PASS WASD no restart after loss of ownership, disconnect or stale input
+PASS WASD fresh tickets do not sustain a lost keyboard, repeats never send by themselves
+PASS WASD a repeating key cannot keep a second lost key alive
+PASS WASD releasing the second key does not renew the first
+PASS WASD independent repeats keep both keys alive without bypassing the command interval
+13 WASD cases PASS; mocked browser only
+
+[test_wifi_nonzero_page.js]
+PASS Connection registration sends HELLO only, never ARM/PING/CMD
+PASS No ticket or no startup completion prevents ARM
+PASS Manual ARM consumes one ticket and sends exact contract
+PASS First zero CMD follows matching ARM result and CMD ticket
+PASS No CMD before ARM ACK even if state arrives first
+PASS Zero stream observes 80 ms target and needs fresh one-use tickets
+PASS Repeating a ticket snapshot does not extend its original client deadline
+PASS ARM stays available at the ticket cutoff but a click waits instead of sending
+PASS Short TTL tickets wait for a new ticket to fulfil exactly one manual ARM click
+PASS A delayed browser timer cannot allow a late ARM click to send
+PASS Repeated decreasing TTL snapshots reserve the margin only once
+PASS Zero CMD waits for a new ticket when the send cutoff meets its next interval
+PASS Transit margin blocks a click that would reach a simulated peer after expiry
+PASS IDLE button stays enabled through repeated ticket renewals without sending
+PASS A stale control offer disables ARM instead of keeping an idle button live forever
+PASS Repeated clicks cannot extend the bounded ARM preparation wait
+PASS A fresh offer at the ARM wait deadline is refused even if its timer is delayed
+PASS A control stream gap cancels preparation before a late fresh offer can revive it
+PASS Blur and hidden events cancel an unsent ARM even after focus returns
+PASS DISARM cancels an unsent ARM and leaves it cancelled after its own OK
+PASS PING cannot compete with an unsent manual ARM preparation
+PASS ARM preparation is cancelled by NONE, STOPPING, BLOCKED or a different active owner
+PASS Fault or stale telemetry cancels an unsent ARM before the control snapshot catches up
+PASS Disconnect, offline and boot changes cannot move a waiting ARM into a new session
+PASS A rejected ARM sent after preparation is not retried on subsequent tickets
+PASS ACTIVE keeps the ARM button disabled through changing CMD tickets
+PASS DISARM is enabled during ARM wait and supersedes its pending result
+PASS Blur sends one DISARM; returning focus never auto-arms
+PASS Hidden tab stops; hidden/unfocused ARM is rejected locally
+PASS Stale control stream closes socket even with otherwise live telemetry
+PASS STOPPING and BLOCKED snapshots revoke local stream without auto-retry
+PASS Server rejection of ARM stops intent and requests DISARM
+PASS Failed control result prevents further zero commands
+PASS Wrong boot/session results cannot complete ARM
+PASS Wrong control id cannot complete pending CMD
+PASS Malformed control state or a changed mode closes the connection
+PASS Rejected malformed diagnostic request preserves last valid result
+PASS PING diagnostic still follows request/notice/result flow
+PASS DISARM can preempt a waiting diagnostic PING
+PASS Disconnect/reconnect clears command intent and only sends HELLO
+PASS Old socket events cannot change the new session
+PASS ESP boot change closes and requires a new manual request
+PASS Send exception cancels local intent and starts one reconnect
+PASS Telemetry watchdog preserves last good values on timeout
+PASS Malformed telemetry preserves last data and closes
+PASS Idle never starts ARM/CMD automatically and no speed textbox exists
+46 browser cases PASS; simulated DOM/clock/WebSocket only
+PASS Mode 1 leaves all direction buttons disabled and sends zero only
+PASS Mode 0 connects without ARM or motion until manual input
+PASS Direction held before ACTIVE is ignored; first CMD is zero
+PASS Each direction sends its signed fixed value under the current ticket
+PASS Held motion needs fresh tickets and respects the 80 ms cadence
+PASS Release while old CMD is pending forces zero before a new direction
+PASS Release sends zero on the next eligible CMD without bypassing the interval
+PASS Moving outside the captured button or losing mouse buttons releases to zero
+PASS Pointer cancellation or unexpected capture loss requests DISARM
+PASS Blur and hidden document discard held direction and stop
+PASS Manual DISARM preempts pending motion; delayed ACK cannot restart it
+PASS Motion rejection or ACK failure clears intent and requests DISARM
+PASS Lost owner clears motion even when another session is ACTIVE
+PASS Both turn directions accept signed PWM at the 200 permille boundary
+PASS Fresh offers cannot keep held motion alive with stale, FAULT or excessive PWM telemetry
+PASS A delayed browser timer cannot send more held commands after freshness expires
+PASS Expired ticket does not send motion and release is not replayed on the next ticket
+PASS Synthetic, nonprimary and nonleft input cannot start motion
+PASS An unrelated pointer release cannot change the held command
+PASS Reconnection never restores ARM or held values
+PASS Mode change while holding closes connection and prevents further commands
+21 nonzero browser cases PASS; simulated pointer/DOM/clock/WebSocket only
+
+[test_wifi_distance_page.js]
+PASS Connection registration sends HELLO only, never ARM/PING/CMD
+PASS No ticket or no startup completion prevents ARM
+PASS Manual ARM consumes one ticket and sends exact contract
+PASS First zero CMD follows matching ARM result and CMD ticket
+PASS No CMD before ARM ACK even if state arrives first
+PASS Zero stream observes 80 ms target and needs fresh one-use tickets
+PASS Repeating a ticket snapshot does not extend its original client deadline
+PASS ARM stays available at the ticket cutoff but a click waits instead of sending
+PASS Short TTL tickets wait for a new ticket to fulfil exactly one manual ARM click
+PASS A delayed browser timer cannot allow a late ARM click to send
+PASS Repeated decreasing TTL snapshots reserve the margin only once
+PASS Zero CMD waits for a new ticket when the send cutoff meets its next interval
+PASS Transit margin blocks a click that would reach a simulated peer after expiry
+PASS IDLE button stays enabled through repeated ticket renewals without sending
+PASS A stale control offer disables ARM instead of keeping an idle button live forever
+PASS Repeated clicks cannot extend the bounded ARM preparation wait
+PASS A fresh offer at the ARM wait deadline is refused even if its timer is delayed
+PASS A control stream gap cancels preparation before a late fresh offer can revive it
+PASS Blur and hidden events cancel an unsent ARM even after focus returns
+PASS DISARM cancels an unsent ARM and leaves it cancelled after its own OK
+PASS PING cannot compete with an unsent manual ARM preparation
+PASS ARM preparation is cancelled by NONE, STOPPING, BLOCKED or a different active owner
+PASS Fault or stale telemetry cancels an unsent ARM before the control snapshot catches up
+PASS Disconnect, offline and boot changes cannot move a waiting ARM into a new session
+PASS A rejected ARM sent after preparation is not retried on subsequent tickets
+PASS ACTIVE keeps the ARM button disabled through changing CMD tickets
+PASS DISARM is enabled during ARM wait and supersedes its pending result
+PASS Blur sends one DISARM; returning focus never auto-arms
+PASS Hidden tab stops; hidden/unfocused ARM is rejected locally
+PASS Stale control stream closes socket even with otherwise live telemetry
+PASS STOPPING and BLOCKED snapshots revoke local stream without auto-retry
+PASS Server rejection of ARM stops intent and requests DISARM
+PASS Failed control result prevents further zero commands
+PASS Wrong boot/session results cannot complete ARM
+PASS Wrong control id cannot complete pending CMD
+PASS Malformed control state or a changed mode closes the connection
+PASS Rejected malformed diagnostic request preserves last valid result
+PASS PING diagnostic still follows request/notice/result flow
+PASS DISARM can preempt a waiting diagnostic PING
+PASS Disconnect/reconnect clears command intent and only sends HELLO
+PASS Old socket events cannot change the new session
+PASS ESP boot change closes and requires a new manual request
+PASS Send exception cancels local intent and starts one reconnect
+PASS Telemetry watchdog preserves last good values on timeout
+PASS Malformed telemetry preserves last data and closes
+PASS Idle never starts ARM/CMD automatically and no speed textbox exists
+46 browser cases PASS; simulated DOM/clock/WebSocket only
+PASS distance: manual ARM, first zero and stable post-ARM counts precede a distance request
+PASS distance: all four selections send mm goals under existing one-use tickets and cadence
+PASS distance: target is locked for this ARM and normal directions cannot bypass it
+PASS distance: release before queued target TX sends DISARM and never replays the goal
+PASS distance: release, pointercancel, lost capture, outside, blur and hidden interrupt in flight
+PASS distance: reached TEL waits for matching accepted UART seq, then disarms without restart
+PASS distance: wrong seq, nonzero PWM or another ARM cannot announce completion
+PASS distance: coasting final counts remain separate from cutoff and actual distance is not claimed
+PASS distance: duplicate telemetry generations cannot build a stationary window or refresh its age
+PASS distance: invalid encoder, wrong ARM, moving count, CPS and stale telemetry disable start
+PASS distance: sample clock regression, generation regression and fresh invalid sample stop a running target
+PASS distance: zero-only, untrusted and wrong pointer input cannot start target motion
+PASS distance: failure result, owner loss, stale stream and disconnect never resume a target
+PASS distance: a new manual ARM resets the run lock while preserving the previous trial log
+PASS distance: duplicate reached TEL cannot substitute for 200ms of fresh stationary generations
+PASS distance: telemetry history is bounded with an explicit drop count and sends no logging commands
+PASS distance: a stationary distance button stays enabled during zero CMD ACK and ticket renewal
+PASS distance: trusted hold during pending zero waits for ACK, ticket and the original cadence
+PASS distance: a consumed ticket permits a held request but cannot send without a new ticket
+PASS distance: release while zero ACK is pending cancels before a delayed ACK or ticket can move
+PASS distance: an unsent held request expires at200ms without extending on fresh offers
+PASS distance: delayed timer or direct send cannot transmit an expired unsent hold
+PASS distance: count changes or nonzero CPS while awaiting the first target TX cancel the held request
+PASS distance: plain HTTP copies the complete JSON without a secure Clipboard API or command sends
+PASS distance: secure Clipboard API copies the same report without selecting a fallback field
+PASS distance: clipboard denial or unsupported copy leaves complete text selected with honest failure status
+PASS distance: copy is unavailable with no trials or during active control
+PASS distance: delayed clipboard denial cannot focus a field after a new ARM intent
+28 distance browser cases PASS; simulated DOM/clock/WebSocket/clipboard only
+
+[test_wifi_dashboard_page.js]
+PASS Connection registration sends HELLO only, never ARM/PING/CMD
+PASS No ticket or no startup completion prevents ARM
+PASS Manual ARM consumes one ticket and sends exact contract
+PASS First zero CMD follows matching ARM result and CMD ticket
+PASS No CMD before ARM ACK even if state arrives first
+PASS Zero stream observes 80 ms target and needs fresh one-use tickets
+PASS Repeating a ticket snapshot does not extend its original client deadline
+PASS ARM stays available at the ticket cutoff but a click waits instead of sending
+PASS Short TTL tickets wait for a new ticket to fulfil exactly one manual ARM click
+PASS A delayed browser timer cannot allow a late ARM click to send
+PASS Repeated decreasing TTL snapshots reserve the margin only once
+PASS Zero CMD waits for a new ticket when the send cutoff meets its next interval
+PASS Transit margin blocks a click that would reach a simulated peer after expiry
+PASS IDLE button stays enabled through repeated ticket renewals without sending
+PASS A stale control offer disables ARM instead of keeping an idle button live forever
+PASS Repeated clicks cannot extend the bounded ARM preparation wait
+PASS A fresh offer at the ARM wait deadline is refused even if its timer is delayed
+PASS A control stream gap cancels preparation before a late fresh offer can revive it
+PASS Blur and hidden events cancel an unsent ARM even after focus returns
+PASS DISARM cancels an unsent ARM and leaves it cancelled after its own OK
+PASS PING cannot compete with an unsent manual ARM preparation
+PASS ARM preparation is cancelled by NONE, STOPPING, BLOCKED or a different active owner
+PASS Fault or stale telemetry cancels an unsent ARM before the control snapshot catches up
+PASS Disconnect, offline and boot changes cannot move a waiting ARM into a new session
+PASS A rejected ARM sent after preparation is not retried on subsequent tickets
+PASS ACTIVE keeps the ARM button disabled through changing CMD tickets
+PASS DISARM is enabled during ARM wait and supersedes its pending result
+PASS Blur sends one DISARM; returning focus never auto-arms
+PASS Hidden tab stops; hidden/unfocused ARM is rejected locally
+PASS Stale control stream closes socket even with otherwise live telemetry
+PASS STOPPING and BLOCKED snapshots revoke local stream without auto-retry
+PASS Server rejection of ARM stops intent and requests DISARM
+PASS Failed control result prevents further zero commands
+PASS Wrong boot/session results cannot complete ARM
+PASS Wrong control id cannot complete pending CMD
+PASS Malformed control state or a changed mode closes the connection
+PASS Rejected malformed diagnostic request preserves last valid result
+PASS PING diagnostic still follows request/notice/result flow
+PASS DISARM can preempt a waiting diagnostic PING
+PASS Disconnect/reconnect clears command intent and only sends HELLO
+PASS Old socket events cannot change the new session
+PASS ESP boot change closes and requires a new manual request
+PASS Send exception cancels local intent and starts one reconnect
+PASS Telemetry watchdog preserves last good values on timeout
+PASS Malformed telemetry preserves last data and closes
+PASS Idle never starts ARM/CMD automatically and no speed textbox exists
+46 browser cases PASS; simulated DOM/clock/WebSocket only
+PASS dashboard: initial and disconnected values are unknown, never fabricated zero
+PASS dashboard: PWM is displayed as signed percent and int64 counts retain every digit
+PASS dashboard: invalid encoders suppress CPS and counts without suppressing valid PWM
+PASS dashboard: silent IDLE feed expires on display clock without network traffic
+PASS dashboard: reported stale TEL is withheld immediately and raw JSON remains available
+PASS dashboard: fresh telemetry cannot conceal a stale control stream
+PASS dashboard: FAULT and inconsistent DISARMED PWM do not display a healthy stop
+PASS dashboard: BLOCKED takes precedence over a disarmed zero telemetry headline
+PASS dashboard: zero PWM with nonzero CPS is shown as continuing encoder change
+PASS dashboard: dashboard rendering failure cannot interrupt manual DISARM
+10 dashboard cases PASS; no device, build or flash
+
+[Chrome with mock WebSocket and synthetic browser key events]
+[ 'IDLE', 0, 0 ]
+[ 'ACTIVE', 0, 0 ]
+[ 'ACTIVE', 100, 0 ]
+[ 'ACTIVE', 100, 250 ]
+[ 'ACTIVE', 100, 0 ]
+[ 'ACTIVE', 0, 0 ]
+[ 'ACTIVE', -100, -250 ]
+[ 'IDLE', 0, 0 ]
+[ 'ACTIVE', 0, 0 ]
+[ 'ACTIVE', 100, 250 ]
+[ 'IDLE', 0, 0 ]
+PASS offline Chrome incl. isolated repeats
+
+[test_wifi_distance_page_candidate.py --saved]
+SAVED MAIN PASS {"browser": 67, "baseline_mode_1_existing_c": 43, "mode_1_adapter": 6, "mode_0_adapter": 6, "page_c_initializer": 1, "negative_controls_detected": 2}
+Inputs unchanged. No ESP/STM build, flash or physical motion test.
+SAVED PASS {"distance_browser": 28, "mode_0_main_distance": 5, "mode_1_main_distance": 5, "negative_controls_detected": 2}
+Production unchanged. Actual board builds, timing and link-distance measurements remain pending.
+
+[test_wifi_nonzero_core.py --saved]
+SAVED CORE: baseline_mode_1_parser=15, baseline_mode_1_state=27, baseline_mode_1_executor=17, mode_1_new_vectors=3, mode_0_new_vectors=14, zero_tx_negative_control_detected=1
+PASS. Inputs unchanged; board build/flash and actual UART/PWM remain unverified.

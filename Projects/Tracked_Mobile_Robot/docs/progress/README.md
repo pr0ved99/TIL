@@ -1,5 +1,7 @@
 # 진행 기록
 
+**12/13 · 무선 센서와 만능기판 전체 배선도.** 정지 상태에서 USB와 Wi-Fi 자이로 352개가 일치했다. S1 OFF, LiPo·두 보드 USB 분리. [기록과 재개점](2026-12-13_progress.md) · [Rev C 전체 배선 PDF](../../09_Electrical_Design/VeroRoute/exports/TMR_Perfboard_RevC_CURRENT.pdf)
+
 **12/12 · C1 유선·무선 벤치.** RViz에서 거리 변화와 왼쪽 방향을 확인했다. 무선 290프레임, 별도 왼쪽 표적 282스캔을 저장했다. [실측과 근거](2026-12-12_progress.md)
 
 **12/11 · C1 수령과 USB 첫 스캔.** 동봉 어댑터에서 정면 상자의 거리와 가로 이동을 측정했다. [12/11 기록](2026-12-11_progress.md)

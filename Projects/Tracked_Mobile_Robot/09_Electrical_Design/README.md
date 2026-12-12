@@ -1,8 +1,10 @@
 # Electrical Design
 
-**12/12 JLIDAR 배선 실측.** [현재 만능기판 원본과 핀표](VeroRoute/README.md) 및 [전원·UART 양면 PDF](VeroRoute/exports/TMR_Perfboard_RevC_LiDAR_Power_UART_2026-12-11.pdf)에 반영한 네 가닥으로 스캔을 수신했다. 엔코더 두 개 연결 시 JLIDAR 유지 전압은 사용자 실측 4.99 V였다. [12/12 기록](../docs/progress/2026-12-12_progress.md)
+**[12/13 Rev C 만능기판 전체 배선도](VeroRoute/exports/TMR_Perfboard_RevC_CURRENT.pdf)** · 부품면과 좌우 반전 납땜면에 JLIDAR 전원·UART 네 가닥을 반영했다. JLIDAR 4번은 JENC_1 1번과 한 가닥으로 이어지며 JDBG_UART 직결선은 없다. 3쪽에 핀별 확대도가 있다. [면별 원본 출력과 확인 범위](VeroRoute/exports/README.md)
 
-**12/09 만능기판 IMU 전원.** CN7-16에서 IMU 소켓 VCC까지 연결했고 모듈 장착 후 3.31 V를 측정했다. [현행 배선도 PDF](VeroRoute/exports/TMR_Perfboard_RevC_IMU_3V3_2026-12-09.pdf) · [소켓 핀표와 VRT](VeroRoute/README.md)
+**12/12 JLIDAR 배선 실측.** [현재 만능기판 원본과 핀표](VeroRoute/README.md) 및 [전원·UART 양면 확대도](VeroRoute/exports/TMR_Perfboard_RevC_LiDAR_Power_UART_2026-12-11.pdf)에 반영한 네 가닥으로 스캔을 수신했다. 엔코더 두 개 연결 시 JLIDAR 유지 전압은 사용자 실측 4.99 V였다. [12/12 기록](../docs/progress/2026-12-12_progress.md)
+
+**12/09 만능기판 IMU 전원.** CN7-16에서 IMU 소켓 VCC까지 연결했고 모듈 장착 후 3.31 V를 측정했다. [IMU 전원 상세 PDF](VeroRoute/exports/TMR_Perfboard_RevC_IMU_3V3_2026-12-09.pdf) · [소켓 핀표와 VRT](VeroRoute/README.md)
 
 **12/08 주문 완료.** RevA.3 미실장 PCB 5장을 JLCPCB에 주문했다. 입고 뒤 제조 도면으로 수량·외관·홀 위치를 대조한다. [12/08 발주 기록](../docs/progress/2026-12-08_progress.md)
 
@@ -109,7 +111,7 @@ XL4015 #1 세팅 후 두 보드 연결 상태5.02V 사용자 보고. 앞선 USB�
 - Tool: KiCad 10.0
 - Scope: RevA 기능 연결에 MDD10A DIR/PWM 네 신호의 reset-safe `10 kΩ` pull-down을 반영한 단계
 - Not included: PCB layout, 만능기판 실장 좌표, 실제 하네스 길이·AWG·커넥터 footprint, 제조 승인
-- [현재 만능기판 도면과 핀표](VeroRoute/README.md)에는 NUCLEO CN7-16에서 IMU 소켓으로 직접 연결한 3V3 선이 표시돼 있다. 9/23 기준 엔코더 배선의 좌표·Net·19개 Flying Wire pad와 실물 검사 범위는 [report 28](../docs/verification/28_Encoder_Conditioning_Assembly_and_Electrical_Check_Report_2026-09-23_ko.md)에 있다.
+- [현재 만능기판 도면과 핀표](VeroRoute/README.md)에는 NUCLEO CN7-16에서 IMU 소켓으로 직접 연결한 3V3 선과 JLIDAR 전원·UART 네 가닥이 표시돼 있다. 9/23 기준 엔코더 배선의 좌표·Net·19개 Flying Wire pad와 실물 검사 범위는 [report 28](../docs/verification/28_Encoder_Conditioning_Assembly_and_Electrical_Check_Report_2026-09-23_ko.md)에 있다.
 - 구현: K2 bottom-view 해석 수정 뒤 UART/CTRL/ENC/IMU 헤더 배선 완료. 새 엔코더 조정부
   저항·연결 검사와 JENC_1/2 +5.05V는 사용자 보고 PASS다. 이후 실제 엔코더 네 A/B LOW0V/HIGH 약2.86V와 손회전·좌우 정정 검사를 통과했다. [report 30](../docs/verification/30_Actual_Encoder_and_Power_Bench_Closeout_2026-09-27_ko.md)을 따른다.
 - 전원/E-stop: conditioned PC7 전압 기능과 T004 firmware/PWM PASS. 두 버스바 및
@@ -188,13 +190,13 @@ ERC `0 Errors / 0 Warnings`는 KiCad 연결 규칙 검사를 통과했다는 뜻
 - F1 10 A/F2 1 A 선정값의 실물 식별과 최종 보호 협조; F1 ordered 287/actual 257 대조
 - XL4015 #1/#2 connector/wire current, voltage-drop and temperature release evidence; retain the fixed no-USB buck-only policy
 - MDD10A A=left/M1·B=right/M2와 전진 부호는 reports29/31/32에서 확인. 최종 하네스/기구 통합 후 조건이 바뀐 경우의 대조·양쪽 동시 구동/주행은 미완료
-- BNO085 소켓은 빈 상태와 모듈 장착 상태 모두 3.31 V였다. I²C1으로 자이로를 수신했다. 다음 확인 항목은 USB 전원 재연결 시 자이로 설정에 대한 센서의 응답이다.
+- BNO085 소켓은 빈 상태와 모듈 장착 상태 모두 3.31 V였다. I²C1으로 자이로를 수신했다. 기동 알림을 기다린 뒤 설정한 [허브 재연결 두 회차](../docs/progress/2026-12-13_progress.md)에서 첫 자이로를 확인했다. RST·INT 개별 파형은 미측정이다.
 - 버스바·실제 선재/단자 접속부의 전류·전압강하·온도 적합성; 현재 연결·AWG는 report 27에 기록
 - Powered-motor encoder noise and input-filter validation
 - Conditioned PC7 LOW/HIGH/wire-open 기능은 report 25에서 PASS; LED-loop current, 계측 metadata와 정식 evidence package 보완
 - K1/K2 pickup/drop-out and rail-decay timing, K1 load/thermal/voltage-drop, F1/F2 coordination,
   T005A rail-off 수용 기준·nominal no-auto-motion 전체 판정; rail-sense divider/protection·discrepancy는 post-MVP
-- 12/09 VeroRoute 작업본·PDF와 최종 실물 전체 배선 대조
+- [12/13 VRT와 양면 PDF](VeroRoute/exports/README.md)의 JDBG_IMU 핀 수 차이 해소와 기판 전체 실물 대조
 - K1 main terminal의 as-built 14 AWG와 `280756-4` documented AWG 12~10 범위 사이 released-harness
   coordination; actual high-current loop length와 connector/holder 정격 확인
 

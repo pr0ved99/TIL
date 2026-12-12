@@ -1,0 +1,65 @@
+{
+  "left": {
+    "count": {
+      "wheel": 83,
+      "imu": 83,
+      "filtered": 243,
+      "tf": 243
+    },
+    "filtered_hz": 29.43,
+    "imu_integral_deg": 33.927,
+    "filtered_yaw_change_deg": 33.941,
+    "raw_wheel_yaw_change_deg": 0.0,
+    "max_filtered_vx": 0.0,
+    "max_wheel_vx": 0.0,
+    "filtered_displacement_m": 0.0,
+    "tf_paired": 243,
+    "tf_max_yaw_error_deg": 0.0,
+    "gyro_min": -0.039,
+    "gyro_max": 0.275,
+    "last_gyro_z": 0.0,
+    "last_filtered_wz": -0.0005
+  },
+  "right": {
+    "count": {
+      "wheel": 56,
+      "imu": 56,
+      "filtered": 153,
+      "tf": 153
+    },
+    "filtered_hz": 27.33,
+    "imu_integral_deg": -44.976,
+    "filtered_yaw_change_deg": -45.062,
+    "raw_wheel_yaw_change_deg": 0.0,
+    "max_filtered_vx": 0.0,
+    "max_wheel_vx": 0.0,
+    "filtered_displacement_m": 0.0,
+    "tf_paired": 153,
+    "tf_max_yaw_error_deg": 0.0,
+    "gyro_min": -0.539,
+    "gyro_max": 0.016,
+    "last_gyro_z": 0.0,
+    "last_filtered_wz": -8e-05
+  },
+  "synthetic_forward": {
+    "count": {
+      "wheel": 29,
+      "imu": 29,
+      "filtered": 78,
+      "tf": 78
+    },
+    "filtered_hz": 26.25,
+    "imu_integral_deg": 0.0,
+    "filtered_yaw_change_deg": 0.0,
+    "raw_wheel_yaw_change_deg": 0.0,
+    "max_filtered_vx": 0.009177,
+    "max_wheel_vx": 0.008651,
+    "filtered_displacement_m": 0.025254,
+    "tf_paired": 78,
+    "tf_max_yaw_error_deg": 0.0,
+    "gyro_min": 0.0,
+    "gyro_max": 0.0,
+    "last_gyro_z": 0.0,
+    "last_filtered_wz": 0.0
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "rows": {
+    "filtered": 5083,
+    "imu": 1776,
+    "wheel": 1780,
+    "tf": 5088
+  },
+  "variances": {
+    "gyro_z_variance": 0.0004,
+    "wheel_vx_variance": 0.0025000000000000005
+  }
+}

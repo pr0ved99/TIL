@@ -1,5 +1,7 @@
 # Verification Documentation
 
+**[52 · 무선 센서와 부분 지도](52_Wireless_Sensor_Link_and_Partial_Map_2026-12-13_ko.md)**　USB와 Wi-Fi의 정지 자이로 352개가 일치했다. 시간 처리, 동시 무선 주행과 방 전체 지도는 남았다.
+
 **12/12 실물 센서 검증.** 유선·무선 100프레임 비교, 실시간 정면 거리 및 왼쪽 표적의 별도 282스캔을 기록했다. 로봇의 지도상 자세와 실차 자율주행은 후속 항목이다. [12/12 기록](../progress/2026-12-12_progress.md)
 
 **12/09 · RevA.3 입고 준비.** [빈 기판 검수와 1호 조립 후 첫 측정 기록지](51_RevA3_First_Board_Inspection_ko.md)를 작성했다. 결과는 수령·시험 시 기입한다.

@@ -1,0 +1,24 @@
+{
+  "elf": "stm32_uart_mvp/Debug/stm32_uart_mvp.elf",
+  "sha256": "7afae59b63b54815f0d5bbfbf2eb5e20382acbfcd008db4ae86d5af6fca6f98f",
+  "source_sha256": {
+    "Core/Inc/main.h": "e22d3aa77246964f64d3efb7d4d35117cb1cb12b7cf3584bf3b557ea3d900ed6",
+    "Core/Src/main.c": "c1fc5aa7507f36c104d4ae7d6dad1298f1a918c42e806af682f8c658a8181ce2",
+    "Core/Src/uart_mvp_protocol.c": "75daf5c96877d856a51da92d3f06b978d145531b24b0f3dc1981d7af71a1ad96"
+  },
+  "vectors": {
+    "I2C1_EV_IRQHandler": "0x8001cc5",
+    "I2C1_ER_IRQHandler": "0x8001cd9",
+    "USART1_IRQHandler": "0x8002e39",
+    "USART2_IRQHandler": "0x8002e4d"
+  },
+  "symbols": {
+    "motor_output_init": false,
+    "HAL_TIM_PWM_Start": false,
+    "HAL_ADC_Start_DMA": false,
+    "motor_output_stop_all": true,
+    "uart_mvp_process": true,
+    "link_sensor_process": true,
+    "imu_poll_gyro": true
+  }
+}

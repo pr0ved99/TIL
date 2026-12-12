@@ -85,7 +85,7 @@ void Error_Handler(void);
 #define MOTOR_RIGHT_PWM_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
-
+#define TMR_SENSOR_LINK_BENCH_ENABLED 1U
 /* USER CODE END Private defines */
 
 #ifdef __cplusplus

@@ -17,6 +17,8 @@ Use `PROJECT_MEMORY.md`, older handoffs, and archived conversations only to reso
 ## During Work
 
 - Keep one gate or tightly connected milestone in one conversation.
+- For connected firmware edits, the [firmware guide workflow](../../03_Firmware/tests/README.md#펌웨어-수정-안내서를-남기는-이유)
+  describes how to keep the input instructions, test a temporary copy, and verify the user's saved source.
 - Store logs, captures, PDFs, and diagrams as files, then discuss their paths and relevant excerpts.
 - Do not attach the same image repeatedly. Do not paste complete build logs when the failing or measured section
   is enough.

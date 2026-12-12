@@ -1,0 +1,60 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Global Options:
+    Fixed Frame: odom
+    Background Color: 30; 36; 46
+    Frame Rate: 30
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid (10 cm)
+      Enabled: true
+      Reference Frame: odom
+      Cell Size: 0.1
+      Plane Cell Count: 40
+    - Class: rviz_default_plugins/Axes
+      Name: Start (odom)
+      Enabled: true
+      Reference Frame: odom
+      Length: 0.15
+      Radius: 0.008
+    - Class: rviz_default_plugins/Odometry
+      Name: Odometry trail
+      Enabled: true
+      Topic:
+        Value: /odom
+      Position Tolerance: 0.08
+      Angle Tolerance: 0.20
+      Keep: 60
+      Shape:
+        Value: Arrow
+        Shaft Length: 0.07
+        Shaft Radius: 0.008
+        Head Length: 0.025
+        Head Radius: 0.015
+      Covariance:
+        Value: false
+    - Class: rviz_default_plugins/RobotModel
+      Name: TMR chassis
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Value: /robot_description
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+      Visual Enabled: true
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Measure
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Target Frame: odom
+      Scale: 430
+      Angle: 0
+      X: 0.5
+      Y: 0
+Window Geometry:
+  Width: 1240
+  Height: 750

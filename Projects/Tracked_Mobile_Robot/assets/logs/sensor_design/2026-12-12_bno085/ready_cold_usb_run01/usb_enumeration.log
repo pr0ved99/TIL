@@ -1,0 +1,49 @@
+2026-12-12T20:16:10+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: reset high-speed USB device number 12 using xhci_hcd
+2026-12-12T20:16:10+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: device descriptor read/64, error -71
+2026-12-12T20:16:10+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: device descriptor read/64, error -71
+2026-12-12T20:16:10+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: reset high-speed USB device number 12 using xhci_hcd
+2026-12-12T20:16:10+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: device descriptor read/64, error -71
+2026-12-12T20:16:11+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: device descriptor read/64, error -71
+2026-12-12T20:16:11+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: reset high-speed USB device number 12 using xhci_hcd
+2026-12-12T20:16:11+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: Device not responding to setup address.
+2026-12-12T20:16:11+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: Device not responding to setup address.
+2026-12-12T20:16:11+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: device not accepting address 12, error -71
+2026-12-12T20:16:11+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: reset high-speed USB device number 12 using xhci_hcd
+2026-12-12T20:16:11+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: Device not responding to setup address.
+2026-12-12T20:16:12+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: Device not responding to setup address.
+2026-12-12T20:16:12+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: device not accepting address 12, error -71
+2026-12-12T20:16:12+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: USB disconnect, device number 12
+2026-12-12T20:16:12+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: new high-speed USB device number 16 using xhci_hcd
+2026-12-12T20:16:12+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: device descriptor read/64, error -71
+2026-12-12T20:16:12+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: device descriptor read/64, error -71
+2026-12-12T20:16:13+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: new high-speed USB device number 17 using xhci_hcd
+2026-12-12T20:16:13+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: device descriptor read/64, error -71
+2026-12-12T20:16:13+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: device descriptor read/64, error -71
+2026-12-12T20:16:13+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb usb3-port1: attempt power cycle
+2026-12-12T20:16:13+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: new high-speed USB device number 18 using xhci_hcd
+2026-12-12T20:16:13+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: Device not responding to setup address.
+2026-12-12T20:16:14+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: Device not responding to setup address.
+2026-12-12T20:16:14+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: device not accepting address 18, error -71
+2026-12-12T20:16:14+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: new high-speed USB device number 19 using xhci_hcd
+2026-12-12T20:16:14+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: Device not responding to setup address.
+2026-12-12T20:16:14+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: Device not responding to setup address.
+2026-12-12T20:16:14+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: device not accepting address 19, error -71
+2026-12-12T20:16:14+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb usb3-port1: unable to enumerate USB device
+2026-12-12T20:16:59+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: new high-speed USB device number 20 using xhci_hcd
+2026-12-12T20:16:59+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: New USB device found, idVendor=214b, idProduct=7250, bcdDevice= 1.00
+2026-12-12T20:16:59+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: New USB device strings: Mfr=0, Product=1, SerialNumber=0
+2026-12-12T20:16:59+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1: Product: USB2.0 HUB
+2026-12-12T20:17:00+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1.2: new full-speed USB device number 21 using xhci_hcd
+2026-12-12T20:17:00+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1.2: New USB device found, idVendor=303a, idProduct=1001, bcdDevice= 1.01
+2026-12-12T20:17:00+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1.2: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+2026-12-12T20:17:00+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1.2: Product: USB JTAG/serial debug unit
+2026-12-12T20:17:00+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1.2: Manufacturer: Espressif
+2026-12-12T20:17:00+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1.2: SerialNumber: 20:6E:F1:B4:B5:5C
+2026-12-12T20:17:00+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: cdc_acm 3-1.2:1.0: ttyACM0: USB ACM device
+2026-12-12T20:17:00+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1.3: new full-speed USB device number 22 using xhci_hcd
+2026-12-12T20:17:00+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1.3: New USB device found, idVendor=0483, idProduct=374b, bcdDevice= 1.00
+2026-12-12T20:17:00+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1.3: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+2026-12-12T20:17:00+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1.3: Product: STM32 STLink
+2026-12-12T20:17:00+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1.3: Manufacturer: STMicroelectronics
+2026-12-12T20:17:00+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: usb 3-1.3: SerialNumber: 066AFF495051727187255228
+2026-12-12T20:17:00+09:00 pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx kernel: cdc_acm 3-1.3:1.2: ttyACM1: USB ACM device

@@ -1,0 +1,73 @@
+{
+  "scope": "First PC WebSocket callback minus PC read of USB line end, by (rx_ms,seq). PC epoch comparison includes buffering and scheduling.",
+  "window_rows_1_based": [
+    365,
+    366
+  ],
+  "pc_gap_ms": 404.643,
+  "esp_gap_ms": 60,
+  "esp_max_gap_ms": 62,
+  "pc_gaps_above_100ms": 1,
+  "subsequent_burst_rows": [
+    366,
+    372
+  ],
+  "burst_span_ms": 0.883,
+  "unique_paired": 352,
+  "relative_ms_min_median_max": [
+    14.749,
+    56.272,
+    374.767
+  ],
+  "relative_above_250ms": 2,
+  "example": [
+    {
+      "row": 365,
+      "rx_ms": 177730,
+      "seq": 138,
+      "esp_age_ms": 31,
+      "usb_elapsed_ms": 219121.149,
+      "pc_ws_minus_usb_ms": 69.775
+    },
+    {
+      "row": 367,
+      "rx_ms": 177830,
+      "seq": 139,
+      "esp_age_ms": 51,
+      "usb_elapsed_ms": 219221.157,
+      "pc_ws_minus_usb_ms": 374.767
+    },
+    {
+      "row": 368,
+      "rx_ms": 177930,
+      "seq": 140,
+      "esp_age_ms": 11,
+      "usb_elapsed_ms": 219321.16,
+      "pc_ws_minus_usb_ms": 274.765
+    },
+    {
+      "row": 370,
+      "rx_ms": 178030,
+      "seq": 141,
+      "esp_age_ms": 31,
+      "usb_elapsed_ms": 219421.168,
+      "pc_ws_minus_usb_ms": 174.757
+    },
+    {
+      "row": 372,
+      "rx_ms": 178130,
+      "seq": 142,
+      "esp_age_ms": 51,
+      "usb_elapsed_ms": 219521.156,
+      "pc_ws_minus_usb_ms": 75.768
+    },
+    {
+      "row": 373,
+      "rx_ms": 178230,
+      "seq": 143,
+      "esp_age_ms": 11,
+      "usb_elapsed_ms": 219621.162,
+      "pc_ws_minus_usb_ms": 36.762
+    }
+  ]
+}

@@ -103,6 +103,19 @@ typedef struct {
 
 static SemaphoreHandle_t s_stm_lock;
 static stm_telemetry_t s_stm_telemetry;
+
+#define STM_GYRO_STALE_MS 250U
+typedef struct {
+    uint32_t rx_ms;
+    uint32_t seq;
+    int32_t x;
+    int32_t y;
+    int32_t z;
+    uint64_t received_ms;
+    bool valid;
+} stm_gyro_t;
+
+static stm_gyro_t s_stm_gyro;
 static uint32_t s_stm_tel_count;
 /* RX task publishes a static string; s_stm_lock protects the pointer. */
 static const char *s_stm_startup_status = "SETTLE";
@@ -261,14 +274,14 @@ static const char PAGE[] =
     "<p id='startup' class='status-item'>부팅 응답 새 상태 확인 대기</p><p id='control' class='status-item'>제어 상태 수신 대기</p></div>\n"
     "<div class='main-grid'>\n"
     "<section class='card' aria-label='주행 제어'><div class='card-head'><h2>주행 제어</h2><button id='ping' type='button' disabled>PING · 연결 확인</button></div>\n"
-    "<p class='sub-note'>ARM 후 방향 버튼을 누르는 동안만 움직입니다.</p>\n"
+    "<p class='sub-note'>ARM 후 조종 창을 선택한 상태에서 WASD를 누르세요. 두 키를 조합할 수 있습니다.</p>\n"
     "<div class='arm-row'><button id='arm' type='button' disabled>ARM · 속도 0</button><button id='disarm' type='button' disabled>DISARM · 제어 해제</button></div>\n"
     "<div class='direction-grid'>\n"
-    "<button id='forward' type='button' disabled>↑ 전진</button><button id='reverse' type='button' disabled>↓ 후진</button>\n"
-    "<button id='left' type='button' disabled>↶ 좌회전</button><button id='right' type='button' disabled>↷ 우회전</button>\n"
+    "<button id='forward' type='button' disabled>W ↑ 전진</button><button id='reverse' type='button' disabled>S ↓ 후진</button>\n"
+    "<button id='left' type='button' disabled>A ↶ 좌회전</button><button id='right' type='button' disabled>D ↷ 우회전</button>\n"
     "<p class='hold-label'>누르는 동안<br>방향 입력</p></div>\n"
     "<p id='motion_hint' class='log-box'>방향 입력 대기</p>\n"
-    "<p class='sub-note foot-note'>방향 버튼 해제 → 속도 0 요청 · DISARM → 제어 해제<br>전진/후진 ±100 mm/s · 회전 ±500 mrad/s 요청값</p>\n"
+    "<p class='sub-note foot-note'>마지막 키나 버튼 해제 → 속도 0 요청 · Space / Esc → DISARM<br>요청값 · 전후진 ±100 mm/s · 제자리 ±500 mrad/s · 이동 중 회전 ±250 mrad/s</p>\n"
     "<p class='sub-note foot-note'>멈추지 않거나 예상 밖으로 움직이면 물리 S0를 사용하세요.</p>\n"
     "<details class='command-log' open><summary>명령 처리 상태</summary><p id='command_notice' class='log-box'>명령 송신 대기</p><p id='command_result' class='log-box'>명령 결과 수신 대기</p></details>\n"
     "</section>\n"
@@ -333,7 +346,7 @@ static const char PAGE[] =
     "}\n"
     "function distanceReady(){\n"
     " const now=performance.now();\n"
-    " return distanceTrial===null&&motionReady()&&!releaseZero&&\n"
+    " return distanceTrial===null&&motion===null&&motionReady()&&!releaseZero&&\n"
     "  distanceSample(latestTel)&&distanceZero(latestTel)&&distanceStill!==null&&distanceStill.span>=100&&\n"
     "  now-distanceStill.rx+latestTel.stm_age_ms<250;\n"
     "}\n"
@@ -461,7 +474,9 @@ static const char PAGE[] =
     " const encoder=fresh&&r.encoder_valid;\n"
     " const controlFresh=online&&offer!==null&&now-offerAt<200;\n"
     " let label='연결 대기 · 실제 정지 확인',tone='warn',detail='새 STM 데이터를 기다립니다.';\n"
-    " if(online&&!hasTel)label='STM TEL 수신 대기';\n"
+    " if(online&&r&&r.startup_state==='MONITOR'){\n"
+    "  label='LiDAR 통신 시험 · 조종 비활성';detail='STM UART 꺼짐 · 스캔은 RViz에서 확인';\n"
+    " }else if(online&&!hasTel)label='STM TEL 수신 대기';\n"
     " else if(hasTel&&!fresh){label='TEL 지연 · 현재 동작 확인 필요';detail='요약값 표시 보류 · 진단 JSON은 마지막 수신값입니다.';}\n"
     " else if(fresh){\n"
     "  detail='STM '+r.state+' / '+r.reason;\n"
@@ -501,8 +516,15 @@ static const char PAGE[] =
     "}\n"
     "function dashboardTick(){refreshDashboard();setTimeout(dashboardTick,250);}\n"
     "\n"
+    "const DRIVE_KEY_TIMEOUT_MS=1200;\n"
     "function motionReady(){\n"
-    " const age=performance.now()-latestTelAt;\n"
+    " const now=performance.now();\n"
+    " if(motion&&motion.keys){\n"
+    "  for(const seenAt of motion.keys.values()){\n"
+    "   if(now-seenAt>=DRIVE_KEY_TIMEOUT_MS)return false;\n"
+    "  }\n"
+    " }\n"
+    " const age=now-latestTelAt;\n"
     " return connected()&&intent&&focused()&&controlId>0&&nextId<=4294967295&&\n"
     "  offer!==null&&offer.zero_only===false&&offer.phase==='ACTIVE'&&\n"
     "  offer.owner_session===session&&offer.control_id===controlId&&performance.now()-offerAt<200&&\n"
@@ -514,8 +536,53 @@ static const char PAGE[] =
     "}\n"
     "function clearMotion(){\n"
     " const old=motion;motion=null;releaseZero=false;\n"
-    " if(old){try{old.button.releasePointerCapture(old.pointer);}catch(error){/* already released */}}\n"
+    " if(old&&old.button){try{old.button.releasePointerCapture(old.pointer);}catch(error){/* already released */}}\n"
     "}\n"
+    "function applyDriveKeys(keys){\n"
+    " if(!motionReady()){stopLocal(true);return;}\n"
+    " const w=keys.has('KeyW'),s=keys.has('KeyS'),a=keys.has('KeyA'),d=keys.has('KeyD');\n"
+    " if(!keys.size||(w&&s)||(a&&d)){\n"
+    "  clearMotion();releaseZero=true;\n"
+    " }else{\n"
+    "  const vx=w?100:s?-100:0;\n"
+    "  const turn=vx===0?500:250;\n"
+    "  motion={keys,button:null,pointer:null,vx,w:a?turn:d?-turn:0,distance_mm:0};\n"
+    " }\n"
+    " sendCommand('CMD');updateButtons();\n"
+    "}\n"
+    "window.addEventListener('keydown',event=>{\n"
+    " if(!event.isTrusted)return;\n"
+    " const code=event.code;\n"
+    " if(code==='Space'||code==='Escape'){\n"
+    "  event.preventDefault();stopLocal(true);return;\n"
+    " }\n"
+    " if(event.ctrlKey||event.altKey||event.metaKey||event.shiftKey||event.isComposing||\n"
+    "    code==='Tab'||event.target?.isContentEditable||\n"
+    "    ['INPUT','TEXTAREA','SELECT'].includes(event.target?.tagName)){\n"
+    "  if(motion&&motion.keys)stopLocal(true);\n"
+    "  return;\n"
+    " }\n"
+    " if(!['KeyW','KeyA','KeyS','KeyD'].includes(code))return;\n"
+    " if(releaseZero||distanceTrial!==null||(motion&&!motion.keys)||!motionReady())return;\n"
+    " event.preventDefault();\n"
+    " const keys=motion?motion.keys:new Map();\n"
+    " if(event.repeat){\n"
+    "  if(keys.has(code))keys.set(code,performance.now());\n"
+    "  return;\n"
+    " }\n"
+    " if(keys.has(code))return;\n"
+    " keys.set(code,performance.now());\n"
+    " applyDriveKeys(keys);\n"
+    "});\n"
+    "window.addEventListener('keyup',event=>{\n"
+    " if(!event.isTrusted)return;\n"
+    " if(event.code==='Space'){event.preventDefault();return;}\n"
+    " if(!motion||!motion.keys||!motion.keys.has(event.code))return;\n"
+    " event.preventDefault();\n"
+    " if(!motionReady()){stopLocal(true);return;}\n"
+    " motion.keys.delete(event.code);\n"
+    " applyDriveKeys(motion.keys);\n"
+    "});\n"
     "function beginMotion(event,name){\n"
     " if(!event.isTrusted||event.button!==0||event.isPrimary===false||motion!==null||releaseZero||!motionReady())return;\n"
     " const distance=name==='distance_move';\n"
@@ -592,9 +659,12 @@ static const char PAGE[] =
     " distanceUpdate();\n"
     " const canMove=motionReady()&&!releaseZero&&distanceTrial===null;\n"
     " for(const button of motionButtons)button.disabled=!canMove||(motion!==null&&motion.button!==button);\n"
+    " const keys=motion&&motion.keys;\n"
     " motionHint.textContent=offer&&offer.zero_only?'속도 0 전용 · 방향 입력 비활성':\n"
-    "  releaseZero?'속도 0 응답 대기':motion?'누르는 동안 명령 전송 · 놓으면 속도 0':\n"
-    "  canMove?'방향 버튼을 누르는 동안 명령 전송':'ARM 후 ACTIVE에서 방향 입력 가능';\n"
+    "  releaseZero?'속도 0 응답 대기':\n"
+    "  keys?'입력 '+[...keys.keys()].map(k=>k.slice(-1)).join('+')+' · Space로 제어 해제':\n"
+    "  motion?'누르는 동안 명령 전송 · 놓으면 속도 0':\n"
+    "  canMove?'WASD 또는 방향 버튼으로 조종':'ARM 후 ACTIVE에서 방향 입력 가능';\n"
     " let refreshAt=Infinity;\n"
     " if(ready&&pending===null&&performance.now()<nextPingAt)refreshAt=nextPingAt;\n"
     " if(!arm.disabled)refreshAt=Math.min(refreshAt,offerAt+200);\n"
@@ -691,7 +761,8 @@ static const char PAGE[] =
     " const deadline=performance.now()+Math.max(0,r.ttl_ms-TICKET_SEND_MARGIN_MS);\n"
     " ticketDeadline=offer&&offer.ticket===r.ticket?Math.min(ticketDeadline,deadline):deadline;\n"
     " offer=r;offerAt=performance.now();\n"
-    " control.textContent='제어 상태 · '+r.phase+(r.zero_only?' · 속도 0 전용':' · 방향 입력 모드');\n"
+    " control.textContent=latestTel&&latestTel.startup_state==='MONITOR'?'수신 전용 · 조종 비활성':\n"
+    "  '제어 상태 · '+r.phase+(r.zero_only?' · 속도 0 전용':' · 방향 입력 모드');\n"
     " if(intent&&(['STOPPING','BLOCKED'].includes(r.phase)||(r.phase==='IDLE'&&controlId>0)))stopLocal(false);\n"
     " if(intent&&controlId>0&&(r.owner_session!==session||r.control_id!==controlId))stopLocal(true);\n"
     " tryWaitingArm();\n"
@@ -755,7 +826,8 @@ static const char PAGE[] =
     " };\n"
     " if(!s||typeof s!=='object'||Array.isArray(s)||\n"
     "  !['ESP_ONLY','STM_UART'].includes(s.source)||!['AP','STA'].includes(s.mode)||\n"
-    "  !['SETTLE','SYNC_WAIT','WAIT_DISARM_ACK','WAIT_PONG','READY','FAILED'].includes(s.startup_state)||\n"
+    "  !['SETTLE','SYNC_WAIT','WAIT_DISARM_ACK','WAIT_PONG','READY','FAILED','MONITOR'].includes(s.startup_state)||\n"
+    "  (s.startup_state==='MONITOR'&&s.source!=='ESP_ONLY')||\n"
     "  !u32(s.boot_id)||!ms(s.uptime_ms)||!u32(s.free_heap_bytes)||!u32(s.tel_count)||\n"
     "  !u32(s.stm_age_limit_ms)||s.stm_age_limit_ms===0||\n"
     "  typeof s.stm_connected!=='boolean'||typeof s.stm_stale!=='boolean'||\n"
@@ -848,11 +920,13 @@ static const char PAGE[] =
 static int status_json(char *json, size_t capacity)
 {
     stm_telemetry_t tel;
+    stm_gyro_t gyro;
     uint32_t tel_count;
     const char *startup_state;
 
     xSemaphoreTake(s_stm_lock, portMAX_DELAY);
     tel = s_stm_telemetry;
+    gyro = s_stm_gyro;
     tel_count = s_stm_tel_count;
     startup_state = s_stm_startup_status;
     xSemaphoreGive(s_stm_lock);
@@ -861,6 +935,19 @@ static int status_json(char *json, size_t capacity)
     const uint64_t uptime_ms = (uint64_t)esp_timer_get_time() / 1000U;
     const uint64_t age_ms = tel.valid ? uptime_ms - tel.rx_ms : 0U;
     const bool fresh = tel.valid && age_ms <= STM_TEL_STALE_MS;
+    char gyro_json[144] = "null";
+    if (fresh && gyro.valid && uptime_ms - gyro.received_ms <= STM_GYRO_STALE_MS) {
+        const int n = snprintf(
+            gyro_json, sizeof gyro_json,
+            "{\"rx_ms\":%" PRIu32 ",\"seq\":%" PRIu32
+            ",\"x_mrad_s\":%" PRIi32 ",\"y_mrad_s\":%" PRIi32
+            ",\"z_mrad_s\":%" PRIi32 ",\"age_ms\":%" PRIu64 "}",
+            gyro.rx_ms, gyro.seq, gyro.x, gyro.y, gyro.z,
+            uptime_ms - gyro.received_ms);
+        if (n <= 0 || (size_t)n >= sizeof gyro_json) {
+            return -1;
+        }
+    }
     int length;
 
     if (!tel.valid) {
@@ -882,7 +969,7 @@ static int status_json(char *json, size_t capacity)
             "\"left_count\":null,\"right_count\":null,"
             "\"encoder_arm_valid\":null,\"encoder_arm_seq\":null,"
             "\"batt_mv\":null,\"battery_available\":false,"
-            "\"drop\":null,\"err\":null}",
+            "\"drop\":null,\"err\":null,\"gyro\":null}",
             WIFI_LINK_MODE_NAME, s_boot_id, uptime_ms,
             esp_get_free_heap_size(), startup_state, STM_TEL_STALE_MS);
     } else {
@@ -904,7 +991,7 @@ static int status_json(char *json, size_t capacity)
             "\"left_count\":\"%" PRId64 "\",\"right_count\":\"%" PRId64 "\","
             "\"encoder_arm_valid\":%s,\"encoder_arm_seq\":%" PRIu32 ","
             "\"batt_mv\":null,\"battery_available\":false,"
-            "\"drop\":%" PRIu32 ",\"err\":%" PRIu32 "}",
+            "\"drop\":%" PRIu32 ",\"err\":%" PRIu32 ",\"gyro\":%s}",
             WIFI_LINK_MODE_NAME, s_boot_id, uptime_ms,
             esp_get_free_heap_size(), startup_state,
             fresh ? "true" : "false", fresh ? "false" : "true",
@@ -915,7 +1002,7 @@ static int status_json(char *json, size_t capacity)
             tel.encoder_valid ? "true" : "false", tel.encoder_t_ms,
             tel.left_count, tel.right_count,
             tel.encoder_arm_valid ? "true" : "false", tel.encoder_arm_seq,
-            tel.drop, tel.err);
+            tel.drop, tel.err, gyro_json);
     }
 
     if (length < 0 || (size_t)length >= capacity) {
@@ -1382,7 +1469,7 @@ static void server_stop(void)
     }
 }
 
-static void server_start(void)
+static void server_start(uint16_t max_clients)
 {
     xSemaphoreTake(s_server_lock, portMAX_DELAY);
     if (s_server != NULL) {
@@ -1392,7 +1479,7 @@ static void server_start(void)
 
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
     config.stack_size = 6144;
-    config.max_open_sockets = WS_MAX_CLIENTS;
+    config.max_open_sockets = max_clients;
     config.lru_purge_enable = true;
     config.recv_wait_timeout = 2;
     config.send_wait_timeout = 2;
@@ -2625,8 +2712,44 @@ static bool stm_startup_handle_response(const char *line)
     return true;
 }
 
+static void stm_accept_gyro(const char *line)
+{
+    stm_gyro_t gyro = {0};
+    unsigned fields = 0U;
+    for (const char *p = line; *p; ++p) {
+        if (*p == ',') {
+            ++fields;
+        }
+    }
+    if (fields != 5U ||
+        !stm_parse_u32_field(line, "rx_ms=", &gyro.rx_ms) ||
+        !stm_parse_u32_field(line, "seq=", &gyro.seq) || gyro.seq > UINT8_MAX ||
+        !stm_parse_i32_field(line, "x_mrad_s=", &gyro.x) ||
+        !stm_parse_i32_field(line, "y_mrad_s=", &gyro.y) ||
+        !stm_parse_i32_field(line, "z_mrad_s=", &gyro.z) ||
+        gyro.x < -64000 || gyro.x > 63998 ||
+        gyro.y < -64000 || gyro.y > 63998 ||
+        gyro.z < -64000 || gyro.z > 63998) {
+        return;
+    }
+
+    gyro.received_ms = (uint64_t)esp_timer_get_time() / 1000U;
+    gyro.valid = true;
+    xSemaphoreTake(s_stm_lock, portMAX_DELAY);
+    const uint32_t delta = gyro.rx_ms - s_stm_gyro.rx_ms;
+    if (!s_stm_gyro.valid || (delta > 0U && delta <= INT32_MAX)) {
+        s_stm_gyro = gyro;
+    }
+    xSemaphoreGive(s_stm_lock);
+}
+
 static void stm_uart_handle_line(const char *line)
 {
+    if (strncmp(line, "IMU_GYRO,", 9U) == 0) {
+        stm_accept_gyro(line);
+        return;
+    }
+
     if (wifi_control_handle_response(line)) {
         return;
     }
@@ -2655,6 +2778,10 @@ static void stm_uart_handle_line(const char *line)
     parsed.valid = true;
 
     xSemaphoreTake(s_stm_lock, portMAX_DELAY);
+    if (s_stm_telemetry.valid &&
+        (uint32_t)(parsed.t_ms - s_stm_telemetry.t_ms) > INT32_MAX) {
+        s_stm_gyro.valid = false;
+    }
     s_stm_telemetry = parsed;
     const wifi_control_tel_t tel = {
         .state = strcmp(parsed.state, "ARMED") == 0 ? WIFI_CONTROL_STM_ARMED :
@@ -2809,12 +2936,23 @@ static void stm_uart_rx_task(void *arg)
     }
 }
 
-// 0: STM control, 1: C1 USB console, 2: C1 Wi-Fi scan bench.
-#define C1_INFO_BENCH_MODE 2
-#define C1_FRAME_INTERVAL_SCANS 2U
-#if C1_INFO_BENCH_MODE < 0 || C1_INFO_BENCH_MODE > 2
-#error "C1_INFO_BENCH_MODE must be 0, 1, or 2"
+// 0: STM control, 1: C1 USB, 2: C1 Wi-Fi, 3: C1 Wi-Fi + dashboard
+#define C1_INFO_BENCH_MODE 3
+#define C1_COMBINED_STM_UART 1
+#define C1_WIFI_ENABLED (C1_INFO_BENCH_MODE >= 2)
+#define C1_FRAME_INTERVAL_SCANS (C1_WIFI_ENABLED ? 1U : 2U)
+#define C1_WIFI_CAPTURE_MS 0U
+
+#if C1_INFO_BENCH_MODE < 0 || C1_INFO_BENCH_MODE > 3
+#error "C1_INFO_BENCH_MODE must be 0, 1, 2 or 3"
 #endif
+#if C1_COMBINED_STM_UART != 0 && C1_COMBINED_STM_UART != 1
+#error "C1_COMBINED_STM_UART must be 0 or 1"
+#endif
+#if C1_INFO_BENCH_MODE == 3 && WIFI_UART_PARTIAL_TEST_MODE != 0U
+#error "Disable the UART partial test in combined mode"
+#endif
+
 
 typedef struct {
     unsigned scan;
@@ -2862,44 +3000,52 @@ static esp_err_t c1_scan_get(httpd_req_t *req)
     return httpd_resp_send(req, line, written);
 }
 
+static httpd_handle_t s_c1_server;
+
 static void wifi_network_ready(void)
 {
+    const bool combined = C1_INFO_BENCH_MODE == 3;
     if (C1_INFO_BENCH_MODE != 2) {
-        server_start();
-        return;
+        server_start(combined ? 2U : WS_MAX_CLIENTS);
     }
-    if (s_server != NULL) {
+    if (!C1_WIFI_ENABLED || s_c1_server != NULL) {
         return;
     }
 
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
     config.stack_size = 6144;
-    config.max_open_sockets = 2;
+    config.max_open_sockets = combined ? 1U : 2U;
     config.max_uri_handlers = 1;
     config.lru_purge_enable = true;
     config.recv_wait_timeout = 1;
     config.send_wait_timeout = 1;
+    if (combined) {
+        config.server_port = 8080;
+        config.ctrl_port = ESP_HTTPD_DEF_CTRL_PORT + 1U;
+    }
 
     const httpd_uri_t scan_uri = {
         .uri = "/c1/scan",
         .method = HTTP_GET,
         .handler = c1_scan_get
     };
-    ESP_ERROR_CHECK(httpd_start(&s_server, &config));
-    ESP_ERROR_CHECK(httpd_register_uri_handler(s_server, &scan_uri));
+    ESP_ERROR_CHECK(httpd_start(&s_c1_server, &config));
+    ESP_ERROR_CHECK(httpd_register_uri_handler(s_c1_server, &scan_uri));
 
     esp_netif_ip_info_t info;
     ESP_ERROR_CHECK(esp_netif_get_ip_info(s_netif, &info));
-    ESP_LOGI(TAG, "C1 scan URL: http://" IPSTR "/c1/scan", IP2STR(&info.ip));
+    ESP_LOGI(TAG, "C1 scan URL: http://" IPSTR ":%u/c1/scan",
+             IP2STR(&info.ip), (unsigned)config.server_port);
 }
 
 static void wifi_network_down(void)
 {
     if (C1_INFO_BENCH_MODE != 2) {
         server_stop();
-    } else if (s_server != NULL) {
-        ESP_ERROR_CHECK(httpd_stop(s_server));
-        s_server = NULL;
+    }
+    if (s_c1_server != NULL) {
+        ESP_ERROR_CHECK(httpd_stop(s_c1_server));
+        s_c1_server = NULL;
     }
 }
 
@@ -2987,8 +3133,10 @@ static void c1_collect_frames(uart_port_t port)
     size_t used = 0;
     bool have_scan_start = false;
     unsigned completed_scans = 0;
-    TickType_t start = xTaskGetTickCount();
-    while (xTaskGetTickCount() - start < pdMS_TO_TICKS(60000)) {
+    const uint32_t capture_ms = C1_WIFI_ENABLED ? C1_WIFI_CAPTURE_MS : 60000U;
+    const TickType_t limit_ticks = pdMS_TO_TICKS(capture_ms);
+    const TickType_t start = xTaskGetTickCount();
+    while(capture_ms == 0U || (TickType_t)(xTaskGetTickCount() - start) < limit_ticks) {    
         int received = uart_read_bytes(port, data, sizeof(data), pdMS_TO_TICKS(50));
         if (received < 0) {
             ESP_LOGE("c1_scan", "UART read failed");
@@ -3111,7 +3259,7 @@ static void c1_read_device_info(void)
     int received = uart_read_bytes(port, header, sizeof(header), pdMS_TO_TICKS(2000));
     if (received == (int)sizeof(header) &&
         memcmp(header, scan_header, sizeof(header)) == 0) {
-        ESP_LOGI("c1_scan", "SCAN accepted; streaming one frame per %u revolutions for 60 seconds",
+        ESP_LOGI("c1_scan", "SCAN accepted; streaming one frame per %u revolutions",
                  C1_FRAME_INTERVAL_SCANS);
         c1_collect_frames(port);
     } else {
@@ -3124,6 +3272,15 @@ static void c1_read_device_info(void)
     if (uart_write_bytes(port, stop_cmd, sizeof(stop_cmd)) != (int)sizeof(stop_cmd)) {
         ESP_LOGE("c1_scan", "STOP TX failed");
     }
+}
+
+static void c1_capture_task(void *arg)
+{
+    (void)arg;
+    if (xSemaphoreTake(s_c1_capture_start, portMAX_DELAY) == pdTRUE) {
+        c1_read_device_info();
+    }
+    vTaskDelete(NULL);
 }
 
 void app_main(void)
@@ -3143,14 +3300,16 @@ void app_main(void)
         return;
     }
 
-    if (C1_INFO_BENCH_MODE == 2) {
+    if (C1_WIFI_ENABLED) {
         s_c1_wifi_frames = xQueueCreate(1, sizeof(c1_bench_frame_t));
         s_c1_capture_start = xSemaphoreCreateBinary();
         if (s_c1_wifi_frames == NULL || s_c1_capture_start == NULL) {
             ESP_LOGE(TAG, "C1 frame queue or start semaphore allocation failed");
             return;
         }
-    } else {
+    } 
+    
+    if (C1_INFO_BENCH_MODE != 2) {
         s_server_lock = xSemaphoreCreateMutex();
         s_stm_lock = xSemaphoreCreateMutex();
         s_wifi_command_queue = xQueueCreate(
@@ -3170,7 +3329,7 @@ void app_main(void)
     esp_err_t result = nvs_flash_init();
     if (result == ESP_ERR_NVS_NO_FREE_PAGES ||
         result == ESP_ERR_NVS_NEW_VERSION_FOUND) {
-        if (C1_INFO_BENCH_MODE == 2) {
+        if (C1_WIFI_ENABLED) {
             ESP_LOGE(TAG, "C1 Wi-Fi bench NVS initialization failed: %s", esp_err_to_name(result));
             return;
         }
@@ -3223,34 +3382,40 @@ void app_main(void)
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wifi));
 #endif
 
-    if (C1_INFO_BENCH_MODE == 2) {
+    if (C1_INFO_BENCH_MODE == 3) {
+        if (xTaskCreate(c1_capture_task, "c1_capture", 4096, NULL, 3, NULL) != pdPASS) {
+            ESP_LOGE(TAG, "C1 capture task allocation failed");
+            return;
+        }
+    }
+
+    if (C1_INFO_BENCH_MODE == 0 ||
+        (C1_INFO_BENCH_MODE == 3 && C1_COMBINED_STM_UART)) {
+        stm_uart_init();
+        if (xTaskCreate(stm_uart_rx_task, "stm_uart_rx", 6144, NULL, 5, NULL) != pdPASS) {
+            ESP_LOGE(TAG, "STM UART RX task allocation failed");
+            return;
+        }
+        ESP_LOGI(TAG, "Wi-Fi + STM UART RX: mode=%s boot_id=%" PRIu32,
+                 WIFI_LINK_MODE_NAME, s_boot_id);
+    } else if (C1_INFO_BENCH_MODE == 3) {
+        s_stm_startup_status = "MONITOR";
+        ESP_LOGI(TAG, "C1 + dashboard: MONITOR, STM UART disabled");
+    }
+
 #if !WIFI_LINK_USE_AP
-        ESP_ERROR_CHECK(esp_wifi_set_ps(WIFI_PS_NONE));
+    ESP_ERROR_CHECK(esp_wifi_set_ps(WIFI_PS_NONE));
 #endif
-        ESP_LOGI(TAG, "C1 Wi-Fi bench: waiting for the first GET /c1/scan (%s)",
-                 WIFI_LINK_MODE_NAME);
-        ESP_ERROR_CHECK(esp_wifi_start());
+    if (C1_WIFI_ENABLED) {
+        ESP_LOGI(TAG, "Waiting for the first GET /c1/scan (%s)", WIFI_LINK_MODE_NAME);
+    }
+    ESP_ERROR_CHECK(esp_wifi_start());
+
+    if (C1_INFO_BENCH_MODE == 2) {
         xSemaphoreTake(s_c1_capture_start, portMAX_DELAY);
         c1_read_device_info();
         return;
     }
-
-    stm_uart_init();
-
-    if (xTaskCreate(
-            stm_uart_rx_task, "stm_uart_rx",
-            6144, NULL, 5, NULL) != pdPASS) {
-        ESP_LOGE(TAG, "STM UART RX task allocation failed");
-        return;
-    }
-
-    ESP_LOGI(TAG, "Wi-Fi + STM UART RX: mode=%s boot_id=%" PRIu32,
-             WIFI_LINK_MODE_NAME, s_boot_id);
-#if !WIFI_LINK_USE_AP
-    ESP_ERROR_CHECK(esp_wifi_set_ps(WIFI_PS_NONE));
-    ESP_LOGI(TAG, "Wi-Fi power save disabled for control latency");
-#endif
-    ESP_ERROR_CHECK(esp_wifi_start());
 
     for (;;) {
         vTaskDelay(pdMS_TO_TICKS(CONTROL_PUMP_MS));

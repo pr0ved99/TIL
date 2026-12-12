@@ -1,0 +1,14 @@
+{
+  "bag_scans": 289,
+  "tf_matched_scans": 289,
+  "duration_s": 57.42,
+  "rate_hz": 5.016,
+  "valid_points_range": [
+    309,
+    411
+  ],
+  "ekf_yaw_change_range_deg": [
+    -0.87,
+    0.03
+  ]
+}

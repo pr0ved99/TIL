@@ -1,0 +1,29 @@
+Native PC only, candidate
+PASS sensor link PC mock normal
+PASS sensor link PC mock busy
+PASS sensor link PC mock timeout
+PASS sensor link PC mock bus_error
+PASS sensor link PC mock oversize
+PASS sensor link PC mock mismatch
+PASS sensor link PC mock silent
+PASS sensor link PC mock boot_fail
+PASS sensor link PC mock wrap
+PASS sensor link PC mock delayed
+PASS sensor link PC mock estop
+PASS sensor link PC mock multi
+PASS monitor MONITOR ESP_ONLY 0 None
+PASS normal READY STM_UART 23 DISARM
+PASS estop READY STM_UART 23 ESTOP_ACTIVE
+PASS no_ack FAILED STM_UART 23 BOOT
+PASS no_pong FAILED STM_UART 22 DISARM
+PASS stale READY STM_UART 13 DISARM
+PASS response before TEL before gyro, copied latest pending sample
+PASS 50 ms across wrap retained and 51 ms discarded
+PASS reinit and invalid queue inputs
+PASS gyro JSON snapshots, independent expiry, malformed input, wrap, duplicate and restart
+PASS saved USB gyro rows matched in status JSON: 350
+PASS ESP native: 9 PAGE: 8 baseline: 46 JSON max: 787
+46 browser cases PASS; simulated DOM/clock/WebSocket only
+21 nonzero browser cases PASS; simulated pointer/DOM/clock/WebSocket only
+21 W5 + 22 adapter cases PASS; no ESP build / real UART / RTOS concurrency evidence
+13 WASD cases PASS; mocked browser only

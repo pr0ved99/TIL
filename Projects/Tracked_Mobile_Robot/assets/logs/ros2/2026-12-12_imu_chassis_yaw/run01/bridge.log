@@ -1,0 +1,3 @@
+[INFO] [1797075587.576590402] [live_encoder_odom]: Listening for STM32 USB encoder and gyro data
+[INFO] [1797075587.577609370] [live_encoder_odom]: Receiving encoder samples at STM32 ms=24581
+[WARN] [1797075587.676289976] [live_encoder_odom]: Sequence or STM32 clock discontinuity

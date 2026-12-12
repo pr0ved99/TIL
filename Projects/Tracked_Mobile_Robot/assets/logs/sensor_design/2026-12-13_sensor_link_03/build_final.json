@@ -1,0 +1,111 @@
+{
+  "test": "SENSOR-LINK-03",
+  "inspected_at": "2026-12-13T01:34:08.638599+09:00",
+  "scope": "Local outputs and saved sources, no device readback. User reports both builds OK.",
+  "branch": "agent/dual-encoder-bringup",
+  "head": "72c48aee8baf5627e9deab005ed30d790cb17bbd",
+  "dirty": true,
+  "files": {
+    "stm32_uart_mvp/Core/Inc/uart_mvp_protocol.h": {
+      "sha256": "7944c27b7c61df7c075cf0a5c49c4b98c4fc86de76bd3208c21bc0d3695efa52",
+      "bytes": 711,
+      "mtime": "2026-12-13T01:29:21.909428+09:00"
+    },
+    "stm32_uart_mvp/Core/Src/uart_mvp_protocol.c": {
+      "sha256": "f0f7f32f8df912ffcd89e29f77ca59111b3db941d62b8d40ede88edc6953245e",
+      "bytes": 43965,
+      "mtime": "2026-12-13T01:24:25.985514+09:00"
+    },
+    "stm32_uart_mvp/Core/Src/main.c": {
+      "sha256": "f88ae63d83bc96eb7915270c2b8dd37e1f98b1cd200ad8f62a740bd0ba24d40d",
+      "bytes": 36657,
+      "mtime": "2026-12-13T01:16:52.033753+09:00"
+    },
+    "esp32_wifi_link/main/wifi_link_main.c": {
+      "sha256": "7461e1fa721e9c7168930f40a813234afeaccf7413b9b6f3dd6e32dfb8ba2cf4",
+      "bytes": 151921,
+      "mtime": "2026-12-13T01:21:29.703402+09:00"
+    },
+    "stm32_uart_mvp/Core/Inc/main.h": {
+      "sha256": "e22d3aa77246964f64d3efb7d4d35117cb1cb12b7cf3584bf3b557ea3d900ed6",
+      "bytes": 2921,
+      "mtime": "2026-12-13T00:03:20.580685+09:00"
+    },
+    "stm32_uart_mvp/Debug/Core/Src/main.o": {
+      "sha256": "6c0bff6f909358c0509f8c679bc5f3f97faff6b34a23915cbb799e206dfb1c31",
+      "bytes": 1256816,
+      "mtime": "2026-12-13T01:31:16.880226+09:00"
+    },
+    "stm32_uart_mvp/Debug/Core/Src/uart_mvp_protocol.o": {
+      "sha256": "90608ca1b98cabb11c4015ed82bfb524fc9d31f58cf3d469ff872e93af9d0ee4",
+      "bytes": 1271976,
+      "mtime": "2026-12-13T01:31:16.887077+09:00"
+    },
+    "stm32_uart_mvp/Debug/stm32_uart_mvp.elf": {
+      "sha256": "cedc066ec311b0ef333f72a3d1a1c1adf3296267f46de989ffda64ee183d39a2",
+      "bytes": 1431248,
+      "mtime": "2026-12-13T01:31:17.044673+09:00"
+    },
+    "esp32_wifi_link/build/esp-idf/main/CMakeFiles/__idf_main.dir/wifi_link_main.c.obj": {
+      "sha256": "f8b4da08ea3a170c64b4165631958e5c878083b68174d71837f3af2b57ba34a2",
+      "bytes": 382296,
+      "mtime": "2026-12-13T01:26:40.143531+09:00"
+    },
+    "esp32_wifi_link/build/esp32_wifi_link.elf": {
+      "sha256": "5d49a9206fecadfe9f9a0241c8b643913fe3605ef1abe7152226e3134496e8fa",
+      "bytes": 9257960,
+      "mtime": "2026-12-13T01:26:53.303118+09:00"
+    },
+    "esp32_wifi_link/build/esp32_wifi_link.bin": {
+      "sha256": "7cacad4c4cbe5b00f20baf8991aca15614a12ca20dbd980e755b82549068db17",
+      "bytes": 913136,
+      "mtime": "2026-12-13T01:26:53.621833+09:00"
+    }
+  },
+  "settings": {
+    "TMR_SENSOR_LINK_BENCH_ENABLED": 1,
+    "TMR_ADC_BENCH_ENABLED": 0,
+    "MOTOR_OUTPUT_PIN_TEST_ENABLED": 0,
+    "MOTOR_FAULT_INJECTION_TEST_ENABLED": 0,
+    "C1_COMBINED_STM_UART": 1,
+    "C1_INFO_BENCH_MODE": 3,
+    "WIFI_UART_PARTIAL_TEST_MODE": 0,
+    "WIFI_LINK_USE_AP": 0
+  },
+  "stm_vectors": {
+    "I2C1_EV_IRQHandler": "0x8001cc5",
+    "I2C1_ER_IRQHandler": "0x8001cd9",
+    "USART1_IRQHandler": "0x8002e49",
+    "USART2_IRQHandler": "0x8002e5d"
+  },
+  "stm_symbols_present": [
+    "uart_mvp_queue_gyro",
+    "s_tx_gyro",
+    "s_tx_gyro_len",
+    "s_tx_gyro_ms",
+    "uart_tx_poll",
+    "imu_poll_gyro",
+    "link_sensor_process",
+    "motor_output_stop_all",
+    "uart_mvp_process"
+  ],
+  "stm_symbols_absent": [
+    "HAL_TIM_PWM_Start",
+    "motor_output_init",
+    "HAL_ADC_Start_DMA"
+  ],
+  "stm_main_references_gyro": true,
+  "stm_header_newer_than_elf": false,
+  "esp_symbols_present": [
+    "s_stm_gyro",
+    "stm_accept_gyro",
+    "status_json",
+    "stm_uart_rx_task",
+    "stm_parse_tel",
+    "stm_startup_step",
+    "c1_capture_task"
+  ],
+  "esp_bin_digest_verified": true,
+  "esp_embedded_elf_sha256": "5d49a9206fecadfe9f9a0241c8b643913fe3605ef1abe7152226e3134496e8fa",
+  "idf_version": "v6.0.2"
+}

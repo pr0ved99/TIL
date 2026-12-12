@@ -2,9 +2,11 @@
 
 이 폴더에는 150 × 100 mm, 55 × 37홀 만능기판의 배치도와 실물에서 확인한 배선 기록이 있다.
 
-## 현재 작업 파일 · 2026-12-11 RPLIDAR C1 전원과 UART
+## 현재 배선도 · 2026-12-13 전체 기판과 RPLIDAR C1
 
-[편집용 VeroRoute 원본](TMR_Perfboard_RevC_LiDAR_Power_UART_2026-12-11.vrt) · [C1 부품면·납땜면 배선도 PDF](exports/TMR_Perfboard_RevC_LiDAR_Power_UART_2026-12-11.pdf)
+**[전체 배선도 PDF · 부품면, 좌우 반전 납땜면, C1 확대도](exports/TMR_Perfboard_RevC_CURRENT.pdf)** · [면별 출력과 검증 범위](exports/README.md)
+
+[12/13 편집용 VeroRoute 원본](TMR_Perfboard_RevC_LiDAR_Power_UART_2026-12-13.vrt) · [C1 전원·UART 확대도만 보기](exports/TMR_Perfboard_RevC_LiDAR_Power_UART_2026-12-11.pdf)
 
 | JLIDAR 핀 | 부품면 위치 | 실물에서 연결한 반대쪽 핀 | VeroRoute 네트 |
 |---|---|---|---|
@@ -14,7 +16,11 @@
 | 4 · 검정 · GND | C48/R20 | JENC_1 핀 1 · C50/R11 | 5 |
 | 5 · 미사용 | C49/R20 | 빈 자리 | 미할당 |
 
-표의 좌표는 커넥터의 실제 핀이다. VeroRoute의 `FW_C1_*` 표시는 바로 옆 홀에서 같은 점퍼의 양 끝을 찾는 데 쓴다. 저장본을 다시 열어 네 연결과 미사용 핀을 확인했다. 실물에서는 신호선 도통 확인 후 ESP가 보낸 `GET_INFO`에 C1이 응답했다. [12/11 실물 결과](../../docs/progress/2026-12-11_progress.md#c1-차체-전원-분기-검토)
+**GND 점퍼는 JLIDAR 4번과 JENC_1 1번 사이의 한 가닥이다.** JDBG_UART 3번은 기존 공통 GND(Net 5)에 연결돼 있다. JLIDAR로 가는 별도 직결선은 없다. [기존 GND 도통 검사](../../docs/verification/28_Encoder_Conditioning_Assembly_and_Electrical_Check_Report_2026-09-23_ko.md)
+
+[12/11 저장본](TMR_Perfboard_RevC_LiDAR_Power_UART_2026-12-11.vrt)에서는 VeroRoute가 같은 Net의 점퍼 표시를 자동으로 연결해 Pad19에서 LiDAR까지 긴 점선을 그렸다. 12/13에는 LiDAR GND만 두 핀 사이의 실선으로 표시했다. 선이 꺾이거나 다른 선과 교차하는 곳에 추가 접점은 없다.
+
+표의 좌표는 커넥터의 실제 핀이다. +5 V와 UART에 남긴 `FW_C1_*` 표시는 바로 옆 홀에서 같은 점퍼의 양 끝을 찾는 데 쓴다. 저장본을 다시 열어 네 연결과 미사용 핀을 확인했다. 실물에서는 신호선 도통 확인 후 ESP가 보낸 `GET_INFO`에 C1이 응답했다. [12/11 실물 결과](../../docs/progress/2026-12-11_progress.md#c1-차체-전원-분기-검토)
 
 12/12에는 이 배선으로 구동 명령 없이 공유기 경유 C1 스캔을 수신했다. 두 엔코더 연결 후 JLIDAR 관측값은 최저 4.95 V, 유지 4.99 V였다. [연속 스캔·측정 조건](../../docs/progress/2026-12-12_progress.md)
 
@@ -33,7 +39,7 @@
 
 도면의 점선 양끝에는 `FW_3V3_SRC`와 `FW_3V3_IMU` 표시가 있다. 두 표시는 인접한 홀에서 같은 3V3 배선을 식별하기 위한 것으로, 실물 전선의 두 끝은 표의 C13/R28과 C33/R10이다. 저장본을 다시 열어 두 핀이 Net11로 이어지고 기존 RST·INT·SDA·SCL의 Net이 유지됨을 확인했다.
 
-9/19 실물 기록에서 디버그 헤더 JDBG_IMU는 6핀(5번 미사용, 6번 GND)이고 기준 VRT에서는 5핀으로 표현된다. 위 네 신호의 위치는 두 자료에서 일치한다. 모듈 장착 후에도 3.31 V를 측정했고 I²C1으로 자이로를 수신했다. USB 전원 재연결 후 첫 표본이 들어오지 않아 기동 응답을 추적한다. RST·INT 핀의 개별 파형 실측은 남아 있다. [9/19 배선 검사 기록](../../docs/plans/2026-09-16_UART_Debug_IMU_Soldering_Sequence_ko.md) · [12/09 측정 기록](../../docs/progress/2026-12-09_progress.md#imu-소켓-전원과-신호-배선)
+9/19 실물 기록에서 디버그 헤더 JDBG_IMU는 6핀(5번 미사용, 6번 GND)이고 기준 VRT에서는 5핀으로 표현된다. 위 네 신호의 위치는 두 자료에서 일치한다. 모듈 장착 후에도 3.31 V를 측정했고 I²C1으로 자이로를 수신했다. 12/09에는 USB 재연결 후 첫 표본이 없었다. 기동 알림을 기다린 뒤 설정한 [12/12 두 회차](../../docs/progress/2026-12-13_progress.md)에서는 첫 표본을 받았다. RST·INT 핀의 개별 파형 실측은 남아 있다. [9/19 배선 검사 기록](../../docs/plans/2026-09-16_UART_Debug_IMU_Soldering_Sequence_ko.md) · [12/09 측정 기록](../../docs/progress/2026-12-09_progress.md#imu-소켓-전원과-신호-배선)
 
 ## 2026-09-23 엔코더 배선 저장본
 

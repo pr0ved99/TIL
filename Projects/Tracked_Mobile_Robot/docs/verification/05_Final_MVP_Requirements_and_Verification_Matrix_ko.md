@@ -1,5 +1,7 @@
 # 최종 MVP 요구사항과 검증 매트릭스
 
+**12/13 센서 통합**　[무구동 대조와 부분 지도](52_Wireless_Sensor_Link_and_Partial_Map_2026-12-13_ko.md)는 센서 경로의 별도 근거다. 기존 주행 판정과 새 WASD의 실물 검증은 구분한다. 아래 MVP 판정은 유지한다.
+
 **11/27 재개점.** Gazebo GATE-02와 SIM-06 세 채널 재생을 마쳤다. 외부 입력 여섯 핀과 VREFINT의 7채널 DMA 출력을 확인했다. 집에서는 상태 B의 60초 연속 수신과 TIM2 중단·재시작을 확인한다. [7채널 벤치 실측](50_ADC_DMA_7_Channel_Bench_2026-11-27_ko.md) [현재 인수인계](../handoff/CURRENT_SESSION_CONTEXT.md) [11/24 실측과 재개점](../progress/2026-11-24_progress.md)
 
 ## 현재 판정 — 2026-11-20

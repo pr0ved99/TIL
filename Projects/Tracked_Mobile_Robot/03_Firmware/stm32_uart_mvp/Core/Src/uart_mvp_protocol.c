@@ -270,6 +270,24 @@ static volatile uint8_t s_tx_active;
 static uint8_t s_tx_fault;
 static volatile uint8_t s_tx_completed;
 
+#if TMR_SENSOR_LINK_BENCH_ENABLED
+static uint8_t s_tx_gyro[112];
+static uint16_t s_tx_gyro_len;
+static uint32_t s_tx_gyro_ms;
+
+void uart_mvp_queue_gyro(const char *line, uint16_t length, uint32_t rx_ms) {
+    if (s_tx_fault || !line || length < 11U || length >= sizeof s_tx_gyro ||
+        memcmp(line, "IMU_GYRO,", 9u) != 0 ||
+        line[length - 2U] != '\r' || line[length - 1U] != '\n' ||
+        memchr(line, '\n', length - 1U) != NULL) {
+        return;
+    }
+    memcpy(s_tx_gyro, line, length);
+    s_tx_gyro_ms = rx_ms;
+    s_tx_gyro_len = length;
+}
+#endif
+
 static void uart_tx_force_safe(void){
     if (s_tx_fault == 0U){
         s_error_count++;
@@ -351,6 +369,16 @@ static void uart_tx_poll(void){
         }
         memcpy(s_tx_frame, s_tx_tel, length);
     }
+#if TMR_SENSOR_LINK_BENCH_ENABLED
+    else if (s_tx_gyro_len != 0U) {
+        length = s_tx_gyro_len;
+        s_tx_gyro_len = 0U;
+        if ((uint32_t)(now_ms - s_tx_gyro_ms) > 50U) {
+            return;
+        }
+        memcpy(s_tx_frame, s_tx_gyro, length);
+    }
+#endif
     else{
         return;
     }
@@ -914,8 +942,12 @@ static void handle_line(const char *line, size_t line_len){
         );
         return;
     }
-
-
+#if TMR_SENSOR_LINK_BENCH_ENABLED
+    if (frame.type != UART_FRAME_TYPE_PING &&
+        frame.type != UART_FRAME_TYPE_DISARM) {
+        send_err(frame.seq, uart_frame_type_name(frame.type), "SENSOR_LINK_ONLY");        return;
+    }
+#endif
     switch(frame.type){
         case UART_FRAME_TYPE_PING:
             s_last_seq = frame.seq;
@@ -1143,6 +1175,9 @@ void uart_mvp_init(UART_HandleTypeDef *huart){
     s_tx_head = 0U;
     s_tx_count = 0U;
     s_tx_tel_len = 0U;
+#if TMR_SENSOR_LINK_BENCH_ENABLED
+    s_tx_gyro_len = 0U;
+#endif
     s_tx_active = 0U;
     s_tx_completed = 0U;
     s_tx_fault = 0U;

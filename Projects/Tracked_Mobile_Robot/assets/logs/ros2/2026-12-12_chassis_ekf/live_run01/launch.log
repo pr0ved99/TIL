@@ -1,0 +1,28 @@
+[INFO] [launch]: All log files can be found below /home/pvd/.ros/log/2026-12-12-20-47-51-187379-pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx-31557
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [robot_state_publisher-1]: process started with pid [31560]
+[INFO] [python3-2]: process started with pid [31561]
+[INFO] [ekf_node-3]: process started with pid [31562]
+[INFO] [rviz2-4]: process started with pid [31563]
+[robot_state_publisher-1] [INFO] [1797076071.339956916] [robot_state_publisher]: Robot initialized
+[rviz2-4] [INFO] [1797076071.735157128] [rviz2]: Stereo is NOT SUPPORTED
+[rviz2-4] [INFO] [1797076071.735725996] [rviz2]: OpenGl version: 4.6 (GLSL 4.6)
+[rviz2-4] [INFO] [1797076071.756599942] [rviz2]: Stereo is NOT SUPPORTED
+[python3-2] [INFO] [1797076071.879519978] [live_encoder_odom]: Listening for STM32 USB encoder and gyro data
+[python3-2] [INFO] [1797076071.881208377] [live_encoder_odom]: Receiving encoder samples at STM32 ms=1406481
+[python3-2] [WARN] [1797076071.917378380] [live_encoder_odom]: Malformed encoder record
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [rviz2-4]: sending signal 'SIGINT' to process[rviz2-4]
+[INFO] [ekf_node-3]: sending signal 'SIGINT' to process[ekf_node-3]
+[INFO] [python3-2]: sending signal 'SIGINT' to process[python3-2]
+[INFO] [robot_state_publisher-1]: sending signal 'SIGINT' to process[robot_state_publisher-1]
+[rviz2-4] [INFO] [1797076252.222704948] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[ekf_node-3] [INFO] [1797076252.223152925] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[robot_state_publisher-1] [INFO] [1797076252.224312439] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [robot_state_publisher-1]: process has finished cleanly [pid 31560]
+[INFO] [ekf_node-3]: process has finished cleanly [pid 31562]
+[INFO] [launch]: process[ekf_node-3] was required: shutting down launched system
+[INFO] [rviz2-4]: process has finished cleanly [pid 31563]
+[INFO] [launch]: process[rviz2-4] was required: shutting down launched system
+[INFO] [python3-2]: process has finished cleanly [pid 31561]
+[INFO] [launch]: process[python3-2] was required: shutting down launched system

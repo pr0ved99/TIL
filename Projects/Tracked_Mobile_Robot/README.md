@@ -1,5 +1,7 @@
 # Tracked Mobile Robot
 
+**12/13 실물 센서**　손회전 기록으로 부분 지도를 저장·복원했고, 별도 정지 시험에서 USB와 Wi-Fi 자이로 352쌍을 대조했습니다. 현재 펌웨어는 구동을 차단합니다. 아래 주행 영상은 이전 구성입니다. [확인 범위](docs/verification/52_Wireless_Sensor_Link_and_Partial_Map_2026-12-13_ko.md) · [펌웨어 그림 교재](07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Sensor_Link_ko.pdf) · [다음 작업](docs/progress/2026-12-13_progress.md)
+
 브라우저에서 전진을 누르면 ESP32-S3가 명령을 보내고, STM32F446RE가 명령과 로봇 상태를 확인한 뒤 좌우 궤도를 구동합니다. **무선 명령이 끊겼을 때 누가 모터 출력을 끌 것인가**를 설계의 출발점으로 삼았습니다.
 
 [![카펫 위를 전진하는 궤도 로봇. 브라우저에는 좌우 PWM 14.4%, 15.0%와 엔코더 910, 940 count/s가 표시된다.](docs/portfolio/figures/carpet_drive_80s.jpg)](assets/videos/wifi_mvp/2026-10-24/final/TMR_MVP_Final_2026-10-24.mp4?raw=1)

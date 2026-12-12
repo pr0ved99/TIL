@@ -1,5 +1,20 @@
 # STM32·ESP32 로봇 펌웨어 교과서
 
+## 12/13 보충 실습 · 센서 한 줄로 읽는 기능과 검증
+
+[그림 교재 PDF · 4쪽](Sensor_Link_ko.pdf) · [오프라인 HTML 실습](Sensor_Link_ko.html) · [노션 풀이와 설명](https://app.notion.com/p/434a7326f87b81afa10ec1511ea67a29)
+
+HTML을 내려받아 브라우저로 열면 로봇 연결 없이 풀 수 있다. 직접 고른 답은 저장하거나 전송하지 않는다.
+
+| 질문 | 기능을 찾을 파일 | 검증 근거 |
+| --- | --- | --- |
+| 센서 값은 왜 두 포트로 갈까? | [STM32의 같은 한 줄이 갈라지는 곳](../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L608-L635) | [비교 스크립트](../../assets/logs/sensor_design/2026-12-13_sensor_link_03/compare.py) |
+| TX_OK 뒤에 무엇이 더 필요할까? | [기동 분기](../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L744-L852) | [기동 알림과 첫 표본](../../assets/logs/sensor_design/2026-12-12_bno085/ready_cold_usb_run02/uart.log) |
+| 왜 상태 일곱 줄 중 네 개만 새 값일까? | [ESP 상태 작성](../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L920-L954) | [PC 지연 분석](../../assets/logs/sensor_design/2026-12-13_sensor_link_03/timing.py) |
+| 바퀴가 멈춰도 모델이 돌아간 이유는? | [필터 입력 선택](../../05_ROS2_Integration/src/tmr_sim/config/ekf.yaml) | [실차 손회전](../../assets/logs/ros2/2026-12-12_chassis_ekf/live_run01/README.md) |
+
+## 10/13 기준 교과서
+
 **[교과서 본문 열기](STM32_ESP32_Firmware_Textbook_ko.md)**
 
 작성 기준: 2026-10-13 작업 트리. 두 보드의 실제 소스를 읽고, 기초에서 현재 구현까지 재구성한 학습서다. 본문 한 파일에 설명·예제·연습 문제·해설·소스 지도를 모았다.

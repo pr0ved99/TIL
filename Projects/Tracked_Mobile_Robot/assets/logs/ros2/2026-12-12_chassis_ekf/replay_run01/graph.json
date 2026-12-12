@@ -1,0 +1,35 @@
+{
+  "publishers": {
+    "/wheel/odom": [
+      "live_encoder_odom"
+    ],
+    "/imu/data": [
+      "live_encoder_odom"
+    ],
+    "/odom": [
+      "ekf_filter_node"
+    ],
+    "/tf": [
+      "robot_state_publisher",
+      "ekf_filter_node"
+    ]
+  },
+  "static_links": [
+    [
+      "base_footprint",
+      "base_link"
+    ],
+    [
+      "base_link",
+      "imu_link"
+    ],
+    [
+      "base_link",
+      "laser_frame"
+    ],
+    [
+      "laser_frame",
+      "c1_live_laser"
+    ]
+  ]
+}

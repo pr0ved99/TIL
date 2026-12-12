@@ -1,5 +1,11 @@
 # Tracked Mobile Robot Project Memory
 
+**12/13 만능기판과 벤치 중단.** JLIDAR 전원·UART 네 가닥을 포함한 [현재 배선도](09_Electrical_Design/VeroRoute/exports/TMR_Perfboard_RevC_CURRENT.pdf)는 부품면 전체, 좌우 반전 납땜면 전체, C1 확대도 순이다. S1 OFF, LiPo·두 보드 USB 분리. 정지 상태의 USB·Wi-Fi 자이로 352개가 일치했다. 로봇 전원 없이 SENSOR-LINK-03 로그의 시간 처리부터 확인한다. [결과와 재개점](docs/progress/2026-12-13_progress.md)
+
+**학습 방식 · 12/13**　펌웨어는 기능, 시험 전용 조건, 관측을 위한 코드를 구분하고 짧은 코드·흐름도·실측 예제와 복습 문제로 설명한다. 수정 안내는 위치와 교체할 완성 블록을 표시한다. 전체 주석 추가는 사용자 요청 전까지 보류한다. [학습 자료](07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/README.md)
+
+**12/12 USB 냉기동 방식.** STM32와 ESP32는 같은 허브에 연결해 둔다. 반복 시험에서는 PC 쪽 허브 케이블 하나만 분리·재연결해 두 보드를 함께 재기동한다. [BNO085 벤치 절차](03_Firmware/tests/bno085_ready_before_set_feature_ko.md)
+
 **12/12 실물 센서.** ESP32-S3의 공유기 STA 경유 C1 스캔 290개를 수신했다. RViz에서 실시간 거리·차체 왼쪽 +Y를 확인했다. 위치 추정은 후속이며, 다음 벤치는 BNO085 냉기동과 제한전원 확인이다. [실측과 근거](docs/progress/2026-12-12_progress.md)
 
 **12/09 벤치.** B2 리셋에서는 첫 자이로 표본이 3/3회, USB 전원 재연결에서는 0/3회 수신됐다. USB 전원 재연결 때 기동 알림과 자이로 설정 응답을 MCU 시각순으로 기록해 첫 표본이 끊기는 위치를 찾는다. 여섯 센서 입력의 PC 환산·무효 처리와 첫 보드 입고 시험표를 작성했다. [벤치·원본·다음 시험](docs/progress/2026-12-09_progress.md)
@@ -236,7 +242,7 @@ current/pending 표현보다 우선한다. 세부 관측은 날짜별 progress/r
   네 encoder 입력에 1kΩ 직렬+MCU 측 15kΩ GND 풀다운 실제 납땜 사용자 확인.
   저항 8곳 및 전원 연결/단락 6곳 PASS, JENC_1/2 모두 +5.05V. 당시 보류한 실제 encoder 연결은
   9/26 진행했고 네 입력 LOW 0V/HIGH 약 2.86V 및 손회전 검사를 사용자 보고 PASS로 확인했다.
-- 현재 도면은 VeroRoute `...ENC_Conditioning_WIP.vrt`와 동일 이름 PDF다.
+- 9/23 엔코더 제작 당시 도면은 VeroRoute `...ENC_Conditioning_WIP.vrt`와 동일 이름 PDF다.
   JENC_1=C50/R11~14, JENC_2=C54/R5~8; Pin1~4=GND/B/A/AUX_5V.
   좌표·저항 매핑·19개 Flying Wire pad의 정본은 report 28이다.
 - 버스바 두 개로 +/− 분배. MDD B+=K1 87, B−=GND 16 AWG, K1 main leads=14 AWG.

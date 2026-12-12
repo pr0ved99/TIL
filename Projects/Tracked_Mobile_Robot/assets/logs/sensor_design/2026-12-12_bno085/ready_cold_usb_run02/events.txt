@@ -1,0 +1,6 @@
+2026-12-12T20:19:11.174+09:00 ARMED for ST-LINK, 115200 8N1
+2026-12-12T20:19:11.175+09:00 hubs=[] ST-LINK=False ESP=False
+2026-12-12T20:19:25.090+09:00 hubs=[('3-1', '23')] ST-LINK=False ESP=False
+2026-12-12T20:19:25.848+09:00 hubs=[('3-1', '23')] ST-LINK=True ESP=True
+2026-12-12T20:19:25.852+09:00 UART capture opened, no application writes
+2026-12-12T20:19:49.887+09:00 Finished bytes=63786

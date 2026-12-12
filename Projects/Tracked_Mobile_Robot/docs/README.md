@@ -1,5 +1,7 @@
 # 분야별 문서 색인
 
+**12/13**　[무선 센서 검증과 부분 지도](verification/52_Wireless_Sensor_Link_and_Partial_Map_2026-12-13_ko.md) · [기능과 검증 그림 교재](../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Sensor_Link_ko.pdf) · [재개점](handoff/CURRENT_SESSION_CONTEXT.md)
+
 **12/12 실물 LiDAR.** ESP32-S3에서 공유기를 거쳐 받은 스캔으로 RViz 거리와 차체 왼쪽 +Y를 확인했다. 다음 벤치는 BNO085 냉기동이다. [실측과 근거](progress/2026-12-12_progress.md)
 
 **12/08 주문 완료.** RevA.3 미실장 PCB 5장과 국내 부품 주문을 완료했다. 기존 NUCLEO의 7채널 연속 수집과 중단 복구를 확인했다. B2 리셋에서는 첫 자이로 표본이 3/3회, USB 전원 재연결에서는 0/3회 수신됐다. [6채널 PC 환산·IMU 기록](progress/2026-12-09_progress.md) [12/08 발주 기록](progress/2026-12-08_progress.md)

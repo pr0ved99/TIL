@@ -1,0 +1,35 @@
+{
+  "host_window_ms": [
+    2000,
+    37000
+  ],
+  "first_line": 88,
+  "last_line": 1137,
+  "first_host_ms": 2069.994,
+  "last_host_ms": 36961.227,
+  "first_256_bytes_end_ms": 1.33,
+  "reopen_rows": [
+    [
+      2,
+      1.059,
+      "ENC,seq=695,t_ms=69516,tim3=32768,tim5=2147483648"
+    ],
+    [
+      26,
+      3.526,
+      "ENC,seq=703,t_ms=70317,tim3=32768,tim5=2147483648"
+    ],
+    [
+      28,
+      71.107,
+      "IMU_GYRO,rx_ms=70412,IMU_GYRO,rx_ms=97442,seq=220,x_mrad_s=-2,y_mrad_s=0,z_mrad_s=0"
+    ],
+    [
+      29,
+      75.014,
+      "ENC,seq=974,t_ms=97448,tim3=32768,tim5=2147483648"
+    ]
+  ],
+  "enc_host_max_gap_ms": 101.059,
+  "gyro_host_max_gap_ms": 102.028
+}

@@ -1,14 +1,26 @@
 # ESP32 Wi-Fi · STM UART 상태와 방향 제어
 
-## C1 스캔 전용 모드 · 2026-12-12
+## 12/13 현재 · 무구동 센서 통신
 
-현재 소스의 `C1_INFO_BENCH_MODE=2`는 C1 전용 UART2(460800 bit/s, TX GPIO16, RX GPIO15)를 사용한다. STM32 제어 UART와 구동 명령 처리기는 시작하지 않는다. 공유기 사용 시 비공개 `main/wifi_link_config.h`에 `WIFI_LINK_USE_AP=0`과 해당 네트워크 접속 정보를 지정한다. 첫 `GET /c1/scan` 요청부터 약 60초간 두 회전당 한 프레임을 보낸다. 새 회차는 ESP 재시작 후 수집한다.
+[저장된 설정](main/wifi_link_main.c#L2940-L2954)은 모드 3, STM UART 활성이다. C1의 UART2와 STM32의 UART1을 구분한다. Wi-Fi는 매 회전 송신 설정이며 실제 발행률은 회차별로 다르다. 비공개 접속 설정은 저장소에서 제외한다.
+
+| 모드 | 용도 | 적용 범위 |
+| --- | --- | --- |
+| 3, STM UART 1 | 공유기에서 대시보드와 STM 상태 수신 | 12/13 정지 구간. 이때 스캔 요청은 없었다 |
+| 3, STM UART 0 | MONITOR 수신 전용 화면 | C1 스캔과 대시보드 측정 |
+| 2 / 1 / 0 | Wi-Fi 스캔 전용 / USB 스캔 / 이전 제어 앱 | 이전 검증 조건을 해당 날짜와 함께 확인 |
+
+[연결과 실측](../../docs/verification/52_Wireless_Sensor_Link_and_Partial_Map_2026-12-13_ko.md) · [WASD 모의시험](../tests/wifi_wasd_ko.md)
+
+## 12/12 첫 C1 스캔 전용 모드 이력
+
+당시의 `C1_INFO_BENCH_MODE=2`는 C1 전용 UART2(460800 bit/s, TX GPIO16, RX GPIO15)를 사용한다. STM32 제어 UART와 구동 명령 처리기는 시작하지 않는다. 공유기 사용 시 비공개 `main/wifi_link_config.h`에 `WIFI_LINK_USE_AP=0`과 해당 네트워크 접속 정보를 지정한다. 첫 `GET /c1/scan` 요청부터 약 60초간 두 회전당 한 프레임을 보낸다. 새 회차는 ESP 재시작 후 수집한다.
 
 모드 1은 USB 콘솔 스캔 벤치, 모드 0은 아래에 기록된 STM32 제어용 경로다. [12/12 기록](../../docs/progress/2026-12-12_progress.md)
 
 STM32의 UART TEL을 브라우저에 전달하고 PING/DISARM 및 ARM과 방향 CMD를 UART 응답·새 TEL과 연결하는 ESP-IDF 프로젝트다.
 
-## 현재 상태 — 2026-10-24
+## 주행 앱 이력 · 2026-10-24
 
 **후속 적용 확인:** 사용자 ESP 플래시 성공, 새 UI ARM0→DISARM 정상·배터리 단독 보고를 받았다. [새 화면/실물 영상](../../assets/logs/wifi_link/2026-10-24_demo_run01/README.md)에서6개 구동 구간과 마지막 DISARM1512 OK·IDLE/DISARMED/출력0을 확인했다. 아래 보드 적용 대기는 구현 당시 이력이다. 이번 실행 이미지 해시/원본 TEL 로그는 미확보다.
 

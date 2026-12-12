@@ -1,0 +1,5 @@
+2026-12-13T00:30:58.004+09:00 Listening 115200 8N1 read-only on usb-STMicroelectronics_STM32_STLink_066AFF495051727187255228-if02
+2026-12-13T00:30:58.005+09:00 ENC,seq=695,t_ms=69516,tim3=32768,tim5=2147483648
+2026-12-13T00:30:58.005+09:00 SENSOR_LINK,poll_max_ms=1,enc_max_ms=5,gyro_n=712,imu=OK,usb_err=0
+2026-12-13T00:30:58.005+09:00 IMU_GYRO,rx_ms=69611,seq=198,x_mrad_s=2,y_mrad_s=-2,z_mrad_s=2
+2026-12-13T00:31:36.049+09:00 Done [('ENC', 389), ('SENSOR_LINK', 389), ('IMU_GYRO', 388), ('', 1)]

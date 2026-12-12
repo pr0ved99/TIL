@@ -174,6 +174,27 @@ static void adapter_sequence_exhaustion(void)
     CHECK(admit(client,&r)==NULL);wifi_control_step();CHECK(mock_write_count==0);
     mock_now_ms+=150;wifi_control_step();CHECK(s_control.state.phase==WIFI_CONTROL_BLOCKED);
 }
+static void adapter_monitor(void)
+{
+    /* Even fresh, disarmed telemetry must not grant control in the C1 bench. */
+    setup();
+    s_stm_startup_status = "MONITOR";
+    mock_ws_input = "HELLO";
+    CHECK(ws_receive(&first) == ESP_OK);
+    offer();
+    CHECK(!client->ticket.valid);
+
+    const wifi_command_type_t commands[] = {
+        WIFI_COMMAND_PING, WIFI_COMMAND_DISARM, WIFI_COMMAND_ARM, WIFI_COMMAND_CMD
+    };
+    for (size_t i = 0; i < sizeof(commands) / sizeof(commands[0]); ++i) {
+        wifi_command_request_t input = request(commands[i], (uint32_t)i + 1U);
+        const char *reason = admit(client, &input);
+        CHECK(reason != NULL && strcmp(reason, "STARTUP_PENDING") == 0);
+        CHECK(!s_manual_stop_pending && !mock_request_present);
+        CHECK(!s_control.queued && !s_control.prepared && mock_write_count == 0U);
+    }
+}
 static void adapter_http_hello_and_arm(void)
 {
     setup();mock_ws_input="HELLO";CHECK(ws_receive(&first)==0);CHECK(mock_write_count==0 && !mock_request_present);
@@ -235,6 +256,7 @@ int main(int argc,char **argv)
         {"adapter_rate_boot_and_session",adapter_rate_boot_and_session},
         {"adapter_stop_unconfirmed",adapter_stop_unconfirmed},
         {"adapter_sequence_exhaustion",adapter_sequence_exhaustion},
+        {"adapter_monitor",adapter_monitor},
         {"adapter_http_hello_and_arm",adapter_http_hello_and_arm},
         {"adapter_http_bad_and_boot",adapter_http_bad_and_boot},
         {"adapter_http_send_failure",adapter_http_send_failure},

@@ -1,5 +1,9 @@
 # 펌웨어 앱과 검사 안내
 
+**12/13 마지막 실행**　STM32 `TMR_SENSOR_LINK_BENCH_ENABLED=1U`, ADC 벤치 0. ESP32 `C1_INFO_BENCH_MODE=3`, `C1_COMBINED_STM_UART=1`. 무구동 상태에서 엔코더 TEL과 자이로를 공유기로 전달했다. [실물 대조](../assets/logs/sensor_design/2026-12-13_sensor_link_03/README.md) · [학습 PDF](../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Sensor_Link_ko.pdf)
+
+### 이전 시험 이력
+
 **12/12 ESP32-S3.** C1 전용 UART2에서 받은 스캔을 공유기 STA의 HTTP로 보냈다. [ESP 벤치 설정](esp32_wifi_link/README.md)과 PC 로그를 함께 보관했다. [12/12 기록](../docs/progress/2026-12-12_progress.md)
 
 **12/09 BNO085.** B2 리셋에서는 첫 자이로 표본이 3/3회, USB 전원 재연결에서는 0/3회 수신됐다. USB 재연결에서는 ADC 블록은 이어졌고 자이로에서 1초 타임아웃이 발생했다. [UART 원본과 재개점](../docs/progress/2026-12-09_progress.md)
@@ -10,12 +14,12 @@
 
 **10/23 전원 재설정 후 관측 이력:** 전원 재설정 후 두 보드 연결 전압5.02V, 로봇 최종 실측 중량3.25kg(사용자 보고). 새 로그153.124초/전·후진·좌우회전16개 비영 명령 구간에서 집중·버튼 유지 중 지연성 DISARM0건, TEL 최대126.3ms(비영 명령120ms), 제어 상태 최대80.1ms다. 이전 전진/좌회전 정지 근처 TEL287.9/219.2ms보다 긴 공백이 줄었지만 재부팅도 동반되어 전압 인과관계는 OPEN이다. MCU 소스/제한값·빌드/플래시 변경 없음. 전체 인수와 별개다.
 
-## 앱 선택과 마지막 실행
+## 앱 선택과 검증 이력
 
 | 프로젝트 폴더 | 역할·진입점 | 확인한 상태 |
 | --- | --- | --- |
-| [stm32_uart_mvp](stm32_uart_mvp/) | [main.c](stm32_uart_mvp/Core/Src/main.c)와 [UART 프로토콜](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c). 명령·timeout·출력 안전 판단 | Wi-Fi 경유 지상 주행·정지·count 거리 및 10/24 시연 근거. 전체 인수·ADC 구현과 별개 |
-| [esp32_wifi_link](esp32_wifi_link/README.md) | [wifi_link_main.c](esp32_wifi_link/main/wifi_link_main.c). STM TEL을 WebSocket으로 전달하고 브라우저 PING/DISARM을 UART 응답과 연결 | **현재 마지막 실행 ESP 앱**. 10/18 지상 주행·10/20 count/ARM 연동, 10/21 공중 목표 거리·거리 JSON,10/23 지상1m·10/24 새 UI 플래시/시연·11/5 외부 계측 회차. 보드 이미지 해시 확인은 별도 |
+| [stm32_uart_mvp](stm32_uart_mvp/) | [main.c](stm32_uart_mvp/Core/Src/main.c)와 [UART 프로토콜](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c). 명령·timeout·출력 안전 판단 | 12/13 무구동 센서 모드 실행. 과거 주행 앱에서 지상 주행·정지·count 거리 및 10/24 시연 근거 확보. 전체 인수·ADC 구현과 별개 |
+| [esp32_wifi_link](esp32_wifi_link/README.md) | [wifi_link_main.c](esp32_wifi_link/main/wifi_link_main.c). STM TEL을 WebSocket으로 전달하고 브라우저 PING/DISARM을 UART 응답과 연결 | **12/13 센서 통합 모드로 실행**. 10/18 지상 주행·10/20 count/ARM 연동, 10/21 공중 목표 거리·거리 JSON,10/23 지상1m·10/24 새 UI 플래시/시연·11/5 외부 계측 회차. 보드 이미지 해시 확인은 별도 |
 | [esp32_uart_bridge](esp32_uart_bridge/README.md) | [uart_bridge_main.c](esp32_uart_bridge/main/uart_bridge_main.c). 기존 UART bring-up·모터 시험 콘솔 | 별도 앱의9/30 M2_RUN 수동 hook1U와 default-off30 PASS/1 FAIL 이력. Wi-Fi 앱의 설정이 아님. hook 복구·해당 앱 재빌드/플래시·release는 별도 |
 | [esp32_examples](esp32_examples/README.md) | Hello World·FreeRTOS·STA·HTTP·WebSocket 단계별 연습 | 각 하위 폴더가 별도 ESP-IDF 프로젝트. 예제 플래시는 ESP의 실행 앱을 바꾸며 실제 Wi-Fi/UART 연동 검증과 구분 |
 
@@ -48,6 +52,6 @@ UART 탈거·보드 탈거나 다음 연결 상태는 추정하지 않는다. �
 
 ## 다음 작업
 
-기존 NUCLEO에서 상태 B의 60.2초 수신과 TIM2 중단·복구를 확인했다. USB 전원 재연결 때 기동 알림과 자이로 설정 응답을 MCU 시각순으로 기록해 첫 표본이 끊기는 위치를 찾는다. [현재 인수인계](../docs/handoff/CURRENT_SESSION_CONTEXT.md) 펌웨어 기초를 별도로 복습할 때 [교과서 단위 1](../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/README.md#study-route)을 사용한다. 완료한 지상 거리·유실/timeout 시험을 자동 반복하지 않으며 전체 안전·정량 ADC 수용과 구분한다.
+[현재 인수인계](../docs/handoff/CURRENT_SESSION_CONTEXT.md)에 따라 SENSOR-LINK-03 원문에서 중복·기동·도착 지연을 처리한다. [기능과 검증 실습](../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/README.md)에서 두 UART의 역할을 먼저 확인할 수 있다.
 
 코드/배선 변경이나 실패가 없는 완료 시험은 반복하지 않는다.

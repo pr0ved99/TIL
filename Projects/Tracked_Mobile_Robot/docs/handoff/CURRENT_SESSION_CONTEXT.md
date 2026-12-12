@@ -1,5 +1,13 @@
 # Current Session Context
 
+**12/13 · 벤치 중단.** 사용자가 S1 OFF, LiPo 배터리 분리, STM32와 ESP32 USB 분리를 확인했다. [만능기판 최신 PDF](../../09_Electrical_Design/VeroRoute/exports/TMR_Perfboard_RevC_CURRENT.pdf)는 전체 부품면, 좌우 반전 납땜면, JLIDAR 네 가닥 확대도 순이다. JLIDAR 4번은 JENC_1 1번에서 GND를 받으며 JDBG_UART 직결선은 없다. [12/13 확인 결과](../progress/2026-12-13_progress.md)
+
+**학습·진행 기준**　[4쪽 교재](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Sensor_Link_ko.pdf) · [자가 점검](https://app.notion.com/p/434a7326f87b81afa10ec1511ea67a29) · [회차별 검증](../verification/52_Wireless_Sensor_Link_and_Partial_Map_2026-12-13_ko.md)　사용자가 직접 펌웨어를 입력·빌드·플래시한다. 변경 위치와 완성 코드를 보여 주고 일괄 주석 추가는 보류한다. 프로젝트 우선순위는 센서 시간 처리 → 무선 통합 → 구동 차단과 자이로 송신 분리 → WASD 실물 정지 확인 → 방 지도와 Nav2다. 모니터 쉴드는 병행한다.
+
+**재개는 전원 없이 PC에서.** [SENSOR-LINK-03](../../assets/logs/sensor_design/2026-12-13_sensor_link_03/README.md) 정지 구간에서 USB·Wi-Fi 자이로 352개가 일치했다. 저장된 WebSocket 원문을 재생해 동일 표본 중복 제거, 기동 묶음, 404.643 ms 공백 뒤 몰린 표본의 STM32 시각 보존, 오래된 입력의 보류·재개와 재기동 처리를 검증한다. 이후 무선 엔코더·자이로를 ROS 2 EKF와 C1에 통합한다. STM32는 현재 무구동 시험 설정이다. [손회전 부분 지도 저장·재로딩](../../assets/logs/ros2/2026-12-12_c1_partial_map/run01/README.md)까지 확인했고 방 전체 지도는 남았다.
+
+## 앞선 기록과 당시 계획
+
 **12/12 · 실물 Wi-Fi 스캔과 차체 왼쪽 방향 확인.** 공유기 STA에서 구동 명령 없이 `/c1_live/scan` 290프레임(순번 2~580)을 수신했다. 순번 108~306의 100프레임에서 Wi-Fi 5.001 Hz, 유선 5.006 Hz였다. 사용자는 RViz에서 실시간 거리 변화와 차체 전진 기준 왼쪽 표적이 `base_link`의 `+Y`에 표시되는 것을 확인했다. [Wi-Fi 수신 원본](../../assets/logs/esp32_uart_bridge/2026-12-12_rplidar_c1_wifi_run01.txt)
 
 **왼쪽 표적 회차.** 새 ROS bag에는 720칸 스캔 282개가 있다. 센서 기준 좌우 90°±15°, 거리 25~45 cm에서 반사점이 나온 스캔은 왼쪽 28개, 오른쪽 8개였다. 마지막 20개에서는 모두 왼쪽에서 관측됐고 같은 조건의 오른쪽 반사점은 0개였다. 이 20개에서 스캔별 Y 중앙값의 중앙값은 +26.4 cm였다. 실물 위치·자세 추정은 후속이며, 현재 RViz의 고정 좌표계는 `base_link`다. [실물 스캔 bag](../../assets/logs/esp32_uart_bridge/2026-12-12_rplidar_c1_wifi_left_target/wifi_scan_0.mcap) · [스캔별 좌우 결과](../../assets/logs/esp32_uart_bridge/2026-12-12_rplidar_c1_wifi_left_target/side_sectors.csv)

@@ -1,5 +1,37 @@
 # Firmware Safety Contract Tests
 
+[기능과 검증 그림 교재](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Sensor_Link_ko.pdf) · [실물 확인 범위](../../docs/verification/52_Wireless_Sensor_Link_and_Partial_Map_2026-12-13_ko.md)
+
+## 펌웨어 수정 안내서를 남기는 이유
+
+2026-12-12에 확인한 작업 방식이다. STM32와 ESP32 학습 코드는 사용자가 직접 입력한다. 여러 함수가 연결되거나 수정 범위가 길면 안내서를 소스와 나란히 열어 볼 수 있게 남긴다. 대화가 길어져도 수정 이유, 입력 당시의 코드, 실패를 재현한 조건과 검증 결과를 함께 찾을 수 있다. 안내서 자체는 펌웨어 빌드에 포함되지 않는다.
+
+1. **입력 전**에는 대상 파일과 함수, 원래 행 번호와 경계가 되는 코드, 교체 후 완성 코드, 정상 동작과 실패 조건을 기록한다. 해당 검사가 지원하면 임시 복사본에 안내서 코드를 적용해 PC에서 먼저 시험한다.
+2. **저장 후**에는 사용자가 입력한 실제 소스를 다시 읽는다. 위치와 제어 흐름을 확인하고 저장본으로 검사를 다시 실행한다. 입력 전 후보와 저장본의 결과를 구분한다.
+3. **검사 후**에는 적용 여부와 근거를 안내서에 남긴다. 과거 행 번호는 당시 위치이므로 후속 작업에서는 현재 소스와 함수 이름을 먼저 확인한다. MCU 빌드, 플래시, 실물 관측은 각각 별도로 기록한다.
+
+## 2026-12-13 무구동 센서 통신
+
+[SENSOR-LINK-01 · STM32 USB 실측](stm32_sensor_link_bench_ko.md) · [SENSOR-LINK-02 · ESP32 UART 설정과 Wi-Fi 수신 기준](sensor_link_wifi_ko.md) · [두 보드 통신 PC 모의시험](test_sensor_link_wifi.py)
+
+[SENSOR-LINK-03 · 자이로 Wi-Fi 전송 구현](gyro_wifi_ko.md) · [임시 복사본과 저장본 검사](test_gyro_wifi.py) · [기존 USB 자이로 350개 PC 재생 결과](../../assets/logs/sensor_design/2026-12-13_sensor_link_03/saved_pc.json) · [실물 USB와 Wi-Fi 352개 비교](../../assets/logs/sensor_design/2026-12-13_sensor_link_03/README.md)
+
+## 2026-12-12 WASD 저장본 검사
+
+[입력 안내와 수정 이력](wifi_wasd_ko.md) · [저장본 검사 코드](test_wifi_wasd_page.js) · [실행 출력과 SHA-256](../../assets/logs/wifi_link/2026-12-12_wasd_saved_pc/pc_checks.txt) · [오프라인 연습 화면](../../assets/logs/wifi_link/2026-12-12_wasd_saved_pc/WASD.html)
+
+저장본에서 공통 46개, WASD 13개, 기존 방향 버튼 21개, 거리 제어 28개, 대시보드 10개가 통과했다. 각 실행에 포함된 공통 검사는 한 번만 집계해 총 118개다. Chrome에서는 모의 WebSocket으로 한 키의 해제 이벤트가 누락되는 경우까지 확인했다. 당시 ESP32는 MONITOR 설정이었다. 12/13에는 STM UART까지 활성화했고 WASD 실물 주행은 검증 전이다.
+
+`03_Firmware`에서 실행한다. 저장본 검사에는 `--candidate`를 붙이지 않는다. 이 PC에서는 STM32Cube에 포함된 Node.js 24.19.0을 사용했다. 셸에서 `node`를 찾지 못하면 해당 설치의 `node/bin` 디렉터리를 현재 셸의 `PATH`에 추가한다.
+
+```sh
+node tests/test_wifi_wasd_page.js esp32_wifi_link/main/wifi_link_main.c
+node tests/test_wifi_dashboard_page.js esp32_wifi_link/main/wifi_link_main.c
+python3 tests/test_wifi_distance_page_candidate.py --saved --cc cc --node node --output /tmp/tmr-wasd-review.json
+```
+
+마지막 명령은 방향 버튼과 거리 제어를 포함해 두 제어 모드를 검사한다. 10월의 `test_wifi_control_main.py` 단독 실행은 속도 0 전용 모드를 가정한다. 첫 명령에 이동량을 넣으면 이 모드에서는 `BAD_INPUT`, 일반 모드의 첫 속도 0 대기 중에는 `NOT_READY`로 거부된다. 모드별 시험에서 이동 명령이 차단되는지 확인한다.
+
 ## 2026-11-19 기존 MVP 근거 대조에 사용한 검사
 
 현행 STM source는 `test_distance_control_candidate.py --saved --cc <PC용-C-컴파일러> --output <결과.json>`로 검사했다. [결과](../../assets/logs/mvp_closeout/2026-11-19_evidence_review/current_stm_host_review.json)는 PASS이며 실제 C/HAL 모의 실행이다. MCU 빌드·플래시·실물 시험은 아니다.
@@ -91,9 +123,9 @@ baseline 검사를 유지한다. `--saved`는 새 복구 동작 자체를 요구
 복구 수용 PASS 대상이 아니다. 보드용 빌드·플래시·실물 재검증은 별도다.
 이 runner는 인자를 요구하는 독립 검사이며 `unittest discover` 결과에 포함되지 않는다.
 
-## 현재 ARM/CMD main 검사 — 2026-10-13
+## 2026-10-13 당시 ARM/CMD main 검사
 
-최신 저장 `esp32_wifi_link/main/wifi_link_main.c`를 대상으로 선택 C 함수 **42 PASS**, 내장 PAGE **46 PASS**를 확인했다. [원본 출력·소스 manifest](../../assets/logs/wifi_link/2026-10-13_git_closeout/manifest.json)를 따른다. 아래 날짜별 W4/W5 및 초기 C42/JS27 기록은 당시 구현에 대한 이력이다.
+당시 저장된 `esp32_wifi_link/main/wifi_link_main.c`를 대상으로 선택 C 함수 **42 PASS**, 내장 PAGE **46 PASS**를 확인했다. [원본 출력·소스 manifest](../../assets/logs/wifi_link/2026-10-13_git_closeout/manifest.json)를 따른다. 아래 날짜별 W4/W5 및 초기 C42/JS27 기록은 당시 구현에 대한 이력이다.
 
 저장소 루트에서, `W5_HOST_CC`에 PC용 TCC/GCC 경로를 지정한 후 실행한다.
 

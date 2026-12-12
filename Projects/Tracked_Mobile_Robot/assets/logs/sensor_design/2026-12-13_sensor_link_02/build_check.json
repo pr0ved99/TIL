@@ -1,0 +1,76 @@
+{
+  "test": "SENSOR-LINK-02",
+  "scope": "User reported ESP build success. Local files only. No device readback or complete build transcript.",
+  "inspected_at": "2026-12-13T00:46:47.848954+09:00",
+  "branch": "agent/dual-encoder-bringup",
+  "head": "72c48aee8baf5627e9deab005ed30d790cb17bbd",
+  "working_tree_dirty": true,
+  "target": "esp32s3",
+  "idf_version": "v6.0.2",
+  "settings": {
+    "C1_COMBINED_STM_UART": "1",
+    "C1_INFO_BENCH_MODE": "3",
+    "WIFI_UART_PARTIAL_TEST_MODE": "0U",
+    "WIFI_LINK_USE_AP": "0",
+    "TMR_SENSOR_LINK_BENCH_ENABLED": "1U"
+  },
+  "files": {
+    "esp32_wifi_link/main/wifi_link_main.c": {
+      "sha256": "2bac3df6d0b8b89259c3c0bfb825c62053506006dbb11a76fd80dedadc0b92b6",
+      "bytes": 149774,
+      "mtime": "2026-12-13T00:43:02.555669+09:00"
+    },
+    "esp32_wifi_link/build/esp-idf/main/CMakeFiles/__idf_main.dir/wifi_link_main.c.obj": {
+      "sha256": "d5c8636aa91c0e8773c45b09038694cced8f0f21c6840f0c58dd0e46eb0f787b",
+      "bytes": 375020,
+      "mtime": "2026-12-13T00:43:16.182996+09:00"
+    },
+    "esp32_wifi_link/build/esp32_wifi_link.elf": {
+      "sha256": "27cfb85f2010a87fb02d0f206db9add23696aeac968920cab56e5cbb6c3bb752",
+      "bytes": 9255948,
+      "mtime": "2026-12-13T00:43:29.366989+09:00"
+    },
+    "esp32_wifi_link/build/esp32_wifi_link.bin": {
+      "sha256": "caef74fc73e0be69d8e31100f55a8bf17b2821e9d41686ca2498199781a714ff",
+      "bytes": 912416,
+      "mtime": "2026-12-13T00:43:29.664559+09:00"
+    },
+    "stm32_uart_mvp/Core/Inc/main.h": {
+      "sha256": "e22d3aa77246964f64d3efb7d4d35117cb1cb12b7cf3584bf3b557ea3d900ed6",
+      "bytes": 2921,
+      "mtime": "2026-12-13T00:03:20.580685+09:00"
+    },
+    "stm32_uart_mvp/Core/Src/main.c": {
+      "sha256": "c1fc5aa7507f36c104d4ae7d6dad1298f1a918c42e806af682f8c658a8181ce2",
+      "bytes": 36605,
+      "mtime": "2026-12-13T00:23:57.743820+09:00"
+    },
+    "stm32_uart_mvp/Core/Src/uart_mvp_protocol.c": {
+      "sha256": "75daf5c96877d856a51da92d3f06b978d145531b24b0f3dc1981d7af71a1ad96",
+      "bytes": 43057,
+      "mtime": "2026-12-13T00:24:08.890729+09:00"
+    },
+    "stm32_uart_mvp/Debug/stm32_uart_mvp.elf": {
+      "sha256": "7afae59b63b54815f0d5bbfbf2eb5e20382acbfcd008db4ae86d5af6fca6f98f",
+      "bytes": 1430452,
+      "mtime": "2026-12-13T00:26:17.201939+09:00"
+    }
+  },
+  "app_embedded_elf_sha256": "27cfb85f2010a87fb02d0f206db9add23696aeac968920cab56e5cbb6c3bb752",
+  "app_digest_verified": true,
+  "elf_symbols": [
+    "app_main",
+    "stm_uart_init",
+    "stm_uart_rx_task",
+    "stm_parse_tel",
+    "stm_startup_step",
+    "c1_capture_task"
+  ],
+  "bin_strings": [
+    "STARTUP READY: DISARM ACK and PONG verified",
+    "Wi-Fi + STM UART RX: mode=",
+    "Waiting for the first GET /c1/scan",
+    "STM TEL #"
+  ],
+  "monitor_disabled_uart_log_present": false
+}

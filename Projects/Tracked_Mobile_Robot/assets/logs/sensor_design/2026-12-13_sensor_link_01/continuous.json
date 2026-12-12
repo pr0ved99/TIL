@@ -1,0 +1,91 @@
+{
+  "raw_sha256": "fc9524c593f8c5eab0324284d568ffdc4f308313598e926107c5f84f4b7f9593",
+  "enc": {
+    "count": 389,
+    "first_seq": 695,
+    "last_seq": 1353,
+    "first_ms": 69516,
+    "last_ms": 135411,
+    "seq_breaks": 1,
+    "examples": [
+      [
+        9,
+        703,
+        974
+      ]
+    ],
+    "dt_ms": [
+      100,
+      100.0,
+      27131
+    ],
+    "hz": 5.8882
+  },
+  "gyro": {
+    "count": 387,
+    "first_seq": 198,
+    "last_seq": 87,
+    "first_ms": 69611,
+    "last_ms": 135405,
+    "seq_breaks": 1,
+    "examples": [
+      [
+        8,
+        205,
+        221
+      ]
+    ],
+    "dt_ms": [
+      99,
+      100.0,
+      27231
+    ],
+    "hz": 5.8668
+  },
+  "status_count": 389,
+  "pairs": 389,
+  "extra_count": 2,
+  "extra": [
+    ",z_mrad_s=2",
+    "IMU_GYRO,rx_ms=70412,IMU_GYRO,rx_ms=97442,seq=220,x_mrad_s=-2,y_mrad_s=0,z_mrad_s=0"
+  ],
+  "status": {
+    "poll_max_ms": 1,
+    "enc_max_ms": 5,
+    "usb_err_max": 0,
+    "imu": {
+      "OK": 389
+    },
+    "first": [
+      1,
+      5,
+      712,
+      "OK",
+      0
+    ],
+    "last": [
+      1,
+      5,
+      1370,
+      "OK",
+      0
+    ],
+    "gyro_n_reversals": 0
+  },
+  "encoder_ranges": [
+    [
+      32768,
+      32768
+    ],
+    [
+      2147483648,
+      2147483648
+    ]
+  ],
+  "enc_changes": 0,
+  "gyro_z_mrad_s": [
+    -6,
+    0.512,
+    4
+  ]
+}

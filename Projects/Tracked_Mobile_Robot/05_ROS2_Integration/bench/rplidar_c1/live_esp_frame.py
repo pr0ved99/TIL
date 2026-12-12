@@ -89,7 +89,8 @@ def usb_lines(path):
 
 
 def http_lines(url, logger):
-    connection = http.client.HTTPConnection(url.hostname, url.port, timeout=0.5)
+    retry_interval = 0.5
+    connection = http.client.HTTPConnection(url.hostname, url.port, timeout=retry_interval)
     target = url.path or "/"
     if url.query:
         target += f"?{url.query}"
@@ -103,7 +104,8 @@ def http_lines(url, logger):
             except (OSError, http.client.HTTPException) as error:
                 connection.close()
                 logger.warning(f"Waiting for ESP32 Wi-Fi: {error}", throttle_duration_sec=5)
-                time.sleep(0.5)
+                # Count time spent waiting for the failed request toward the retry interval.
+                time.sleep(max(0.0, retry_interval - (time.monotonic() - started)))
                 continue
             if response.status == 200:
                 if len(body) > 2048 or not body.startswith(b"C1B1 "):
@@ -141,6 +143,8 @@ def front_readout(scan, number):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", help="ESP32 USB serial device or http://ESP_IP/c1/scan")
+    parser.add_argument("--scan-step", type=int, choices=(1, 2), default=1,
+                        help="Expected Wi-Fi scan number increment (1 at 10 Hz, 2 at 5 Hz)")
     args = parser.parse_args()
     url = None
     if "://" in args.source:
@@ -175,9 +179,10 @@ def main():
                     if url and previous is not None:
                         if number == previous:
                             continue
-                        if number != previous + 2:
+                        expected = previous + args.scan_step
+                        if number != expected:
                             node.get_logger().warning(
-                                f"C1 scan sequence expected {previous + 2}, received {number}")
+                                f"C1 scan sequence expected {expected}, received {number}")
                     previous = number
                     scan = make_scan(raw, "c1_live_laser")
                     # Diagnostic view uses host reception time, not LiDAR acquisition time.

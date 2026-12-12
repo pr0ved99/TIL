@@ -1,0 +1,157 @@
+{
+  "window": "First through last Published C1 scan, local PC timestamps. WS intervals use Chrome network timestamps.",
+  "duration_s": 124.0828,
+  "jlidar_v_reported": 5,
+  "operator_report": {
+    "s1_after": "OFF",
+    "lidar_stopped_after": true,
+    "tracks_moved_during_trial": false
+  },
+  "scan": {
+    "count": 1207,
+    "hz": 9.719,
+    "median_ms": 91.73,
+    "p95_ms": 130.283,
+    "max_ms": 633.486,
+    "over_200ms": 11,
+    "first": 1,
+    "last": 1244,
+    "missing": 37,
+    "timeouts_logged": 6,
+    "gaps": [
+      {
+        "prev": 171,
+        "next": 176,
+        "elapsed_s": 17.4344,
+        "missing": 4,
+        "interval_ms": 544.265,
+        "control_updates": 28
+      },
+      {
+        "prev": 274,
+        "next": 279,
+        "elapsed_s": 27.7297,
+        "missing": 4,
+        "interval_ms": 569.439,
+        "control_updates": 27
+      },
+      {
+        "prev": 602,
+        "next": 605,
+        "elapsed_s": 60.2613,
+        "missing": 2,
+        "interval_ms": 300.574,
+        "control_updates": 15
+      },
+      {
+        "prev": 711,
+        "next": 714,
+        "elapsed_s": 71.1459,
+        "missing": 2,
+        "interval_ms": 336.442,
+        "control_updates": 17
+      },
+      {
+        "prev": 763,
+        "next": 769,
+        "elapsed_s": 76.6712,
+        "missing": 5,
+        "interval_ms": 630.329,
+        "control_updates": 32
+      },
+      {
+        "prev": 844,
+        "next": 850,
+        "elapsed_s": 84.7515,
+        "missing": 5,
+        "interval_ms": 630.262,
+        "control_updates": 32
+      },
+      {
+        "prev": 1052,
+        "next": 1057,
+        "elapsed_s": 105.443,
+        "missing": 4,
+        "interval_ms": 571.79,
+        "control_updates": 28
+      },
+      {
+        "prev": 1071,
+        "next": 1073,
+        "elapsed_s": 107.0608,
+        "missing": 1,
+        "interval_ms": 268.689,
+        "control_updates": 13
+      },
+      {
+        "prev": 1152,
+        "next": 1157,
+        "elapsed_s": 115.4567,
+        "missing": 4,
+        "interval_ms": 565.395,
+        "control_updates": 28
+      },
+      {
+        "prev": 1171,
+        "next": 1177,
+        "elapsed_s": 117.3953,
+        "missing": 5,
+        "interval_ms": 633.486,
+        "control_updates": 31
+      },
+      {
+        "prev": 1229,
+        "next": 1231,
+        "elapsed_s": 122.8108,
+        "missing": 1,
+        "interval_ms": 257.667,
+        "control_updates": 13
+      }
+    ],
+    "missing_percent": 2.974
+  },
+  "status": {
+    "count": 2059,
+    "hz": 16.591,
+    "median_ms": 60.053,
+    "p95_ms": 75.486,
+    "max_ms": 121.642,
+    "over_200ms": 0,
+    "free_heap_min_bytes": 223960,
+    "free_heap_max_bytes": 243992,
+    "boot_ids": [
+      2903513026
+    ],
+    "monitor_only": true
+  },
+  "control": {
+    "count": 5951,
+    "hz": 47.967,
+    "median_ms": 20.309,
+    "p95_ms": 33.397,
+    "max_ms": 100.205,
+    "over_200ms": 0,
+    "sessions": [
+      4
+    ],
+    "only_idle_no_ticket": true
+  },
+  "dashboard": {
+    "samples": 124,
+    "enabled": 0,
+    "ws_closes": 0,
+    "ws_closes_before_scan": 1,
+    "sent_during_scan": [],
+    "precheck_process": "First browser capture process ended before the trial. WS data here covers the restarted browser including its pre-scan reconnect."
+  },
+  "screenshot": "Before first scan, separate from the timed window.",
+  "rosbag": {
+    "scan": 1207,
+    "front_range": 1207,
+    "span_s": 124.083203,
+    "max_header_gap_ms": 633.547,
+    "valid_bins_min": 304,
+    "valid_bins_max": 414,
+    "sequence_matches_bridge": true
+  }
+}

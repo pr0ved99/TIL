@@ -1,0 +1,62 @@
+{
+  "source_bag": "2026-12-12_c1_wifi_ekf/run02/bag/bag_0.mcap",
+  "source_sha256": "3f7525e69646169c34493ddc2fe998b5d899e967256952d3f71c4558810f674f",
+  "input_scan_count": 290,
+  "accepted_pose_messages": 18,
+  "observed_map_to_odom": true,
+  "last_map_to_odom": {
+    "stamp_ns": 1797077100732607821,
+    "x_m": 0.02164759980893578,
+    "y_m": 0.030090692460684132,
+    "yaw_deg": 0.3999245410013135
+  },
+  "grid": {
+    "frame": "map",
+    "stamp_ns": 1797077100532607821,
+    "width": 86,
+    "height": 62,
+    "resolution": 0.05000000074505806,
+    "origin": [
+      -0.3831267217749854,
+      -2.1993015717032716,
+      0.0
+    ],
+    "cells": {
+      "-1": 3577,
+      "0": 1535,
+      "100": 220
+    }
+  },
+  "reloaded_by": "map_server",
+  "matching_cells_before_save_and_after_reload": 5332,
+  "changed_cells": 0,
+  "yaml_origin_xy_m": [
+    -0.383,
+    -2.199
+  ],
+  "saved_sha256": {
+    "partial_map.yaml": "a65c62a05b29848968c0d2acff20790ba3c1e720b8586c04e7bd798aae3f6a9a",
+    "partial_map.pgm": "98a5809b056fbe3cd531b7b2d04f7f0e93a99bcf64743702f66c4b3a1813e8d7"
+  },
+  "right_wall_roi": {
+    "frame": "map",
+    "x_interval_m": [
+      1.6,
+      2.45
+    ],
+    "y_interval_m": [
+      -0.45,
+      0.55
+    ],
+    "rows": 20,
+    "occupied_runs_per_row": [
+      1,
+      1
+    ],
+    "occupied_cells_per_row": [
+      1,
+      3
+    ],
+    "eight_connected_components": 1
+  }
+}

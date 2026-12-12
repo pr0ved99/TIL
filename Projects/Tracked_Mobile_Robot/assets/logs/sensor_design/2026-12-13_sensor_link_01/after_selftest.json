@@ -1,0 +1,84 @@
+{
+  "raw_sha256": "bba3d0c715777c4280051e1b286f9a65d43e8698dbf0cc12718e4c2b9d12d948",
+  "enc": {
+    "count": 300,
+    "first_seq": 1,
+    "last_seq": 300,
+    "first_ms": 103,
+    "last_ms": 30003,
+    "seq_breaks": 0,
+    "examples": [],
+    "dt_ms": [
+      100,
+      100,
+      100
+    ],
+    "hz": 10.0
+  },
+  "gyro": {
+    "count": 318,
+    "first_seq": 224,
+    "last_seq": 59,
+    "first_ms": 55,
+    "last_ms": 30061,
+    "seq_breaks": 1,
+    "examples": [
+      [
+        18,
+        241,
+        16
+      ]
+    ],
+    "dt_ms": [
+      0,
+      100,
+      105
+    ],
+    "hz": 10.5646
+  },
+  "status_count": 300,
+  "pairs": 300,
+  "extra_count": 1,
+  "extra": [
+    "ENC_SELF_TEST,wrap=PASS,millirpm=PASS"
+  ],
+  "status": {
+    "poll_max_ms": 1,
+    "enc_max_ms": 5,
+    "usb_err_max": 0,
+    "imu": {
+      "OK": 300
+    },
+    "first": [
+      1,
+      5,
+      9,
+      "OK",
+      0
+    ],
+    "last": [
+      1,
+      5,
+      317,
+      "OK",
+      0
+    ],
+    "gyro_n_reversals": 0
+  },
+  "encoder_ranges": [
+    [
+      32768,
+      32768
+    ],
+    [
+      2147483648,
+      2147483648
+    ]
+  ],
+  "enc_changes": 0,
+  "gyro_z_mrad_s": [
+    -4,
+    0.088,
+    4
+  ]
+}

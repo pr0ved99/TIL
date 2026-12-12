@@ -1,0 +1,4 @@
+2026-12-12T19:50:09.599+09:00 OPEN ST-LINK; waiting for live baseline
+2026-12-12T19:50:10.531+09:00 ARMED before B2: encoder seq=3685, STM32 ms=369029
+2026-12-12T19:51:35.342+09:00 New boot detected: IMU_GYRO,TX_OK
+2026-12-12T19:51:47.343+09:00 Capture complete

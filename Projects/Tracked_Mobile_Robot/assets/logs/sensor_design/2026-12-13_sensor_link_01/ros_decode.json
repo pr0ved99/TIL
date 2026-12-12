@@ -1,0 +1,38 @@
+{
+  "decoder_sha256": "9d58ed588417a05541a8af2247e3bd716ebb282479926565389c02f71e892008",
+  "scope": "Offline live_odom.receive callbacks, simulated port and clock, no ROS graph, no board I/O",
+  "after_selftest": {
+    "increments": 299,
+    "moving_increments": 0,
+    "imu_msgs": 318,
+    "warnings": [],
+    "z_max_abs_rad_per_s": 0.004
+  },
+  "running": {
+    "increments": 356,
+    "moving_increments": 0,
+    "imu_msgs": 357,
+    "warnings": [
+      "Malformed gyro record",
+      "Sequence or STM32 clock discontinuity"
+    ],
+    "z_max_abs_rad_per_s": 0.006
+  },
+  "continuous": {
+    "increments": 387,
+    "moving_increments": 0,
+    "imu_msgs": 387,
+    "warnings": [
+      "Malformed gyro record",
+      "Sequence or STM32 clock discontinuity"
+    ],
+    "z_max_abs_rad_per_s": 0.006
+  },
+  "steady": {
+    "increments": 349,
+    "moving_increments": 0,
+    "imu_msgs": 350,
+    "warnings": [],
+    "z_max_abs_rad_per_s": 0.004
+  }
+}

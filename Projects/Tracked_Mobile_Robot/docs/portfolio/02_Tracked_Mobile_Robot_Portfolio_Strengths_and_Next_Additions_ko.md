@@ -173,7 +173,7 @@ UART 정본은 [`../verification/01_UART_MVP_Requirements_ko.md`](../verificatio
 | 실제 모터·주행 | 단일 모터 PWM/DIR·정지 관측, 지상 전후진·양방향 회전과 149초 시연 | 전체 하중/노면·정밀 정지 시간/거리·장시간 정격 수용 |
 | 엔코더 | 신호 조정부·count/CPS·부호, 10/23 지상1m 실제/추정 거리와 오차 기록 | 일반화 가능한 정확도/직진성·슬립·외부 기준 속도 검증 |
 | 요구사항 추적 | 요구사항·검증 매트릭스 및 원본 증거 연결 | 전체 MUST 인수 PARTIAL/OPEN, T005A PARTIAL/T007 BLOCKED |
-| ROS 2 시뮬레이션 | 바퀴 모드 20/20회 도착·정지, 장애물 접촉 0회. EKF 모드 P05 별도 재현 | SIM-06 재생 16/16과 P05 Nav2·PPO 조합 주행 확인. 실물 C1은 공유기 경유 실시간 거리·왼쪽 +Y까지 확인했다. 실제 odom·IMU·Nav2는 후속. [실물 스캔 근거](../progress/2026-12-12_progress.md) [11/23 시험 기록](../progress/2026-11-23_progress.md) · [11/24 실측과 재개점](../progress/2026-11-24_progress.md) |
+| ROS 2 시뮬레이션 | 바퀴 모드 20/20회 도착·정지, 장애물 접촉 0회. EKF 모드 P05 별도 재현 | SIM-06 재생 16/16과 P05 Nav2·PPO 조합 주행 확인. 실물 손회전 EKF와 C1 부분 지도 재로딩을 확인했다. 무선 센서 동시 주행과 실물 Nav2는 후속이다. [실측 범위](../verification/52_Wireless_Sensor_Link_and_Partial_Map_2026-12-13_ko.md) [실물 스캔 근거](../progress/2026-12-12_progress.md) [11/23 시험 기록](../progress/2026-11-23_progress.md) · [11/24 실측과 재개점](../progress/2026-11-24_progress.md) |
 | 실물 ADC | 기존 NUCLEO에서 7채널 DMA 수집·복구, 6채널 PC 환산을 대조했다. | 입고 후 RevA.3의 전압·전류·온도 2채널씩 실측·보정. [측정·입고 시험표](../progress/2026-12-09_progress.md) |
 | 소개·시연 | 구조·담당 역할·근거·한계가 있는 README와 149초 통합 영상 | 문서 최신성 유지, 검증 범위를 넘는 표현 방지 |
 | 모니터링 회로 | 전류·온도·전압 6채널 RevA.3 43부품, 양면 PCB 검사와 Gerber·드릴 대조. [12/02 설계 근거](../progress/2026-12-02_progress.md) | 시제품 발주·조립, ADC 오차·잡음, 전원 보호와 CAN 프레임 실측 |

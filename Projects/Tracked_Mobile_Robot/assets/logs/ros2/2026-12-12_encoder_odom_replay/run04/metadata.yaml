@@ -1,0 +1,46 @@
+rosbag2_bagfile_information:
+  version: 9
+  storage_identifier: mcap
+  duration:
+    nanoseconds: 27800000000
+  starting_time:
+    nanoseconds_since_epoch: 4695000000
+  message_count: 837
+  topics_with_message_count:
+    - topic_metadata:
+        name: /joint_states
+        type: sensor_msgs/msg/JointState
+        serialization_format: cdr
+        offered_qos_profiles:
+          []
+        type_description_hash: ""
+      message_count: 279
+    - topic_metadata:
+        name: /tf
+        type: tf2_msgs/msg/TFMessage
+        serialization_format: cdr
+        offered_qos_profiles:
+          []
+        type_description_hash: ""
+      message_count: 279
+    - topic_metadata:
+        name: /odom
+        type: nav_msgs/msg/Odometry
+        serialization_format: cdr
+        offered_qos_profiles:
+          []
+        type_description_hash: ""
+      message_count: 279
+  compression_format: ""
+  compression_mode: ""
+  relative_file_paths:
+    - run04_0.mcap
+  files:
+    - path: run04_0.mcap
+      starting_time:
+        nanoseconds_since_epoch: 4695000000
+      duration:
+        nanoseconds: 27800000000
+      message_count: 1674
+  custom_data: ~
+  ros_distro: jazzy

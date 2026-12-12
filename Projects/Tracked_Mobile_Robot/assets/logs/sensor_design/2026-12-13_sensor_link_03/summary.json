@@ -1,0 +1,185 @@
+{
+  "gyro": {
+    "boot_selftest_lines": [
+      1073,
+      1080
+    ],
+    "first_rx_ms": 55,
+    "first_burst_size": 18,
+    "first_seq": 110,
+    "first_burst_end_seq": 127,
+    "next_seq": 157,
+    "wifi_gyro_count": 352,
+    "repeated_snapshots": 233,
+    "null_snapshots": 0,
+    "first_last_rx_ms": [
+      155792,
+      190957
+    ],
+    "seq_first_last": [
+      175,
+      14
+    ],
+    "wraps": 2,
+    "stm_step_ms": [
+      99,
+      101
+    ],
+    "hz_stm": 9.98152,
+    "seq_discontinuities": [],
+    "duplicate_values_disagree": [],
+    "age_ms": [
+      2,
+      114
+    ],
+    "age_ms_median": 50,
+    "usb_gyro_count": 352,
+    "matched": 352,
+    "usb_only": [],
+    "wifi_only": [],
+    "axes_differ": [],
+    "usb_gyro_lines": [
+      5763,
+      6816
+    ],
+    "malformed_usb_lines": [],
+    "axes_mrad_s": {
+      "x_mrad_s": [
+        -10,
+        6
+      ],
+      "y_mrad_s": [
+        -6,
+        6
+      ],
+      "z_mrad_s": [
+        -6,
+        4
+      ]
+    },
+    "usb_encoder_count": 351,
+    "usb_timer_counts": [
+      [
+        32768,
+        2147483648
+      ]
+    ],
+    "usb_status_count": 351,
+    "imu_states": [
+      "OK"
+    ],
+    "usb_error_range": [
+      0,
+      0
+    ],
+    "poll_max_ms": 1,
+    "enc_max_ms": 5
+  },
+  "tel": {
+    "start": "2026-12-12T16:34:00.614Z",
+    "end": "2026-12-12T16:34:35.632Z",
+    "pc_elapsed_ms": 35017.557,
+    "esp_boot_id": 2022765230,
+    "esp_elapsed_ms": 35040,
+    "esp_rx_span_ms": 35010,
+    "websocket_snapshots": 585,
+    "pc_status_gap_ms": [
+      0.035,
+      404.643
+    ],
+    "tel_first_last": [
+      183,
+      534
+    ],
+    "tel_delta": 351,
+    "unique_tel_seen_by_pc": 352,
+    "repeated_snapshots": 233,
+    "intermediate_tel_not_in_snapshots": 0,
+    "stm_t_ms_first_last": [
+      155800,
+      190900
+    ],
+    "stm_t_ms_step": [
+      100,
+      100
+    ],
+    "encoder_t_ms_step": [
+      95,
+      105
+    ],
+    "encoder_to_stm_tel_ms": [
+      0,
+      5
+    ],
+    "stm_age_ms_at_esp_snapshot": [
+      1,
+      100
+    ],
+    "tel_hz_esp_clock": 10.02571,
+    "tel_hz_stm_clock": 10.0,
+    "fields": {
+      "startup_state": [
+        "READY"
+      ],
+      "source": [
+        "STM_UART"
+      ],
+      "state": [
+        "FAULT"
+      ],
+      "reason": [
+        "ESTOP_ACTIVE"
+      ],
+      "left_count": [
+        "0"
+      ],
+      "right_count": [
+        "0"
+      ],
+      "left_cps": [
+        0
+      ],
+      "right_cps": [
+        0
+      ],
+      "vx_mmps": [
+        0
+      ],
+      "w_mradps": [
+        0
+      ],
+      "left_pwm": [
+        0
+      ],
+      "right_pwm": [
+        0
+      ],
+      "drop": [
+        0
+      ],
+      "err": [
+        0
+      ]
+    },
+    "checks": {
+      "duration_at_least_35_s": true,
+      "one_boot": true,
+      "ready_and_fresh": true,
+      "encoder_valid_and_lag_within_20ms": true,
+      "no_motion_reported": true,
+      "counts_steady": true,
+      "error_counters_steady": true,
+      "advancing": true
+    }
+  },
+  "checks": {
+    "boot_change": true,
+    "tel": true,
+    "same_length": true,
+    "all_matched": true,
+    "fresh_gyro": true,
+    "continuous": true,
+    "stationary": true,
+    "usb_healthy": true
+  }
+}

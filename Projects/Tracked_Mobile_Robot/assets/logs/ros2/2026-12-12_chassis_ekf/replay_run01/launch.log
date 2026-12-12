@@ -1,0 +1,20 @@
+[INFO] [launch]: All log files can be found below /home/pvd/.ros/log/2026-12-12-20-47-07-562716-pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx-31379
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [robot_state_publisher-1]: process started with pid [31382]
+[INFO] [python3-2]: process started with pid [31383]
+[INFO] [ekf_node-3]: process started with pid [31384]
+[robot_state_publisher-1] [INFO] [1797076027.730176812] [robot_state_publisher]: Robot initialized
+[python3-2] [INFO] [1797076028.257139977] [live_encoder_odom]: Listening for STM32 USB encoder and gyro data
+[python3-2] [INFO] [1797076031.272672345] [live_encoder_odom]: Receiving encoder samples at STM32 ms=2168
+[python3-2] [WARN] [1797076048.373875741] [live_encoder_odom]: Encoder stream paused
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [ekf_node-3]: sending signal 'SIGINT' to process[ekf_node-3]
+[INFO] [python3-2]: sending signal 'SIGINT' to process[python3-2]
+[INFO] [robot_state_publisher-1]: sending signal 'SIGINT' to process[robot_state_publisher-1]
+[ekf_node-3] [INFO] [1797076048.450947027] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[robot_state_publisher-1] [INFO] [1797076048.451683202] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [robot_state_publisher-1]: process has finished cleanly [pid 31382]
+[INFO] [ekf_node-3]: process has finished cleanly [pid 31384]
+[INFO] [launch]: process[ekf_node-3] was required: shutting down launched system
+[INFO] [python3-2]: process has finished cleanly [pid 31383]
+[INFO] [launch]: process[python3-2] was required: shutting down launched system

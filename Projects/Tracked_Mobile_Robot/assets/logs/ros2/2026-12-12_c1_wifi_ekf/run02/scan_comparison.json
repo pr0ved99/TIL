@@ -1,0 +1,44 @@
+{
+  "bag_scans": 290,
+  "tf_matched_scans": 290,
+  "duration_s": 57.586,
+  "rate_hz": 5.019,
+  "valid_points_range": [
+    279,
+    405
+  ],
+  "ekf_yaw_change_range_deg": [
+    -0.03,
+    38.6
+  ],
+  "initial_interval_s": [
+    0.0,
+    1.84
+  ],
+  "post_interval_s": [
+    8.43,
+    11.42
+  ],
+  "post_yaw_change_deg": 38.4,
+  "median_p90_nearest_cm_odom": [
+    4.73,
+    7.52
+  ],
+  "median_p90_nearest_cm_laser": [
+    10.49,
+    54.1
+  ],
+  "straight_return_pair": {
+    "overlap_m": 0.979,
+    "axis_angle_difference_deg": 0.94,
+    "midpoint_to_other_line_cm": 7.79,
+    "point_support": [
+      33,
+      34
+    ],
+    "representative_s": [
+      0.8,
+      10.04
+    ]
+  }
+}

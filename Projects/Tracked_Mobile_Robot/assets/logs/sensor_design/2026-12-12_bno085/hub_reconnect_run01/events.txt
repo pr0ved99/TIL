@@ -1,0 +1,4 @@
+2026-12-12T19:52:46.310+09:00 Armed while ST-LINK present; waiting for physical removal
+2026-12-12T19:54:20.726+09:00 ST-LINK absent
+2026-12-12T19:59:30.587+09:00 Reopened ST-LINK; capturing
+2026-12-12T19:59:48.594+09:00 Capture complete

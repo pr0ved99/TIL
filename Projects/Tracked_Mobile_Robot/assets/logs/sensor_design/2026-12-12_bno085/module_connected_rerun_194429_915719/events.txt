@@ -1,0 +1,2 @@
+2026-12-12T19:44:29.917+09:00 OPEN ST-LINK; capture after operator restart
+2026-12-12T19:44:40.778+09:00 END

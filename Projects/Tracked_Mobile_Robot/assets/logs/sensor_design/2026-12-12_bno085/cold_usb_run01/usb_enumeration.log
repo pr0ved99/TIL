@@ -1,0 +1,16 @@
+2026-12-12T19:54:18+09:00 usb 3-1.2: USB disconnect, device number 7
+2026-12-12T19:54:20+09:00 usb 3-1.3: USB disconnect, device number 3
+2026-12-12T19:56:13+09:00 usb 3-1: device descriptor read/64, error -71
+2026-12-12T19:56:13+09:00 usb 3-1: device descriptor read/64, error -71
+2026-12-12T19:56:14+09:00 usb 3-1: device descriptor read/64, error -71
+2026-12-12T19:56:14+09:00 usb 3-1: device descriptor read/64, error -71
+2026-12-12T19:56:15+09:00 usb 3-1: USB disconnect, device number 2
+2026-12-12T19:56:15+09:00 usb 3-1: new high-speed USB device number 8 using xhci_hcd
+2026-12-12T19:56:15+09:00 usb 3-1: device descriptor read/64, error -71
+2026-12-12T19:56:15+09:00 usb 3-1: device descriptor read/64, error -71
+2026-12-12T19:56:16+09:00 usb 3-1: new high-speed USB device number 9 using xhci_hcd
+2026-12-12T19:56:16+09:00 usb 3-1: device descriptor read/64, error -71
+2026-12-12T19:56:16+09:00 usb 3-1: device descriptor read/64, error -71
+2026-12-12T19:56:17+09:00 usb 3-1: new high-speed USB device number 10 using xhci_hcd
+2026-12-12T19:56:17+09:00 usb 3-1: new high-speed USB device number 11 using xhci_hcd
+2026-12-12T19:56:17+09:00 usb usb3-port1: unable to enumerate USB device

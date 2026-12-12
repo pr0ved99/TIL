@@ -69,6 +69,9 @@ def host(source):
     fixture = fixture.replace('static char mock_uart_line[64];','static char mock_uart_line[128];')
     fixture = fixture.replace('    CHECK(port == STM_UART_PORT', '    CHECK(mock_lock_depth == 0U);\n    if (mock_write_hook != NULL) mock_write_hook();\n    CHECK(port == STM_UART_PORT')
     fixture = fixture.replace('/* PRODUCTION_FUNCTIONS */', '''
+/* Type-check diagnostic arguments without writing to the test output. */
+#undef ESP_LOGW
+#define ESP_LOGW(tag, ...) ((void)sizeof(fprintf(stderr, __VA_ARGS__)))
 typedef int esp_err_t;
 typedef void *httpd_handle_t;
 enum {ESP_OK=0, ESP_FAIL=-1, HTTPD_WS_TYPE_TEXT=1, HTTPD_WS_TYPE_PONG=10, HTTPD_WS_CLIENT_WEBSOCKET=2};
@@ -109,6 +112,8 @@ static BaseType_t xQueueReset(QueueHandle_t q) {
         http = (HERE/'uart_partial_http_host_fixture.c').read_text(encoding='utf-8')
         fixture = fixture.replace('static void wifi_control_step(', http+'\n'+block+'\nstatic void wifi_control_step(')
         fixture = fixture.replace('    mock_now_ms = 1000U;',
+            '    /* These entry points normally belong to the HTTP server and UART task. */\n'
+            '    (void)wifi_uart_test_post; (void)wifi_uart_test_step;\n'
             '    s_uart_test_phase = UART_TEST_UNUSED; s_uart_test_at_ms = 0U;\n'
             '    s_uart_test_prefix_full = false;\n    mock_now_ms = 1000U;')
     fixture = fixture.replace('    mock_now_ms = 1000U;', '''    mock_now_ms = 1000U;

@@ -54,6 +54,8 @@ Apply these rules:
 - The default for learning-target STM32 and ESP32 firmware is that the user types the code. For a connected
   function or scheduler change, provide the exact replacement range and the complete reviewed block at once;
   do not fragment it into repeated one-character or few-line edits. Keep unrelated modules out of the block.
+- For code edits, name the file, function, and lines or anchor to change. Show the code exactly as it
+  should appear after the edit, in a plain code block without diff markers.
 - If the user explicitly says `너가 추가해`, `너가 수정해`, `직접 진행해`, or otherwise clearly delegates the edit, Codex may edit the stated scope directly. Documentation, tests, and repetitive mechanical edits may also be performed directly when they are inside the requested scope.
 - When the user says `확인해봐`, reread the actual saved file before judging it. Check the exact text, placement, typos, control flow, compile impact, and relevant safety invariant; do not rely only on the previous chat message.
 - After presenting or editing code, explain it in enough detail for the user to reconstruct the reasoning. Cover the problem being solved, why the design was chosen, module/state/data responsibilities, control and data flow, normal path, timeout/error/failure path, safety invariants, alternatives and tradeoffs, and the verification method with explicit PASS criteria.

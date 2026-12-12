@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TMR • 센서 한 줄로 읽는 펌웨어 기능과 검증</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e9eef2;color:#183045;font:16px/1.55 'Noto Sans CJK KR',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+:root{--g:#006e64;--o:#a5440c;--t:#d8e4e5;--m:#456074}
+section{max-width:1120px;margin:22px auto;background:white;padding:32px 44px;box-shadow:0 6px 30px #253e6015;display:flex;flex-direction:column;gap:15px}
+header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{font-weight:700;letter-spacing:.08em;font-size:14px;color:var(--g)}
+h1,h2,h3,p{margin:0}h1{font-size:33px;letter-spacing:-.04em;line-height:1.3}
+h2{font-size:21px;line-height:1.4;margin-bottom:7px}h3{font-size:16px;margin:0 0 7px}
+b{font-weight:700}strong,.g{color:var(--g)}.o{color:var(--o)}a{color:#145478;text-underline-offset:3px}
+footer{border-top:1px solid var(--t);padding-top:12px;margin-top:auto;font-size:13px;color:var(--m);flex-wrap:wrap}
+nav{max-width:1120px;margin:0 auto;padding:16px 0 0;font-size:15px;flex-wrap:wrap}
+.cols,.three{display:grid;grid-template-columns:1fr 1fr;gap:16px}.three{grid-template-columns:repeat(3,1fr)}
+article{background:#f1f5f7;border-radius:10px;padding:16px 20px;min-width:0}
+.teal{background:#e6f5f0;border-left:4px solid var(--g)}.amber{background:#fff3e5;border-left:4px solid #db783b}
+code,pre{font: .94em/1.55 'DejaVu Sans Mono',monospace}pre{background:#162e43;color:#e1eff6;margin:9px 0 0;padding:12px 16px;border-radius:8px;white-space:pre-wrap;font-size:14px}
+pre em{color:#70e6ca;font-style:normal}pre i{color:#ffc987;font-style:normal}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+td,th{padding:9px 12px;border-bottom:1px solid var(--t);text-align:left}th{background:#eff4f6}
+small,.sub{color:var(--m);font-size:14px}.flow{display:flex;align-items:stretch;gap:10px}
+.flow span{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;background:#e6f5f0;color:#075f56;border-radius:7px;padding:12px 4px;font-size:15px;font-weight:bold}
+.flow .check{background:#fff1df;color:#98400b}.flow b{align-self:center;color:#738da0}
+.num{display:block;font-size:28px;font-weight:bold;line-height:1.35}
+.quiz{border:1px solid #c7d5dd;border-radius:9px;padding:12px 18px}button{font:inherit;cursor:pointer;color:#174462;background:white;border:1px solid #9db6ca;border-radius:6px;padding:6px 14px;margin:3px 5px 3px 0}
+button:hover,button[aria-pressed=true]{background:#133a52;color:#fff}
+button:focus-visible,a:focus-visible{outline:3px solid #dc7017}
+output{display:block;font-weight:600;color:#075e56;margin-top:6px}.strip{display:flex;gap:4px;flex-wrap:wrap;margin:7px 0}.strip button{flex:1;padding:7px;font-size:15px}
+svg{width:100%;display:block}svg text{font:15px 'Noto Sans CJK KR',sans-serif;fill:#244c62}
+.paper{display:none}
+@page{size:A4 landscape;margin:0}
+@media print{
+body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+section{break-after:page;box-shadow:none;height:209mm;max-width:none;margin:0;gap:14px;padding:30px 45px}
+section:last-of-type{break-after:auto;gap:9px;padding:26px 44px}
+#map article{padding:11px 16px} #map h2{font-size:19px;margin:0 0 4px}
+#map th,#map td{padding:6px 10px} #map pre{padding:8px 12px;margin:6px 0}
+#map .flow span{padding:7px 5px} #map .sub{font-size:13px}nav,.live,button,output{display:none!important}.paper{display:block}
+a{text-decoration:none}footer{font-size:13px}
+}
+@media screen and (max-width:850px){
+section{margin:10px 0;padding:20px 14px}nav{padding:12px 14px}.cols,.three{grid-template-columns:1fr}.flow{flex-direction:column;gap:4px}.flow b{transform:rotate(90deg)}.row{flex-wrap:wrap}h1{font-size:27px}
+table{font-size:13px}td,th{padding:7px 5px}.wide{overflow:auto}.wide table,.wide svg{min-width:640px}header{font-size:11px}pre{font-size:12px}
+}
+</style>
+<nav><a href="#path">01　코드의 역할</a><a href="#start">02　첫 표본</a><a href="#time">03　시계 비교</a><a href="#map">04　지도와 조종</a><button onclick="print()">4쪽 인쇄</button></nav>
+<section id="path">
+<header><span>TMR　/　펌웨어를 읽는 법　　2026.12.13</span><span>01　/　04</span></header>
+<h1>자이로 한 줄이 왜 두 갈래로 나갈까?</h1>
+<p>측정값이 목적지에 닿는 길을 <strong>초록색</strong>으로, 그 길이 맞는지 확인할 때 쓰는 기록을 <b class="o">주황색</b>으로 따라가 보자.</p>
+<div class="flow"><span>BNO085<br>회전 측정</span><b>→</b><span>STM32<br>3축 해석</span><b>→</b><span>USART1<br>자이로·TEL</span><b>→</b><span>ESP32-S3<br>상태 JSON</span><b>→</b><span>공유기 → PC<br>WebSocket</span></div>
+<div class="cols">
+<article class="teal"><h2 class="g">기능　센서 값을 전달한다</h2>
+<p><code>imu_poll_gyro()</code>가 각속도를 읽는다. 같은 줄을 송신 대기 공간에 복사하고, UART가 비면 ESP로 보낸다.</p>
+<pre><em>uart_mvp_queue_gyro</em>(line, (uint16_t)n, rx_ms);</pre>
+</article>
+<article class="amber"><h2 class="o">검증　원본을 따로 남긴다</h2>
+<p>같은 줄을 USART2로도 보낸다. PC는 ST-LINK USB로 받은 원문과 Wi-Fi에서 복원한 값을 대조한다.</p>
+<pre>HAL_UART_Transmit_IT(<i>&amp;huart2</i>, …)   // USB 경로</pre>
+</article>
+</div>
+<table><thead><tr><th>코드에서 찾기</th><th>어떤 문제를 풀까?</th><th>무엇으로 확인할까?</th></tr></thead><tbody>
+<tr><td><code>imu_gyro_mrad_s</code></td><td>부호 있는 센서 값을 mrad/s로 변환</td><td>순번 175의 Z값 −6 → −0.006 rad/s</td></tr>
+<tr><td><code>uart_tx_poll</code></td><td>응답 → TEL → 자이로 순으로 전송</td><td>대기 50 ms 초과 TEL·자이로는 폐기</td></tr>
+<tr><td><code>status_json</code></td><td>유효한 TEL과 최근 자이로로 상태 작성</td><td>ESP 수신 뒤 250 ms 초과 시 자이로는 null</td></tr>
+<tr><td><code>compare.py</code></td><td>PC에서 두 기록을 짝지어 검사</td><td>시각·순번·세 축 일치, 한쪽에만 있는 값 0개</td></tr>
+</tbody></table>
+<div class="quiz"><b>USB 비교 로그를 빼면 무엇을 잃을까?</b>
+<div class="live"><button data-ok="0">ESP로 보내는 UART 경로</button><button data-ok="1">송신 원문과 대조할 근거</button><output aria-live="polite"></output></div>
+<p class="paper">USB 원문과의 대조 근거가 사라진다. 현재 코드는 USB 송신 시작이 실패하면 큐에 넣기 전에 반환한다.</p></div>
+<footer><span>실물 기록　SENSOR-LINK-03　·　정지 상태</span><span>코드　<a href="https://github.com/pr0ved99/TIL/blob/agent/dual-encoder-bringup/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/main.c#L608-L635">main.c 608–635</a>　/　<a href="https://github.com/pr0ved99/TIL/blob/agent/dual-encoder-bringup/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L340-L380">uart_tx_poll</a>　/　<a href="https://github.com/pr0ved99/TIL/blob/agent/dual-encoder-bringup/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L920-L954">status_json</a></span></footer></section><section id="start">
+<header><span>TMR　/　BNO085 기동 실험</span><span>02　/　04</span></header>
+<h1>TX_OK가 떴는데 왜 회전값은 없었을까?</h1>
+<p>기동 알림은 센서의 상태를, 전송 결과는 STM32의 작업을, 첫 표본은 실제로 해석한 각속도를 알려 준다.</p>
+<div class="cols">
+<article class="amber"><h2 class="o">먼저 요청한 회차</h2><p>191 ms에 설정을 보냈다. 기동 알림에 해당하는 바이트는 그 뒤인 226·229 ms에 들어왔다.</p><pre>191  set_tx_ok     →  226 / 229  rx
+<i>1초 안에 표본 없음   no_report_1s</i></pre></article>
+<article class="teal"><h2 class="g">두 알림을 확인한 회차</h2><p>249·276 ms에 알림을 읽고 279 ms에 설정을 보냈다. 허브 재연결 두 회차 모두 같은 시각에 첫 표본이 왔다.</p><pre>249  init_ready    →  276  reset_ready
+<em>279  set_tx_ok     →  699  first_gyro</em></pre></article>
+</div>
+<div class="flow"><span>249 ms<br>초기화 확인</span><b>→</b><span>276 ms<br>리셋 알림 확인</span><b>→</b><span>279 ms<br>설정 전송</span><b>→</b><span class="check">599 ms<br>응답 FC 02</span><b>→</b><span>699 ms<br>첫 X·Y·Z</span></div>
+<div class="cols">
+<div><h2>기능　언제 다음 단계로 갈까?</h2>
+<pre>while (!(reset_seen &amp;&amp; init_seen)
+       &amp;&amp; !active_gyro) { … }</pre>
+<p class="sub">이미 자이로가 동작하는 MCU 재시작 경로도 있다. 첫 패킷 대기 한도는 500 ms, 준비 대기 한도는 1,000 ms다.</p></div>
+<div><h2>검증　어디서 멈췄는지 어떻게 알까?</h2>
+<pre>imu_boot_save(<i>"first_gyro"</i>, rx_ms,
+              report, 10U, true);</pre>
+<p class="sub">사건 이름과 STM32 시각, 패킷 앞부분을 남긴다. 처음 들어온 패킷이 기동 안내라면 회전값은 아직 없다.</p></div></div>
+<div class="quiz"><b>599 ms의 응답만 보고 3축 회전을 읽었다고 결론 내려도 될까?</b>
+<div class="live"><button data-ok="0">된다</button><button data-ok="1">첫 유효 보고가 필요하다</button><output aria-live="polite"></output></div>
+<p class="paper">각속도 해석은 699 ms에 확인했다. 전송 완료부터 420 ms가 지났다. 두 번의 성공으로 실패 원인을 확정할 수는 없다.</p></div>
+<footer><span>기준　MCU 부팅 후 경과 시간　·　화살표 간격은 순서를 표시</span><span>원문　<a href="https://github.com/pr0ved99/TIL/blob/agent/dual-encoder-bringup/Projects/Tracked_Mobile_Robot/assets/logs/sensor_design/2026-12-12_bno085/hub_reconnect_run01/uart.log">실패</a>　/　<a href="https://github.com/pr0ved99/TIL/blob/agent/dual-encoder-bringup/Projects/Tracked_Mobile_Robot/assets/logs/sensor_design/2026-12-12_bno085/ready_cold_usb_run01/uart.log">변경 후 1</a>　/　<a href="https://github.com/pr0ved99/TIL/blob/agent/dual-encoder-bringup/Projects/Tracked_Mobile_Robot/assets/logs/sensor_design/2026-12-12_bno085/ready_cold_usb_run02/uart.log">변경 후 2</a>　/　<a href="https://github.com/pr0ved99/TIL/blob/agent/dual-encoder-bringup/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/main.c#L744-L852">main.c 744–852</a></span></footer></section>
+<section id="time">
+<header><span>TMR　/　SENSOR-LINK-03　·　세 시계의 차이</span><span>03　/　04</span></header>
+<h1>화면이 일곱 번 바뀌면 회전값도 일곱 개일까?</h1>
+<div class="three">
+<article><b class="num">585회</b>PC가 처리한 상태 메시지</article>
+<article class="amber"><b class="num o">− 233회</b>이미 본 자이로의 반복 표시</article>
+<article class="teal"><b class="num g">352쌍 일치</b>USB와 Wi-Fi의 시각·순번·세 축</article>
+</div>
+<div class="wide">
+<svg viewBox="0 0 1000 133" role="img" aria-label="365행을 기준으로 같은 자이로 순번을 처음 본 시각을 비교한다. STM32는 100밀리초마다 새 표본을 읽었고 PC는 404밀리초 뒤에 여러 개를 처리했다.">
+<path d="M151 31H930 M151 88H930" stroke="#bacad4" stroke-width="2"/>
+<path d="M151 20V108M326 20V108M501 20V108M676 20V108M851 20V108" stroke="#d3dfe7" stroke-dasharray="3 5"/>
+<text x="0" y="37">STM32 수신</text><text x="0" y="94">PC 첫 표시</text>
+<g fill="#00796e"><circle cx="151" cy="31" r="7"/><circle cx="326" cy="31" r="7"/><circle cx="501" cy="31" r="7"/><circle cx="676" cy="31" r="7"/><circle cx="851" cy="31" r="7"/></g>
+<g text-anchor="middle"><text x="151" y="15">138</text><text x="326" y="15">139</text><text x="501" y="15">140</text><text x="676" y="15">141</text><text x="851" y="15">142</text></g>
+<g fill="#bf591f"><circle cx="151" cy="88" r="7"/><circle cx="859.36" cy="88" r="7"/><circle cx="859.61" cy="88" r="7"/><circle cx="859.78" cy="88" r="7"/><circle cx="860.67" cy="88" r="7"/></g>
+<text x="410" y="77">약 405 ms 뒤에 집중</text><text x="877" y="94">139~142</text>
+<g text-anchor="middle"><text x="151" y="127">0</text><text x="326" y="127">100</text><text x="501" y="127">200</text><text x="676" y="127">300</text><text x="851" y="127">400 ms</text></g>
+</svg></div>
+<p class="sub">365행을 두 시계의 0점으로 맞췄다. 각 점은 해당 순번이 처음 보인 때다. ESP의 age_ms는 ESP가 받은 뒤 상태를 만들 때까지의 시간이다.</p>
+<div class="wide"><table><tbody>
+<tr><th>원문 행</th><th>365 기준</th><th>366</th><th>367</th><th>368</th><th>369</th><th>370</th><th>371</th><th>372</th></tr>
+<tr><td>순번</td><td>138</td><td>138</td><td>139</td><td>140</td><td>140</td><td>141</td><td>141</td><td>142</td></tr>
+<tr><td>STM32 경과 ms</td><td>0</td><td>0</td><td>100</td><td>200</td><td>200</td><td>300</td><td>300</td><td>400</td></tr>
+<tr><td>PC 경과 ms</td><td>0</td><td>404.643</td><td>404.779</td><td>404.922</td><td>404.981</td><td>405.016</td><td>405.052</td><td>405.526</td></tr>
+</tbody></table></div>
+<div class="quiz live"><b>365행은 이미 읽었다. 이후 새 자이로가 처음 보이는 행을 모두 골라 보자.</b>
+<div class="strip" id="pick"></div><button id="mark">정답 확인</button><button id="clear">다시 고르기</button><output id="result" aria-live="polite"></output></div>
+<article class="paper teal"><b>새 값은 367·368·370·372행의 네 개다.</b> 366행은 365행과 같다. 367→368행에서 STM32는 100 ms, PC는 약 0.143 ms가 흘렀다. 회전량을 계산할 때 어느 시계를 써야 할지 생각해 보자.</article>
+<p>같은 기동 안에서 <code>(rx_ms, seq)</code>를 함께 비교한다. 순번은 255 뒤에 0으로 돌아온다. 기동 시각이 반복되는 묶음과 재부팅은 따로 구분해야 한다.</p>
+<footer><span>표시값은 0.001 ms로 반올림　·　지연 원인은 미확정</span><span>근거　<a href="https://github.com/pr0ved99/TIL/blob/agent/dual-encoder-bringup/Projects/Tracked_Mobile_Robot/assets/logs/sensor_design/2026-12-13_sensor_link_03/README.md">측정 조건</a>　/　<a href="https://github.com/pr0ved99/TIL/blob/agent/dual-encoder-bringup/Projects/Tracked_Mobile_Robot/assets/logs/sensor_design/2026-12-13_sensor_link_03/compare.py">compare.py</a>　/　<a href="https://github.com/pr0ved99/TIL/blob/agent/dual-encoder-bringup/Projects/Tracked_Mobile_Robot/assets/logs/sensor_design/2026-12-13_sensor_link_03/timing.py">timing.py</a></span></footer></section><section id="map">
+<header><span>TMR　/　위치 추정과 키보드 조종</span><span>04　/　04</span></header>
+<h1>바퀴가 멈춰 있는데 모델은 왜 돌아갔을까?</h1>
+<div class="cols">
+<article class="teal"><h2>바퀴로 계산하는 이동</h2>
+<p>왼쪽과 오른쪽이 간 거리를 각각 L, R이라 하자. 평균은 전진 거리, 차이를 궤도 간격으로 나누면 회전각이다.</p>
+<pre>거리 = (L + R) / 2
+각도 = (R − L) / 궤도 간격</pre>
+<p class="sub">왼쪽만 앞으로 1,022카운트 → 바퀴 계산 −21.74°<br>오른쪽만 앞으로 1,075카운트 → +22.87°</p></article>
+<article><h2>필터가 고르는 두 값</h2>
+<p>현재 EKF는 바퀴의 전진 속도와 IMU의 Z 각속도를 쓴다. 차체를 손으로 돌리면 엔코더가 그대로여도 각속도가 생긴다.</p>
+<pre>바퀴 방향각    0° → 0°
+<em>EKF 방향각     +1.36° → +29.36°</em></pre>
+<p class="sub">차체가 조금 밀렸지만 x·y는 변하지 않았다. 이 설정에서 가속도는 사용하지 않는다.</p></article>
+</div>
+<div class="flow"><span>USB 엔코더 + IMU<br>EKF → odom</span><b>＋</b><span>C1 Wi-Fi<br>스캔 + 장착 위치</span><b>→</b><span>slam_toolbox<br>부분 지도</span><b>→</b><span class="check">저장 후 재로딩<br>5,332셀 일치</span></div>
+<p class="sub">스캔 시각의 자세로 점들을 같은 좌표계에 옮긴다. 86 × 62셀은 저장한 이미지의 범위다. 방 전체의 형태와 실제 치수는 아직 확인하지 않았다.</p>
+<h2>같은 화면에서 본 항목도 시험 조건은 다르다</h2>
+<table><tr><th>구현</th><th>확인한 근거</th><th>아직 확인할 일</th></tr>
+<tr><td>C1 매 회전 송신</td><td>수신 전용 화면과 124.083초에 1,207개, 평균 9.719 Hz</td><td>세 센서 무선 동시 기록</td></tr>
+<tr><td>WASD 키 입력</td><td>키 누름·해제·반복 등 모의 브라우저 13사례</td><td>실물 정지와 통신 유실 시험</td></tr>
+<tr><td>무구동 빌드</td><td>텔레메트리와 자이로 동시 전송, PWM 기동 차단</td><td>주행과 자이로 설정 분리</td></tr></table>
+<article class="amber"><b>복습</b>　<code>TMR_SENSOR_LINK_BENCH_ENABLED</code>를 끄면 자이로 전송 분기도 빠진다. 기능을 남기려면 어떤 부분을 별도로 분리해야 할까? <b>힌트</b>　센서 처리와 큐 등록, 구동 허용 조건을 나눠 찾는다.</article>
+<footer><span>다음　저장 로그 재생 → 무선 EKF와 C1 → 조종 검증 → 방 지도</span><span><a href="https://github.com/pr0ved99/TIL/blob/agent/dual-encoder-bringup/Projects/Tracked_Mobile_Robot/05_ROS2_Integration/src/tmr_sim/config/ekf.yaml">필터 설정</a>　/　<a href="https://github.com/pr0ved99/TIL/blob/agent/dual-encoder-bringup/Projects/Tracked_Mobile_Robot/assets/logs/ros2/2026-12-12_c1_partial_map/run01/README.md">지도</a>　/　<a href="https://github.com/pr0ved99/TIL/blob/agent/dual-encoder-bringup/Projects/Tracked_Mobile_Robot/03_Firmware/tests/wifi_wasd_ko.md">WASD</a></span></footer>
+</section>
+<script>
+const notes=[
+ ['같은 줄을 다른 포트로 보낸다. 주황색 상자에서 목적지를 다시 확인하자.','맞았다. 현재 USB 송신 시작이 실패하면 큐에 넣기 전에 반환한다. 검증 코드가 전달에 미치는 영향도 살펴보자.'],
+ ['599 ms 패킷은 설정 응답이다. X·Y·Z를 읽은 사건을 다시 찾자.','맞았다. 699 − 279 = 420 ms 뒤에 첫 표본이 왔다. 두 번의 성공만으로 원인을 확정할 수는 없다.']
+]
+document.querySelectorAll('.quiz').forEach((q,i)=>q.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{
+ q.querySelectorAll('[data-ok]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))
+ q.querySelector('output').textContent=notes[i][+b.dataset.ok]
+}))
+const pick=document.getElementById('pick'), answer=document.getElementById('result')
+const cols=[...document.querySelectorAll('#time tr')].map(tr=>[...tr.cells].map(c=>c.textContent))
+for(let i=2;i<=8;i++){
+ const b=document.createElement('button')
+ b.textContent=cols[0][i]+'행'
+ b.setAttribute('aria-pressed','false')
+ b.onclick=()=>{
+  b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'))
+  answer.textContent=b.textContent+'　순번 '+cols[1][i]+'　·　STM32 +'+cols[2][i]+' ms　·　PC +'+cols[3][i]+' ms'
+ }
+ pick.appendChild(b)
+}
+document.getElementById('clear').onclick=()=>{
+ for(const b of pick.children)b.setAttribute('aria-pressed','false')
+ answer.textContent=''
+}
+document.getElementById('mark').onclick=()=>{
+ const correct=[...pick.children].every((b,i)=>(b.getAttribute('aria-pressed')==='true')===(cols[1][i+2]!==cols[1][i+1]))
+ answer.textContent=correct?'정답! 새 값은 네 개다. 367→368행은 STM32에서 100 ms, PC에서 약 0.143 ms다.':'365행의 138은 이미 읽었다. 앞 행과 순번과 STM32 시각이 같은 행을 빼고 다시 골라 보자.'
+}
+</script></html>

@@ -45,6 +45,9 @@ static uint32_t s_boot_id = 123U;
         preamble+=re.search(r'^#define\s+'+name+r'\s+[^\n]+',source,re.M)[0]+'\n'
     assert '#define STM_UART_LINE_SIZE 512U' in preamble
     fixture=preamble+c_type(source,'stm_telemetry_t')+'\nstatic stm_telemetry_t s_stm_telemetry;\n'
+    if 'stm_gyro_t' in source:
+        fixture+=re.search(r'^#define\s+STM_GYRO_STALE_MS\s+[^\n]+',source,re.M)[0]+'\n'
+        fixture+=c_type(source,'stm_gyro_t')+'\nstatic stm_gyro_t s_stm_gyro;\n'
     fixture+='\n'.join(c_function(source,n) for n in functions)
     fixture+=(HERE/'encoder_esp_host_fixture.c').read_text(encoding='utf-8')
     logs=[]
