@@ -1,5 +1,11 @@
 # Tracked Mobile Robot Project Memory
 
+**12/14 · [주행 지도와 통신 판정](docs/verification/53_Room_Map_and_WiFi_2026-12-14_ko.md)**　S0 잠금·S1 OFF, LiPo·BX100·USB 허브 분리, 두 보드 소등·LiDAR와 궤도 정지. JP5 E5V·보드용 2핀 두 개 연결 유지. 이 구성에서 USB 전원을 추가하지 않는다. 구동 차단 0U·자이로 송신과 진단 1U. WASD 유지, 긴 곡선은 Q·E·Z·C. 물리 센서 기준 왼쪽 +Y. 실내 첫 지도 저장, Nav2 재로딩과 같은 기록 AMCL 재생 확인. PCB 입고 준비는 병행한다.
+
+**다음**　SENSOR-LINK-21은 차체를 구동하지 않고 조종 창과 기록기의 실제 도착 시각을 동시에 확인하는 단계다. 정지 뒤 408.83 ms 지연과 TCP 순서 이탈 관측. 한쪽 지연 완화는 PC 모의만 확인했다. 양쪽 지연 때 위치 중단 250 ms 유지. [재개 순서](docs/handoff/CURRENT_SESSION_CONTEXT.md)
+
+### 이전 상태와 지속 적용할 학습 방식
+
 **12/13 만능기판과 벤치 중단.** JLIDAR 전원·UART 네 가닥을 포함한 [현재 배선도](09_Electrical_Design/VeroRoute/exports/TMR_Perfboard_RevC_CURRENT.pdf)는 부품면 전체, 좌우 반전 납땜면 전체, C1 확대도 순이다. S1 OFF, LiPo·두 보드 USB 분리. 정지 상태의 USB·Wi-Fi 자이로 352개가 일치했다. 로봇 전원 없이 SENSOR-LINK-03 로그의 시간 처리부터 확인한다. [결과와 재개점](docs/progress/2026-12-13_progress.md)
 
 **학습 방식 · 12/13**　펌웨어는 기능, 시험 전용 조건, 관측을 위한 코드를 구분하고 짧은 코드·흐름도·실측 예제와 복습 문제로 설명한다. 수정 안내는 위치와 교체할 완성 블록을 표시한다. 전체 주석 추가는 사용자 요청 전까지 보류한다. [학습 자료](07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/README.md)

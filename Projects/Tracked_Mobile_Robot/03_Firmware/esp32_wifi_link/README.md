@@ -1,12 +1,14 @@
 # ESP32 Wi-Fi · STM UART 상태와 방향 제어
 
-## 12/13 현재 · 무구동 센서 통신
+## 12/14 · 무선 조종과 센서 통합
+
+같은 조종 창에서 WASD와 Q·E·Z·C를 사용한다. 상태는 WebSocket, C1은 HTTP로 받는다. 두 상태 연결을 PC에서 함께 읽는 방법은 [PC 모의 검증](../../assets/logs/sensor_design/2026-12-14_sensor_link_20/README.md) 단계다. 실물 주행의 [정지 후 공백](../../docs/verification/53_Room_Map_and_WiFi_2026-12-14_ko.md)과 키 반복 중단을 구분한다.
 
 [저장된 설정](main/wifi_link_main.c#L2940-L2954)은 모드 3, STM UART 활성이다. C1의 UART2와 STM32의 UART1을 구분한다. Wi-Fi는 매 회전 송신 설정이며 실제 발행률은 회차별로 다르다. 비공개 접속 설정은 저장소에서 제외한다.
 
 | 모드 | 용도 | 적용 범위 |
 | --- | --- | --- |
-| 3, STM UART 1 | 공유기에서 대시보드와 STM 상태 수신 | 12/13 정지 구간. 이때 스캔 요청은 없었다 |
+| 3, STM UART 1 | 공유기에서 대시보드와 STM 상태 수신 | 12/14 조종과 매 회전 C1 요청, 무선 EKF 동시 기록 |
 | 3, STM UART 0 | MONITOR 수신 전용 화면 | C1 스캔과 대시보드 측정 |
 | 2 / 1 / 0 | Wi-Fi 스캔 전용 / USB 스캔 / 이전 제어 앱 | 이전 검증 조건을 해당 날짜와 함께 확인 |
 

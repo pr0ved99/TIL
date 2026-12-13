@@ -1,8 +1,16 @@
 # TMR ROS 2 시뮬레이션 인터페이스
 
+**12/14 · [실내 지도](../assets/logs/sensor_design/2026-12-14_sensor_link_19/README.md)와 [AMCL 재생](../assets/logs/sensor_design/2026-12-14_sensor_link_20/README.md)**　[Nav2 ZIP](../assets/logs/sensor_design/2026-12-14_sensor_link_19/tmr_room_map.zip) 9,512칸 재로딩. 주행 기록으로 위치 추정, 같은 시각 160쌍 중앙값 2.27 cm. 실제 주행의 절대 오차는 모른다. [두 경로 기록](bench/encoder_odom/paired_status.py)과 [사후 대조](bench/encoder_odom/audit_pair.py)는 선택 기능이다. [무구동 재개 조건](../docs/verification/53_Room_Map_and_WiFi_2026-12-14_ko.md)
+
+### 이전 단계
+
+**12/14 · [SENSOR-LINK-18 지상 좌회전과 부분 지도](../assets/logs/sensor_design/2026-12-14_sensor_link_18/README.md)**　[실물 좌회전 정합](../assets/logs/sensor_design/2026-12-14_sensor_link_18/turn.png) · [무선 기록을 재생한 부분 지도](../assets/logs/sensor_design/2026-12-14_sensor_link_18/map_filtered/preview.png) · [차체 내부 반사점 처리 비교](../assets/logs/sensor_design/2026-12-14_sensor_link_18/comparison.png). 08회차에 직진 동시 기록을 확보했다. [PC 수신기](bench/encoder_odom/wifi_motion.py)의 원본 분리 기록은 로컬 재생에서 확인했다. 이전 항목의 다음 작업은 각 회차 당시 계획이다.
+
+**12/14 · [SENSOR-LINK-17 무선 주행용 수신기](../assets/logs/sensor_design/2026-12-14_sensor_link_17/README.md)**　[전후진·회전 그래프](../assets/logs/sensor_design/2026-12-14_sensor_link_17/motion.png) · [RViz 재생](../assets/logs/sensor_design/2026-12-14_sensor_link_17/rviz_turn.png) · [ROS 2 실행 설정](bench/encoder_odom/wifi_motion.launch.py). [배터리 단독 정지 시험](../assets/logs/sensor_design/2026-12-13_sensor_link_16/README.md) 뒤 조종 기록을 PC에서 재생했다. 이후 18회차에서 실물 연결과 이동 중 C1 정합을 확인했다.
+
 **실물 · 12/13**　[USB 엔코더·자이로](bench/encoder_odom/live.launch.py)와 [Wi-Fi C1](bench/rplidar_c1/ekf_scan.launch.py)을 합쳐 손회전 때의 자세를 확인했다. [부분 지도 재로딩](bench/rplidar_c1/show_saved_map.launch.py)에서 5,332셀이 일치했다. [확인 범위](../docs/verification/52_Wireless_Sensor_Link_and_Partial_Map_2026-12-13_ko.md)
 
-바퀴 전진 속도와 IMU Z 각속도 → EKF → `odom → base_footprint`. 스캔과 장착 TF → SLAM → `map → odom`. 현재 [USB 수신기](bench/encoder_odom/live_odom.py)는 PC에서 시각을 붙인다. 무선 데이터는 저장 로그로 시간 처리부터 검증한다. [재개 기준](../docs/progress/2026-12-13_progress.md)
+바퀴 전진 속도와 IMU Z 각속도 → EKF → `odom → base_footprint`. 스캔과 장착 TF → SLAM → `map → odom`. 현재 [USB 수신기](bench/encoder_odom/live_odom.py)는 PC에서 시각을 붙인다. 무선 경로는 STM32 표본 간격을 사용하고 PC 시각으로 환산한다. [재개 기준](../docs/handoff/CURRENT_SESSION_CONTEXT.md)
 
 ### 첫 스캔 당시의 구성
 

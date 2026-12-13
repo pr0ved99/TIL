@@ -1,5 +1,11 @@
 # Embedded Learning Notes
 
+**12/14**　[그림 2쪽 · 수신 지연과 AMCL](../assets/logs/sensor_design/2026-12-14_sensor_link_20/TMR_WiFi_AMCL_ko.pdf) · [원본과 재현](../assets/logs/sensor_design/2026-12-14_sensor_link_20/README.md)
+
+첫 방 지도와 같은 기록의 AMCL 재생을 확인했다. SENSOR-LINK-21은 차체를 구동하지 않고 조종 창과 기록기의 실제 도착 시각을 동시에 확인하는 단계다.
+
+### 이전 기록
+
 **12/13 실습**　[센서 한 줄로 읽는 펌웨어 기능과 검증](06_STM32_ESP32_Firmware_Textbook/Sensor_Link_ko.pdf) · [오프라인 문제 풀이](06_STM32_ESP32_Firmware_Textbook/Sensor_Link_ko.html) · [노션 학습 기록](https://app.notion.com/p/434a7326f87b81afa10ec1511ea67a29)
 
 기동 알림과 첫 측정 → 두 UART의 역할 → 7행 중 새 표본 찾기 → EKF와 지도로 이어진다. 아래 날짜별 메모는 당시의 진도다.

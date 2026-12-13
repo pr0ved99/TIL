@@ -1,5 +1,11 @@
 # Handoff Notes
 
+**12/14**　[인수인계](CURRENT_SESSION_CONTEXT.md) · [다음 세션 시작](NEXT_SESSION_START_PROMPT.md) · [확인 범위](../verification/53_Room_Map_and_WiFi_2026-12-14_ko.md)
+
+첫 방 지도와 같은 기록의 AMCL 재생을 확인했다. SENSOR-LINK-21은 차체를 구동하지 않고 조종 창과 기록기의 실제 도착 시각을 동시에 확인하는 단계다.
+
+### 이전 기록
+
 **12/13 재개점**　두 보드와 배터리는 분리했다. 전원 없이 [다음 세션](NEXT_SESSION_START_PROMPT.md)에서 SENSOR-LINK-03 시간 처리를 먼저 확인한다. [인수인계](CURRENT_SESSION_CONTEXT.md)
 
 ### 앞선 기록

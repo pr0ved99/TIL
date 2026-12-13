@@ -1,6 +1,10 @@
 # 펌웨어 앱과 검사 안내
 
-**12/13 마지막 실행**　STM32 `TMR_SENSOR_LINK_BENCH_ENABLED=1U`, ADC 벤치 0. ESP32 `C1_INFO_BENCH_MODE=3`, `C1_COMBINED_STM_UART=1`. 무구동 상태에서 엔코더 TEL과 자이로를 공유기로 전달했다. [실물 대조](../assets/logs/sensor_design/2026-12-13_sensor_link_03/README.md) · [학습 PDF](../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Sensor_Link_ko.pdf)
+**12/14 현재 · 구동 가능**　[STM32 설정](stm32_uart_mvp/Core/Inc/main.h#L89-L91)은 센서 시험 구동 차단 0U, 자이로 송신 1U, USB 진단 1U다. ADC 전용 시험은 0U다. ESP32 모드 3·STM UART 1에서 곡선 단축키와 C1을 같이 쓴다. [실물 범위](../docs/verification/53_Room_Map_and_WiFi_2026-12-14_ko.md) · [그림 학습](../assets/logs/sensor_design/2026-12-14_sensor_link_20/TMR_WiFi_AMCL_ko.pdf)
+
+### 초기 무구동 시험
+
+**12/13 당시 실행**　STM32 `TMR_SENSOR_LINK_BENCH_ENABLED=1U`, ADC 벤치 0. ESP32 `C1_INFO_BENCH_MODE=3`, `C1_COMBINED_STM_UART=1`. 무구동 상태에서 엔코더 TEL과 자이로를 공유기로 전달했다. [실물 대조](../assets/logs/sensor_design/2026-12-13_sensor_link_03/README.md) · [학습 PDF](../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Sensor_Link_ko.pdf)
 
 ### 이전 시험 이력
 
@@ -10,7 +14,7 @@
 
 **11/27 재개점.** Gazebo GATE-02와 SIM-06 세 채널 재생을 마쳤다. 외부 입력 여섯 핀과 VREFINT의 7채널 DMA 출력을 확인했다. 12/08에 상태 B의 60.2초 연속 수신과 TIM2 중단·복구를 확인했다. [측정 기록](../docs/progress/2026-12-08_progress.md) [7채널 벤치 실측](../docs/verification/50_ADC_DMA_7_Channel_Bench_2026-11-27_ko.md) [현재 인수인계](../docs/handoff/CURRENT_SESSION_CONTEXT.md) [11/24 실측과 재개점](../docs/progress/2026-11-24_progress.md)
 
-**주행 앱 이력 · 2026-11-12.** 10/23 지상1m 거리 기록, 10/24 새 UI 플래시 사용자 보고와 통합 시연, 11/5 외부 전류·온도 관측을 연결한다. 현재 앱은 STM `stm32_uart_mvp`와 ESP `esp32_wifi_link`이며 이번 점검에서 MCU 소스·빌드/플래시는 변경하지 않았다. 현재 STM32 벤치 이미지는 모터 초기화 전에 7채널 ADC를 읽고 DMA 블록 평균을 USART2로 출력한다(`TMR_ADC_BENCH_ENABLED=1U`). [현재 판정](../docs/verification/05_Final_MVP_Requirements_and_Verification_Matrix_ko.md).
+**주행 앱 이력 · 2026-11-12.** 10/23 지상1m 거리 기록, 10/24 새 UI 플래시 사용자 보고와 통합 시연, 11/5 외부 전류·온도 관측을 연결한다. 현재 앱은 STM `stm32_uart_mvp`와 ESP `esp32_wifi_link`이며 이번 점검에서 MCU 소스·빌드/플래시는 변경하지 않았다. 이후 11월 ADC 시험 이미지는 모터 초기화 전에 7채널 ADC를 읽고 DMA 블록 평균을 USART2로 출력했다(`TMR_ADC_BENCH_ENABLED=1U`). [현재 판정](../docs/verification/05_Final_MVP_Requirements_and_Verification_Matrix_ko.md).
 
 **10/23 전원 재설정 후 관측 이력:** 전원 재설정 후 두 보드 연결 전압5.02V, 로봇 최종 실측 중량3.25kg(사용자 보고). 새 로그153.124초/전·후진·좌우회전16개 비영 명령 구간에서 집중·버튼 유지 중 지연성 DISARM0건, TEL 최대126.3ms(비영 명령120ms), 제어 상태 최대80.1ms다. 이전 전진/좌회전 정지 근처 TEL287.9/219.2ms보다 긴 공백이 줄었지만 재부팅도 동반되어 전압 인과관계는 OPEN이다. MCU 소스/제한값·빌드/플래시 변경 없음. 전체 인수와 별개다.
 
@@ -18,8 +22,8 @@
 
 | 프로젝트 폴더 | 역할·진입점 | 확인한 상태 |
 | --- | --- | --- |
-| [stm32_uart_mvp](stm32_uart_mvp/) | [main.c](stm32_uart_mvp/Core/Src/main.c)와 [UART 프로토콜](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c). 명령·timeout·출력 안전 판단 | 12/13 무구동 센서 모드 실행. 과거 주행 앱에서 지상 주행·정지·count 거리 및 10/24 시연 근거 확보. 전체 인수·ADC 구현과 별개 |
-| [esp32_wifi_link](esp32_wifi_link/README.md) | [wifi_link_main.c](esp32_wifi_link/main/wifi_link_main.c). STM TEL을 WebSocket으로 전달하고 브라우저 PING/DISARM을 UART 응답과 연결 | **12/13 센서 통합 모드로 실행**. 10/18 지상 주행·10/20 count/ARM 연동, 10/21 공중 목표 거리·거리 JSON,10/23 지상1m·10/24 새 UI 플래시/시연·11/5 외부 계측 회차. 보드 이미지 해시 확인은 별도 |
+| [stm32_uart_mvp](stm32_uart_mvp/) | [main.c](stm32_uart_mvp/Core/Src/main.c)와 [UART 프로토콜](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c). 명령·timeout·출력 안전 판단 | 12/14 구동·자이로 동시 실행. 과거 주행 앱에서 지상 주행·정지·count 거리 및 10/24 시연 근거 확보. 전체 인수·ADC 구현과 별개 |
+| [esp32_wifi_link](esp32_wifi_link/README.md) | [wifi_link_main.c](esp32_wifi_link/main/wifi_link_main.c). STM TEL을 WebSocket으로 전달하고 브라우저 PING/DISARM을 UART 응답과 연결 | **12/14 센서 통합·곡선 키 조종 확인**. 10/18 지상 주행·10/20 count/ARM 연동, 10/21 공중 목표 거리·거리 JSON,10/23 지상1m·10/24 새 UI 플래시/시연·11/5 외부 계측 회차. 보드 이미지 해시 확인은 별도 |
 | [esp32_uart_bridge](esp32_uart_bridge/README.md) | [uart_bridge_main.c](esp32_uart_bridge/main/uart_bridge_main.c). 기존 UART bring-up·모터 시험 콘솔 | 별도 앱의9/30 M2_RUN 수동 hook1U와 default-off30 PASS/1 FAIL 이력. Wi-Fi 앱의 설정이 아님. hook 복구·해당 앱 재빌드/플래시·release는 별도 |
 | [esp32_examples](esp32_examples/README.md) | Hello World·FreeRTOS·STA·HTTP·WebSocket 단계별 연습 | 각 하위 폴더가 별도 ESP-IDF 프로젝트. 예제 플래시는 ESP의 실행 앱을 바꾸며 실제 Wi-Fi/UART 연동 검증과 구분 |
 

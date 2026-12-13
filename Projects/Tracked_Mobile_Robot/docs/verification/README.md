@@ -1,5 +1,11 @@
 # Verification Documentation
 
+**12/14**　[53 · 무선 주행 지도와 408.83 ms 공백](53_Room_Map_and_WiFi_2026-12-14_ko.md) · [그림 2쪽](../../assets/logs/sensor_design/2026-12-14_sensor_link_20/TMR_WiFi_AMCL_ko.pdf)
+
+첫 방 지도와 같은 기록의 AMCL 재생을 확인했다. SENSOR-LINK-21은 차체를 구동하지 않고 조종 창과 기록기의 실제 도착 시각을 동시에 확인하는 단계다.
+
+### 이전 기록
+
 **[52 · 무선 센서와 부분 지도](52_Wireless_Sensor_Link_and_Partial_Map_2026-12-13_ko.md)**　USB와 Wi-Fi의 정지 자이로 352개가 일치했다. 시간 처리, 동시 무선 주행과 방 전체 지도는 남았다.
 
 **12/12 실물 센서 검증.** 유선·무선 100프레임 비교, 실시간 정면 거리 및 왼쪽 표적의 별도 282스캔을 기록했다. 로봇의 지도상 자세와 실차 자율주행은 후속 항목이다. [12/12 기록](../progress/2026-12-12_progress.md)

@@ -1,5 +1,11 @@
 # 분야별 문서 색인
 
+**12/14**　[실물 지도와 무선 수신](verification/53_Room_Map_and_WiFi_2026-12-14_ko.md) · [진행 기록](progress/2026-12-14_progress.md) · [인수인계](handoff/CURRENT_SESSION_CONTEXT.md)
+
+첫 방 지도와 같은 기록의 AMCL 재생을 확인했다. SENSOR-LINK-21은 차체를 구동하지 않고 조종 창과 기록기의 실제 도착 시각을 동시에 확인하는 단계다.
+
+### 이전 기록
+
 **12/13**　[무선 센서 검증과 부분 지도](verification/52_Wireless_Sensor_Link_and_Partial_Map_2026-12-13_ko.md) · [기능과 검증 그림 교재](../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Sensor_Link_ko.pdf) · [재개점](handoff/CURRENT_SESSION_CONTEXT.md)
 
 **12/12 실물 LiDAR.** ESP32-S3에서 공유기를 거쳐 받은 스캔으로 RViz 거리와 차체 왼쪽 +Y를 확인했다. 다음 벤치는 BNO085 냉기동이다. [실측과 근거](progress/2026-12-12_progress.md)

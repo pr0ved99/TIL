@@ -1,6 +1,8 @@
 # Tracked Mobile Robot
 
-**12/13 실물 센서**　손회전 기록으로 부분 지도를 저장·복원했고, 별도 정지 시험에서 USB와 Wi-Fi 자이로 352쌍을 대조했습니다. 현재 펌웨어는 구동을 차단합니다. 아래 주행 영상은 이전 구성입니다. [확인 범위](docs/verification/52_Wireless_Sensor_Link_and_Partial_Map_2026-12-13_ko.md) · [펌웨어 그림 교재](07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Sensor_Link_ko.pdf) · [다음 작업](docs/progress/2026-12-13_progress.md)
+**12/14 · 실물 무선 주행 지도와 Nav2 재생**　직접 조종으로 첫 실내 지도를 저장하고 Nav2에서 9,512칸을 복원했습니다. 정지 후 408.83 ms 수신 공백을 재현하고 한쪽 연결이 늦을 때 위치를 유지하는 PC 수신기를 검증했습니다. 실물 적용과 독립 주행 위치 복원은 남아 있습니다.
+
+[지도와 경로](assets/logs/sensor_design/2026-12-14_sensor_link_19/room.png) · [Nav2 지도 ZIP](assets/logs/sensor_design/2026-12-14_sensor_link_19/tmr_room_map.zip) · [통신과 AMCL 그림 2쪽](assets/logs/sensor_design/2026-12-14_sensor_link_20/TMR_WiFi_AMCL_ko.pdf) · [검증 범위](docs/verification/53_Room_Map_and_WiFi_2026-12-14_ko.md) · [다음 작업](docs/progress/2026-12-14_progress.md)
 
 브라우저에서 전진을 누르면 ESP32-S3가 명령을 보내고, STM32F446RE가 명령과 로봇 상태를 확인한 뒤 좌우 궤도를 구동합니다. **무선 명령이 끊겼을 때 누가 모터 출력을 끌 것인가**를 설계의 출발점으로 삼았습니다.
 
@@ -176,7 +178,7 @@ python Projects/Tracked_Mobile_Robot/03_Firmware/tests/analyze_encoder_distance.
 
 ### 빌드·검사 시작점
 
-현재 STM32 소스는 `TMR_ADC_BENCH_ENABLED=1U`로, 부팅하면 모터 초기화 전에 ADC 전용 루프로 진입합니다. 실물 영상은 주행용 펌웨어로 촬영했습니다.
+현재 STM32는 ADC 전용 시험 0U, [센서 시험용 구동 차단 0U·자이로 송신 1U·진단 1U](03_Firmware/stm32_uart_mvp/Core/Inc/main.h#L89-L91)입니다. 구동 가능한 설정입니다. 전원과 조종 조건은 [현재 인수인계](docs/handoff/CURRENT_SESSION_CONTEXT.md)를 먼저 확인합니다.
 
 - **STM32** · STM32CubeIDE에서 [프로젝트](03_Firmware/stm32_uart_mvp/)를 가져옵니다. [CubeMX 설정](03_Firmware/stm32_uart_mvp/stm32_uart_mvp.ioc) · [주행 시연 당시 설정과 운용 절차](docs/handoff/CURRENT_MVP_OPERATION_RUNBOOK_ko.md)
 - **ESP32** · ESP-IDF에서 [현재 Wi-Fi 앱 빌드 안내](03_Firmware/esp32_wifi_link/README.md)를 따릅니다. [별도 UART 브리지](03_Firmware/esp32_uart_bridge/README.md)는 유선 시험용입니다.

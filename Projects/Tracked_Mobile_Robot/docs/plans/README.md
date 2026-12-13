@@ -1,5 +1,11 @@
 # 실행 계획
 
+**12/14**　[일자별 계획](2026-11-27_TMR_Daily_Plan_ko.md) · [전체 간트](2026-11-27_TMR_Project_Gantt_ko.md) · [마일스톤](2026-11-27_TMR_Milestone_Deadlines_ko.md)
+
+첫 방 지도와 같은 기록의 AMCL 재생을 확인했다. SENSOR-LINK-21은 차체를 구동하지 않고 조종 창과 기록기의 실제 도착 시각을 동시에 확인하는 단계다.
+
+### 이전 기록
+
 **12/13**　[일자별 계획](2026-11-27_TMR_Daily_Plan_ko.md) · [전체 간트](2026-11-27_TMR_Project_Gantt_ko.md) · [마일스톤](2026-11-27_TMR_Milestone_Deadlines_ko.md)　저장 로그 재생 → 무선 EKF와 C1 → 키보드 정지 확인 → 방 지도와 Nav2. 쉴드 입고 준비는 병행한다.
 
 ### 이전 일정 변경 기록

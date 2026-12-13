@@ -1,5 +1,9 @@
 # STM32·ESP32 로봇 펌웨어 교과서
 
+## 12/14 보충 실습 · 두 연결과 한 개의 센서 표본
+
+[그림 2쪽](../../assets/logs/sensor_design/2026-12-14_sensor_link_20/TMR_WiFi_AMCL_ko.pdf) · [재현 절차와 코드](../../assets/logs/sensor_design/2026-12-14_sensor_link_20/README.md)　두 경로에서 온 동일 상태를 두 번 적분하면 어떻게 될까? 250 ms 제한을 그대로 두고도 한쪽 지연 때 위치를 유지하는 이유를 살펴본다. 이전 PDF는 12/13 무구동 구성의 교재다.
+
 ## 12/13 보충 실습 · 센서 한 줄로 읽는 기능과 검증
 
 [그림 교재 PDF · 4쪽](Sensor_Link_ko.pdf) · [오프라인 HTML 실습](Sensor_Link_ko.html) · [노션 풀이와 설명](https://app.notion.com/p/434a7326f87b81afa10ec1511ea67a29)

@@ -1,5 +1,43 @@
 # Current Session Context
 
+## 12/14 · SENSOR-LINK-20 완료, 다음은 21 무구동 수신 대조
+
+**마지막 실물 상태**　S0 잠금·S1 OFF, LiPo·BX100·USB 허브 분리, 두 보드 소등·LiDAR와 궤도 정지. JP5 E5V·보드용 2핀 두 개 연결 유지. 이 구성에서 USB 전원을 추가하지 않는다. STM32의 시험용 주행 차단은 0U다. 사용자가 실물 조작과 양쪽 MCU 빌드·플래시를 맡는다. 펌웨어 수정은 위치와 완성 블록으로 설명하며 diff 형식은 쓰지 않는다.
+
+**완료**　[첫 실내 지도](../../assets/logs/sensor_design/2026-12-14_sensor_link_19/README.md) 2,177스캔, Nav2 9,512칸 일치. [AMCL 재생과 두 연결 시험](../../assets/logs/sensor_design/2026-12-14_sensor_link_20/README.md)에서 동일 스캔 160쌍의 SLAM 대비 중앙값 2.27 cm. 독립 위치 검증·실물 목표점 주행은 미실시다.
+
+**통신**　정지 9.92초 후 408.83 ms 공백과 TCP 순서 이탈 누계 증가를 확인했다. PC에서 한쪽 지연을 견뎠다. 양쪽 동시 지연에는 250 ms 기준으로 위치·지도 입력을 중단하고 원본을 보존한다. 물리적 원인·실물 개선 효과 미확정. PC 위치 중단은 모터 정지 신호가 아니다.
+
+**다음**　[검증 53 마지막 절](../verification/53_Room_Map_and_WiFi_2026-12-14_ko.md)과 [진행 기록](../progress/2026-12-14_progress.md)을 읽는다. SENSOR-LINK-21은 차체를 구동하지 않고 조종 창과 기록기의 실제 도착 시각을 동시에 확인하는 단계다. 전원 OFF에서 중복 탭부터 정리한다. 전용 조종 창 하나와 직접 기록기 하나, S0 잠금·S2 미조작. 사용자가 돌아오기 전 전원을 넣거나 주행하지 않는다. 새 회차의 실제 지연이 없으면 미재현으로 남긴다.
+
+### 이전 회차 기록
+
+아래 전원 상태와 다음 작업은 각 회차 당시 기준이다.
+
+**12/14 · [SENSOR-LINK-19 실시간 실내 지도](../../assets/logs/sensor_design/2026-12-14_sensor_link_19/README.md)**　사용자 직접 조종으로 [첫 지도와 경로](../../assets/logs/sensor_design/2026-12-14_sensor_link_19/room.png)를 저장했다. SLAM 입력 2,177개, 추정 경로 9.65 m, [Nav2 지도 묶음](../../assets/logs/sensor_design/2026-12-14_sensor_link_19/tmr_room_map.zip) 재로딩 9,512칸 일치. 미관측 영역과 AMCL·목표점 주행은 남아 있다. 다음은 전원 없이 같은 주행 기록으로 AMCL 재생 검증이다. 조종 해제 9.92초 뒤 408.83 ms 상태 수신 공백과 TCP 순서 이탈 누계 0 → 3을 확인했다. 위치·지도 입력은 중단됐고 원본은 계속 저장됐다. PC 계측만으로 유실 지점은 특정하지 못했다. 250 ms 기준을 늘리거나 끊긴 위치를 자동으로 잇지 않는다.
+
+**19회차 종료**　사용자가 S0 잠금·S1 OFF, LiPo·셀 알람·허브 분리, 두 보드 소등·LiDAR와 궤도 정지를 확인했다. JP5 E5V와 보드용 2핀 두 개 연결 유지. USB 전원 추가 금지. 아래는 이전 기록이다.
+
+**12/14 · [SENSOR-LINK-18 07·08회차](../../assets/logs/sensor_design/2026-12-14_sensor_link_18/README.md)**　직진 동시 기록 성공. [전후 벽과 부분 지도](../../assets/logs/sensor_design/2026-12-14_sensor_link_18/forward.png)에서 EKF 20.1 cm, LiDAR 단독 20.4 cm. 전진 중 29스캔 연속, 전후 129개를 재생한 부분 지도는 Nav2 재로딩 5,368칸 일치. 이전 WebSocket 402.59 ms 공백은 두 회차에서 미재현, 원인 미확정. 전진 7초 전에는 C1 HTTP 타임아웃으로 5개 미수신, 상태·위치는 계속 수신했다. 08회차 뒤 PC에서 기록기 구독 대기와 HTTP 대기 단계 진단을 추가했다. 다음 센서 수집 시작 시 정지 상태에서 첫 스캔 저장을 확인하고 방 전체 지도 작성으로 이어간다. 같은 직진·회전 반복은 필요 없다.
+
+**08회차 종료**　사용자가 S0 잠금·S1 OFF, LiPo·셀 알람·허브 분리, 두 보드 소등·LiDAR와 궤도 정지를 확인했다. JP5 E5V와 보드용 2핀 두 개 유지, USB 전원 추가 금지. 아래는 각 회차 당시 기록이다.
+
+**12/14 · [SENSOR-LINK-18 05·06회차](../../assets/logs/sensor_design/2026-12-14_sensor_link_18/README.md)**　로컬 UDP와 분리 기록으로 정지 상태의 스캔 414개 모두에 앞뒤 위치가 있었고, 위치·TF 1,458쌍이 일치했다. 06회차 직진 준비 중 [상태 공백 402.59 ms](../../assets/logs/sensor_design/2026-12-14_sensor_link_18/live_gap.png)로 위치 종료. ROS 발행 최장 2.04 ms. 사용자가 W 전진·정지·Space 해제를 확인했으나 직진 중 동시 기록은 빠졌다. 다음은 S0 잠금·S2 미조작 정지 상태에서 [새 PC 기록 도구](../../assets/logs/sensor_design/2026-12-14_sensor_link_18/run_split.py)의 원본 유지 및 이벤트 루프 지연 계측이다. 위치 중단 감지 직후 주행을 중단한다. 기존 임시 셸의 종료 3초 뒤 일괄 정리는 사용하지 않는다. 새 도구는 PC 재생만 검증했다.
+
+**06회차 종료**　사용자가 S0 잠금·S1 OFF, LiPo·셀 알람·허브 분리, 두 보드 소등과 LiDAR·궤도 정지를 확인했다. JP5 E5V·보드용 2핀 두 개 연결 유지, USB 전원 추가 금지. 아래는 이전 회차다.
+
+**12/14 · [SENSOR-LINK-18 실물 무선 좌회전과 직진 기록](../../assets/logs/sensor_design/2026-12-14_sensor_link_18/README.md)**　좌회전 중 17개 스캔 전부에 앞뒤 EKF 자세가 있었다. [부분 지도](../../assets/logs/sensor_design/2026-12-14_sensor_link_18/map_filtered/preview.png)는 좌회전 전후 스캔 117개를 PC에서 재생했고 Nav2 재로딩 5,208셀 일치. [차체 안쪽 점 제외](../../assets/logs/sensor_design/2026-12-14_sensor_link_18/comparison.png)는 재생에만 적용했다. W 전진·정지는 사용자가 확인했다. 재시도는 ARM 전 310 ms 수신 공백과 전방 표시 약 0.78 m로 종료했다. 다음은 전방 여유 확인 후 PC에서 검증한 원본 분리 기록과 직진 중 센서·자세 동시 확인이다. 좌회전 반복은 불필요하다.
+
+**마지막 확인**　S0 잠금·S1 OFF, LiPo·셀 알람·허브 분리, 보드 소등, LiDAR·궤도 정지. JP5 E5V·보드용 2핀 두 개 연결 유지. USB 전원을 추가하지 않는다. 아래는 이전 회차의 기록이다.
+
+**12/14 · [SENSOR-LINK-17 주행용 수신기 PC 재생](../../assets/logs/sensor_design/2026-12-14_sensor_link_17/README.md)**　[실행 설정](../../05_ROS2_Integration/bench/encoder_odom/wifi_motion.launch.py)에서 엔코더 변화와 자이로를 반영했다. 11회차 원문 1,081건으로 /odom과 TF 1,948쌍 일치, 입력 중단 후 전달 종료, RViz 이동·회전 표시까지 PC에서 확인했다. 다음은 새 수신기와 실물 ESP32의 연결, C1 동시 수신과 짧은 사용자 조종 중 위치·벽 정합 확인이다. 전원은 조작하지 않았다. 직전 확인은 S0 잠금·S1 OFF, LiPo·셀 알람·허브 분리, JP5 E5V와 보드용 2핀 두 개 연결이다. 현재 실물 상태를 확인한 뒤 진행한다.
+
+**12/13 밤 · [SENSOR-LINK-16 배터리 단독 정지 시험](../../assets/logs/sensor_design/2026-12-13_sensor_link_16/README.md)**　현재 S0 잠금, S1 OFF, S2 미조작. LiPo·셀 알람·허브 PC 쪽 분리, 두 보드 소등, LiDAR·궤도 정지. **JP5 E5V, JP1 개방, JP6 장착, XL4015 #1 보드용 2핀 두 개 연결 유지. USB 전원을 추가하지 않는다.** 배터리 기동 1회에서 자이로 갱신과 정지 중 무선 스캔 290개 전부의 앞뒤 EKF 출력을 확인했다. 다음은 전원 없이 주행용 PC 수신 경로 검증이다. 아래 USB 구성은 이전 회차다.
+
+**12/13 밤 · [E 단독 유지·해제와 자이로 기동](../../assets/logs/sensor_design/2026-12-13_sensor_link_15/README.md)**　사용자가 E를 2초 이상 누른 동안 실제 궤도 회전과 손을 놓은 뒤 정지를 확인했다. 해당 키 시각과 명령 응답은 수신 공백으로 미측정이다. 자이로가 없는 상태에서도 ESP32 READY가 관측됐다. STM32 B2 리셋 후에도 reset_tx_fail이 재발했다. 허브 재연결 뒤 USB·Wi-Fi 고유 자이로 표본 350개가 모두 일치했다. S0 잠금, S1 OFF, LiPo·셀 알람 분리, #1 보드용 2핀 두 개 분리, USB 허브 유지, 궤도 정지. 다음은 실제 운용 전원에서 자이로가 갱신되는지 확인한 뒤 센서와 EKF 시각을 대조하는 일이다. 아래 전원 구성과 재개점은 각 회차 당시 기록이다.
+
+**12/13 저녁 · [ESP32 곡선 키 반영](../../assets/logs/sensor_design/2026-12-13_sensor_link_13/README.md) · [정지 중 S0 감지 확인](../../assets/logs/sensor_design/2026-12-13_sensor_link_14/README.md)**　S0 잠금, S1 OFF, LiPo·셀 알람 분리, 두 보드 USB 허브 유지, JP5 U5V, #1 보드용 2핀 두 개 분리, 궤도 정지. S1 ON·S2 미조작 상태에서 S0를 해제하고 다시 잠그자 FAULT 원인이 ESTOP_ACTIVE → ESTOP_LATCHED → ESTOP_ACTIVE로 바뀌었다. 이전 배터리 단독 운전의 DISARMED 관측 원인과 K1 접점 차단은 미확정이다. 다음은 전원 구성과 정지 상태를 확인한 뒤 공중 E 단독 유지·해제와 조종 세션 기록이다. 현재 USB 구성에서 배터리 단독 운용 절차를 바로 적용하지 않는다.
+
 **12/13 · 벤치 중단.** 사용자가 S1 OFF, LiPo 배터리 분리, STM32와 ESP32 USB 분리를 확인했다. [만능기판 최신 PDF](../../09_Electrical_Design/VeroRoute/exports/TMR_Perfboard_RevC_CURRENT.pdf)는 전체 부품면, 좌우 반전 납땜면, JLIDAR 네 가닥 확대도 순이다. JLIDAR 4번은 JENC_1 1번에서 GND를 받으며 JDBG_UART 직결선은 없다. [12/13 확인 결과](../progress/2026-12-13_progress.md)
 
 **학습·진행 기준**　[4쪽 교재](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Sensor_Link_ko.pdf) · [자가 점검](https://app.notion.com/p/434a7326f87b81afa10ec1511ea67a29) · [회차별 검증](../verification/52_Wireless_Sensor_Link_and_Partial_Map_2026-12-13_ko.md)　사용자가 직접 펌웨어를 입력·빌드·플래시한다. 변경 위치와 완성 코드를 보여 주고 일괄 주석 추가는 보류한다. 프로젝트 우선순위는 센서 시간 처리 → 무선 통합 → 구동 차단과 자이로 송신 분리 → WASD 실물 정지 확인 → 방 지도와 Nav2다. 모니터 쉴드는 병행한다.
