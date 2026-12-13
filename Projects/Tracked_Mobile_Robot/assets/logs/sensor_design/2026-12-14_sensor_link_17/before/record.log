@@ -1,0 +1,17 @@
+[INFO] [1797175402.881575235] [rosbag2_recorder]: Event publisher thread: Started
+[INFO] [1797175402.891096753] [rosbag2_recorder]: Starting recording to 'RUN/bag'
+[INFO] [1797175402.894180092] [rosbag2_recorder]: Listening for topics...
+[INFO] [1797175402.894248791] [rosbag2_recorder]: Recording...
+[INFO] [1797175402.894222552] [rosbag2_recorder]: Topics discovery started.
+[INFO] [1797175403.501797653] [rosbag2_recorder]: Subscribed to topic '/tf'
+[INFO] [1797175403.502558724] [rosbag2_recorder]: Subscribed to topic '/tf_static'
+[INFO] [1797175406.479084842] [rosbag2_recorder]: Subscribed to topic '/imu/data'
+[INFO] [1797175406.479916877] [rosbag2_recorder]: Subscribed to topic '/joint_states'
+[INFO] [1797175406.482096576] [rosbag2_recorder]: Subscribed to topic '/wheel/odom'
+[INFO] [1797175406.482891010] [rosbag2_recorder]: Subscribed to topic '/odom'
+[INFO] [1797175406.482906990] [rosbag2_recorder]: All requested topics are subscribed. Stopping discovery...
+[INFO] [1797175406.482912621] [rosbag2_recorder]: Topics discovery stopped.
+[INFO] [1797175473.279218746] [rosbag2_recorder]: Pausing recording.
+[INFO] [1797175473.279298155] [rosbag2_cpp]: Writing remaining messages from cache to the bag. It may take a while
+[INFO] [1797175473.281761248] [rosbag2_recorder]: Recording stopped
+[INFO] [1797175473.283563719] [rosbag2_recorder]: Event publisher thread: Exited

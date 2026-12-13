@@ -1,0 +1,22 @@
+{
+  "scan_stamp": "PC reception, not sensor acquisition",
+  "scans": 290,
+  "span_s": 28.7677,
+  "nearest_pose_ms": {
+    "median": 8.12,
+    "maximum": 16.677
+  },
+  "max_bracket_ms": 33.436,
+  "net_yaw_deg": 0.3018,
+  "front_with_return": 290,
+  "front_median_m": 3.5162,
+  "front_min_m": 0.1335,
+  "front_max_m": 3.5405,
+  "live_marker_matches": {
+    "142": "Front +/-5 deg: 3.52 m   |   scan 142"
+  },
+  "replay_readouts": {
+    "121": "Front(+/-5deg):3.52m[#121]",
+    "142": "Front(+/-5deg):3.52m[#142]"
+  }
+}

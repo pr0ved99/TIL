@@ -1,0 +1,135 @@
+{
+  "raw_rows": 3898,
+  "boot_continuous": true,
+  "topics": {
+    "/imu/data": 2217,
+    "/tmr_motion/estimate": 6659,
+    "/wheel/odom": 2219,
+    "/joint_states": 2219,
+    "/tf": 6649,
+    "/odom": 6649,
+    "/c1_live/scan": 2320,
+    "/c1_live/front_range": 2320,
+    "/c1_map/scan": 2177,
+    "/pose": 302,
+    "/map": 462
+  },
+  "start": "2026-12-14T02:35:52.405+09:00",
+  "disarm": "2026-12-14T02:38:24.464+09:00",
+  "armed_seconds": 152.059,
+  "odom_tf_pairs": 6649,
+  "odom_max_ms": 36.291,
+  "ekf_hz": 30.0,
+  "raw_inputs_match": {
+    "/wheel/odom": 2219,
+    "/imu/data": 2217,
+    "/joint_states": 2219
+  },
+  "ekf_polyline_m": 9.516,
+  "mapping": {
+    "first_raw_id": 642,
+    "last_raw_id": 2966,
+    "logged_ids_match": true,
+    "before_map_input": 18,
+    "first_id": 660,
+    "last_id": 2839,
+    "after_map_input": 125,
+    "count": 2177,
+    "masked": 114467,
+    "bracketed": true,
+    "peak_gap_ms": 230.881,
+    "scans_while_armed": 1520,
+    "missing_ids": [
+      1279,
+      2540,
+      2760,
+      2840,
+      2880
+    ],
+    "missing_while_armed": 2,
+    "header_retries": [
+      {
+        "kst": "2026-12-14T02:35:58.545+09:00",
+        "wait_ms": 133.3
+      },
+      {
+        "kst": "2026-12-14T02:37:44.536+09:00",
+        "wait_ms": 120.2
+      },
+      {
+        "kst": "2026-12-14T02:38:04.546+09:00",
+        "wait_ms": 135.3
+      },
+      {
+        "kst": "2026-12-14T02:38:26.547+09:00",
+        "wait_ms": 139.8
+      },
+      {
+        "kst": "2026-12-14T02:38:34.547+09:00",
+        "wait_ms": 136.1
+      },
+      {
+        "kst": "2026-12-14T02:38:38.553+09:00",
+        "wait_ms": 142.0
+      }
+    ],
+    "polyline_m": 9.649,
+    "last_map_pose": "2026-12-14T02:38:23.645+09:00",
+    "last_map_scan": "2026-12-14T02:38:34.354+09:00",
+    "reloaded": {
+      "reloaded_cells": 9512,
+      "resolution_m": 0.05,
+      "width": 82,
+      "height": 116,
+      "grid_sha256": "80621ba30292d4725c26ecccea3d6e07a6ae48fa424aafb966a4764cca8d0e64",
+      "image": "room_7c5a86cb14c47730.pgm",
+      "occupied": 1008,
+      "free": 4178,
+      "halt": "Odometry stale"
+    }
+  },
+  "gap": {
+    "start": "2026-12-14T02:38:34.384+09:00",
+    "end": "2026-12-14T02:38:34.793+09:00",
+    "after_disarm_s": 9.92,
+    "duration_ms": 408.83,
+    "state_before": "DISARMED",
+    "state_after": "DISARMED",
+    "ros_stop": "wheel not updated within 250 ms",
+    "glib": {
+      "max_loop_gap_ms": 5.316506,
+      "ticks": 80,
+      "control_frames": 0
+    },
+    "tcp_before": {
+      "last_data_ms": 0,
+      "bytes_received": 2511399,
+      "data_segs_in": 7367,
+      "rcv_ooopack": 0,
+      "max_idle_ms": 47,
+      "ooo_at_max_idle": 0
+    },
+    "tcp_after": {
+      "last_data_ms": 0,
+      "bytes_received": 2515723,
+      "data_segs_in": 7371,
+      "rcv_ooopack": 3,
+      "max_idle_ms": 408,
+      "ooo_at_max_idle": 3
+    },
+    "next_7_esp_steps_ms": [
+      60,
+      60,
+      59,
+      63,
+      58,
+      60,
+      60
+    ],
+    "burst_7_ms": 1.002,
+    "raw_rows_after_gap": 215,
+    "scans_after_last_pose": 125,
+    "last_odom": "2026-12-14T02:38:34.562+09:00",
+    "late_marker_count": 3
+  }
+}

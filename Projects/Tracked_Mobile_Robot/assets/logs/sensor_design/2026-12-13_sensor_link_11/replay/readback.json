@@ -1,0 +1,9 @@
+{
+  "counts": {
+    "/imu/data": 649,
+    "/wheel/odom": 649,
+    "/joint_states": 649
+  },
+  "topic_stamp_strictly_increasing": true,
+  "header_matches_record_time": true
+}

@@ -1,0 +1,15 @@
+[INFO] [launch]: All log files can be found below <ros-log>
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [sync_slam_toolbox_node-1]: process started with pid [232701]
+[sync_slam_toolbox_node-1] [INFO] [1797182442.860326853] [slam_toolbox]: Node using stack size 40000000
+[sync_slam_toolbox_node-1] [INFO] [1797182443.054247225] [slam_toolbox]: Configuring
+[sync_slam_toolbox_node-1] [INFO] [1797182443.062999745] [slam_toolbox]: Using solver plugin solver_plugins::CeresSolver
+[sync_slam_toolbox_node-1] [INFO] [1797182443.063290247] [slam_toolbox]: CeresSolver: Using SCHUR_JACOBI preconditioner.
+[INFO] [launch.user]: [LifecycleLaunch] Slamtoolbox node is activating.
+[sync_slam_toolbox_node-1] [INFO] [1797182443.076260151] [slam_toolbox]: Activating
+[sync_slam_toolbox_node-1] Registering sensor: [Custom Described Lidar]
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [sync_slam_toolbox_node-1]: sending signal 'SIGINT' to process[sync_slam_toolbox_node-1]
+[INFO] [sync_slam_toolbox_node-1]: process has finished cleanly [pid 232701]
+[sync_slam_toolbox_node-1] [INFO] [1797182467.732677280] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[sync_slam_toolbox_node-1] Unregistering sensor: Custom Described Lidar

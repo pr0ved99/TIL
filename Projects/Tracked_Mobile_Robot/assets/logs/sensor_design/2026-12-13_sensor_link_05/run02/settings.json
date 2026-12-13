@@ -1,0 +1,11 @@
+{
+  "history": true,
+  "ekf_args": [
+    "-p",
+    "predict_to_current_time:=true",
+    "-p",
+    "smooth_lagged_data:=true",
+    "-p",
+    "history_length:=0.5"
+  ]
+}

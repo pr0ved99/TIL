@@ -1,0 +1,20 @@
+{
+  "masked_returns": 7243,
+  "occupied_centres_in_start_footprint": 0,
+  "scans": 129,
+  "span_s": 12.762,
+  "poses": 4,
+  "map_odom_tf": 718,
+  "map_published": 29,
+  "yaw_change_deg": -0.709,
+  "width": 61,
+  "height": 88,
+  "resolution_m": 0.05,
+  "cells": {
+    "-1": 2662,
+    "100": 192,
+    "0": 2514
+  },
+  "pgm_and_map_server_match": 5368,
+  "grid_sha256": "dfe814b44a264d621c3e74f7a62959744b22cd6f54ffe7c71d084e213c4c8d32"
+}

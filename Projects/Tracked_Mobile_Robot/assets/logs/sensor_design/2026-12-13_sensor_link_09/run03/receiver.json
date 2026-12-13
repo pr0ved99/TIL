@@ -1,0 +1,30 @@
+{
+  "decisions": {
+    "wheel": {
+      "baseline": 2,
+      "publish": 346,
+      "repeat": 233,
+      "late": 2,
+      "draining": 2
+    },
+    "gyro": {
+      "baseline": 2,
+      "repeat": 234,
+      "publish": 345,
+      "late": 1,
+      "draining": 3
+    }
+  },
+  "drop": 0,
+  "err": 0,
+  "projected_age_ms": {
+    "wheel": [
+      5.652,
+      108.468
+    ],
+    "gyro": [
+      4.0,
+      98.652
+    ]
+  }
+}

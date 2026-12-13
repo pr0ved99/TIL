@@ -1,0 +1,438 @@
+{
+  "scope": "Native PC mocks only. Synthetic payloads and packet ordering.",
+  "mode": "before",
+  "normalized_main_sha256": "905ac9d6bc2093341c39f0f71752fc24192881da53b892ab98a7dded7c0dddc3",
+  "passed": 43,
+  "cases": [
+    {
+      "case": "header_only",
+      "packets": "C",
+      "result": "ready_packet_format",
+      "resets": 0,
+      "sets": 0,
+      "samples": 0,
+      "reads": 1,
+      "mock_boot_ms": 16
+    },
+    {
+      "case": "complete_next",
+      "packets": "CN",
+      "result": "ready_packet_format",
+      "resets": 0,
+      "sets": 0,
+      "samples": 0,
+      "reads": 1,
+      "mock_boot_ms": 16
+    },
+    {
+      "case": "two_fragments",
+      "packets": "CCN",
+      "result": "ready_packet_format",
+      "resets": 0,
+      "sets": 0,
+      "samples": 0,
+      "reads": 1,
+      "mock_boot_ms": 16
+    },
+    {
+      "case": "next_boot",
+      "packets": "CAIR",
+      "result": "ready_packet_format",
+      "resets": 0,
+      "sets": 0,
+      "samples": 0,
+      "reads": 1,
+      "mock_boot_ms": 16
+    },
+    {
+      "case": "empty_next",
+      "packets": "CZ",
+      "result": "ready_packet_format",
+      "resets": 0,
+      "sets": 0,
+      "samples": 0,
+      "reads": 1,
+      "mock_boot_ms": 16
+    },
+    {
+      "case": "bad_next",
+      "packets": "CM",
+      "result": "ready_packet_format",
+      "resets": 0,
+      "sets": 0,
+      "samples": 0,
+      "reads": 1,
+      "mock_boot_ms": 16
+    },
+    {
+      "case": "read_error_next",
+      "packets": "CE",
+      "result": "ready_packet_format",
+      "resets": 0,
+      "sets": 0,
+      "samples": 0,
+      "reads": 1,
+      "mock_boot_ms": 16
+    },
+    {
+      "case": "channel_2",
+      "packets": "KN",
+      "result": "ready_packet_format",
+      "resets": 0,
+      "sets": 0,
+      "samples": 0,
+      "reads": 1,
+      "mock_boot_ms": 16
+    },
+    {
+      "case": "length_277",
+      "packets": "LN",
+      "result": "ready_packet_format",
+      "resets": 0,
+      "sets": 0,
+      "samples": 0,
+      "reads": 1,
+      "mock_boot_ms": 16
+    },
+    {
+      "case": "length_3",
+      "packets": "TN",
+      "result": "ready_packet_format",
+      "resets": 0,
+      "sets": 0,
+      "samples": 0,
+      "reads": 1,
+      "mock_boot_ms": 16
+    },
+    {
+      "case": "after_advert",
+      "packets": "ACIR",
+      "result": "ready_packet_format",
+      "resets": 0,
+      "sets": 0,
+      "samples": 0,
+      "reads": 2,
+      "mock_boot_ms": 22
+    },
+    {
+      "case": "after_reset",
+      "packets": "CAIR",
+      "result": "ready_packet_format",
+      "resets": 1,
+      "sets": 0,
+      "samples": 0,
+      "reads": 1,
+      "mock_boot_ms": 646
+    },
+    {
+      "case": "normal_24",
+      "packets": "N",
+      "result": "OK",
+      "resets": 0,
+      "sets": 1,
+      "samples": 13,
+      "reads": 1,
+      "mock_boot_ms": 16
+    },
+    {
+      "case": "cold",
+      "packets": "AIR",
+      "result": "OK",
+      "resets": 0,
+      "sets": 1,
+      "samples": 13,
+      "reads": 3,
+      "mock_boot_ms": 193
+    },
+    {
+      "case": "reverse",
+      "packets": "ARI",
+      "result": "OK",
+      "resets": 0,
+      "sets": 1,
+      "samples": 13,
+      "reads": 3,
+      "mock_boot_ms": 143
+    },
+    {
+      "case": "streaming",
+      "packets": "G",
+      "result": "OK",
+      "resets": 0,
+      "sets": 1,
+      "samples": 13,
+      "reads": 1,
+      "mock_boot_ms": 11
+    },
+    {
+      "case": "just_before",
+      "packets": "G",
+      "result": "OK",
+      "resets": 0,
+      "sets": 1,
+      "samples": 13,
+      "reads": 1,
+      "mock_boot_ms": 505
+    },
+    {
+      "case": "edge",
+      "packets": "G",
+      "result": "OK",
+      "resets": 0,
+      "sets": 1,
+      "samples": 13,
+      "reads": 1,
+      "mock_boot_ms": 506
+    },
+    {
+      "case": "empty",
+      "packets": "Z",
+      "result": "first_packet_timeout",
+      "resets": 0,
+      "sets": 0,
+      "samples": 0,
+      "reads": 1,
+      "mock_boot_ms": 500
+    },
+    {
+      "case": "read_failed",
+      "packets": "E",
+      "result": "first_read_fail",
+      "resets": 0,
+      "sets": 0,
+      "samples": 0,
+      "reads": 1,
+      "mock_boot_ms": 96
+    },
+    {
+      "case": "bad_size",
+      "packets": "M",
+      "result": "ready_packet_format",
+      "resets": 0,
+      "sets": 0,
+      "samples": 0,
+      "reads": 1,
+      "mock_boot_ms": 96
+    },
+    {
+      "case": "init_error",
+      "packets": "AF",
+      "result": "init_failed",
+      "resets": 0,
+      "sets": 0,
+      "samples": 0,
+      "reads": 2,
+      "mock_boot_ms": 82
+    },
+    {
+      "case": "partial",
+      "packets": "AI",
+      "result": "ready_timeout",
+      "resets": 0,
+      "sets": 0,
+      "samples": 0,
+      "reads": 2,
+      "mock_boot_ms": 1000
+    },
+    {
+      "case": "duplicate",
+      "packets": "ARR",
+      "result": "ready_timeout",
+      "resets": 0,
+      "sets": 0,
+      "samples": 0,
+      "reads": 3,
+      "mock_boot_ms": 1000
+    },
+    {
+      "case": "normal",
+      "packets": "AIR",
+      "result": "OK",
+      "resets": 1,
+      "sets": 1,
+      "samples": 13,
+      "reads": 3,
+      "mock_boot_ms": 658
+    },
+    {
+      "case": "retry_edge",
+      "packets": "ARI",
+      "result": "OK",
+      "resets": 1,
+      "sets": 1,
+      "samples": 13,
+      "reads": 3,
+      "mock_boot_ms": 1018
+    },
+    {
+      "case": "wrap",
+      "packets": "ARI",
+      "result": "OK",
+      "resets": 1,
+      "sets": 1,
+      "samples": 13,
+      "reads": 3,
+      "mock_boot_ms": 658
+    },
+    {
+      "case": "stale_before_advert",
+      "packets": "GAIR",
+      "result": "OK",
+      "resets": 1,
+      "sets": 1,
+      "samples": 13,
+      "reads": 4,
+      "mock_boot_ms": 664
+    },
+    {
+      "case": "stale_only",
+      "packets": "G",
+      "result": "reset_advert_timeout",
+      "resets": 1,
+      "sets": 0,
+      "samples": 0,
+      "reads": 1,
+      "mock_boot_ms": 1000
+    },
+    {
+      "case": "no_advert",
+      "packets": "RI",
+      "result": "reset_advert_timeout",
+      "resets": 1,
+      "sets": 0,
+      "samples": 0,
+      "reads": 2,
+      "mock_boot_ms": 1000
+    },
+    {
+      "case": "stale_after_advert",
+      "packets": "AG",
+      "result": "ready_timeout",
+      "resets": 1,
+      "sets": 0,
+      "samples": 0,
+      "reads": 2,
+      "mock_boot_ms": 1500
+    },
+    {
+      "case": "new_advert",
+      "packets": "AIAIR",
+      "result": "OK",
+      "resets": 1,
+      "sets": 1,
+      "samples": 13,
+      "reads": 5,
+      "mock_boot_ms": 670
+    },
+    {
+      "case": "lost_ready",
+      "packets": "AIAR",
+      "result": "ready_timeout",
+      "resets": 1,
+      "sets": 0,
+      "samples": 0,
+      "reads": 4,
+      "mock_boot_ms": 1500
+    },
+    {
+      "case": "missing_irq",
+      "packets": "",
+      "result": "reset_int_timeout",
+      "resets": 1,
+      "sets": 0,
+      "samples": 0,
+      "reads": 0,
+      "mock_boot_ms": 1000
+    },
+    {
+      "case": "reset_nack",
+      "packets": "ARI",
+      "result": "reset_tx_fail",
+      "resets": 1,
+      "sets": 0,
+      "samples": 0,
+      "reads": 0,
+      "mock_boot_ms": 500
+    },
+    {
+      "case": "write_timeout",
+      "packets": "ARI",
+      "result": "reset_tx_fail",
+      "resets": 1,
+      "sets": 0,
+      "samples": 0,
+      "reads": 0,
+      "mock_boot_ms": 600
+    },
+    {
+      "case": "bus_busy",
+      "packets": "ARI",
+      "result": "reset_tx_fail",
+      "resets": 1,
+      "sets": 0,
+      "samples": 0,
+      "reads": 0,
+      "mock_boot_ms": 500
+    },
+    {
+      "case": "retry_bad_size",
+      "packets": "M",
+      "result": "ready_packet_format",
+      "resets": 1,
+      "sets": 0,
+      "samples": 0,
+      "reads": 1,
+      "mock_boot_ms": 646
+    },
+    {
+      "case": "retry_first_read",
+      "packets": "E",
+      "result": "first_read_fail",
+      "resets": 1,
+      "sets": 0,
+      "samples": 0,
+      "reads": 1,
+      "mock_boot_ms": 646
+    },
+    {
+      "case": "retry_ready_read",
+      "packets": "AE",
+      "result": "ready_read_fail",
+      "resets": 1,
+      "sets": 0,
+      "samples": 0,
+      "reads": 2,
+      "mock_boot_ms": 652
+    },
+    {
+      "case": "retry_init_error",
+      "packets": "ARF",
+      "result": "init_failed",
+      "resets": 1,
+      "sets": 0,
+      "samples": 0,
+      "reads": 3,
+      "mock_boot_ms": 658
+    },
+    {
+      "case": "set_nack",
+      "packets": "ARI",
+      "result": "set_tx_fail",
+      "resets": 1,
+      "sets": 1,
+      "samples": 0,
+      "reads": 3,
+      "mock_boot_ms": 658
+    },
+    {
+      "case": "silent",
+      "packets": "ARI",
+      "result": "no_report_1s",
+      "resets": 1,
+      "sets": 1,
+      "samples": 0,
+      "reads": 3,
+      "mock_boot_ms": 658
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+test_all_discovery_and_user_traffic_is_loopback_only (test_local_dds.LocalDDSTest.test_all_discovery_and_user_traffic_is_loopback_only) ... ok
+test_both_modes_require_a_dedicated_domain (test_local_dds.LocalDDSTest.test_both_modes_require_a_dedicated_domain) ... ok
+test_discovery_modes_do_not_grant_access_on_their_own (test_local_dds.LocalDDSTest.test_discovery_modes_do_not_grant_access_on_their_own) ... ok
+test_profile_and_overrides (test_local_dds.LocalDDSTest.test_profile_and_overrides) ... ok
+test_wrapper_changes_child_only (test_local_dds.LocalDDSTest.test_wrapper_changes_child_only) ... ok
+test_close_keeps_original_connection_and_does_not_consume_data (test_tcp_rx.ReceiveProbeTests.test_close_keeps_original_connection_and_does_not_consume_data) ... ok
+test_missing_or_short_stats (test_tcp_rx.ReceiveProbeTests.test_missing_or_short_stats) ... ok
+test_receive_stats_and_idle_peak (test_tcp_rx.ReceiveProbeTests.test_receive_stats_and_idle_peak) ... ok
+test_active_timer_during_silence (test_wifi_motion.CaptureTimingTests.test_active_timer_during_silence) ... ok
+test_stalled_loop_including_trailing_interval (test_wifi_motion.CaptureTimingTests.test_stalled_loop_including_trailing_interval) ... ok
+test_a_frozen_gyro_is_not_renewed_by_wheels (test_wifi_motion.MotionTests.test_a_frozen_gyro_is_not_renewed_by_wheels) ... ok
+test_actual_status_burst_never_restarts_output (test_wifi_motion.MotionTests.test_actual_status_burst_never_restarts_output) ... ok
+test_address_is_only_private_or_explicit_loopback (test_wifi_motion.MotionTests.test_address_is_only_private_or_explicit_loopback) ... ok
+test_clock_step_and_delay (test_wifi_motion.MotionTests.test_clock_step_and_delay) ... ok
+test_direction_scale_and_gyro (test_wifi_motion.MotionTests.test_direction_scale_and_gyro) ... ok
+test_gyro_gap_and_stm_restart (test_wifi_motion.MotionTests.test_gyro_gap_and_stm_restart) ... ok
+test_overdue_gyro_repeat_or_gap_ends_run (test_wifi_motion.MotionTests.test_overdue_gyro_repeat_or_gap_ends_run) ... ok
+test_real_delayed_gyro_keeps_sequence_and_pauses_output (test_wifi_motion.MotionTests.test_real_delayed_gyro_keeps_sequence_and_pauses_output) ... ok
+test_real_recordings (test_wifi_motion.MotionTests.test_real_recordings) ... ok
+test_reject_bad_pair_before_count_update (test_wifi_motion.MotionTests.test_reject_bad_pair_before_count_update) ... ok
+test_stationary_bench_still_rejects_motion (test_wifi_motion.MotionTests.test_stationary_bench_still_rejects_motion) ... ok
+test_timeout_is_terminal_and_a_new_run_rebases (test_wifi_motion.MotionTests.test_timeout_is_terminal_and_a_new_run_rebases) ... ok
+test_transport_silence_cannot_be_bridged (test_wifi_motion.MotionTests.test_transport_silence_cannot_be_bridged) ... ok
+test_wrap_is_not_a_restart (test_wifi_motion.MotionTests.test_wrap_is_not_a_restart) ... ok
+test_actual_burst (test_wifi_samples.Recorded.test_actual_burst) ... ok
+test_usb_startup_and_wireless_time (test_wifi_samples.Recorded.test_usb_startup_and_wireless_time) ... ok
+test_each_controller_can_restart (test_wifi_samples.Simulated.test_each_controller_can_restart) ... ok
+test_independent_age_and_duplicate (test_wifi_samples.Simulated.test_independent_age_and_duplicate) ... ok
+test_mixed_reboot_refuses_one_timeline (test_wifi_samples.Simulated.test_mixed_reboot_refuses_one_timeline) ... ok
+test_no_cross_gap_motion (test_wifi_samples.Simulated.test_no_cross_gap_motion) ... ok
+test_orphan_gyro_after_stm_reset (test_wifi_samples.Simulated.test_orphan_gyro_after_stm_reset) ... ok
+test_reject_malformed_then_rebase (test_wifi_samples.Simulated.test_reject_malformed_then_rebase) ... ok
+test_reordering_jump_and_conflict (test_wifi_samples.Simulated.test_reordering_jump_and_conflict) ... ok
+test_silence_link_and_null (test_wifi_samples.Simulated.test_silence_link_and_null) ... ok
+test_wrap (test_wifi_samples.Simulated.test_wrap) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 0.713s
+
+OK
+test_mid_run_change_aborts_stationary_bench (__main__.StationaryTest.test_mid_run_change_aborts_stationary_bench) ... ok
+test_observed_counts_on_either_side_of_switch (__main__.StationaryTest.test_observed_counts_on_either_side_of_switch) ... ok
+test_rebase_each_session (__main__.StationaryTest.test_rebase_each_session) ... ok
+test_timestamp_guards (__main__.StationaryTest.test_timestamp_guards) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.074s
+
+OK
+test_deadline_without_any_failure (__main__.SessionTests.test_deadline_without_any_failure) ... ok
+test_launch_exit_zero_preserves_recorders_to_operator_stop (__main__.SessionTests.test_launch_exit_zero_preserves_recorders_to_operator_stop) ... STOP TEST. Process exited: pose Other recorders remain active.
+ok
+test_stop_pose_after_exit (__main__.SessionTests.test_stop_pose_after_exit) ... ok
+test_stop_pose_only_signals_launch_and_waits (__main__.SessionTests.test_stop_pose_only_signals_launch_and_waits) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.006s
+
+OK
+test_graph_entry_without_matched_reader (test_live_esp_frame.RecorderTests.test_graph_entry_without_matched_reader) ... ok
+test_missing_marker_subscription (test_live_esp_frame.RecorderTests.test_missing_marker_subscription) ... ok
+test_recorder_matched_for_both_topics (test_live_esp_frame.RecorderTests.test_recorder_matched_for_both_topics) ... ok
+test_rviz_alone_is_not_recording (test_live_esp_frame.RecorderTests.test_rviz_alone_is_not_recording) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.005s
+
+OK

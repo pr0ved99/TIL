@@ -1,0 +1,15 @@
+candidate PAGE 46122 5184af29d220799cd32ef574ae9e052ef904e85ac57020ff9c5d8a2346032e49
+46 browser cases PASS; simulated DOM/clock/WebSocket only
+13 WASD cases PASS; mocked browser only
+56 curve cases PASS; mocked browser only
+46 browser cases PASS; simulated DOM/clock/WebSocket only
+21 nonzero browser cases PASS; simulated pointer/DOM/clock/WebSocket only
+46 browser cases PASS; simulated DOM/clock/WebSocket only
+28 distance browser cases PASS; simulated DOM/clock/WebSocket/clipboard only
+46 browser cases PASS; simulated DOM/clock/WebSocket only
+10 dashboard cases PASS; no device, build or flash
+PC browser/ESP32/STM32 144 PASS (88 baseline + 56 curve scenarios)
+Q-keyup held ms 2020 simulated PWM 50 150 simulated zero after ms 45
+E-keyup held ms 2020 simulated PWM 150 50 simulated zero after ms 45
+Z-keyup held ms 2020 simulated PWM -150 -50 simulated zero after ms 47
+C-keyup held ms 2020 simulated PWM -50 -150 simulated zero after ms 47

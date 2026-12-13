@@ -1,0 +1,9 @@
+test_mid_run_change_aborts_stationary_bench (__main__.StationaryTest.test_mid_run_change_aborts_stationary_bench) ... ok
+test_observed_counts_on_either_side_of_switch (__main__.StationaryTest.test_observed_counts_on_either_side_of_switch) ... ok
+test_rebase_each_session (__main__.StationaryTest.test_rebase_each_session) ... ok
+test_timestamp_guards (__main__.StationaryTest.test_timestamp_guards) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.069s
+
+OK

@@ -1,0 +1,29 @@
+{
+  "mode": "direct",
+  "source": "SENSOR-LINK-19/run02",
+  "replayed": 184,
+  "all_rows_equal": true,
+  "max_gap_ms": {
+    "direct": 408.534,
+    "browser": 72.059,
+    "combined": 72.059
+  },
+  "pose_stop": null,
+  "odom_tf_pairs": 328,
+  "last_pose_relative_to_burst_s": 6.644,
+  "inputs": {
+    "/wheel/odom": 110,
+    "/imu/data": 109,
+    "/joint_states": 110
+  },
+  "sent": {
+    "browser": 184,
+    "direct": 184
+  },
+  "client_messages": [
+    [
+      "browser",
+      "HELLO"
+    ]
+  ]
+}

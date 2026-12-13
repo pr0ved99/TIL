@@ -1,0 +1,13 @@
+{
+  "samples": 666,
+  "observed_ms": 39968.128,
+  "first": 3328,
+  "last": 3729,
+  "missing_tel": 0,
+  "median_gap_ms": 60.067,
+  "max_gap_ms": 171.51,
+  "max_excess_ms": 121.9,
+  "over_200_ms": 0,
+  "err": 1,
+  "drop": 0
+}

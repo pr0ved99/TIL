@@ -1,0 +1,362 @@
+{
+  "playing": [
+    {
+      "trial": 1,
+      "playback_states": {
+        "Playing": 49
+      },
+      "duration_s": 24.975,
+      "cpu_busy_percent": 17.1,
+      "rows": 417,
+      "observers": 3,
+      "max_status_gap_ms": 71.42,
+      "p99_status_gap_ms": 69.753,
+      "slowest_publish_ms": 0.881,
+      "slowest_topic": "/imu/data",
+      "received_all": true,
+      "ros_source_to_receive": {
+        "/wheel/odom": {
+          "count": 249,
+          "max_ms": 288.321,
+          "over250": 2
+        },
+        "/imu/data": {
+          "count": 250,
+          "max_ms": 288.164,
+          "over250": 1
+        },
+        "/joint_states": {
+          "count": 249,
+          "max_ms": 288.217,
+          "over250": 2
+        },
+        "/tmr_motion/estimate": {
+          "count": 748,
+          "max_ms": 279.971,
+          "over250": 2
+        },
+        "/odom": {
+          "count": 746,
+          "max_ms": 312.339,
+          "over250": 4
+        },
+        "/c1_live/scan": {
+          "count": 135,
+          "max_ms": 284.424,
+          "over250": 2
+        }
+      },
+      "odom_over250": [
+        {
+          "since_start_s": 14.443,
+          "lag_ms": 312.339
+        },
+        {
+          "since_start_s": 14.482,
+          "lag_ms": 274.475
+        },
+        {
+          "since_start_s": 20.447,
+          "lag_ms": 308.883
+        },
+        {
+          "since_start_s": 20.478,
+          "lag_ms": 277.689
+        }
+      ],
+      "query_starts_s": [
+        7.5057,
+        12.2991,
+        17.101
+      ],
+      "expected": 417,
+      "sent_by_receiver": 0,
+      "overlap_at_max_status_gap_ms": 0
+    },
+    {
+      "trial": 2,
+      "playback_states": {
+        "Playing": 49
+      },
+      "duration_s": 24.975,
+      "cpu_busy_percent": 17.3,
+      "rows": 417,
+      "observers": 3,
+      "max_status_gap_ms": 71.669,
+      "p99_status_gap_ms": 71.093,
+      "slowest_publish_ms": 0.756,
+      "slowest_topic": "/odom",
+      "received_all": true,
+      "ros_source_to_receive": {
+        "/wheel/odom": {
+          "count": 249,
+          "max_ms": 294.026,
+          "over250": 1
+        },
+        "/imu/data": {
+          "count": 250,
+          "max_ms": 293.851,
+          "over250": 1
+        },
+        "/joint_states": {
+          "count": 249,
+          "max_ms": 293.903,
+          "over250": 1
+        },
+        "/tmr_motion/estimate": {
+          "count": 747,
+          "max_ms": 282.452,
+          "over250": 1
+        },
+        "/odom": {
+          "count": 745,
+          "max_ms": 310.295,
+          "over250": 2
+        },
+        "/c1_live/scan": {
+          "count": 135,
+          "max_ms": 228.353,
+          "over250": 0
+        }
+      },
+      "odom_over250": [
+        {
+          "since_start_s": 14.45,
+          "lag_ms": 310.295
+        },
+        {
+          "since_start_s": 14.482,
+          "lag_ms": 278.214
+        }
+      ],
+      "query_starts_s": [
+        7.5048,
+        12.3045,
+        17.1047
+      ],
+      "expected": 417,
+      "sent_by_receiver": 0,
+      "overlap_at_max_status_gap_ms": 0
+    }
+  ],
+  "reference": [
+    {
+      "trial": 1,
+      "playback_states": {
+        "Playing": 49
+      },
+      "duration_s": 24.975,
+      "cpu_busy_percent": 15.7,
+      "rows": 417,
+      "observers": 0,
+      "max_status_gap_ms": 71.501,
+      "p99_status_gap_ms": 70.77,
+      "slowest_publish_ms": 0.711,
+      "slowest_topic": "/odom",
+      "received_all": true,
+      "ros_source_to_receive": {
+        "/wheel/odom": {
+          "count": 249,
+          "max_ms": 226.135,
+          "over250": 0
+        },
+        "/imu/data": {
+          "count": 250,
+          "max_ms": 226.039,
+          "over250": 0
+        },
+        "/joint_states": {
+          "count": 249,
+          "max_ms": 226.065,
+          "over250": 0
+        },
+        "/tmr_motion/estimate": {
+          "count": 748,
+          "max_ms": 254.95,
+          "over250": 1
+        },
+        "/odom": {
+          "count": 746,
+          "max_ms": 248.857,
+          "over250": 0
+        },
+        "/c1_live/scan": {
+          "count": 135,
+          "max_ms": 1.483,
+          "over250": 0
+        }
+      },
+      "odom_over250": [],
+      "query_starts_s": [],
+      "expected": 417,
+      "sent_by_receiver": 0,
+      "overlap_at_max_status_gap_ms": 0
+    }
+  ],
+  "stopped": [
+    {
+      "trial": 1,
+      "playback_states": {
+        "Stopped": 19
+      },
+      "duration_s": 9.634,
+      "cpu_busy_percent": 3.1,
+      "rows": 161,
+      "observers": 1,
+      "max_status_gap_ms": 388.916,
+      "p99_status_gap_ms": 70.523,
+      "slowest_publish_ms": 328.554,
+      "slowest_topic": "/odom",
+      "received_all": false,
+      "ros_source_to_receive": {
+        "/wheel/odom": {
+          "count": 92,
+          "max_ms": 229.109,
+          "over250": 0
+        },
+        "/imu/data": {
+          "count": 93,
+          "max_ms": 229.022,
+          "over250": 0
+        },
+        "/joint_states": {
+          "count": 92,
+          "max_ms": 229.054,
+          "over250": 0
+        },
+        "/tmr_motion/estimate": {
+          "count": 288,
+          "max_ms": 232.1,
+          "over250": 0
+        },
+        "/odom": {
+          "count": 276,
+          "max_ms": 328.517,
+          "over250": 1
+        }
+      },
+      "odom_over250": [
+        {
+          "since_start_s": 9.3,
+          "lag_ms": 328.517
+        }
+      ],
+      "query_starts_s": [
+        7.5034
+      ],
+      "expected": 417,
+      "sent_by_receiver": 0,
+      "overlap_at_max_status_gap_ms": 328.554
+    },
+    {
+      "trial": 2,
+      "playback_states": {
+        "Stopped": 50
+      },
+      "duration_s": 24.974,
+      "cpu_busy_percent": 3.6,
+      "rows": 417,
+      "observers": 3,
+      "max_status_gap_ms": 70.704,
+      "p99_status_gap_ms": 70.381,
+      "slowest_publish_ms": 0.209,
+      "slowest_topic": "/odom",
+      "received_all": true,
+      "ros_source_to_receive": {
+        "/wheel/odom": {
+          "count": 249,
+          "max_ms": 230.792,
+          "over250": 0
+        },
+        "/imu/data": {
+          "count": 250,
+          "max_ms": 230.751,
+          "over250": 0
+        },
+        "/joint_states": {
+          "count": 249,
+          "max_ms": 230.779,
+          "over250": 0
+        },
+        "/tmr_motion/estimate": {
+          "count": 748,
+          "max_ms": 233.906,
+          "over250": 0
+        },
+        "/odom": {
+          "count": 746,
+          "max_ms": 233.067,
+          "over250": 0
+        },
+        "/c1_live/scan": {
+          "count": 136,
+          "max_ms": 0.394,
+          "over250": 0
+        }
+      },
+      "odom_over250": [],
+      "query_starts_s": [
+        7.5035,
+        12.2614,
+        17.0198
+      ],
+      "expected": 417,
+      "sent_by_receiver": 0,
+      "overlap_at_max_status_gap_ms": 0
+    }
+  ],
+  "stopped_reference": [
+    {
+      "trial": 1,
+      "playback_states": {
+        "Stopped": 50
+      },
+      "duration_s": 24.975,
+      "cpu_busy_percent": 9.5,
+      "rows": 417,
+      "observers": 0,
+      "max_status_gap_ms": 71.134,
+      "p99_status_gap_ms": 70.409,
+      "slowest_publish_ms": 0.297,
+      "slowest_topic": "/wheel/odom",
+      "received_all": true,
+      "ros_source_to_receive": {
+        "/wheel/odom": {
+          "count": 249,
+          "max_ms": 0.368,
+          "over250": 0
+        },
+        "/imu/data": {
+          "count": 250,
+          "max_ms": 0.299,
+          "over250": 0
+        },
+        "/joint_states": {
+          "count": 249,
+          "max_ms": 0.33,
+          "over250": 0
+        },
+        "/tmr_motion/estimate": {
+          "count": 747,
+          "max_ms": 0.678,
+          "over250": 0
+        },
+        "/odom": {
+          "count": 745,
+          "max_ms": 0.227,
+          "over250": 0
+        },
+        "/c1_live/scan": {
+          "count": 136,
+          "max_ms": 0.599,
+          "over250": 0
+        }
+      },
+      "odom_over250": [],
+      "query_starts_s": [],
+      "expected": 417,
+      "sent_by_receiver": 0,
+      "overlap_at_max_status_gap_ms": 0
+    }
+  ]
+}

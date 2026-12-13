@@ -1,0 +1,33 @@
+{
+  "worst_replay_schedule_lag_ms": 1.956,
+  "base": {
+    "options": {},
+    "count": 568,
+    "hz": 16.088,
+    "max_gap_ms": 101.331,
+    "max_abs_wz_rad_s": 0.005267237421665244,
+    "max_xy_m": 0.0
+  },
+  "predict": {
+    "options": {
+      "predict_to_current_time": true
+    },
+    "count": 1057,
+    "hz": 30.0,
+    "max_gap_ms": 36.449,
+    "max_abs_wz_rad_s": 0.005267221201561785,
+    "max_xy_m": 0.0
+  },
+  "history": {
+    "options": {
+      "predict_to_current_time": true,
+      "smooth_lagged_data": true,
+      "history_length": 0.5
+    },
+    "count": 1057,
+    "hz": 30.0,
+    "max_gap_ms": 35.812,
+    "max_abs_wz_rad_s": 0.00508751059854722,
+    "max_xy_m": 0.0
+  }
+}

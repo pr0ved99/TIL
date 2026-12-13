@@ -1,0 +1,41 @@
+rosbag2_bagfile_information:
+  version: 9
+  storage_identifier: mcap
+  duration:
+    nanoseconds: 35064000000
+  starting_time:
+    nanoseconds_since_epoch: 155893000000
+  message_count: 1038
+  topics_with_message_count:
+    - topic_metadata:
+        name: /imu/data
+        type: sensor_msgs/msg/Imu
+        serialization_format: cdr
+        offered_qos_profiles:
+          []
+        type_description_hash: ""
+      message_count: 346
+    - topic_metadata:
+        name: /joint_states
+        type: sensor_msgs/msg/JointState
+        serialization_format: cdr
+        offered_qos_profiles:
+          []
+        type_description_hash: ""
+      message_count: 346
+    - topic_metadata:
+        name: /wheel/odom
+        type: nav_msgs/msg/Odometry
+        serialization_format: cdr
+        offered_qos_profiles:
+          []
+        type_description_hash: ""
+      message_count: 346
+  compression_format: ""
+  compression_mode: ""
+  relative_file_paths:
+    - input_0.mcap
+  files:
+    []
+  custom_data: ~
+  ros_distro: jazzy

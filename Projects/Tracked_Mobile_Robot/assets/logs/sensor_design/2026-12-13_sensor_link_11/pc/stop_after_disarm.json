@@ -1,0 +1,21 @@
+{
+  "mock_input_ms": 2480,
+  "mock_release_ms": 2880,
+  "stm_changes": [
+    [
+      1882,
+      "DISARMED",
+      "DISARM"
+    ],
+    [
+      2480,
+      "FAULT",
+      "ESTOP_ACTIVE"
+    ],
+    [
+      2880,
+      "FAULT",
+      "ESTOP_LATCHED"
+    ]
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "run06": [
+    {
+      "rows": 887,
+      "mode": "direct",
+      "stats": {
+        "direct": 827,
+        "copies": 887,
+        "browser": 60
+      },
+      "max_gap_ms": 77.767,
+      "original_status_preserved": true,
+      "pose_stop": null,
+      "report": {
+        "decisions": {
+          "wheel": {
+            "baseline": 1,
+            "publish": 534,
+            "repeat": 352
+          },
+          "gyro": {
+            "baseline": 1,
+            "publish": 533,
+            "repeat": 353
+          }
+        },
+        "hold_ms": 250,
+        "max_update_gap_ms": {
+          "wheel": 139.201,
+          "gyro": 135.371
+        },
+        "delta_counts": [
+          0,
+          0
+        ],
+        "centre_distance_m": 0.0
+      }
+    },
+    {
+      "rows": 887,
+      "mode": "browser",
+      "stats": {
+        "copies": 887,
+        "direct": 61,
+        "browser": 826
+      },
+      "max_gap_ms": 77.767,
+      "original_status_preserved": true,
+      "pose_stop": null,
+      "report": {
+        "decisions": {
+          "wheel": {
+            "baseline": 1,
+            "publish": 534,
+            "repeat": 352
+          },
+          "gyro": {
+            "baseline": 1,
+            "publish": 533,
+            "repeat": 353
+          }
+        },
+        "hold_ms": 250,
+        "max_update_gap_ms": {
+          "wheel": 139.201,
+          "gyro": 135.371
+        },
+        "delta_counts": [
+          0,
+          0
+        ],
+        "centre_distance_m": 0.0
+      }
+    },
+    {
+      "rows": 887,
+      "mode": "both",
+      "stats": {
+        "direct": 887,
+        "copies": 887
+      },
+      "max_gap_ms": 402.59,
+      "original_status_preserved": true,
+      "pose_stop": {
+        "message": "wheel not updated within 250 ms",
+        "at_row": 807
+      },
+      "report": {
+        "decisions": {
+          "wheel": {
+            "baseline": 1,
+            "publish": 485,
+            "repeat": 320
+          },
+          "gyro": {
+            "baseline": 1,
+            "publish": 484,
+            "repeat": 321
+          }
+        },
+        "hold_ms": 250,
+        "max_update_gap_ms": {
+          "wheel": 141.234,
+          "gyro": 141.234
+        },
+        "delta_counts": [
+          0,
+          0
+        ],
+        "centre_distance_m": 0.0
+      }
+    }
+  ],
+  "run02": [
+    {
+      "rows": 3898,
+      "mode": "direct",
+      "stats": {
+        "direct": 3369,
+        "copies": 3898,
+        "browser": 529
+      },
+      "max_gap_ms": 88.139,
+      "original_status_preserved": true,
+      "pose_stop": null,
+      "report": {
+        "decisions": {
+          "wheel": {
+            "baseline": 1,
+            "repeat": 1549,
+            "publish": 2348
+          },
+          "gyro": {
+            "baseline": 1,
+            "publish": 2346,
+            "repeat": 1551
+          }
+        },
+        "hold_ms": 250,
+        "max_update_gap_ms": {
+          "wheel": 156.58,
+          "gyro": 183.716
+        },
+        "delta_counts": [
+          97922,
+          109184
+        ],
+        "centre_distance_m": 8.958662
+      }
+    },
+    {
+      "rows": 3898,
+      "mode": "browser",
+      "stats": {
+        "copies": 3898,
+        "direct": 530,
+        "browser": 3368
+      },
+      "max_gap_ms": 88.139,
+      "original_status_preserved": true,
+      "pose_stop": null,
+      "report": {
+        "decisions": {
+          "wheel": {
+            "baseline": 1,
+            "repeat": 1549,
+            "publish": 2348
+          },
+          "gyro": {
+            "baseline": 1,
+            "publish": 2346,
+            "repeat": 1551
+          }
+        },
+        "hold_ms": 250,
+        "max_update_gap_ms": {
+          "wheel": 156.58,
+          "gyro": 183.716
+        },
+        "delta_counts": [
+          97922,
+          109184
+        ],
+        "centre_distance_m": 8.958662
+      }
+    },
+    {
+      "rows": 3898,
+      "mode": "both",
+      "stats": {
+        "direct": 3898,
+        "copies": 3898
+      },
+      "max_gap_ms": 408.83,
+      "original_status_preserved": true,
+      "pose_stop": {
+        "message": "wheel not updated within 250 ms",
+        "at_row": 3684
+      },
+      "report": {
+        "decisions": {
+          "wheel": {
+            "baseline": 1,
+            "repeat": 1463,
+            "publish": 2219
+          },
+          "gyro": {
+            "baseline": 1,
+            "publish": 2217,
+            "repeat": 1465
+          }
+        },
+        "hold_ms": 250,
+        "max_update_gap_ms": {
+          "wheel": 160.678,
+          "gyro": 186.245
+        },
+        "delta_counts": [
+          97922,
+          109184
+        ],
+        "centre_distance_m": 8.958662
+      }
+    }
+  ]
+}

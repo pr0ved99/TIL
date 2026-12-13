@@ -1,0 +1,203 @@
+{
+  "first_pc": "2026-12-13T12:36:00.209Z",
+  "last_pc": "2026-12-13T12:38:37.813Z",
+  "frames": 2625,
+  "max_gap_ms": 176.286,
+  "unique_tel": 1581,
+  "missing_tel": 0,
+  "curve_reports": 0,
+  "gyro_present": 2625,
+  "segments": [
+    {
+      "mode": [
+        "ARMED",
+        "NONE",
+        0,
+        500,
+        -200,
+        200
+      ],
+      "first": 6017,
+      "last": 6034,
+      "observed": 18,
+      "start_ms": 7774,
+      "end_ms": 9474,
+      "last_counts": [
+        "-676",
+        "3500"
+      ]
+    },
+    {
+      "mode": [
+        "ARMED",
+        "NONE",
+        0,
+        0,
+        0,
+        0
+      ],
+      "first": 6035,
+      "last": 6163,
+      "observed": 129,
+      "start_ms": 9574,
+      "end_ms": 22374,
+      "last_counts": [
+        "-752",
+        "3569"
+      ]
+    },
+    {
+      "mode": [
+        "ARMED",
+        "NONE",
+        100,
+        0,
+        144,
+        150
+      ],
+      "first": 6164,
+      "last": 6169,
+      "observed": 6,
+      "start_ms": 22474,
+      "end_ms": 22974,
+      "last_counts": [
+        "-156",
+        "4085"
+      ]
+    },
+    {
+      "mode": [
+        "ARMED",
+        "NONE",
+        0,
+        0,
+        0,
+        0
+      ],
+      "first": 6170,
+      "last": 6174,
+      "observed": 5,
+      "start_ms": 23074,
+      "end_ms": 23474,
+      "last_counts": [
+        "-81",
+        "4160"
+      ]
+    },
+    {
+      "mode": [
+        "ARMED",
+        "NONE",
+        0,
+        -500,
+        200,
+        -200
+      ],
+      "first": 6175,
+      "last": 6186,
+      "observed": 12,
+      "start_ms": 23574,
+      "end_ms": 24674,
+      "last_counts": [
+        "1665",
+        "2736"
+      ]
+    },
+    {
+      "mode": [
+        "ARMED",
+        "NONE",
+        0,
+        0,
+        0,
+        0
+      ],
+      "first": 6187,
+      "last": 6188,
+      "observed": 2,
+      "start_ms": 24774,
+      "end_ms": 24874,
+      "last_counts": [
+        "1812",
+        "2608"
+      ]
+    },
+    {
+      "mode": [
+        "ARMED",
+        "NONE",
+        0,
+        500,
+        -200,
+        200
+      ],
+      "first": 6189,
+      "last": 6201,
+      "observed": 13,
+      "start_ms": 24974,
+      "end_ms": 26174,
+      "last_counts": [
+        "-130",
+        "4282"
+      ]
+    },
+    {
+      "mode": [
+        "ARMED",
+        "NONE",
+        0,
+        0,
+        0,
+        0
+      ],
+      "first": 6202,
+      "last": 6258,
+      "observed": 57,
+      "start_ms": 26274,
+      "end_ms": 31874,
+      "last_counts": [
+        "-318",
+        "4455"
+      ]
+    },
+    {
+      "mode": [
+        "DISARMED",
+        "DISARM",
+        0,
+        0,
+        0,
+        0
+      ],
+      "first": 6259,
+      "last": 6289,
+      "observed": 31,
+      "start_ms": 31974,
+      "end_ms": 34974,
+      "last_counts": [
+        "-318",
+        "4455"
+      ]
+    },
+    {
+      "mode": [
+        "FAULT",
+        "ESTOP_ACTIVE",
+        0,
+        0,
+        0,
+        0
+      ],
+      "first": 6290,
+      "last": 7597,
+      "observed": 1308,
+      "start_ms": 35074,
+      "end_ms": 165774,
+      "last_counts": [
+        "-319",
+        "4455"
+      ]
+    }
+  ],
+  "later_usb_reset_fail_reports": 80
+}

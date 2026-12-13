@@ -1,0 +1,66 @@
+[
+  {
+    "run": "run01",
+    "warning_unix_s": 1797183232.9177198,
+    "wait_ms": 500.7,
+    "inferred_request_phase_ms": 417.02,
+    "status_interval_ms": 52.15,
+    "tcp_ooo_delta": 0
+  },
+  {
+    "run": "run01",
+    "warning_unix_s": 1797183236.9269881,
+    "wait_ms": 518.1,
+    "inferred_request_phase_ms": 408.89,
+    "status_interval_ms": 49.0,
+    "tcp_ooo_delta": 0
+  },
+  {
+    "run": "run02",
+    "warning_unix_s": 1797183358.5457535,
+    "wait_ms": 133.4,
+    "inferred_request_phase_ms": 412.35,
+    "status_interval_ms": 52.67,
+    "tcp_ooo_delta": 0
+  },
+  {
+    "run": "run02",
+    "warning_unix_s": 1797183464.536102,
+    "wait_ms": 120.4,
+    "inferred_request_phase_ms": 415.7,
+    "status_interval_ms": 49.74,
+    "tcp_ooo_delta": 0
+  },
+  {
+    "run": "run02",
+    "warning_unix_s": 1797183484.5467377,
+    "wait_ms": 135.7,
+    "inferred_request_phase_ms": 411.04,
+    "status_interval_ms": 51.36,
+    "tcp_ooo_delta": 0
+  },
+  {
+    "run": "run02",
+    "warning_unix_s": 1797183506.5475287,
+    "wait_ms": 139.9,
+    "inferred_request_phase_ms": 407.63,
+    "status_interval_ms": 56.04,
+    "tcp_ooo_delta": 0
+  },
+  {
+    "run": "run02",
+    "warning_unix_s": 1797183514.547441,
+    "wait_ms": 136.3,
+    "inferred_request_phase_ms": 411.14,
+    "status_interval_ms": 408.83,
+    "tcp_ooo_delta": 3
+  },
+  {
+    "run": "run02",
+    "warning_unix_s": 1797183518.5532484,
+    "wait_ms": 142.3,
+    "inferred_request_phase_ms": 410.95,
+    "status_interval_ms": 52.84,
+    "tcp_ooo_delta": 0
+  }
+]

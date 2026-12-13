@@ -1,0 +1,56 @@
+{
+  "comparison": {
+    "direct": {
+      "rows": 184,
+      "max_ms": 72.863,
+      "over_limit": 0
+    },
+    "browser": {
+      "rows": 184,
+      "max_ms": 409.128,
+      "over_limit": 1
+    },
+    "combined": {
+      "rows": 184,
+      "max_ms": 72.863,
+      "over_limit": 0
+    },
+    "identical_pairs": 184,
+    "only_direct": 0,
+    "only_browser": 0,
+    "missing_in_combined": 0,
+    "selected": {
+      "direct": 181,
+      "browser": 3
+    },
+    "direct_late_250ms": 0,
+    "browser_late_250ms": 2
+  },
+  "mode": "browser",
+  "source": "SENSOR-LINK-19/run02",
+  "replayed": 184,
+  "all_rows_equal": true,
+  "max_gap_ms": {
+    "direct": 72.863,
+    "browser": 409.128,
+    "combined": 72.863
+  },
+  "pose_stop": null,
+  "odom_tf_pairs": 328,
+  "last_pose_relative_to_burst_s": 6.641,
+  "inputs": {
+    "/wheel/odom": 110,
+    "/imu/data": 109,
+    "/joint_states": 110
+  },
+  "sent": {
+    "browser": 184,
+    "direct": 184
+  },
+  "client_messages": [
+    [
+      "browser",
+      "HELLO"
+    ]
+  ]
+}

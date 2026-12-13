@@ -1,0 +1,19 @@
+{
+  "mock_only": true,
+  "get_before_recorder": 0,
+  "waited_for_mapper": true,
+  "paired_recorded_ids": [
+    1,
+    3,
+    5
+  ],
+  "delayed_requests": [
+    2,
+    4
+  ],
+  "phase_wait_ms": {
+    "headers": 120.3,
+    "body": 161.0
+  },
+  "reported_gaps": 2
+}

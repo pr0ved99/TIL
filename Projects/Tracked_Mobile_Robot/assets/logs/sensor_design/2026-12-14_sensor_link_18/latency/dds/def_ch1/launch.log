@@ -1,0 +1,22 @@
+[INFO] [launch]: All log files can be found below <ros-log>
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [robot_state_publisher-1]: process started with pid [212546]
+[INFO] [ekf_node-2]: process started with pid [212547]
+[INFO] [python3-3]: process started with pid [212548]
+[robot_state_publisher-1] [INFO] [1797180104.579030418] [robot_state_publisher]: Robot initialized
+[ekf_node-2] [ERROR] [1797180111.512341023] [ekf_filter_node]: Failed to meet update rate! Took 0.32380126399999997755seconds. Try decreasing the rate, limiting sensor output frequency, or limiting the number of sensors.
+[ekf_node-2] [ERROR] [1797180114.582798716] [ekf_filter_node]: Failed to meet update rate! Took 0.32759717900000001611seconds. Try decreasing the rate, limiting sensor output frequency, or limiting the number of sensors.
+[ekf_node-2] [ERROR] [1797180117.582021343] [ekf_filter_node]: Failed to meet update rate! Took 0.32683378800000001396seconds. Try decreasing the rate, limiting sensor output frequency, or limiting the number of sensors.
+[ekf_node-2] [ERROR] [1797180123.511447699] [ekf_filter_node]: Failed to meet update rate! Took 0.32292698100000000183seconds. Try decreasing the rate, limiting sensor output frequency, or limiting the number of sensors.
+[python3-3] {"decisions": {"wheel": {"baseline": 1, "repeat": 102, "publish": 153}, "gyro": {"baseline": 1, "publish": 154, "repeat": 101}}, "hold_ms": 250, "max_update_gap_ms": {"wheel": 132.465, "gyro": 132.465}, "delta_counts": [4172, 6081], "centre_distance_m": 0.443508}
+[python3-3] Motion receiver stopped: status rejected: wheel not updated within 250 ms
+[ERROR] [python3-3]: process has died [pid 212548, exit code 1, cmd '/usr/bin/python3 TMR/assets/logs/sensor_design/2026-12-14_sensor_link_18/latency/publish_probe.py --host-file <trial>/host --log <trial>/status.ndjson.gz'].
+[INFO] [launch]: process[python3-3] was required: shutting down launched system
+[INFO] [ekf_node-2]: sending signal 'SIGINT' to process[ekf_node-2]
+[INFO] [robot_state_publisher-1]: sending signal 'SIGINT' to process[robot_state_publisher-1]
+[ekf_node-2] [INFO] [1797180124.098143490] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[robot_state_publisher-1] [INFO] [1797180124.098360109] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [robot_state_publisher-1]: process has finished cleanly [pid 212546]
+[INFO] [launch]: process[robot_state_publisher-1] was required: shutting down launched system
+[INFO] [ekf_node-2]: process has finished cleanly [pid 212547]
+[INFO] [launch]: process[ekf_node-2] was required: shutting down launched system

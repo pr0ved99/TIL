@@ -1,0 +1,16 @@
+test_actual_burst (__main__.Recorded.test_actual_burst) ... ok
+test_usb_startup_and_wireless_time (__main__.Recorded.test_usb_startup_and_wireless_time) ... ok
+test_each_controller_can_restart (__main__.Simulated.test_each_controller_can_restart) ... ok
+test_independent_age_and_duplicate (__main__.Simulated.test_independent_age_and_duplicate) ... ok
+test_mixed_reboot_refuses_one_timeline (__main__.Simulated.test_mixed_reboot_refuses_one_timeline) ... ok
+test_no_cross_gap_motion (__main__.Simulated.test_no_cross_gap_motion) ... ok
+test_orphan_gyro_after_stm_reset (__main__.Simulated.test_orphan_gyro_after_stm_reset) ... ok
+test_reject_malformed_then_rebase (__main__.Simulated.test_reject_malformed_then_rebase) ... ok
+test_reordering_jump_and_conflict (__main__.Simulated.test_reordering_jump_and_conflict) ... ok
+test_silence_link_and_null (__main__.Simulated.test_silence_link_and_null) ... ok
+test_wrap (__main__.Simulated.test_wrap) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.040s
+
+OK

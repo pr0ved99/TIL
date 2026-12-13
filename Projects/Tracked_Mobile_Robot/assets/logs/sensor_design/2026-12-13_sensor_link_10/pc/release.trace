@@ -1,0 +1,190 @@
+{"at_ms": 19709400.61, "kind": "phase", "t": 0, "phase": "IDLE"}
+{"at_ms": 19709400.726, "kind": "OBS", "t": 0, "line": "0 DISARMED BOOT 0 0 0 0 0"}
+{"at_ms": 19709440.082, "kind": "input", "t": 40, "line": "HELLO"}
+{"at_ms": 19709799.369, "kind": "input", "t": 400, "line": "ARM,boot_id=123,request_id=1,ticket=3"}
+{"at_ms": 19709800.65, "kind": "reply", "t": 400, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 1, "cmd": "ARM", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19709800.762, "kind": "phase", "t": 400, "phase": "ARM_PENDING"}
+{"at_ms": 19709800.815, "kind": "TX", "t": 400, "line": "400 ARM,seq=102<LF>"}
+{"at_ms": 19709800.833, "kind": "OBS", "t": 400, "line": "402 ARMED NONE 0 0 0 0 402"}
+{"at_ms": 19709842.095, "kind": "reply", "t": 440, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 1, "cmd": "ARM", "seq": 102, "control_id": 1, "status": "OK"}}
+{"at_ms": 19709842.212, "kind": "phase", "t": 440, "phase": "ZERO_PENDING"}
+{"at_ms": 19709859.768, "kind": "input", "t": 460, "line": "CMD,boot_id=123,request_id=2,control_id=1,ticket=4,vx_mmps=0,w_mradps=0"}
+{"at_ms": 19709861.076, "kind": "reply", "t": 460, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 2, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19709861.206, "kind": "TX", "t": 460, "line": "460 CMD,seq=103,vx_mmps=0,w_mradps=0,timeout_ms=300<LF>"}
+{"at_ms": 19709861.226, "kind": "OBS", "t": 460, "line": "467 ARMED NONE 0 0 0 0 467"}
+{"at_ms": 19709881.64, "kind": "reply", "t": 480, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 2, "cmd": "CMD", "seq": 103, "control_id": 1, "status": "OK"}}
+{"at_ms": 19709940.736, "kind": "input", "t": 540, "line": "CMD,boot_id=123,request_id=3,control_id=1,ticket=5,vx_mmps=0,w_mradps=0"}
+{"at_ms": 19709942.511, "kind": "reply", "t": 540, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 3, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19709943.068, "kind": "phase", "t": 540, "phase": "ACTIVE"}
+{"at_ms": 19709943.158, "kind": "TX", "t": 540, "line": "540 CMD,seq=104,vx_mmps=0,w_mradps=0,timeout_ms=300<LF>"}
+{"at_ms": 19709943.194, "kind": "OBS", "t": 540, "line": "545 ARMED NONE 0 0 0 0 545"}
+{"at_ms": 19709960.756, "kind": "reply", "t": 560, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 3, "cmd": "CMD", "seq": 104, "control_id": 1, "status": "OK"}}
+{"at_ms": 19710020.723, "kind": "input", "t": 620, "line": "CMD,boot_id=123,request_id=4,control_id=1,ticket=6,vx_mmps=100,w_mradps=0"}
+{"at_ms": 19710022.115, "kind": "reply", "t": 620, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 4, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19710022.28, "kind": "TX", "t": 620, "line": "620 CMD,seq=105,vx_mmps=100,w_mradps=0,timeout_ms=300<LF>"}
+{"at_ms": 19710022.303, "kind": "OBS", "t": 620, "line": "625 ARMED NONE 100 0 144 150 625"}
+{"at_ms": 19710040.689, "kind": "reply", "t": 640, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 4, "cmd": "CMD", "seq": 105, "control_id": 1, "status": "OK"}}
+{"at_ms": 19710101.229, "kind": "input", "t": 700, "line": "CMD,boot_id=123,request_id=5,control_id=1,ticket=7,vx_mmps=100,w_mradps=0"}
+{"at_ms": 19710102.505, "kind": "reply", "t": 700, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 5, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19710102.646, "kind": "TX", "t": 700, "line": "700 CMD,seq=106,vx_mmps=100,w_mradps=0,timeout_ms=300<LF>"}
+{"at_ms": 19710102.681, "kind": "OBS", "t": 700, "line": "705 ARMED NONE 100 0 144 150 705"}
+{"at_ms": 19710141.725, "kind": "reply", "t": 740, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 5, "cmd": "CMD", "seq": 106, "control_id": 1, "status": "OK"}}
+{"at_ms": 19710179.683, "kind": "input", "t": 780, "line": "CMD,boot_id=123,request_id=6,control_id=1,ticket=8,vx_mmps=100,w_mradps=0"}
+{"at_ms": 19710181.118, "kind": "reply", "t": 780, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 6, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19710181.31, "kind": "TX", "t": 780, "line": "780 CMD,seq=107,vx_mmps=100,w_mradps=0,timeout_ms=300<LF>"}
+{"at_ms": 19710181.332, "kind": "OBS", "t": 780, "line": "785 ARMED NONE 100 0 144 150 785"}
+{"at_ms": 19710201.734, "kind": "reply", "t": 800, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 6, "cmd": "CMD", "seq": 107, "control_id": 1, "status": "OK"}}
+{"at_ms": 19710259.907, "kind": "input", "t": 860, "line": "CMD,boot_id=123,request_id=7,control_id=1,ticket=9,vx_mmps=100,w_mradps=0"}
+{"at_ms": 19710261.127, "kind": "reply", "t": 860, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 7, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19710261.241, "kind": "TX", "t": 860, "line": "860 CMD,seq=108,vx_mmps=100,w_mradps=0,timeout_ms=300<LF>"}
+{"at_ms": 19710261.26, "kind": "OBS", "t": 860, "line": "865 ARMED NONE 100 0 144 150 865"}
+{"at_ms": 19710281.733, "kind": "reply", "t": 880, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 7, "cmd": "CMD", "seq": 108, "control_id": 1, "status": "OK"}}
+{"at_ms": 19710339.962, "kind": "input", "t": 940, "line": "CMD,boot_id=123,request_id=8,control_id=1,ticket=10,vx_mmps=100,w_mradps=0"}
+{"at_ms": 19710341.235, "kind": "reply", "t": 940, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 8, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19710341.356, "kind": "TX", "t": 940, "line": "940 CMD,seq=109,vx_mmps=100,w_mradps=0,timeout_ms=300<LF>"}
+{"at_ms": 19710341.379, "kind": "OBS", "t": 940, "line": "945 ARMED NONE 100 0 144 150 945"}
+{"at_ms": 19710361.886, "kind": "reply", "t": 960, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 8, "cmd": "CMD", "seq": 109, "control_id": 1, "status": "OK"}}
+{"at_ms": 19710440.37, "kind": "input", "t": 1040, "line": "CMD,boot_id=123,request_id=9,control_id=1,ticket=11,vx_mmps=0,w_mradps=0"}
+{"at_ms": 19710441.737, "kind": "reply", "t": 1040, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 9, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19710441.887, "kind": "TX", "t": 1040, "line": "1040 CMD,seq=110,vx_mmps=0,w_mradps=0,timeout_ms=300<LF>"}
+{"at_ms": 19710441.908, "kind": "OBS", "t": 1040, "line": "1045 ARMED NONE 0 0 0 0 1045"}
+{"at_ms": 19710462.327, "kind": "reply", "t": 1060, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 9, "cmd": "CMD", "seq": 110, "control_id": 1, "status": "OK"}}
+{"at_ms": 19710520.941, "kind": "input", "t": 1120, "line": "CMD,boot_id=123,request_id=10,control_id=1,ticket=12,vx_mmps=0,w_mradps=0"}
+{"at_ms": 19710522.279, "kind": "reply", "t": 1120, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 10, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19710522.406, "kind": "TX", "t": 1120, "line": "1120 CMD,seq=111,vx_mmps=0,w_mradps=0,timeout_ms=300<LF>"}
+{"at_ms": 19710522.426, "kind": "OBS", "t": 1120, "line": "1125 ARMED NONE 0 0 0 0 1125"}
+{"at_ms": 19710540.874, "kind": "reply", "t": 1140, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 10, "cmd": "CMD", "seq": 111, "control_id": 1, "status": "OK"}}
+{"at_ms": 19710601.105, "kind": "input", "t": 1200, "line": "CMD,boot_id=123,request_id=11,control_id=1,ticket=13,vx_mmps=0,w_mradps=0"}
+{"at_ms": 19710602.726, "kind": "reply", "t": 1200, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 11, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19710603.213, "kind": "TX", "t": 1200, "line": "1200 CMD,seq=112,vx_mmps=0,w_mradps=0,timeout_ms=300<LF>"}
+{"at_ms": 19710603.262, "kind": "OBS", "t": 1200, "line": "1205 ARMED NONE 0 0 0 0 1205"}
+{"at_ms": 19710641.227, "kind": "reply", "t": 1240, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 11, "cmd": "CMD", "seq": 112, "control_id": 1, "status": "OK"}}
+{"at_ms": 19710680.043, "kind": "input", "t": 1280, "line": "CMD,boot_id=123,request_id=12,control_id=1,ticket=14,vx_mmps=0,w_mradps=500"}
+{"at_ms": 19710681.35, "kind": "reply", "t": 1280, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 12, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19710681.508, "kind": "TX", "t": 1280, "line": "1280 CMD,seq=113,vx_mmps=0,w_mradps=500,timeout_ms=300<LF>"}
+{"at_ms": 19710681.534, "kind": "OBS", "t": 1280, "line": "1287 ARMED NONE 0 500 -200 200 1287"}
+{"at_ms": 19710702.03, "kind": "reply", "t": 1300, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 12, "cmd": "CMD", "seq": 113, "control_id": 1, "status": "OK"}}
+{"at_ms": 19710759.476, "kind": "input", "t": 1360, "line": "CMD,boot_id=123,request_id=13,control_id=1,ticket=15,vx_mmps=0,w_mradps=500"}
+{"at_ms": 19710760.736, "kind": "reply", "t": 1360, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 13, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19710760.848, "kind": "TX", "t": 1360, "line": "1360 CMD,seq=114,vx_mmps=0,w_mradps=500,timeout_ms=300<LF>"}
+{"at_ms": 19710760.868, "kind": "OBS", "t": 1360, "line": "1365 ARMED NONE 0 500 -200 200 1365"}
+{"at_ms": 19710781.305, "kind": "reply", "t": 1380, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 13, "cmd": "CMD", "seq": 114, "control_id": 1, "status": "OK"}}
+{"at_ms": 19710839.603, "kind": "input", "t": 1440, "line": "CMD,boot_id=123,request_id=14,control_id=1,ticket=16,vx_mmps=0,w_mradps=500"}
+{"at_ms": 19710840.854, "kind": "reply", "t": 1440, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 14, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19710840.994, "kind": "TX", "t": 1440, "line": "1440 CMD,seq=115,vx_mmps=0,w_mradps=500,timeout_ms=300<LF>"}
+{"at_ms": 19710841.027, "kind": "OBS", "t": 1440, "line": "1445 ARMED NONE 0 500 -200 200 1445"}
+{"at_ms": 19710861.501, "kind": "reply", "t": 1460, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 14, "cmd": "CMD", "seq": 115, "control_id": 1, "status": "OK"}}
+{"at_ms": 19710919.562, "kind": "input", "t": 1520, "line": "CMD,boot_id=123,request_id=15,control_id=1,ticket=17,vx_mmps=0,w_mradps=500"}
+{"at_ms": 19710920.847, "kind": "reply", "t": 1520, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 15, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19710920.985, "kind": "TX", "t": 1520, "line": "1520 CMD,seq=116,vx_mmps=0,w_mradps=500,timeout_ms=300<LF>"}
+{"at_ms": 19710921.024, "kind": "OBS", "t": 1520, "line": "1525 ARMED NONE 0 500 -200 200 1525"}
+{"at_ms": 19710942.59, "kind": "reply", "t": 1540, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 15, "cmd": "CMD", "seq": 116, "control_id": 1, "status": "OK"}}
+{"at_ms": 19710999.277, "kind": "input", "t": 1600, "line": "CMD,boot_id=123,request_id=16,control_id=1,ticket=18,vx_mmps=0,w_mradps=0"}
+{"at_ms": 19711000.543, "kind": "reply", "t": 1600, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 16, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19711000.676, "kind": "TX", "t": 1600, "line": "1600 CMD,seq=117,vx_mmps=0,w_mradps=0,timeout_ms=300<LF>"}
+{"at_ms": 19711000.7, "kind": "OBS", "t": 1600, "line": "1607 ARMED NONE 0 0 0 0 1607"}
+{"at_ms": 19711042.107, "kind": "reply", "t": 1640, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 16, "cmd": "CMD", "seq": 117, "control_id": 1, "status": "OK"}}
+{"at_ms": 19711080.274, "kind": "input", "t": 1680, "line": "CMD,boot_id=123,request_id=17,control_id=1,ticket=19,vx_mmps=0,w_mradps=0"}
+{"at_ms": 19711081.574, "kind": "reply", "t": 1680, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 17, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19711081.758, "kind": "TX", "t": 1680, "line": "1680 CMD,seq=118,vx_mmps=0,w_mradps=0,timeout_ms=300<LF>"}
+{"at_ms": 19711081.787, "kind": "OBS", "t": 1680, "line": "1685 ARMED NONE 0 0 0 0 1685"}
+{"at_ms": 19711102.411, "kind": "reply", "t": 1700, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 17, "cmd": "CMD", "seq": 118, "control_id": 1, "status": "OK"}}
+{"at_ms": 19711160.82, "kind": "input", "t": 1760, "line": "CMD,boot_id=123,request_id=18,control_id=1,ticket=20,vx_mmps=0,w_mradps=0"}
+{"at_ms": 19711162.158, "kind": "reply", "t": 1760, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 18, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19711162.302, "kind": "TX", "t": 1760, "line": "1760 CMD,seq=119,vx_mmps=0,w_mradps=0,timeout_ms=300<LF>"}
+{"at_ms": 19711162.326, "kind": "OBS", "t": 1760, "line": "1765 ARMED NONE 0 0 0 0 1765"}
+{"at_ms": 19711180.793, "kind": "reply", "t": 1780, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 18, "cmd": "CMD", "seq": 119, "control_id": 1, "status": "OK"}}
+{"at_ms": 19711241.306, "kind": "input", "t": 1840, "line": "CMD,boot_id=123,request_id=19,control_id=1,ticket=21,vx_mmps=0,w_mradps=0"}
+{"at_ms": 19711242.587, "kind": "reply", "t": 1840, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 19, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19711242.715, "kind": "TX", "t": 1840, "line": "1840 CMD,seq=120,vx_mmps=0,w_mradps=0,timeout_ms=300<LF>"}
+{"at_ms": 19711242.74, "kind": "OBS", "t": 1840, "line": "1845 ARMED NONE 0 0 0 0 1845"}
+{"at_ms": 19711261.134, "kind": "reply", "t": 1860, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 19, "cmd": "CMD", "seq": 120, "control_id": 1, "status": "OK"}}
+{"at_ms": 19711340.854, "kind": "input", "t": 1940, "line": "CMD,boot_id=123,request_id=20,control_id=1,ticket=22,vx_mmps=-100,w_mradps=0"}
+{"at_ms": 19711342.151, "kind": "reply", "t": 1940, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 20, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19711342.277, "kind": "TX", "t": 1940, "line": "1940 CMD,seq=121,vx_mmps=-100,w_mradps=0,timeout_ms=300<LF>"}
+{"at_ms": 19711342.297, "kind": "OBS", "t": 1940, "line": "1947 ARMED NONE -100 0 -140 -150 1947"}
+{"at_ms": 19711362.545, "kind": "reply", "t": 1960, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 20, "cmd": "CMD", "seq": 121, "control_id": 1, "status": "OK"}}
+{"at_ms": 19711420.233, "kind": "input", "t": 2020, "line": "CMD,boot_id=123,request_id=21,control_id=1,ticket=23,vx_mmps=-100,w_mradps=0"}
+{"at_ms": 19711421.516, "kind": "reply", "t": 2020, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 21, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19711421.692, "kind": "TX", "t": 2020, "line": "2020 CMD,seq=122,vx_mmps=-100,w_mradps=0,timeout_ms=300<LF>"}
+{"at_ms": 19711421.712, "kind": "OBS", "t": 2020, "line": "2025 ARMED NONE -100 0 -140 -150 2025"}
+{"at_ms": 19711442.173, "kind": "reply", "t": 2040, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 21, "cmd": "CMD", "seq": 122, "control_id": 1, "status": "OK"}}
+{"at_ms": 19711500.148, "kind": "input", "t": 2100, "line": "CMD,boot_id=123,request_id=22,control_id=1,ticket=24,vx_mmps=-100,w_mradps=0"}
+{"at_ms": 19711501.423, "kind": "reply", "t": 2100, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 22, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19711501.579, "kind": "TX", "t": 2100, "line": "2100 CMD,seq=123,vx_mmps=-100,w_mradps=0,timeout_ms=300<LF>"}
+{"at_ms": 19711501.607, "kind": "OBS", "t": 2100, "line": "2105 ARMED NONE -100 0 -140 -150 2105"}
+{"at_ms": 19711540.97, "kind": "reply", "t": 2140, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 22, "cmd": "CMD", "seq": 123, "control_id": 1, "status": "OK"}}
+{"at_ms": 19711579.402, "kind": "input", "t": 2180, "line": "CMD,boot_id=123,request_id=23,control_id=1,ticket=25,vx_mmps=-100,w_mradps=0"}
+{"at_ms": 19711580.719, "kind": "reply", "t": 2180, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 23, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19711580.972, "kind": "TX", "t": 2180, "line": "2180 CMD,seq=124,vx_mmps=-100,w_mradps=0,timeout_ms=300<LF>"}
+{"at_ms": 19711580.993, "kind": "OBS", "t": 2180, "line": "2185 ARMED NONE -100 0 -140 -150 2185"}
+{"at_ms": 19711601.388, "kind": "reply", "t": 2200, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 23, "cmd": "CMD", "seq": 124, "control_id": 1, "status": "OK"}}
+{"at_ms": 19711660.431, "kind": "input", "t": 2260, "line": "CMD,boot_id=123,request_id=24,control_id=1,ticket=26,vx_mmps=-100,w_mradps=0"}
+{"at_ms": 19711661.805, "kind": "reply", "t": 2260, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 24, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19711661.988, "kind": "TX", "t": 2260, "line": "2260 CMD,seq=125,vx_mmps=-100,w_mradps=0,timeout_ms=300<LF>"}
+{"at_ms": 19711662.033, "kind": "OBS", "t": 2260, "line": "2265 ARMED NONE -100 0 -140 -150 2265"}
+{"at_ms": 19711682.461, "kind": "reply", "t": 2280, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 24, "cmd": "CMD", "seq": 125, "control_id": 1, "status": "OK"}}
+{"at_ms": 19711741.307, "kind": "input", "t": 2340, "line": "CMD,boot_id=123,request_id=25,control_id=1,ticket=27,vx_mmps=0,w_mradps=0"}
+{"at_ms": 19711742.643, "kind": "reply", "t": 2340, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 25, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19711742.811, "kind": "TX", "t": 2340, "line": "2340 CMD,seq=126,vx_mmps=0,w_mradps=0,timeout_ms=300<LF>"}
+{"at_ms": 19711742.857, "kind": "OBS", "t": 2340, "line": "2347 ARMED NONE 0 0 0 0 2347"}
+{"at_ms": 19711761.264, "kind": "reply", "t": 2360, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 25, "cmd": "CMD", "seq": 126, "control_id": 1, "status": "OK"}}
+{"at_ms": 19711820.233, "kind": "input", "t": 2420, "line": "CMD,boot_id=123,request_id=26,control_id=1,ticket=28,vx_mmps=0,w_mradps=0"}
+{"at_ms": 19711821.498, "kind": "reply", "t": 2420, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 26, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19711821.615, "kind": "TX", "t": 2420, "line": "2420 CMD,seq=127,vx_mmps=0,w_mradps=0,timeout_ms=300<LF>"}
+{"at_ms": 19711821.641, "kind": "OBS", "t": 2420, "line": "2425 ARMED NONE 0 0 0 0 2425"}
+{"at_ms": 19711842.09, "kind": "reply", "t": 2440, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 26, "cmd": "CMD", "seq": 127, "control_id": 1, "status": "OK"}}
+{"at_ms": 19711899.602, "kind": "input", "t": 2500, "line": "CMD,boot_id=123,request_id=27,control_id=1,ticket=29,vx_mmps=0,w_mradps=0"}
+{"at_ms": 19711901.017, "kind": "reply", "t": 2500, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 27, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19711901.251, "kind": "TX", "t": 2500, "line": "2500 CMD,seq=128,vx_mmps=0,w_mradps=0,timeout_ms=300<LF>"}
+{"at_ms": 19711901.271, "kind": "OBS", "t": 2500, "line": "2505 ARMED NONE 0 0 0 0 2505"}
+{"at_ms": 19711943.227, "kind": "reply", "t": 2540, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 27, "cmd": "CMD", "seq": 128, "control_id": 1, "status": "OK"}}
+{"at_ms": 19711981.062, "kind": "input", "t": 2580, "line": "CMD,boot_id=123,request_id=28,control_id=1,ticket=30,vx_mmps=0,w_mradps=-500"}
+{"at_ms": 19711982.471, "kind": "reply", "t": 2580, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 28, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19711982.692, "kind": "TX", "t": 2580, "line": "2580 CMD,seq=129,vx_mmps=0,w_mradps=-500,timeout_ms=300<LF>"}
+{"at_ms": 19711982.721, "kind": "OBS", "t": 2580, "line": "2587 ARMED NONE 0 -500 200 -200 2587"}
+{"at_ms": 19712001.13, "kind": "reply", "t": 2600, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 28, "cmd": "CMD", "seq": 129, "control_id": 1, "status": "OK"}}
+{"at_ms": 19712079.489, "kind": "input", "t": 2680, "line": "CMD,boot_id=123,request_id=29,control_id=1,ticket=31,vx_mmps=0,w_mradps=-500"}
+{"at_ms": 19712080.782, "kind": "reply", "t": 2680, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 29, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19712080.931, "kind": "TX", "t": 2680, "line": "2680 CMD,seq=130,vx_mmps=0,w_mradps=-500,timeout_ms=300<LF>"}
+{"at_ms": 19712080.951, "kind": "OBS", "t": 2680, "line": "2685 ARMED NONE 0 -500 200 -200 2685"}
+{"at_ms": 19712101.71, "kind": "reply", "t": 2700, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 29, "cmd": "CMD", "seq": 130, "control_id": 1, "status": "OK"}}
+{"at_ms": 19712160.033, "kind": "input", "t": 2760, "line": "CMD,boot_id=123,request_id=30,control_id=1,ticket=32,vx_mmps=0,w_mradps=-500"}
+{"at_ms": 19712161.312, "kind": "reply", "t": 2760, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 30, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19712161.495, "kind": "TX", "t": 2760, "line": "2760 CMD,seq=131,vx_mmps=0,w_mradps=-500,timeout_ms=300<LF>"}
+{"at_ms": 19712161.525, "kind": "OBS", "t": 2760, "line": "2765 ARMED NONE 0 -500 200 -200 2765"}
+{"at_ms": 19712181.897, "kind": "reply", "t": 2780, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 30, "cmd": "CMD", "seq": 131, "control_id": 1, "status": "OK"}}
+{"at_ms": 19712240.12, "kind": "input", "t": 2840, "line": "CMD,boot_id=123,request_id=31,control_id=1,ticket=33,vx_mmps=0,w_mradps=-500"}
+{"at_ms": 19712241.389, "kind": "reply", "t": 2840, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 31, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19712241.531, "kind": "TX", "t": 2840, "line": "2840 CMD,seq=132,vx_mmps=0,w_mradps=-500,timeout_ms=300<LF>"}
+{"at_ms": 19712241.563, "kind": "OBS", "t": 2840, "line": "2845 ARMED NONE 0 -500 200 -200 2845"}
+{"at_ms": 19712262.03, "kind": "reply", "t": 2860, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 31, "cmd": "CMD", "seq": 132, "control_id": 1, "status": "OK"}}
+{"at_ms": 19712320.085, "kind": "input", "t": 2920, "line": "CMD,boot_id=123,request_id=32,control_id=1,ticket=34,vx_mmps=0,w_mradps=0"}
+{"at_ms": 19712321.35, "kind": "reply", "t": 2920, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 32, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19712321.471, "kind": "TX", "t": 2920, "line": "2920 CMD,seq=133,vx_mmps=0,w_mradps=0,timeout_ms=300<LF>"}
+{"at_ms": 19712321.504, "kind": "OBS", "t": 2920, "line": "2927 ARMED NONE 0 0 0 0 2927"}
+{"at_ms": 19712341.924, "kind": "reply", "t": 2940, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 32, "cmd": "CMD", "seq": 133, "control_id": 1, "status": "OK"}}
+{"at_ms": 19712401.029, "kind": "input", "t": 3000, "line": "CMD,boot_id=123,request_id=33,control_id=1,ticket=35,vx_mmps=0,w_mradps=0"}
+{"at_ms": 19712402.35, "kind": "reply", "t": 3000, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 33, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19712402.627, "kind": "TX", "t": 3000, "line": "3000 CMD,seq=134,vx_mmps=0,w_mradps=0,timeout_ms=300<LF>"}
+{"at_ms": 19712402.678, "kind": "OBS", "t": 3000, "line": "3005 ARMED NONE 0 0 0 0 3005"}
+{"at_ms": 19712441.811, "kind": "reply", "t": 3040, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 33, "cmd": "CMD", "seq": 134, "control_id": 1, "status": "OK"}}
+{"at_ms": 19712500.65, "kind": "input", "t": 3100, "line": "CMD,boot_id=123,request_id=34,control_id=1,ticket=36,vx_mmps=0,w_mradps=0"}
+{"at_ms": 19712501.946, "kind": "reply", "t": 3100, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 34, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19712502.084, "kind": "TX", "t": 3100, "line": "3100 CMD,seq=135,vx_mmps=0,w_mradps=0,timeout_ms=300<LF>"}
+{"at_ms": 19712502.106, "kind": "OBS", "t": 3100, "line": "3105 ARMED NONE 0 0 0 0 3105"}
+{"at_ms": 19712541.583, "kind": "reply", "t": 3140, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 34, "cmd": "CMD", "seq": 135, "control_id": 1, "status": "OK"}}
+{"at_ms": 19712563.143, "kind": "input", "t": 3160, "line": "CMD,boot_id=123,request_id=35,control_id=1,ticket=37,vx_mmps=0,w_mradps=0"}
+{"at_ms": 19712565.884, "kind": "reply", "t": 3160, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 35, "cmd": "CMD", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19712566.348, "kind": "TX", "t": 3160, "line": "3160 CMD,seq=136,vx_mmps=0,w_mradps=0,timeout_ms=300<LF>"}
+{"at_ms": 19712566.43, "kind": "OBS", "t": 3160, "line": "3165 ARMED NONE 0 0 0 0 3165"}
+{"at_ms": 19712582.027, "kind": "reply", "t": 3180, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 35, "cmd": "CMD", "seq": 136, "control_id": 1, "status": "OK"}}
+{"at_ms": 19712600.08, "kind": "input", "t": 3200, "line": "DISARM,boot_id=123,request_id=36"}
+{"at_ms": 19712601.692, "kind": "reply", "t": 3200, "message": {"kind": "command_notice", "boot_id": 123, "session_id": 1, "request_id": 36, "cmd": "DISARM", "stage": "ACCEPTED", "reason": "QUEUED"}}
+{"at_ms": 19712602.075, "kind": "phase", "t": 3200, "phase": "STOPPING"}
+{"at_ms": 19712602.245, "kind": "TX", "t": 3200, "line": "3200 <CAN><LF>DISARM,seq=137<LF>"}
+{"at_ms": 19712602.296, "kind": "OBS", "t": 3200, "line": "3202 DISARMED DISARM 0 0 0 0 3165"}
+{"at_ms": 19712742.034, "kind": "reply", "t": 3340, "message": {"kind": "command_result", "boot_id": 123, "session_id": 1, "request_id": 36, "cmd": "DISARM", "seq": 137, "control_id": 0, "status": "OK"}}
+{"at_ms": 19712742.179, "kind": "phase", "t": 3340, "phase": "IDLE"}
+{"at_ms": 19713339.862, "kind": "close", "t": 3940}
+{"at_ms": 19714240.085, "kind": "end", "rc": 0}

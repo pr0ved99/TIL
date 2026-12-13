@@ -1,0 +1,11 @@
+{
+  "raw_rows": 120,
+  "raw_matches_source": true,
+  "tail_rows_after_gap": 40,
+  "client_application_frames": 0,
+  "gap_ms": 311.191,
+  "odom_tf_pairs": 149,
+  "last_pre_gap_rx_to_final_odom_ms": 239.742,
+  "pose_restarted": false,
+  "recorder_live_after_ros_exit": true
+}

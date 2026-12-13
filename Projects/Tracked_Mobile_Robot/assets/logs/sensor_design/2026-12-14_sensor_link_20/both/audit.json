@@ -1,0 +1,55 @@
+{
+  "comparison": {
+    "direct": {
+      "rows": 184,
+      "max_ms": 409.004,
+      "over_limit": 1
+    },
+    "browser": {
+      "rows": 184,
+      "max_ms": 408.973,
+      "over_limit": 1
+    },
+    "combined": {
+      "rows": 184,
+      "max_ms": 409.004,
+      "over_limit": 1
+    },
+    "identical_pairs": 184,
+    "only_direct": 0,
+    "only_browser": 0,
+    "missing_in_combined": 0,
+    "selected": {
+      "direct": 184
+    },
+    "direct_late_250ms": 0,
+    "browser_late_250ms": 0
+  },
+  "mode": "both",
+  "source": "SENSOR-LINK-19/run02",
+  "replayed": 184,
+  "all_rows_equal": true,
+  "max_gap_ms": {
+    "direct": 409.004,
+    "browser": 408.973,
+    "combined": 409.004
+  },
+  "pose_stop": "wheel not updated within 250 ms",
+  "odom_tf_pairs": 133,
+  "last_pose_relative_to_burst_s": -0.223,
+  "inputs": {
+    "/wheel/odom": 43,
+    "/imu/data": 43,
+    "/joint_states": 43
+  },
+  "sent": {
+    "browser": 184,
+    "direct": 184
+  },
+  "client_messages": [
+    [
+      "browser",
+      "HELLO"
+    ]
+  ]
+}

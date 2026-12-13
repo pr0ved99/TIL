@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "TMR/assets/logs/sensor_design/2026-12-14_sensor_link_18/latency/../../2026-12-14_sensor_link_17/loopback.py", line 81, in <module>
+    serve(args.directory, args.seconds)
+  File "TMR/assets/logs/sensor_design/2026-12-14_sensor_link_18/latency/../../2026-12-14_sensor_link_17/loopback.py", line 73, in serve
+    assert report["sent"] == len(rows) and report["closed"] and report["client_data_frames"] == 0
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

@@ -1,0 +1,15 @@
+[INFO] [1797183027.140577435] [rviz2]: Stereo is NOT SUPPORTED
+[INFO] [1797183027.140756701] [rviz2]: OpenGl version: 4.6 (GLSL 4.6)
+[INFO] [1797183027.173849838] [rviz2]: Stereo is NOT SUPPORTED
+[INFO] [1797183031.116180640] [rviz]: Message Filter dropping message: frame 'odom' at time 1797182262.529 for reason 'discarding message because the queue is full'
+[INFO] [1797183031.630259193] [rviz2]: Trying to create a map of size 61 x 85 using 1 swatches
+[ERROR] [1797183031.661993538] [rviz2]: rviz/glsl120/indexed_8bit_image.vert
+rviz/glsl120/indexed_8bit_image.frag
+ GLSL link result : 
+active samplers with a different type refer to the same texture image unit
+[INFO] [1797183037.645722804] [rviz2]: Trying to create a map of size 61 x 86 using 1 swatches
+[INFO] [1797183038.637073373] [rviz2]: Trying to create a map of size 61 x 88 using 1 swatches
+[INFO] [1797183040.796299153] [rviz]: Message Filter dropping message: frame 'c1_live_laser' at time 1797182262.559 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[INFO] [1797183040.796762250] [rviz]: Message Filter dropping message: frame 'c1_live_laser' at time 1797182262.559 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[INFO] [1797183041.004675813] [rviz]: Message Filter dropping message: frame 'odom' at time 1797182262.862 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[INFO] [1797183051.075342487] [rclcpp]: signal_handler(SIGINT/SIGTERM)

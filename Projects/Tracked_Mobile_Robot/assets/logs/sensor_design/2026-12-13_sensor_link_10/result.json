@@ -1,0 +1,53 @@
+{
+  "board": {
+    "duration_s": 138.136538,
+    "status": 2306,
+    "unique_tel": 1386,
+    "not_observed": 0,
+    "max_pc_gap_ms": 87.552,
+    "cmd_frames": 0,
+    "err_range": [
+      1,
+      1
+    ],
+    "err_zero": false
+  },
+  "pc": [
+    {
+      "case": "release",
+      "states": 11,
+      "last": [
+        "DISARMED",
+        0,
+        0,
+        0,
+        0
+      ],
+      "browser_disarm": 1
+    },
+    {
+      "case": "blur",
+      "states": 4,
+      "last": [
+        "DISARMED",
+        0,
+        0,
+        0,
+        0
+      ],
+      "browser_disarm": 1
+    },
+    {
+      "case": "close",
+      "states": 4,
+      "last": [
+        "DISARMED",
+        0,
+        0,
+        0,
+        0
+      ],
+      "browser_disarm": 0
+    }
+  ]
+}

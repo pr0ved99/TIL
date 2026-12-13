@@ -1,0 +1,89 @@
+{
+  "command": {
+    "start_kst": "2026-12-14T02:17:47.929+09:00",
+    "zero_kst": "2026-12-14T02:17:50.760+09:00",
+    "rows": 47,
+    "status_span_s": 2.831,
+    "stm_ms": 2800,
+    "actual_key_times_recorded": false
+  },
+  "scans": {
+    "published": 799,
+    "before_first_bag_scan": 27,
+    "in_bag": 772,
+    "during_command": 29,
+    "drive_ids": [
+      3272,
+      3300
+    ],
+    "continuous_clip": 129,
+    "clip_ids": [
+      3222,
+      3350
+    ],
+    "clip_max_gap_ms": 130.798
+  },
+  "http_gap": {
+    "timeout_kst": "2026-12-14T02:17:40.925+09:00",
+    "seconds_before_command": 7.004,
+    "missing": [
+      3197,
+      3198,
+      3199,
+      3200,
+      3201
+    ],
+    "span_ms": 624.748,
+    "status_inside": 10,
+    "all_disarmed": true,
+    "max_ws_ms": 75.281,
+    "odom_inside": 18,
+    "max_pose_ms": 33.385
+  },
+  "stops": {
+    "scan_counts": [
+      30,
+      30
+    ],
+    "counts": [
+      [
+        1,
+        0
+      ],
+      [
+        2356,
+        2294
+      ]
+    ],
+    "delta": [
+      2355,
+      2294
+    ],
+    "wheel_centre_m": 0.201099,
+    "ekf_xy_m": [
+      0.20101,
+      0.00034
+    ],
+    "ekf_shift_m": 0.20101,
+    "ekf_yaw_change_deg": -1.38,
+    "front_median_m": [
+      2.04,
+      1.84
+    ],
+    "front_change_m": 0.2,
+    "lidar_only": {
+      "forward_m": 0.2039,
+      "left_m": 0.0061,
+      "yaw_deg": -1.481,
+      "shift_m": 0.204
+    },
+    "body": {
+      "median_cm": 17.0,
+      "p90_cm": 22.469
+    },
+    "odom": {
+      "median_cm": 0.626,
+      "p90_cm": 6.139
+    }
+  }
+}

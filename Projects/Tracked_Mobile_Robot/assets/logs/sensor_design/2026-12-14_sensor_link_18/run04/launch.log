@@ -1,0 +1,27 @@
+[INFO] [launch]: ROS log path omitted
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [robot_state_publisher-1]: process started with pid [186401]
+[INFO] [ekf_node-2]: process started with pid [186402]
+[INFO] [python3-3]: process started with pid [186403]
+[INFO] [rviz2-4]: process started with pid [186404]
+[robot_state_publisher-1] [INFO] [1797177002.019596167] [robot_state_publisher]: Robot initialized
+[rviz2-4] [INFO] [1797177002.484679084] [rviz2]: Stereo is NOT SUPPORTED
+[rviz2-4] [INFO] [1797177002.484853311] [rviz2]: OpenGl version: 4.6 (GLSL 4.6)
+[rviz2-4] [INFO] [1797177002.510462605] [rviz2]: Stereo is NOT SUPPORTED
+[ekf_node-2] [ERROR] [1797177011.937027714] [ekf_filter_node]: Failed to meet update rate! Took 0.3255012319999999737seconds. Try decreasing the rate, limiting sensor output frequency, or limiting the number of sensors.
+[python3-3] {"decisions": {"wheel": {"baseline": 1, "publish": 391, "repeat": 259}, "gyro": {"baseline": 1, "repeat": 260, "publish": 390}}, "hold_ms": 250, "max_update_gap_ms": {"wheel": 174.647, "gyro": 243.498}, "delta_counts": [0, 0], "centre_distance_m": 0.0}
+[python3-3] Motion receiver stopped: status rejected: wheel not updated within 250 ms
+[ERROR] [python3-3]: process has died [pid 186403, exit code 1, cmd '/usr/bin/python3 TMR/05_ROS2_Integration/bench/encoder_odom/wifi_motion.py --host-file TMP/host --log assets/logs/sensor_design/2026-12-14_sensor_link_18/run04/status.ndjson.gz'].
+[INFO] [launch]: process[python3-3] was required: shutting down launched system
+[INFO] [rviz2-4]: sending signal 'SIGINT' to process[rviz2-4]
+[INFO] [ekf_node-2]: sending signal 'SIGINT' to process[ekf_node-2]
+[INFO] [robot_state_publisher-1]: sending signal 'SIGINT' to process[robot_state_publisher-1]
+[rviz2-4] [INFO] [1797177045.669780329] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[ekf_node-2] [INFO] [1797177045.670241127] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[robot_state_publisher-1] [INFO] [1797177045.670684581] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [robot_state_publisher-1]: process has finished cleanly [pid 186401]
+[INFO] [launch]: process[robot_state_publisher-1] was required: shutting down launched system
+[INFO] [ekf_node-2]: process has finished cleanly [pid 186402]
+[INFO] [launch]: process[ekf_node-2] was required: shutting down launched system
+[INFO] [rviz2-4]: process has finished cleanly [pid 186404]
+[INFO] [launch]: process[rviz2-4] was required: shutting down launched system

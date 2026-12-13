@@ -1,0 +1,14 @@
+{
+  "time_base": "STM32 ms, simulated ROS time",
+  "hold_ms": 250,
+  "wheel": {
+    "baseline": 1,
+    "repeat": 431,
+    "publish": 649
+  },
+  "gyro": {
+    "baseline": 1,
+    "publish": 649,
+    "repeat": 431
+  }
+}

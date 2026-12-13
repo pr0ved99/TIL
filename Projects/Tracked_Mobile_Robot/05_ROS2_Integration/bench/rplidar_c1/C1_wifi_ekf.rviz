@@ -1,0 +1,86 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Global Options:
+    Background Color: 25; 30; 38
+    Fixed Frame: odom
+    Frame Rate: 30
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid (25 cm)
+      Enabled: true
+      Cell Size: 0.25
+      Plane Cell Count: 32
+      Color: 120; 132; 145
+      Alpha: 0.35
+    - Class: rviz_default_plugins/Odometry
+      Name: EKF trail (/odom)
+      Enabled: true
+      Topic:
+        Value: /odom
+      Position Tolerance: 0.08
+      Angle Tolerance: 0.20
+      Keep: 60
+      Shape:
+        Value: Arrow
+        Color: 255; 187; 90
+        Shaft Length: 0.07
+        Shaft Radius: 0.008
+        Head Length: 0.025
+        Head Radius: 0.015
+      Covariance:
+        Value: false
+    - Class: rviz_default_plugins/RobotModel
+      Name: TMR chassis
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Value: /robot_description
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+      Visual Enabled: true
+      Collision Enabled: false
+    - Class: rviz_default_plugins/Axes
+      Name: Chassis axes (X forward, Y left)
+      Enabled: true
+      Reference Frame: base_link
+      Length: 0.16
+      Radius: 0.003
+    - Class: rviz_default_plugins/LaserScan
+      Name: Live C1 scan
+      Enabled: true
+      Topic:
+        Value: /c1_live/scan
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+        Depth: 5
+      Style: Points
+      Size (Pixels): 5
+      Color Transformer: FlatColor
+      Color: 66; 224; 228
+      Position Transformer: XYZ
+      Decay Time: 0.15
+    - Class: rviz_default_plugins/Marker
+      Name: Nearest front return
+      Enabled: true
+      Topic:
+        Value: /c1_live/front_range
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+        Depth: 1
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Measure
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Name: Current View
+      Target Frame: <Fixed Frame>
+      Scale: 275
+      Angle: -1.5707963
+      X: 0.22
+      Y: 0
+Window Geometry:
+  Width: 1420
+  Height: 890

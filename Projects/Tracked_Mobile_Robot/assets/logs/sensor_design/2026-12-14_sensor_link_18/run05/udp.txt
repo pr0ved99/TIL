@@ -1,0 +1,8 @@
+ros2 0 127.0.0.1
+ros2 0
+python3 0
+python3 0 127.0.0.1
+robot_state_pub 0 127.0.0.1
+ekf_node 0 127.0.0.1
+python3 0 127.0.0.1
+rviz2 0 127.0.0.1

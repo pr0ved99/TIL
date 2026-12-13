@@ -1,0 +1,173 @@
+{
+  "run05": {
+    "rows": 823,
+    "span_s": 49.267,
+    "controller_states": [
+      "FAULT/ESTOP_ACTIVE"
+    ],
+    "counts_constant": true,
+    "commands_pwm_cps_zero": true,
+    "errors_drops_zero": true,
+    "raw_callback_max_ms": 80.819,
+    "sensor_updates_before_cutoff": {
+      "decisions": {
+        "wheel": {
+          "baseline": 1,
+          "publish": 494,
+          "repeat": 328
+        },
+        "gyro": {
+          "baseline": 1,
+          "publish": 494,
+          "repeat": 328
+        }
+      },
+      "hold_ms": 250,
+      "max_update_gap_ms": {
+        "wheel": 140.214,
+        "gyro": 148.316
+      },
+      "delta_counts": [
+        0,
+        0
+      ],
+      "centre_distance_m": 0.0
+    },
+    "bag_inputs_match_raw_prefix": true,
+    "bag_counts": {
+      "/wheel/odom": 488,
+      "/joint_states": 488,
+      "/imu/data": 488,
+      "/tf": 1458,
+      "/tmr_motion/estimate": 1458,
+      "/odom": 1458,
+      "/c1_live/scan": 414,
+      "/c1_live/front_range": 413
+    },
+    "max_publish": {
+      "topic": "/odom",
+      "duration_ms": 2.128
+    },
+    "ekf_rate_errors": 0,
+    "odom_tf_match": true,
+    "odom_hz": 30.0,
+    "max_pose_stamp_gap_ms": 36.153,
+    "max_pose_record_gap_ms": 38.274,
+    "max_pose_delivery_ms": 2.971,
+    "scans_with_surrounding_pose": 414,
+    "scan_hz": 10.055,
+    "scan_peak_gap_ms": 132.962,
+    "skipped_ids": [],
+    "labeled_first_last": [
+      1,
+      413
+    ],
+    "unmatched_trailing_scans": 1,
+    "final_label": "Front(+/-5deg):2.19m[#413]"
+  },
+  "run06": {
+    "rows": 887,
+    "span_s": 53.269,
+    "controller_states": [
+      "DISARMED/BOOT"
+    ],
+    "counts_constant": true,
+    "commands_pwm_cps_zero": true,
+    "errors_drops_zero": true,
+    "raw_callback_max_ms": 402.59,
+    "sensor_updates_before_cutoff": {
+      "decisions": {
+        "wheel": {
+          "baseline": 1,
+          "publish": 485,
+          "repeat": 320
+        },
+        "gyro": {
+          "baseline": 1,
+          "publish": 484,
+          "repeat": 321
+        }
+      },
+      "hold_ms": 250,
+      "max_update_gap_ms": {
+        "wheel": 141.234,
+        "gyro": 141.234
+      },
+      "delta_counts": [
+        0,
+        0
+      ],
+      "centre_distance_m": 0.0
+    },
+    "bag_inputs_match_raw_prefix": true,
+    "bag_counts": {
+      "/wheel/odom": 485,
+      "/joint_states": 485,
+      "/imu/data": 484,
+      "/tf": 1456,
+      "/tmr_motion/estimate": 1464,
+      "/odom": 1456,
+      "/c1_live/scan": 491,
+      "/c1_live/front_range": 491
+    },
+    "max_publish": {
+      "topic": "/imu/data",
+      "duration_ms": 2.036
+    },
+    "ekf_rate_errors": 0,
+    "odom_tf_match": true,
+    "odom_hz": 30.0,
+    "max_pose_stamp_gap_ms": 35.547,
+    "max_pose_record_gap_ms": 37.33,
+    "max_pose_delivery_ms": 1.998,
+    "scans_with_surrounding_pose": 453,
+    "scan_hz": 9.942,
+    "scan_peak_gap_ms": 559.633,
+    "skipped_ids": [
+      [
+        2135,
+        2138
+      ]
+    ],
+    "labeled_first_last": [
+      2039,
+      2533
+    ],
+    "unmatched_trailing_scans": 0,
+    "final_label": "Front(+/-5deg):2.19m[#2533]",
+    "interruption": {
+      "before": "2026-12-13T16:59:56.419311+00:00",
+      "after": "2026-12-13T16:59:56.821902+00:00",
+      "raw_rows_after_gap": 81,
+      "burst_rows": 7,
+      "burst_span_ms": 0.81,
+      "esp_steps_ms": [
+        60,
+        60,
+        60,
+        59,
+        61,
+        53,
+        57
+      ],
+      "tel_count": [
+        3117,
+        3118,
+        3119,
+        3119,
+        3120,
+        3120,
+        3121,
+        3121
+      ],
+      "scan_ids_in_gap": [
+        2495,
+        2496,
+        2497,
+        2498
+      ],
+      "last_pose_ms_from_before_gap": 168.116,
+      "last_raw_ms_from_pose_end": 4701.487
+    }
+  }
+}

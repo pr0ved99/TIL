@@ -1,0 +1,58 @@
+{
+  "status_rows": 585,
+  "elapsed_ms": 35033.132,
+  "max_ws_gap_ms": 81.302,
+  "header": {
+    "/imu/data": {
+      "n": 351,
+      "hz": 10.01,
+      "max_ms": 101.0
+    },
+    "/tf": {
+      "n": 1055,
+      "hz": 30.0,
+      "max_ms": 34.593
+    },
+    "/odom": {
+      "n": 1055,
+      "hz": 30.0,
+      "max_ms": 34.593
+    },
+    "/wheel/odom": {
+      "n": 351,
+      "hz": 10.025,
+      "max_ms": 105.0
+    },
+    "/joint_states": {
+      "n": 351,
+      "hz": 10.025,
+      "max_ms": 105.0
+    }
+  },
+  "recorded": {
+    "/imu/data": {
+      "n": 351,
+      "hz": 10.006,
+      "max_ms": 133.136
+    },
+    "/odom": {
+      "n": 1055,
+      "hz": 30.0,
+      "max_ms": 36.924
+    },
+    "/wheel/odom": {
+      "n": 351,
+      "hz": 10.023,
+      "max_ms": 133.206
+    },
+    "/joint_states": {
+      "n": 351,
+      "hz": 10.023,
+      "max_ms": 133.189
+    }
+  },
+  "inputs_match": true,
+  "odom_tf_match": true,
+  "max_xy_m": 0.0,
+  "rate_errors": 0
+}

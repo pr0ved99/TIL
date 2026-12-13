@@ -1,0 +1,25 @@
+{
+  "esp_same_boot": true,
+  "stm_ms": [
+    81906,
+    9806
+  ],
+  "before_after_gyro": [
+    null,
+    null
+  ],
+  "selftest_line": 568,
+  "errors": [
+    [
+      567,
+      "IMU_GYRO,ERROR,first_int_timeout"
+    ]
+  ],
+  "diagnostics": 144,
+  "faults": 144,
+  "gyro_lines": 0,
+  "line_numbering": "1-based, LF delimited, incomplete final row excluded",
+  "nonprintable_lines_before_reset": [
+    1
+  ]
+}

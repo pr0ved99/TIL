@@ -1,0 +1,60 @@
+{
+  "status_reports": 2306,
+  "unique_gyro_by_esp_and_stm_time": 1383,
+  "ranges": {
+    "err": [
+      1,
+      1
+    ],
+    "drop": [
+      0,
+      0
+    ],
+    "left_cps": [
+      0,
+      0
+    ],
+    "right_cps": [
+      0,
+      0
+    ],
+    "left_count": [
+      0,
+      0
+    ],
+    "right_count": [
+      0,
+      0
+    ]
+  },
+  "stale_or_missing": 0,
+  "esp_boots": [
+    710121377
+  ],
+  "stm_clock_reversals": 0,
+  "control": [],
+  "transitions": [
+    {
+      "first_pc_time": "2026-12-13T11:07:11.405Z",
+      "last_pc_time": "2026-12-13T11:09:29.542Z",
+      "state": "FAULT",
+      "reason": "ESTOP_ACTIVE",
+      "vx_mmps": 0,
+      "w_mradps": 0,
+      "left_pwm": 0,
+      "right_pwm": 0,
+      "first_last_tel": [
+        697,
+        2082
+      ],
+      "first_last_stm_ms": [
+        69883,
+        208383
+      ],
+      "first_last_seq": [
+        495334728,
+        495334728
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "reloaded_cells": 9512,
+  "resolution_m": 0.05,
+  "width": 82,
+  "height": 116,
+  "grid_sha256": "80621ba30292d4725c26ecccea3d6e07a6ae48fa424aafb966a4764cca8d0e64",
+  "image": "room_7c5a86cb14c47730.pgm",
+  "occupied": 1008,
+  "free": 4178,
+  "halt": "Odometry stale"
+}

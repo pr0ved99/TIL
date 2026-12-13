@@ -1,0 +1,51 @@
+header:
+  stamp:
+    sec: 1797166518
+    nanosec: 691277871
+  frame_id: c1_live_laser
+ns: front_range
+id: 0
+type: 9
+action: 0
+pose:
+  position:
+    x: -0.32
+    y: 0.0
+    z: 0.04
+  orientation:
+    x: 0.0
+    y: 0.0
+    z: 0.0
+    w: 1.0
+scale:
+  x: 0.0
+  y: 0.0
+  z: 0.085
+color:
+  r: 1.0
+  g: 1.0
+  b: 1.0
+  a: 1.0
+lifetime:
+  sec: 0
+  nanosec: 800000000
+frame_locked: false
+points: []
+colors: []
+texture_resource: ''
+texture:
+  header:
+    stamp:
+      sec: 0
+      nanosec: 0
+    frame_id: ''
+  format: ''
+  data: []
+uv_coordinates: []
+text: 'Front +/-5 deg: 3.52 m   |   scan 142'
+mesh_resource: ''
+mesh_file:
+  filename: ''
+  data: []
+mesh_use_embedded_materials: false
+---

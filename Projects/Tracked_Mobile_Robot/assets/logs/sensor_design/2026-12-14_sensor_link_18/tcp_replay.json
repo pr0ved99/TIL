@@ -1,0 +1,16 @@
+{
+  "raw_rows": 887,
+  "matching_source": true,
+  "client_frames": 0,
+  "gap_ms": 402.724,
+  "gap_timer": {
+    "max_loop_gap_ms": 6.643173,
+    "ticks": 78,
+    "control_frames": 0
+  },
+  "rows_after_gap": 81,
+  "after_pose_exit_ms": 4199.127,
+  "scans_received_after_pose_exit": 46,
+  "odom_tf_pairs": 1456,
+  "pose_restarted": false
+}

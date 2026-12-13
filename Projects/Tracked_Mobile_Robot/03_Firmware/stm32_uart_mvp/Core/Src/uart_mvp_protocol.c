@@ -270,7 +270,7 @@ static volatile uint8_t s_tx_active;
 static uint8_t s_tx_fault;
 static volatile uint8_t s_tx_completed;
 
-#if TMR_SENSOR_LINK_BENCH_ENABLED
+#if TMR_GYRO_STREAM_ENABLED
 static uint8_t s_tx_gyro[112];
 static uint16_t s_tx_gyro_len;
 static uint32_t s_tx_gyro_ms;
@@ -369,7 +369,7 @@ static void uart_tx_poll(void){
         }
         memcpy(s_tx_frame, s_tx_tel, length);
     }
-#if TMR_SENSOR_LINK_BENCH_ENABLED
+#if TMR_GYRO_STREAM_ENABLED
     else if (s_tx_gyro_len != 0U) {
         length = s_tx_gyro_len;
         s_tx_gyro_len = 0U;
@@ -1175,7 +1175,7 @@ void uart_mvp_init(UART_HandleTypeDef *huart){
     s_tx_head = 0U;
     s_tx_count = 0U;
     s_tx_tel_len = 0U;
-#if TMR_SENSOR_LINK_BENCH_ENABLED
+#if TMR_GYRO_STREAM_ENABLED
     s_tx_gyro_len = 0U;
 #endif
     s_tx_active = 0U;

@@ -1,0 +1,5 @@
+2026-12-13 SENSOR-LINK-08, run03
+사용자가 STM32와 ESP32를 연결한 USB 허브를 PC에서 분리했다. PC에서 두 보드의 USB 장치가 사라진 것을 확인했다.
+재연결 전 사용자 측정값 0.1 mV, 멀티미터 DC V. IMU 소켓 10번 VCC(빨강)와 9번 GND(검정) 사이.
+S0 잠금, S1 OFF, S2 미조작, LiPo 분리, XL4015 #1 보드용 커넥터 두 개 분리 조건.
+first_status.json은 B2 후 허브 분리 전 run02 마지막 상태다.

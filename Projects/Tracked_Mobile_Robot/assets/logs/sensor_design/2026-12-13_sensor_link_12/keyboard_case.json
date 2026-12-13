@@ -1,0 +1,16 @@
+{
+  "mode": "synthetic",
+  "durationMs": 2005,
+  "dOnly": {
+    "countW": 0,
+    "countD": 34,
+    "curves": 15,
+    "disarmAtMs": 1200
+  },
+  "both": {
+    "countW": 34,
+    "countD": 34,
+    "curves": 25,
+    "disarmAtMs": null
+  }
+}

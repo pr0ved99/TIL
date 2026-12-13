@@ -1,0 +1,23 @@
+[INFO] [1797183220.069137208] [rosbag2_recorder]: Event publisher thread: Started
+[INFO] [1797183220.072251661] [rosbag2_recorder]: Starting recording to 'TMR/assets/logs/sensor_design/2026-12-14_sensor_link_19/run01/bag'
+[INFO] [1797183220.073892073] [rosbag2_recorder]: Listening for topics...
+[INFO] [1797183220.073915477] [rosbag2_recorder]: Recording...
+[INFO] [1797183220.073939001] [rosbag2_recorder]: Topics discovery started.
+[INFO] [1797183222.720464372] [rosbag2_recorder]: Subscribed to topic '/c1_map/scan'
+[INFO] [1797183222.865970954] [rosbag2_recorder]: Subscribed to topic '/tf'
+[INFO] [1797183222.868526310] [rosbag2_recorder]: Subscribed to topic '/map'
+[INFO] [1797183222.869969052] [rosbag2_recorder]: Subscribed to topic '/pose'
+[INFO] [1797183223.676879239] [rosbag2_recorder]: Subscribed to topic '/wheel/odom'
+[INFO] [1797183223.678182370] [rosbag2_recorder]: Subscribed to topic '/imu/data'
+[INFO] [1797183223.678881810] [rosbag2_recorder]: Subscribed to topic '/joint_states'
+[INFO] [1797183223.679621085] [rosbag2_recorder]: Subscribed to topic '/tmr_motion/estimate'
+[INFO] [1797183223.680367643] [rosbag2_recorder]: Subscribed to topic '/tf_static'
+[INFO] [1797183224.403529412] [rosbag2_recorder]: Subscribed to topic '/odom'
+[INFO] [1797183226.937136757] [rosbag2_recorder]: Subscribed to topic '/c1_live/scan'
+[INFO] [1797183226.982382473] [rosbag2_recorder]: Subscribed to topic '/c1_live/front_range'
+[INFO] [1797183226.982452354] [rosbag2_recorder]: All requested topics are subscribed. Stopping discovery...
+[INFO] [1797183226.982466019] [rosbag2_recorder]: Topics discovery stopped.
+[INFO] [1797183269.525317697] [rosbag2_recorder]: Pausing recording.
+[INFO] [1797183269.525540575] [rosbag2_cpp]: Writing remaining messages from cache to the bag. It may take a while
+[INFO] [1797183269.535849225] [rosbag2_recorder]: Recording stopped
+[INFO] [1797183269.541637498] [rosbag2_recorder]: Event publisher thread: Exited

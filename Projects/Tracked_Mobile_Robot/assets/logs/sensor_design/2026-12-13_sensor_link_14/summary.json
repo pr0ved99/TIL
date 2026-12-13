@@ -1,0 +1,82 @@
+{
+  "samples": 666,
+  "distinct_tel_observed": 623,
+  "max_receive_gap_ms": 1598.074,
+  "reasons": [
+    {
+      "reason": "ESTOP_ACTIVE",
+      "pc_first": "2026-12-13T21:28:10.320108+09:00",
+      "first": 1319,
+      "last": 1843,
+      "observed": 252
+    },
+    {
+      "reason": "ESTOP_LATCHED",
+      "pc_first": "2026-12-13T21:29:02.761197+09:00",
+      "first": 1845,
+      "last": 2028,
+      "observed": 121
+    },
+    {
+      "reason": "ESTOP_ACTIVE",
+      "pc_first": "2026-12-13T21:29:21.191627+09:00",
+      "first": 2029,
+      "last": 2625,
+      "observed": 250
+    }
+  ],
+  "counts": [
+    {
+      "left_count": "0",
+      "right_count": "0",
+      "pc_first": "2026-12-13T21:28:10.320108+09:00",
+      "first": 1319,
+      "last": 1615,
+      "observed": 119
+    },
+    {
+      "left_count": "1",
+      "right_count": "-2",
+      "pc_first": "2026-12-13T21:28:40.080763+09:00",
+      "first": 1617,
+      "last": 2313,
+      "observed": 384
+    },
+    {
+      "left_count": "0",
+      "right_count": "-4",
+      "pc_first": "2026-12-13T21:29:49.779626+09:00",
+      "first": 2316,
+      "last": 2625,
+      "observed": 120
+    }
+  ],
+  "nonzero_cps_tel": [
+    1617,
+    2316
+  ],
+  "cross_stream_inversions": 2,
+  "excess_over_500_ms": [
+    {
+      "stream": "locked",
+      "pc_time": "2026-12-13T21:29:13.530886+09:00",
+      "tel": 1941,
+      "stm_age_ms": 3,
+      "excess_ms": 1208.598
+    },
+    {
+      "stream": "locked",
+      "pc_time": "2026-12-13T21:29:15.661706+09:00",
+      "tel": 1963,
+      "stm_age_ms": 41,
+      "excess_ms": 1106.418
+    },
+    {
+      "stream": "changes",
+      "pc_time": "2026-12-13T21:30:15.649249+09:00",
+      "tel": 2561,
+      "stm_age_ms": 69,
+      "excess_ms": 1364.833
+    }
+  ]
+}

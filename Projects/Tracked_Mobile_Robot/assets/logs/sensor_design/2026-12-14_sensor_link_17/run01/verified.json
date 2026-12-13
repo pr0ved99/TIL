@@ -1,0 +1,54 @@
+{
+  "unchanged_poses": true,
+  "raw_ekf_total": 1958,
+  "raw_ekf_after_last_odom": 8,
+  "last_sensor_rx_to_last_raw_ekf_ms": 490.709,
+  "last_sensor_rx_to_last_odom_record_ms": 230.272,
+  "source_rows": 1081,
+  "received_rows": 1081,
+  "transport_match": true,
+  "inputs_match": true,
+  "odom_tf_match": true,
+  "sensor_report": {
+    "decisions": {
+      "wheel": {
+        "baseline": 1,
+        "repeat": 431,
+        "publish": 649
+      },
+      "gyro": {
+        "baseline": 1,
+        "publish": 649,
+        "repeat": 431
+      }
+    },
+    "hold_ms": 250,
+    "max_update_gap_ms": {
+      "wheel": 151.69,
+      "gyro": 149.916
+    },
+    "delta_counts": [
+      599,
+      12020
+    ],
+    "centre_distance_m": 0.545853
+  },
+  "inputs": {
+    "/imu/data": 649,
+    "/wheel/odom": 649,
+    "/joint_states": 649
+  },
+  "wheel_updates_during_disarm": 8,
+  "odom_tf_pairs": 1948,
+  "odom_hz": 30.0,
+  "ekf_rate_errors": 0,
+  "ekf_vx_range_mps": [
+    -0.07643,
+    0.08778
+  ],
+  "estimated_peak_xy_m": 0.56605,
+  "last_sensor_rx_to_ws_close_ms": 251.89,
+  "last_sensor_rx_to_last_odom_ms": 224.103,
+  "closed_after_silence": true,
+  "ekf_exited": true
+}

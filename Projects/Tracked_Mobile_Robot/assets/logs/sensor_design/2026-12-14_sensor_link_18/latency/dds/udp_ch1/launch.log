@@ -1,0 +1,18 @@
+[INFO] [launch]: All log files can be found below <ros-log>
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [robot_state_publisher-1]: process started with pid [211749]
+[INFO] [ekf_node-2]: process started with pid [211750]
+[INFO] [python3-3]: process started with pid [211751]
+[robot_state_publisher-1] [INFO] [1797180073.589212880] [robot_state_publisher]: Robot initialized
+[python3-3] {"decisions": {"wheel": {"baseline": 1, "repeat": 166, "publish": 250}, "gyro": {"baseline": 1, "publish": 250, "repeat": 166}}, "hold_ms": 250, "max_update_gap_ms": {"wheel": 132.347, "gyro": 132.347}, "delta_counts": [6154, 7804], "centre_distance_m": 0.603773}
+[python3-3] Motion receiver stopped: wheel not updated within 250 ms
+[ERROR] [python3-3]: process has died [pid 211751, exit code 1, cmd '/usr/bin/python3 TMR/assets/logs/sensor_design/2026-12-14_sensor_link_18/latency/publish_probe.py --host-file <trial>/host --log <trial>/status.ndjson.gz'].
+[INFO] [launch]: process[python3-3] was required: shutting down launched system
+[INFO] [ekf_node-2]: sending signal 'SIGINT' to process[ekf_node-2]
+[INFO] [robot_state_publisher-1]: sending signal 'SIGINT' to process[robot_state_publisher-1]
+[ekf_node-2] [INFO] [1797180102.320846420] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[robot_state_publisher-1] [INFO] [1797180102.321250353] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [robot_state_publisher-1]: process has finished cleanly [pid 211749]
+[INFO] [launch]: process[robot_state_publisher-1] was required: shutting down launched system
+[INFO] [ekf_node-2]: process has finished cleanly [pid 211750]
+[INFO] [launch]: process[ekf_node-2] was required: shutting down launched system

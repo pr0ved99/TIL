@@ -1,0 +1,48 @@
+{
+  "scope": "User reported CubeIDE Debug 0 errors and 0 warnings. Existing host artifacts only. No MCU build, flash or device readback by assistant.",
+  "elf_modified_kst": "2026-12-13T18:42:55.182425+09:00",
+  "sha256": {
+    "Core/Inc/main.h": "55da13686f2d8e44bfee12bbf6a1f85621e6ea8ad30e40161f881f3d22543843",
+    "Core/Inc/uart_mvp_protocol.h": "58fc274a4198716eb761753f31dd9ea6af42913d3c6b994ef56204c67db298de",
+    "Core/Src/main.c": "117a5a4c7fd983a7e4c2d9ed86c03ec4c9ce0d1ec11391475bf5a0d12a65deb2",
+    "Core/Src/uart_mvp_protocol.c": "a1d086fa4a855a5cf210588dc7fa9aae55f34370ada68e4159dd5b0fd96de4b2",
+    "Debug/Core/Src/main.o": "79232758645b4a615b13e276524c1ea943eb8698e5ef78bb320db28df5d31037",
+    "Debug/Core/Src/uart_mvp_protocol.o": "fc5c63a69ee7e78090742d8d41bf692adfd5870a370517ee3ae46ba5f6d152f5",
+    "Debug/stm32_uart_mvp.elf": "6efee90c37846f61e96651bb98c75f13c7adeca9248a21955b7150d107af3e29",
+    "Debug/stm32_uart_mvp.map": "849026c5aab93c010a3f5afa05b1ca4baa25e7aba88471b2d1e361df5fb541b5",
+    "Debug/stm32_uart_mvp.list": "fcd69d15266287c04138f3e0a4efce33c48ade1f53cd8d99bf239081636a42d5"
+  },
+  "macros": {
+    "TMR_SENSOR_LINK_BENCH_ENABLED": "1U",
+    "TMR_GYRO_STREAM_ENABLED": "1U",
+    "TMR_LINK_DIAGNOSTICS_ENABLED": "1U"
+  },
+  "elf_symbols_present": {
+    "link_sensor_process": true,
+    "link_diagnostics_process": true,
+    "uart_mvp_queue_gyro": true,
+    "motor_output_stop_all": true,
+    "motor_output_init": false,
+    "HAL_TIM_PWM_Start": false
+  },
+  "SENSOR_LINK_ONLY_in_elf": true,
+  "ram_bytes": {
+    "total": 131072,
+    "sections": {
+      ".data": 172,
+      ".bss": 9400,
+      "._user_heap_stack": 1536
+    },
+    "alignment_padding": 4,
+    "reserved_span": 11112,
+    "unallocated": 119960,
+    "usb_array_in_bss": 3078
+  },
+  "size_summary": [
+    "54036",
+    "172",
+    "10936",
+    "65144",
+    "fe78"
+  ]
+}

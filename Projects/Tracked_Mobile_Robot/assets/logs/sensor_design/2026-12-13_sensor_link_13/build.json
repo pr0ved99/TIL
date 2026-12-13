@@ -1,0 +1,28 @@
+{
+  "target": "esp32s3",
+  "project": "esp32_wifi_link",
+  "page_bytes": 46122,
+  "page_sha256": "5184af29d220799cd32ef574ae9e052ef904e85ac57020ff9c5d8a2346032e49",
+  "artifacts": [
+    {
+      "name": "wifi_link_main.c",
+      "bytes": 152390,
+      "sha256": "8e0ac89791136380dafc8c34ee7199e948f38ab6f5f9d07664d7528eb4b036a9",
+      "modified": "2026-12-13T21:19:35.309793+09:00"
+    },
+    {
+      "name": "esp32_wifi_link.elf",
+      "bytes": 9257960,
+      "sha256": "381c30aa8b9140713d9eccd250fd0fbf80b57cefe5aab6d3ce28cf099d510e17",
+      "modified": "2026-12-13T21:21:33.708559+09:00",
+      "page_matches": 1
+    },
+    {
+      "name": "esp32_wifi_link.bin",
+      "bytes": 913552,
+      "sha256": "6c210c7327360a3c932958893447e83841e979277dff8ee4fa74193b2bb4b835",
+      "modified": "2026-12-13T21:21:33.925901+09:00",
+      "page_matches": 1
+    }
+  ]
+}

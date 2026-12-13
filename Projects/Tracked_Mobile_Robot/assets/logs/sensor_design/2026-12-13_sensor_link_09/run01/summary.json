@@ -1,0 +1,136 @@
+{
+  "tel": {
+    "start": "2026-12-13T10:28:04.788Z",
+    "end": "2026-12-13T10:28:39.836Z",
+    "pc_elapsed_ms": 35048.051,
+    "esp_boot_id": 3401543054,
+    "esp_elapsed_ms": 35039,
+    "esp_rx_span_ms": 35009,
+    "websocket_snapshots": 585,
+    "pc_status_gap_ms": [
+      39.094,
+      80.14
+    ],
+    "tel_first_last": [
+      10562,
+      10913
+    ],
+    "tel_delta": 351,
+    "unique_tel_seen_by_pc": 352,
+    "repeated_snapshots": 233,
+    "intermediate_tel_not_in_snapshots": 0,
+    "stm_t_ms_first_last": [
+      4900,
+      40000
+    ],
+    "stm_t_ms_step": [
+      100,
+      100
+    ],
+    "encoder_t_ms_step": [
+      100,
+      100
+    ],
+    "encoder_to_stm_tel_ms": [
+      3,
+      3
+    ],
+    "stm_age_ms_at_esp_snapshot": [
+      2,
+      91
+    ],
+    "tel_hz_esp_clock": 10.02599,
+    "tel_hz_stm_clock": 10.0,
+    "fields": {
+      "startup_state": [
+        "READY"
+      ],
+      "source": [
+        "STM_UART"
+      ],
+      "state": [
+        "FAULT"
+      ],
+      "reason": [
+        "ESTOP_ACTIVE"
+      ],
+      "left_count": [
+        "0"
+      ],
+      "right_count": [
+        "0"
+      ],
+      "left_cps": [
+        0
+      ],
+      "right_cps": [
+        0
+      ],
+      "vx_mmps": [
+        0
+      ],
+      "w_mradps": [
+        0
+      ],
+      "left_pwm": [
+        0
+      ],
+      "right_pwm": [
+        0
+      ],
+      "drop": [
+        0
+      ],
+      "err": [
+        0
+      ]
+    },
+    "checks": {
+      "duration_at_least_35_s": true,
+      "one_boot": true,
+      "ready_and_fresh": true,
+      "encoder_valid_and_lag_within_20ms": true,
+      "no_motion_reported": true,
+      "counts_steady": true,
+      "error_counters_steady": true,
+      "advancing": true
+    }
+  },
+  "checks": {
+    "full_gyro": false,
+    "same_esp_boot": true,
+    "stm_clock_restarted": true,
+    "stationary_estop": true,
+    "no_drop_or_error": true
+  },
+  "startup": {
+    "before_stm_ms": 990983,
+    "after_stm_ms": 4700,
+    "events_lf_1_based": [
+      [
+        1648,
+        "IMU_PKT,len=19,ch=3,seq=254,data0=FB"
+      ],
+      [
+        1649,
+        "IMU_GYRO,TX_OK"
+      ],
+      [
+        1650,
+        "ENC_SELF_TEST,wrap=PASS,millirpm=PASS"
+      ],
+      [
+        1651,
+        "IMU_GYRO,ERROR,ready_packet_format"
+      ],
+      [
+        1652,
+        "ENC_SELF_TEST,wrap=PASS,millirpm=PASS"
+      ]
+    ],
+    "recovery_tx_ok_in_final_boot": 0,
+    "reset_then_advert_then_set": false,
+    "websocket_rows": 585,
+    "null_gyro_rows": 585
+  }
+}

@@ -1,0 +1,23 @@
+[INFO] [1797166496.572801473] [robot_state_publisher]: Robot initialized
+[INFO] [1797166496.934412244] [rosbag2_recorder]: Event publisher thread: Started
+[INFO] [1797166496.937876534] [rosbag2_recorder]: Starting recording to 'assets/logs/sensor_design/2026-12-13_sensor_link_16/run01/bag'
+[INFO] [1797166496.939838075] [rosbag2_recorder]: Listening for topics...
+[INFO] [1797166496.939871077] [rosbag2_recorder]: Recording...
+[INFO] [1797166496.939892968] [rosbag2_recorder]: Topics discovery started.
+[INFO] [1797166497.121425407] [rosbag2_recorder]: Subscribed to topic '/tf'
+[INFO] [1797166497.123581645] [rosbag2_recorder]: Subscribed to topic '/imu/data'
+[INFO] [1797166497.124557000] [rosbag2_recorder]: Subscribed to topic '/joint_states'
+[INFO] [1797166497.125436836] [rosbag2_recorder]: Subscribed to topic '/tf_static'
+[INFO] [1797166497.128274857] [rosbag2_recorder]: Subscribed to topic '/wheel/odom'
+[INFO] [1797166497.157644446] [rosbag2_recorder]: Subscribed to topic '/odom'
+READY
+[INFO] [1797166500.777368315] [rosbag2_recorder]: Subscribed to topic '/c1_live/scan'
+[INFO] [1797166500.777425172] [rosbag2_recorder]: All requested topics are subscribed. Stopping discovery...
+[INFO] [1797166500.777434480] [rosbag2_recorder]: Topics discovery stopped.
+35 seconds received
+[INFO] [1797166533.858519543] [rosbag2_recorder]: Pausing recording.
+[INFO] [1797166533.858608130] [rosbag2_cpp]: Writing remaining messages from cache to the bag. It may take a while
+[INFO] [1797166533.862786213] [rosbag2_recorder]: Recording stopped
+[INFO] [1797166533.866376760] [rosbag2_recorder]: Event publisher thread: Exited
+[INFO] [1797166534.022374337] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [1797166534.136052414] [rclcpp]: signal_handler(SIGINT/SIGTERM)

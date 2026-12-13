@@ -1,0 +1,16 @@
+{
+  "fixture": "stationary SENSOR-LINK-03",
+  "inputs_equal_to_bag": true,
+  "counts": {
+    "/wheel/odom": 346,
+    "/joint_states": 346,
+    "/imu/data": 346,
+    "/odom": 862,
+    "tf": 862
+  },
+  "tf_matches_odom_stamps": true,
+  "odom_span_ms": 35057.0,
+  "odom_during_gyro_gap": 11,
+  "max_abs_gyro_z_out_rad_s": 0.005124730459311174,
+  "max_xy_m": 0.0
+}

@@ -1,0 +1,82 @@
+{
+  "status_rows": 585,
+  "elapsed_ms": 35049.992,
+  "max_ws_gap_ms": 80.23,
+  "header": {
+    "/wheel/odom": {
+      "n": 351,
+      "hz": 10.021,
+      "max_ms": 105.0
+    },
+    "/joint_states": {
+      "n": 351,
+      "hz": 10.021,
+      "max_ms": 105.0
+    },
+    "/imu/data": {
+      "n": 351,
+      "hz": 10.006,
+      "max_ms": 101.0
+    },
+    "/tf": {
+      "n": 1060,
+      "hz": 30.0,
+      "max_ms": 33.459
+    },
+    "/odom": {
+      "n": 1060,
+      "hz": 30.0,
+      "max_ms": 33.459
+    },
+    "/c1_live/scan": {
+      "n": 290,
+      "hz": 10.046,
+      "max_ms": 146.447
+    }
+  },
+  "recorded": {
+    "/wheel/odom": {
+      "n": 351,
+      "hz": 10.021,
+      "max_ms": 144.301
+    },
+    "/joint_states": {
+      "n": 351,
+      "hz": 10.021,
+      "max_ms": 144.325
+    },
+    "/imu/data": {
+      "n": 351,
+      "hz": 10.004,
+      "max_ms": 140.623
+    },
+    "/odom": {
+      "n": 1060,
+      "hz": 30.002,
+      "max_ms": 34.518
+    },
+    "/c1_live/scan": {
+      "n": 290,
+      "hz": 10.046,
+      "max_ms": 146.458
+    }
+  },
+  "inputs_match": true,
+  "odom_tf_match": true,
+  "max_xy_m": 0.0,
+  "rate_errors": 0,
+  "c1": {
+    "scan_log_count": 290,
+    "first": 1,
+    "last": 290,
+    "missing": 0,
+    "static_frames": [
+      "c1_live_laser",
+      "laser_frame",
+      "base_link",
+      "base_footprint"
+    ],
+    "scans_between_odom": 290,
+    "max_bracket_ms": 33.436152
+  }
+}

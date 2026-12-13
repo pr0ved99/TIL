@@ -85,7 +85,15 @@ void Error_Handler(void);
 #define MOTOR_RIGHT_PWM_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
-#define TMR_SENSOR_LINK_BENCH_ENABLED 1U
+/* Drive inhibit only. Keep both existing protection paths active. */
+#define TMR_SENSOR_LINK_BENCH_ENABLED 0U
+#define TMR_GYRO_STREAM_ENABLED       1U /* BNO085 to ESP32 over USART1. */
+#define TMR_LINK_DIAGNOSTICS_ENABLED  1U /* Timing and runtime USB traces. */
+
+#if !defined(TMR_SENSOR_LINK_BENCH_ENABLED) || !defined(TMR_GYRO_STREAM_ENABLED) || \
+    !defined(TMR_LINK_DIAGNOSTICS_ENABLED)
+#error "Missing sensor link setting"
+#endif
 /* USER CODE END Private defines */
 
 #ifdef __cplusplus

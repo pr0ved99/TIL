@@ -10,7 +10,7 @@ void uart_mvp_start_rx(void);
 void uart_mvp_on_rx_complete(UART_HandleTypeDef *huart);
 void uart_mvp_on_uart_error(UART_HandleTypeDef *huart);
 void uart_mvp_on_tx_complete(UART_HandleTypeDef *huart);
-#if TMR_SENSOR_LINK_BENCH_ENABLED
+#if TMR_GYRO_STREAM_ENABLED
 void uart_mvp_queue_gyro(const char *line, uint16_t length, uint32_t rx_ms);
 #endif
 void uart_mvp_set_encoder_sample(

@@ -1,0 +1,4 @@
+{"pc_time":"2026-12-13T11:07:01.749Z","type":"open"}
+{"pc_time":"2026-12-13T11:07:01.847Z","ts":19580.861173,"type":"phase","phase":"IDLE","session":1,"owner":0}
+{"pc_time":"2026-12-13T11:07:02.629Z","type":"display","armDisabled":true,"forwardDisabled":true,"feedback":"FAULT · 제어 불가"}
+{"pc_time":"2026-12-13T11:10:38.447Z","type":"exit"}

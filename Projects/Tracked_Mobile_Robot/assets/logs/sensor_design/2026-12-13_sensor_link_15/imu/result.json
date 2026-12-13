@@ -1,0 +1,24 @@
+{
+  "before_b2": 2829,
+  "after_b2": 283,
+  "b2_after_first_stm_ms": 632,
+  "hub_markers": [
+    "IMU_PKT,len=276,ch=0,seq=0,data0=00",
+    "IMU_GYRO,TX_OK",
+    "ENC_SELF_TEST,wrap=PASS,millirpm=PASS"
+  ],
+  "first_usb_gyro_ms": 679,
+  "hub_state_count": 584,
+  "hub_gyro_missing": 0,
+  "hub_gyro_unique": 350,
+  "err": [
+    1
+  ],
+  "drop": [
+    0
+  ],
+  "usb_gyro_in_window": 350,
+  "all_identical": true,
+  "rate_hz": 9.992,
+  "seq_gaps": 0
+}

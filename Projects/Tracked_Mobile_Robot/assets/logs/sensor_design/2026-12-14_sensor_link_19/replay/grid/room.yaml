@@ -1,0 +1,10 @@
+image: room_7d3d536313326f0c.pgm
+mode: trinary
+resolution: 0.05
+origin:
+- -0.8957471844712136
+- -1.871715999558547
+- 0.0
+negate: 0
+occupied_thresh: 0.65
+free_thresh: 0.196

@@ -1,0 +1,90 @@
+{
+  "def1": {
+    "A": {
+      "count": 3346,
+      "peak_start_s": "1797179983.4232345",
+      "peak_ms": 332.194608,
+      "count_over_250_ms": 1
+    },
+    "B": {
+      "count": 3346,
+      "peak_start_s": "1797179983.4329927",
+      "peak_ms": 322.810912,
+      "count_over_250_ms": 1
+    },
+    "C": {
+      "count": 3346,
+      "peak_start_s": "1797179983.4231246",
+      "peak_ms": 332.542044,
+      "count_over_250_ms": 1
+    },
+    "listener_shm": true,
+    "all_listener_sockets_on_loopback": false
+  },
+  "udpA": {
+    "A": {
+      "count": 3374,
+      "peak_start_s": "1797180028.2548795",
+      "peak_ms": 0.240935,
+      "count_over_250_ms": 0
+    },
+    "B": {
+      "count": 3374,
+      "peak_start_s": "1797180012.4426525",
+      "peak_ms": 0.356854,
+      "count_over_250_ms": 0
+    },
+    "C": {
+      "count": 3374,
+      "peak_start_s": "1797180006.0414388",
+      "peak_ms": 0.239322,
+      "count_over_250_ms": 0
+    },
+    "listener_shm": false,
+    "all_listener_sockets_on_loopback": true
+  },
+  "defB": {
+    "A": {
+      "count": 3343,
+      "peak_start_s": "1797180068.1059945",
+      "peak_ms": 329.446236,
+      "count_over_250_ms": 1
+    },
+    "B": {
+      "count": 3343,
+      "peak_start_s": "1797180068.1054409",
+      "peak_ms": 330.140066,
+      "count_over_250_ms": 1
+    },
+    "C": {
+      "count": 3343,
+      "peak_start_s": "1797180068.1061318",
+      "peak_ms": 329.149606,
+      "count_over_250_ms": 1
+    },
+    "listener_shm": true,
+    "all_listener_sockets_on_loopback": false
+  },
+  "udpB": {
+    "A": {
+      "count": 3378,
+      "peak_start_s": "1797180101.9456348",
+      "peak_ms": 0.22794,
+      "count_over_250_ms": 0
+    },
+    "B": {
+      "count": 3378,
+      "peak_start_s": "1797180087.7118115",
+      "peak_ms": 0.215777,
+      "count_over_250_ms": 0
+    },
+    "C": {
+      "count": 3377,
+      "peak_start_s": "1797180106.0017776",
+      "peak_ms": 0.217871,
+      "count_over_250_ms": 0
+    },
+    "listener_shm": false,
+    "all_listener_sockets_on_loopback": true
+  }
+}

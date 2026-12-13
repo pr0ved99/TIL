@@ -12,6 +12,8 @@
 
 ## 2026-12-13 무구동 센서 통신
 
+[SENSOR-LINK-06 · 주행 차단과 자이로 송신 분리 입력안](sensor_link_split_ko.md) · [후보 PC 검사](test_sensor_link_split.py) · [검증 범위](../../assets/logs/sensor_design/2026-12-13_sensor_link_06/README.md)
+
 [SENSOR-LINK-01 · STM32 USB 실측](stm32_sensor_link_bench_ko.md) · [SENSOR-LINK-02 · ESP32 UART 설정과 Wi-Fi 수신 기준](sensor_link_wifi_ko.md) · [두 보드 통신 PC 모의시험](test_sensor_link_wifi.py)
 
 [SENSOR-LINK-03 · 자이로 Wi-Fi 전송 구현](gyro_wifi_ko.md) · [임시 복사본과 저장본 검사](test_gyro_wifi.py) · [기존 USB 자이로 350개 PC 재생 결과](../../assets/logs/sensor_design/2026-12-13_sensor_link_03/saved_pc.json) · [실물 USB와 Wi-Fi 352개 비교](../../assets/logs/sensor_design/2026-12-13_sensor_link_03/README.md)

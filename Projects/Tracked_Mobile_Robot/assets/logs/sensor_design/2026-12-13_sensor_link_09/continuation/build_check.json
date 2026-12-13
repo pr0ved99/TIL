@@ -1,0 +1,103 @@
+{
+  "cube_log_sha256": "b8c76008162b87aa9bdaba96c4f24de19867a607ba698dacf33ac858fc4ab532",
+  "cube_build_result": "19:49:07 Build Finished. 0 errors, 0 warnings. (took 556ms)",
+  "scope": "CubeIDE Debug 빌드 로그에서 오류 0건, 경고 0건 확인. 기존 ELF, 맵, 디스어셈블리와 PC 시험 저장본 대조. 플래시 및 실물 출력은 별도 검증.",
+  "elf_modified_kst": "2026-12-13T19:49:07.727478+09:00",
+  "sha256": {
+    "Core/Inc/main.h": "38e8ced60f6a5a9f29e45137849f574077f88267c51afa06604e74e8c223e4e5",
+    "Core/Inc/uart_mvp_protocol.h": "58fc274a4198716eb761753f31dd9ea6af42913d3c6b994ef56204c67db298de",
+    "Core/Src/main.c": "bde8b3435c0e107aa5cf87f4ea3cc0e2417e1c0877339d7f9fb10fbcacb3968b",
+    "Core/Src/motor_output.c": "9dcc4fe8051b024fafbf90ca25f360edc4bd8b1c3a338eb127977da7a207fdea",
+    "Core/Src/tim.c": "4ecc22575ec7a33a478c1702952e7bbd665735496f1e206698002c34182dd5fc",
+    "Core/Src/uart_mvp_protocol.c": "a1d086fa4a855a5cf210588dc7fa9aae55f34370ada68e4159dd5b0fd96de4b2",
+    "Debug/Core/Src/main.o": "e70961a2c57f7145f34246f6d891335b667f7d1e8f2663a8151430db1e978908",
+    "Debug/Core/Src/motor_output.o": "7b01fd6d4ac9a57e5dedf1adad729835b909b3f4af0a0d93cd20cbe084af676d",
+    "Debug/Core/Src/tim.o": "dc7584f8803fa2a55ee61999c0788832617875de3f8a457928042bd73bc0cf91",
+    "Debug/Core/Src/uart_mvp_protocol.o": "b20eb2b5c1fa43910d395e67e061e134c3d5a343b62e512d6d188dc83dc559d2",
+    "Debug/stm32_uart_mvp.elf": "d5aecfd0e9917febcb6a30bcce40955e16c8b20877a8aad800b6e14c3e71afa6",
+    "Debug/stm32_uart_mvp.list": "e289c9b43b7eb28afeb5ffab43ab6d77c4f96919c4284daefd5a4b35f122581e",
+    "Debug/stm32_uart_mvp.map": "a204e741013ada5895998ea38c56f59aa55c0ba8280bb4bd7e4ef46b0845208e"
+  },
+  "macros": {
+    "TMR_SENSOR_LINK_BENCH_ENABLED": "0U",
+    "TMR_GYRO_STREAM_ENABLED": "1U",
+    "TMR_LINK_DIAGNOSTICS_ENABLED": "1U",
+    "TMR_ADC_BENCH_ENABLED": "0U"
+  },
+  "recovery_markers": [
+    "skip_cont",
+    "IMU_SKIP,ch=3,len=%u,seq=%u",
+    "IMU_RECOVERY,first_int_timeout,reset_tx_ok",
+    "reset_tx_fail",
+    "reset_int_timeout",
+    "reset_advert_timeout"
+  ],
+  "elf_symbols_present": {
+    "link_sensor_process": true,
+    "link_diagnostics_process": true,
+    "uart_mvp_queue_gyro": true,
+    "motor_output_stop_all": true,
+    "motor_output_init": true,
+    "HAL_TIM_PWM_Start": true,
+    "estop_enforce_latch": true,
+    "command_timeout_enforce": true,
+    "drive_command_map": true,
+    "handle_cmd": true
+  },
+  "selected_call_sites_in_file_order": {
+    "imu_poll_gyro": [
+      "uart_mvp_queue_gyro"
+    ],
+    "main": [
+      "HAL_I2C_Master_Transmit",
+      "HAL_I2C_Master_Receive",
+      "HAL_I2C_Master_Transmit",
+      "motor_output_init",
+      "link_sensor_process",
+      "link_diagnostics_process"
+    ],
+    "motor_output_init": [
+      "motor_output_stop_all",
+      "HAL_TIM_PWM_Start",
+      "motor_output_stop_all",
+      "HAL_TIM_PWM_Start",
+      "motor_output_stop_all"
+    ],
+    "distance_motion_enforce": [
+      "drive_command_map",
+      "estop_enforce_latch",
+      "estop_enforce_latch"
+    ],
+    "handle_cmd": [
+      "estop_enforce_latch",
+      "drive_command_map",
+      "estop_enforce_latch",
+      "estop_enforce_latch"
+    ],
+    "handle_line": [
+      "estop_enforce_latch",
+      "estop_enforce_latch",
+      "handle_cmd"
+    ],
+    "uart_mvp_init": [
+      "estop_enforce_latch"
+    ],
+    "uart_mvp_process": [
+      "estop_enforce_latch",
+      "command_timeout_enforce"
+    ]
+  },
+  "SENSOR_LINK_ONLY_in_elf": false,
+  "ram_sections_bytes": {
+    ".data": 220,
+    ".bss": 9400,
+    "._user_heap_stack": 1536
+  },
+  "size_summary": [
+    "55288",
+    "220",
+    "10936",
+    "66444",
+    "1038c"
+  ]
+}

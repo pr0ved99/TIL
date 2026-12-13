@@ -1,0 +1,18 @@
+[INFO] [launch]: All log files can be found below <ros-log>
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [robot_state_publisher-1]: process started with pid [248326]
+[INFO] [ekf_node-2]: process started with pid [248327]
+[INFO] [python3-3]: process started with pid [248329]
+[robot_state_publisher-1] [INFO] [1797184501.170065057] [robot_state_publisher]: Robot initialized
+[python3-3] Waiting for new raw capture
+[python3-3] Motion receiver stopped: wheel not updated within 250 ms
+[ERROR] [python3-3]: process has died [pid 248329, exit code 1, cmd '/usr/bin/python3 TMR/05_ROS2_Integration/bench/encoder_odom/wifi_motion.py --follow-log <tmp>/combined.gz'].
+[INFO] [launch]: process[python3-3] was required: shutting down launched system
+[INFO] [ekf_node-2]: sending signal 'SIGINT' to process[ekf_node-2]
+[INFO] [robot_state_publisher-1]: sending signal 'SIGINT' to process[robot_state_publisher-1]
+[ekf_node-2] [INFO] [1797184511.009392166] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[robot_state_publisher-1] [INFO] [1797184511.009675911] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [robot_state_publisher-1]: process has finished cleanly [pid 248326]
+[INFO] [launch]: process[robot_state_publisher-1] was required: shutting down launched system
+[INFO] [ekf_node-2]: process has finished cleanly [pid 248327]
+[INFO] [launch]: process[ekf_node-2] was required: shutting down launched system

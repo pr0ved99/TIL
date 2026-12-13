@@ -1,0 +1,100 @@
+{
+  "rows": 1380,
+  "raw_span_s": 82.773,
+  "states": [
+    "ARMED/NONE",
+    "DISARMED/BOOT",
+    "DISARMED/DISARM"
+  ],
+  "stationary_counts_pwm_commands": false,
+  "raw_callback_ms": {
+    "median": 60.048,
+    "p99": 72.0,
+    "max": 82.985
+  },
+  "glib_gap_ms": {
+    "median": 5.662,
+    "p99": 7.217,
+    "max": 8.848
+  },
+  "tcp_ooo_delta": 0,
+  "tcp_data_segments": 2758,
+  "tcp_bytes_delta": 917400,
+  "max_gap": {
+    "index": 931,
+    "utc": "2026-12-13T17:17:35.131949+00:00",
+    "callback_ms": 82.985,
+    "esp_step_ms": 68,
+    "timing": {
+      "max_loop_gap_ms": 5.170357,
+      "ticks": 16,
+      "control_frames": 0
+    },
+    "tcp_before": {
+      "last_data_ms": 1,
+      "bytes_received": 616600,
+      "data_segs_in": 1863,
+      "rcv_ooopack": 0,
+      "max_idle_ms": 47,
+      "ooo_at_max_idle": 0
+    },
+    "tcp_after": {
+      "last_data_ms": 1,
+      "bytes_received": 617262,
+      "data_segs_in": 1865,
+      "rcv_ooopack": 0,
+      "max_idle_ms": 65,
+      "ooo_at_max_idle": 0
+    }
+  },
+  "events": [],
+  "receiver_failure": null,
+  "sensor_report": {
+    "decisions": {
+      "wheel": {
+        "baseline": 1,
+        "publish": 830,
+        "repeat": 549
+      },
+      "gyro": {
+        "baseline": 1,
+        "repeat": 551,
+        "publish": 828
+      }
+    },
+    "hold_ms": 250,
+    "max_update_gap_ms": {
+      "wheel": 140.269,
+      "gyro": 140.269
+    },
+    "delta_counts": [
+      2355,
+      2294
+    ],
+    "centre_distance_m": 0.201099
+  },
+  "recorded_inputs_match_prefix": true,
+  "bag_counts": {
+    "/wheel/odom": 826,
+    "/joint_states": 826,
+    "/tf": 2470,
+    "/tmr_motion/estimate": 2472,
+    "/imu/data": 824,
+    "/odom": 2470,
+    "/c1_live/scan": 772,
+    "/c1_live/front_range": 772
+  },
+  "odom_tf_match": true,
+  "odom_hz": 30.0,
+  "pose_gap_ms": {
+    "median": 33.333,
+    "p99": 34.301,
+    "max": 37.694
+  },
+  "ekf_rate_errors": 0,
+  "scan_hz": 9.947,
+  "scan_peak_gap_ms": 624.748,
+  "missing_scan_numbers": 5,
+  "scans_with_pose": 772,
+  "end_pose_minus_last_scan_ms": 250.395
+}

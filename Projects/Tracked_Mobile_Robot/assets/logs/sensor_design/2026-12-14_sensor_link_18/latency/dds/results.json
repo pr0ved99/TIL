@@ -1,0 +1,418 @@
+{
+  "def_ch1": {
+    "requested": 417,
+    "received": 261,
+    "app_frames_sent_by_client": 0,
+    "stream_completed": false,
+    "observer_intervals": 15,
+    "max_callback_ms": 319.395,
+    "callback_before_gap": 256,
+    "longest_publish": {
+      "topic": "/wheel/odom",
+      "start_ns": 1797180123608276318,
+      "duration_ms": 318.670205,
+      "start_relative_to_gap_ms": 0.418,
+      "end_relative_to_gap_ms": 319.089,
+      "nearest_source_to_callback_start_receive_offset_ms": 318.646
+    },
+    "observer_has_shm_thread": true,
+    "ekf_rate_errors": 4,
+    "split": false,
+    "max_delivery_ms": {
+      "/c1_live/front_range": 308.515,
+      "/c1_live/scan": 308.956,
+      "/imu/data": 280.78,
+      "/joint_states": 317.507,
+      "/odom": 311.412,
+      "/tf": 317.081,
+      "/tmr_motion/estimate": 327.562,
+      "/wheel/odom": 318.609
+    },
+    "max_odom_receipt_gap_ms": 360.843,
+    "scan_count": 46
+  },
+  "def_ch2": {
+    "requested": 417,
+    "received": 161,
+    "app_frames_sent_by_client": 0,
+    "stream_completed": false,
+    "observer_intervals": 10,
+    "max_callback_ms": 337.869,
+    "callback_before_gap": 156,
+    "longest_publish": {
+      "topic": "/odom",
+      "start_ns": 1797180172141079929,
+      "duration_ms": 308.094815,
+      "start_relative_to_gap_ms": 29.259,
+      "end_relative_to_gap_ms": 337.354,
+      "nearest_source_to_callback_start_receive_offset_ms": 308.083
+    },
+    "observer_has_shm_thread": true,
+    "ekf_rate_errors": 2,
+    "split": false,
+    "max_delivery_ms": {
+      "/imu/data": 279.494,
+      "/joint_states": 279.518,
+      "/odom": 308.043,
+      "/tf": 332.945,
+      "/tmr_motion/estimate": 326.695,
+      "/wheel/odom": 279.586
+    },
+    "max_odom_receipt_gap_ms": 362.876,
+    "scan_count": 0
+  },
+  "def_ch3": {
+    "requested": 417,
+    "received": 261,
+    "app_frames_sent_by_client": 0,
+    "stream_completed": false,
+    "observer_intervals": 15,
+    "max_callback_ms": 316.822,
+    "callback_before_gap": 256,
+    "longest_publish": {
+      "topic": "/wheel/odom",
+      "start_ns": 1797180239082822168,
+      "duration_ms": 315.883041,
+      "start_relative_to_gap_ms": 0.461,
+      "end_relative_to_gap_ms": 316.344,
+      "nearest_source_to_callback_start_receive_offset_ms": 315.888
+    },
+    "observer_has_shm_thread": true,
+    "ekf_rate_errors": 3,
+    "split": false,
+    "max_delivery_ms": {
+      "/c1_live/front_range": 317.757,
+      "/c1_live/scan": 318.202,
+      "/imu/data": 280.132,
+      "/joint_states": 319.926,
+      "/odom": 325.809,
+      "/tf": 326.078,
+      "/tmr_motion/estimate": 326.677,
+      "/wheel/odom": 319.672
+    },
+    "max_odom_receipt_gap_ms": 359.735,
+    "scan_count": 46
+  },
+  "udp_ch1": {
+    "requested": 417,
+    "received": 417,
+    "app_frames_sent_by_client": 0,
+    "stream_completed": true,
+    "observer_intervals": 18,
+    "max_callback_ms": 70.699,
+    "callback_before_gap": 66,
+    "longest_publish": {
+      "topic": "/odom",
+      "start_ns": 1797180079235919478,
+      "duration_ms": 0.298403,
+      "start_relative_to_gap_ms": -1593.341,
+      "end_relative_to_gap_ms": -1593.042,
+      "nearest_source_to_callback_start_receive_offset_ms": 0.367
+    },
+    "observer_has_shm_thread": false,
+    "ekf_rate_errors": 0,
+    "split": false,
+    "max_delivery_ms": {
+      "/c1_live/front_range": 0.1,
+      "/c1_live/scan": 0.153,
+      "/imu/data": 0.176,
+      "/joint_states": 0.144,
+      "/odom": 0.251,
+      "/tf": 0.212,
+      "/tmr_motion/estimate": 0.198,
+      "/wheel/odom": 0.272
+    },
+    "max_odom_receipt_gap_ms": 38.671,
+    "scan_count": 140,
+    "verified": {
+      "inputs_match": true,
+      "unchanged_poses": true,
+      "inputs": {
+        "/imu/data": 250,
+        "/wheel/odom": 250,
+        "/joint_states": 250
+      },
+      "odom_tf_pairs": 751,
+      "odom_tf_match": true,
+      "odom_hz": 30.0,
+      "last_sensor_rx_to_last_odom_ms": 214.639,
+      "ekf_exited": true
+    }
+  },
+  "udp_ch2": {
+    "requested": 417,
+    "received": 417,
+    "app_frames_sent_by_client": 0,
+    "stream_completed": true,
+    "observer_intervals": 18,
+    "max_callback_ms": 70.647,
+    "callback_before_gap": 106,
+    "longest_publish": {
+      "topic": "/wheel/odom",
+      "start_ns": 1797180147067988327,
+      "duration_ms": 0.897464,
+      "start_relative_to_gap_ms": 9316.497,
+      "end_relative_to_gap_ms": 9317.395,
+      "nearest_source_to_callback_start_receive_offset_ms": 0.91
+    },
+    "observer_has_shm_thread": false,
+    "ekf_rate_errors": 0,
+    "split": false,
+    "max_delivery_ms": {
+      "/c1_live/front_range": 0.076,
+      "/c1_live/scan": 0.16,
+      "/imu/data": 0.15,
+      "/joint_states": 0.081,
+      "/odom": 0.151,
+      "/tf": 0.262,
+      "/tmr_motion/estimate": 0.907,
+      "/wheel/odom": 0.851
+    },
+    "max_odom_receipt_gap_ms": 38.326,
+    "scan_count": 142,
+    "verified": {
+      "inputs_match": true,
+      "unchanged_poses": true,
+      "inputs": {
+        "/imu/data": 250,
+        "/wheel/odom": 250,
+        "/joint_states": 250
+      },
+      "odom_tf_pairs": 752,
+      "odom_tf_match": true,
+      "odom_hz": 30.0,
+      "last_sensor_rx_to_last_odom_ms": 248.415,
+      "ekf_exited": true
+    }
+  },
+  "udp_ch3b": {
+    "requested": 417,
+    "received": 417,
+    "app_frames_sent_by_client": 0,
+    "stream_completed": true,
+    "observer_intervals": 18,
+    "max_callback_ms": 70.675,
+    "callback_before_gap": 356,
+    "longest_publish": {
+      "topic": "/tf",
+      "start_ns": 1797180248210500750,
+      "duration_ms": 0.377342,
+      "start_relative_to_gap_ms": -5858.383,
+      "end_relative_to_gap_ms": -5858.006,
+      "nearest_source_to_callback_start_receive_offset_ms": 0.412
+    },
+    "observer_has_shm_thread": false,
+    "ekf_rate_errors": 0,
+    "split": false,
+    "max_delivery_ms": {
+      "/c1_live/front_range": 0.104,
+      "/c1_live/scan": 0.4,
+      "/imu/data": 0.201,
+      "/joint_states": 0.135,
+      "/odom": 0.238,
+      "/tf": 0.39,
+      "/tmr_motion/estimate": 0.641,
+      "/wheel/odom": 0.23
+    },
+    "max_odom_receipt_gap_ms": 38.464,
+    "scan_count": 141,
+    "verified": {
+      "inputs_match": true,
+      "unchanged_poses": true,
+      "inputs": {
+        "/imu/data": 250,
+        "/wheel/odom": 250,
+        "/joint_states": 250
+      },
+      "odom_tf_pairs": 751,
+      "odom_tf_match": true,
+      "odom_hz": 30.0,
+      "last_sensor_rx_to_last_odom_ms": 216.851,
+      "ekf_exited": true
+    }
+  },
+  "udp_obs1": {
+    "requested": 417,
+    "received": 417,
+    "app_frames_sent_by_client": 0,
+    "stream_completed": true,
+    "observer_intervals": 3,
+    "max_callback_ms": 71.162,
+    "callback_before_gap": 231,
+    "longest_publish": {
+      "topic": "/wheel/odom",
+      "start_ns": 1797180269212361891,
+      "duration_ms": 0.271372,
+      "start_relative_to_gap_ms": 8461.067,
+      "end_relative_to_gap_ms": 8461.338,
+      "nearest_source_to_callback_start_receive_offset_ms": 0.3
+    },
+    "front_readings": 56,
+    "ekf_rate_errors": 0,
+    "split": false,
+    "max_delivery_ms": {
+      "/c1_live/front_range": 0.093,
+      "/c1_live/scan": 0.238,
+      "/imu/data": 0.285,
+      "/joint_states": 0.33,
+      "/odom": 0.827,
+      "/tf": 0.728,
+      "/tmr_motion/estimate": 0.281,
+      "/wheel/odom": 0.394
+    },
+    "max_odom_receipt_gap_ms": 38.451,
+    "scan_count": 142,
+    "verified": {
+      "inputs_match": true,
+      "unchanged_poses": true,
+      "inputs": {
+        "/imu/data": 250,
+        "/wheel/odom": 250,
+        "/joint_states": 250
+      },
+      "odom_tf_pairs": 751,
+      "odom_tf_match": true,
+      "odom_hz": 30.0,
+      "last_sensor_rx_to_last_odom_ms": 226.15,
+      "ekf_exited": true
+    }
+  },
+  "udp_obs2": {
+    "requested": 417,
+    "received": 417,
+    "app_frames_sent_by_client": 0,
+    "stream_completed": true,
+    "observer_intervals": 3,
+    "max_callback_ms": 71.341,
+    "callback_before_gap": 226,
+    "longest_publish": {
+      "topic": "/wheel/odom",
+      "start_ns": 1797180299495575614,
+      "duration_ms": 0.229453,
+      "start_relative_to_gap_ms": 7983.24,
+      "end_relative_to_gap_ms": 7983.47,
+      "nearest_source_to_callback_start_receive_offset_ms": 0.297
+    },
+    "front_readings": 56,
+    "ekf_rate_errors": 0,
+    "split": false,
+    "max_delivery_ms": {
+      "/c1_live/front_range": 0.319,
+      "/c1_live/scan": 0.458,
+      "/imu/data": 0.473,
+      "/joint_states": 0.326,
+      "/odom": 0.458,
+      "/tf": 0.389,
+      "/tmr_motion/estimate": 0.45,
+      "/wheel/odom": 0.38
+    },
+    "max_odom_receipt_gap_ms": 38.714,
+    "scan_count": 141,
+    "verified": {
+      "inputs_match": true,
+      "unchanged_poses": true,
+      "inputs": {
+        "/imu/data": 250,
+        "/wheel/odom": 250,
+        "/joint_states": 250
+      },
+      "odom_tf_pairs": 752,
+      "odom_tf_match": true,
+      "odom_hz": 30.0,
+      "last_sensor_rx_to_last_odom_ms": 232.084,
+      "ekf_exited": true
+    }
+  },
+  "udp_split": {
+    "requested": 417,
+    "received": 417,
+    "app_frames_sent_by_client": 0,
+    "stream_completed": true,
+    "observer_intervals": 18,
+    "max_callback_ms": 70.581,
+    "callback_before_gap": 118,
+    "longest_publish": {
+      "topic": "/wheel/odom",
+      "start_ns": 1797180219948591738,
+      "duration_ms": 0.271933,
+      "start_relative_to_gap_ms": 14003.027,
+      "end_relative_to_gap_ms": 14003.299,
+      "nearest_source_to_callback_start_receive_offset_ms": 0.324
+    },
+    "observer_has_shm_thread": false,
+    "ekf_rate_errors": 0,
+    "split": true,
+    "max_delivery_ms": {
+      "/c1_live/front_range": 0.088,
+      "/c1_live/scan": 0.221,
+      "/imu/data": 0.146,
+      "/joint_states": 0.086,
+      "/odom": 0.171,
+      "/tf": 0.368,
+      "/tmr_motion/estimate": 0.248,
+      "/wheel/odom": 0.226
+    },
+    "max_odom_receipt_gap_ms": 34.055,
+    "scan_count": 142,
+    "verified": {
+      "inputs_match": true,
+      "unchanged_poses": true,
+      "inputs": {
+        "/imu/data": 250,
+        "/wheel/odom": 250,
+        "/joint_states": 250
+      },
+      "odom_tf_pairs": 752,
+      "odom_tf_match": true,
+      "odom_hz": 30.0,
+      "last_sensor_rx_to_last_odom_ms": 238.096,
+      "ekf_exited": true
+    }
+  },
+  "udp_split_obs": {
+    "requested": 417,
+    "received": 417,
+    "app_frames_sent_by_client": 0,
+    "stream_completed": true,
+    "observer_intervals": 3,
+    "max_callback_ms": 70.877,
+    "callback_before_gap": 356,
+    "longest_publish": {
+      "topic": "/imu/data",
+      "start_ns": 1797180339918150659,
+      "duration_ms": 0.911551,
+      "start_relative_to_gap_ms": 721.864,
+      "end_relative_to_gap_ms": 722.775,
+      "nearest_source_to_callback_start_receive_offset_ms": 0.921
+    },
+    "front_readings": 56,
+    "ekf_rate_errors": 0,
+    "split": true,
+    "max_delivery_ms": {
+      "/c1_live/front_range": 0.11,
+      "/c1_live/scan": 0.256,
+      "/imu/data": 0.856,
+      "/joint_states": 0.212,
+      "/odom": 0.313,
+      "/tf": 0.857,
+      "/tmr_motion/estimate": 0.764,
+      "/wheel/odom": 0.269
+    },
+    "max_odom_receipt_gap_ms": 33.976,
+    "scan_count": 142,
+    "verified": {
+      "inputs_match": true,
+      "unchanged_poses": true,
+      "inputs": {
+        "/imu/data": 250,
+        "/wheel/odom": 250,
+        "/joint_states": 250
+      },
+      "odom_tf_pairs": 751,
+      "odom_tf_match": true,
+      "odom_hz": 30.0,
+      "last_sensor_rx_to_last_odom_ms": 220.601,
+      "ekf_exited": true
+    }
+  }
+}

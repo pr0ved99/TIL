@@ -1,0 +1,62 @@
+SENSOR-LINK-06 native PC only candidate
+Inc/main.h 38a914d5e86dc841d0ab57c281f6ef6aa61c0522cff400da966c2961067343e6
+Inc/uart_mvp_protocol.h 58fc274a4198716eb761753f31dd9ea6af42913d3c6b994ef56204c67db298de
+Src/main.c 142122596d5fa83be8e8be65afd45414b8cb4bb4e05777e53c4dd21e9cba5df3
+Src/uart_mvp_protocol.c a1d086fa4a855a5cf210588dc7fa9aae55f34370ada68e4159dd5b0fd96de4b2
+PASS sensor link PC mock normal
+PASS sensor link PC mock busy
+PASS sensor link PC mock timeout
+PASS sensor link PC mock bus_error
+PASS sensor link PC mock oversize
+PASS sensor link PC mock mismatch
+PASS sensor link PC mock silent
+PASS sensor link PC mock boot_fail
+PASS sensor link PC mock wrap
+PASS sensor link PC mock delayed
+PASS sensor link PC mock estop
+PASS sensor link PC mock multi
+PASS monitor MONITOR ESP_ONLY 0 None
+PASS normal READY STM_UART 23 DISARM
+PASS estop READY STM_UART 23 ESTOP_ACTIVE
+PASS no_ack FAILED STM_UART 23 BOOT
+PASS no_pong FAILED STM_UART 22 DISARM
+PASS stale READY STM_UART 13 DISARM
+PASS response before TEL before gyro, copied latest pending sample
+PASS 50 ms across wrap retained and 51 ms discarded
+PASS reinit and invalid queue inputs
+PASS gyro JSON snapshots, independent expiry, malformed input, wrap, duplicate and restart
+PASS saved USB gyro rows matched in status JSON: 350
+PASS lock=0 gyro=0 diag=0 normal UART1 gyro=0
+PASS lock=0 gyro=0 diag=0 usb_busy UART1 gyro=0
+PASS lock=0 gyro=0 diag=0 usb_full UART1 gyro=0
+PASS lock=0 gyro=0 diag=0 burst18 UART1 gyro=0
+PASS lock=0 gyro=0 diag=1 normal UART1 gyro=0
+PASS lock=0 gyro=0 diag=1 usb_busy UART1 gyro=0
+PASS lock=0 gyro=0 diag=1 usb_full UART1 gyro=0
+PASS lock=0 gyro=0 diag=1 burst18 UART1 gyro=0
+PASS lock=0 gyro=1 diag=0 normal UART1 gyro=13
+PASS lock=0 gyro=1 diag=0 usb_busy UART1 gyro=13
+PASS lock=0 gyro=1 diag=0 usb_full UART1 gyro=63
+PASS lock=0 gyro=1 diag=0 burst18 UART1 gyro=30
+PASS lock=0 gyro=1 diag=1 normal UART1 gyro=13
+PASS lock=0 gyro=1 diag=1 usb_busy UART1 gyro=13
+PASS lock=0 gyro=1 diag=1 usb_full UART1 gyro=63
+PASS lock=0 gyro=1 diag=1 burst18 UART1 gyro=30
+PASS lock=1 gyro=0 diag=0 normal UART1 gyro=0
+PASS lock=1 gyro=0 diag=0 usb_busy UART1 gyro=0
+PASS lock=1 gyro=0 diag=0 usb_full UART1 gyro=0
+PASS lock=1 gyro=0 diag=0 burst18 UART1 gyro=0
+PASS lock=1 gyro=0 diag=1 normal UART1 gyro=0
+PASS lock=1 gyro=0 diag=1 usb_busy UART1 gyro=0
+PASS lock=1 gyro=0 diag=1 usb_full UART1 gyro=0
+PASS lock=1 gyro=0 diag=1 burst18 UART1 gyro=0
+PASS lock=1 gyro=1 diag=0 normal UART1 gyro=13
+PASS lock=1 gyro=1 diag=0 usb_busy UART1 gyro=13
+PASS lock=1 gyro=1 diag=0 usb_full UART1 gyro=63
+PASS lock=1 gyro=1 diag=0 burst18 UART1 gyro=30
+PASS lock=1 gyro=1 diag=1 normal UART1 gyro=13
+PASS lock=1 gyro=1 diag=1 usb_busy UART1 gyro=13
+PASS lock=1 gyro=1 diag=1 usb_full UART1 gyro=63
+PASS lock=1 gyro=1 diag=1 burst18 UART1 gyro=30
+PASS invalid switch values rejected (6 cases)
+PASS firmware source files unchanged

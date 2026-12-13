@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TMR · 오프라인 키 입력 확인</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f1f5f9;color:#11283c;font:17px/1.6 system-ui,sans-serif;word-break:keep-all}
+main{margin:5vh auto;max-width:710px;padding:clamp(12px,4vw,36px)}
+small{font-weight:700;letter-spacing:.04em;color:#086653}
+h1{margin:.3em 0;font-size:1.7em;letter-spacing:-.05em}
+section{display:flex;gap:12px;margin:24px 0}
+article{flex:1;min-width:0;padding:20px;border:1px solid #cbd5e1;border-radius:16px;background:white}
+b{display:block;font-size:1.6em}span{font-weight:600;color:#214d70}
+output{display:block;border-radius:12px;background:#dceafe;padding:14px;font-weight:bold}
+output[data-state="expired"]{background:#ffedd5;color:#873a0a}
+output[data-state="fresh"]{background:#c6f4e5;color:#055441}
+footer{font-size:.85em;color:#526377;margin:.8em 0}
+button{border:none;border-radius:9px;padding:10px 16px;background:#153852;color:white;cursor:pointer;font:inherit}
+</style>
+<main>
+<small>TMR　/　PC 전용　·　로봇 연결 없음</small>
+<h1>두 키가 각각 반복될까?</h1>
+W를 1초간 누르다가 D도 함께 눌러 줘. 두 키를 2초 동안 유지하고 결과가 뜨면 손을 떼면 돼.
+<section>
+<article><b>W</b><span id="w">입력 대기</span><div id="wt">—</div></article>
+<article><b>D</b><span id="d">입력 대기</span><div id="dt">—</div></article>
+</section>
+<output id="result" aria-live="polite">이 창 안을 클릭하고 W부터 눌러 줘.</output>
+<footer>두 키를 함께 누른 뒤의 반복 횟수와 마지막 입력 후 경과 시간을 표시해. 현재 조종 화면은 키 하나라도 1,200 ms 동안 갱신되지 않으면 정지를 요청해. 이 페이지는 W와 D만 확인하고 기록을 전송하거나 저장하지 않아.</footer>
+<button type="button" id="reset">다시 확인</button>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const result = byId('result');
+let state = 'idle', start, last, repeats, expiry;
+function finish(status, text) {
+  state = 'done';
+  result.dataset.state = status;
+  result.textContent = text;
+}
+function show(now) {
+  for (const key of ['w','d']) {
+    byId(key).textContent = '반복 ' + repeats[key] + '회';
+    byId(key+'t').textContent = '경과 ' + Math.floor(now-last[key]) + ' ms';
+    if (!expiry && now-last[key] >= 1200) expiry = key.toUpperCase();
+  }
+  if (now-start >= 2000) {
+    if (expiry) finish('expired',expiry + ' 입력 만료 · 두 키를 떼도 돼.');
+    else finish('fresh','두 키 모두 유지 · 두 키를 떼도 돼.');
+  }
+}
+function cancel() {
+  if (state === 'single' || state === 'pair')
+    finish('cancelled','측정 중단 · 키를 떼고 다시 확인을 눌러 줘.');
+}
+window.addEventListener('blur',cancel);
+document.addEventListener('visibilitychange',()=>{if(document.hidden) cancel()});
+byId('reset').onclick = () => location.reload();
+window.addEventListener('keydown',event=>{
+  if (!event.isTrusted || !['KeyW','KeyD'].includes(event.code) || state==='done') return;
+  if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.isComposing) return cancel();
+  event.preventDefault();
+  const now = performance.now(), key = event.code==='KeyW' ? 'w':'d';
+  if (state==='idle' && key==='w' && !event.repeat) {
+    state='single'; last={w:now};
+    byId('w').textContent='누름';
+    result.textContent='W를 유지해 줘. 1초 뒤 D도 같이 눌러 줘.';
+  } else if (state==='single' && key==='w' && event.repeat) {
+    last.w=now;
+    byId('w').textContent='반복 감지';
+  } else if (state==='single' && key==='d' && !event.repeat) {
+    if (now-last.w >= 1200) return finish('expired','D를 누르기 전에 W 입력이 이미 만료됐어.');
+    state='pair';start=last.d=now;repeats={w:0,d:0};expiry=null;
+    result.textContent='두 키를 그대로 유지해 줘. 2초 동안 확인 중이야.';
+    show(now);
+  } else if (state==='pair' && event.repeat) {
+    show(now);
+    if(state==='pair'){last[key]=now;repeats[key]++}
+  }
+});
+window.addEventListener('keyup',event=>{
+  if (!event.isTrusted || !['KeyW','KeyD'].includes(event.code)) return;
+  if (state==='pair') show(performance.now());
+  if (state==='pair' || (state==='single' && event.code==='KeyW')) cancel();
+});
+setInterval(()=>{if(state==='pair') show(performance.now())},20);
+</script>
+</html>

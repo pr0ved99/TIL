@@ -1,0 +1,89 @@
+PC loopback, extra nodes, GDB. Excerpts only. Timings include debugger pause.
+Probe index is zero-based.
+[python3-3] stall 1066
+[python3-3] Motion receiver stopped: status rejected: wheel not updated within 250 ms
+topic,unix_ns,duration_ns
+/tf,1797180014135466693,49754
+/imu/data,1797180014146852208,487417349
+
+TMR receiver
+Thread 1 (Thread 0x7b712bbee740 (LWP 210656) "python3"):
+#0  futex_wait (private=..., expected=..., futex_word=...) at ../sysdeps/nptl/futex-internal.h:146
+#1  __GI___lll_lock_wait (futex=..., private=...) at ./nptl/lowlevellock.c:49
+#2  0x00007b712b89fed1 in lll_mutex_lock_optimized (mutex=...) at ./nptl/pthread_mutex_lock.c:48
+#3  ___pthread_mutex_lock (mutex=...) at ./nptl/pthread_mutex_lock.c:93
+#4  0x00007b7121cce588 in eprosima::fastrtps::rtps::RTPSWriter::send_nts(eprosima::fastrtps::rtps::CDRMessage_t*, eprosima::fastrtps::rtps::LocatorSelectorSender const&, std::chrono::time_point<std::chrono::_V2::steady_clock, std::chrono::duration<lo ...
+#5  0x00007b7121cbd46b in eprosima::fastrtps::rtps::LocatorSelectorSender::send(eprosima::fastrtps::rtps::CDRMessage_t*, std::chrono::time_point<std::chrono::_V2::steady_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > >) const () fro ...
+#6  0x00007b7121d0c4e4 in eprosima::fastrtps::rtps::RTPSMessageGroup::send() () from /opt/ros/jazzy/lib/libfastrtps.so.2.14
+#7  0x00007b7121d0c6e3 in eprosima::fastrtps::rtps::RTPSMessageGroup::~RTPSMessageGroup() () from /opt/ros/jazzy/lib/libfastrtps.so.2.14
+#8  0x00007b7121f062d9 in ?? () from /opt/ros/jazzy/lib/libfastrtps.so.2.14
+#9  0x00007b7121cd5efd in eprosima::fastrtps::rtps::StatefulWriter::unsent_change_added_to_history(eprosima::fastrtps::rtps::CacheChange_t*, std::chrono::time_point<std::chrono::_V2::steady_clock, std::chrono::duration<long, std::ratio<1l, 1000000000 ...
+#10 0x00007b7121d62bba in eprosima::fastdds::dds::DataWriterImpl::perform_create_new_change(eprosima::fastrtps::rtps::ChangeKind_t, void*, eprosima::fastrtps::rtps::WriteParams&, eprosima::fastrtps::rtps::InstanceHandle_t const&) () from /opt/ros/jaz ...
+#11 0x00007b7121d63884 in eprosima::fastdds::dds::DataWriterImpl::write_w_timestamp(void*, eprosima::fastrtps::rtps::InstanceHandle_t const&, eprosima::fastrtps::Time_t const&) () from /opt/ros/jazzy/lib/libfastrtps.so.2.14
+#12 0x00007b71225b7b7e in rmw_fastrtps_shared_cpp::__rmw_publish(char const*, rmw_publisher_s const*, void const*, rmw_publisher_allocation_s*) () from /opt/ros/jazzy/lib/librmw_fastrtps_shared_cpp.so
+#13 0x00007b712ab871d3 in ?? () from /opt/ros/jazzy/lib/librcl.so
+#14 0x00007b712ac6998b in ?? () from /opt/ros/jazzy/lib/python3.12/site-packages/rclpy/_rclpy_pybind11.cpython-312-x86_64-linux-gnu.so
+#15 0x00007b712ac6d597 in ?? () from /opt/ros/jazzy/lib/python3.12/site-packages/rclpy/_rclpy_pybind11.cpython-312-x86_64-linux-gnu.so
+#16 0x00007b712ac089ec in ?? () from /opt/ros/jazzy/lib/python3.12/site-packages/rclpy/_rclpy_pybind11.cpython-312-x86_64-linux-gnu.so
+#17 0x00000000005822af in ?? ()
+Thread 13 (Thread 0x7b711bfff6c0 (LWP 210680) "dds.ev.0"):
+#0  0x00007b712b898b41 in __futex_abstimed_wait_common64 (private=..., cancel=..., abstime=..., op=..., expected=..., futex_word=...) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=..., private=..., abstime=..., clockid=..., expected=..., futex_word=...) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=..., expected=..., clockid=..., abstime=..., private=...) at ./nptl/futex-internal.c:139
+#3  0x00007b712b8a4ac0 in do_futex_wait (sem=..., abstime=..., clockid=...) at ./nptl/sem_waitcommon.c:111
+#4  0x00007b712b8a4b63 in __new_sem_wait_slow64 (sem=..., abstime=..., clockid=...) at ./nptl/sem_waitcommon.c:183
+#5  0x00007b7121cecd5a in ?? () from /opt/ros/jazzy/lib/libfastrtps.so.2.14
+#6  0x00007b7121fce2ec in ?? () from /opt/ros/jazzy/lib/libfastrtps.so.2.14
+#7  0x00007b7121fd2963 in ?? () from /opt/ros/jazzy/lib/libfastrtps.so.2.14
+#8  0x00007b7121fdd7f7 in eprosima::fastdds::rtps::SharedMemTransport::find_port(unsigned int) () from /opt/ros/jazzy/lib/libfastrtps.so.2.14
+#9  0x00007b7121fdf099 in eprosima::fastdds::rtps::SharedMemTransport::push_discard(std::shared_ptr<eprosima::fastdds::rtps::SharedMemManager::Buffer> const&, eprosima::fastrtps::rtps::Locator_t const&) () from /opt/ros/jazzy/lib/libfastrtps.so.2.14
+#10 0x00007b7121fe14b2 in eprosima::fastdds::rtps::SharedMemTransport::send(unsigned char const*, unsigned int, eprosima::fastdds::rtps::LocatorsIterator*, eprosima::fastdds::rtps::LocatorsIterator*, std::chrono::time_point<std::chrono::_V2::steady_c ...
+#11 0x00007b7121ce7a7f in ?? () from /opt/ros/jazzy/lib/libfastrtps.so.2.14
+#12 0x00007b7121cfa699 in eprosima::fastrtps::rtps::WriterProxy::send(eprosima::fastrtps::rtps::CDRMessage_t*, std::chrono::time_point<std::chrono::_V2::steady_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > >) const () from /opt/ros ...
+#13 0x00007b7121d0c4e4 in eprosima::fastrtps::rtps::RTPSMessageGroup::send() () from /opt/ros/jazzy/lib/libfastrtps.so.2.14
+#14 0x00007b7121d0c6e3 in eprosima::fastrtps::rtps::RTPSMessageGroup::~RTPSMessageGroup() () from /opt/ros/jazzy/lib/libfastrtps.so.2.14
+#15 0x00007b7121d044ee in eprosima::fastrtps::rtps::StatefulReader::send_acknack(eprosima::fastrtps::rtps::WriterProxy const*, eprosima::fastrtps::rtps::RTPSMessageSenderInterface*, bool) () from /opt/ros/jazzy/lib/libfastrtps.so.2.14
+#16 0x00007b7121cfa5f5 in eprosima::fastrtps::rtps::WriterProxy::perform_heartbeat_response() () from /opt/ros/jazzy/lib/libfastrtps.so.2.14
+#17 0x00007b7121cfa620 in ?? () from /opt/ros/jazzy/lib/libfastrtps.so.2.14
+GDB, thread 1 frame 3, p mutex->__data.__owner
+$1 = 210680
+
+Independent UInt64 publisher
+Thread 1 (Thread 0x70e682ba9740 (LWP 207645) "python3"):
+#0  futex_wait (private=..., expected=..., futex_word=...) at ../sysdeps/nptl/futex-internal.h:146
+#1  __GI___lll_lock_wait (futex=..., private=...) at ./nptl/lowlevellock.c:49
+#2  0x000070e68289fed1 in lll_mutex_lock_optimized (mutex=...) at ./nptl/pthread_mutex_lock.c:48
+#3  ___pthread_mutex_lock (mutex=...) at ./nptl/pthread_mutex_lock.c:93
+#4  0x000070e67b8ce588 in eprosima::fastrtps::rtps::RTPSWriter::send_nts(eprosima::fastrtps::rtps::CDRMessage_t*, eprosima::fastrtps::rtps::LocatorSelectorSender const&, std::chrono::time_point<std::chrono::_V2::steady_clock, std::chrono::duration<lo ...
+#5  0x000070e67b8bd46b in eprosima::fastrtps::rtps::LocatorSelectorSender::send(eprosima::fastrtps::rtps::CDRMessage_t*, std::chrono::time_point<std::chrono::_V2::steady_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > >) const () fro ...
+#6  0x000070e67b90c4e4 in eprosima::fastrtps::rtps::RTPSMessageGroup::send() () from /opt/ros/jazzy/lib/libfastrtps.so.2.14
+#7  0x000070e67b90c6e3 in eprosima::fastrtps::rtps::RTPSMessageGroup::~RTPSMessageGroup() () from /opt/ros/jazzy/lib/libfastrtps.so.2.14
+#8  0x000070e67bb062d9 in ?? () from /opt/ros/jazzy/lib/libfastrtps.so.2.14
+#9  0x000070e67b8d5efd in eprosima::fastrtps::rtps::StatefulWriter::unsent_change_added_to_history(eprosima::fastrtps::rtps::CacheChange_t*, std::chrono::time_point<std::chrono::_V2::steady_clock, std::chrono::duration<long, std::ratio<1l, 1000000000 ...
+#10 0x000070e67b962bba in eprosima::fastdds::dds::DataWriterImpl::perform_create_new_change(eprosima::fastrtps::rtps::ChangeKind_t, void*, eprosima::fastrtps::rtps::WriteParams&, eprosima::fastrtps::rtps::InstanceHandle_t const&) () from /opt/ros/jaz ...
+#11 0x000070e67b963884 in eprosima::fastdds::dds::DataWriterImpl::write_w_timestamp(void*, eprosima::fastrtps::rtps::InstanceHandle_t const&, eprosima::fastrtps::Time_t const&) () from /opt/ros/jazzy/lib/libfastrtps.so.2.14
+#12 0x000070e6803acb7e in rmw_fastrtps_shared_cpp::__rmw_publish(char const*, rmw_publisher_s const*, void const*, rmw_publisher_allocation_s*) () from /opt/ros/jazzy/lib/librmw_fastrtps_shared_cpp.so
+#13 0x000070e681b1b1d3 in ?? () from /opt/ros/jazzy/lib/librcl.so
+#14 0x000070e681bfd98b in ?? () from /opt/ros/jazzy/lib/python3.12/site-packages/rclpy/_rclpy_pybind11.cpython-312-x86_64-linux-gnu.so
+#15 0x000070e681c01597 in ?? () from /opt/ros/jazzy/lib/python3.12/site-packages/rclpy/_rclpy_pybind11.cpython-312-x86_64-linux-gnu.so
+#16 0x000070e681b9c9ec in ?? () from /opt/ros/jazzy/lib/python3.12/site-packages/rclpy/_rclpy_pybind11.cpython-312-x86_64-linux-gnu.so
+#17 0x00000000005822af in ?? ()
+Thread 9 (Thread 0x70e673fff6c0 (LWP 207672) "dds.ev.0"):
+#0  0x000070e6828ec8df in __GI___clock_nanosleep (clock_id=..., flags=..., req=..., rem=...) at ../sysdeps/unix/sysv/linux/clock_nanosleep.c:78
+#1  0x000070e6828f9807 in __GI___nanosleep (req=..., rem=...) at ../sysdeps/unix/sysv/linux/nanosleep.c:25
+#2  0x000070e67bbd3313 in ?? () from /opt/ros/jazzy/lib/libfastrtps.so.2.14
+#3  0x000070e67bbdd7f7 in eprosima::fastdds::rtps::SharedMemTransport::find_port(unsigned int) () from /opt/ros/jazzy/lib/libfastrtps.so.2.14
+#4  0x000070e67bbdf099 in eprosima::fastdds::rtps::SharedMemTransport::push_discard(std::shared_ptr<eprosima::fastdds::rtps::SharedMemManager::Buffer> const&, eprosima::fastrtps::rtps::Locator_t const&) () from /opt/ros/jazzy/lib/libfastrtps.so.2.14
+#5  0x000070e67bbe14b2 in eprosima::fastdds::rtps::SharedMemTransport::send(unsigned char const*, unsigned int, eprosima::fastdds::rtps::LocatorsIterator*, eprosima::fastdds::rtps::LocatorsIterator*, std::chrono::time_point<std::chrono::_V2::steady_c ...
+#6  0x000070e67b8e7a7f in ?? () from /opt/ros/jazzy/lib/libfastrtps.so.2.14
+#7  0x000070e67b8fa699 in eprosima::fastrtps::rtps::WriterProxy::send(eprosima::fastrtps::rtps::CDRMessage_t*, std::chrono::time_point<std::chrono::_V2::steady_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > >) const () from /opt/ros ...
+#8  0x000070e67b90c4e4 in eprosima::fastrtps::rtps::RTPSMessageGroup::send() () from /opt/ros/jazzy/lib/libfastrtps.so.2.14
+#9  0x000070e67b90c6e3 in eprosima::fastrtps::rtps::RTPSMessageGroup::~RTPSMessageGroup() () from /opt/ros/jazzy/lib/libfastrtps.so.2.14
+#10 0x000070e67b903d13 in eprosima::fastrtps::rtps::StatefulReader::send_acknack(eprosima::fastrtps::rtps::WriterProxy const*, eprosima::fastrtps::BitmapRange<eprosima::fastrtps::rtps::SequenceNumber_t, eprosima::fastrtps::rtps::SequenceNumberDiff, 2 ...
+#11 0x000070e67b8fa3e4 in eprosima::fastrtps::rtps::WriterProxy::perform_initial_ack_nack() () from /opt/ros/jazzy/lib/libfastrtps.so.2.14
+#12 0x000070e67b8ba44b in eprosima::fastrtps::rtps::TimedEventImpl::trigger(std::chrono::time_point<std::chrono::_V2::steady_clock, std::chrono::duration<long, std::ratio<1l, 1000000000l> > >, std::chrono::time_point<std::chrono::_V2::steady_clock, s ...
+#13 0x000070e67b8ba657 in eprosima::fastrtps::rtps::ResourceEvent::do_timer_actions() () from /opt/ros/jazzy/lib/libfastrtps.so.2.14
+#14 0x000070e67b8ba957 in eprosima::fastrtps::rtps::ResourceEvent::event_service() () from /opt/ros/jazzy/lib/libfastrtps.so.2.14
+#15 0x000070e67b8bd3a8 in ?? () from /opt/ros/jazzy/lib/libfastrtps.so.2.14
+#16 0x000070e68289c874 in start_thread (arg=...) at ./nptl/pthread_create.c:447
+#17 0x000070e682929b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78

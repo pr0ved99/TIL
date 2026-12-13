@@ -1,0 +1,121 @@
+{
+  "base1": {
+    "requested": 417,
+    "received": 417,
+    "app_frames_sent_by_client": 0,
+    "stream_completed": true,
+    "observer_intervals": 0,
+    "max_callback_ms": 71.483,
+    "callback_before_gap": 66,
+    "longest_publish": {
+      "topic": "/odom",
+      "start_ns": 1797178467754261485,
+      "duration_ms": 0.882169,
+      "start_relative_to_gap_ms": 6191.777,
+      "end_relative_to_gap_ms": 6192.66,
+      "nearest_source_to_callback_start_receive_offset_ms": 0.903
+    }
+  },
+  "base2": {
+    "requested": 417,
+    "received": 417,
+    "app_frames_sent_by_client": 0,
+    "stream_completed": true,
+    "observer_intervals": 0,
+    "max_callback_ms": 71.163,
+    "callback_before_gap": 356,
+    "longest_publish": {
+      "topic": "/wheel/odom",
+      "start_ns": 1797178516246248060,
+      "duration_ms": 0.705344,
+      "start_relative_to_gap_ms": -16827.551,
+      "end_relative_to_gap_ms": -16826.845,
+      "nearest_source_to_callback_start_receive_offset_ms": 0.779
+    }
+  },
+  "obs1": {
+    "requested": 417,
+    "received": 417,
+    "app_frames_sent_by_client": 0,
+    "stream_completed": true,
+    "observer_intervals": 3,
+    "max_callback_ms": 71.403,
+    "callback_before_gap": 266,
+    "longest_publish": {
+      "topic": "/odom",
+      "start_ns": 1797178313979944016,
+      "duration_ms": 1.004633,
+      "start_relative_to_gap_ms": -9620.451,
+      "end_relative_to_gap_ms": -9619.446,
+      "nearest_source_to_callback_start_receive_offset_ms": 1.058
+    }
+  },
+  "obs2": {
+    "requested": 417,
+    "received": 164,
+    "app_frames_sent_by_client": 0,
+    "stream_completed": false,
+    "observer_intervals": 1,
+    "max_callback_ms": 360.278,
+    "callback_before_gap": 158,
+    "longest_publish": {
+      "topic": "/odom",
+      "start_ns": 1797178502721835335,
+      "duration_ms": 329.185658,
+      "start_relative_to_gap_ms": 30.071,
+      "end_relative_to_gap_ms": 359.257,
+      "nearest_source_to_callback_start_receive_offset_ms": 329.166
+    }
+  },
+  "trace1": {
+    "requested": 417,
+    "received": 417,
+    "app_frames_sent_by_client": 0,
+    "stream_completed": true,
+    "observer_intervals": 3,
+    "max_callback_ms": 71.242,
+    "callback_before_gap": 106,
+    "longest_publish": {
+      "topic": "/joint_states",
+      "start_ns": 1797178379202603964,
+      "duration_ms": 2.348216,
+      "start_relative_to_gap_ms": 17478.548,
+      "end_relative_to_gap_ms": 17480.896,
+      "nearest_source_to_callback_start_receive_offset_ms": 2.498
+    }
+  },
+  "trace2": {
+    "requested": 417,
+    "received": 417,
+    "app_frames_sent_by_client": 0,
+    "stream_completed": true,
+    "observer_intervals": 3,
+    "max_callback_ms": 71.35,
+    "callback_before_gap": 356,
+    "longest_publish": {
+      "topic": "/odom",
+      "start_ns": 1797178436786704897,
+      "duration_ms": 3.104957,
+      "start_relative_to_gap_ms": -599.519,
+      "end_relative_to_gap_ms": -596.414,
+      "nearest_source_to_callback_start_receive_offset_ms": 3.01
+    }
+  },
+  "async1": {
+    "requested": 417,
+    "received": 164,
+    "app_frames_sent_by_client": 0,
+    "stream_completed": false,
+    "observer_intervals": 1,
+    "max_callback_ms": 323.521,
+    "callback_before_gap": 159,
+    "longest_publish": {
+      "topic": "/wheel/odom",
+      "start_ns": 1797178391055093879,
+      "duration_ms": 0.400088,
+      "start_relative_to_gap_ms": -7268.177,
+      "end_relative_to_gap_ms": -7267.777,
+      "nearest_source_to_callback_start_receive_offset_ms": 0.516
+    }
+  }
+}

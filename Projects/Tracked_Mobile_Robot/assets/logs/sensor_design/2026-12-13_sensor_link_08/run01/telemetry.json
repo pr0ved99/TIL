@@ -1,0 +1,97 @@
+{
+  "start": "2026-12-13T10:06:39.810Z",
+  "end": "2026-12-13T10:07:14.843Z",
+  "pc_elapsed_ms": 35033.628,
+  "esp_boot_id": 2454502517,
+  "esp_elapsed_ms": 35034,
+  "esp_rx_span_ms": 35030,
+  "websocket_snapshots": 585,
+  "pc_status_gap_ms": [
+    39.939,
+    80.221
+  ],
+  "tel_first_last": [
+    17668,
+    18019
+  ],
+  "tel_delta": 351,
+  "unique_tel_seen_by_pc": 352,
+  "repeated_snapshots": 233,
+  "intermediate_tel_not_in_snapshots": 0,
+  "stm_t_ms_first_last": [
+    20606,
+    55706
+  ],
+  "stm_t_ms_step": [
+    100,
+    100
+  ],
+  "encoder_t_ms_step": [
+    95,
+    105
+  ],
+  "encoder_to_stm_tel_ms": [
+    0,
+    5
+  ],
+  "stm_age_ms_at_esp_snapshot": [
+    2,
+    91
+  ],
+  "tel_hz_esp_clock": 10.01998,
+  "tel_hz_stm_clock": 10.0,
+  "fields": {
+    "startup_state": [
+      "READY"
+    ],
+    "source": [
+      "STM_UART"
+    ],
+    "state": [
+      "FAULT"
+    ],
+    "reason": [
+      "ESTOP_ACTIVE"
+    ],
+    "left_count": [
+      "0"
+    ],
+    "right_count": [
+      "0"
+    ],
+    "left_cps": [
+      0
+    ],
+    "right_cps": [
+      0
+    ],
+    "vx_mmps": [
+      0
+    ],
+    "w_mradps": [
+      0
+    ],
+    "left_pwm": [
+      0
+    ],
+    "right_pwm": [
+      0
+    ],
+    "drop": [
+      0
+    ],
+    "err": [
+      0
+    ]
+  },
+  "checks": {
+    "duration_at_least_35_s": true,
+    "one_boot": true,
+    "ready_and_fresh": true,
+    "encoder_valid_and_lag_within_20ms": true,
+    "no_motion_reported": true,
+    "counts_steady": true,
+    "error_counters_steady": true,
+    "advancing": true
+  }
+}

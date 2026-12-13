@@ -1,0 +1,174 @@
+{
+  "physical": {
+    "seconds": 64.806,
+    "reports": 1081,
+    "max_arrival_gap_ms": 94.145,
+    "first_last_tel": [
+      356,
+      1005
+    ],
+    "unique_tel": 650,
+    "missed": 0,
+    "errors": [
+      0
+    ],
+    "drops": [
+      0
+    ],
+    "pwm_checks": [
+      {
+        "vx_mmps": 100,
+        "w_mradps": 0,
+        "left_right_permille": [
+          144,
+          150
+        ],
+        "frames": 75
+      },
+      {
+        "vx_mmps": -100,
+        "w_mradps": 0,
+        "left_right_permille": [
+          -140,
+          -150
+        ],
+        "frames": 15
+      },
+      {
+        "vx_mmps": 0,
+        "w_mradps": 500,
+        "left_right_permille": [
+          -200,
+          200
+        ],
+        "frames": 91
+      },
+      {
+        "vx_mmps": 0,
+        "w_mradps": -500,
+        "left_right_permille": [
+          200,
+          -200
+        ],
+        "frames": 21
+      },
+      {
+        "vx_mmps": 100,
+        "w_mradps": -250,
+        "left_right_permille": [
+          150,
+          50
+        ],
+        "frames": 33
+      },
+      {
+        "vx_mmps": 0,
+        "w_mradps": 0,
+        "left_right_permille": [
+          0,
+          0
+        ],
+        "frames": 415
+      }
+    ],
+    "disarms": [
+      {
+        "tel": 428,
+        "reason": "DISARM",
+        "first_WD_to_disarm_ms": 1100,
+        "first_stable_cps_zero_after_ms": 300,
+        "zero_until_last_disarmed_report_ms": 3000,
+        "last_tel": 461
+      },
+      {
+        "tel": 496,
+        "reason": "DISARM",
+        "first_WD_to_disarm_ms": 1100,
+        "first_stable_cps_zero_after_ms": 300,
+        "zero_until_last_disarmed_report_ms": 1200,
+        "last_tel": 511
+      },
+      {
+        "tel": 537,
+        "reason": "DISARM",
+        "first_WD_to_disarm_ms": 1200,
+        "first_stable_cps_zero_after_ms": 300,
+        "zero_until_last_disarmed_report_ms": 5600,
+        "last_tel": 596
+      },
+      {
+        "tel": 767,
+        "reason": "DISARM",
+        "first_WD_to_disarm_ms": null,
+        "first_stable_cps_zero_after_ms": 200,
+        "zero_until_last_disarmed_report_ms": 23600,
+        "last_tel": 1005
+      }
+    ],
+    "last_state": "DISARMED",
+    "final_counts": [
+      4320,
+      15491
+    ]
+  },
+  "simulated": {
+    "onlyD": {
+      "held": {
+        "now": 2399,
+        "phase": "IDLE",
+        "focus": true,
+        "state": "DISARMED",
+        "pwm": [
+          0,
+          0
+        ],
+        "timeout": 1200
+      },
+      "released": {
+        "now": 2403.599999997765,
+        "phase": "IDLE",
+        "focus": true,
+        "state": "DISARMED",
+        "pwm": [
+          0,
+          0
+        ],
+        "timeout": 1200
+      },
+      "repeat_count": {
+        "KeyW": 1,
+        "KeyD": 16
+      },
+      "last_W_age_at_snapshot_ms": 1652.9
+    },
+    "both": {
+      "held": {
+        "now": 2406.10000000149,
+        "phase": "ACTIVE",
+        "focus": true,
+        "state": "ARMED",
+        "pwm": [
+          150,
+          50
+        ],
+        "timeout": 1200
+      },
+      "released": {
+        "now": 2566.60000000149,
+        "phase": "ACTIVE",
+        "focus": true,
+        "state": "ARMED",
+        "pwm": [
+          0,
+          0
+        ],
+        "timeout": 1200
+      },
+      "repeat_count": {
+        "KeyW": 9,
+        "KeyD": 8
+      },
+      "last_W_age_at_snapshot_ms": 0.5
+    }
+  }
+}

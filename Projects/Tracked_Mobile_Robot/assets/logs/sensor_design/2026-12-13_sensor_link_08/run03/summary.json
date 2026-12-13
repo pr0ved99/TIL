@@ -1,0 +1,260 @@
+{
+  "gyro": {
+    "boot_selftest_lines": [
+      3
+    ],
+    "first_rx_ms": 679,
+    "first_burst_size": 1,
+    "first_seq": 0,
+    "first_burst_end_seq": 0,
+    "next_seq": 1,
+    "wifi_gyro_count": 352,
+    "repeated_snapshots": 233,
+    "null_snapshots": 0,
+    "first_last_rx_ms": [
+      8774,
+      43876
+    ],
+    "seq_first_last": [
+      81,
+      176
+    ],
+    "wraps": 1,
+    "stm_step_ms": [
+      99,
+      101
+    ],
+    "hz_stm": 9.99943,
+    "seq_discontinuities": [],
+    "duplicate_values_disagree": [],
+    "age_ms": [
+      0,
+      108
+    ],
+    "age_ms_median": 52,
+    "usb_gyro_count": 352,
+    "matched": 352,
+    "usb_only": [],
+    "wifi_only": [],
+    "axes_differ": [],
+    "usb_gyro_lines": [
+      255,
+      1308
+    ],
+    "malformed_usb_lines": [],
+    "axes_mrad_s": {
+      "x_mrad_s": [
+        -6,
+        8
+      ],
+      "y_mrad_s": [
+        -6,
+        6
+      ],
+      "z_mrad_s": [
+        -4,
+        6
+      ]
+    },
+    "usb_encoder_count": 351,
+    "usb_timer_counts": [
+      [
+        32768,
+        2147483648
+      ]
+    ],
+    "usb_status_count": 351,
+    "imu_states": [
+      "OK"
+    ],
+    "usb_error_range": [
+      0,
+      0
+    ],
+    "poll_max_ms": 1,
+    "enc_max_ms": 5
+  },
+  "tel": {
+    "start": "2026-12-13T10:10:32.745Z",
+    "end": "2026-12-13T10:11:07.770Z",
+    "pc_elapsed_ms": 35024.445,
+    "esp_boot_id": 3401543054,
+    "esp_elapsed_ms": 35031,
+    "esp_rx_span_ms": 35080,
+    "websocket_snapshots": 585,
+    "pc_status_gap_ms": [
+      33.06,
+      85.118
+    ],
+    "tel_first_last": [
+      86,
+      437
+    ],
+    "tel_delta": 351,
+    "unique_tel_seen_by_pc": 352,
+    "repeated_snapshots": 233,
+    "intermediate_tel_not_in_snapshots": 0,
+    "stm_t_ms_first_last": [
+      8783,
+      43883
+    ],
+    "stm_t_ms_step": [
+      100,
+      100
+    ],
+    "encoder_t_ms_step": [
+      95,
+      105
+    ],
+    "encoder_to_stm_tel_ms": [
+      0,
+      5
+    ],
+    "stm_age_ms_at_esp_snapshot": [
+      2,
+      91
+    ],
+    "tel_hz_esp_clock": 10.0057,
+    "tel_hz_stm_clock": 10.0,
+    "fields": {
+      "startup_state": [
+        "READY"
+      ],
+      "source": [
+        "STM_UART"
+      ],
+      "state": [
+        "FAULT"
+      ],
+      "reason": [
+        "ESTOP_ACTIVE"
+      ],
+      "left_count": [
+        "0"
+      ],
+      "right_count": [
+        "0"
+      ],
+      "left_cps": [
+        0
+      ],
+      "right_cps": [
+        0
+      ],
+      "vx_mmps": [
+        0
+      ],
+      "w_mradps": [
+        0
+      ],
+      "left_pwm": [
+        0
+      ],
+      "right_pwm": [
+        0
+      ],
+      "drop": [
+        0
+      ],
+      "err": [
+        1
+      ]
+    },
+    "checks": {
+      "duration_at_least_35_s": true,
+      "one_boot": true,
+      "ready_and_fresh": true,
+      "encoder_valid_and_lag_within_20ms": true,
+      "no_motion_reported": true,
+      "counts_steady": true,
+      "error_counters_steady": true,
+      "advancing": true
+    }
+  },
+  "checks": {
+    "tel": true,
+    "same_length": true,
+    "all_matched": true,
+    "fresh_gyro": true,
+    "continuous": true,
+    "stationary": false,
+    "usb_healthy": true,
+    "stm_clock_restarted": true,
+    "all_tel_seen": true,
+    "command_age_unset": true,
+    "stationary_estop": true,
+    "no_usb_loss_since_selftest": true,
+    "delayed_samples_held": true,
+    "esp_reboot": true,
+    "startup_observed": true,
+    "startup_and_run_inhibited": true,
+    "no_reported_output": true,
+    "no_rx_drop_or_error": false,
+    "counters_unchanged": true
+  },
+  "timing": {
+    "scope": "First PC WebSocket callback minus PC read of USB line end, by (rx_ms,seq). PC epoch comparison includes buffering and scheduling.",
+    "window_rows_1_based": [
+      573,
+      574
+    ],
+    "pc_gap_ms": 85.118,
+    "esp_gap_ms": 60,
+    "esp_max_gap_ms": 62,
+    "pc_gaps_above_100ms": 0,
+    "subsequent_burst_rows": [
+      574,
+      574
+    ],
+    "burst_span_ms": 0.0,
+    "unique_paired": 352,
+    "relative_ms_min_median_max": [
+      9.956,
+      50.5095,
+      117.09
+    ],
+    "relative_above_250ms": 0,
+    "example": [
+      {
+        "row": 573,
+        "rx_ms": 43176,
+        "seq": 169,
+        "esp_age_ms": 30,
+        "usb_elapsed_ms": 42974.176,
+        "pc_ws_minus_usb_ms": 37.898
+      },
+      {
+        "row": 575,
+        "rx_ms": 43276,
+        "seq": 170,
+        "esp_age_ms": 39,
+        "usb_elapsed_ms": 43073.204,
+        "pc_ws_minus_usb_ms": 56.87
+      }
+    ]
+  },
+  "usb_since_selftest": {
+    "reports": 447,
+    "imu_states": [
+      "OK",
+      "WAIT"
+    ],
+    "usb_err": [
+      0,
+      0
+    ],
+    "poll_max_ms": 1,
+    "enc_max_ms": 5
+  },
+  "offline_replay": {
+    "gaps_row_ms": [],
+    "above_250_ms": [],
+    "accepted": 351,
+    "max_accepted_relative_ms": 88.085
+  },
+  "startup": {
+    "before_stm_ms": 9806,
+    "after_stm_ms": 8683,
+    "websocket_rows": 585
+  }
+}

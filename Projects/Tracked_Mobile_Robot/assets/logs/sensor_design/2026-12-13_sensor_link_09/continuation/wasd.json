@@ -1,0 +1,7 @@
+{
+  "scope": "PC native mocks, temporary continuation candidate. Same test as 07, already-streaming gyro boot.",
+  "passed": 88,
+  "node": "v24.19.0",
+  "matches": "2026-12-13_sensor_link_07/stops.json.gz",
+  "uncompressed_sha256": "aeb5f0431b8476c88467233c5661484306db0f4c21451daf1269bd19dbbaa028"
+}

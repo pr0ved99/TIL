@@ -1,0 +1,11 @@
+{
+  "scope": "PC 저장본 대조와 모의시험. 보드 빌드, 플래시, 핀 측정 전",
+  "source_manifest": "../2026-12-13_sensor_link_07/sources.sha256",
+  "files_checked": 27,
+  "only_change": "stm32_uart_mvp/Core/Inc/main.h#L89 TMR_SENSOR_LINK_BENCH_ENABLED 1U -> 0U",
+  "header_sha256": "38e8ced60f6a5a9f29e45137849f574077f88267c51afa06604e74e8c223e4e5",
+  "command": "python3 tests/test_wasd_sensor_link.py --node \"$nodejs\" --expected-bench 0",
+  "passed": 88,
+  "identical_uncompressed_output": "../2026-12-13_sensor_link_07/stops.json.gz",
+  "stdout_sha256": "aeb5f0431b8476c88467233c5661484306db0f4c21451daf1269bd19dbbaa028"
+}

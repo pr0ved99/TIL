@@ -1,0 +1,25 @@
+{
+  "poses": 302,
+  "footprint_m": [
+    [
+      0.135,
+      0.134
+    ],
+    [
+      0.135,
+      -0.134
+    ],
+    [
+      -0.135,
+      -0.134
+    ],
+    [
+      -0.135,
+      0.134
+    ]
+  ],
+  "touching_occupied": 0,
+  "touching_unknown": 0,
+  "outside_grid": 0,
+  "min_centre_to_occupied_cell_centre_m": 0.2253
+}

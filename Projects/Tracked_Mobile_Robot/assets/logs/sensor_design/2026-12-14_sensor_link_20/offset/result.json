@@ -1,0 +1,52 @@
+{
+  "start": [
+    0.18,
+    0.1,
+    12.0
+  ],
+  "rate": 2.0,
+  "scans": 2177,
+  "amcl_poses": 390,
+  "map_to_odom": 2177,
+  "grid_sha256": "80621ba30292d4725c26ecccea3d6e07a6ae48fa424aafb966a4764cca8d0e64",
+  "nearby_pairs": 256,
+  "span_s": 206.962,
+  "last_xy": [
+    0.6964,
+    -0.4312
+  ],
+  "last_yaw_deg": -65.538,
+  "nearest_delta_s": {
+    "median": 0.0,
+    "p95": 0.0876,
+    "max": 0.093
+  },
+  "xy_m": {
+    "median": 0.0212,
+    "p95": 0.1929,
+    "max": 0.2467
+  },
+  "yaw_deg": {
+    "median": 1.5166,
+    "p95": 7.5873,
+    "max": 12.5378
+  },
+  "after_75_seconds_xy_m": {
+    "median": 0.0202,
+    "p95": 0.0884,
+    "max": 0.1561
+  },
+  "same_scan": {
+    "pairs": 160,
+    "xy_m": {
+      "median": 0.0222,
+      "p95": 0.2009,
+      "max": 0.2467
+    },
+    "yaw_deg": {
+      "median": 0.9345,
+      "p95": 5.9921,
+      "max": 12.043
+    }
+  }
+}

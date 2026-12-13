@@ -1,0 +1,16 @@
+[INFO] [launch]: ROS log path omitted
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [sync_slam_toolbox_node-1]: process started with pid [189515]
+[sync_slam_toolbox_node-1] [INFO] [1797177367.926093518] [slam_toolbox]: Node using stack size 40000000
+[sync_slam_toolbox_node-1] [INFO] [1797177368.117699741] [slam_toolbox]: Configuring
+[sync_slam_toolbox_node-1] [INFO] [1797177368.122673869] [slam_toolbox]: Using solver plugin solver_plugins::CeresSolver
+[sync_slam_toolbox_node-1] [INFO] [1797177368.122893834] [slam_toolbox]: CeresSolver: Using SCHUR_JACOBI preconditioner.
+[INFO] [launch.user]: [LifecycleLaunch] Slamtoolbox node is activating.
+[sync_slam_toolbox_node-1] [INFO] [1797177368.140342954] [slam_toolbox]: Activating
+[sync_slam_toolbox_node-1] [INFO] [1797177371.601300246] [slam_toolbox]: Message Filter dropping message: frame 'c1_live_laser' at time 1797176430.800 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[sync_slam_toolbox_node-1] Registering sensor: [Custom Described Lidar]
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [sync_slam_toolbox_node-1]: sending signal 'SIGINT' to process[sync_slam_toolbox_node-1]
+[INFO] [sync_slam_toolbox_node-1]: process has finished cleanly [pid 189515]
+[sync_slam_toolbox_node-1] [INFO] [1797177386.787722998] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[sync_slam_toolbox_node-1] Unregistering sensor: Custom Described Lidar

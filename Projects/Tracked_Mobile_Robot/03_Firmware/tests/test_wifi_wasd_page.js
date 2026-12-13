@@ -174,3 +174,57 @@ test('independent repeats keep both keys alive without bypassing the command int
     key(h,'KeyA',true);tick(h,-100,0);ack(h);key(h,'KeyS',true);tick(h,0,0);
 });
 console.log(passed+' WASD cases PASS; mocked browser only');
+
+if (process.argv.includes('--curves')) {
+    const base=passed;
+    const curves={Q:[100,250],E:[100,-250],Z:[-100,250],C:[-100,-250]};
+    for (const [letter,[v,w]] of Object.entries(curves)) {
+        const code='Key'+letter;
+        test(letter+' holds one real key for >2 s, then releases to zero',()=>{
+            const h=active();
+            key(h,code);
+            assert.ok(h.elements.motion_hint.textContent.includes('입력 '+letter+' ·'));
+            for(let i=0;i<28;i++){
+                tick(h,v,w);ack(h);
+                const n=count(h);
+                key(h,code,false,{repeat:true});
+                assert.equal(count(h),n);
+                assert.equal(vm.runInContext('motion.keys.size',h.context),1);
+            }
+            key(h,code,true);tick(h,0,0);ack(h);
+            key(h,code,false,{repeat:true});tick(h,0,0);
+        });
+        test(letter+' is gated before ARM, in zero-only mode and while editing',()=>{
+            for(const h of [boot(),boot(false,'MONITOR'),active(true)]){
+                const n=count(h);key(h,code);assert.equal(local(h),null);assert.equal(count(h),n);
+            }
+            for(const extra of [{ctrlKey:true},{isTrusted:false},{isComposing:true},
+                                {target:{tagName:'INPUT'}},{repeat:true}]){
+                const h=active();key(h,code,false,extra);tick(h,0,0);
+            }
+        });
+        test(letter+' expires on loss of its own repeat at 1200 ms',()=>{
+            const h=active();key(h,code);
+            for(let i=0;i<14;i++){tick(h,v,w);ack(h);}
+            h.advance(79);assert.ok(local(h));h.advance(1);
+            assert.match(last(h),/^DISARM,/);
+            key(h,code,false,{repeat:true});assert.equal(local(h),null);
+        });
+    }
+    for(const first of 'WASDQEZC') for(const second of 'WASDQEZC'){
+        if(first===second || !(first in curves || second in curves)) continue;
+        test(first+' plus '+second+' prioritises zero even with a pending CMD',()=>{
+            const h=active();
+            key(h,'Key'+first);h.advance(80);
+            assert.match(last(h),/^CMD,/);assert.ok(local(h));
+            key(h,'Key'+second);assert.equal(local(h),null);
+            assert.equal(vm.runInContext('releaseZero',h.context),true);
+            key(h,'Key'+first,true);
+            ack(h);tick(h,0,0);ack(h);
+            key(h,'Key'+second,false,{repeat:true});tick(h,0,0);ack(h);
+            key(h,'Key'+second,true);key(h,'KeyE');tick(h,100,-250);
+        });
+    }
+    assert.equal(passed-base,56);
+    console.log((passed-base)+' curve cases PASS; mocked browser only');
+}

@@ -1,0 +1,98 @@
+{
+  "rows": 3030,
+  "raw_span_s": 181.625,
+  "states": [
+    "DISARMED/BOOT"
+  ],
+  "stationary_counts_pwm_commands": true,
+  "raw_callback_ms": {
+    "median": 60.041,
+    "p99": 72.009,
+    "max": 90.226
+  },
+  "glib_gap_ms": {
+    "median": 5.664,
+    "p99": 7.034,
+    "max": 11.124
+  },
+  "tcp_ooo_delta": 0,
+  "tcp_data_segments": 6058,
+  "tcp_bytes_delta": 2004483,
+  "max_gap": {
+    "index": 1016,
+    "utc": "2026-12-13T17:13:16.324699+00:00",
+    "callback_ms": 90.226,
+    "esp_step_ms": 59,
+    "timing": {
+      "max_loop_gap_ms": 5.565235,
+      "ticks": 18,
+      "control_frames": 0
+    },
+    "tcp_before": {
+      "last_data_ms": 0,
+      "bytes_received": 671738,
+      "data_segs_in": 2032,
+      "rcv_ooopack": 0,
+      "max_idle_ms": 46,
+      "ooo_at_max_idle": 0
+    },
+    "tcp_after": {
+      "last_data_ms": 0,
+      "bytes_received": 672400,
+      "data_segs_in": 2034,
+      "rcv_ooopack": 0,
+      "max_idle_ms": 79,
+      "ooo_at_max_idle": 0
+    }
+  },
+  "events": [],
+  "receiver_failure": null,
+  "sensor_report": {
+    "decisions": {
+      "wheel": {
+        "baseline": 1,
+        "repeat": 1210,
+        "publish": 1819
+      },
+      "gyro": {
+        "baseline": 1,
+        "publish": 1818,
+        "repeat": 1211
+      }
+    },
+    "hold_ms": 250,
+    "max_update_gap_ms": {
+      "wheel": 150.253,
+      "gyro": 150.253
+    },
+    "delta_counts": [
+      0,
+      0
+    ],
+    "centre_distance_m": 0.0
+  },
+  "recorded_inputs_match_prefix": true,
+  "bag_counts": {
+    "/imu/data": 1818,
+    "/tmr_motion/estimate": 5451,
+    "/wheel/odom": 1819,
+    "/joint_states": 1819,
+    "/tf": 5446,
+    "/odom": 5446,
+    "/c1_live/scan": 1760,
+    "/c1_live/front_range": 1760
+  },
+  "odom_tf_match": true,
+  "odom_hz": 30.0,
+  "pose_gap_ms": {
+    "median": 33.332,
+    "p99": 34.28,
+    "max": 36.031
+  },
+  "ekf_rate_errors": 0,
+  "scan_hz": 10.021,
+  "scan_peak_gap_ms": 150.233,
+  "missing_scan_numbers": 0,
+  "scans_with_pose": 1760,
+  "end_pose_minus_last_scan_ms": 214.923
+}

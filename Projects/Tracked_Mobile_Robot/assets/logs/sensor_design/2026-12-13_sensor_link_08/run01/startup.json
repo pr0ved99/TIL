@@ -1,0 +1,24 @@
+{
+  "stationary_frames": 585,
+  "missing_gyro": 585,
+  "command_age_ms": [
+    4294967295
+  ],
+  "encoder_selftest_lines": [
+    1593,
+    1595
+  ],
+  "errors": [
+    [
+      1594,
+      "IMU_GYRO,ERROR,first_int_timeout"
+    ]
+  ],
+  "diagnostic_lines": 686,
+  "first_int_timeout_lines": 686,
+  "gyro_lines_after_last_self_test": 0,
+  "line_numbering": "1-based, LF delimited, incomplete final row excluded",
+  "nonprintable_lines_before_reset": [
+    1
+  ]
+}

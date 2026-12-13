@@ -1,0 +1,940 @@
+{
+  "status_reports": 1081,
+  "unique_gyro_by_esp_and_stm_time": 650,
+  "ranges": {
+    "err": [
+      0,
+      0
+    ],
+    "drop": [
+      0,
+      0
+    ],
+    "left_cps": [
+      -1080,
+      1000
+    ],
+    "right_cps": [
+      -790,
+      960
+    ],
+    "left_count": [
+      1257,
+      9922
+    ],
+    "right_count": [
+      3471,
+      16797
+    ]
+  },
+  "stale_or_missing": 0,
+  "esp_boots": [
+    1936171345
+  ],
+  "stm_clock_reversals": 0,
+  "control": [],
+  "transitions": [
+    {
+      "first_pc_time": "2026-12-13T11:22:58.029Z",
+      "last_pc_time": "2026-12-13T11:23:00.305Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 100,
+      "w_mradps": 0,
+      "left_pwm": 144,
+      "right_pwm": 150,
+      "first_last_tel": [
+        356,
+        378
+      ],
+      "first_last_stm_ms": [
+        7700,
+        9900
+      ],
+      "first_last_seq": [
+        3792114904,
+        3792114931
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:00.364Z",
+      "last_pc_time": "2026-12-13T11:23:00.605Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 0,
+      "w_mradps": 0,
+      "left_pwm": 0,
+      "right_pwm": 0,
+      "first_last_tel": [
+        379,
+        381
+      ],
+      "first_last_stm_ms": [
+        10000,
+        10200
+      ],
+      "first_last_seq": [
+        3792114932,
+        3792114934
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:00.664Z",
+      "last_pc_time": "2026-12-13T11:23:02.284Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 0,
+      "w_mradps": 500,
+      "left_pwm": -200,
+      "right_pwm": 200,
+      "first_last_tel": [
+        382,
+        398
+      ],
+      "first_last_stm_ms": [
+        10300,
+        11900
+      ],
+      "first_last_seq": [
+        3792114936,
+        3792114955
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:02.344Z",
+      "last_pc_time": "2026-12-13T11:23:02.585Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 0,
+      "w_mradps": 0,
+      "left_pwm": 0,
+      "right_pwm": 0,
+      "first_last_tel": [
+        399,
+        401
+      ],
+      "first_last_stm_ms": [
+        12003,
+        12203
+      ],
+      "first_last_seq": [
+        3792114957,
+        3792114959
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:02.645Z",
+      "last_pc_time": "2026-12-13T11:23:04.085Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 100,
+      "w_mradps": 0,
+      "left_pwm": 144,
+      "right_pwm": 150,
+      "first_last_tel": [
+        402,
+        416
+      ],
+      "first_last_stm_ms": [
+        12303,
+        13703
+      ],
+      "first_last_seq": [
+        3792114960,
+        3792114977
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:04.148Z",
+      "last_pc_time": "2026-12-13T11:23:05.124Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 100,
+      "w_mradps": -250,
+      "left_pwm": 150,
+      "right_pwm": 50,
+      "first_last_tel": [
+        417,
+        426
+      ],
+      "first_last_stm_ms": [
+        13803,
+        14703
+      ],
+      "first_last_seq": [
+        3792114979,
+        3792114989
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:05.175Z",
+      "last_pc_time": "2026-12-13T11:23:05.175Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 100,
+      "w_mradps": 0,
+      "left_pwm": 144,
+      "right_pwm": 150,
+      "first_last_tel": [
+        427,
+        427
+      ],
+      "first_last_stm_ms": [
+        14803,
+        14803
+      ],
+      "first_last_seq": [
+        3792114991,
+        3792114991
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:05.235Z",
+      "last_pc_time": "2026-12-13T11:23:08.594Z",
+      "state": "DISARMED",
+      "reason": "DISARM",
+      "vx_mmps": 0,
+      "w_mradps": 0,
+      "left_pwm": 0,
+      "right_pwm": 0,
+      "first_last_tel": [
+        428,
+        461
+      ],
+      "first_last_stm_ms": [
+        14903,
+        18203
+      ],
+      "first_last_seq": [
+        3792114992,
+        3792114992
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:08.654Z",
+      "last_pc_time": "2026-12-13T11:23:09.755Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 0,
+      "w_mradps": 0,
+      "left_pwm": 0,
+      "right_pwm": 0,
+      "first_last_tel": [
+        462,
+        473
+      ],
+      "first_last_stm_ms": [
+        18303,
+        19403
+      ],
+      "first_last_seq": [
+        3792114993,
+        3792115007
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:09.815Z",
+      "last_pc_time": "2026-12-13T11:23:09.875Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 100,
+      "w_mradps": 0,
+      "left_pwm": 144,
+      "right_pwm": 150,
+      "first_last_tel": [
+        474,
+        474
+      ],
+      "first_last_stm_ms": [
+        19503,
+        19503
+      ],
+      "first_last_seq": [
+        3792115008,
+        3792115008
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:09.935Z",
+      "last_pc_time": "2026-12-13T11:23:09.994Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 0,
+      "w_mradps": 0,
+      "left_pwm": 0,
+      "right_pwm": 0,
+      "first_last_tel": [
+        475,
+        475
+      ],
+      "first_last_stm_ms": [
+        19603,
+        19603
+      ],
+      "first_last_seq": [
+        3792115009,
+        3792115009
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:10.054Z",
+      "last_pc_time": "2026-12-13T11:23:10.894Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 100,
+      "w_mradps": 0,
+      "left_pwm": 144,
+      "right_pwm": 150,
+      "first_last_tel": [
+        476,
+        484
+      ],
+      "first_last_stm_ms": [
+        19703,
+        20503
+      ],
+      "first_last_seq": [
+        3792115010,
+        3792115020
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:10.954Z",
+      "last_pc_time": "2026-12-13T11:23:11.985Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 100,
+      "w_mradps": -250,
+      "left_pwm": 150,
+      "right_pwm": 50,
+      "first_last_tel": [
+        485,
+        495
+      ],
+      "first_last_stm_ms": [
+        20603,
+        21603
+      ],
+      "first_last_seq": [
+        3792115021,
+        3792115034
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:12.048Z",
+      "last_pc_time": "2026-12-13T11:23:13.596Z",
+      "state": "DISARMED",
+      "reason": "DISARM",
+      "vx_mmps": 0,
+      "w_mradps": 0,
+      "left_pwm": 0,
+      "right_pwm": 0,
+      "first_last_tel": [
+        496,
+        511
+      ],
+      "first_last_stm_ms": [
+        21703,
+        23203
+      ],
+      "first_last_seq": [
+        3792115035,
+        3792115035
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:13.655Z",
+      "last_pc_time": "2026-12-13T11:23:13.954Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 0,
+      "w_mradps": 0,
+      "left_pwm": 0,
+      "right_pwm": 0,
+      "first_last_tel": [
+        512,
+        515
+      ],
+      "first_last_stm_ms": [
+        23303,
+        23603
+      ],
+      "first_last_seq": [
+        3792115036,
+        3792115039
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:14.025Z",
+      "last_pc_time": "2026-12-13T11:23:14.854Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 100,
+      "w_mradps": 0,
+      "left_pwm": 144,
+      "right_pwm": 150,
+      "first_last_tel": [
+        516,
+        524
+      ],
+      "first_last_stm_ms": [
+        23703,
+        24503
+      ],
+      "first_last_seq": [
+        3792115041,
+        3792115051
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:14.915Z",
+      "last_pc_time": "2026-12-13T11:23:16.054Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 100,
+      "w_mradps": -250,
+      "left_pwm": 150,
+      "right_pwm": 50,
+      "first_last_tel": [
+        525,
+        536
+      ],
+      "first_last_stm_ms": [
+        24603,
+        25703
+      ],
+      "first_last_seq": [
+        3792115052,
+        3792115064
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:16.115Z",
+      "last_pc_time": "2026-12-13T11:23:22.054Z",
+      "state": "DISARMED",
+      "reason": "DISARM",
+      "vx_mmps": 0,
+      "w_mradps": 0,
+      "left_pwm": 0,
+      "right_pwm": 0,
+      "first_last_tel": [
+        537,
+        596
+      ],
+      "first_last_stm_ms": [
+        25803,
+        31703
+      ],
+      "first_last_seq": [
+        3792115066,
+        3792115066
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:22.115Z",
+      "last_pc_time": "2026-12-13T11:23:22.224Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 0,
+      "w_mradps": 0,
+      "left_pwm": 0,
+      "right_pwm": 0,
+      "first_last_tel": [
+        597,
+        598
+      ],
+      "first_last_stm_ms": [
+        31804,
+        31904
+      ],
+      "first_last_seq": [
+        3792115068,
+        3792115069
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:22.285Z",
+      "last_pc_time": "2026-12-13T11:23:22.766Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 100,
+      "w_mradps": 0,
+      "left_pwm": 144,
+      "right_pwm": 150,
+      "first_last_tel": [
+        599,
+        603
+      ],
+      "first_last_stm_ms": [
+        32004,
+        32404
+      ],
+      "first_last_seq": [
+        3792115070,
+        3792115075
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:22.825Z",
+      "last_pc_time": "2026-12-13T11:23:22.885Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 0,
+      "w_mradps": 0,
+      "left_pwm": 0,
+      "right_pwm": 0,
+      "first_last_tel": [
+        604,
+        604
+      ],
+      "first_last_stm_ms": [
+        32504,
+        32504
+      ],
+      "first_last_seq": [
+        3792115076,
+        3792115076
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:22.945Z",
+      "last_pc_time": "2026-12-13T11:23:24.384Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": -100,
+      "w_mradps": 0,
+      "left_pwm": -140,
+      "right_pwm": -150,
+      "first_last_tel": [
+        605,
+        619
+      ],
+      "first_last_stm_ms": [
+        32606,
+        34006
+      ],
+      "first_last_seq": [
+        3792115078,
+        3792115095
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:24.444Z",
+      "last_pc_time": "2026-12-13T11:23:25.845Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 0,
+      "w_mradps": 0,
+      "left_pwm": 0,
+      "right_pwm": 0,
+      "first_last_tel": [
+        620,
+        634
+      ],
+      "first_last_stm_ms": [
+        34106,
+        35506
+      ],
+      "first_last_seq": [
+        3792115096,
+        3792115112
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:25.905Z",
+      "last_pc_time": "2026-12-13T11:23:25.965Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 0,
+      "w_mradps": 500,
+      "left_pwm": -200,
+      "right_pwm": 200,
+      "first_last_tel": [
+        635,
+        635
+      ],
+      "first_last_stm_ms": [
+        35606,
+        35606
+      ],
+      "first_last_seq": [
+        3792115113,
+        3792115113
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:26.025Z",
+      "last_pc_time": "2026-12-13T11:23:26.144Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 0,
+      "w_mradps": 0,
+      "left_pwm": 0,
+      "right_pwm": 0,
+      "first_last_tel": [
+        636,
+        637
+      ],
+      "first_last_stm_ms": [
+        35706,
+        35806
+      ],
+      "first_last_seq": [
+        3792115114,
+        3792115115
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:26.205Z",
+      "last_pc_time": "2026-12-13T11:23:28.655Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 0,
+      "w_mradps": 500,
+      "left_pwm": -200,
+      "right_pwm": 200,
+      "first_last_tel": [
+        638,
+        662
+      ],
+      "first_last_stm_ms": [
+        35906,
+        38306
+      ],
+      "first_last_seq": [
+        3792115116,
+        3792115143
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:28.716Z",
+      "last_pc_time": "2026-12-13T11:23:28.775Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 0,
+      "w_mradps": 0,
+      "left_pwm": 0,
+      "right_pwm": 0,
+      "first_last_tel": [
+        663,
+        663
+      ],
+      "first_last_stm_ms": [
+        38406,
+        38406
+      ],
+      "first_last_seq": [
+        3792115145,
+        3792115145
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:28.845Z",
+      "last_pc_time": "2026-12-13T11:23:28.955Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 0,
+      "w_mradps": 500,
+      "left_pwm": -200,
+      "right_pwm": 200,
+      "first_last_tel": [
+        664,
+        665
+      ],
+      "first_last_stm_ms": [
+        38506,
+        38606
+      ],
+      "first_last_seq": [
+        3792115146,
+        3792115147
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:29.015Z",
+      "last_pc_time": "2026-12-13T11:23:29.135Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 0,
+      "w_mradps": 0,
+      "left_pwm": 0,
+      "right_pwm": 0,
+      "first_last_tel": [
+        666,
+        667
+      ],
+      "first_last_stm_ms": [
+        38706,
+        38806
+      ],
+      "first_last_seq": [
+        3792115148,
+        3792115150
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:29.194Z",
+      "last_pc_time": "2026-12-13T11:23:29.256Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 0,
+      "w_mradps": 500,
+      "left_pwm": -200,
+      "right_pwm": 200,
+      "first_last_tel": [
+        668,
+        668
+      ],
+      "first_last_stm_ms": [
+        38906,
+        38906
+      ],
+      "first_last_seq": [
+        3792115151,
+        3792115151
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:29.315Z",
+      "last_pc_time": "2026-12-13T11:23:29.437Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 0,
+      "w_mradps": 0,
+      "left_pwm": 0,
+      "right_pwm": 0,
+      "first_last_tel": [
+        669,
+        670
+      ],
+      "first_last_stm_ms": [
+        39006,
+        39106
+      ],
+      "first_last_seq": [
+        3792115152,
+        3792115153
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:29.504Z",
+      "last_pc_time": "2026-12-13T11:23:29.568Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 0,
+      "w_mradps": 500,
+      "left_pwm": -200,
+      "right_pwm": 200,
+      "first_last_tel": [
+        671,
+        671
+      ],
+      "first_last_stm_ms": [
+        39206,
+        39206
+      ],
+      "first_last_seq": [
+        3792115154,
+        3792115154
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:29.635Z",
+      "last_pc_time": "2026-12-13T11:23:29.872Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 0,
+      "w_mradps": 0,
+      "left_pwm": 0,
+      "right_pwm": 0,
+      "first_last_tel": [
+        672,
+        674
+      ],
+      "first_last_stm_ms": [
+        39307,
+        39507
+      ],
+      "first_last_seq": [
+        3792115156,
+        3792115158
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:29.925Z",
+      "last_pc_time": "2026-12-13T11:23:29.925Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 0,
+      "w_mradps": 500,
+      "left_pwm": -200,
+      "right_pwm": 200,
+      "first_last_tel": [
+        675,
+        675
+      ],
+      "first_last_stm_ms": [
+        39607,
+        39607
+      ],
+      "first_last_seq": [
+        3792115159,
+        3792115159
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:29.985Z",
+      "last_pc_time": "2026-12-13T11:23:30.933Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 0,
+      "w_mradps": 0,
+      "left_pwm": 0,
+      "right_pwm": 0,
+      "first_last_tel": [
+        676,
+        685
+      ],
+      "first_last_stm_ms": [
+        39707,
+        40607
+      ],
+      "first_last_seq": [
+        3792115160,
+        3792115171
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:31.000Z",
+      "last_pc_time": "2026-12-13T11:23:35.253Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 0,
+      "w_mradps": 500,
+      "left_pwm": -200,
+      "right_pwm": 200,
+      "first_last_tel": [
+        686,
+        728
+      ],
+      "first_last_stm_ms": [
+        40707,
+        44907
+      ],
+      "first_last_seq": [
+        3792115173,
+        3792115221
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:35.323Z",
+      "last_pc_time": "2026-12-13T11:23:35.492Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 0,
+      "w_mradps": 0,
+      "left_pwm": 0,
+      "right_pwm": 0,
+      "first_last_tel": [
+        729,
+        731
+      ],
+      "first_last_stm_ms": [
+        45007,
+        45207
+      ],
+      "first_last_seq": [
+        3792115222,
+        3792115224
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:35.555Z",
+      "last_pc_time": "2026-12-13T11:23:36.742Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 100,
+      "w_mradps": 0,
+      "left_pwm": 144,
+      "right_pwm": 150,
+      "first_last_tel": [
+        732,
+        743
+      ],
+      "first_last_stm_ms": [
+        45307,
+        46407
+      ],
+      "first_last_seq": [
+        3792115225,
+        3792115239
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:36.810Z",
+      "last_pc_time": "2026-12-13T11:23:36.922Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 0,
+      "w_mradps": 0,
+      "left_pwm": 0,
+      "right_pwm": 0,
+      "first_last_tel": [
+        744,
+        745
+      ],
+      "first_last_stm_ms": [
+        46507,
+        46607
+      ],
+      "first_last_seq": [
+        3792115240,
+        3792115241
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:36.982Z",
+      "last_pc_time": "2026-12-13T11:23:39.024Z",
+      "state": "ARMED",
+      "reason": "NONE",
+      "vx_mmps": 0,
+      "w_mradps": -500,
+      "left_pwm": 200,
+      "right_pwm": -200,
+      "first_last_tel": [
+        746,
+        766
+      ],
+      "first_last_stm_ms": [
+        46707,
+        48707
+      ],
+      "first_last_seq": [
+        3792115243,
+        3792115267
+      ]
+    },
+    {
+      "first_pc_time": "2026-12-13T11:23:39.083Z",
+      "last_pc_time": "2026-12-13T11:24:02.835Z",
+      "state": "DISARMED",
+      "reason": "DISARM",
+      "vx_mmps": 0,
+      "w_mradps": 0,
+      "left_pwm": 0,
+      "right_pwm": 0,
+      "first_last_tel": [
+        767,
+        1005
+      ],
+      "first_last_stm_ms": [
+        48807,
+        72607
+      ],
+      "first_last_seq": [
+        3792115268,
+        3792115268
+      ]
+    }
+  ]
+}

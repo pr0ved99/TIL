@@ -1,0 +1,91 @@
+{
+  "status_rows": 2468,
+  "duration_s": 148.077,
+  "topics": {
+    "/wheel/odom": 1482,
+    "/joint_states": 1482,
+    "/tf": 4439,
+    "/tmr_motion/estimate": 4446,
+    "/imu/data": 1479,
+    "/odom": 4439,
+    "/c1_live/scan": 1402,
+    "/c1_live/front_range": 1402
+  },
+  "odom_tf_match": true,
+  "odom_hz": 30.0,
+  "peak_odom_gap_ms": 37.225,
+  "scans": {
+    "first": 1,
+    "last": 1425,
+    "received": 1402,
+    "missing": 23,
+    "bracketed": 1395,
+    "hz": 9.856,
+    "max_gap_ms": 650.965,
+    "during_turn": 17,
+    "turn_bracketed": 17,
+    "missing_during_turn": 0
+  },
+  "turn": {
+    "tel_seconds": 1.7,
+    "delta_counts": [
+      -1544,
+      1080
+    ],
+    "wheel_geometry_deg": 55.823,
+    "ekf_deg": 50.692,
+    "ekf_shift_m": 0.0193,
+    "scan_alignment": {
+      "seed_deg": 54.0,
+      "yaw_deg": 53.613,
+      "xy_m": [
+        -0.0201,
+        -0.0095
+      ],
+      "kept": 393,
+      "total": 492
+    },
+    "yaw_difference_deg": -2.921,
+    "scan_counts": [
+      30,
+      30
+    ],
+    "points": [
+      10870,
+      10770
+    ],
+    "body": {
+      "median_cm": 34.354,
+      "p90_cm": 97.45
+    },
+    "odom": {
+      "median_cm": 2.137,
+      "p90_cm": 7.962
+    }
+  },
+  "timeout": {
+    "pc_gyro_gap_ms": 250.048397,
+    "gyro_seq": [
+      129,
+      129,
+      130,
+      131
+    ],
+    "stm_gyro_ms": [
+      205399,
+      205399,
+      205499,
+      205598
+    ],
+    "ws_gap_ms": 178.87,
+    "next_ws_ms": 0.394
+  },
+  "unrecorded": {
+    "snapshot_interval_s": 26.32,
+    "delta_counts": [
+      3256,
+      3071
+    ],
+    "mean_track_m": 0.27368
+  }
+}

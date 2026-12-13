@@ -31,6 +31,7 @@
 #include "motor_output.h"
 #include "encoder_speed.h"
 #include <stdio.h>
+#include <string.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -46,12 +47,16 @@
 #define MOTOR_OUTPUT_PIN_TEST_ENABLED       0U
 #define MOTOR_FAULT_INJECTION_TEST_ENABLED  0U
 
-#ifndef TMR_SENSOR_LINK_BENCH_ENABLED
-#error "Select the sensor link mode in main.h"
-#endif
-#if TMR_SENSOR_LINK_BENCH_ENABLED && \
+_Static_assert(TMR_SENSOR_LINK_BENCH_ENABLED == 0U || TMR_SENSOR_LINK_BENCH_ENABLED ==1U,
+               "Invalid drive inhibit setting");
+_Static_assert(TMR_GYRO_STREAM_ENABLED == 0U || TMR_GYRO_STREAM_ENABLED == 1U,
+               "Invalid gyro stream setting");
+_Static_assert(TMR_LINK_DIAGNOSTICS_ENABLED == 0U || TMR_LINK_DIAGNOSTICS_ENABLED == 1U,
+               "Invalid link diagnostic setting");
+
+#if (TMR_SENSOR_LINK_BENCH_ENABLED || TMR_GYRO_STREAM_ENABLED || TMR_LINK_DIAGNOSTICS_ENABLED) && \
     (TMR_ADC_BENCH_ENABLED || MOTOR_OUTPUT_PIN_TEST_ENABLED || MOTOR_FAULT_INJECTION_TEST_ENABLED)
-#error "Sensor link bench requires ADC and motor tests off"
+#error "Sensor link requires ADC and motor test off"
 #endif
 
 #define MOTOR_OUTPUT_PIN_TEST_DUTY_PERMILLE 100U
@@ -398,7 +403,19 @@ static void motor_output_pin_test_process(void){
         Error_Handler();
     }
 }
-#if TMR_ADC_BENCH_ENABLED || TMR_SENSOR_LINK_BENCH_ENABLED
+#if TMR_LINK_DIAGNOSTICS_ENABLED
+static uint32_t link_gyro_count, link_usb_errors;
+#if TMR_GYRO_STREAM_ENABLED
+enum { LINK_USB_DEPTH = 27 };
+static struct {
+  uint8_t data[112];
+  uint16_t length;
+} link_usb_gyro[LINK_USB_DEPTH];
+static unsigned link_usb_head, link_usb_count;
+#endif
+#endif
+
+#if TMR_ADC_BENCH_ENABLED || TMR_GYRO_STREAM_ENABLED
 static uint16_t imu_packet_length(const uint8_t *header)
 {
   return (uint16_t)(header[0] | ((uint16_t)(header[1] & 0x7FU) << 8));
@@ -480,7 +497,6 @@ static void imu_boot_emit(uint32_t block)
   }
 }
 #else
-static uint32_t link_gyro_count;
 
 void I2C1_EV_IRQHandler(void) { HAL_I2C_EV_IRQHandler(&hi2c1); }
 void I2C1_ER_IRQHandler(void) { HAL_I2C_ER_IRQHandler(&hi2c1); }
@@ -550,7 +566,7 @@ static const char *imu_poll_gyro(uint32_t *last_report_ms)
 
   if (cursor == end) {
     static uint8_t header[4];
-#if TMR_SENSOR_LINK_BENCH_ENABLED
+#if TMR_GYRO_STREAM_ENABLED
     uint16_t length = 0U;
     const char *error = link_read_packet(header, packet, sizeof packet, &length);
     if (error || length == 0U) {
@@ -605,25 +621,29 @@ static const char *imu_poll_gyro(uint32_t *last_report_ms)
     }
 
     static char line[112];
-#if TMR_SENSOR_LINK_BENCH_ENABLED
-    if (HAL_UART_GetState(&huart2) != HAL_UART_STATE_READY) {
-      return NULL;
-    }
-#endif
     int n = snprintf(line, sizeof line,
-                     "IMU_GYRO,rx_ms=%lu,seq=%u,x_mrad_s=%ld,y_mrad_s=%ld,z_mrad_s=%ld\r\n",
-                     (unsigned long)rx_ms, (unsigned)report[1],
-                     imu_gyro_mrad_s(report + 4), imu_gyro_mrad_s(report + 6),
-                     imu_gyro_mrad_s(report + 8));
+                    "IMU_GYRO,rx_ms=%lu,seq=%u,x_mrad_s=%ld,y_mrad_s=%ld,z_mrad_s=%ld\r\n",
+                    (unsigned long)rx_ms, (unsigned)report[1],
+                    imu_gyro_mrad_s(report + 4), imu_gyro_mrad_s(report + 6),
+                    imu_gyro_mrad_s(report + 8));
     if (n <= 0 || (size_t)n >= sizeof line) {
       return "uart_format";
     }
-#if TMR_SENSOR_LINK_BENCH_ENABLED
-    if (HAL_UART_Transmit_IT(&huart2, (uint8_t *)line, (uint16_t)n) != HAL_OK) {
-      return "uart_write";
-    }
+#if TMR_GYRO_STREAM_ENABLED
     uart_mvp_queue_gyro(line, (uint16_t)n, rx_ms);
+#if TMR_LINK_DIAGNOSTICS_ENABLED
+    _Static_assert(sizeof line <= sizeof link_usb_gyro[0].data, "USB slot too small");
     ++link_gyro_count;
+    if (link_usb_count == LINK_USB_DEPTH) {
+      link_usb_head = (link_usb_head + 1U) % LINK_USB_DEPTH;
+      --link_usb_count;
+      ++link_usb_errors;
+    }
+    unsigned tail = (link_usb_head + link_usb_count) % LINK_USB_DEPTH;
+    memcpy(link_usb_gyro[tail].data, line, (size_t)n);
+    link_usb_gyro[tail].length = (uint16_t)n;
+    ++link_usb_count;
+#endif
 #else
     if (HAL_UART_Transmit(&huart2, (uint8_t *)line, (uint16_t)n, 15U) != HAL_OK) {
       return "uart_write";
@@ -636,8 +656,27 @@ static const char *imu_poll_gyro(uint32_t *last_report_ms)
   }
   return NULL;
 }
-#if TMR_SENSOR_LINK_BENCH_ENABLED
+#endif
+
+#if TMR_GYRO_STREAM_ENABLED
 static const char *link_error;
+
+static void link_sensor_process(uint32_t *last_gyro)
+{
+  if (!link_error) {
+    link_error = imu_poll_gyro(last_gyro);
+    if (!link_error && HAL_GetTick() - *last_gyro >= 1000U) {
+      link_error = "no_report_1s";
+    }
+    if (link_error) {
+      HAL_NVIC_DisableIRQ(I2C1_EV_IRQn);
+      HAL_NVIC_DisableIRQ(I2C1_ER_IRQn);
+    }
+  }
+}
+#endif
+
+#if TMR_LINK_DIAGNOSTICS_ENABLED
 static uint32_t link_poll_max_ms, link_enc_max_ms;
 
 static void link_measure_gaps(void)
@@ -656,13 +695,32 @@ static void link_measure_gaps(void)
   last_enc = s_encoder_last_publish_ms;
 }
 
-static void link_sensor_process(uint32_t *last_gyro)
+static void link_diagnostics_process(void)
 {
   static char line[224];
-  static uint32_t last_enc_ms, seq, usb_errors;
+  static uint32_t last_enc_ms, seq;
   uint32_t now = HAL_GetTick();
-  if (now - last_enc_ms >= 100U &&
-      HAL_UART_GetState(&huart2) == HAL_UART_STATE_READY) {
+  if (HAL_UART_GetState(&huart2) != HAL_UART_STATE_READY) {
+    return;
+  }
+
+#if TMR_GYRO_STREAM_ENABLED
+  if (link_usb_count != 0U) {
+    uint16_t length = link_usb_gyro[link_usb_head].length;
+    memcpy(line, link_usb_gyro[link_usb_head].data, length);
+    link_usb_head = (link_usb_head + 1U) % LINK_USB_DEPTH;
+    --link_usb_count;
+    if (HAL_UART_Transmit_IT(&huart2, (uint8_t *)line, length) != HAL_OK) {
+      ++link_usb_errors;
+    }
+    return;
+  }
+  const char *imu = link_error ? link_error : (link_gyro_count ? "OK" : "WAIT");
+#else
+  const char *imu = "OFF";
+#endif
+
+  if (now - last_enc_ms >= 100U) {
     last_enc_ms = now;
     uint32_t raw3 = __HAL_TIM_GET_COUNTER(&htim3);
     uint32_t raw5 = __HAL_TIM_GET_COUNTER(&htim5);
@@ -672,28 +730,14 @@ static void link_sensor_process(uint32_t *last_gyro)
         (unsigned long)++seq, (unsigned long)now,
         (unsigned long)raw3, (unsigned long)raw5,
         (unsigned long)link_poll_max_ms, (unsigned long)link_enc_max_ms,
-        (unsigned long)link_gyro_count, link_error ? link_error :
-        (link_gyro_count ? "OK" : "WAIT"), (unsigned long)usb_errors);
+        (unsigned long)link_gyro_count, imu, (unsigned long)link_usb_errors);
     if (n <= 0 || (size_t)n >= sizeof line ||
         HAL_UART_Transmit_IT(&huart2, (uint8_t *)line, (uint16_t)n) != HAL_OK) {
-      ++usb_errors;
-    }
-  }
-
-  if (!link_error) {
-    link_error = imu_poll_gyro(last_gyro);
-    if (!link_error && HAL_GetTick() - *last_gyro >= 1000U) {
-      link_error = "no_report_1s";
-    }
-    if (link_error) {
-      HAL_NVIC_DisableIRQ(I2C1_EV_IRQn);
-      HAL_NVIC_DisableIRQ(I2C1_ER_IRQn);
+      ++link_usb_errors;
     }
   }
 }
 #endif
-#endif
-
 /* USER CODE END 0 */
 
 /**
@@ -735,7 +779,7 @@ int main(void)
   MX_TIM2_Init();
   MX_I2C1_Init();
   /* USER CODE BEGIN 2 */
-#if TMR_ADC_BENCH_ENABLED || TMR_SENSOR_LINK_BENCH_ENABLED
+#if TMR_ADC_BENCH_ENABLED || TMR_GYRO_STREAM_ENABLED
   char imu_line[96];
   int imu_len;
   static uint8_t boot_packet[276];
@@ -746,22 +790,45 @@ int main(void)
   bool active_gyro = false;
   const char *wait_error = NULL;
   size_t error_bytes = 0U;
+  bool reset_sent = false;
   uint32_t wait_start = HAL_GetTick();
 
   while (!(reset_seen && init_seen) && !active_gyro) {
     uint32_t elapsed = HAL_GetTick() - wait_start;
-    if (first_packet && elapsed >= 500U) {
-      wait_error = saw_int ? "first_packet_timeout" : "first_int_timeout";
-      break;
+    bool pending = HAL_GPIO_ReadPin(IMU_INT_GPIO_Port, IMU_INT_Pin) == GPIO_PIN_RESET;
+    if (first_packet && elapsed >= 500U && (saw_int || !pending)) {
+      if (reset_sent) {
+        wait_error = saw_int ? "reset_advert_timeout" : "reset_int_timeout";
+        break;
+      }
+      if (saw_int || !TMR_GYRO_STREAM_ENABLED) {
+        wait_error = saw_int ? "first_packet_timeout" : "first_int_timeout";
+        break;
+      }
+
+      /* INT가 한 번도 없을 때만 채널 1로 BNO085 리셋을 한 번 요청한다. */
+      uint8_t request[] = {5U, 0U, 1U, 0U, 1U};
+      if (HAL_I2C_Master_Transmit(&hi2c1, 0x4BU << 1, request,
+                                  sizeof request, 100U) != HAL_OK) {
+        wait_error = "reset_tx_fail";
+        break;
+      }
+      reset_sent = true;
+      wait_start = HAL_GetTick();
+      imu_boot_save("reset_tx_ok", wait_start, request, sizeof request, false);
+      static uint8_t note[] = "IMU_RECOVERY,first_int_timeout,reset_tx_ok\r\n";
+      (void)HAL_UART_Transmit(&huart2, note, sizeof note - 1U, 20U);
+      continue;
     }
     if (elapsed >= 1000U) {
       wait_error = "ready_timeout";
       break;
     }
-    if (HAL_GPIO_ReadPin(IMU_INT_GPIO_Port, IMU_INT_Pin) == GPIO_PIN_SET) {
+    if (!pending) {
       HAL_Delay(1U);
       continue;
     }
+
 
     /* 한 트랜잭션으로 읽고, 헤더 길이까지만 사용한다. */
     saw_int = true;
@@ -776,11 +843,29 @@ int main(void)
     if (length == 0U || length == 4U) {
       continue;
     }
+    /* 기동 직후 앞부분이 없는 채널 3 조각은 표본으로 쓰지 않는다. */
+    if (TMR_GYRO_STREAM_ENABLED && first_packet && !reset_sent &&
+        length >= 5U && length <= sizeof boot_packet &&
+        boot_packet[2] == 3U && (boot_packet[1] & 0x80U) != 0U) {
+      imu_boot_save("skip_cont", rx_ms, boot_packet, 4U, false);
+      imu_len = snprintf(imu_line, sizeof imu_line,
+                         "IMU_SKIP,ch=3,len=%u,seq=%u\r\n",
+                         (unsigned)length, (unsigned)boot_packet[3]);
+      if (imu_len > 0 && (size_t)imu_len < sizeof imu_line) {
+        (void)HAL_UART_Transmit(&huart2, (uint8_t *)imu_line, (uint16_t)imu_len, 20U);
+      }
+      continue;
+    }
     if (length < 5U || length > sizeof boot_packet || (boot_packet[1] & 0x80U)) {
       error_bytes = 4U;
       wait_error = "ready_packet_format";
       break;
     }
+    /* 리셋 뒤에는 이전 보고서를 건너뛰고 새 기동 광고부터 읽는다. */
+    if (reset_sent && first_packet && 
+        (boot_packet[2] != 0U || boot_packet[4] != 0U)) {
+        continue;
+      }
     if (first_packet) {
       imu_boot_save("first_rx", rx_ms, boot_packet, length, false);
       imu_len = snprintf(imu_line, sizeof imu_line,
@@ -1087,7 +1172,7 @@ int main(void)
 
     Error_Handler();
   }
-#if TMR_SENSOR_LINK_BENCH_ENABLED
+#if TMR_GYRO_STREAM_ENABLED
   if (gyro_stream_enabled) {
     HAL_NVIC_SetPriority(I2C1_EV_IRQn, 1U, 0U);
     HAL_NVIC_SetPriority(I2C1_ER_IRQn, 1U, 0U);
@@ -1110,12 +1195,15 @@ int main(void)
     /* USER CODE BEGIN 3 */
     encoder_speed_log_process();
     motor_output_pin_test_process();
-#if TMR_SENSOR_LINK_BENCH_ENABLED
+#if TMR_LINK_DIAGNOSTICS_ENABLED
     link_measure_gaps();
 #endif
     uart_mvp_process();
-#if TMR_SENSOR_LINK_BENCH_ENABLED
+#if TMR_GYRO_STREAM_ENABLED
     link_sensor_process(&gyro_last_report_ms);
+#endif
+#if TMR_LINK_DIAGNOSTICS_ENABLED
+    link_diagnostics_process();
 #endif
   }
   /* USER CODE END 3 */

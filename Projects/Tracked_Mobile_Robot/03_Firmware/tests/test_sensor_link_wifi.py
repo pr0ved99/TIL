@@ -147,14 +147,15 @@ def esp_unit(source):
     return esp + ESP_LOOP
 
 
-def prepare_stm(d, core=CORE):
+def prepare_stm(d, core=CORE, *, expected_bench=1):
     src=(core/'Src/main.c').read_text()
     (d/'functions.inc').write_text('\n'.join(section(src,x) for x in ('Includes','PD','PV','PFP','0','4')))
     (d/'start.inc').write_text(section(src,'1')+section(src,'2'))
     (d/'step.inc').write_text(section(src,'3').rstrip()[:-1])
     (d/'stm32f4xx_hal.h').touch()
     (d/'main.h').write_bytes((core/'Inc/main.h').read_bytes())
-    assert '#define TMR_SENSOR_LINK_BENCH_ENABLED 1U' in (d/'main.h').read_text()
+    assert expected_bench in (0, 1)
+    assert f'#define TMR_SENSOR_LINK_BENCH_ENABLED {expected_bench}U' in (d/'main.h').read_text()
     for mod in MODULES:
         for folder,ext in (('Src','.c'),('Inc','.h')):
             (d/(mod+ext)).write_bytes((core/folder/(mod+ext)).read_bytes())
