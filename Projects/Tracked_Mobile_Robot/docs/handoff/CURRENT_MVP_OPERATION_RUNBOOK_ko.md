@@ -1,6 +1,6 @@
 # 현재 MVP 운용·재현 절차
 
-**12/14 현재**　S0 잠금·S1 OFF, LiPo·BX100·USB 허브 분리, 두 보드 소등·LiDAR와 궤도 정지. JP5 E5V·보드용 2핀 두 개 연결 유지. 이 구성에서 USB 전원을 추가하지 않는다. 주행 차단 0U, 자이로·진단 각 1U다. SENSOR-LINK-21은 차체를 구동하지 않고 조종 창과 기록기의 실제 도착 시각을 동시에 확인하는 단계다. [조건과 판정](../verification/53_Room_Map_and_WiFi_2026-12-14_ko.md) · [인수인계](CURRENT_SESSION_CONTEXT.md)
+**12/15 현재**　S0 잠금·S1 OFF, LiPo·BX100·USB 허브 분리, 두 보드 소등·LiDAR와 궤도 정지. JP5 E5V·보드용 2핀 두 개 연결 유지. 실제 전원 경로 확인 전에는 USB를 추가하지 않는다. 주행 차단 0U, 자이로·진단 각 1U다. 21회차 수신 대조와 22회차 무구동 해제를 마쳤다. 저속 시험 화면은 사용자 빌드 완료, 플래시 전이다. 다음은 전원 구성 확인과 사용자 ESP32 단독 플래시 후 무구동 화면 점검이다. [검증 54](../verification/54_ROOM02_and_Low_Speed_Build_2026-12-15_ko.md) · [인수인계](CURRENT_SESSION_CONTEXT.md)
 
 ### 이전 회차 기록
 

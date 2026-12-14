@@ -1,5 +1,7 @@
 # SENSOR-LINK-03 · BNO085 각속도를 Wi-Fi 상태에 싣기
 
+**12/15 안내**　아래 수정 절차와 행 번호는 해당 회차의 기록이다. 재입력하지 않는다. 현재 [자이로 수신](../esp32_wifi_link/main/wifi_link_main.c#L2925)과 [상태 작성](../esp32_wifi_link/main/wifi_link_main.c#L1130)을 참조한다.
+
 2026-12-13 · **[두 보드 빌드·플래시 및 정지 상태 실물 수신 통과](../../assets/logs/sensor_design/2026-12-13_sensor_link_03/README.md)**. 아래 1~9번은 수정 이력이야. 다시 입력할 필요 없어. 이전 단계의 [엔코더 수신](../../assets/logs/sensor_design/2026-12-13_sensor_link_02/README.md)에 자이로 전달을 추가했어.
 
 ## 데이터가 가는 길
@@ -10,7 +12,7 @@ BNO085 → STM32에서 세 축을 mrad/s로 변환
              └─ USART1 → ESP32 UART1 → 공유기 → PC의 /ws 또는 /api/status
 ```
 
-[기존 TEL 해석기](../esp32_wifi_link/main/wifi_link_main.c#L1699)는 필드가 정확히 20개인지 확인해. 이 형식은 유지해. 자이로는 USB에 이미 보내는 한 줄을 그대로 사용해. UART1을 공유하면서도 엔코더와 자이로가 각자 새 표본이 생긴 시각과 순번을 유지할 수 있어.
+[기존 TEL 해석기](../esp32_wifi_link/main/wifi_link_main.c#L1937-L1959)는 필드가 정확히 20개인지 확인해. 이 형식은 유지해. 자이로는 USB에 이미 보내는 한 줄을 그대로 사용해. UART1을 공유하면서도 엔코더와 자이로가 각자 새 표본이 생긴 시각과 순번을 유지할 수 있어.
 
 ```text
 IMU_GYRO,rx_ms=1250,seq=7,x_mrad_s=1000,y_mrad_s=-1000,z_mrad_s=500

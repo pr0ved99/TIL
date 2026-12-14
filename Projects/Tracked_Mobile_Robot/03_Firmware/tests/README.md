@@ -1,5 +1,7 @@
 # Firmware Safety Contract Tests
 
+**12/15 PC 재검사**　[35회차 저장본](../../assets/logs/sensor_design/2026-12-15_sensor_link_35/README.md)에서 PAGE 다음의 빈 줄을 허용하도록 세 검사기의 추출 경계를 조정했다. 호스트 정상 24조합과 중단 45건, 일반·곡선 입력 대조는 중복 항목이 있다. 실물 플래시와 제동 거리는 미확인이다.
+
 **12/14 검사 구분**　[저장본과 임시 복사본 검사](../../assets/logs/sensor_design/2026-12-14_sensor_link_20/host_checks.py)는 기본 PC 컴파일러와 Node.js로 실행한다. 주행 차단 0U는 WASD 검사에 `--expected-bench 0`을 준다. 과거 무구동 계약은 1U를 요구하므로 임시 복사본만 변경한다. [검사 결과와 적용 범위](../../assets/logs/sensor_design/2026-12-14_sensor_link_20/README.md)
 
 [기능과 검증 그림 교재](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Sensor_Link_ko.pdf) · [실물 확인 범위](../../docs/verification/52_Wireless_Sensor_Link_and_Partial_Map_2026-12-13_ko.md)

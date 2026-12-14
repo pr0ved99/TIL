@@ -1,8 +1,34 @@
 # Tracked Mobile Robot Project Memory
 
+**12/15 마감**　ESP32가 제공하는 화면에서 JS를 실행하는 주체는 PC 브라우저다. STM32 PWM 상한과 PID는 유지한다. 다음은 전원 경로 확인과 사용자 ESP32 플래시 후 무구동 확인이다.
+
+[21~35회차 결과와 한계](docs/verification/54_ROOM02_and_Low_Speed_Build_2026-12-15_ko.md) · [PCB 수령·검수](docs/verification/51_RevA3_First_Board_Inspection_ko.md) · [일정](docs/plans/2026-11-27_TMR_Daily_Plan_ko.md)
+
+### 회차별 기록
+
+**12/15 새벽 · [SENSOR-LINK-35](assets/logs/sensor_design/2026-12-15_sensor_link_35/README.md)**　[ESP32 저속 시험 화면](assets/logs/sensor_design/2026-12-15_sensor_link_35/preview.png) · [교체 코드](assets/logs/sensor_design/2026-12-15_sensor_link_35/PAGE.c.txt)　PC에서 정상 24개 조합과 중단·오류 45개를 확인했다. 사용자가 PAGE를 반영했고 저장본 PC 검사를 통과했다. ESP-IDF 빌드 성공, 앱 파티션 12% 여유. 플래시와 실물 시험은 남았다.
+
+**12/15 새벽 · [SENSOR-LINK-34](assets/logs/sensor_design/2026-12-15_sensor_link_34/README.md)**　[모의 화면](assets/logs/sensor_design/2026-12-15_sensor_link_34/preview.png)　정지 출발·출력 하향의 정상 24개 조합과 예외 29개를 PC에서 검증했다. 이 모형을 바탕으로 35회차 조종 화면을 설계했다.
+
+**12/14 밤 · [SENSOR-LINK-33](assets/logs/sensor_design/2026-12-14_sensor_link_33/README.md)**　[출발과 회전 유지 비교](assets/logs/sensor_design/2026-12-14_sensor_link_33/speed.png)　5%에서 정지 후 출발한 근거가 부족하다. 기존 직진 입력의 좌우 출력을 양방향 100단계씩 계산했다. 실물 적용은 보류한다.
+
+**12/14 밤 · [SENSOR-LINK-32](assets/logs/sensor_design/2026-12-14_sensor_link_32/README.md)**　[궤도와 차체 속도 비교](assets/logs/sensor_design/2026-12-14_sensor_link_32/compare.html)　전진 100 mm/s 요청에서 엔코더 81.5, LiDAR 80.9 mm/s가 중앙값이었다. 회전 중 밀림과 안쪽 궤도 카운트 정체를 구분했다. PC 후보의 실물 적용은 보류한다.
+
+**12/14 밤 · [SENSOR-LINK-31](assets/logs/sensor_design/2026-12-14_sensor_link_31/README.md)**　[Nav2 입력과 PWM 방향 비교](assets/logs/sensor_design/2026-12-14_sensor_link_31/compare.html)　PC에서 7회 주행의 이동 입력 844개를 530개 CMD로 변환하고 취소·갱신 중단·재연결을 모사했다. 일부 조합에서 궤도 목표와 PWM 부호가 반대여서 PC 후보에서 차단했다. 실물 전송은 보류한다.
+
+**12/14 밤 · [SENSOR-LINK-30](assets/logs/sensor_design/2026-12-14_sensor_link_30/README.md)**　[취소 전후 비교](assets/logs/sensor_design/2026-12-14_sensor_link_30/compare.html)　가상 주행 6회 중 2회에서 취소 후 전진 값이 다시 나왔다. 최종 출력을 먼저 닫아 Gazebo 쪽에서 받은 취소 후 명령 549개 모두 0을 확인했다.
+
+**12/14 밤 · [ROOM-02 비교 화면](assets/logs/sensor_design/2026-12-14_sensor_link_29/compare.html)**　[밀림 보정 후보](assets/logs/sensor_design/2026-12-14_room_02_slip/README.md)로 회전 구간 SLAM과 AMCL 간 최대 차이가 18.63 → 2.80 cm로 줄었다. [29회차 Nav2 가상 주행](assets/logs/sensor_design/2026-12-14_sensor_link_29/README.md)은 별도로 3회 도착, 평균 오차 2.85 cm였다. 취소 직후 전진 명령 1건이 더 관측됐다. 실물 적용은 보류한다.
+
+**12/14 저녁 · [ROOM-02 위치 검증](assets/logs/sensor_design/2026-12-14_room_02_amcl/README.md)**　[회전 중 밀림과 AMCL 비교](assets/logs/sensor_design/2026-12-14_room_02_amcl/compare.html)　같은 주행의 SLAM과 보정본 AMCL 위치 차이 중앙값 2.83 cm, 최대 18.63 cm. [Space 해제 분석](assets/logs/sensor_design/2026-12-14_space/README.md)에서 83.2초는 정지 구간으로 확인했다. 사용자는 Space 후 구동이 차단된다고 설명했다. 별도 재시험은 생략한다.
+
+**12/14 저녁 · [ROOM-02 새 지도](assets/logs/sensor_design/2026-12-14_room_02/README.md)**　[거울과 가림막 보정 전후](assets/logs/sensor_design/2026-12-14_room_02/map.html)　원본·보정본 각각 13,340칸 일치. 방 중앙 경로 계획을 확인했다. 실제 단차선과 정지 여유는 미확인으로 자율주행을 보류한다.　조종 창과 직접 로그가 동시에 열리면 추가 HTTP 조회를 하지 않는다.
+
 **12/14 · [주행 지도와 통신 판정](docs/verification/53_Room_Map_and_WiFi_2026-12-14_ko.md)**　S0 잠금·S1 OFF, LiPo·BX100·USB 허브 분리, 두 보드 소등·LiDAR와 궤도 정지. JP5 E5V·보드용 2핀 두 개 연결 유지. 이 구성에서 USB 전원을 추가하지 않는다. 구동 차단 0U·자이로 송신과 진단 1U. WASD 유지, 긴 곡선은 Q·E·Z·C. 물리 센서 기준 왼쪽 +Y. 실내 첫 지도 저장, Nav2 재로딩과 같은 기록 AMCL 재생 확인. PCB 입고 준비는 병행한다.
 
-**다음**　SENSOR-LINK-21은 차체를 구동하지 않고 조종 창과 기록기의 실제 도착 시각을 동시에 확인하는 단계다. 정지 뒤 408.83 ms 지연과 TCP 순서 이탈 관측. 한쪽 지연 완화는 PC 모의만 확인했다. 양쪽 지연 때 위치 중단 250 ms 유지. [재개 순서](docs/handoff/CURRENT_SESSION_CONTEXT.md)
+**12/14 오후 · [26회차 목표 변경](assets/logs/sensor_design/2026-12-14_sensor_link_26/README.md)**　사용자가 신발장 바닥이 방 바닥보다 **5cm 낮다**고 확인했다. 신발장 쪽 기존 목표는 폐기했다. 단차 시작선의 지도 좌표는 미확인이다. 19회차 원본 지도는 그 목표를 빈 칸으로 표시한다. 지도 위로 60cm, 왼쪽으로 10cm 옮긴 후보와 지도 아래 1m의 임시 금지 구역은 PC 전용이다. 실제 단차 경계와 정지 여유를 포함한 금지 구역을 검증할 때까지 실물 자율주행 보류. 21회차 실물 대조에서 408.83ms 지연 미재현, 원인 미확정. 양쪽 지연 때 위치 중단 250ms 유지.
+
+**[28회차 진행](assets/logs/sensor_design/2026-12-14_sensor_link_28/README.md)**　같은 방 중앙 경로를 3쌍 비교했다. 가상 차체 평균 도착 오차는 바퀴 6.50cm, LiDAR·AMCL 2.36cm였다. 회차별 최대 경로 이탈 평균은 3.26cm에서 4.43cm로 늘었다. 도착 6회·취소 1회 정지 확인. 27회차에서 MPPI 직접 연결은 전진 상한을 초과했다. 기존 속도 제한과 PC 도착 허용치 5cm 유지. 다음 제안은 PC에서 같은 방 중앙 목표를 NavigateToPose로 보내 계획·추종·도착·취소를 연결하는 것이다. [재개 순서](docs/handoff/CURRENT_SESSION_CONTEXT.md)
 
 ### 이전 상태와 지속 적용할 학습 방식
 

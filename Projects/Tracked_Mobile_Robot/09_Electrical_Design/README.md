@@ -1,5 +1,7 @@
 # Electrical Design
 
+**12/14 수령**　RevA.3 미실장 PCB 5장. 외관 이상 없음, 외곽 약 70 × 57 mm 관측. 1호 식별과 접점별 검사 결과는 [입고 시험표](../docs/verification/51_RevA3_First_Board_Inspection_ko.md)에서 관리한다. 설계·제조 검토와 실물 합격 판정은 구분한다.
+
 **[12/13 Rev C 만능기판 전체 배선도](VeroRoute/exports/TMR_Perfboard_RevC_CURRENT.pdf)** · 부품면과 좌우 반전 납땜면에 JLIDAR 전원·UART 네 가닥을 반영했다. JLIDAR 4번은 JENC_1 1번과 한 가닥으로 이어지며 JDBG_UART 직결선은 없다. 3쪽에 핀별 확대도가 있다. [면별 원본 출력과 확인 범위](VeroRoute/exports/README.md)
 
 **12/12 JLIDAR 배선 실측.** [현재 만능기판 원본과 핀표](VeroRoute/README.md) 및 [전원·UART 양면 확대도](VeroRoute/exports/TMR_Perfboard_RevC_LiDAR_Power_UART_2026-12-11.pdf)에 반영한 네 가닥으로 스캔을 수신했다. 엔코더 두 개 연결 시 JLIDAR 유지 전압은 사용자 실측 4.99 V였다. [12/12 기록](../docs/progress/2026-12-12_progress.md)

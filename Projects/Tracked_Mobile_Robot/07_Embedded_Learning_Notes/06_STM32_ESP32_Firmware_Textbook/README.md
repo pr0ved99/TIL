@@ -1,5 +1,17 @@
 # STM32·ESP32 로봇 펌웨어 교과서
 
+## 12/15 보충 실습 · 같은 50 mm/s에서 무엇이 달라질까?
+
+[회전 유지 그래프](../../assets/logs/sensor_design/2026-12-14_sensor_link_33/speed.png) · [조종 화면](../../assets/logs/sensor_design/2026-12-15_sensor_link_35/preview.png) · [코드](../../assets/logs/sensor_design/2026-12-15_sensor_link_35/low_speed.js)
+
+| 읽을 질문 | 찾아볼 근거 |
+|---|---|
+| 처음부터 50과 100에서 50으로 내린 경우의 차이는? | 출발과 회전 유지다. 같은 듀티에서도 시작할 때의 마찰 조건이 다르다. |
+| 왜 ESP32 파일에 JS가 있을까? | ESP32가 PAGE를 제공한다. 브라우저가 키와 상태를 보고 요청을 만든다. ESP32가 권한을 확인한 뒤 STM32에 보낸다. |
+| PWM이 0이면 어디까지 알 수 있을까? | 명령·응답과 보고된 출력까지 확인할 수 있다. 실제 정지는 엔코더와 차체 관찰을 대조한다. |
+
+[35회차 PC 시험](../../assets/logs/sensor_design/2026-12-15_sensor_link_35/README.md)에서 오류 사례 한 줄을 골라 어떤 조건이 시험을 중단시켰는지 확인한다. 빌드한 저속 화면의 실물 시험은 남아 있다.
+
 ## 12/14 보충 실습 · 두 연결과 한 개의 센서 표본
 
 [그림 2쪽](../../assets/logs/sensor_design/2026-12-14_sensor_link_20/TMR_WiFi_AMCL_ko.pdf) · [재현 절차와 코드](../../assets/logs/sensor_design/2026-12-14_sensor_link_20/README.md)　두 경로에서 온 동일 상태를 두 번 적분하면 어떻게 될까? 250 ms 제한을 그대로 두고도 한쪽 지연 때 위치를 유지하는 이유를 살펴본다. 이전 PDF는 12/13 무구동 구성의 교재다.
@@ -14,7 +26,7 @@ HTML을 내려받아 브라우저로 열면 로봇 연결 없이 풀 수 있다.
 | --- | --- | --- |
 | 센서 값은 왜 두 포트로 갈까? | [STM32의 같은 한 줄이 갈라지는 곳](../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L608-L635) | [비교 스크립트](../../assets/logs/sensor_design/2026-12-13_sensor_link_03/compare.py) |
 | TX_OK 뒤에 무엇이 더 필요할까? | [기동 분기](../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L744-L852) | [기동 알림과 첫 표본](../../assets/logs/sensor_design/2026-12-12_bno085/ready_cold_usb_run02/uart.log) |
-| 왜 상태 일곱 줄 중 네 개만 새 값일까? | [ESP 상태 작성](../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L920-L954) | [PC 지연 분석](../../assets/logs/sensor_design/2026-12-13_sensor_link_03/timing.py) |
+| 왜 상태 일곱 줄 중 네 개만 새 값일까? | [ESP 상태 작성](../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L1130-L1164) | [PC 지연 분석](../../assets/logs/sensor_design/2026-12-13_sensor_link_03/timing.py) |
 | 바퀴가 멈춰도 모델이 돌아간 이유는? | [필터 입력 선택](../../05_ROS2_Integration/src/tmr_sim/config/ekf.yaml) | [실차 손회전](../../assets/logs/ros2/2026-12-12_chassis_ekf/live_run01/README.md) |
 
 ## 10/13 기준 교과서

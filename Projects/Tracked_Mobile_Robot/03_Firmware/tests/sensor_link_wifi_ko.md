@@ -1,5 +1,7 @@
 # SENSOR-LINK-02 · 정지 상태에서 엔코더를 Wi-Fi로 받기
 
+**12/15 안내**　아래 수정 절차와 행 번호는 해당 회차의 기록이다. 재입력하지 않는다. 아래 본문의 설정·통신 함수 링크는 [12/15 저장본](../esp32_wifi_link/README.md) 위치에 맞췄다.
+
 2026-12-13 · **[정지 상태 실물 시험 통과](../../assets/logs/sensor_design/2026-12-13_sensor_link_02/README.md)**. ESP32 플래시 후 공유기를 거쳐 PC에서 35.051초 동안 서로 다른 엔코더 표본 353개를 확인했어. STM32 시각 기준 10.000 Hz였고 중간 수신 번호 누락은 없었어. S0 잠금으로 STM32는 `FAULT / ESTOP_ACTIVE`를 유지했고 통신은 `READY`였어.
 
 저장본은 변경 전 파일에서 2873행의 값만 0에서 1로 바뀌었어. [통신 모의시험 6건](../../assets/logs/sensor_design/2026-12-13_sensor_link_02/saved_pc.json)과 [엔코더 해석 9건·화면 8건·공통 화면 46건](../../assets/logs/sensor_design/2026-12-13_sensor_link_02/saved_encoder_pc.json)이 모두 통과했고 입력 전 후보와 결과가 같았어.
@@ -17,18 +19,18 @@
 
 ## 입력 위치와 저장 결과
 
-[wifi_link_main.c 2873행](../esp32_wifi_link/main/wifi_link_main.c#L2873)에서 `#define C1_INFO_BENCH_MODE 3` 바로 아래 한 줄을 다음과 같이 저장했어.
+[wifi_link_main.c의 STM UART 선택](../esp32_wifi_link/main/wifi_link_main.c#L3151)에서 `#define C1_INFO_BENCH_MODE 3` 바로 아래 한 줄을 다음과 같이 저장했어.
 
 ```c
 #define C1_COMBINED_STM_UART 1
 ```
 
-[app_main()](../esp32_wifi_link/main/wifi_link_main.c#L3317)은 모드 3에서 C1과 대시보드를 준비해. 이 값이 0이면 STM32 통신을 건너뛰고, 1이면 UART1과 수신 태스크도 시작해. [C1 태스크](../esp32_wifi_link/main/wifi_link_main.c#L3209)는 첫 스캔 요청을 기다려. 이번에는 스캔을 요청하지 않아.
+[app_main()](../esp32_wifi_link/main/wifi_link_main.c#L3496)은 모드 3에서 C1과 대시보드를 준비해. 이 값이 0이면 STM32 통신을 건너뛰고, 1이면 UART1과 수신 태스크도 시작해. [C1 태스크](../esp32_wifi_link/main/wifi_link_main.c#L3487)는 첫 스캔 요청을 기다려. 이번에는 스캔을 요청하지 않아.
 
 ## 통신을 두 단계로 확인해
 
-1. **왕복 응답** · [ESP32 기동 절차](../esp32_wifi_link/main/wifi_link_main.c#L1884)는 500 ms 기다린 뒤 이전에 덜 전송된 줄을 취소해. 100 ms 후 수신 버퍼를 비우고 `DISARM`을 보내. 순번과 종류가 맞는 `ACK`를 받으면 `PING`을 보내고, 순번이 맞는 `PONG`까지 받으면 `READY`가 돼. 각 요청은 응답당 500 ms, 최초 송신 포함 최대 3회야. 응답이 끝내 없으면 `FAILED`가 돼.
-2. **최신 표본** · STM32가 약 100 ms마다 보내는 `TEL`을 ESP32가 [해석](../esp32_wifi_link/main/wifi_link_main.c#L1699)해서 [상태 JSON](../esp32_wifi_link/main/wifi_link_main.c#L907)에 넣어. 마지막 정상 수신 후 500 ms를 넘으면 `stm_stale=true`가 돼. 화면이 같은 표본을 여러 번 받을 수 있으니 수신률은 `tel_count` 증가량과 경과 시간으로 계산해.
+1. **왕복 응답** · [ESP32 기동 절차](../esp32_wifi_link/main/wifi_link_main.c#L2122)는 500 ms 기다린 뒤 이전에 덜 전송된 줄을 취소해. 100 ms 후 수신 버퍼를 비우고 `DISARM`을 보내. 순번과 종류가 맞는 `ACK`를 받으면 `PING`을 보내고, 순번이 맞는 `PONG`까지 받으면 `READY`가 돼. 각 요청은 응답당 500 ms, 최초 송신 포함 최대 3회야. 응답이 끝내 없으면 `FAILED`가 돼.
+2. **최신 표본** · STM32가 약 100 ms마다 보내는 `TEL`을 ESP32가 [해석](../esp32_wifi_link/main/wifi_link_main.c#L1937)해서 [상태 JSON](../esp32_wifi_link/main/wifi_link_main.c#L1130)에 넣어. 마지막 정상 수신 후 500 ms를 넘으면 `stm_stale=true`가 돼. 화면이 같은 표본을 여러 번 받을 수 있으니 수신률은 `tel_count` 증가량과 경과 시간으로 계산해.
 
 | [PC 모의시험 6건](../../assets/logs/sensor_design/2026-12-13_sensor_link_02/candidate_pc.json) | 관찰 결과 |
 | --- | --- |

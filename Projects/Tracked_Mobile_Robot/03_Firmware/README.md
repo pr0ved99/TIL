@@ -1,6 +1,14 @@
 # 펌웨어 앱과 검사 안내
 
-**12/14 현재 · 구동 가능**　[STM32 설정](stm32_uart_mvp/Core/Inc/main.h#L89-L91)은 센서 시험 구동 차단 0U, 자이로 송신 1U, USB 진단 1U다. ADC 전용 시험은 0U다. ESP32 모드 3·STM UART 1에서 곡선 단축키와 C1을 같이 쓴다. [실물 범위](../docs/verification/53_Room_Map_and_WiFi_2026-12-14_ko.md) · [그림 학습](../assets/logs/sensor_design/2026-12-14_sensor_link_20/TMR_WiFi_AMCL_ko.pdf)
+**12/15 마감**　저속 PAGE를 포함한 ESP-IDF v6.0.2 빌드가 통과했다. 마지막 실물 확인은 기존 곡선 키 버전이다. 새 버전은 플래시 전이다.
+
+[21~35회차 결과와 한계](../docs/verification/54_ROOM02_and_Low_Speed_Build_2026-12-15_ko.md) · [PCB 수령·검수](../docs/verification/51_RevA3_First_Board_Inspection_ko.md) · [일정](../docs/plans/2026-11-27_TMR_Daily_Plan_ko.md)
+
+### 회차별 기록
+
+**12/15 새벽 · [SENSOR-LINK-35](../assets/logs/sensor_design/2026-12-15_sensor_link_35/README.md)**　[ESP32 저속 시험 화면](../assets/logs/sensor_design/2026-12-15_sensor_link_35/preview.png) · [교체 코드](../assets/logs/sensor_design/2026-12-15_sensor_link_35/PAGE.c.txt)　PC에서 정상 24개 조합과 중단·오류 45개를 확인했다. 사용자가 PAGE를 반영했고 저장본 PC 검사를 통과했다. ESP-IDF 빌드 성공, 앱 파티션 12% 여유. 플래시와 실물 시험은 남았다.
+
+**12/14 실물 시험 당시 설정**　[STM32 설정](stm32_uart_mvp/Core/Inc/main.h#L89-L91)은 센서 시험 구동 차단 0U, 자이로 송신 1U, USB 진단 1U다. ADC 전용 시험은 0U다. ESP32 모드 3·STM UART 1에서 곡선 단축키와 C1을 같이 쓴다. [실물 범위](../docs/verification/53_Room_Map_and_WiFi_2026-12-14_ko.md) · [그림 학습](../assets/logs/sensor_design/2026-12-14_sensor_link_20/TMR_WiFi_AMCL_ko.pdf)
 
 ### 초기 무구동 시험
 

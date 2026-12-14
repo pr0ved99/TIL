@@ -1,5 +1,7 @@
 # Component Inventory
 
+**12/14 수령**　RevA.3 미실장 PCB 5장. 외관 이상 없음, 외곽 약 70 × 57 mm 관측. 1호 식별과 접점별 검사 결과는 [입고 시험표](../docs/verification/51_RevA3_First_Board_Inspection_ko.md)에서 관리한다. 설계·제조 검토와 실물 합격 판정은 구분한다.
+
 **12/12 C1 가배치와 배선.** 보유한 RPLIDAR C1을 차체의 JLIDAR와 ESP32-S3 UART2에 연결했다. USB와 공유기 경유 스캔·방향을 확인했다. [실측과 근거](../docs/progress/2026-12-12_progress.md)
 
 11/20 공식 FHAC062923-B 표 대조: F1 **FHAC0002ZXJ30A/32V**, F2 **FHAC0001ZXJA20A/32V**. 설치10A/1A 퓨즈와 명목 비교 충족. 전체 고장 보호협조 PASS와 구분한다.

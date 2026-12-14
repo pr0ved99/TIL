@@ -1,10 +1,16 @@
 # ESP32 Wi-Fi · STM UART 상태와 방향 제어
 
+## 12/15 · 저속 시험 화면 빌드 완료
+
+현재 저장본은 PAGE에 정지 출발·출력 하향 선택을 추가했다. 브라우저에서 JS를 실행하고 기존 ESP32 제어권 검사와 UART를 사용한다. 새 화면은 **플래시 전**이다. 실물에서 확인한 기존 WASD·곡선 키와 구분한다.
+
+VS Code 빌드 버튼이 Ninja를 찾지 못했을 때 `ESP-IDF: Select Current ESP-IDF Version`에서 `v6.0.2`를 다시 선택해 복구했다. [저장본·빌드 근거](../../assets/logs/sensor_design/2026-12-15_sensor_link_35/README.md#ninja) · [재개 조건](../../docs/handoff/CURRENT_SESSION_CONTEXT.md)
+
 ## 12/14 · 무선 조종과 센서 통합
 
-같은 조종 창에서 WASD와 Q·E·Z·C를 사용한다. 상태는 WebSocket, C1은 HTTP로 받는다. 두 상태 연결을 PC에서 함께 읽는 방법은 [PC 모의 검증](../../assets/logs/sensor_design/2026-12-14_sensor_link_20/README.md) 단계다. 실물 주행의 [정지 후 공백](../../docs/verification/53_Room_Map_and_WiFi_2026-12-14_ko.md)과 키 반복 중단을 구분한다.
+같은 조종 창에서 WASD와 Q·E·Z·C를 사용한다. 상태는 WebSocket, C1은 HTTP로 받는다. 두 상태 연결을 함께 읽는 방법은 [PC 모의 검증](../../assets/logs/sensor_design/2026-12-14_sensor_link_20/README.md) 뒤 [실물 3,056쌍](../../assets/logs/sensor_design/2026-12-14_sensor_link_21/README.md)으로 대조했다. 실물 주행의 [정지 후 공백](../../docs/verification/53_Room_Map_and_WiFi_2026-12-14_ko.md)과 키 반복 중단을 구분한다.
 
-[저장된 설정](main/wifi_link_main.c#L2940-L2954)은 모드 3, STM UART 활성이다. C1의 UART2와 STM32의 UART1을 구분한다. Wi-Fi는 매 회전 송신 설정이며 실제 발행률은 회차별로 다르다. 비공개 접속 설정은 저장소에서 제외한다.
+[저장된 설정](main/wifi_link_main.c#L3150-L3164)은 모드 3, STM UART 활성이다. C1의 UART2와 STM32의 UART1을 구분한다. Wi-Fi는 매 회전 송신 설정이며 실제 발행률은 회차별로 다르다. 비공개 접속 설정은 저장소에서 제외한다.
 
 | 모드 | 용도 | 적용 범위 |
 | --- | --- | --- |

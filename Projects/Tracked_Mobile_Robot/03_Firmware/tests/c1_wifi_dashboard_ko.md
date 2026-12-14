@@ -1,10 +1,12 @@
 # C1 10 Hz와 브라우저 조종 화면 동시 실행
 
+**12/15 안내**　아래 수정 절차와 행 번호는 해당 회차의 기록이다. 재입력하지 않는다. 현재 [모드 설정](../esp32_wifi_link/main/wifi_link_main.c#L3150-L3154)과 [기동 분기](../esp32_wifi_link/main/wifi_link_main.c#L3496)는 STM UART를 포함한다. [실물 동시 수신 근거](../../docs/verification/54_ROOM02_and_Low_Speed_Build_2026-12-15_ko.md)
+
 **12/13 이력 안내**　MONITOR 동시 시험은 1,207스캔이다. 이후 STM UART를 활성화했다. [근거](../../docs/verification/52_Wireless_Sensor_Link_and_Partial_Map_2026-12-13_ko.md) 아래는 적용 당시 기록이다. 재입력할 필요가 없다.
 
 2026-12-12 · 당시 ESP32-S3 입력안과 PC 모의 시험
 
-[수정할 wifi_link_main.c](../esp32_wifi_link/main/wifi_link_main.c)에서 아래 구간을 한 묶음으로 입력한다. **현재 파일의 아래쪽부터 위로** 진행하면 다음 위치의 원래 줄 번호를 그대로 쓸 수 있다. 각 코드 칸에는 해당 위치에 들어갈 완성 코드가 있다. 전부 저장한 뒤 `확인해봐`라고 알려주면 실제 저장본을 대조한다.
+[수정할 wifi_link_main.c](../esp32_wifi_link/main/wifi_link_main.c)에서 아래 구간을 한 묶음으로 입력한다. **당시 파일의 아래쪽부터 위로** 진행하면 다음 위치의 원래 줄 번호를 그대로 쓸 수 있다. 각 코드 칸에는 해당 위치에 들어갈 완성 코드가 있다. 전부 저장한 뒤 `확인해봐`라고 알려주면 실제 저장본을 대조한다.
 
 ## 이번 시험의 동작
 

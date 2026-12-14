@@ -1,5 +1,9 @@
 # 53 · 방 지도와 무선 상태 수신 검증
 
+**12/15 후속**　21회차 두 연결 대조와 22회차 속도 0 해제 시험은 완료했다. 아래 재개 조건은 최초 계획이다. [ROOM-02 및 21~35회차 결과](54_ROOM02_and_Low_Speed_Build_2026-12-15_ko.md)
+
+**12/14 저녁 후속 결과**　[ROOM-02](../../assets/logs/sensor_design/2026-12-14_room_02/README.md)에서 한쪽 수신 414.117 ms 공백에도 병합 최대 90.411 ms, 위치 출력 유지가 확인됐다. 정지 뒤 별도 HTTP 요청 직후 기록기 소켓이 종료된 경우는 따로 기록했다. 두 연결 사용 중 상태는 [로컬 조회](../../05_ROS2_Integration/bench/encoder_odom/local_status.py)로 읽는다. 아래는 첫 지도 당시의 판정이다.
+
 2026-12-14　[실물 지도](../../assets/logs/sensor_design/2026-12-14_sensor_link_19/room.png) · [Nav2 지도 ZIP](../../assets/logs/sensor_design/2026-12-14_sensor_link_19/tmr_room_map.zip) · [그림 2쪽](../../assets/logs/sensor_design/2026-12-14_sensor_link_20/TMR_WiFi_AMCL_ko.pdf) · [재현 절차](../../assets/logs/sensor_design/2026-12-14_sensor_link_20/README.md)
 
 **결론**　사용자가 직접 조종한 방의 첫 지도를 저장하고 Nav2에서 읽었다. 같은 주행으로 AMCL 위치 계산도 확인했다. 정지 뒤 상태 수신이 408.83 ms 끊기면서 위치와 지도 갱신이 중단됐다. 한 연결의 지연을 견디는 PC 수신기를 구현했으며 실물 효과는 미확인이다.

@@ -1,5 +1,7 @@
 # Tracked Mobile Robot 포트폴리오 강점과 보강 항목
 
+**12/15 근거 보완**　기존 방 지도에서 사용자 조종 중 AMCL 위치 추적을 확인하고 ROOM-02를 다시 작성했다. 중앙 목표 도착·취소는 가상 주행, 저속 조종 화면은 사용자 빌드까지다. 실물 자율주행 성과는 아직 없다. [실측과 PC 결과 비교](../verification/54_ROOM02_and_Low_Speed_Build_2026-12-15_ko.md)
+
 이 문서는 현재 Tracked Mobile Robot 프로젝트가 포트폴리오로서 어떤 강점을 가지고 있는지, 그리고 시스템 통합 엔지니어 포지션을 더 강하게 어필하기 위해 무엇을 추가하면 좋은지 정리한다.
 
 11/25에 [프로필에서 프로젝트까지 읽는 경로와 README 초안](04_GitHub_to_TMR_README_Proposal_2026-11-25_ko.md)을 제안했다. 근거에 [PA4·VREFINT 실측](../verification/49_PA4_VREFINT_Bench_2026-11-25_ko.md)을 추가했다.
