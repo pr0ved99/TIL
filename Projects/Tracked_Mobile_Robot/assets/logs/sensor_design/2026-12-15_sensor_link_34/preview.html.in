@@ -1,0 +1,89 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>TMR · 저속 시험 미리보기</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f7;color:#192f41;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+main{width:min(1020px,94%);margin:25px auto}header,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{font-size:14px;font-weight:750;color:#05685c}header span{padding:5px 12px;background:#d9efea;border-radius:8px}
+h1{font-size:clamp(24px,4vw,34px);margin:11px 0 5px;letter-spacing:-.05em}p{margin:5px 0;color:#445e70}
+section{background:white;border:1px solid #d5dfe5;border-radius:15px;padding:19px 23px;margin:16px 0}
+h2{font-size:19px;letter-spacing:-.03em;margin:0}
+button{cursor:pointer;font:inherit;font-weight:600;border:1px solid #bdcdd9;border-radius:8px;background:white;padding:7px 16px;color:#233e53}
+button[aria-pressed=true]{background:#154457;color:white;border-color:#154457}button:hover{outline:2px solid #55889c}
+fieldset{border:0;margin:0;padding:0}legend,.muted{color:#536978;font-size:14px;padding:0;margin-bottom:5px}fieldset div{display:flex;gap:5px;flex-wrap:wrap}
+.settings{display:flex;flex-wrap:wrap;gap:15px 26px;margin-bottom:18px}.outputs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.outputs div{background:#f1f6fa;border-radius:10px;padding:13px 18px}.outputs b{display:block;font-size:29px;margin:4px 0;color:#184876}.outputs div:last-child b{color:#067763}.outputs strong{font-size:15px}.outputs small{font-size:14px;color:#50677a}
+#hint{border-left:4px solid #018676;background:#effaf8;padding:11px 14px;margin:14px 0 0;color:#174b48}
+#strip{height:35px;display:flex;border-radius:7px;overflow:hidden;margin-top:15px}
+#strip div{display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:650;white-space:nowrap;overflow:hidden}
+#strip div:nth-child(1){background:#dee6ed}#strip div:nth-child(2){background:#385f99;color:white}#strip div:nth-child(3){background:#057864;color:white}#strip div:nth-child(4){background:#f7e1b5}
+input{width:100%;accent-color:#173e57;cursor:pointer;margin:10px 0 0}.clock{display:flex;justify-content:space-between;font-size:13px;color:#43586a}
+#sample{background:#edf3f8;border-radius:8px;padding:10px 14px;margin:12px 0 6px;font-weight:650}
+footer{font-size:14px;color:#445e70;margin:0 6px}a{color:#075e54}
+@media(max-width:620px){section{padding:15px}.outputs{gap:5px}.outputs div{padding:10px 6px}.outputs b{font-size:21px}.outputs small,.outputs strong{font-size:13px}.settings{gap:12px}button{padding:7px 10px}#strip div{font-size:12px}}
+</style>
+<main>
+<header>TMR　/　SENSOR-LINK-34<span>PC 모의 기록 · 로봇 연결 없음</span></header>
+<h1>저속으로 출발할 때와 속도를 낮출 때</h1>
+<p>같은 요청값도 궤도가 처음에 돌고 있었는지에 따라 결과가 달라질 수 있어. 아래에서 두 시험의 명령 순서를 비교해 봐.</p>
+<section>
+<div class="settings">
+<fieldset><legend>시험 방법</legend><div id="mode"></div></fieldset>
+<fieldset><legend>방향</legend><div id="sign"></div></fieldset>
+<fieldset><legend>요청 크기 · mm/s</legend><div id="level"></div></fieldset>
+</div>
+<div class="outputs" aria-live="polite">
+<div><strong>선택한 요청값</strong><b id="req"></b><small>mm/s · 실측 전 단계</small></div>
+<div><strong>왼쪽 PWM</strong><b id="left"></b><small id="ld"></small></div>
+<div><strong>오른쪽 PWM</strong><b id="right"></b><small id="rd"></small></div>
+</div>
+<p id="hint"></p></section>
+<section>
+<div class="line"><h2>모의 명령 기록</h2><span id="timing" class="muted"></span></div>
+<div id="strip" aria-hidden="true"></div>
+<input type="range" id="cursor" min="0" value="0" step="1" aria-label="명령 표본 선택">
+<div class="clock"><span>0초</span><span id="end"></span></div>
+<div id="sample" aria-live="polite"></div>
+<p class="muted">시간 막대는 첫 CMD부터 마지막 속도 0 명령까지야. 이후 0 응답을 받아 제어를 해제했어. 실제 정지 시간은 측정하지 않았어.</p>
+</section>
+<footer>PC 모의 수신기에서 일반 조합 24개와 예외 상황 __COUNT__개를 점검했어. 모의 엔코더 값은 조건을 시험하기 위한 입력이야. 실제 최소 듀티는 미확인이야.<br>
+<a href="plan.csv">24개 조합</a>　<a href="stops.csv">예외별 종료 결과</a>　<a href="README.md">판정 방법</a></footer>
+</main>
+<script>
+const results=__CASES__, id=k=>document.getElementById(k);
+const choice={mode:'reduce',sign:1,level:50};
+function signed(x){return x<0?'−'+Math.abs(x):x>0?'+'+x:'0'}
+let selected;
+function cursor(){
+ const sampleTime=Number(id('cursor').value)+selected.trace[0][0];
+ const [t,v,l,r]=selected.trace.filter(s=>s[0]<=sampleTime).at(-1);
+ const phase=v===0?(sampleTime>=selected.release?'0 명령':'정지 확인'):(Math.abs(v)===100?'회전 확인':'저속 구간');
+ id('sample').textContent=phase+'　·　'+((sampleTime-selected.trace[0][0])/1000).toFixed(2)+'초　│　요청 '+signed(v)+' mm/s　│　좌 '+signed(l)+'‰　우 '+signed(r)+'‰';
+}
+function show(){
+ for(const k in choice)for(const b of id(k).children)b.setAttribute('aria-pressed',String(b.value===String(choice[k])));
+ const p=selected=results.find(r=>Object.keys(choice).every(k=>r[k]===choice[k]));
+ id('req').textContent=signed(p.request);
+ p.pwm.forEach((x,i)=>{
+   id(i?'right':'left').textContent=signed(x)+'‰';
+   id(i?'rd':'ld').textContent=(Math.abs(x)/10).toFixed(1)+'% · '+(x>0?'전진':'후진');
+ });
+ const lower=p.mode==='reduce';
+ id('hint').textContent=lower?'양쪽이 정지한 뒤 '+signed(100*p.sign)+' mm/s를 요청해. 양쪽 CPS와 누적 카운트가 회전 방향과 일치하면 '+signed(p.request)+' mm/s로 한 번 낮춰.':'양쪽 PWM과 CPS가 0이고 누적 카운트도 그대로인 표본 4개를 확인한 뒤 '+signed(p.request)+' mm/s로 바로 출발을 요청해.';
+ id('timing').textContent='키를 놓은 뒤 0 명령까지 '+p.zero_ms+' ms';
+ const start=p.trace[0][0],first=p.trace.find(r=>r[1])[0],low=p.trace.find(r=>r[1]===p.request)[0],end=p.trace.at(-1)[0];
+ id('strip').replaceChildren();
+ for(const [w,label] of [[first-start,'정지'],[low-first,'회전 확인'],[p.release-low,'저속 요청'],[end-p.release,'']]){
+   const el=document.createElement('div');el.style.width=(w*100/(end-start))+'%';el.textContent=label;id('strip').append(el);
+ }
+ id('cursor').max=end-start;id('cursor').value=low-start+120;
+ id('end').textContent=((end-start)/1000).toFixed(2)+'초';cursor();
+}
+for(const [key,pairs] of Object.entries({mode:[['start','정지 출발'],['reduce','출력 하향']],sign:[[1,'전진'],[-1,'후진']],level:[34,40,50,60,67,80].map(v=>[v,String(v)])})){
+ for(const [value,label] of pairs){
+   const b=document.createElement('button');b.textContent=label;b.value=value;
+   b.onclick=()=>{choice[key]=value;show()};id(key).appendChild(b);
+ }
+}
+id('cursor').oninput=cursor;show();
+</script></html>

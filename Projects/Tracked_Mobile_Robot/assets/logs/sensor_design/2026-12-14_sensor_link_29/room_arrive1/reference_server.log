@@ -1,0 +1,26 @@
+[INFO] [1797247371.826887922] [room_reference]: 
+	room_reference lifecycle node launched. 
+	Waiting on external lifecycle transitions to activate
+	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[INFO] [1797247371.827201943] [room_reference]: Creating
+[INFO] [1797247371.953423762] [room_reference]: Configuring
+[INFO] [1797247371.953490568] [map_io]: Loading yaml file: /home/pvd/workspace/github-repos/TIL/Projects/Tracked_Mobile_Robot/assets/logs/sensor_design/2026-12-14_room_02/review/room.yaml
+[INFO] [1797247371.953750939] [map_io]: resolution: 0.05
+[INFO] [1797247371.953761298] [map_io]: origin[0]: -0.810341
+[INFO] [1797247371.953766939] [map_io]: origin[1]: -3.2511
+[INFO] [1797247371.953777619] [map_io]: origin[2]: 0
+[INFO] [1797247371.953783049] [map_io]: free_thresh: 0.196
+[INFO] [1797247371.953788980] [map_io]: occupied_thresh: 0.65
+[INFO] [1797247371.953796454] [map_io]: mode: trinary
+[INFO] [1797247371.953802175] [map_io]: negate: 0
+[INFO] [1797247371.953985300] [map_io]: Loading image_file: /home/pvd/workspace/github-repos/TIL/Projects/Tracked_Mobile_Robot/assets/logs/sensor_design/2026-12-14_room_02/review/room.pgm
+[INFO] [1797247371.954482136] [map_io]: Read map /home/pvd/workspace/github-repos/TIL/Projects/Tracked_Mobile_Robot/assets/logs/sensor_design/2026-12-14_room_02/review/room.pgm: 115 X 116 map @ 0.05 m/cell
+[INFO] [1797247372.278977133] [room_reference]: Activating
+[INFO] [1797247372.279159016] [room_reference]: Creating bond (room_reference) to lifecycle manager.
+[INFO] [1797247396.263574968] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [1797247396.263684845] [room_reference]: Running Nav2 LifecycleNode rcl preshutdown (room_reference)
+[INFO] [1797247396.263739798] [room_reference]: Deactivating
+[INFO] [1797247396.263761870] [room_reference]: Destroying bond (room_reference) to lifecycle manager.
+[INFO] [1797247396.273935051] [room_reference]: Cleaning up
+[INFO] [1797247396.274000084] [room_reference]: Destroying bond (room_reference) to lifecycle manager.
+[INFO] [1797247396.275770398] [room_reference]: Destroying

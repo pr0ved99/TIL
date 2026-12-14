@@ -1,0 +1,23 @@
+[INFO] [1797247193.519473744] [amcl]: 
+	amcl lifecycle node launched. 
+	Waiting on external lifecycle transitions to activate
+	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[INFO] [1797247193.520141441] [amcl]: Creating
+[INFO] [1797247193.834347658] [amcl]: Configuring
+[INFO] [1797247193.834439030] [amcl]: initTransforms
+[INFO] [1797247193.841807288] [amcl]: initPubSub
+[INFO] [1797247193.849323794] [amcl]: Subscribed to map topic.
+[INFO] [1797247194.146909909] [amcl]: Received a 82 X 116 map @ 0.050 m/pix
+[INFO] [1797247194.250425217] [amcl]: Activating
+[INFO] [1797247194.251811688] [amcl]: initialPoseReceived
+[INFO] [1797247194.251916225] [amcl]: Setting pose (1.560000): 0.123 0.045 0.588
+[INFO] [1797247194.252320908] [amcl]: Creating bond (amcl) to lifecycle manager.
+[INFO] [1797247195.597961811] [amcl]: Message Filter dropping message: frame 'laser_frame' at time 2.300 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[INFO] [1797247195.999151000] [amcl]: createLaserObject
+[INFO] [1797247218.470798252] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [1797247218.470959406] [amcl]: Running Nav2 LifecycleNode rcl preshutdown (amcl)
+[INFO] [1797247218.471014540] [amcl]: Deactivating
+[INFO] [1797247218.471036110] [amcl]: Destroying bond (amcl) to lifecycle manager.
+[INFO] [1797247218.481177671] [amcl]: Cleaning up
+[INFO] [1797247218.482519127] [amcl]: Destroying bond (amcl) to lifecycle manager.
+[INFO] [1797247218.484798280] [amcl]: Destroying

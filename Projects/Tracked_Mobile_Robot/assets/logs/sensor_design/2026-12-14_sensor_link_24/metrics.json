@@ -1,0 +1,99 @@
+{
+  "map_sha256": "80621ba30292d4725c26ecccea3d6e07a6ae48fa424aafb966a4764cca8d0e64",
+  "cells": 9512,
+  "status": {
+    "samples": 1738,
+    "span_s": 104.349,
+    "hz": 16.646,
+    "max_ms": 89.967,
+    "estop_active_pwm_cps_zero": true,
+    "counts": [
+      "0",
+      "0"
+    ],
+    "distinct_gyro": 1045,
+    "distinct_encoder": 1046,
+    "tcp_ooo_delta": 0
+  },
+  "odom_and_tf": {
+    "samples": 3122,
+    "span_s": 104.033,
+    "hz": 30.0,
+    "max_ms": 35.953
+  },
+  "scan": {
+    "samples": 982,
+    "span_s": 97.87,
+    "hz": 10.024,
+    "max_ms": 147.554
+  },
+  "first_seq": 1,
+  "last_seq": 982,
+  "missing": 0,
+  "passed": 982,
+  "masked": 55449,
+  "initialization_scans": 22,
+  "seed_seq": [
+    2,
+    13
+  ],
+  "first_candidates": [
+    {
+      "pose": [
+        0.0299,
+        0.0386,
+        -1.696
+      ],
+      "score": 0.9439,
+      "points": 345,
+      "within_10cm_pct": 97.97,
+      "median_cm": 1.89,
+      "p90_cm": 3.05
+    },
+    {
+      "pose": [
+        0.0442,
+        -0.2045,
+        -3.35
+      ],
+      "score": 0.74292,
+      "points": 345,
+      "within_10cm_pct": 79.13,
+      "median_cm": 3.03,
+      "p90_cm": 19.69
+    }
+  ],
+  "initial": [
+    0.0299,
+    0.0386,
+    -1.696
+  ],
+  "map_tf": {
+    "samples": 960,
+    "span_s": 95.789,
+    "hz": 10.012,
+    "max_ms": 147.554
+  },
+  "estimates": 1,
+  "max_pose_tf_difference": 0.0,
+  "start_pose": [
+    0.0299,
+    0.0386,
+    -1.696
+  ],
+  "end_pose": [
+    0.0299,
+    0.0386,
+    -1.63
+  ],
+  "drift": {
+    "shift_cm": 0.0,
+    "turn_deg": 0.066
+  },
+  "final_16": {
+    "points": 5934,
+    "within_10cm_pct": 97.4,
+    "median_cm": 1.92,
+    "p90_cm": 3.39
+  }
+}

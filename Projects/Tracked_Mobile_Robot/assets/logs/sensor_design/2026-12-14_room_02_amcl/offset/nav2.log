@@ -1,0 +1,78 @@
+[INFO] [launch]: All log files can be found below <home>/.ros/log/2026-12-14-18-59-11-751553-pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx-53773
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [map_server-1]: process started with pid [53776]
+[INFO] [amcl-2]: process started with pid [53777]
+[INFO] [lifecycle_manager-3]: process started with pid [53778]
+[lifecycle_manager-3] [INFO] [1797242351.939627565] [lifecycle_manager_localization]: Creating
+[lifecycle_manager-3] [INFO] [1797242351.943553341] [lifecycle_manager_localization]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[amcl-2] [INFO] [1797242351.946318469] [amcl]: 
+[amcl-2] 	amcl lifecycle node launched. 
+[amcl-2] 	Waiting on external lifecycle transitions to activate
+[amcl-2] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[amcl-2] [INFO] [1797242351.947024895] [amcl]: Creating
+[map_server-1] [INFO] [1797242351.956531503] [map_server]: 
+[map_server-1] 	map_server lifecycle node launched. 
+[map_server-1] 	Waiting on external lifecycle transitions to activate
+[map_server-1] 	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[map_server-1] [INFO] [1797242351.956631029] [map_server]: Creating
+[lifecycle_manager-3] [INFO] [1797242352.137050784] [lifecycle_manager_localization]: [34m[1mStarting managed nodes bringup...[0m[0m
+[lifecycle_manager-3] [INFO] [1797242352.137086351] [lifecycle_manager_localization]: [34m[1mConfiguring map_server[0m[0m
+[map_server-1] [INFO] [1797242352.285362322] [map_server]: Configuring
+[map_server-1] [INFO] [1797242352.285425500] [map_io]: Loading yaml file: <home>/workspace/github-repos/TIL/Projects/Tracked_Mobile_Robot/assets/logs/sensor_design/2026-12-14_room_02/review/room.yaml
+[map_server-1] [INFO] [1797242352.285652617] [map_io]: resolution: 0.05
+[map_server-1] [INFO] [1797242352.285660171] [map_io]: origin[0]: -0.810341
+[map_server-1] [INFO] [1797242352.285663657] [map_io]: origin[1]: -3.2511
+[map_server-1] [INFO] [1797242352.285667725] [map_io]: origin[2]: 0
+[map_server-1] [INFO] [1797242352.285670951] [map_io]: free_thresh: 0.196
+[map_server-1] [INFO] [1797242352.285673977] [map_io]: occupied_thresh: 0.65
+[map_server-1] [INFO] [1797242352.285678285] [map_io]: mode: trinary
+[map_server-1] [INFO] [1797242352.285682272] [map_io]: negate: 0
+[map_server-1] [INFO] [1797242352.285833756] [map_io]: Loading image_file: <home>/workspace/github-repos/TIL/Projects/Tracked_Mobile_Robot/assets/logs/sensor_design/2026-12-14_room_02/review/room.pgm
+[map_server-1] [INFO] [1797242352.286260387] [map_io]: Read map <home>/workspace/github-repos/TIL/Projects/Tracked_Mobile_Robot/assets/logs/sensor_design/2026-12-14_room_02/review/room.pgm: 115 X 116 map @ 0.05 m/cell
+[lifecycle_manager-3] [INFO] [1797242352.291089779] [lifecycle_manager_localization]: [34m[1mConfiguring amcl[0m[0m
+[amcl-2] [INFO] [1797242352.291324188] [amcl]: Configuring
+[amcl-2] [INFO] [1797242352.291413316] [amcl]: initTransforms
+[amcl-2] [INFO] [1797242352.299773212] [amcl]: initPubSub
+[amcl-2] [INFO] [1797242352.306543315] [amcl]: Subscribed to map topic.
+[lifecycle_manager-3] [INFO] [1797242352.308437039] [lifecycle_manager_localization]: [34m[1mActivating map_server[0m[0m
+[map_server-1] [INFO] [1797242352.308585758] [map_server]: Activating
+[map_server-1] [INFO] [1797242352.308750397] [map_server]: Creating bond (map_server) to lifecycle manager.
+[amcl-2] [INFO] [1797242352.308859812] [amcl]: Received a 115 X 116 map @ 0.050 m/pix
+[lifecycle_manager-3] [INFO] [1797242352.411965427] [lifecycle_manager_localization]: Server map_server connected with bond.
+[lifecycle_manager-3] [INFO] [1797242352.412022794] [lifecycle_manager_localization]: [34m[1mActivating amcl[0m[0m
+[amcl-2] [INFO] [1797242352.412324210] [amcl]: Activating
+[amcl-2] [INFO] [1797242352.412366629] [amcl]: initialPoseReceived
+[amcl-2] [INFO] [1797242352.412456949] [amcl]: Setting pose (0.000000): 0.180 0.100 0.209
+[amcl-2] [INFO] [1797242352.413012712] [amcl]: Creating bond (amcl) to lifecycle manager.
+[lifecycle_manager-3] [INFO] [1797242352.517795373] [lifecycle_manager_localization]: Server amcl connected with bond.
+[lifecycle_manager-3] [INFO] [1797242352.517874411] [lifecycle_manager_localization]: [34m[1mManaged nodes are active[0m[0m
+[lifecycle_manager-3] [INFO] [1797242352.517892165] [lifecycle_manager_localization]: [34m[1mCreating bond timer...[0m[0m
+[amcl-2] [INFO] [1797242358.114909282] [amcl]: createLaserObject
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [lifecycle_manager-3]: sending signal 'SIGINT' to process[lifecycle_manager-3]
+[INFO] [amcl-2]: sending signal 'SIGINT' to process[amcl-2]
+[INFO] [map_server-1]: sending signal 'SIGINT' to process[map_server-1]
+[map_server-1] [INFO] [1797242426.129891397] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[map_server-1] [INFO] [1797242426.129977719] [map_server]: Running Nav2 LifecycleNode rcl preshutdown (map_server)
+[map_server-1] [INFO] [1797242426.130036690] [map_server]: Deactivating
+[map_server-1] [INFO] [1797242426.130049374] [map_server]: Destroying bond (map_server) to lifecycle manager.
+[amcl-2] [INFO] [1797242426.129896066] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[amcl-2] [INFO] [1797242426.129989391] [amcl]: Running Nav2 LifecycleNode rcl preshutdown (amcl)
+[amcl-2] [INFO] [1797242426.130036510] [amcl]: Deactivating
+[amcl-2] [INFO] [1797242426.130054934] [amcl]: Destroying bond (amcl) to lifecycle manager.
+[lifecycle_manager-3] [INFO] [1797242426.130184457] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[lifecycle_manager-3] [INFO] [1797242426.130235844] [lifecycle_manager_localization]: Running Nav2 LifecycleManager rcl preshutdown (lifecycle_manager_localization)
+[lifecycle_manager-3] [INFO] [1797242426.130264568] [lifecycle_manager_localization]: [34m[1mTerminating bond timer...[0m[0m
+[amcl-2] [INFO] [1797242426.140369366] [amcl]: Cleaning up
+[map_server-1] [INFO] [1797242426.140370057] [map_server]: Cleaning up
+[map_server-1] [INFO] [1797242426.140418939] [map_server]: Destroying bond (map_server) to lifecycle manager.
+[map_server-1] [INFO] [1797242426.141076353] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[amcl-2] [INFO] [1797242426.141763834] [amcl]: Destroying bond (amcl) to lifecycle manager.
+[map_server-1] [INFO] [1797242426.142230390] [map_server]: Destroying
+[amcl-2] [INFO] [1797242426.142367928] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[amcl-2] [INFO] [1797242426.144176373] [amcl]: Destroying
+[lifecycle_manager-3] [INFO] [1797242426.152397906] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[lifecycle_manager-3] [INFO] [1797242426.153002731] [lifecycle_manager_localization]: Destroying lifecycle_manager_localization
+[INFO] [amcl-2]: process has finished cleanly [pid 53777]
+[INFO] [map_server-1]: process has finished cleanly [pid 53776]
+[INFO] [lifecycle_manager-3]: process has finished cleanly [pid 53778]

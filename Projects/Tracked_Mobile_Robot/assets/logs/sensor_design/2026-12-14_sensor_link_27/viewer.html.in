@@ -1,0 +1,91 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline'">
+<title>TMR · 방 중앙 경로 추종과 정지</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f5;color:#182f43;font:15px/1.55 'Noto Sans CJK KR',sans-serif;word-break:keep-all}main{max-width:1050px;margin:auto;padding:26px}
+header,.line,nav,.legend{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,.line{justify-content:space-between}header{font-size:13px;font-weight:bold;color:#006c63}
+h1{font-size:27px;letter-spacing:-.9px;margin:9px 0 6px}p{margin:0 0 14px;color:#415869}section{padding:20px;background:#fff;border-radius:15px;display:grid;grid-template-columns:1.45fr 1fr;gap:22px;border:1px solid #d4e2e9}
+nav{margin-bottom:12px}button,select{font:inherit;font-size:14px;color:inherit;border:1px solid #bed0db;background:white;border-radius:7px;padding:7px 13px;cursor:pointer}button[aria-pressed=true]{background:#15374e;color:white;border-color:#15374e}
+select{max-width:100%;margin-left:auto}article{min-width:0}canvas{display:block;width:100%}#map{border-radius:10px;background:#edf3f7}h2{font-size:17px;margin:0 0 10px}
+.legend{font-size:13px;color:#456;justify-content:center;margin-top:8px;gap:5px 14px}
+i{vertical-align:middle;display:inline-block;width:18px;height:4px;margin-right:4px}
+dl{margin:0 0 15px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}dl div{padding:10px 13px;background:#eff5f5;border-radius:8px}
+dt,small,footer{font-size:13px;color:#40596a}dd{margin:0;font-size:24px;letter-spacing:-.6px;font-weight:750;color:#006e64}
+#note{font-size:14px;min-height:66px;background:#eff6fb;border-left:3px solid #4979a9;padding:9px 11px;margin:0}
+#cursor{width:100%;accent-color:#007a6a;cursor:pointer;margin:11px 0}#t{font-weight:bold;color:#006b62}
+#zero{color:#994111;padding:5px 8px;font-size:13px}.line{margin-top:8px;font-size:14px}footer{margin:13px 0}
+@media(max-width:760px){main{padding:15px}section{padding:12px;grid-template-columns:1fr;gap:15px}button,select{font-size:13px;padding:7px 9px}h1{font-size:22px}select{margin:0}header{font-size:11px}dd{font-size:21px}}
+</style>
+<main>
+<header><span>TMR　 /　 SENSOR-LINK-27</span><span>Gazebo　·　PC 전용 기록</span></header>
+<h1>방 중앙까지 얼마나 가까이 갔을까?</h1>
+<p>26회차 경로 42점을 따라간 가상 차체와 바퀴 회전량으로 추정한 위치를 비교해 봐.</p>
+<nav><button data-id="smooth_arrive">도착</button><button data-id="smooth_cancel">주행 중 취소</button><button data-id="arrive">기존 설정</button><select id="choose" aria-label="전체 시험 기록"></select></nav>
+<section>
+<article>
+<h2>출발점과 목표 부근 확대</h2>
+<canvas id="map" width="1080" height="566" aria-label="계획 경로와 차체 및 오도메트리 궤적"></canvas>
+<div class="legend"><span><i style="background:#77879a"></i>계획</span><span><i style="background:#007b68"></i>Gazebo 차체</span><span><i style="background:#7454b5"></i>바퀴 추정</span><span><i style="background:#c5581b"></i>목표</span></div>
+<div class="line"><span>시뮬레이션 시간　<b id="t"></b></span><button id="zero">0 명령 시점</button></div>
+<input id="cursor" type="range" min="0" step=".001" aria-label="시뮬레이션 시간">
+<small id="live"></small>
+</article>
+<article>
+<h2 id="state"></h2>
+<dl>
+<div><dt id="lab">차체 위치 오차</dt><dd id="err"></dd></div>
+<div><dt id="lab2">바퀴 추정 오차</dt><dd id="est"></dd></div>
+<div><dt>이동 거리</dt><dd id="dist"></dd></div>
+<div><dt>최대 전진 명령</dt><dd id="peak"></dd></div>
+</dl>
+<b>전진 속도</b>　<small>m/s</small>
+<canvas id="plot" width="740" height="217" aria-label="속도 출력과 바퀴 응답"></canvas>
+<div class="legend" style="margin:1px 0 14px"><span><i style="background:#d06327"></i>제어기</span><span><i style="background:#007b68"></i>최종 명령</span><span><i style="background:#7454b5"></i>바퀴 속도</span></div>
+<p id="note"></p></article>
+</section>
+<footer>시작 위치는 고정했고, 주행 중에는 바퀴 오도메트리로 위치를 추정했어. 도착 허용치는 이 추정값에 적용돼. 정지는 결과 수신 0.6초 뒤부터 2초간 확인했어. 실물 통신·제동 성능과 신발장 단차까지의 거리는 검증하지 않았어.</footer>
+</main>
+<script>
+const d=/*LOG*/null,$=id=>document.getElementById(id),put=(id,v)=>$(id).textContent=v;
+const labels={smooth_arrive:'5cm · 속도 제한 · 도착 1',smooth_repeat:'5cm · 속도 제한 · 도착 2',smooth_cancel:'5cm · 속도 제한 · 취소',arrive:'15cm · 직접 연결 · 도착 1',arrive02:'15cm · 직접 연결 · 도착 2',cancel02:'15cm · 직접 연결 · 취소',precise01:'5cm · 직접 연결 · 도착 1',precise02:'5cm · 직접 연결 · 도착 2'};
+const teal='#007b68',orange='#d06327',violet='#7454b5',dark='#15374e';
+let r,end;
+function line(c,pts,col,w,dash=[]){c.beginPath();c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.strokeStyle=col;c.setLineDash(dash);pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();c.setLineDash([])}
+const last=(a,t)=>a.findLast(z=>z[0]<=t)||a[0];
+function draw(){
+ const t=+$('cursor').value, o=last(r.odom,t), w=last(r.world,t);
+ put('t',t.toFixed(3)+' s');put('live','차체에서 목표까지 '+(100*Math.hypot(w[1]-d.goal[0],w[2]-d.goal[1])).toFixed(1)+'cm　·　바퀴 속도 '+o[4].toFixed(3)+'m/s');
+ const c=$('map').getContext('2d'),S=620,X=x=>161+x*S,Y=y=>354-y*S,pt=([x,y])=>[X(x),Y(y)];
+ c.fillStyle='#f1f5f8';c.fillRect(0,0,1080,566);
+ d.grid.forEach((row,j)=>row.forEach((cell,i)=>{const x=Math.round(X(d.origin[0]+i*d.cell)),y=Math.round(Y(d.origin[1]+(j+1)*d.cell));if(x< -31||x>1080||y< -31||y>566)return;
+ c.fillStyle=cell===0?'#213c4e':cell===205?'#c6d5df':'#f6f9fb';c.fillRect(x,y,31,31);c.strokeStyle='#dfe9ef';c.lineWidth=1;c.strokeRect(x,y,31,31)}));
+ function circle(x,y,rr,col,fill){c.beginPath();c.arc(x,y,rr,0,Math.PI*2);c.fillStyle=fill;c.fill();c.strokeStyle=col;c.lineWidth=4;c.stroke()}
+ line(c,d.path.map(pt),'#8291a0',6,[12,12]);
+ const [gx,gy]=pt(d.goal);circle(gx,gy,S*r.xy_tolerance_cm/100,orange,'#d0632715');circle(gx,gy,7,orange,orange);
+ for(const [a,col] of [[r.odom,violet],[r.world,teal]]){const points=a.filter(z=>z[0]<=t).map(z=>pt(z.slice(1)));line(c,points,col,7);if(points.length)circle(...points.at(-1),9,'white',col)}
+ c.save();c.translate(...pt(w.slice(1)));c.rotate(-w[3]);c.strokeStyle=teal;c.fillStyle='#007b681a';c.lineWidth=4;c.fillRect(-.135*S,-.134*S,.27*S,.268*S);c.strokeRect(-.135*S,-.134*S,.27*S,.268*S);line(c,[[17,0],[58,0],[40,14],[58,0],[40,-14]],teal,6);c.restore();
+ c.font='bold 26px sans-serif';c.fillStyle=dark;c.fillText('출발',X(d.start[0])-30,Y(d.start[1])+133);c.fillStyle=orange;c.fillText('목표',gx-24,gy-115);
+ c.fillStyle=dark;c.fillText('25 cm',46,56);line(c,[[46,73],[46+S/4,73]],dark,5);
+ const q=$('plot').getContext('2d'),T=s=>76+s*638/end,V=v=>168-v*1240;
+ q.clearRect(0,0,740,217);q.font='23px sans-serif';q.fillStyle=dark;
+ for(const v of [0,.05,.10]){line(q,[[76,V(v)],[714,V(v)]],'#d9e5eb',2);q.fillText(v.toFixed(2),6,V(v)+7)}
+ q.fillText('0 s',68,205);q.fillText(end.toFixed(1)+' s',637,205);
+ for(const [a,i,color,width] of [[r.raw||r.cmd,1,orange,7],[r.cmd,1,teal,5],[r.odom,4,violet,3]]){
+ const points=a.map(z=>[T(Math.max(0,z[0])),V(z[i])]);line(q,points,color,width)}
+ line(q,[[T(t),14],[T(t),176]],dark,3,[6,5]);
+}
+function select(k){
+ r=d.results[k];end=r.duration_s+2.6;$('choose').value=k;$('cursor').max=end;$('cursor').value=end;
+ document.querySelectorAll('button[data-id]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===k));
+ const cancel=r.status===5;
+ put('state',cancel?'취소 승인 후 정지':'목표 도착 후 정지');
+ put('lab',cancel?'취소 후 0 명령':'차체 위치 오차');put('lab2',cancel?'첫 바퀴 정지 표본':'바퀴 추정 오차');
+ put('err',cancel?r.cancel_to_zero_ms+' ms':r.world_error_cm.toFixed(2)+' cm');put('est',cancel?r.cancel_to_still_sample_ms+' ms':r.estimated_error_cm.toFixed(2)+' cm');
+ put('dist',r.travel_m.toFixed(3)+' m');put('peak',r.peak_mps.toFixed(4)+' m/s');
+ put('note',(cancel?'출발 2초 뒤 주행 중에 취소했어. ':'도착 기준은 바퀴 추정 위치에서 '+r.xy_tolerance_cm+'cm야. ')+(r.exceeds_limits?'제어기 출력이 설정 상한 0.10m/s를 넘었어.':'속도 제한 전 최고 '+r.raw_peak_mps.toFixed(4)+'m/s였고, 최종 명령은 0.10m/s 이내였어.'));
+ draw();
+}
+for(const [k,v] of Object.entries(labels))$('choose').add(new Option(v,k));
+$('choose').onchange=e=>select(e.target.value);$('cursor').oninput=draw;$('zero').onclick=()=>{$('cursor').value=r.zero_s;draw()};
+document.querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>select(b.dataset.id));select('smooth_arrive');
+</script></html>

@@ -12,7 +12,7 @@ if (process.argv[2].endsWith('.md')) {
     source = source.match(/```c\r?\n([\s\S]*?)\r?\n```/)?.[1];
 }
 assert.ok(source, 'C source block is present');
-const page = source.match(/static const char PAGE\[\] =([\s\S]*?);\r?\n\r?\nstatic /)?.[1];
+const page = source.match(/static const char PAGE\[\] =([\s\S]*?);(?:\r?\n)+static /)?.[1];
 assert.ok(page, 'PAGE string is present');
 const html = [...page.matchAll(/"(?:\\.|[^"\\])*"/g)]
     .map(match => JSON.parse(match[0])).join('');

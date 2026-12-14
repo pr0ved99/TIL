@@ -1,0 +1,65 @@
+surface,kind,side,pwm,other_pwm,entry,episodes,response,no_response,usable,continuous,median_cps,runs
+air,curve,L,150,50,moving,3,3,0,3,3,640,11
+air,curve,R,50,150,reduced,3,3,0,3,3,380,11
+air,forward,L,100,100,rest,3,3,0,3,3,380,G1a G1b G3
+air,forward,L,144,150,other,5,4,0,3,3,895.0,11
+air,forward,L,144,150,reduced,1,0,0,0,0,,11
+air,forward,L,144,150,rest,5,5,0,3,3,970.0,11 air20_forward air23 air24
+air,forward,R,100,100,rest,3,3,0,3,3,310,G1a G1b G3
+air,forward,R,150,144,moving,1,0,0,0,0,,11
+air,forward,R,150,144,other,5,4,0,3,3,870.0,11
+air,forward,R,150,144,rest,5,5,0,3,3,970.0,11 air20_forward air23 air24
+air,reverse,L,-140,-150,other,1,1,0,1,1,-830.0,11
+air,reverse,L,-140,-150,rest,1,1,0,1,1,-895.0,air20_reverse
+air,reverse,L,-100,-100,rest,1,1,0,1,1,-335.0,G2
+air,reverse,R,-150,-140,other,1,1,0,1,1,-735.0,11
+air,reverse,R,-150,-140,rest,1,1,0,1,1,-850.0,air20_reverse
+air,reverse,R,-100,-100,rest,1,1,0,1,1,-200.0,G2
+air,spin,L,-200,200,other,6,3,0,2,2,-987.5,11
+air,spin,L,-200,200,rest,2,1,0,1,1,-1000.0,11
+air,spin,L,-150,150,rest,1,1,0,1,1,-990.0,lift15
+air,spin,L,-100,100,rest,3,3,0,2,2,-435.0,G2 G2b
+air,spin,L,100,-100,rest,1,1,0,1,1,410,G2
+air,spin,L,150,-150,rest,1,1,0,1,1,980,lift15
+air,spin,L,200,-200,other,1,1,0,1,1,905.0,11
+air,spin,R,-200,200,other,1,1,0,1,1,-660.0,11
+air,spin,R,-150,150,rest,1,1,0,1,1,-780,lift15
+air,spin,R,-100,100,rest,1,1,0,1,1,-280,G2
+air,spin,R,100,-100,rest,3,3,0,2,2,315.0,G2 G2b
+air,spin,R,150,-150,rest,1,1,0,1,1,800.0,lift15
+air,spin,R,200,-200,other,6,3,0,2,2,695.0,11
+air,spin,R,200,-200,rest,2,1,0,1,1,775.0,11
+desk,forward,L,100,100,rest,1,1,0,1,1,190.0,G4
+desk,forward,R,100,100,rest,1,1,0,1,1,200.0,G4
+early,spin,L,-150,150,rest,1,1,0,1,1,-545.0,G5
+early,spin,L,150,-150,rest,1,1,0,1,1,520,G5
+early,spin,R,-150,150,rest,1,1,0,1,1,-370,G5
+early,spin,R,150,-150,rest,1,1,0,1,1,370.0,G5
+floor,curve,L,50,150,other,1,1,0,1,0,115.0,19
+floor,curve,L,150,50,other,1,1,0,1,1,1030.0,19
+floor,curve,R,50,150,other,1,1,0,1,0,0.0,19
+floor,curve,R,150,50,other,1,1,0,1,1,885.0,19
+floor,forward,L,144,150,other,32,27,0,25,25,990.0,19 ROOM-02 metre1 metre4
+floor,forward,L,144,150,rest,16,15,0,14,14,855.0,18W 19 25 ROOM-02 combined metre1 metre2 metre3 metre4 trim
+floor,forward,L,150,150,rest,2,2,0,2,2,835.0,base floor15
+floor,forward,R,150,144,other,32,27,0,25,25,900,19 ROOM-02 metre1 metre4
+floor,forward,R,150,144,rest,16,15,0,14,14,840.0,18W 19 25 ROOM-02 combined metre1 metre2 metre3 metre4 trim
+floor,forward,R,150,150,rest,2,2,0,2,2,792.5,base floor15
+floor,reverse,L,-150,-150,rest,1,1,0,1,1,-850.0,base
+floor,reverse,L,-140,-150,other,1,1,0,1,1,-915.0,ROOM-02
+floor,reverse,L,-140,-150,rest,2,2,0,2,2,-774.0,combined trim
+floor,reverse,R,-150,-150,rest,1,1,0,1,1,-790.0,base
+floor,reverse,R,-150,-140,other,1,1,0,1,1,-890.0,ROOM-02
+floor,reverse,R,-150,-140,rest,2,2,0,2,2,-745.0,combined trim
+floor,spin,L,-200,200,other,20,20,0,14,14,-1457.5,19 ROOM-02
+floor,spin,L,-200,200,rest,10,10,0,7,7,-900.0,18A 19 25 ROOM-02 combined turn20
+floor,spin,L,-150,150,rest,1,1,0,1,1,-375.0,floor15
+floor,spin,L,150,-150,rest,1,1,0,1,1,320.0,floor15
+floor,spin,L,200,-200,other,12,10,0,6,6,1232.5,19 ROOM-02
+floor,spin,L,200,-200,rest,7,6,0,3,3,820,19 ROOM-02 combined turn20
+floor,spin,R,-200,200,other,12,10,0,6,6,-930.0,19 ROOM-02
+floor,spin,R,-200,200,rest,7,6,0,3,3,-560.0,19 ROOM-02 combined turn20
+floor,spin,R,-150,150,rest,1,1,0,1,0,0.0,floor15
+floor,spin,R,150,-150,rest,1,1,0,1,0,0.0,floor15
+floor,spin,R,200,-200,other,20,20,0,14,14,1277.5,19 ROOM-02
+floor,spin,R,200,-200,rest,10,10,0,7,7,660,18A 19 25 ROOM-02 combined turn20

@@ -1,0 +1,11 @@
+# ROOM-02 offline review only. The drop edge is not surveyed.
+image: room.pgm
+mode: trinary
+resolution: 0.05
+origin:
+- -0.8103405570638644
+- -3.25109794841343
+- 0.0
+negate: 0
+occupied_thresh: 0.65
+free_thresh: 0.196

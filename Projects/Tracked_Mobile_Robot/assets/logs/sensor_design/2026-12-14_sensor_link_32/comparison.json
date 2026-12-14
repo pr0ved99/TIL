@@ -1,0 +1,132 @@
+{
+  "grid": {
+    "old": {
+      "pairs": 156981,
+      "opposite": 24304,
+      "both_zero_moving": 4,
+      "one_zero": 2344,
+      "one_low_or_more": 97525,
+      "seen_pair": 241,
+      "changed": 0
+    },
+    "new": {
+      "pairs": 156981,
+      "opposite": 0,
+      "both_zero_moving": 4,
+      "one_zero": 1568,
+      "one_low_or_more": 76069,
+      "seen_pair": 387,
+      "changed": 154972
+    }
+  },
+  "nav": {
+    "old": {
+      "pairs": 530,
+      "opposite": 0,
+      "both_zero_moving": 0,
+      "one_zero": 0,
+      "one_low_or_more": 14,
+      "seen_pair": 19,
+      "changed": 0
+    },
+    "new": {
+      "pairs": 530,
+      "opposite": 0,
+      "both_zero_moving": 0,
+      "one_zero": 0,
+      "one_low_or_more": 1,
+      "seen_pair": 12,
+      "changed": 518
+    }
+  },
+  "examples": [
+    {
+      "mode": "W",
+      "v": 100,
+      "w": 0,
+      "ideal_left": 100.0,
+      "ideal_right": 100.0,
+      "old_l": 144,
+      "old_r": 150,
+      "new_l": 144,
+      "new_r": 150
+    },
+    {
+      "mode": "S",
+      "v": -100,
+      "w": 0,
+      "ideal_left": -100.0,
+      "ideal_right": -100.0,
+      "old_l": -140,
+      "old_r": -150,
+      "new_l": -140,
+      "new_r": -150
+    },
+    {
+      "mode": "A",
+      "v": 0,
+      "w": 500,
+      "ideal_left": -58.25,
+      "ideal_right": 58.25,
+      "old_l": -200,
+      "old_r": 200,
+      "new_l": -200,
+      "new_r": 200
+    },
+    {
+      "mode": "D",
+      "v": 0,
+      "w": -500,
+      "ideal_left": 58.25,
+      "ideal_right": -58.25,
+      "old_l": 200,
+      "old_r": -200,
+      "new_l": 200,
+      "new_r": -200
+    },
+    {
+      "mode": "WA",
+      "v": 100,
+      "w": 250,
+      "ideal_left": 70.875,
+      "ideal_right": 129.125,
+      "old_l": 50,
+      "old_r": 150,
+      "new_l": 82,
+      "new_r": 150
+    },
+    {
+      "mode": "WD",
+      "v": 100,
+      "w": -250,
+      "ideal_left": 129.125,
+      "ideal_right": 70.875,
+      "old_l": 150,
+      "old_r": 50,
+      "new_l": 150,
+      "new_r": 82
+    },
+    {
+      "mode": "example",
+      "v": 60,
+      "w": 390,
+      "ideal_left": 14.564999999999998,
+      "ideal_right": 105.435,
+      "old_l": -19,
+      "old_r": 150,
+      "new_l": 20,
+      "new_r": 150
+    },
+    {
+      "mode": "tiny",
+      "v": 0,
+      "w": 1,
+      "ideal_left": -0.1165,
+      "ideal_right": 0.1165,
+      "old_l": 0,
+      "old_r": 0,
+      "new_l": 0,
+      "new_r": 0
+    }
+  ]
+}

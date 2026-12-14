@@ -1,0 +1,506 @@
+{
+  "source_grid_sha256": "80621ba30292d4725c26ecccea3d6e07a6ae48fa424aafb966a4764cca8d0e64",
+  "exclusion": {
+    "surveyed": false,
+    "physical_drive_verified": false,
+    "blocked_bottom_rows": 20,
+    "top_y_m": -2.249507560643599,
+    "changed_cells": 1465
+  },
+  "grid_sha256": "630b30f41ea17539491aa54b6dc30ef89fdff5f5f8818e6617bf28cc0bc1ede0",
+  "cell_m": 0.05,
+  "cells": 9512,
+  "footprint": [
+    [
+      0.135,
+      0.134
+    ],
+    [
+      0.135,
+      -0.134
+    ],
+    [
+      -0.135,
+      -0.134
+    ],
+    [
+      -0.135,
+      0.134
+    ]
+  ],
+  "radius_m": 0.23,
+  "body_radius_m": 0.190213038,
+  "start": [
+    0.1227,
+    0.0455,
+    33.697
+  ],
+  "cost_delta_idle": [
+    [
+      18,
+      66,
+      181,
+      0
+    ]
+  ],
+  "cases": {
+    "center": {
+      "goal": [
+        1.1316501335407871,
+        0.17549243935640124,
+        0
+      ],
+      "cell": [
+        38,
+        68
+      ],
+      "status": 4,
+      "code": 0,
+      "count": 42,
+      "cell_value": 0,
+      "cost_before": 0,
+      "route": {
+        "occupied": {
+          "center_m": 0.269258291,
+          "body_margin_cm": 7.905,
+          "planner_margin_mm": 39.258,
+          "cell": [
+            15,
+            60
+          ],
+          "segment": 0,
+          "fraction": 1.0,
+          "center": [
+            0.10665015,
+            0.05049249
+          ],
+          "nearest": [
+            0.00665013,
+            -0.19950756
+          ]
+        },
+        "unknown_or_edge": {
+          "center_m": 0.450000013,
+          "body_margin_cm": 25.979,
+          "planner_margin_mm": 220.0,
+          "cell": [
+            8,
+            65
+          ],
+          "segment": 0,
+          "fraction": 1.0,
+          "center": [
+            0.10665015,
+            0.05049249
+          ],
+          "nearest": [
+            -0.34334987,
+            0.05049244
+          ]
+        },
+        "clear_of_body": true,
+        "strip_center_m": 2.292687656,
+        "strip_planner_margin_mm": 2062.688,
+        "clear_of_planning_disk": true,
+        "length_m": 1.091616
+      },
+      "direct": {
+        "occupied": {
+          "center_m": 0.271101967,
+          "body_margin_cm": 8.089,
+          "planner_margin_mm": 41.102,
+          "cell": [
+            15,
+            60
+          ],
+          "segment": 0,
+          "fraction": 0.0,
+          "center": [
+            0.1227,
+            0.0455
+          ],
+          "nearest": [
+            0.00665013,
+            -0.19950756
+          ]
+        },
+        "unknown_or_edge": {
+          "center_m": 0.466049866,
+          "body_margin_cm": 27.584,
+          "planner_margin_mm": 236.05,
+          "cell": [
+            8,
+            65
+          ],
+          "segment": 0,
+          "fraction": 0.0,
+          "center": [
+            0.1227,
+            0.0455
+          ],
+          "nearest": [
+            -0.34334987,
+            0.0455
+          ]
+        },
+        "clear_of_body": true,
+        "strip_center_m": 2.295007561,
+        "strip_planner_margin_mm": 2065.008,
+        "clear_of_planning_disk": true,
+        "length_m": 1.01729
+      },
+      "path_m": 1.074808,
+      "first_point_offset_m": 0.016808
+    },
+    "upper": {
+      "goal": [
+        1.7316501335407875,
+        0.9254924393564008,
+        90
+      ],
+      "cell": [
+        50,
+        83
+      ],
+      "status": 4,
+      "code": 0,
+      "count": 89,
+      "cell_value": 0,
+      "cost_before": 128,
+      "route": {
+        "occupied": {
+          "center_m": 0.269258291,
+          "body_margin_cm": 7.905,
+          "planner_margin_mm": 39.258,
+          "cell": [
+            15,
+            60
+          ],
+          "segment": 0,
+          "fraction": 1.0,
+          "center": [
+            0.10665015,
+            0.05049249
+          ],
+          "nearest": [
+            0.00665013,
+            -0.19950756
+          ]
+        },
+        "unknown_or_edge": {
+          "center_m": 0.450000013,
+          "body_margin_cm": 25.979,
+          "planner_margin_mm": 220.0,
+          "cell": [
+            8,
+            65
+          ],
+          "segment": 0,
+          "fraction": 1.0,
+          "center": [
+            0.10665015,
+            0.05049249
+          ],
+          "nearest": [
+            -0.34334987,
+            0.05049244
+          ]
+        },
+        "clear_of_body": true,
+        "strip_center_m": 2.292448856,
+        "strip_planner_margin_mm": 2062.449,
+        "clear_of_planning_disk": true,
+        "length_m": 2.288722
+      },
+      "direct": {
+        "occupied": {
+          "center_m": 0.138136547,
+          "body_margin_cm": -5.208,
+          "planner_margin_mm": -91.863,
+          "cell": [
+            41,
+            82
+          ],
+          "segment": 0,
+          "fraction": 0.77705,
+          "center": [
+            1.37293543,
+            0.72929852
+          ],
+          "nearest": [
+            1.30665013,
+            0.85049244
+          ]
+        },
+        "unknown_or_edge": {
+          "center_m": 0.466049866,
+          "body_margin_cm": 27.584,
+          "planner_margin_mm": 236.05,
+          "cell": [
+            8,
+            65
+          ],
+          "segment": 0,
+          "fraction": 0.0,
+          "center": [
+            0.1227,
+            0.0455
+          ],
+          "nearest": [
+            -0.34334987,
+            0.0455
+          ]
+        },
+        "clear_of_body": false,
+        "strip_center_m": 2.295007561,
+        "strip_planner_margin_mm": 2065.008,
+        "clear_of_planning_disk": false,
+        "length_m": 1.833878
+      },
+      "path_m": 2.271914,
+      "first_point_offset_m": 0.016808
+    },
+    "bend": {
+      "goal": [
+        1.6816501335407872,
+        -1.974507560643599,
+        -90
+      ],
+      "cell": [
+        49,
+        25
+      ],
+      "status": 4,
+      "code": 0,
+      "count": 129,
+      "cell_value": 0,
+      "cost_before": 201,
+      "route": {
+        "occupied": {
+          "center_m": 0.249999963,
+          "body_margin_cm": 5.979,
+          "planner_margin_mm": 20.0,
+          "cell": [
+            55,
+            25
+          ],
+          "segment": 127,
+          "fraction": 1.0,
+          "center": [
+            1.70665017,
+            -1.94950754
+          ],
+          "nearest": [
+            1.95665013,
+            -1.94950756
+          ]
+        },
+        "unknown_or_edge": {
+          "center_m": 0.316227737,
+          "body_margin_cm": 12.601,
+          "planner_margin_mm": 86.228,
+          "cell": [
+            56,
+            23
+          ],
+          "segment": 127,
+          "fraction": 1.0,
+          "center": [
+            1.70665017,
+            -1.94950754
+          ],
+          "nearest": [
+            2.00665013,
+            -2.04950756
+          ]
+        },
+        "clear_of_body": true,
+        "strip_center_m": 0.275,
+        "strip_planner_margin_mm": 45.0,
+        "clear_of_planning_disk": true,
+        "length_m": 3.27623
+      },
+      "direct": {
+        "occupied": {
+          "center_m": 0.0,
+          "body_margin_cm": -19.021,
+          "planner_margin_mm": -230.0,
+          "cell": [
+            41,
+            35
+          ],
+          "segment": 0,
+          "fraction": 0.7401,
+          "center": [
+            1.27647897,
+            -1.44950756
+          ],
+          "nearest": [
+            1.27647897,
+            -1.44950756
+          ]
+        },
+        "unknown_or_edge": {
+          "center_m": 0.0,
+          "body_margin_cm": -19.021,
+          "planner_margin_mm": -230.0,
+          "cell": [
+            40,
+            36
+          ],
+          "segment": 0,
+          "fraction": 0.715348,
+          "center": [
+            1.23789124,
+            -1.39950756
+          ],
+          "nearest": [
+            1.23789124,
+            -1.39950756
+          ]
+        },
+        "clear_of_body": false,
+        "strip_center_m": 0.275,
+        "strip_planner_margin_mm": 45.0,
+        "clear_of_planning_disk": false,
+        "length_m": 2.551618
+      },
+      "path_m": 3.259422,
+      "first_point_offset_m": 0.016808,
+      "original_goal_clearance": {
+        "center_m": 0.275,
+        "body_margin_cm": 8.479,
+        "planner_margin_mm": 45.0,
+        "cell": [
+          55,
+          25
+        ],
+        "segment": 0,
+        "fraction": 0.0,
+        "center": [
+          1.68165013,
+          -1.97450756
+        ],
+        "nearest": [
+          1.95665013,
+          -1.97450756
+        ]
+      }
+    },
+    "requested": {
+      "goal": [
+        1.7816501335407873,
+        -1.974507560643599,
+        -90
+      ],
+      "cell": [
+        51,
+        25
+      ],
+      "status": 6,
+      "code": 208,
+      "count": 0,
+      "cell_value": 0,
+      "cost_before": 253,
+      "original_goal_clearance": {
+        "center_m": 0.175,
+        "body_margin_cm": -1.521,
+        "planner_margin_mm": -55.0,
+        "cell": [
+          55,
+          25
+        ],
+        "segment": 0,
+        "fraction": 0.0,
+        "center": [
+          1.78165013,
+          -1.97450756
+        ],
+        "nearest": [
+          1.95665013,
+          -1.97450756
+        ]
+      }
+    },
+    "old": {
+      "goal": [
+        1.7816501335407873,
+        -2.5745075606435988,
+        -90
+      ],
+      "cell": [
+        51,
+        13
+      ],
+      "status": 6,
+      "code": 206,
+      "count": 0,
+      "cell_value": 100,
+      "cost_before": 254
+    },
+    "wall": {
+      "goal": [
+        0.9816501335407872,
+        -1.124507560643599,
+        0
+      ],
+      "cell": [
+        35,
+        42
+      ],
+      "status": 6,
+      "code": 206,
+      "count": 0,
+      "cell_value": 100,
+      "cost_before": 254
+    },
+    "near": {
+      "goal": [
+        1.231650133540787,
+        0.9754924393564015,
+        0
+      ],
+      "cell": [
+        40,
+        84
+      ],
+      "status": 6,
+      "code": 208,
+      "count": 0,
+      "cell_value": 0,
+      "cost_before": 253
+    },
+    "unseen": {
+      "goal": [
+        2.831650133540787,
+        0.27549243935640133,
+        0
+      ],
+      "cell": [
+        72,
+        70
+      ],
+      "status": 6,
+      "code": 206,
+      "count": 0,
+      "cell_value": -1,
+      "cost_before": 254
+    },
+    "outside": {
+      "goal": [
+        3.4816501335407875,
+        0.27549243935640133,
+        0
+      ],
+      "cell": [
+        85,
+        70
+      ],
+      "status": 6,
+      "code": 204,
+      "count": 0,
+      "cell_value": null,
+      "cost_before": null
+    }
+  }
+}

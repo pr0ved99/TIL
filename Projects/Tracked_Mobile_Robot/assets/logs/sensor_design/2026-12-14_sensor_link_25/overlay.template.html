@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>TMR · 지도를 따라 움직인 차체</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f7;color:#173245;font:16px/1.55 "Noto Sans CJK KR",sans-serif;word-break:keep-all}
+main{max-width:980px;margin:auto;padding:26px}header{display:flex;justify-content:space-between;color:#04675f;font-size:13px;font-weight:700}
+h1{font-size:28px;letter-spacing:-1px;margin:8px 0 4px}p{margin:4px 0 14px;color:#43596b}
+section{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:22px;background:white;padding:18px 24px 18px 18px;border:1px solid #d3dde3;border-radius:16px}
+canvas{display:block;width:100%;max-width:408px;margin:0 auto;border-radius:10px}nav{display:flex;gap:6px;flex-wrap:wrap}
+button{appearance:none;font:inherit;font-size:14px;border:1px solid #bbcbd3;color:#173245;cursor:pointer;background:white;padding:8px 13px;border-radius:9px}
+button[aria-pressed=true]{background:#173549;border-color:#173549;color:white;font-weight:bold}button:focus-visible{outline:3px solid #1aa49c}
+h2{font-size:16px;margin:18px 0 0}strong{font-size:44px;font-variant-numeric:tabular-nums;letter-spacing:-1px;color:#00766b}
+dl{margin:0 0 16px}dl div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #dce6ea}dd{margin:0;font-weight:bold}dt,small,footer{color:#526573}#why{font-size:14px;min-height:3.2em}
+aside{display:flex;gap:3px 14px;flex-wrap:wrap;font-size:14px}footer{font-size:13px;margin-top:12px}
+@media(max-width:740px){main{padding:14px}section{grid-template-columns:1fr;padding:12px;gap:14px}canvas{max-width:285px}h1{font-size:22px}header{font-size:11px}nav{justify-content:center}strong{font-size:34px}h2{margin-top:12px}}
+main{max-width:1000px}section{grid-template-columns:1fr 1.14fr}section>div{min-width:0}canvas{max-width:402px}
+#zoom{width:100%;max-width:none;background:#f3f7f8;border-radius:10px;margin-top:12px}
+#frame{display:flex;justify-content:space-between;color:#365467;font-size:14px;margin:14px 0 0;font-variant-numeric:tabular-nums}
+input{display:block;width:100%;accent-color:#6141b9;margin:12px 0;cursor:pointer}nav button{flex:1;font-weight:700}
+#numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0 0}
+#numbers div{background:#eef4f5;padding:9px 12px;border-radius:8px}
+#numbers div:first-child{background:#e6f5ef}#numbers strong{display:block;font-size:22px;line-height:1.35;letter-spacing:-.6px}
+#numbers div:not(:first-child) strong{color:#19364d}
+#why{margin:12px 0 8px;min-height:3.5em}small{font-size:13px}
+@media(max-width:740px){section{grid-template-columns:1fr}section>div:first-child canvas{max-width:260px}#numbers div{padding:8px}#numbers strong{font-size:18px}#frame{font-size:12px}}
+</style>
+<main><header><span>TMR　/　SENSOR-LINK-25</span><span>2026.12.14　·　실제 주행 기록</span></header>
+<h1>로봇이 움직일 때 지도 속 벽은 그대로였을까?</h1>
+<p>전진과 좌회전을 선택하고 슬라이더를 움직여 봐. 스캔 한 장씩 차체의 위치와 거리점이 바뀌어.</p>
+<section><div><canvas id="room" width="1060" height="1300" aria-label="저장 지도 위의 로봇과 거리점"></canvas>
+<aside><span><b style="color:#00897b">●</b> 장애물 10cm 이내</span><span><b style="color:#d74b0f">●</b> 10cm 초과</span><span><b style="color:#5b41c3">▶</b> 앞쪽</span></aside></div>
+<div><nav aria-label="기록 선택"><button>W　전진</button><button>A　좌회전</button></nav>
+<div id="frame"><span id="seq"></span><span id="angle"></span></div>
+<input id="slider" type="range" min="0" step="1" aria-label="스캔 시점 선택">
+<canvas id="zoom" width="900" height="296" aria-label="출발 위치 기준 확대도"></canvas>
+<small>확대도에서 회색은 출발 자세, 보라색은 선택한 시점의 자세야.</small>
+<h2 id="measure"></h2><div id="numbers"></div>
+<p id="why"></p><small id="stat"></small></div></section>
+<footer>19회차 지도 · 격자 한 칸 5cm · 시간 0초는 주행 요청이 처음 관측된 시각이야. 전후 16개씩의 스캔을 비교했어. 지도 장애물과 가까운 점의 비율로 바닥에서의 절대 위치 오차를 알 수는 없어.</footer>
+</main><script>
+const data=/* DATA */null;
+const el=id=>document.getElementById(id);
+function draw(canvas,v){
+ const ctx=canvas.getContext('2d');const scale=200;
+ const X=x=>Math.round((x+1.85)*scale), Y=y=>Math.round((2.85-y)*scale);
+ ctx.fillStyle='#f1f4f6';ctx.fillRect(0,0,canvas.width,canvas.height);
+ data.rows.forEach((row,j)=>row.forEach((c,i)=>{
+  ctx.fillStyle=c===0?'#273c4b':c===254?'#fff':'#e5eaee';
+  ctx.fillRect(X(data.origin[0]+data.cell*i),Y(data.origin[1]+data.cell*(j+1)),10,10);
+ }));
+ for(const [x,y,hit] of v.dots){
+  ctx.fillStyle=hit?'#00a493':'#eb5719';ctx.beginPath();ctx.arc(X(x/100),Y(y/100),5,0,Math.PI*2);ctx.fill();
+ }
+ const [x,y,yaw]=v.final;ctx.save();ctx.translate(X(x),Y(y));ctx.rotate(-yaw*Math.PI/180);
+ ctx.fillStyle='#5b41c3';ctx.strokeStyle='white';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(48,0);ctx.lineTo(-35,-29);ctx.lineTo(-22,0);ctx.lineTo(-35,29);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore();
+ ctx.font='bold 38px sans-serif';ctx.fillStyle='#435867';ctx.fillText('1 m',38,1228);
+ ctx.fillRect(38,1248,200,6);ctx.fillRect(38,1237,5,26);ctx.fillRect(233,1237,5,26);
+}
+let scene;
+const buttons=[...document.querySelectorAll('button')];
+function zoom(pose,origin){
+ const c=el('zoom').getContext('2d');c.clearRect(0,0,900,296);
+ const scale=2480;
+ c.fillStyle='#466073';c.font='26px sans-serif';c.fillText('5 cm',40,240);c.fillRect(40,256,scale*.05,5);
+ function arrow(p,color,outline){
+  c.save();c.translate(330+(p[0]-origin[0])*scale,148-(p[1]-origin[1])*scale);
+  c.rotate(-p[2]*Math.PI/180);c.fillStyle=color;c.strokeStyle=color;c.lineWidth=5;
+  c.beginPath();c.moveTo(132,0);c.lineTo(-48,-48);c.lineTo(-21,0);c.lineTo(-48,48);c.closePath();
+  if(outline)c.stroke();else c.fill();c.restore();
+ }
+ arrow(origin,'#8296a1',true);arrow(pose,'#6042bd',false);
+}
+function frame(){
+ const v=scene.frames[Number(el('slider').value)];
+ draw(el('room'),v);zoom(v.final,scene.summary.map.before);
+ el('seq').textContent='스캔 #'+v.seq+'　'+(v.t>=0?'+':'')+v.t.toFixed(2)+'초';
+ el('angle').textContent='지도 방향 '+v.final[2].toFixed(1)+'°';
+ el('stat').textContent='이 스캔의 10cm 이내 비율　'+v.match.toFixed(2)+'%';
+}
+function render(i){
+ scene=data.scenes[i];buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
+ const m=scene.summary,unit=i?'°':' cm';
+ const readings=i?[m.map.turn_deg,m.ekf.turn_deg,m.lidar.yaw_deg]:[m.map.forward_cm,m.ekf.forward_cm,m.lidar.xy_m[0]*100];
+ el('measure').textContent=i?'좌회전 전후의 방향 변화':'직진 전후의 전진 거리';
+ el('numbers').innerHTML=readings.map((n,k)=>'<div><small>'+['지도 위치','EKF','LiDAR 단독'][k]+'</small><strong>'+n.toFixed(i?1:2)+unit+'</strong></div>').join('');
+ el('why').textContent=i?'좌회전 후 앞을 보는 방향이 바뀌었어. 지도와 LiDAR 단독 추정은 약 2.9° 차이가 나.':'앞쪽 거리 중앙값이 2.17m에서 2.07m로 줄었어. 세 방식 모두 9~10cm 전진한 것으로 추정했어.';
+ el('slider').max=scene.frames.length-1;el('slider').value=el('slider').max;frame();
+}
+el('slider').oninput=frame;buttons.forEach((b,i)=>b.onclick=()=>render(i));render(1);
+</script></html>

@@ -1,0 +1,14 @@
+test_against_original_reports (test_assess.Archive.test_against_original_reports) ... ok
+test_difference_between_start_and_keep (test_assess.Archive.test_difference_between_start_and_keep) ... ok
+test_five_percent (test_assess.Archive.test_five_percent) ... ok
+test_no_recount (test_assess.Archive.test_no_recount) ... ok
+test_carry_requires_direction (test_assess.Windows.test_carry_requires_direction) ... ok
+test_count_drift_breaks_rest (test_assess.Windows.test_count_drift_breaks_rest) ... ok
+test_count_duration (test_assess.Windows.test_count_duration) ... ok
+test_gap_is_not_a_rest (test_assess.Windows.test_gap_is_not_a_rest) ... ok
+test_opposite_direction (test_assess.Windows.test_opposite_direction) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.579s
+
+OK

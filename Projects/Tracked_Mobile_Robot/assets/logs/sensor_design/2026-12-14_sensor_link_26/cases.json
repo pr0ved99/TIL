@@ -1,0 +1,11 @@
+{
+  "center": {"cell": [38, 68], "yaw_deg": 0, "expect": "route"},
+  "upper": {"cell": [50, 83], "yaw_deg": 90, "expect": "route"},
+  "bend": {"cell": [49, 25], "yaw_deg": -90, "expect": "route"},
+  "requested": {"cell": [51, 25], "yaw_deg": -90, "expect": "reject"},
+  "old": {"cell": [51, 13], "yaw_deg": -90, "expect": "reject"},
+  "wall": {"cell": [35, 42], "yaw_deg": 0, "expect": "reject"},
+  "near": {"cell": [40, 84], "yaw_deg": 0, "expect": "reject"},
+  "unseen": {"cell": [72, 70], "yaw_deg": 0, "expect": "reject"},
+  "outside": {"cell": [85, 70], "yaw_deg": 0, "expect": "reject"}
+}

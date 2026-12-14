@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>TMR · 방 지도에서 Nav2 경로 확인</title>
+<style>
+*{box-sizing:border-box}
+body{background:#edf2f5;color:#142e40;font:15px/1.55 'Noto Sans CJK KR','Malgun Gothic',sans-serif;margin:0;word-break:keep-all}
+main{max-width:1020px;margin:auto;padding:25px 32px 16px}
+header,nav,.line,.legend,.tools{display:flex;align-items:center;flex-wrap:wrap;gap:7px 14px}
+header,.line{justify-content:space-between}
+header{font-size:13px;color:#08685f;font-weight:750;letter-spacing:.5px}
+h1{font-size:28px;letter-spacing:-1px;margin:7px 0 3px}
+p{margin:4px 0 15px;color:#41596b}section{display:grid;grid-template-columns:1fr 1.1fr;gap:24px;background:white;border:1px solid #d7e1e8;border-radius:16px;padding:20px 26px 19px 19px}
+figure{margin:0;min-width:0}canvas{width:100%;height:auto;display:block;border-radius:10px;background:#e7edf1}
+.legend{justify-content:center;font-size:13px;color:#4a5d6e;margin-top:9px;gap:3px 12px}
+.legend i{display:inline-block;width:11px;height:11px;margin-right:4px;border-radius:2px}
+article{min-width:0;align-self:center}nav{gap:6px}
+button{font:inherit;font-weight:650;cursor:pointer;background:#fff;color:#233e50;border:1px solid #c7d5df;border-radius:8px;padding:8px 10px}
+button[aria-pressed=true]{background:#16394e;border-color:#16394e;color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid #25aa99;outline-offset:2px}
+#goals button{flex:1}#reject{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#reject button{font-size:13px;padding:7px 4px}
+#reject button[aria-pressed=true]{background:#a4411c;border-color:#a4411c}
+h2{font-size:16px;letter-spacing:-.3px;margin:0 0 8px}h3{font-size:15px;margin:13px 0 6px}
+.line{margin-top:17px;font-size:13px;color:#466072}
+#status{font-weight:bold;color:#007364}#metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:9px 0 12px}
+#metrics div{background:#eff5f6;border-radius:9px;padding:9px 13px;color:#455f71;font-size:13px}
+#metrics strong{display:block;font-size:27px;line-height:1.4;color:#006f64;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+#detail[data-ok=false] strong,#detail[data-ok=false] #status{color:#a4411c}
+#why{font-size:14px;min-height:3.15em;margin:5px 0 9px}
+.tools{margin-top:12px;gap:6px 14px;font-size:13px}
+label{display:flex;align-items:center;gap:4px;cursor:pointer}input{accent-color:#007c6c}
+#closest{font-size:13px;padding:5px 9px;color:#a4411c;border-color:#e3c5b4}
+#progress{width:100%;margin:11px 0 1px;cursor:pointer}
+small,footer{display:block;font-size:13px;color:#506677}footer{margin:12px 1px}
+#warning{border-left:3px solid #d97032;padding:7px 10px;margin:13px 0 0;color:#80411e;background:#fff5e8;font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:800px){main{padding:15px}section{padding:12px;grid-template-columns:1fr;gap:14px}canvas{max-width:330px;margin:auto}h1{font-size:23px}header{font-size:11px}button{font-size:14px;padding:7px 5px}#metrics strong{font-size:22px}}
+</style>
+<main>
+<header><span>TMR　 /　 SENSOR-LINK-26</span><span>ROS 2 Jazzy　·　오프라인 경로 계획</span></header>
+<h1>신발장 쪽 목표를 다시 잡았어</h1>
+<p>지도 위로 60cm, 왼쪽으로 10cm 이동했어. 붉은 영역은 PC에서 임시로 막은 구역이야. 실제 단차 위치는 아직 몰라.</p>
+<section><figure>
+<canvas id="map" width="960" height="1230" aria-label="지도에서 본 출발점과 선택한 경로"></canvas>
+<div class="legend"><span><i style="background:#20394b"></i>장애물</span><span><i style="background:#d5dfe6"></i>미탐색</span><span><i style="background:#007868"></i>경로</span><span><i style="background:#754bc1"></i>출발</span><span><i style="background:#cf4e23"></i>목표</span></div>
+</figure>
+<article><h2>PC에서 경로가 나온 목표</h2>
+<nav id="goals" aria-label="계획에 성공한 목표"><button data-id="center">방 중앙</button><button data-id="upper">오른쪽 위</button><button data-id="bend">수정 목표</button></nav>
+<h3>Nav2가 거부한 목표</h3>
+<nav id="reject" aria-label="계획에 실패한 목표"><button data-id="old">기존 목표</button><button data-id="requested">위로 60cm만</button><button data-id="wall">벽 안</button><button data-id="near">벽 바로 옆</button><button data-id="unseen">미탐색</button><button data-id="outside">지도 밖</button></nav>
+<div id="detail" aria-live="polite">
+<div class="line"><span id="status"></span><span id="xy"></span></div>
+<div id="metrics"><div><span id="label1"></span><strong id="val1"></strong></div><div><span id="label2"></span><strong id="val2"></strong></div></div>
+<p id="why"></p></div>
+<div id="controls">
+<div class="tools"><label><input type="checkbox" id="direct" checked>직선 비교</label><label><input type="checkbox" id="width" checked>계획 반경 23cm</label><button id="closest">최소 여유 지점</button></div>
+<input type="range" min="0" max="1000" value="0" id="progress" aria-label="경로에서 볼 위치">
+<small id="slide"></small>
+</div>
+<p id="warning"></p>
+</article></section>
+<footer>19회차 지도와 25회차 마지막 위치를 사용했어. 녹색 띠는 계획 반경 23cm, 파란 원은 차체 모서리를 감싸는 반경 19.02cm야. 최소 여유는 파란 원과 지도 장애물 사이 거리야. 주황색 점선은 직선 비교용이야. 이 화면은 로봇과 연결되지 않아.</footer>
+</main>
+<script>
+const data=/*PLAN*/null, el=id=>document.getElementById(id), c=el('map').getContext('2d');
+const S=196, x=v=>59+(v-data.origin[0])*S, y=v=>1180-(v-data.origin[1])*S;
+const pt=p=>[x(p[0]),y(p[1])], text=(id,t)=>el(id).textContent=t;
+let key,v,path,lens,len;
+function stroke(points,color,width,dash=[]){
+ c.beginPath();c.lineJoin='round';c.lineCap='round';c.setLineDash(dash);c.strokeStyle=color;c.lineWidth=width;
+ points.forEach((p,i)=>i?c.lineTo(...pt(p)):c.moveTo(...pt(p)));c.stroke();c.setLineDash([]);
+}
+function dot(p,r,fill,border,w=3){
+ c.beginPath();c.arc(...pt(p),r,0,2*Math.PI);c.fillStyle=fill;c.fill();c.strokeStyle=border;c.lineWidth=w;c.stroke();
+}
+function mark(p){
+ const [u,w]=pt(p);dot(p,18,'#b43521','#fff',4);c.strokeStyle='white';c.lineWidth=4;c.beginPath();
+ for(const s of [1,-1]){c.moveTo(u-7,w-s*7);c.lineTo(u+7,w+s*7)}c.stroke();
+}
+function exclusion(){
+ const top=y(data.exclusion.top_y_m), a=x(data.origin[0]), w=data.w*S*data.cell_m,h=1180-top;
+ c.save();c.beginPath();c.rect(a,top,w,h);c.clip();
+ c.fillStyle='#ffd4c9c9';c.fillRect(a,top,w,h);
+ c.lineWidth=5;c.strokeStyle='#bc3b271f';
+ c.beginPath();for(let i=a-h;i<a+w;i+=32){c.moveTo(i,1180);c.lineTo(i+h,top)}c.stroke();
+ c.fillStyle='#b43521';c.fillRect(a,top,w,5);
+ c.font='bold 31px sans-serif';c.fillStyle='#8e2515';c.fillText('임시 진입 금지',100,1046);
+ c.font='bold 28px sans-serif';c.fillText('기존 목표',pt(data.cases.old.goal)[0]+32,pt(data.cases.old.goal)[1]+10);
+ c.restore();
+ mark(data.cases.old.goal);
+ if(key==='bend'||key==='requested'){
+  const [x0,y0]=pt(data.cases.old.goal),[x1,y1]=pt(v.goal);
+  c.save();c.setLineDash([8,8]);c.strokeStyle='#892a1b';c.lineWidth=4;
+  c.beginPath();c.moveTo(x0,y0-21);c.lineTo(x1,y1+21);c.stroke();c.restore();
+  c.font='bold 26px sans-serif';c.fillStyle='#fff';c.fillRect(x0+86,y1-18,202,46);
+  c.fillStyle='#853521';c.fillText(key==='bend'?'↑60   ←10 cm':'↑60 cm',x0+96,y1+14);
+ }
+}
+function draw(focus=false){
+ c.fillStyle='#e7edf1';c.fillRect(0,0,960,1230);
+ data.grid.forEach((row,j)=>row.forEach((z,i)=>{
+  c.fillStyle=z===0?'#20394b':z===254?'#fff':'#d5dfe6';
+  const a=i=>Math.round(59+i*S*data.cell_m), b=j=>Math.round(1180-j*S*data.cell_m);
+  c.fillRect(a(i),b(j+1),a(i+1)-a(i),b(j)-b(j+1));
+ }));
+ exclusion();
+ if(v.count){
+  if(el('width').checked)stroke(path,'#08ae912c',S*2*data.radius_m);
+  if(el('direct').checked)stroke([data.start,v.goal],'#c25a31',5,[12,12]);
+  stroke(path,'#007868',8);
+  const close=v.route.occupied;
+  const distance=focus?lens[close.segment]+close.fraction*(lens[close.segment+1]-lens[close.segment]):len*el('progress').value/1000;
+  if(focus)el('progress').value=Math.round(distance/len*1000);
+  let i=lens.findIndex(a=>a>=distance);if(i<0)i=lens.length-1;i=Math.max(1,i);
+  const t=(distance-lens[i-1])/(lens[i]-lens[i-1]||1);
+  const p=path[i-1].map((n,k)=>n+t*(path[i][k]-n));
+  dot(p,S*data.body_radius_m,'#2374cc22','#2367ae',4);
+  dot(p,6,'#2367ae','#fff');
+  if(focus){stroke([close.center,close.nearest],'#b54b11',5);dot(close.nearest,8,'#b54b11','#fff',3);}
+  text('slide',(focus?'가장 좁은 지점　':'출발점부터　')+distance.toFixed(2)+'m / '+len.toFixed(2)+'m　·　첫 경로점까지 포함');
+ }
+ dot(data.start,17,'#7047c1','#fff',4);
+ c.save();c.translate(...pt(data.start));c.rotate(-data.start[2]*Math.PI/180);
+ c.beginPath();c.moveTo(34,0);c.lineTo(-5,-10);c.lineTo(-5,10);c.closePath();c.fillStyle='#7047c1';c.fill();c.restore();
+ if(v.count){dot(v.goal,18,'#cc4e26','#fff',5);dot(v.goal,6,'#fff','#fff',1);}
+ else if(key!=='old')mark(v.goal);
+ c.fillStyle='#20394b';c.font='bold 25px sans-serif';c.fillText('1 m',100,1130);c.fillRect(100,1144,S,5);c.fillRect(100,1137,4,18);c.fillRect(100+S,1137,4,18);
+}
+const notes={
+ center:'직선으로도 차체가 벽에 닿지 않아. Nav2는 주변 물체에서 여유를 두도록 조금 휘어진 경로를 만들었어.',
+ upper:'직선으로 가면 차체를 감싼 원이 장애물에 겹쳐. Nav2는 오른쪽으로 더 나간 다음 위로 돌아가.',
+ bend:'목표 중심에서 오른쪽 장애물까지 27.5cm야. 경로 전체에서 계획 반경을 빼면 장애물까지 최소 2cm, 임시 금지선까지 최소 4.5cm 남아.',
+ requested:'위로만 60cm 옮기면 목표 중심에서 오른쪽 장애물까지 17.5cm야. 계획 반경 23cm를 확보할 수 없어.',
+ old:'신발장 쪽에 단차가 있어. 원래 지도에는 빈 칸이었지만, 이번 PC 계산에서 임시 금지 구역으로 처리했어.',
+ wall:'목표 칸 자체가 장애물로 기록돼 있어.',
+ near:'목표 중심은 빈 칸이지만 장애물까지 2.5cm밖에 남지 않아. 차체가 들어갈 수 없어.',
+ unseen:'이 위치는 스캔으로 빈 공간인지 확인하지 못했어. 이번에는 미탐색 구역으로 가는 경로를 허용하지 않았어.',
+ outside:'목표 좌표가 19회차 지도의 오른쪽 경계를 벗어났어.'};
+function select(k){
+ key=k;v=data.cases[k];
+ document.querySelectorAll('[data-id]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===k)));
+ el('controls').hidden=!v.count;el('detail').dataset.ok=String(!!v.count);
+ text('xy','목표 ('+v.goal[0].toFixed(2)+', '+v.goal[1].toFixed(2)+') m');
+ text('why',notes[k]);
+ if(v.count){
+  path=[data.start.slice(0,2),...v.poses];lens=[0];len=0;
+  for(let i=1;i<path.length;i++){len+=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);lens.push(len);}
+  text('status','계획 성공　·　'+v.count+'개 경로점');text('label1','Nav2 경로 길이');text('label2','차체 외접원 최소 여유');
+  text('val1',v.path_m.toFixed(2)+' m');text('val2',v.route.occupied.body_margin_cm.toFixed(1)+' cm');
+  text('warning','실물 주행 보류　·　지도 아래 1m를 임시로 막았어. 실제 단차까지의 거리와 정지 여유는 확인되지 않았어.');
+  el('progress').value=500;
+ }else{
+  text('status','계획 거부　·　경로 없음');text('label1','Nav2 오류 코드');text('label2','계획용 지도에서의 상태');text('val1',v.code);
+  text('val2',{old:'진입 금지',requested:'빈 칸',wall:'장애물',near:'빈 칸',unseen:'미탐색',outside:'범위 밖'}[k]);
+  text('warning','이 지점은 사용하지 않아. 실제 단차 위치를 확인하기 전까지 실물 주행은 보류해.');
+ }
+ draw(k==='bend');
+}
+document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>select(b.dataset.id));
+for(const id of ['progress','direct','width'])el(id).oninput=()=>draw();
+el('closest').onclick=()=>draw(true);select('bend');
+</script></html>

@@ -1,0 +1,18 @@
+[INFO] [launch]: All log files can be found below <home>/.ros/log/2026-12-14-18-39-01-073544-pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx-47724
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [robot_state_publisher-1]: process started with pid [47727]
+[INFO] [ekf_node-2]: process started with pid [47728]
+[INFO] [python3-3]: process started with pid [47729]
+[robot_state_publisher-1] [INFO] [1797241141.227901607] [robot_state_publisher]: Robot initialized
+[python3-3] Waiting for new raw capture
+[python3-3] Motion receiver stopped: Raw capture ended
+[ERROR] [python3-3]: process has died [pid 47729, exit code 1, cmd '/usr/bin/python3 <project>/05_ROS2_Integration/bench/encoder_odom/wifi_motion.py --follow-log <session>/run02/status.ndjson.gz'].
+[INFO] [launch]: process[python3-3] was required: shutting down launched system
+[INFO] [ekf_node-2]: sending signal 'SIGINT' to process[ekf_node-2]
+[INFO] [robot_state_publisher-1]: sending signal 'SIGINT' to process[robot_state_publisher-1]
+[ekf_node-2] [INFO] [1797241483.776519166] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[robot_state_publisher-1] [INFO] [1797241483.776852054] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [robot_state_publisher-1]: process has finished cleanly [pid 47727]
+[INFO] [launch]: process[robot_state_publisher-1] was required: shutting down launched system
+[INFO] [ekf_node-2]: process has finished cleanly [pid 47728]
+[INFO] [launch]: process[ekf_node-2] was required: shutting down launched system

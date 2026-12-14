@@ -1,0 +1,130 @@
+{
+  "traces": {
+    "first": {
+      "incoming": 150,
+      "moving": 57,
+      "would_be_close": 14,
+      "sent": 36,
+      "max_age_ms": 41,
+      "last_motion_ms": 2800,
+      "terminal": "cancel",
+      "stop_ms": 2810,
+      "stop_gap_ms": 10,
+      "max_pwm": 150,
+      "replay_rejected": true,
+      "stopped": true
+    },
+    "phase28": {
+      "incoming": 147,
+      "moving": 58,
+      "would_be_close": 13,
+      "sent": 37,
+      "max_age_ms": 41,
+      "last_motion_ms": 2880,
+      "terminal": "cancel",
+      "stop_ms": 2887,
+      "stop_gap_ms": 7,
+      "max_pwm": 150,
+      "replay_rejected": true,
+      "stopped": true
+    },
+    "phase16": {
+      "incoming": 164,
+      "moving": 72,
+      "would_be_close": 17,
+      "sent": 45,
+      "max_age_ms": 42,
+      "last_motion_ms": 3520,
+      "terminal": "cancel",
+      "stop_ms": 3570,
+      "stop_gap_ms": 50,
+      "max_pwm": 150,
+      "replay_rejected": true,
+      "stopped": true
+    },
+    "phase04": {
+      "incoming": 191,
+      "moving": 101,
+      "would_be_close": 20,
+      "sent": 63,
+      "max_age_ms": 50,
+      "last_motion_ms": 4960,
+      "terminal": "cancel",
+      "stop_ms": 5004,
+      "stop_gap_ms": 44,
+      "max_pwm": 150,
+      "replay_rejected": true,
+      "stopped": true
+    },
+    "phase30": {
+      "incoming": 223,
+      "moving": 129,
+      "would_be_close": 10,
+      "sent": 81,
+      "max_age_ms": 41,
+      "last_motion_ms": 6400,
+      "terminal": "cancel",
+      "stop_ms": 6441,
+      "stop_gap_ms": 41,
+      "max_pwm": 150,
+      "replay_rejected": true,
+      "stopped": true
+    },
+    "phase22": {
+      "incoming": 249,
+      "moving": 158,
+      "would_be_close": 26,
+      "sent": 99,
+      "max_age_ms": 41,
+      "last_motion_ms": 7840,
+      "terminal": "cancel",
+      "stop_ms": 7879,
+      "stop_gap_ms": 39,
+      "max_pwm": 150,
+      "replay_rejected": true,
+      "stopped": true
+    },
+    "arrival": {
+      "incoming": 357,
+      "moving": 269,
+      "would_be_close": 6,
+      "sent": 169,
+      "max_age_ms": 41,
+      "last_motion_ms": 13440,
+      "terminal": "zero",
+      "stop_ms": 13448,
+      "stop_gap_ms": 8,
+      "max_pwm": 150,
+      "replay_rejected": true,
+      "stopped": true
+    }
+  },
+  "total": {
+    "incoming": 1481,
+    "moving": 844,
+    "would_be_close": 106,
+    "sent": 530
+  },
+  "faults": {
+    "nav_silence": {
+      "ms_since_motion": 150,
+      "final_state": "DISARMED",
+      "event": "DISARM"
+    },
+    "owner_closed": {
+      "ms_since_motion": 5,
+      "final_state": "DISARMED",
+      "event": "OWNER_CLOSED"
+    },
+    "pc_silent": {
+      "ms_since_motion": 200,
+      "final_state": "DISARMED",
+      "event": "ESP_TIMEOUT"
+    },
+    "uart_lost": {
+      "ms_since_motion": 300,
+      "final_state": "DISARMED",
+      "event": "STM_TIMEOUT"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+Warning [Utils.cc:132] [/sdf/world[@name="empty"]/model[@name="tmr"]/link[@name="base_footprint"]/sensor[@name="tmr_lidar"]/gz_frame_id:TMR/assets/logs/sensor_design/2026-12-14_sensor_link_28/inputs/room.sdf:L145]: XML Element[gz_frame_id], child of element[sensor], not defined in SDF. Copying[gz_frame_id] as children of [sensor].
+libEGL warning: pci id for fd 56: 10de:25a0, driver (null)
+
+pci id for fd 58: 10de:25a0, driver (null)
+pci id for fd 59: 10de:25a0, driver (null)
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: pci id for fd 56: 10de:25a0, driver (null)
+
+pci id for fd 58: 10de:25a0, driver (null)
+pci id for fd 59: 10de:25a0, driver (null)
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: pci id for fd 56: 10de:25a0, driver (null)
+

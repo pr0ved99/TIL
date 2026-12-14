@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TMR · Nav2 명령에서 좌우 PWM까지</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f5f8;font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#16334a;word-break:keep-all}main{max-width:1060px;margin:auto;padding:24px}
+header,nav,.pair,.names{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}header{color:#007267;letter-spacing:.03em;font-weight:700}small,.note{font-size:14px;color:#486175}h1{font-size:28px;line-height:1.3;letter-spacing:-.04em;margin:13px 0 17px}h2{font-size:18px;margin:0 0 13px}p{margin:9px 0 0}nav{justify-content:flex-start;margin-bottom:14px}
+button{cursor:pointer;font:inherit;color:#16334a;background:white;border:1px solid #bccfdb;padding:7px 12px;border-radius:8px}button[aria-pressed="true"]{color:white;background:#203e57;border-color:#203e57}
+article{display:grid;grid-template-columns:1fr 1.28fr;gap:14px}section{border:1px solid #cfdfe9;background:white;border-radius:14px;padding:19px;min-width:0}
+input{width:100%;accent-color:#00736c;margin:5px 0 0;cursor:pointer}.pair{margin-top:12px}.pair b{font-size:20px}
+#wire{background:#eaf2f6;font:15px/1.7 monospace;padding:8px 12px;border-radius:6px;margin-top:18px}#decision{padding:12px;border-left:4px solid #007468;background:#edf7f4;margin-top:11px}#decision.bad{border-color:#b64010;background:#fff2e7;color:#8c380f}
+.chart{position:relative;margin-bottom:13px}.axis{height:12px;background:#eef3f6;border-radius:2px;position:relative;flex:auto}
+.axis:after{content:"";background:#4c6274;width:1px;position:absolute;left:50%;top:-3px;bottom:-3px}.bar{position:absolute;height:100%;border-radius:2px}.names{margin:4px 0}.lane{display:grid;align-items:center;gap:12px;grid-template-columns:44px 1fr 97px;margin:5px 0}
+.lane b{text-align:right;font-size:16px}#bars h2{margin-bottom:5px}.panel{margin-top:14px}.timing{display:grid;grid-template-columns:170px 1fr 85px;gap:14px;align-items:center;margin:8px 0}.timing b{text-align:right}
+.track{background:#e7eef4;height:10px;border-radius:6px}.fill{height:100%;background:#2f688d;border-radius:6px}.timing:first-child .fill{background:#027768}
+@media(max-width:740px){main{padding:14px}article{grid-template-columns:1fr}section{padding:14px}h1{font-size:23px}button{font-size:14px;padding:6px 9px}.timing{grid-template-columns:128px 1fr 63px;gap:6px;font-size:13px}.lane{grid-template-columns:30px 1fr 80px;gap:7px}#wire{font-size:13px}.pair b{font-size:17px}}
+</style>
+<main>
+<header>TMR　/　SENSOR-LINK-31<small>PC 계산 전용 · 로봇 연결 없음</small></header>
+<h1>왼쪽 궤도가 왜 반대로 돌게 될까?</h1>
+<nav id="modes"></nav>
+<article><section>
+<h2>1　Nav2 입력</h2>
+<div class="pair"><label for="v">전진 속도</label><b id="velocity"></b></div>
+<input id="v" type="range" min="-100" max="100" value="60">
+<div class="names note"><span>후진</span><span>전진</span></div>
+<div class="pair"><label for="w">회전 속도</label><b id="yaw"></b></div>
+<input id="w" type="range" min="-390" max="390" value="390">
+<div class="names note"><span>우회전</span><span>좌회전</span></div>
+<div id="wire"></div>
+<p class="note">ESP32 요청값으로 환산한 숫자야. 실제 전송은 하지 않아.</p>
+</section>
+<section id="bars"><h2>2　좌우 방향 비교</h2>
+<div class="names note"><span>← 후진</span><span>0</span><span>전진 →</span></div>
+<div id="chart"></div><div id="decision" aria-live="polite"></div>
+</section></article>
+<section class="panel"><h2>3　입력이 끊기면 언제 출력이 0이 될까?</h2><div id="faults"></div>
+<p class="note">마지막 이동 명령 이후 모의 시계 기준이야. PC 만료 150 ms는 이번 시험에서 정했어. 실제 제동 거리와 정지 시간은 아직 측정하지 않았어.</p></section>
+<p id="totals" class="note"></p></main>
+<script>
+const D=__DATA__,$=id=>document.getElementById(id);
+function calculate(v,w){
+ const x=10*v-2*w,y=10*v+2*w,peak=Math.max(1000,Math.abs(x),Math.abs(y)),cap=!v&&w?200:150;
+ let l=Math.trunc(x*cap/peak),r=Math.trunc(y*cap/peak);
+ if(v&&!w) l=Math.trunc((l*(v>0?960:930)+(v>0?500:-500))/1000);
+ const delta=w*D.spacing/2000;
+ return [[v-delta,v+delta],[l,r]];
+}
+const cases=[['방향 충돌',60,390],['직진',100,0],['제자리 좌회전',0,390],['도착 기록',...D.examples[0].slice(1)],['후진 곡선',-100,250],['정지',0,0]];
+function chart(title,values,limit,precision){
+ return '<div class="chart"><b>'+title+'</b>'+values.map((z,i)=>{
+  const size=Math.abs(z)*50/limit,c=z<0?'#b7491b':'#007668';
+  return '<div class="lane"><span>'+(i?'오른쪽':'왼쪽')+'</span><div class="axis"><div class="bar" style="background:'+c+';width:'+size+'%;left:'+(z<0?50-size:50)+'%"></div></div><b style="color:'+c+'">'+(z>0?'+':'')+z.toFixed(precision)+'</b></div>';
+ }).join('')+'</div>';
+}
+function update(){
+ const v=+$('v').value,w=+$('w').value,[speeds,pwm]=calculate(v,w);
+ document.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',v===cases[i][1]&&w===cases[i][2]));
+ $('velocity').textContent=(v/1000).toFixed(3)+' m/s';
+ $('yaw').textContent=(w/1000).toFixed(3)+' rad/s';
+ $('wire').textContent='vx_mmps='+v+'  ·  w_mradps='+w;
+ $('chart').innerHTML=chart('기하학적 목표 속도 (mm/s)',speeds,150,3)+chart('STM32의 PWM 요청 (‰)',pwm,200,0);
+ const reverse=speeds.findIndex((z,i)=>z*pwm[i]<0);
+ $('decision').className=reverse>=0?'bad':'';
+ $('decision').textContent=reverse>=0?'PC에서 차단해. '+(reverse?'오른쪽':'왼쪽')+' 궤도의 목표 속도와 PWM 부호가 반대야. 궤도 중심 간격은 233 mm이고, 기존 혼합식은 회전 성분을 더 크게 반영해.':
+  !v&&!w?'정지 입력이야. 이번 시험에서는 즉시 제어를 해제해.':
+  !pwm[0]&&!pwm[1]?'두 PWM이 모두 0으로 잘려서 PC에서 차단해.':
+  !pwm[0]||!pwm[1]?'한쪽 PWM이 0이야. 목표한 회전 반경을 그대로 따라간다는 보장은 없어.':'좌우 방향이 일치해. PWM은 전기적 출력 요청이야. 실제 궤도 속도는 엔코더로 확인해야 해.';
+}
+for(const [text,v,w] of cases){
+ const b=document.createElement('button');b.textContent=text;b.onclick=()=>{$('v').value=v;$('w').value=w;update()};$('modes').appendChild(b);
+}
+$('v').oninput=$('w').oninput=update;update();
+$('faults').innerHTML=[['Nav2 입력 중단','nav_silence'],['PC 명령 중단','pc_silent'],['UART 해제 요청 유실','uart_lost']].map(([label,key])=>{
+ const t=D.faults[key].ms_since_motion;
+ return '<div class="timing"><span>'+label+'</span><div class="track"><div class="fill" style="width:'+t/3+'%"></div></div><b>'+t+' ms</b></div>';
+}).join('');
+$('totals').textContent='주행 7건의 이동 입력 '+D.totals.moving+'개에서 반대 방향은 0건이었어. 입력 조합 전체 '+D.sweep.pairs.toLocaleString('ko-KR')+'개 중 '+D.sweep.opposite.toLocaleString('ko-KR')+'개에서 부호가 달랐어. 이 비율은 실제 발생 확률을 뜻하지 않아.';
+</script></html>

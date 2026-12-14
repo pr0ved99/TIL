@@ -1,0 +1,17 @@
+<div class='slow-box'>
+<div class='slow-top'><label for='slow_mode'>조종 방식</label><select id='slow_mode' autocomplete='off' disabled>
+<option value='manual'>일반 조종</option><option value='start'>저속 · 정지 출발</option><option value='reduce'>저속 · 출력 하향</option></select></div>
+<div id='slow_panel' hidden>
+<div class='slow-grid'>
+<label>방향<select id='slow_dir' autocomplete='off' disabled><option value=''>선택</option><option value='1'>W · 전진</option><option value='-1'>S · 후진</option></select></label>
+<label>요청 크기 (mm/s)<select id='slow_level' autocomplete='off' disabled><option value=''>선택</option>
+<option>34</option><option>40</option><option>50</option><option>60</option><option>67</option><option>80</option></select></label>
+</div>
+<p id='slow_plan'></p><p class='sub-note'>W 또는 S 한 키만 사용합니다. 키를 놓으면 0 요청 후 제어를 해제합니다. 목표 출력은 최대 2초입니다.</p>
+</div>
+<div id='slow_done' hidden>
+<button id='slow_report' type='button' disabled>이번 기록 보기</button>
+<button id='slow_reset' type='button' disabled>시험 종료 · 일반으로</button>
+<textarea id='slow_data' aria-label='저속 시험 기록 JSON' rows='5' readonly hidden></textarea>
+</div>
+</div>

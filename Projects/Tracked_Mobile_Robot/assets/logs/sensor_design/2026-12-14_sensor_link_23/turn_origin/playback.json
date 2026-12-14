@@ -1,0 +1,17 @@
+{
+  "case": "turn",
+  "rate": 1.0,
+  "initial_pose": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "map_sha256": "80621ba30292d4725c26ecccea3d6e07a6ae48fa424aafb966a4764cca8d0e64",
+  "input_scans": 101,
+  "held_out": 16,
+  "pose_count": 10,
+  "tf_count": 101,
+  "masked_in_full_clip": 6235,
+  "first_scan": 1797176430.2827845,
+  "last_scan": 1797176440.2805824
+}

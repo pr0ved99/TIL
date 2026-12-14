@@ -1,0 +1,19 @@
+[INFO] [launch]: All log files can be found below <ros-log>
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [robot_state_publisher-1]: process started with pid [17075]
+[INFO] [ekf_node-2]: process started with pid [17076]
+[INFO] [python3-3]: process started with pid [17077]
+[robot_state_publisher-1] [INFO] [1797232162.113044488] [robot_state_publisher]: Robot initialized
+[python3-3] Waiting for new raw capture
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [python3-3]: sending signal 'SIGINT' to process[python3-3]
+[INFO] [ekf_node-2]: sending signal 'SIGINT' to process[ekf_node-2]
+[INFO] [robot_state_publisher-1]: sending signal 'SIGINT' to process[robot_state_publisher-1]
+[ekf_node-2] [INFO] [1797232348.706041569] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[robot_state_publisher-1] [INFO] [1797232348.706472451] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [robot_state_publisher-1]: process has finished cleanly [pid 17075]
+[INFO] [launch]: process[robot_state_publisher-1] was required: shutting down launched system
+[INFO] [ekf_node-2]: process has finished cleanly [pid 17076]
+[INFO] [launch]: process[ekf_node-2] was required: shutting down launched system
+[INFO] [python3-3]: process has finished cleanly [pid 17077]
+[INFO] [launch]: process[python3-3] was required: shutting down launched system

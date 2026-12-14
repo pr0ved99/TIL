@@ -1,0 +1,22 @@
+{
+  "direct_rows": 1623,
+  "browser_rows": 1675,
+  "matching_pairs": 1256,
+  "max_direct_gap_ms": 91.573,
+  "zero_outputs_and_counts": true,
+  "old_session": 2,
+  "new_session": 3,
+  "old_zero_cmd": 7,
+  "new_zero_cmd": 78,
+  "browser_disarm_before_close": false,
+  "closed": "2026-12-14T07:33:38.838Z",
+  "first_disarmed": "2026-12-14T07:33:38.927Z",
+  "close_request_to_report_ms": 107.0,
+  "closed_event_to_report_ms": 89.0,
+  "closed_to_new_idle_ms": 1093.0,
+  "new_idle_to_arm_request_ms": 24783.0,
+  "second_arm": "2026-12-14T07:34:04.714Z",
+  "second_disarmed": "2026-12-14T07:34:11.287Z",
+  "final_disarmed_observed_ms": 34151.0,
+  "last_direct": "2026-12-14T07:34:45.438Z"
+}

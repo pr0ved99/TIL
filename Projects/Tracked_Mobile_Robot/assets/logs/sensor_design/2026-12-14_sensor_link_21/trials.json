@@ -1,0 +1,92 @@
+[
+  {
+    "delayed": "direct",
+    "after_row": 202,
+    "direct_max_ms": 408.831,
+    "browser_max_ms": 90.284,
+    "combined_max_ms": 89.19,
+    "original_payloads_in_order": 3056,
+    "motion_stop": null
+  },
+  {
+    "delayed": "browser",
+    "after_row": 202,
+    "direct_max_ms": 84.788,
+    "browser_max_ms": 408.83,
+    "combined_max_ms": 89.19,
+    "original_payloads_in_order": 3056,
+    "motion_stop": null
+  },
+  {
+    "delayed": "both",
+    "after_row": 202,
+    "direct_max_ms": 408.831,
+    "browser_max_ms": 408.83,
+    "combined_max_ms": 408.83,
+    "original_payloads_in_order": 3056,
+    "motion_stop": {
+      "row": 203,
+      "reason": "wheel not updated within 250 ms"
+    }
+  },
+  {
+    "delayed": "direct",
+    "after_row": 370,
+    "direct_max_ms": 408.83,
+    "browser_max_ms": 90.284,
+    "combined_max_ms": 89.19,
+    "original_payloads_in_order": 3056,
+    "motion_stop": null
+  },
+  {
+    "delayed": "browser",
+    "after_row": 370,
+    "direct_max_ms": 84.788,
+    "browser_max_ms": 408.83,
+    "combined_max_ms": 89.19,
+    "original_payloads_in_order": 3056,
+    "motion_stop": null
+  },
+  {
+    "delayed": "both",
+    "after_row": 370,
+    "direct_max_ms": 408.83,
+    "browser_max_ms": 408.83,
+    "combined_max_ms": 408.83,
+    "original_payloads_in_order": 3056,
+    "motion_stop": {
+      "row": 371,
+      "reason": "wheel not updated within 250 ms"
+    }
+  },
+  {
+    "delayed": "direct",
+    "after_row": 2003,
+    "direct_max_ms": 408.831,
+    "browser_max_ms": 90.284,
+    "combined_max_ms": 89.19,
+    "original_payloads_in_order": 3056,
+    "motion_stop": null
+  },
+  {
+    "delayed": "browser",
+    "after_row": 2003,
+    "direct_max_ms": 84.788,
+    "browser_max_ms": 408.831,
+    "combined_max_ms": 89.19,
+    "original_payloads_in_order": 3056,
+    "motion_stop": null
+  },
+  {
+    "delayed": "both",
+    "after_row": 2003,
+    "direct_max_ms": 408.831,
+    "browser_max_ms": 408.831,
+    "combined_max_ms": 408.831,
+    "original_payloads_in_order": 3056,
+    "motion_stop": {
+      "row": 2004,
+      "reason": "wheel not updated within 250 ms"
+    }
+  }
+]

@@ -1,0 +1,3 @@
+[INFO] [1797234090.079638961] [rosbag2_player]: Set rate to 1
+[INFO] [1797234090.087757111] [rosbag2_player]: Playback until timestamp: -1
+[INFO] [1797234090.087854976] [rosbag2_player]: Sleep 2500000000 ns

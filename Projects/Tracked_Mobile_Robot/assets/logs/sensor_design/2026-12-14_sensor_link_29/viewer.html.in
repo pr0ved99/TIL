@@ -1,0 +1,71 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TMR · ROOM-02 이동과 위치 추정</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f4f6;color:#17354a;font:15px/1.55 "Noto Sans CJK KR",sans-serif;word-break:keep-all}main{max-width:1160px;margin:auto;padding:24px}
+header,nav,.tools,.legend,.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.top{justify-content:space-between}header{font-weight:700;color:#12786f;font-size:13px;letter-spacing:.055em}h1{font-size:28px;letter-spacing:-.05em;margin:10px 0 14px}p{margin:6px 0}
+nav{margin-bottom:16px}button,select{cursor:pointer;border:1px solid #bacbd4;background:white;color:#193f54;font:inherit;font-weight:600;border-radius:8px;padding:7px 13px}button:hover{border-color:#008676}button[aria-pressed=true]{background:#143b53;color:white}
+select{margin-left:auto;max-width:100%}article{display:grid;grid-template-columns:1.09fr 1fr;gap:15px}section,aside{background:white;border:1px solid #d3e0e7;border-radius:14px;overflow:hidden}section{padding:14px 18px}aside{display:flex;flex-direction:column}.top{padding:11px 16px}span{font-size:13px;color:#526a77}h2{font-size:17px;margin:0}svg{display:block;width:100%;font-family:inherit}svg image{image-rendering:pixelated}#map{background:#dae4ed}
+.legend{font-size:13px;gap:16px;margin:8px 0}.legend b:before{content:"";display:inline-block;background:currentColor;width:10px;height:10px;border-radius:50%;margin-right:6px}
+#summary{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;border-block:1px solid #e0e8ed;padding:12px 0;margin:12px 0}strong{font-size:23px;display:block;letter-spacing:-.05em;font-variant-numeric:tabular-nums}#zoom{background:#f5f8fa;border-radius:9px}#detail{margin:12px 0;font-size:14px}#time{color:#007768;font-weight:700}
+#bar{width:100%;accent-color:#0d8072;cursor:pointer}.tools{gap:6px}.tools button{font-size:13px;padding:5px 10px}.foot{color:#45616f;margin-top:12px;font-size:14px}#plot{cursor:crosshair}#zoom,#plot{overflow:hidden}#map{flex:auto}#label{margin-left:auto}
+@media(max-width:760px){main{padding:12px}article{grid-template-columns:1fr}h1{font-size:22px}section{padding:12px}select{margin:0}aside{order:2}strong{font-size:20px}nav{gap:6px}button,select{font-size:14px}#label{margin:0}}
+</style>
+<main><header>TMR　 /　ROOM-02　·　2026.12.14<span>오프라인 기록　·　로봇 연결 없음</span></header>
+<h1 id="title"></h1><nav><button id="slip">회전 중 밀림</button><button id="nav">Nav2 목표 주행</button><select aria-label="비교 조건" id="choice"></select></nav>
+<article><aside><div class="top"><h2>방 지도</h2><span>출발 방향 ↑　·　한 칸 5 cm</span></div><svg id="map" viewBox="0 233 616 457"></svg><div class="top"><span>남색은 점유 칸, 회색은 미탐색</span><span>파란 선은 가림막, 갈색 선은 거울</span></div></aside>
+<section><h2 id="time"></h2><div id="summary"></div><div id="legend" class="legend"></div><svg id="zoom" viewBox="0 0 500 165"></svg><div id="detail"></div>
+<svg id="plot" viewBox="0 0 500 82"></svg><input id="bar" aria-label="기록 위치" type="range" min="0" step="1">
+<div class="tools"><button id="prev">−1</button><button id="next">+1</button><button id="from"></button><button id="peak"></button><button id="last"></button><span id="label"></span></div></section></article>
+<p class="foot" id="foot"></p></main>
+<script>
+const D=__DATA__, $=id=>document.getElementById(id), teal='#007d70', orange='#c9541d',blue='#4365cb';
+const poly=(a,c,w,d='')=>'<polyline points="'+a.join(' ')+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" '+d+'/>';
+const dot=(p,c,r)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+c+'" stroke="white" stroke-width="1.1"/>';
+const label=(x,y,t,c)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="13">'+t+'</text>';
+const frame='<image width="696" height="690" href="'+D.grid+'"/>'+poly(D.marks[0],'#a65d22',4)+poly(D.marks[1],blue,4);
+let live=false, key, i, n;
+function selectMode(sim){
+ live=sim;
+ const options=sim?{room_arrive1:'목표 도착 1',room_arrive2:'목표 도착 2',room_arrive3:'목표 도착 3',room_cancel:'주행 중 취소'}:{sustained:'6회 연속 일치 · 보정 후보',full:'2회 연속 일치 · 전량 반영',half:'2회 연속 일치 · 절반 반영'};
+ $('choice').innerHTML=Object.entries(options).map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');
+ $('nav').setAttribute('aria-pressed',sim);$('slip').setAttribute('aria-pressed',!sim);
+ $('title').textContent=sim?'목표점만 보냈을 때 가상 차체는 어디에 멈췄을까?':'회전하면서 밀린 거리, LiDAR로 얼마나 따라잡았을까?';
+ $('foot').textContent=sim?'Gazebo에서 보정 지도의 방 중앙 목표를 시험했다. 회색 점은 원점이고 가상 출발점은 20.5 cm 옮겼다. 실제 단차선과 실물 정지 여유는 미확인이다.':'같은 주행의 SLAM과 AMCL 추정치를 비교했다. 실제 위치 오차와는 차이가 있을 수 있다. 지도와 차체가 겹친 표본만으로 접촉 여부를 알 수 없다.';
+ $('legend').innerHTML=(sim?[[teal,'가상 차체'],[orange,'최신 계획'],[blue,'목표']]:[[teal,'SLAM'],[orange,'기존 AMCL'],[blue,'보정 후보']]).map(x=>'<b style="color:'+x[0]+'">'+x[1]+'</b>').join('');
+ $('from').textContent=sim?'출발':'회전 시작';$('peak').textContent=sim?'중간':'기존 최대 차이';$('last').textContent=sim?'정지':'겹침 보기';
+ choose()
+}
+function choose(){key=$('choice').value;n=(live?D.sim[key].t:D.t).length;$('bar').max=n-1;go(live?n-1:321)}
+function go(j){
+ i=Math.max(0,Math.min(n-1,Math.round(j)));$('bar').value=i;
+ const o=live?D.sim[key]:D.slips[key], b=D.slips.review, t=live?o.t:D.t;
+ const main=live?o.path:D.slips.slam.path, p=main[i], end=live?D.goal:p;
+ const m=o.metrics,plan=live?(o.plans.filter(z=>z.t<=t[i]).at(-1)?.path||[]):b.path;
+ const dist=q=>Math.hypot(q[0]-end[0],q[1]-end[1])/1.2;
+ const curves=live?[[main.slice(0,i+1),teal],[plan,orange]]:[[main,teal],[b.path,orange],[o.path,blue]];
+ const tips=live?[[end,blue],[p,teal]]:[[b.path[i],orange],[o.path[i],blue],[p,teal]];
+ $('time').textContent=live?'목표 요청 후 '+t[i].toFixed(2)+'초':'표본 '+i+'　·　기록 시작 후 '+t[i].toFixed(2)+'초';
+ const values=live?[['목표까지',dist(p).toFixed(2)+' cm'],['계획 수신',o.plans.filter(z=>z.t<=t[i]).length+'회'],['최종 상태',key.endsWith('cancel')?'취소':'도착']]:[['기존 차이',b.error[i].toFixed(2)+' cm'],['보정 후 차이',o.error[i].toFixed(2)+' cm'],['겹침 표본',o.hit.length+' / 389']];
+ $('summary').innerHTML=values.map(v=>'<div><span>'+v[0]+'</span><strong>'+v[1]+'</strong></div>').join('');
+ $('map').innerHTML=frame+curves.map(([a,c])=>poly(a,c,3.5)).join('')+tips.map(([x,c])=>dot(x,c,7)).join('')+(live?dot(D.zero,'#728698',5):'');
+ const mid=d=>{const xs=tips.map(([point])=>point[d]); return (Math.min(...xs)+Math.max(...xs))/2};
+ const factor=live?3.55:4.3, center=live?[end[0],(main[0][1]+end[1])/2]:[mid(0),mid(1)];
+ const proj=x=>live?[250-(x[1]-center[1])*factor,75+(x[0]-center[0])*factor]
+                     :[250+(x[0]-center[0])*factor,82+(x[1]-center[1])*factor];
+ const k=live?0:Math.max(0,i-9),l=live?undefined:i+3;
+ let zoom=curves.map(([a,c])=>poly(a.slice(k,l).map(proj),c,2.4)).join('')+tips.map(([x,c])=>dot(proj(x),c,5.2)).join('');
+ const cm=live?20:10;
+ $('zoom').innerHTML=(live?label(14,21,'출발 방향 →','#526a77'):'')+zoom+poly([[14,144],[14+cm*1.2*factor,144]],'#203a52',2)+label(14,135,cm+' cm','#203a52');
+ $('detail').textContent=live?(key.endsWith('cancel')?'취소 요청 7 ms 후 전진 명령 1건이 더 기록됐다. 42 ms 후 명령이 0이 되고 71 ms 후 정지 표본이 관측됐다.':'목표 도착까지 '+m.duration_s.toFixed(2)+'초. 목표와 가상 차체의 최종 간격은 '+m.world_goal_cm.toFixed(2)+' cm였다. 밀림 보정은 가상 주행에 적용하지 않았다.'):'점은 차체 중심이다. '+(o.hit.includes(i)?'보정 후보 차체와 점유 칸이 이 표본에서 겹쳤다.':'이 표본에서 보정 후보 차체와 점유 칸은 겹치지 않았다.')+' 아래 그래프는 SLAM과의 위치 차이다.';
+ const X=k=>50+439*k/(n-1),max=live?100:20,Y=v=>66-v/max*54;
+ const line=(data,c)=>poly(data.map((v,k)=>[X(k),Y(v)]),c,2);
+ $('plot').innerHTML=[0,max/2,max].map(v=>poly([[50,Y(v)],[489,Y(v)]],'#d9e2ea',1)+label(0,Y(v)+4,v+' cm','#496075')).join('')+(live?line(main.map(dist),teal):line(b.error,orange)+line(o.error,blue))+poly([[X(i),5],[X(i),70]],'#18374d',1.6);
+ $('label').textContent=live?'목표까지 거리':'표본 순서';
+}
+$('nav').onclick=()=>selectMode(true);$('slip').onclick=()=>selectMode(false);$('choice').onchange=choose;
+$('bar').oninput=e=>go(+e.target.value);$('prev').onclick=()=>go(i-1);$('next').onclick=()=>go(i+1);
+$('from').onclick=()=>go(live?0:312);$('peak').onclick=()=>go(live?n/2:321);
+$('last').onclick=()=>go(live?n-1:D.slips[key].hit[(D.slips[key].hit.indexOf(i)+1)%D.slips[key].hit.length]);
+$('plot').onclick=e=>go((new DOMPoint(e.clientX,e.clientY).matrixTransform($('plot').getScreenCTM().inverse()).x-50)*(n-1)/439);
+selectMode(location.hash==='#nav');
+</script></html>

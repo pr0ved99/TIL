@@ -1,0 +1,79 @@
+{
+  "mode": "arrive",
+  "seed": 2704,
+  "sim_time": true,
+  "domain": 110,
+  "versions": {
+    "ros_gz_bridge": "1.0.25",
+    "nav2_map_server": "1.3.14",
+    "nav2_controller": "1.3.14",
+    "nav2_lifecycle_manager": "1.3.14"
+  },
+  "events": {
+    "ready_world": 1.0010000000000001,
+    "active": 3.736,
+    "send": 4.737,
+    "accepted": 4.737,
+    "result": 14.882000000000001,
+    "observed": 17.789
+  },
+  "map_sha256": "630b30f41ea17539491aa54b6dc30ef89fdff5f5f8818e6617bf28cc0bc1ede0",
+  "command": "/tmr27_sim/drive",
+  "xy_override_m": 0.05,
+  "graph": {
+    "nodes": [
+      "controller_server",
+      "lifecycle_manager",
+      "local_costmap",
+      "map_server",
+      "tmr27_bridge",
+      "tmr27_trial",
+      "transform_listener_impl_560c5a850d30"
+    ],
+    "topics": [
+      "/bond",
+      "/clock",
+      "/controller_server/transition_event",
+      "/diagnostics",
+      "/follow_path/_action/feedback",
+      "/follow_path/_action/status",
+      "/local_costmap/costmap",
+      "/local_costmap/costmap_raw",
+      "/local_costmap/costmap_raw_updates",
+      "/local_costmap/costmap_updates",
+      "/local_costmap/footprint",
+      "/local_costmap/local_costmap/transition_event",
+      "/local_costmap/published_footprint",
+      "/local_costmap/static_layer",
+      "/local_costmap/static_layer_raw",
+      "/local_costmap/static_layer_raw_updates",
+      "/local_costmap/static_layer_updates",
+      "/map",
+      "/map_server/transition_event",
+      "/odom",
+      "/optimal_trajectory",
+      "/parameter_events",
+      "/rosout",
+      "/speed_limit",
+      "/tf",
+      "/tf_static",
+      "/tmr27_sim/drive",
+      "/trajectories",
+      "/transformed_global_plan"
+    ],
+    "publishers": [
+      "controller_server"
+    ],
+    "subscribers": [
+      "tmr27_bridge",
+      "tmr27_trial"
+    ]
+  },
+  "tolerances": [
+    0.05,
+    0.12
+  ],
+  "status": 4,
+  "code": 0,
+  "message": ""
+}

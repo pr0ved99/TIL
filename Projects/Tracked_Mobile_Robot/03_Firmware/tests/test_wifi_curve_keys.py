@@ -35,7 +35,7 @@ def main():
     args = cli.parse_args()
     original = (ESP / 'wifi_link_main.c').read_text()
     source = candidate(original) if args.candidate else original
-    block = re.search(r'static const char PAGE\[\] =([\s\S]*?);\n\nstatic ',source)[1]
+    block = re.search(r'static const char PAGE\[\] =([\s\S]*?);\n+static ',source)[1]
     html = ''.join(json.loads(token[0]) for token in re.finditer(r'"(?:[^"\\]|\\.)*"', block))
     assert 'Q=W+A · E=W+D · Z=S+A · C=S+D' in html and '곡선 Q/E/Z/C' in html
     assert 'const DRIVE_KEY_TIMEOUT_MS=1200;' in html and 'nextCmdAt=performance.now()+80;' in html

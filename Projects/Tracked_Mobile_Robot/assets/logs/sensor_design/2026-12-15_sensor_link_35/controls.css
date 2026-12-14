@@ -1,0 +1,6 @@
+.slow-box{margin:12px 0;padding:12px;background:#f3f7fc;border:1px solid #ccdaea;border-radius:10px}
+.slow-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700}
+.slow-box select{font:inherit;min-height:38px;padding:6px 9px;background:white;color:#183451;border:1px solid #92adc9;border-radius:6px;max-width:100%}
+.slow-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;font-weight:650;font-size:13px}.slow-grid select{display:block;width:100%;margin-top:4px;font-size:14px}
+#slow_plan{white-space:pre-line;font-weight:700;color:#80400c;background:#fff1d7;border-radius:6px;padding:8px;margin-bottom:7px}#slow_done button{margin:8px 4px 0 0;font-size:13px}#slow_data{width:100%}
+#manual_grid[hidden]{display:none}

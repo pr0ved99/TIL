@@ -1,0 +1,13 @@
+Reference 389 near mirror 60
+raw {'median': 2.9086, 'p95': 6.1822, 'max': 17.6484} {'median': 2.7977, 'p95': 5.442, 'max': 5.7442} [343, 344, 351, 352] 11 0
+review {'median': 2.8332, 'p95': 7.136, 'max': 18.6294} {'median': 3.5087, 'p95': 6.7526, 'max': 8.5986} [343, 344, 351, 352, 353] 6 0
+raw_repeat {'median': 2.9086, 'p95': 6.1822, 'max': 17.6484} {'median': 2.7977, 'p95': 5.442, 'max': 5.7442} [343, 344, 351, 352] 11 0
+review_repeat {'median': 2.8332, 'p95': 7.136, 'max': 18.6294} {'median': 3.5087, 'p95': 6.7526, 'max': 8.5986} [343, 344, 351, 352, 353] 6 0
+offset {'median': 3.5333, 'p95': 21.7146, 'max': 26.0733} {'median': 5.0174, 'p95': 7.3188, 'max': 7.6663} [344, 351, 352, 353] 4 0
+alpha4 {'median': 3.0612, 'p95': 7.9643, 'max': 17.6131} {'median': 4.6928, 'p95': 8.8561, 'max': 11.4931} [344, 351, 352, 353] 5 0
+alpha4_offset {'median': 4.3378, 'p95': 22.2635, 'max': 25.0089} {'median': 5.3682, 'p95': 9.7802, 'max': 11.656} [] 1 0
+[[0, 500, 55]]
+Seven local Nav2 runs. Complete transforms and matching direct samples. Identical 3x and 5x CSVs.
+All 13340 displayed cell centres agree with the review grid.
+55 yaw-only requests. Bidirectional point registration consistency checked.
+Four conditions, seven overlap points, navigation controls and five window sizes checked.

@@ -1,0 +1,19 @@
+test_empty_and_single_wall (__main__.Matches.test_empty_and_single_wall) ... ok
+test_gaps_and_reversals_break_streak (__main__.Matches.test_gaps_and_reversals_break_streak) ... ok
+test_no_lookahead_or_duplicate_count (__main__.Matches.test_no_lookahead_or_duplicate_count) ... ok
+test_reverse_disagreement (__main__.Matches.test_reverse_disagreement) ... ok
+test_time_and_turn (__main__.Matches.test_time_and_turn) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.017s
+
+OK
+review {'median': 2.8332, 'p95': 7.136, 'max': 18.6294} 18.6294 3.5087 [343, 344, 345, 351, 352, 353] 12 {'n': 171, 'cm': [3.1833, 7.1907, 13.7552]}
+half {'median': 2.8346, 'p95': 6.8624, 'max': 13.0963} 13.0963 3.5087 [341, 342, 343, 344, 345, 346, 349, 350, 351, 352, 353] 21 {'n': 171, 'cm': [3.0291, 6.8467, 9.0358]}
+full {'median': 2.6837, 'p95': 6.2482, 'max': 9.0358} 2.3845 3.5087 [341, 342, 343, 344, 349, 350, 351, 352, 353] 16 {'n': 171, 'cm': [2.7716, 6.7381, 9.0358]}
+sustained {'median': 2.5894, 'p95': 6.2482, 'max': 9.0358} 2.7951 3.5087 [343, 344, 349, 352] 8 {'n': 171, 'cm': [2.7447, 6.7381, 9.0358]}
+room01 2177 344 26 25 0
+turn25 1348 14 2 2 0
+metrics.json: OK
+samples.csv: OK
+controls.json: OK

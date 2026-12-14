@@ -1,0 +1,52 @@
+[INFO] [1797238512.537274285] [planner_server]: 
+	planner_server lifecycle node launched. 
+	Waiting on external lifecycle transitions to activate
+	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[INFO] [1797238512.538507164] [planner_server]: Creating
+[INFO] [1797238512.543184674] [global_costmap.global_costmap]: 
+	global_costmap lifecycle node launched. 
+	Waiting on external lifecycle transitions to activate
+	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[INFO] [1797238512.543587061] [global_costmap.global_costmap]: Creating Costmap
+[INFO] [1797238512.824025985] [planner_server]: Configuring
+[INFO] [1797238512.824075508] [global_costmap.global_costmap]: Configuring
+[INFO] [1797238512.828249972] [global_costmap.global_costmap]: Using plugin "static_layer"
+[INFO] [1797238512.831547065] [global_costmap.global_costmap]: Subscribing to the map topic (/map) with transient local durability
+[INFO] [1797238512.832786436] [global_costmap.global_costmap]: Initialized plugin "static_layer"
+[INFO] [1797238512.832804250] [global_costmap.global_costmap]: Using plugin "inflation_layer"
+[INFO] [1797238512.833119112] [global_costmap.global_costmap]: Initialized plugin "inflation_layer"
+[INFO] [1797238512.849676302] [planner_server]: Created global planner plugin GridBased of type nav2_navfn_planner::NavfnPlanner
+[INFO] [1797238512.849720205] [planner_server]: Configuring plugin GridBased of type NavfnPlanner
+[INFO] [1797238512.849925121] [planner_server]: Planner Server has GridBased  planners available.
+[INFO] [1797238512.856648059] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 82 X 116 at 0.050000 m/pix
+[INFO] [1797238512.959481805] [planner_server]: Activating
+[INFO] [1797238512.959519566] [global_costmap.global_costmap]: Activating
+[INFO] [1797238512.959528403] [global_costmap.global_costmap]: Checking transform
+[INFO] [1797238512.959633050] [global_costmap.global_costmap]: start
+[INFO] [1797238513.009998234] [planner_server]: Activating plugin GridBased of type NavfnPlanner
+[INFO] [1797238513.013111631] [planner_server]: Creating bond (planner_server) to lifecycle manager.
+[WARN] [1797238513.785188028] [planner_server]: GridBased plugin failed to plan from (0.12, 0.05) to (1.78, -1.97): "Failed to create plan with tolerance of: 0.000000"
+[WARN] [1797238513.785264722] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[WARN] [1797238513.787758945] [planner_server]: GridBased plugin failed to plan from (0.12, 0.05) to (1.78, -2.57): "Goal Coordinates of(1.781650, -2.574508) was in lethal cost"
+[WARN] [1797238513.787806835] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[WARN] [1797238513.789778965] [planner_server]: GridBased plugin failed to plan from (0.12, 0.05) to (0.98, -1.12): "Goal Coordinates of(0.981650, -1.124508) was in lethal cost"
+[WARN] [1797238513.789818730] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[WARN] [1797238513.792087378] [planner_server]: GridBased plugin failed to plan from (0.12, 0.05) to (1.23, 0.98): "Failed to create plan with tolerance of: 0.000000"
+[WARN] [1797238513.792143935] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[WARN] [1797238513.794327432] [planner_server]: GridBased plugin failed to plan from (0.12, 0.05) to (2.83, 0.28): "Goal Coordinates of(2.831650, 0.275492) was in lethal cost"
+[WARN] [1797238513.794368500] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[WARN] [1797238513.796311445] [planner_server]: GridBased plugin failed to plan from (0.12, 0.05) to (3.48, 0.28): "Goal Coordinates of(3.481650, 0.275492) was outside bounds"
+[WARN] [1797238513.796361599] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[INFO] [1797238514.569419943] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [1797238514.569528107] [planner_server]: Running Nav2 LifecycleNode rcl preshutdown (planner_server)
+[INFO] [1797238514.569607386] [planner_server]: Deactivating
+[INFO] [1797238514.569638845] [global_costmap.global_costmap]: Deactivating
+[INFO] [1797238514.759939337] [planner_server]: Deactivating plugin GridBased of type NavfnPlanner
+[INFO] [1797238514.760018667] [planner_server]: Destroying bond (planner_server) to lifecycle manager.
+[INFO] [1797238514.770266937] [planner_server]: Cleaning up
+[INFO] [1797238514.774826756] [global_costmap.global_costmap]: Cleaning up
+[INFO] [1797238514.776524991] [planner_server]: Cleaning up plugin GridBased of type NavfnPlanner
+[INFO] [1797238514.776708486] [planner_server]: Destroying plugin GridBased of type NavfnPlanner
+[INFO] [1797238514.780658117] [planner_server]: Destroying bond (planner_server) to lifecycle manager.
+[INFO] [1797238514.783130438] [global_costmap.global_costmap]: Destroying
+[INFO] [1797238514.786213969] [planner_server]: Destroying

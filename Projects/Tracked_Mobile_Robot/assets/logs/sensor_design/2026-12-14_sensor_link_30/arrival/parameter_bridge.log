@@ -1,0 +1,7 @@
+[INFO] [1797248838.298702992] [tmr27_bridge]: Creating ROS->GZ Bridge: [/tmr27_sim/drive (geometry_msgs/msg/Twist) -> /model/tmr/cmd_vel (gz.msgs.Twist)] (Lazy 0)
+[INFO] [1797248838.300839259] [tmr27_bridge]: Creating GZ->ROS Bridge: [/model/tmr/odometry (gz.msgs.Odometry) -> /odom (nav_msgs/msg/Odometry)] (Lazy 0)
+[INFO] [1797248838.302539126] [tmr27_bridge]: Creating GZ->ROS Bridge: [/model/tmr/tf (gz.msgs.Pose_V) -> /tf (tf2_msgs/msg/TFMessage)] (Lazy 0)
+[INFO] [1797248838.303771403] [tmr27_bridge]: Creating GZ->ROS Bridge: [/world/empty/clock (gz.msgs.Clock) -> /clock (rosgraph_msgs/msg/Clock)] (Lazy 0)
+[INFO] [1797248838.304030430] [tmr27_bridge]: Creating GZ->ROS Bridge: [/model/tmr/scan (gz.msgs.LaserScan) -> /scan (sensor_msgs/msg/LaserScan)] (Lazy 0)
+[INFO] [1797248846.709051393] [tmr27_bridge]: Passing message from ROS geometry_msgs/msg/Twist to Gazebo gz.msgs.Twist (showing msg only once per type)
+[INFO] [1797248865.932037691] [rclcpp]: signal_handler(SIGINT/SIGTERM)

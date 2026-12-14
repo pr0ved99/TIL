@@ -1,0 +1,35 @@
+[INFO] [1797241139.513109586] [rviz2]: Stereo is NOT SUPPORTED
+[INFO] [1797241139.513312509] [rviz2]: OpenGl version: 4.6 (GLSL 4.6)
+[INFO] [1797241139.539827704] [rviz2]: Stereo is NOT SUPPORTED
+[INFO] [1797241145.359272821] [rviz]: Message Filter dropping message: frame 'odom' at time 1797241145.015 for reason 'discarding message because the queue is full'
+[INFO] [1797241147.886567578] [rviz]: Message Filter dropping message: frame 'odom' at time 1797241147.549 for reason 'discarding message because the queue is full'
+[INFO] [1797241149.680547096] [rviz2]: Trying to create a map of size 61 x 87 using 1 swatches
+[ERROR] [1797241149.711754626] [rviz2]: rviz/glsl120/indexed_8bit_image.vert
+rviz/glsl120/indexed_8bit_image.frag
+ GLSL link result : 
+active samplers with a different type refer to the same texture image unit
+[INFO] [1797241159.270605721] [rviz]: Message Filter dropping message: frame 'odom' at time 1797241149.415 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[INFO] [1797241159.482682133] [rviz]: Message Filter dropping message: frame 'c1_live_laser' at time 1797241149.470 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[INFO] [1797241159.482737137] [rviz]: Message Filter dropping message: frame 'c1_live_laser' at time 1797241149.470 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[INFO] [1797241205.679882249] [rviz2]: Trying to create a map of size 76 x 98 using 1 swatches
+[INFO] [1797241214.192418142] [rviz2]: Trying to create a map of size 76 x 109 using 1 swatches
+[INFO] [1797241215.184820505] [rviz2]: Trying to create a map of size 76 x 110 using 1 swatches
+[INFO] [1797241221.205958072] [rviz2]: Trying to create a map of size 76 x 115 using 1 swatches
+[INFO] [1797241232.688506727] [rviz2]: Trying to create a map of size 77 x 115 using 1 swatches
+[INFO] [1797241273.201518020] [rviz2]: Trying to create a map of size 77 x 116 using 1 swatches
+[INFO] [1797241303.185458775] [rviz2]: Trying to create a map of size 83 x 116 using 1 swatches
+[INFO] [1797241321.712901600] [rviz2]: Trying to create a map of size 85 x 116 using 1 swatches
+[INFO] [1797241327.698536206] [rviz2]: Trying to create a map of size 113 x 116 using 1 swatches
+[INFO] [1797241328.689637441] [rviz2]: Trying to create a map of size 114 x 116 using 1 swatches
+[INFO] [1797241332.210855433] [rviz2]: Trying to create a map of size 115 x 116 using 1 swatches
+[INFO] [1797241484.558547899] [rviz]: Message Filter dropping message: frame 'c1_live_laser' at time 1797241483.534 for reason 'discarding message because the queue is full'
+[INFO] [1797241484.558644951] [rviz]: Message Filter dropping message: frame 'c1_live_laser' at time 1797241483.534 for reason 'discarding message because the queue is full'
+[INFO] [1797241487.182848786] [rviz]: Message Filter dropping message: frame 'c1_live_laser' at time 1797241486.143 for reason 'discarding message because the queue is full'
+[INFO] [1797241487.182950367] [rviz]: Message Filter dropping message: frame 'c1_live_laser' at time 1797241486.143 for reason 'discarding message because the queue is full'
+[INFO] [1797241489.774594265] [rviz]: Message Filter dropping message: frame 'c1_live_laser' at time 1797241488.754 for reason 'discarding message because the queue is full'
+[INFO] [1797241489.774691588] [rviz]: Message Filter dropping message: frame 'c1_live_laser' at time 1797241488.754 for reason 'discarding message because the queue is full'
+[INFO] [1797241492.335942643] [rviz]: Message Filter dropping message: frame 'c1_live_laser' at time 1797241491.314 for reason 'discarding message because the queue is full'
+[INFO] [1797241492.336466360] [rviz]: Message Filter dropping message: frame 'c1_live_laser' at time 1797241491.314 for reason 'discarding message because the queue is full'
+[INFO] [1797241494.862910585] [rviz]: Message Filter dropping message: frame 'c1_live_laser' at time 1797241493.844 for reason 'discarding message because the queue is full'
+[INFO] [1797241494.863022516] [rviz]: Message Filter dropping message: frame 'c1_live_laser' at time 1797241493.844 for reason 'discarding message because the queue is full'
+[INFO] [1797241497.666975584] [rclcpp]: signal_handler(SIGINT/SIGTERM)

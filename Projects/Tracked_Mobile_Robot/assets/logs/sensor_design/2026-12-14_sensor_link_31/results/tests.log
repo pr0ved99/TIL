@@ -1,0 +1,22 @@
+test_all_received_samples (__main__.Policy.test_all_received_samples) ... ok
+test_axes_and_limits (__main__.Policy.test_axes_and_limits) ... ok
+test_cancel_every_boundary (__main__.Policy.test_cancel_every_boundary) ... ok
+test_cancel_has_priority_at_due_slot (__main__.Policy.test_cancel_has_priority_at_due_slot) ... ok
+test_clock_regression (__main__.Policy.test_clock_regression) ... ok
+test_duplicate_future_wrong_generation (__main__.Policy.test_duplicate_future_wrong_generation) ... ok
+test_expiry_boundary (__main__.Policy.test_expiry_boundary) ... ok
+test_invalid_discards_previous (__main__.Policy.test_invalid_discards_previous) ... ok
+test_kinematic_sign (__main__.Policy.test_kinematic_sign) ... ok
+test_no_session_reuse_after_loss (__main__.Policy.test_no_session_reuse_after_loss) ... ok
+test_only_newest_and_no_refresh (__main__.Policy.test_only_newest_and_no_refresh) ... ok
+test_opposite_track (__main__.Policy.test_opposite_track) ... ok
+test_ordinary_cmd_not_distance (__main__.Policy.test_ordinary_cmd_not_distance) ... ok
+test_out_of_order (__main__.Policy.test_out_of_order) ... ok
+test_rounding_cannot_mask_a_direction_change (__main__.Policy.test_rounding_cannot_mask_a_direction_change) ... ok
+test_units_and_rounding (__main__.Policy.test_units_and_rounding) ... ok
+test_zero_and_sub_resolution_stop_immediately (__main__.Policy.test_zero_and_sub_resolution_stop_immediately) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.354s
+
+OK

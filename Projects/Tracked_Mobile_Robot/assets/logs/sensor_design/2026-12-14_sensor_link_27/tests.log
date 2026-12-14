@@ -1,0 +1,22 @@
+test_missing_end (test_follow.Stop.test_missing_end) ... ok
+test_nonzero_yaw (test_follow.Stop.test_nonzero_yaw) ... ok
+test_reference (test_follow.Stop.test_reference) ... ok
+test_restarted (test_follow.Stop.test_restarted) ... ok
+test_unbounded (test_follow.Stop.test_unbounded) ... ok
+test_world_drift (test_follow.Stop.test_world_drift) ... ok
+test_wrong_id (test_follow.Stop.test_wrong_id) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.461s
+
+OK
+arrive 4 0.88253 15.068 3.412 59
+arrive02 4 0.88617 14.672 3.543 59
+cancel02 5 0.19906 82.843 10.468 59
+precise01 4 0.98372 6.227 4.123 59
+precise02 4 0.98495 6.232 4.267 59
+smooth_cancel 5 0.19828 82.949 10.185 59
+smooth_arrive 4 0.98458 6.514 4.262 58
+smooth_repeat 4 0.98526 6.493 4.299 59
+Viewer passed for eight trials at width 1080
+Viewer passed for eight trials at width 375

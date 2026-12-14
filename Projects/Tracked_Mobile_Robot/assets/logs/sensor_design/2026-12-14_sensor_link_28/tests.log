@@ -1,0 +1,21 @@
+test_baseline_interference (test_compare.Comparison.test_baseline_interference) ... ok
+test_fictional_offset (test_compare.Comparison.test_fictional_offset) ... ok
+test_missing_scan (test_compare.Comparison.test_missing_scan) ... ok
+test_no_tf (test_compare.Comparison.test_no_tf) ... ok
+test_origin_rotation (test_compare.Comparison.test_origin_rotation) ... ok
+test_original_obstacles_only (test_compare.Comparison.test_original_obstacles_only) ... ok
+test_wrong_stamp (test_compare.Comparison.test_wrong_stamp) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.319s
+
+OK
+smooth_wheel1 6.423 4.636 5.236 3.226 2.728 174 0
+smooth_amcl1 1.869 4.782 3.265 5.346 2.333 170 23
+smooth_wheel2 6.53 4.608 5.409 3.327 2.825 175 0
+smooth_amcl2 3.074 4.729 1.779 4.382 1.256 175 23
+smooth_wheel3 6.548 4.815 5.224 3.235 2.722 173 0
+smooth_amcl3 2.143 4.754 2.67 3.558 1.651 174 23
+smooth_cancel 82.772 82.883 0.338 3.113 0.165 94 7
+Offline comparison checked at 1100
+Offline comparison checked at 375

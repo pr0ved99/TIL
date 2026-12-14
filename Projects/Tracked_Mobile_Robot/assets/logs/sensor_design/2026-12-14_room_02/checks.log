@@ -1,0 +1,9 @@
+center original 254 now 254 path points 45
+mirror original 0 now 0 path points 0
+beyond_mirror original 254 now 205 path points 0
+barrier original 254 now 0 path points 0
+beyond_barrier original 254 now 205 path points 0
+Two archives, 200 line samples, both published grids and five Nav2 results checked.
+Offline playback of observed browser row at +20ms {'pc_time': '2026-12-14T09:44:43.545578+00:00', 'pc_age_ms': 20.0, 'boot_id': 1223272978, 'state': 'ARMED', 'reason': 'NONE', 'left_pwm': 0, 'right_pwm': 0, 'left_cps': 0, 'right_cps': 0, 'vx_mmps': 0, 'w_mradps': 0, 'err': 0, 'drop': 0, 'stm_age_ms': 74}
+Viewer OK
+All five Nav2 planning outcomes and point coordinates matched on a second launch.

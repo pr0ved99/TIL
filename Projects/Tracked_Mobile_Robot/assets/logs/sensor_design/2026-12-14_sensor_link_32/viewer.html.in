@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>TMR · 궤도와 차체 속도</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f5f5;color:#162b39;margin:0;font:16px/1.55 system-ui,sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+main{width:min(1060px,94%);margin:32px auto}header{display:flex;justify-content:space-between;align-items:center;color:#006554;font-weight:750;font-size:14px}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.25;margin:14px 0 10px;letter-spacing:-.04em}
+p{margin:5px 0;color:#485d6b}nav{margin:22px 0 12px;display:flex;flex-wrap:wrap;gap:7px}
+button{background:#fff;border:1px solid #b7c6cd;border-radius:9px;color:#234152;padding:9px 14px;cursor:pointer;font:inherit;font-weight:650}
+button[aria-pressed=true]{background:#123d49;color:white;border-color:#123d49}button:hover{outline:2px solid #438295}
+section{padding:22px;background:white;border:1px solid #d6dfe3;border-radius:16px}
+h2{margin:0;font-size:21px;letter-spacing:-.04em}h3{margin:0 0 16px;font-size:17px}
+small,.sub{font-size:14px;color:#455c6b;font-weight:500}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.box{padding:18px 16px;background:#f5f8f9;border-radius:12px}
+.note{padding:14px 16px;border-left:4px solid #bc6d16;background:#fff6e8;border-radius:0 8px 8px 0;color:#663902}
+.row{display:grid;grid-template-columns:73px auto 78px;align-items:center;gap:9px;font-size:14px;min-height:33px}
+.track{height:16px;background:#e2e9ec;position:relative;border-radius:3px}
+.track:after{content:'';position:absolute;top:-4px;bottom:-4px;width:1px;left:50%;background:#72848e}
+.bar{height:100%;position:absolute;border-radius:3px}.row b{text-align:right}
+.details{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:14px;font-size:15px}
+input{width:100%;accent-color:#007565;cursor:pointer}
+tfoot,th{text-align:left;font-weight:650}td,th{padding:8px 3px;border-bottom:1px solid #d9e3e6}table{border-collapse:collapse;width:100%;font-size:15px}td{text-align:right}
+a{color:#065e62}footer{margin:15px 4px;font-size:14px}#incident{margin-top:20px}#seek{padding:14px;border:1px solid #d2ddd9;border-radius:10px;margin-bottom:14px}
+@media(max-width:760px){main{margin:18px auto}.grid{grid-template-columns:1fr;gap:10px}section{padding:14px}.box{padding:14px 10px}body{font-size:15px}button{font-size:14px;padding:8px 10px}.row{grid-template-columns:66px auto 72px;gap:6px}header{font-size:12px}td,th{font-size:14px}}
+</style>
+<main>
+<header><span>TMR　/　SENSOR-LINK-32</span><span>저장 기록 5개 · PC 전용</span></header>
+<h1>궤도가 돈 만큼 차체도 움직였을까?</h1>
+<p>전진은 양수, 좌회전은 양수야. LiDAR는 두 스캔에서 벽이 옮겨 보인 거리와 각도로 차체 움직임을 추정했어.</p>
+<nav aria-label="동작 선택"></nav>
+<section aria-live="polite">
+<h2 id="title"></h2>
+<p class="sub" id="subtitle"></p>
+<div class="grid"><div class="box" id="linear"></div><div class="box" id="yaw"></div></div>
+<div id="seek">
+<label for="step"><strong>밀렸던 3.30초를 구간별로 보기</strong>　<span id="interval"></span></label>
+<input type="range" min="0" max="6" value="0" step="1" id="step">
+<div class="sub" id="instant"></div>
+</div>
+<div id="curve" hidden></div>
+<div class="note" id="note"></div>
+<div class="details" id="details"></div>
+</section>
+<section id="incident">
+<h2>좌우 PWM 비율을 바꾸면?</h2>
+<p class="sub">가장 큰 출력은 그대로 두고, 곡선에서 궤도 간격 233 mm를 반영한 계산이야. 후보의 실물 속도는 아직 몰라.</p>
+<div class="grid">
+<div><table id="candidate"></table></div>
+<div class="box"><h3>Nav2 모의 명령 530개에 적용한 결과</h3><div id="replay"></div></div>
+</div>
+<p class="sub">PWM은 출력 비율이야. 50‰는 5%이고 속도 환산값은 없어. 50‰ 이하를 센 이유는 우회전 기록에서 그 출력으로 오른쪽 카운트가 멈췄기 때문이야. 공통 정지 기준으로 쓰기엔 기록이 부족해.</p>
+</section>
+<footer>원본 대조 후 약 0.5초씩 나눴어. 주행 545개와 정지 비교 17개를 사용하고, 스캔 간격 또는 양방향 정합 검사를 통과하지 못한 4개는 제외했어. <a href="README.md">분석 방법</a> · <a href="windows.csv">구간별 수치</a> · <a href="replay.csv">명령 비교</a></footer>
+</main>
+<script>
+const data=__DATA__, byId=id=>document.getElementById(id), s=data.incident;
+const modes={W:'전진', S:'후진', WA:'전진 좌회전',WD:'전진 우회전',A:'제자리 좌회전',D:'제자리 우회전',slide:'밀렸던 순간'};
+const colors=['#6b7983','#386abb','#087866','#a05509'];
+const f=(x,n=1)=>x.toFixed(n).replace('-','−');
+function chart(target,title,values,digits){
+ const max=Math.max(...values.map(r=>Math.abs(r[1])),.001);
+ byId(target).innerHTML='<h3>'+title+'</h3>'+values.map(([label,x,c])=>{
+  const w=Math.abs(x)*50/max;
+  return '<div class="row"><span>'+label+'</span><div class="track"><div class="bar" style="background:'+colors[c]+';left:'+(50-(x<0?w:0))+'%;width:'+w+'%"></div></div><b>'+f(x,digits)+'</b></div>'
+ }).join('');
+}
+function renderStep(){
+ const i=Number(byId('step').value), p=s.parts[i];
+ byId('interval').textContent=(i+1)+'/7　'+f(p.t,2)+' ~ '+f(p.t+p.dt,2)+'초';
+ byId('instant').textContent='전후 속도　엔코더 '+f(p.enc_v)+' · LiDAR '+f(p.lidar_v)+' mm/s　｜　회전　자이로 '+f(p.gyro_w,3)+' · LiDAR '+f(p.lidar_w,3)+' rad/s';
+}
+byId('step').oninput=renderStep;
+function showCurve(key){
+ const box = byId('curve'), points=data.curves[key];
+ box.hidden=!points;
+ if(!points) return;
+ const last=points[points.length-1], top=Math.max(...points.map(p=>p[1]));
+ const x=t=>36+416*t/last[0],y=n=>96-76*n/top;
+ const plot=points.map(([ms,n])=>x(ms)+','+y(n)).join(' ');
+ box.innerHTML='<b>안쪽 궤도 · 50‰에서 누적된 엔코더 카운트</b><p class="sub">첫 표본을 0으로 잡았어. 주황색은 카운트가 가장 오래 그대로였던 구간이야.</p>';
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 488 126');
+ svg.style.cssText='display:block;width:100%;max-width:660px;margin:6px auto 14px';
+ let a=0,b=0;
+ for(let i=0;i<points.length;i++){
+  if(i===0||points[i][1]!==points[a][1])a=i;
+  if(points[i][0]-points[a][0]===data.flat[key]){b=i;break;}
+ }
+ svg.innerHTML='<rect x="'+x(points[a][0])+'" y="11" width="'+(x(points[b][0])-x(points[a][0]))+'" height="85" fill="#ffdfab"/>'+
+ '<path d="M36 12V96H452" fill="none" stroke="#76909d"/><polyline points="'+plot+'" fill="none" stroke="#087866" stroke-width="2.7"/>'+
+ '<g font-size="14" fill="#365769"><text x="0" y="23">'+top+'</text><text x="18" y="96">0</text><text x="34" y="116">0초</text><text x="456" y="116" text-anchor="end">'+f(last[0]/1000,2)+'초</text></g>';
+ box.appendChild(svg);
+}
+function choose(key){
+ showCurve(key);
+ for(const b of document.querySelectorAll('nav button')) b.setAttribute('aria-pressed',String(b.dataset.mode===key));
+ const slip=key==='slide', m=data.modes[slip?'A':key], r=data.examples.find(x=>x.mode===(slip?'A':key));
+ const u=k=>slip?s[k]:m[k][1];
+ byId('seek').hidden=!slip;
+ byId('title').textContent=slip?'ROOM-02에서 좌회전을 요청한 3.30초':modes[key]+' 요청이 유지된 동안';
+ byId('subtitle').textContent=slip?'좌우 출력 −200 / +200‰ 유지 · 33개 상태 표본 · 정합 7구간 합성':m.blocks+'개 동작에서 '+m.n+'개 구간을 비교했어. 막대는 항목별 중앙값이야.';
+ if(slip){
+  byId('linear').innerHTML='<h3>차체가 얼마나 밀렸을까?</h3><div class="row">엔코더<b>중심 이동량</b><b>'+f(s.enc_center_mm/10,2)+' cm</b></div><div class="row">LiDAR<b>두 지점 간 거리</b><b>'+f(s.lidar_chord_mm/10,2)+' cm</b></div><p class="sub">LiDAR 기준 출발 방향으로 '+f(s.lidar_delta_mm[0]/10)+' cm, 왼쪽으로 '+f(s.lidar_delta_mm[1]/10)+' cm 옮겨졌어.</p>';
+  chart('yaw','회전각 · 도',[['엔코더',s.enc_deg,1],['자이로',s.gyro_deg,3],['LiDAR',s.lidar_deg,2]],1);
+  byId('note').textContent='제자리 좌회전 요청이 계속됐어. 엔코더 좌우를 평균하면 후진으로 나오지만 LiDAR는 일곱 구간 모두 전진을 가리켜. 엔코더의 부호 있는 이동량과 LiDAR의 두 지점 사이 거리는 의미가 달라.';
+  renderStep();
+ }else{
+  chart('linear','전후 속도 · mm/s',[['요청',r.v,0],['엔코더',u('enc_v'),1],['LiDAR',u('lidar_v'),2]],1);
+  chart('yaw','회전 속도 · rad/s',[['요청',r.w/1000,0],['엔코더',u('enc_w'),1],['자이로',u('gyro_w'),3],['LiDAR',u('lidar_w'),2]],3);
+  const notes={W:'직진할 때 두 속도 추정값 차이의 절댓값은 중앙값 '+f(m.enc_v_median_abs_diff,2)+' mm/s야. 두 값 모두 요청한 속도보다 낮았어.',
+  S:'후진 동작은 한 번뿐이야. 이 결과만으로 다른 바닥이나 출력에서의 속도를 예측하기 어려워.',
+  WA:'안쪽 왼쪽에 50‰가 걸렸을 때도 카운트가 조금씩 늘었어. 한 번의 왼쪽 곡선 기록이야.',
+  WD:'안쪽 오른쪽에 50‰가 걸렸지만 카운트는 '+f(data.flat.WD/1000,2)+'초 동안 그대로였어. 오른쪽 곡선은 한 번 기록했어.',
+  A:'평소와 크게 달랐던 구간이 섞여 있어. ‘밀렸던 순간’을 선택하면 좌회전하면서 앞으로 이동한 기록만 볼 수 있어.',
+  D:'회전 요청은 −0.5 rad/s였어. 자이로와 LiDAR 모두 이보다 회전 속도의 크기가 크게 나왔어.'};
+  byId('note').textContent=notes[key];
+ }
+ byId('details').innerHTML='<b>엔코더로 본 궤도 속도</b><span>왼쪽 '+f(u('left'))+' mm/s</span><span>오른쪽 '+f(u('right'))+' mm/s</span><small>'+(slip?'해당 구간 평균':'각 궤도 중앙값')+'</small>';
+ const cells=(label,l,r)=>'<tr><th>'+label+'</th><td>'+l+'</td><td>'+r+'</td></tr>';
+ byId('candidate').innerHTML=cells('선택한 동작','왼쪽','오른쪽')+cells('기하 목표 · mm/s',f(r.ideal_left,2),f(r.ideal_right,2))+cells('기존 출력 · ‰',r.old_l,r.old_r)+cells('PC 후보 · ‰',r.new_l,r.new_r);
+}
+for(const [key,label] of Object.entries(modes)){
+ const b=document.createElement('button'); b.textContent=label;b.dataset.mode=key;b.onclick=()=>choose(key);
+ document.querySelector('nav').appendChild(b);
+}
+const {old:o,new:n}=data.nav;
+byId('replay').innerHTML='한쪽 이상이 절댓값 1~50‰인 요청 수　<b>'+o.one_low_or_more+' → '+n.one_low_or_more+'개</b><p>실측 기록과 좌우 출력 조합이 정확히 같은 경우는 '+o.seen_pair+' → '+n.seen_pair+'개야. 바뀐 출력이 실제로 더 잘 도는지는 확인되지 않았어.</p>';
+choose('W');
+</script></html>

@@ -1,0 +1,250 @@
+{
+  "forward": {
+    "test_points_sha256": "950dddd8d92a434408dd310ea1e5c6762e2ac3fe8163086d76f346e35d07d439",
+    "initial_pose": [
+      0.2043,
+      0.0491,
+      -0.791
+    ],
+    "final_pose": [
+      0.4077,
+      0.0433,
+      -2.044
+    ],
+    "scans": 113,
+    "estimates": 5,
+    "withheld_scans": 16,
+    "tf_pose_max_abs_diff": 1e-08,
+    "motion": {
+      "shift_cm": 20.345,
+      "turn_deg": -1.253
+    },
+    "stationary_odom_change": {
+      "shift_cm": 0.002,
+      "turn_deg": 0.043
+    },
+    "held_out": {
+      "points": 5755,
+      "within_10cm_pct": 97.88,
+      "median_cm": 1.88,
+      "p90_cm": 3.51
+    }
+  },
+  "forward_origin": {
+    "test_points_sha256": "950dddd8d92a434408dd310ea1e5c6762e2ac3fe8163086d76f346e35d07d439",
+    "initial_pose": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "final_pose": [
+      0.2231,
+      -0.0033,
+      -1.148
+    ],
+    "scans": 113,
+    "estimates": 5,
+    "withheld_scans": 16,
+    "tf_pose_max_abs_diff": 1e-08,
+    "motion": {
+      "shift_cm": 22.316,
+      "turn_deg": -1.148
+    },
+    "stationary_odom_change": {
+      "shift_cm": 0.002,
+      "turn_deg": 0.043
+    },
+    "held_out": {
+      "points": 5755,
+      "within_10cm_pct": 53.64,
+      "median_cm": 9.4,
+      "p90_cm": 14.99
+    }
+  },
+  "forward_offset": {
+    "test_points_sha256": "950dddd8d92a434408dd310ea1e5c6762e2ac3fe8163086d76f346e35d07d439",
+    "initial_pose": [
+      0.3843,
+      0.1491,
+      11.209
+    ],
+    "final_pose": [
+      0.5851,
+      0.1857,
+      10.01
+    ],
+    "scans": 113,
+    "estimates": 5,
+    "withheld_scans": 16,
+    "tf_pose_max_abs_diff": 1e-08,
+    "motion": {
+      "shift_cm": 20.416,
+      "turn_deg": -1.199
+    },
+    "stationary_odom_change": {
+      "shift_cm": 0.002,
+      "turn_deg": 0.043
+    },
+    "held_out": {
+      "points": 5755,
+      "within_10cm_pct": 56.13,
+      "median_cm": 7.65,
+      "p90_cm": 34.5
+    }
+  },
+  "turn": {
+    "test_points_sha256": "82fe778d8c00ceb26773f575705f0c930084f8398c3355d024048c36a2c95559",
+    "initial_pose": [
+      0.0859,
+      0.0842,
+      -0.135
+    ],
+    "final_pose": [
+      0.0652,
+      0.0854,
+      49.782
+    ],
+    "scans": 101,
+    "estimates": 10,
+    "withheld_scans": 16,
+    "tf_pose_max_abs_diff": 1.8e-07,
+    "motion": {
+      "shift_cm": 2.078,
+      "turn_deg": 49.917
+    },
+    "stationary_odom_change": {
+      "shift_cm": 0.001,
+      "turn_deg": 0.036
+    },
+    "held_out": {
+      "points": 5761,
+      "within_10cm_pct": 97.31,
+      "median_cm": 2.29,
+      "p90_cm": 7.11
+    }
+  },
+  "turn_origin": {
+    "test_points_sha256": "82fe778d8c00ceb26773f575705f0c930084f8398c3355d024048c36a2c95559",
+    "initial_pose": [
+      0.0,
+      -0.0,
+      -0.0
+    ],
+    "final_pose": [
+      0.0272,
+      0.014,
+      48.841
+    ],
+    "scans": 101,
+    "estimates": 10,
+    "withheld_scans": 16,
+    "tf_pose_max_abs_diff": 1.8e-07,
+    "motion": {
+      "shift_cm": 3.059,
+      "turn_deg": 48.841
+    },
+    "stationary_odom_change": {
+      "shift_cm": 0.001,
+      "turn_deg": 0.036
+    },
+    "held_out": {
+      "points": 5761,
+      "within_10cm_pct": 89.88,
+      "median_cm": 2.88,
+      "p90_cm": 10.16
+    }
+  },
+  "turn_offset": {
+    "test_points_sha256": "82fe778d8c00ceb26773f575705f0c930084f8398c3355d024048c36a2c95559",
+    "initial_pose": [
+      0.2659,
+      0.1842,
+      11.865
+    ],
+    "final_pose": [
+      0.1985,
+      0.1533,
+      60.258
+    ],
+    "scans": 101,
+    "estimates": 10,
+    "withheld_scans": 16,
+    "tf_pose_max_abs_diff": 1.8e-07,
+    "motion": {
+      "shift_cm": 7.416,
+      "turn_deg": 48.393
+    },
+    "stationary_odom_change": {
+      "shift_cm": 0.001,
+      "turn_deg": 0.036
+    },
+    "held_out": {
+      "points": 5761,
+      "within_10cm_pct": 55.2,
+      "median_cm": 9.13,
+      "p90_cm": 19.76
+    }
+  },
+  "hand": {
+    "test_points_sha256": "dca79be63fafe3f2f83424d695d34acb8cbb61865d72080f59d91423257cb146",
+    "initial_pose": [
+      -0.5329,
+      -0.5945,
+      43.978
+    ],
+    "final_pose": [
+      -0.4346,
+      -0.5797,
+      -44.8
+    ],
+    "scans": 195,
+    "estimates": 23,
+    "withheld_scans": 16,
+    "tf_pose_max_abs_diff": 1.9e-07,
+    "motion": {
+      "shift_cm": 9.944,
+      "turn_deg": -88.778
+    },
+    "stationary_odom_change": {
+      "shift_cm": 0.0,
+      "turn_deg": 0.058
+    },
+    "held_out": {
+      "points": 5898,
+      "within_10cm_pct": 36.15,
+      "median_cm": 20.18,
+      "p90_cm": 65.89
+    }
+  },
+  "placed": {
+    "test_points_sha256": "dca79be63fafe3f2f83424d695d34acb8cbb61865d72080f59d91423257cb146",
+    "initial_pose": [
+      0.02,
+      0.0324,
+      1.904
+    ],
+    "final_pose": [
+      0.02,
+      0.0324,
+      1.939
+    ],
+    "scans": 54,
+    "estimates": 1,
+    "withheld_scans": 16,
+    "tf_pose_max_abs_diff": 0.0,
+    "motion": {
+      "shift_cm": 0.0,
+      "turn_deg": 0.035
+    },
+    "stationary_odom_change": {
+      "shift_cm": 0.0,
+      "turn_deg": 0.058
+    },
+    "held_out": {
+      "points": 5898,
+      "within_10cm_pct": 97.17,
+      "median_cm": 1.89,
+      "p90_cm": 3.67
+    }
+  }
+}

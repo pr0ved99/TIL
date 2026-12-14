@@ -1,0 +1,16 @@
+{
+  "rows": 1543,
+  "boot": 1223272978,
+  "start": "2026-12-14T09:37:14.258508+00:00",
+  "end": "2026-12-14T09:38:46.871647+00:00",
+  "observed": "DISARMED_BOOT",
+  "estop_transition_observed": false,
+  "pwm_cps_zero": true,
+  "counts": [
+    "0",
+    "0"
+  ],
+  "gyro": 929,
+  "tel": 929,
+  "max_gap_ms": 84.265
+}

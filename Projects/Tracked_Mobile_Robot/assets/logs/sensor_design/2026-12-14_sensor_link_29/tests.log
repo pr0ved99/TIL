@@ -1,0 +1,14 @@
+Pinned inputs OK
+test_drift (__main__.Motion.test_drift) ... ok
+test_extra_command_even_when_stopped (__main__.Motion.test_extra_command_even_when_stopped) ... ok
+test_incomplete_observation (__main__.Motion.test_incomplete_observation) ... ok
+test_no_zero (__main__.Motion.test_no_zero) ... ok
+test_speed_cap (__main__.Motion.test_speed_cap) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.017s
+
+OK
+28 reference map recomputation OK
+ROOM-02 recomputation OK
+OK. Three corrections, four Gazebo runs, controls, initial data, five viewport widths.

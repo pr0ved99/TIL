@@ -1,0 +1,33 @@
+{
+  "map": "review",
+  "rate": 3.0,
+  "initial_pose": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0,
+    "yaw": 0.0
+  },
+  "map_sha256": "22fc87aad51d7b62278a4cb623a137dc1853fae8f420879e0ec186cc51bbca75",
+  "input_scans": 3344,
+  "pose_count": 531,
+  "tf_count": 3344,
+  "first": 1797241149.4703522,
+  "last": 1797241483.453972,
+  "topics": [
+    "/amcl/transition_event",
+    "/amcl_pose",
+    "/bond",
+    "/c1_map/scan",
+    "/clock",
+    "/diagnostics",
+    "/initialpose",
+    "/map",
+    "/map_server/transition_event",
+    "/parameter_events",
+    "/particle_cloud",
+    "/rosout",
+    "/tf",
+    "/tf_static"
+  ],
+  "domain": 117
+}

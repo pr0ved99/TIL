@@ -1,0 +1,3 @@
+{'incoming': 1481, 'moving': 844, 'would_be_close': 106, 'sent': 530}
+maximum sample age (ms) 50
+PASS: 7 saved streams, 4 interruption scenarios, 12 command pairs

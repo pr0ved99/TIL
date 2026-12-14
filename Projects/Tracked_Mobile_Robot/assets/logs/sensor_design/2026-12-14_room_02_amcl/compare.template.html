@@ -1,0 +1,72 @@
+<!doctype html><html lang="ko">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TMR · AMCL 위치 검증</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f6f8;margin:0;font:15px/1.52 "Noto Sans CJK KR",system-ui,sans-serif;color:#18334a;word-break:keep-all}main{max-width:1340px;margin:auto;padding:22px 34px}header,nav,.labels,.controls,.head{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header,.head{justify-content:space-between}header{font-size:14px;letter-spacing:.025em;font-weight:700;color:#0a786e}
+h1{margin:5px 0;font-size:29px;letter-spacing:-.045em}p{margin:0;color:#486275}nav{margin:14px 0}button,select{border:1px solid #b8cbd6;border-radius:7px;background:#fff;color:#25415a;padding:8px 13px;cursor:pointer;font:inherit;font-weight:600}
+button:hover,select:hover{border-color:#077c71}button[aria-pressed=true]{background:#193c55;color:white;border-color:#193c55}select{margin-left:auto}article{display:grid;grid-template-columns:1.52fr 1fr;gap:16px}section{background:white;border-radius:13px;border:1px solid #d0dfe6;overflow:hidden}
+.head{padding:12px 16px;font-size:16px;font-weight:700}.head span{font-size:14px;font-weight:500;color:#547083}.labels{gap:18px;color:#506579;margin:10px 0}.labels b{display:inline-flex;align-items:center;gap:7px}.labels i{width:13px;height:13px;border-radius:3px}
+svg{width:100%;display:block}svg image{image-rendering:pixelated}svg text{font-family:inherit;font-weight:650}.map{background:#d9e4ec}
+#info{font-size:16px;color:#21455b;padding:10px 15px;background:white;border:1px solid #d0dfe6;border-radius:10px;margin:10px 0}strong{font-size:19px;color:#c64a17}#info b{color:#007467}#plot{cursor:crosshair}.plot{padding:3px 16px 14px}.controls{justify-content:space-between}input[type=range]{accent-color:#0b756e;min-width:120px;flex:1;cursor:pointer}footer{margin-top:10px;color:#4d667c;font-size:14px}
+@media(max-width:800px){article{grid-template-columns:1fr}main{padding:14px}header{font-size:12px}h1{font-size:23px}select{margin-left:0}button,select{padding:7px;font-size:14px}.head{font-size:15px}.labels{gap:8px}#info{font-size:14px}#plot{min-height:73px}}
+body.snap nav,body.snap .controls{display:none}body.snap article{margin-top:12px}
+</style>
+<main>
+<header>ROOM-02　 /　위치 추정　 ·　2026.12.14<span>저장 기록 재생　 ·　실물 제어 없음</span></header>
+<h1>좌회전하며 밀렸을 때, 위치가 얼마나 달라졌을까?</h1>
+<p>18시 42분 57초 무렵 회전한 3.3초 동안 라이다 점을 직접 맞춘 이동량은 28.0 cm, 바퀴와 자이로는 3.4 cm, 보정본 AMCL은 7.1 cm였어.</p>
+<nav><button id="mirror">거울 앞</button><button id="turn">회전 시작</button><button id="peak">최대 차이</button><button id="back">5 cm 안으로</button><button id="contact">겹침 7개 순환</button>
+<select id="choice" aria-label="위치 추정 방식"><option value="review">보정 지도 · 기본 설정</option><option value="raw">원본 지도 · 기본 설정</option><option value="alpha4">보정 지도 · 회전 불확실성 확대</option><option value="offset">보정 지도 · 시작 위치 변경</option></select></nav>
+<article><section><div class="head">방 전체와 이동 경로<span>출발 방향 ↑　·　한 칸 5 cm</span></div><svg id="map" class="map" viewBox="0 235 696 456" role="img" aria-label="전체 경로"></svg></section>
+<section><div class="head">회전과 차체 위치<span id="instant"></span></div><svg id="zoom" class="map" viewBox="0 0 460 302" role="img" aria-label="선택한 지점 확대"></svg></section></article>
+<div class="labels"><b><i style="background:#008373"></i>지도 작성 시 위치</b><b><i style="background:#d84c12"></i>AMCL 위치</b><span>사각형은 차체 외곽, 화살표는 정면을 가리켜.</span></div>
+<div id="info" aria-live="polite"></div>
+<section class="plot"><div class="head">위치 차이 <span>가로축은 지도 작성 표본 번호　 ·　0부터 388까지</span></div>
+<svg id="plot" viewBox="0 0 1160 116" role="img" aria-label="위치 차이 추이"></svg><div class="controls"><button id="prev">이전</button><input aria-label="표본 번호" type="range" min="0" max="388" id="range"><button id="next">다음</button></div></section>
+<footer>같은 주행을 이용한 두 추정값의 비교야. 절대 위치와 실제 접촉 여부는 확인하지 않았어. 지도 배경은 보정본으로 고정했어.</footer>
+</main>
+<script>
+const D=__DATA__, $=id=>document.getElementById(id), teal='#008373', orange='#d84c12';
+let key='review',i=D.peak;
+function poly(pts,color,w,opacity=1){return '<polyline points="'+pts.map(p=>p.slice(0,2).join(',')).join(' ')+'" stroke="'+color+'" fill="none" stroke-width="'+w+'" opacity="'+opacity+'" stroke-linecap="round" stroke-linejoin="round"/>'}
+function text(x,y,t,c='#29445a',size=14){return '<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+c+'">'+t+'</text>'}
+function body(p,c){
+ const [x,y,ang]=p,[l,w]=D.body;
+ return '<g transform="translate('+x+' '+y+') rotate('+ang+')"><rect x="'+(-w)+'" y="'+(-l)+'" width="'+(2*w)+'" height="'+(2*l)+'" fill="'+c+'" fill-opacity=".20" stroke="'+c+'" stroke-width="1.2"/><path d="M0 -14 L-4 -6 L0 -7 L4 -6 Z" fill="'+c+'"/><circle r="1.7" fill="'+c+'"/></g>'
+}
+function draw(){
+ const a=D.tracks.slam,b=D.tracks[key],s=D.stats[key],peak=s.cm.indexOf(Math.max(...s.cm)),back=s.cm.findIndex((v,k)=>k>peak&&v<5);
+ $('range').value=i;
+ $('instant').textContent='표본 '+i+'　·　시작 후 '+D.t[i].toFixed(1)+'초';
+ const x=(a[i][0]+b[i][0])/2,y=(a[i][1]+b[i][1])/2;
+ const base='<image href="'+D.grid+'" width="696" height="690"/>'+poly(D.marks[0],'#b45519',3)+poly(D.marks[1],'#2463ba',3);
+ let map=base+poly(a,teal,4,.76)+poly(b,orange,2.3,.82);
+ map+=poly([[20,266],[140,266]],'#29445a',3)+text(62,259,'1 m')+text(470,289,'거울')+text(585,371,'가림막');
+ map+='<rect x="'+(x-67)+'" y="'+(y-44)+'" width="134" height="88" rx="5" fill="none" stroke="#193750" stroke-width="2" stroke-dasharray="6 4"/>';
+ for(const [t,c] of [[a,teal],[b,orange]])map+='<circle cx="'+t[i][0]+'" cy="'+t[i][1]+'" r="6" fill="'+c+'" stroke="white" stroke-width="2"/>';
+ $('map').innerHTML=map;
+ let zoom='<g transform="translate(230,151) scale(3.42) translate('+(-x)+','+(-y)+')">'+base;
+ for(let j=0;j<696;j+=6)zoom+=poly([[j,0],[j,690]],'#61859a',.16,.26)+poly([[0,j],[696,j]],'#61859a',.16,.26);
+ zoom+=body(a[i],teal)+body(b[i],orange)+'</g><rect x="10" y="260" width="108" height="34" fill="white" rx="7"/>'+text(18,282,'10 cm')+poly([[69,278],[110,278]],'#29445a',2);
+ $('zoom').innerHTML=zoom;
+ const hit=D.seven.includes(i),context=hit?'원래 겹침 '+(D.seven.indexOf(i)+1)+'/7':(D.mirror.includes(i)?'거울 75 cm 이내':(i===peak?'최대 차이':(i===back?'최대 차이 이후 첫 5 cm 미만':'같은 스캔 시각')));
+ $('info').innerHTML='<b>'+context+'</b>　 위치 차이 <strong>'+s.cm[i].toFixed(2)+' cm</strong>　방향 차이 '+s.deg[i].toFixed(2)+'°　·　'+(s.hit[i]?'AMCL 차체와 장애물 칸 겹침':'AMCL 차체 겹침 없음')+'　·　'+(s.direct[i]?'AMCL 갱신 표본':'좌표 변환으로 계산');
+ const X=j=>55+1080*j/388,Y=v=>91-2.8*v;
+ let plot='';
+ for(const v of [0,10,20,30])plot+=poly([[55,Y(v)],[1135,Y(v)]],'#d3dfe7',1)+text(1,Y(v)+5,v+' cm','#4d6879',13);
+ for(const j of [0,100,200,300,388])plot+=text(X(j)-8,111,j,'#4d6879',13);
+ plot+=poly(s.cm.map((v,j)=>[X(j),Y(v)]),orange,2.3)+poly([[X(i),4],[X(i),93]],'#153c52',2);
+ plot+='<circle cx="'+X(i)+'" cy="'+Y(s.cm[i])+'" r="5.5" stroke="white" stroke-width="2" fill="#123e58"/>';
+ $('plot').innerHTML=plot;
+ const ids={turn:312,peak,back,mirror:D.mirror[Math.floor(D.mirror.length/2)]};
+ for(const id in ids){$(id).onclick=()=>go(ids[id]);$(id).setAttribute('aria-pressed',i===ids[id])}
+ $('contact').setAttribute('aria-pressed',hit);
+}
+function go(j){i=Math.min(388,Math.max(0,Math.round(j)));draw()}
+$('choice').onchange=e=>{key=e.target.value;draw()};$('range').oninput=e=>go(+e.target.value);
+$('contact').onclick=()=>go(D.seven[(D.seven.indexOf(i)+1)%7]);
+$('prev').onclick=()=>go(i-1);$('next').onclick=()=>go(i+1);
+$('plot').onclick=e=>go((new DOMPoint(e.clientX,e.clientY).matrixTransform($('plot').getScreenCTM().inverse()).x-55)*388/1080);
+draw();
+</script></html>

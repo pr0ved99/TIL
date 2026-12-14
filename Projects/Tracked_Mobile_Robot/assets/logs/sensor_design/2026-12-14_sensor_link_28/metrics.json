@@ -1,0 +1,407 @@
+{
+  "means": {
+    "wheel": {
+      "world_error_cm": 6.5,
+      "world_yaw_error_deg": 4.252,
+      "estimated_error_cm": 4.686,
+      "estimate_world_delta_cm": 5.29,
+      "max_path_deviation_cm": 3.263,
+      "mean_path_deviation_cm": 1.975,
+      "tracking_rmse_cm": 2.758,
+      "duration_s": 10.111
+    },
+    "amcl": {
+      "world_error_cm": 2.362,
+      "world_yaw_error_deg": 0.56,
+      "estimated_error_cm": 4.755,
+      "estimate_world_delta_cm": 2.571,
+      "max_path_deviation_cm": 4.429,
+      "mean_path_deviation_cm": 1.937,
+      "tracking_rmse_cm": 1.747,
+      "duration_s": 10.323
+    }
+  },
+  "trials": {
+    "smooth_wheel1": {
+      "raw_peak_mps": 0.1053963,
+      "peak_mps": 0.1,
+      "peak_radps": 0.292616,
+      "exceeds_limits": false,
+      "seed": 2703,
+      "status": 4,
+      "xy_tolerance_cm": 5,
+      "duration_s": 10.126,
+      "commands": 325,
+      "feedback_count": 296,
+      "travel_m": 0.98557,
+      "world_xyyaw": [
+        1.0881239764472406,
+        0.1282625951095333,
+        -0.07347047945014
+      ],
+      "world_error_cm": 6.423,
+      "world_yaw_error_deg": 4.21,
+      "max_path_deviation_cm": 3.226,
+      "min_obstacle_gap_cm": 3.659,
+      "min_strip_gap_cm": 206.049,
+      "stop_odom_samples": 58,
+      "stop_world_samples": 171,
+      "max_abs_stopped_component": 0.0,
+      "world_drift_mm": 0.0,
+      "zero_s": 10.152,
+      "stopped_s": 10.177,
+      "wheel_xyyaw": [
+        1.0855701198054435,
+        0.180564627294036,
+        -0.002422768764992478
+      ],
+      "wheel_error_cm": 4.636,
+      "wheel_world_delta_cm": 5.236,
+      "mean_path_deviation_cm": 1.961,
+      "sampled_peak_time_s": 6.471,
+      "sampled_peak_world_xy": [
+        0.74506,
+        0.15152
+      ],
+      "localization": "wheel",
+      "scan_count": 174,
+      "pose_updates": 0,
+      "effective_scan_hz": 10.001,
+      "estimated_xyyaw": [
+        1.0855701198054435,
+        0.180564627294036,
+        -0.002422768764992478
+      ],
+      "estimated_error_cm": 4.636,
+      "estimate_world_delta_cm": 5.236,
+      "tracking_rmse_cm": 2.728
+    },
+    "smooth_amcl1": {
+      "raw_peak_mps": 0.1053963,
+      "peak_mps": 0.1,
+      "peak_radps": 0.3061315,
+      "exceeds_limits": false,
+      "seed": 2703,
+      "status": 4,
+      "xy_tolerance_cm": 5,
+      "duration_s": 10.423,
+      "commands": 332,
+      "feedback_count": 303,
+      "travel_m": 1.01604,
+      "world_xyyaw": [
+        1.1175586627614646,
+        0.18776951957169688,
+        -0.012495348337297455
+      ],
+      "world_error_cm": 1.869,
+      "world_yaw_error_deg": 0.716,
+      "max_path_deviation_cm": 5.346,
+      "min_obstacle_gap_cm": 3.659,
+      "min_strip_gap_cm": 206.049,
+      "stop_odom_samples": 59,
+      "stop_world_samples": 168,
+      "max_abs_stopped_component": 0.0,
+      "world_drift_mm": 0.0,
+      "zero_s": 10.442,
+      "stopped_s": 10.482,
+      "wheel_xyyaw": [
+        1.1120329768252546,
+        0.23464576490835476,
+        0.05107109999148873
+      ],
+      "wheel_error_cm": 6.232,
+      "wheel_world_delta_cm": 4.72,
+      "mean_path_deviation_cm": 2.013,
+      "sampled_peak_time_s": 9.088,
+      "sampled_peak_world_xy": [
+        1.00576,
+        0.18791
+      ],
+      "localization": "amcl",
+      "scan_count": 170,
+      "pose_updates": 23,
+      "effective_scan_hz": 10.001,
+      "estimated_xyyaw": [
+        1.0849609151481774,
+        0.18584586307753242,
+        -0.004549968228180323
+      ],
+      "estimated_error_cm": 4.782,
+      "estimate_world_delta_cm": 3.265,
+      "tracking_rmse_cm": 2.333
+    },
+    "smooth_wheel2": {
+      "raw_peak_mps": 0.1053963,
+      "peak_mps": 0.1,
+      "peak_radps": 0.3001066,
+      "exceeds_limits": false,
+      "seed": 2704,
+      "status": 4,
+      "xy_tolerance_cm": 5,
+      "duration_s": 10.117,
+      "commands": 326,
+      "feedback_count": 297,
+      "travel_m": 0.98534,
+      "world_xyyaw": [
+        1.0883593922562502,
+        0.12660929594515488,
+        -0.07571721206737414
+      ],
+      "world_error_cm": 6.53,
+      "world_yaw_error_deg": 4.338,
+      "max_path_deviation_cm": 3.327,
+      "min_obstacle_gap_cm": 3.659,
+      "min_strip_gap_cm": 206.049,
+      "stop_odom_samples": 58,
+      "stop_world_samples": 168,
+      "max_abs_stopped_component": 0.0,
+      "world_drift_mm": 0.0,
+      "zero_s": 10.142,
+      "stopped_s": 10.169,
+      "wheel_xyyaw": [
+        1.08585782622747,
+        0.18064469362862717,
+        -0.002784807541262535
+      ],
+      "wheel_error_cm": 4.608,
+      "wheel_world_delta_cm": 5.409,
+      "mean_path_deviation_cm": 1.999,
+      "sampled_peak_time_s": 6.463,
+      "sampled_peak_world_xy": [
+        0.74487,
+        0.15052
+      ],
+      "localization": "wheel",
+      "scan_count": 175,
+      "pose_updates": 0,
+      "effective_scan_hz": 10.001,
+      "estimated_xyyaw": [
+        1.08585782622747,
+        0.18064469362862717,
+        -0.002784807541262535
+      ],
+      "estimated_error_cm": 4.608,
+      "estimate_world_delta_cm": 5.409,
+      "tracking_rmse_cm": 2.825
+    },
+    "smooth_amcl2": {
+      "raw_peak_mps": 0.1053963,
+      "peak_mps": 0.1,
+      "peak_radps": 0.2949371,
+      "exceeds_limits": false,
+      "seed": 2704,
+      "status": 4,
+      "xy_tolerance_cm": 5,
+      "duration_s": 10.238,
+      "commands": 330,
+      "feedback_count": 301,
+      "travel_m": 0.99882,
+      "world_xyyaw": [
+        1.101133523284607,
+        0.17916239183287483,
+        -0.002604795637360749
+      ],
+      "world_error_cm": 3.074,
+      "world_yaw_error_deg": 0.149,
+      "max_path_deviation_cm": 4.382,
+      "min_obstacle_gap_cm": 3.659,
+      "min_strip_gap_cm": 206.049,
+      "stop_odom_samples": 59,
+      "stop_world_samples": 170,
+      "max_abs_stopped_component": 0.0,
+      "world_drift_mm": 0.0,
+      "zero_s": 10.258,
+      "stopped_s": 10.28,
+      "wheel_xyyaw": [
+        1.0958016689736247,
+        0.2264842898144469,
+        0.06045389482642882
+      ],
+      "wheel_error_cm": 6.233,
+      "wheel_world_delta_cm": 4.762,
+      "mean_path_deviation_cm": 1.954,
+      "sampled_peak_time_s": 9.09,
+      "sampled_peak_world_xy": [
+        1.00627,
+        0.17819
+      ],
+      "localization": "amcl",
+      "scan_count": 175,
+      "pose_updates": 23,
+      "effective_scan_hz": 10.001,
+      "estimated_xyyaw": [
+        1.0844179575335107,
+        0.17307858543543647,
+        -0.005056982521283948
+      ],
+      "estimated_error_cm": 4.729,
+      "estimate_world_delta_cm": 1.779,
+      "tracking_rmse_cm": 1.256
+    },
+    "smooth_wheel3": {
+      "raw_peak_mps": 0.1053963,
+      "peak_mps": 0.1,
+      "peak_radps": 0.2947636,
+      "exceeds_limits": false,
+      "seed": 2705,
+      "status": 4,
+      "xy_tolerance_cm": 5,
+      "duration_s": 10.091,
+      "commands": 323,
+      "feedback_count": 294,
+      "travel_m": 0.98365,
+      "world_xyyaw": [
+        1.086300581002441,
+        0.12825952783867028,
+        -0.07342414100964911
+      ],
+      "world_error_cm": 6.548,
+      "world_yaw_error_deg": 4.207,
+      "max_path_deviation_cm": 3.235,
+      "min_obstacle_gap_cm": 3.659,
+      "min_strip_gap_cm": 206.049,
+      "stop_odom_samples": 59,
+      "stop_world_samples": 168,
+      "max_abs_stopped_component": 0.0,
+      "world_drift_mm": 0.0,
+      "zero_s": 10.116,
+      "stopped_s": 10.15,
+      "wheel_xyyaw": [
+        1.0837552228899725,
+        0.18043654624301803,
+        -0.0023875668320074706
+      ],
+      "wheel_error_cm": 4.815,
+      "wheel_world_delta_cm": 5.224,
+      "mean_path_deviation_cm": 1.965,
+      "sampled_peak_time_s": 6.478,
+      "sampled_peak_world_xy": [
+        0.74609,
+        0.15135
+      ],
+      "localization": "wheel",
+      "scan_count": 173,
+      "pose_updates": 0,
+      "effective_scan_hz": 10.001,
+      "estimated_xyyaw": [
+        1.0837552228899725,
+        0.18043654624301803,
+        -0.0023875668320074706
+      ],
+      "estimated_error_cm": 4.815,
+      "estimate_world_delta_cm": 5.224,
+      "tracking_rmse_cm": 2.722
+    },
+    "smooth_amcl3": {
+      "raw_peak_mps": 0.1053963,
+      "peak_mps": 0.1,
+      "peak_radps": 0.302153,
+      "exceeds_limits": false,
+      "seed": 2705,
+      "status": 4,
+      "xy_tolerance_cm": 5,
+      "duration_s": 10.307,
+      "commands": 332,
+      "feedback_count": 303,
+      "travel_m": 1.00754,
+      "world_xyyaw": [
+        1.1108963378215675,
+        0.17015887008152766,
+        -0.014218598765593638
+      ],
+      "world_error_cm": 2.143,
+      "world_yaw_error_deg": 0.815,
+      "max_path_deviation_cm": 3.558,
+      "min_obstacle_gap_cm": 3.659,
+      "min_strip_gap_cm": 206.049,
+      "stop_odom_samples": 59,
+      "stop_world_samples": 169,
+      "max_abs_stopped_component": 0.0,
+      "world_drift_mm": 0.0,
+      "zero_s": 10.314,
+      "stopped_s": 10.349,
+      "wheel_xyyaw": [
+        1.1059276498837827,
+        0.22028858439302135,
+        0.051353102957411134
+      ],
+      "wheel_error_cm": 5.166,
+      "wheel_world_delta_cm": 5.038,
+      "mean_path_deviation_cm": 1.844,
+      "sampled_peak_time_s": 9.091,
+      "sampled_peak_world_xy": [
+        1.00886,
+        0.16994
+      ],
+      "localization": "amcl",
+      "scan_count": 174,
+      "pose_updates": 23,
+      "effective_scan_hz": 10.001,
+      "estimated_xyyaw": [
+        1.084250097241132,
+        0.17187208819126917,
+        0.0011308491831095724
+      ],
+      "estimated_error_cm": 4.754,
+      "estimate_world_delta_cm": 2.67,
+      "tracking_rmse_cm": 1.651
+    },
+    "smooth_cancel": {
+      "raw_peak_mps": 0.1063272,
+      "peak_mps": 0.1,
+      "peak_radps": 0.3053664,
+      "exceeds_limits": false,
+      "seed": 2702,
+      "status": 5,
+      "xy_tolerance_cm": 5,
+      "duration_s": 2.016,
+      "commands": 89,
+      "feedback_count": 59,
+      "travel_m": 0.19943,
+      "world_xyyaw": [
+        0.30585518750629015,
+        0.11914280521421167,
+        0.19087209678224792
+      ],
+      "world_error_cm": 82.772,
+      "world_yaw_error_deg": 10.936,
+      "max_path_deviation_cm": 3.113,
+      "min_obstacle_gap_cm": 3.659,
+      "min_strip_gap_cm": 206.049,
+      "stop_odom_samples": 59,
+      "stop_world_samples": 168,
+      "max_abs_stopped_component": 0.0,
+      "world_drift_mm": 0.0,
+      "zero_s": 2.025,
+      "stopped_s": 2.042,
+      "cancel_s": 2.0,
+      "cancel_to_zero_ms": 25,
+      "cancel_to_still_sample_ms": 42,
+      "wheel_xyyaw": [
+        0.30457659318416064,
+        0.1234985315282892,
+        0.23447296009054014
+      ],
+      "wheel_error_cm": 82.871,
+      "wheel_world_delta_cm": 0.454,
+      "mean_path_deviation_cm": 2.303,
+      "sampled_peak_time_s": 0.92,
+      "sampled_peak_world_xy": [
+        0.19914,
+        0.08992
+      ],
+      "localization": "amcl",
+      "scan_count": 94,
+      "pose_updates": 7,
+      "effective_scan_hz": 10.002,
+      "estimated_xyyaw": [
+        0.3045301204369625,
+        0.1222471164475817,
+        0.23494318078793303
+      ],
+      "estimated_error_cm": 82.883,
+      "estimate_world_delta_cm": 0.338,
+      "tracking_rmse_cm": 0.165
+    }
+  }
+}

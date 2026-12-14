@@ -1,0 +1,26 @@
+[INFO] [1797239241.068749301] [map_server]: 
+	map_server lifecycle node launched. 
+	Waiting on external lifecycle transitions to activate
+	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[INFO] [1797239241.068851593] [map_server]: Creating
+[INFO] [1797239241.344222834] [map_server]: Configuring
+[INFO] [1797239241.344300120] [map_io]: Loading yaml file: TMR/assets/logs/sensor_design/2026-12-14_sensor_link_26/planning_only/room.yaml
+[INFO] [1797239241.344536865] [map_io]: resolution: 0.05
+[INFO] [1797239241.344546523] [map_io]: origin[0]: -0.79335
+[INFO] [1797239241.344551513] [map_io]: origin[1]: -3.24951
+[INFO] [1797239241.344557314] [map_io]: origin[2]: 0
+[INFO] [1797239241.344562193] [map_io]: free_thresh: 0.196
+[INFO] [1797239241.344566711] [map_io]: occupied_thresh: 0.65
+[INFO] [1797239241.344572753] [map_io]: mode: trinary
+[INFO] [1797239241.344578243] [map_io]: negate: 0
+[INFO] [1797239241.344753623] [map_io]: Loading image_file: TMR/assets/logs/sensor_design/2026-12-14_sensor_link_26/planning_only/room.pgm
+[INFO] [1797239241.345124330] [map_io]: Read map TMR/assets/logs/sensor_design/2026-12-14_sensor_link_26/planning_only/room.pgm: 82 X 116 map @ 0.05 m/cell
+[INFO] [1797239241.399304156] [map_server]: Activating
+[INFO] [1797239241.399485026] [map_server]: Creating bond (map_server) to lifecycle manager.
+[INFO] [1797239265.866377108] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [1797239265.866481324] [map_server]: Running Nav2 LifecycleNode rcl preshutdown (map_server)
+[INFO] [1797239265.866542950] [map_server]: Deactivating
+[INFO] [1797239265.866556666] [map_server]: Destroying bond (map_server) to lifecycle manager.
+[INFO] [1797239265.876692596] [map_server]: Cleaning up
+[INFO] [1797239265.876724296] [map_server]: Destroying bond (map_server) to lifecycle manager.
+[INFO] [1797239265.878144878] [map_server]: Destroying

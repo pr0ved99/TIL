@@ -1,0 +1,54 @@
+{
+  "start": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "grid_sha256": "22fc87aad51d7b62278a4cb623a137dc1853fae8f420879e0ec186cc51bbca75",
+  "versions": {
+    "nav2_map_server": "1.3.14",
+    "nav2_planner": "1.3.14",
+    "nav2_lifecycle_manager": "1.3.14",
+    "nav2_navfn_planner": "1.3.14",
+    "nav2_costmap_2d": "1.3.14"
+  },
+  "graph": {
+    "nodes": [
+      "global_costmap",
+      "lifecycle_manager",
+      "map_server",
+      "planner_server",
+      "tmr26_path_check",
+      "transform_listener_impl_55c62a59a360"
+    ],
+    "topics": [
+      "/bond",
+      "/compute_path_through_poses/_action/feedback",
+      "/compute_path_through_poses/_action/status",
+      "/compute_path_to_pose/_action/feedback",
+      "/compute_path_to_pose/_action/status",
+      "/diagnostics",
+      "/global_costmap/costmap",
+      "/global_costmap/costmap_raw",
+      "/global_costmap/costmap_raw_updates",
+      "/global_costmap/costmap_updates",
+      "/global_costmap/footprint",
+      "/global_costmap/global_costmap/transition_event",
+      "/global_costmap/published_footprint",
+      "/global_costmap/static_layer",
+      "/global_costmap/static_layer_raw",
+      "/global_costmap/static_layer_raw_updates",
+      "/global_costmap/static_layer_updates",
+      "/map",
+      "/map_server/transition_event",
+      "/parameter_events",
+      "/plan",
+      "/planner_server/transition_event",
+      "/rosout",
+      "/tf",
+      "/tf_static"
+    ]
+  },
+  "domain": 113,
+  "use_start": false
+}

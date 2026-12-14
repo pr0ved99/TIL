@@ -1,0 +1,30 @@
+Only difference vs proposed file: one extra LF outside PAGE, immediately before status_json.
+5 saved file checks passed, including rejection of changed code elsewhere.
+saved 5644e4b42a5e6c70260c9d3b6334644bcc61597a8d85a61a7e49bc520b410704
+Candidate 5644e4b42a5e6c70260c9d3b6334644bcc61597a8d85a61a7e49bc520b410704 host C and browser agree on 57119 bytes
+46 browser cases PASS; simulated DOM/clock/WebSocket only
+13 WASD cases PASS; mocked browser only
+21 nonzero browser cases PASS; simulated pointer/DOM/clock/WebSocket only
+10 dashboard cases PASS; no device, build or flash
+28 distance browser cases PASS; simulated DOM/clock/WebSocket/clipboard only
+8 invalid selections and zero-only mode blocked
+Past +100 TEL clips: 8 eligible for reduction, no real low-speed samples
+24 normal, 45 interruptions and faults, 1390 host events, 1111 commands. Final PWMs zero.
+Release to zero CMD (mock milliseconds): [20, 60]
+saved PAGE 57119 c462d4b7d05abf33dbd3bac320e18b2ec078f295b1d3ef9f376802cdcb2f1e35
+46 browser cases PASS; simulated DOM/clock/WebSocket only
+13 WASD cases PASS; mocked browser only
+56 curve cases PASS; mocked browser only
+46 browser cases PASS; simulated DOM/clock/WebSocket only
+21 nonzero browser cases PASS; simulated pointer/DOM/clock/WebSocket only
+46 browser cases PASS; simulated DOM/clock/WebSocket only
+28 distance browser cases PASS; simulated DOM/clock/WebSocket/clipboard only
+46 browser cases PASS; simulated DOM/clock/WebSocket only
+10 dashboard cases PASS; no device, build or flash
+PC browser/ESP32/STM32 144 PASS (88 baseline + 56 curve scenarios)
+Q-keyup held ms 2020 simulated PWM 50 150 simulated zero after ms 45
+E-keyup held ms 2020 simulated PWM 150 50 simulated zero after ms 45
+Z-keyup held ms 2020 simulated PWM -150 -50 simulated zero after ms 47
+C-keyup held ms 2020 simulated PWM -50 -150 simulated zero after ms 47
+SAVED MAIN PASS {"browser": 67, "baseline_mode_1_existing_c": 43, "mode_1_adapter": 6, "mode_0_adapter": 6, "page_c_initializer": 1, "negative_controls_detected": 2}
+Inputs unchanged. No ESP/STM build, flash or physical motion test.

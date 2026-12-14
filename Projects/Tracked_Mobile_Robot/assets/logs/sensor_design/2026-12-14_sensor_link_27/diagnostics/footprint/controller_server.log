@@ -1,0 +1,41 @@
+[INFO] [1797238970.807066008] [controller_server]: 
+	controller_server lifecycle node launched. 
+	Waiting on external lifecycle transitions to activate
+	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[INFO] [1797238970.810370956] [controller_server]: Creating controller server
+[INFO] [1797238970.814751418] [local_costmap.local_costmap]: 
+	local_costmap lifecycle node launched. 
+	Waiting on external lifecycle transitions to activate
+	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[INFO] [1797238970.815066240] [local_costmap.local_costmap]: Creating Costmap
+[INFO] [1797238971.159352103] [controller_server]: Configuring controller interface
+[INFO] [1797238971.159379875] [controller_server]: getting progress checker plugins..
+[INFO] [1797238971.159492718] [controller_server]: getting goal checker plugins..
+[INFO] [1797238971.159555556] [controller_server]: Controller frequency set to 20.0000Hz
+[INFO] [1797238971.159588959] [local_costmap.local_costmap]: Configuring
+[INFO] [1797238971.165552519] [local_costmap.local_costmap]: Using plugin "static_layer"
+[INFO] [1797238971.169193890] [local_costmap.local_costmap]: Subscribing to the map topic (/map) with transient local durability
+[INFO] [1797238971.170856277] [local_costmap.local_costmap]: Initialized plugin "static_layer"
+[INFO] [1797238971.170876565] [local_costmap.local_costmap]: Using plugin "inflation_layer"
+[INFO] [1797238971.171121576] [local_costmap.local_costmap]: Initialized plugin "inflation_layer"
+[INFO] [1797238971.185014535] [controller_server]: Created progress_checker : progress_checker of type nav2_controller::SimpleProgressChecker
+[INFO] [1797238971.185221695] [controller_server]: Controller Server has progress_checker  progress checkers available.
+[INFO] [1797238971.185914287] [controller_server]: Created goal checker : general_goal_checker of type nav2_controller::SimpleGoalChecker
+[INFO] [1797238971.186084939] [controller_server]: Controller Server has general_goal_checker  goal checkers available.
+[INFO] [1797238971.188465858] [controller_server]: Created controller : FollowPath of type nav2_mppi_controller::MPPIController
+[INFO] [1797238971.189537114] [controller_server]: Controller period is equal to model dt. Control sequence shifting is ON
+[INFO] [1797238971.191879080] [controller_server]: ConstraintCritic instantiated with 1 power and 4.000000 weight.
+[INFO] [1797238971.191909948] [controller_server]: Critic loaded : mppi::critics::ConstraintCritic
+[WARN] [1797238971.192525606] [controller_server]: Inconsistent configuration in collision checking. Please verify the robot's shape settings in both the costmap and the cost critic.
+[ERROR] [1797238971.193254447] [controller_server]: Caught exception in callback for transition 10
+[ERROR] [1797238971.193281869] [controller_server]: Original error: Considering footprint in collision checking but no robot footprint provided in the costmap.
+[WARN] [1797238971.193302407] [controller_server]: Callback returned ERROR during the transition: configure
+[FATAL] [1797238971.193310613] [controller_server]: Lifecycle node controller_server does not have error state implemented
+[INFO] [1797238995.869698858] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [1797238995.869811109] [controller_server]: Running Nav2 LifecycleNode rcl preshutdown (controller_server)
+[INFO] [1797238995.869852617] [controller_server]: Destroying bond (controller_server) to lifecycle manager.
+Warning: class_loader.ClassLoader: SEVERE WARNING!!! Attempting to unload library while objects created by this loader exist in the heap! You should delete your objects before attempting to unload the library or destroying the ClassLoader. The library will NOT be unloaded.
+         at line 127 in ./src/class_loader.cpp
+[INFO] [1797238995.876813053] [local_costmap.local_costmap]: Destroying
+[ERROR] [1797238995.876840484] [local_costmap.local_costmap]: Unable to start transition 2 from current state cleaningup: Could not publish transition: publisher's context is invalid, at ./src/rcl/publisher.c:423, at ./src/rcl_lifecycle.c:368
+[INFO] [1797238995.883358938] [controller_server]: Destroying

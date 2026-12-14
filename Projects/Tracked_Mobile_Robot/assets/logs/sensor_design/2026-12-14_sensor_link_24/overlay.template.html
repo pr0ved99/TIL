@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>TMR · 정지한 로봇의 위치 찾기</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f7;color:#173245;font:16px/1.55 "Noto Sans CJK KR",sans-serif;word-break:keep-all}
+main{max-width:980px;margin:auto;padding:26px}header{display:flex;justify-content:space-between;color:#04675f;font-size:13px;font-weight:700}
+h1{font-size:28px;letter-spacing:-1px;margin:8px 0 4px}p{margin:4px 0 14px;color:#43596b}
+section{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:22px;background:white;padding:18px 24px 18px 18px;border:1px solid #d3dde3;border-radius:16px}
+canvas{display:block;width:100%;max-width:408px;margin:0 auto;border-radius:10px}nav{display:flex;gap:6px;flex-wrap:wrap}
+button{appearance:none;font:inherit;font-size:14px;border:1px solid #bbcbd3;color:#173245;cursor:pointer;background:white;padding:8px 13px;border-radius:9px}
+button[aria-pressed=true]{background:#173549;border-color:#173549;color:white;font-weight:bold}button:focus-visible{outline:3px solid #1aa49c}
+h2{font-size:16px;margin:18px 0 0}strong{font-size:44px;font-variant-numeric:tabular-nums;letter-spacing:-1px;color:#00766b}
+dl{margin:0 0 16px}dl div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #dce6ea}dd{margin:0;font-weight:bold}dt,small,footer{color:#526573}#why{font-size:14px;min-height:3.2em}
+aside{display:flex;gap:3px 14px;flex-wrap:wrap;font-size:14px}footer{font-size:13px;margin-top:12px}
+@media(max-width:740px){main{padding:14px}section{grid-template-columns:1fr;padding:12px;gap:14px}canvas{max-width:285px}h1{font-size:22px}header{font-size:11px}nav{justify-content:center}strong{font-size:34px}h2{margin-top:12px}}
+</style>
+<main><header><span>TMR　/　SENSOR-LINK-24</span><span>2026.12.14　·　정지 시험</span></header>
+<h1>지도에서 로봇의 위치를 어떻게 찾았을까?</h1>
+<p>19회차 지도 위에 마지막 16개 스캔을 겹쳤어. 출발 위치를 바꿔 보면 같은 거리점이 벽에서 얼마나 벗어나는지 알 수 있어.</p>
+<section><canvas width="1060" height="1300" aria-label="방 지도에 겹친 라이다 거리점과 로봇 방향"></canvas>
+<article><nav aria-label="출발 위치 선택"><button>실제 추정</button><button>지도 원점</button><button>두 번째 후보</button></nav>
+<div aria-live="polite"><h2>장애물 셀 중심에서 10cm 이내인 점</h2>
+<strong id="rate"></strong><dl><div><dt>거리 중앙값</dt><dd id="median"></dd></div>
+<div><dt>마지막 위치 (x, y)</dt><dd id="xy"></dd></div><div><dt>진행 방향</dt><dd id="yaw"></dd></div></dl>
+<p id="why"></p></div>
+<aside><span><b style="color:#00897b">●</b> 10cm 이내</span><span><b style="color:#d74b0f">●</b> 10cm 초과</span><span><b style="color:#5b41c3">▶</b> 로봇 앞쪽</span></aside>
+<small>짙은 선은 지도 장애물이고 흰색은 빈 공간이야.</small></article></section>
+<footer>비교 화면은 기록한 상대 이동을 유지하고 출발 위치만 바꾼 계산이야. 실제로 AMCL에 보낸 위치는 하나야. 겹침 비율은 위치 정확도를 나타내지 않아. 그림은 점을 1cm 단위로 묶고, 수치는 원래 거리점 5,934개로 계산했어.</footer>
+</main><script>
+const data=/* DATA */null;
+const el=id=>document.getElementById(id);
+function draw(canvas,v){
+ const ctx=canvas.getContext('2d');const scale=200;
+ const X=x=>Math.round((x+1.85)*scale), Y=y=>Math.round((2.85-y)*scale);
+ ctx.fillStyle='#f1f4f6';ctx.fillRect(0,0,canvas.width,canvas.height);
+ data.rows.forEach((row,j)=>row.forEach((c,i)=>{
+  ctx.fillStyle=c===0?'#273c4b':c===254?'#fff':'#e5eaee';
+  ctx.fillRect(X(data.origin[0]+data.cell*i),Y(data.origin[1]+data.cell*(j+1)),10,10);
+ }));
+ for(const [x,y,hit] of v.dots){
+  ctx.fillStyle=hit?'#00a493':'#eb5719';ctx.beginPath();ctx.arc(X(x/100),Y(y/100),5,0,Math.PI*2);ctx.fill();
+ }
+ const [x,y,yaw]=v.final;ctx.save();ctx.translate(X(x),Y(y));ctx.rotate(-yaw*Math.PI/180);
+ ctx.fillStyle='#5b41c3';ctx.strokeStyle='white';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(48,0);ctx.lineTo(-35,-29);ctx.lineTo(-22,0);ctx.lineTo(-35,29);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore();
+ ctx.font='bold 38px sans-serif';ctx.fillStyle='#435867';ctx.fillText('1 m',38,1228);
+ ctx.fillRect(38,1248,200,6);ctx.fillRect(38,1237,5,26);ctx.fillRect(233,1237,5,26);
+}
+const buttons=[...document.querySelectorAll('button')];
+function render(i){
+ const v=data.views[i];
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ draw(document.querySelector('canvas'),v);
+ el('rate').textContent=v.within_10cm_pct.toFixed(2)+'%';
+ el('median').textContent=v.median_cm.toFixed(2)+' cm';
+ el('xy').textContent='('+v.final[0].toFixed(3)+', '+v.final[1].toFixed(3)+') m';
+ el('yaw').textContent=v.final[2].toFixed(2)+'°';
+ el('why').textContent=['2~13번 스캔으로 찾은 첫 번째 후보를 AMCL에 보냈어. 이후 각 스캔 시각의 실제 위치 변환을 적용했어.','원점에서 오른쪽을 보고 출발했다고 가정했어. 10cm 이내 비율은 조금 높아도 거리 중앙값은 더 커. 두 값만으로 실제 위치를 확정하긴 어려워.','두 번째 후보로 출발했다고 가정했어. 첫 번째 후보보다 화면 아래쪽이고, 가로로 놓인 벽에서 차이가 잘 보여.'][i];
+}
+buttons.forEach((b,i)=>b.onclick=()=>render(i));render(0);
+</script></html>

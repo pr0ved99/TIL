@@ -1,0 +1,58 @@
+{
+  "direct_reports": 6806,
+  "browser_reports": 4492,
+  "matched": 4319,
+  "all_cmd_zero": true,
+  "all_pwm_cps_zero": true,
+  "events": [
+    {
+      "arm_id": 1,
+      "time": "2026-12-14T07:27:23.755Z",
+      "zero_commands": 81,
+      "off": "2026-12-14T07:27:31.404Z",
+      "off_reason": "DISARM",
+      "last_seq": 3462260013,
+      "rearmed": false,
+      "stop_id": 83,
+      "stop": "2026-12-14T07:27:31.232Z",
+      "blur": "2026-12-14T07:27:31.233Z",
+      "result_ms": 145.066,
+      "direct_report_ms": 172.0,
+      "cause_observed": "blur",
+      "zero_report_after_ms": 172.0,
+      "hold_s": 18.19
+    },
+    {
+      "arm_id": 84,
+      "time": "2026-12-14T07:27:49.605Z",
+      "zero_commands": 26,
+      "off": "2026-12-14T07:27:51.984Z",
+      "off_reason": "DISARM",
+      "last_seq": 3462260041,
+      "rearmed": false,
+      "stop_id": 111,
+      "stop": "2026-12-14T07:27:51.813Z",
+      "blur": "2026-12-14T07:27:51.814Z",
+      "result_ms": 131.418,
+      "direct_report_ms": 171.0,
+      "cause_observed": "blur",
+      "zero_report_after_ms": 171.0,
+      "hold_s": 114.191
+    },
+    {
+      "arm_id": 112,
+      "time": "2026-12-14T07:29:46.177Z",
+      "zero_commands": 44,
+      "off": "2026-12-14T07:29:50.086Z",
+      "off_reason": "DISARM",
+      "last_seq": 3462260087,
+      "rearmed": false,
+      "stop_id": 157,
+      "stop": "2026-12-14T07:29:49.900Z",
+      "blur": null,
+      "cause_observed": "hidden",
+      "zero_report_after_ms": 186.0,
+      "hold_s": 148.992
+    }
+  ]
+}

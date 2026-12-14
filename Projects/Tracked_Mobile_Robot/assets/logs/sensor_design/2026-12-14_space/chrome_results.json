@@ -1,0 +1,36 @@
+[
+  {
+    "code": "Space",
+    "session": 1,
+    "request_id": 8,
+    "seq": 109,
+    "zero_commands": 6,
+    "outputs_zero": true,
+    "key_pc_time": "2026-12-14T10:17:59.473295+00:00",
+    "send_pc_time": "2026-12-14T10:17:59.473539+00:00",
+    "key_to_send_ms": 0.246,
+    "send_to_notice_ms": 19.102,
+    "send_to_ok_ms": 141.062,
+    "send_to_off_ms": 182.293,
+    "reports": 20,
+    "off_stm_span_ms": 500,
+    "reason": "DISARM"
+  },
+  {
+    "code": "Escape",
+    "session": 1,
+    "request_id": 8,
+    "seq": 109,
+    "zero_commands": 6,
+    "outputs_zero": true,
+    "key_pc_time": "2026-12-14T10:18:00.953526+00:00",
+    "send_pc_time": "2026-12-14T10:18:00.953706+00:00",
+    "key_to_send_ms": 0.181,
+    "send_to_notice_ms": 7.69,
+    "send_to_ok_ms": 149.685,
+    "send_to_off_ms": 190.381,
+    "reports": 20,
+    "off_stm_span_ms": 500,
+    "reason": "DISARM"
+  }
+]

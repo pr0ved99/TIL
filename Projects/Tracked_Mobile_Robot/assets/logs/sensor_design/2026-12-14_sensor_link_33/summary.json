@@ -1,0 +1,32 @@
+{
+  "files": 27,
+  "tel": 22275,
+  "repeated": 14261,
+  "overlap": 365,
+  "blocks": 145,
+  "prior": {
+    "rest": 122,
+    "other": 160,
+    "moving": 4,
+    "reduced": 4
+  },
+  "tail": {
+    "continuous": 208,
+    "short": 78,
+    "interrupted": 4
+  },
+  "sensitivity": {
+    "2": {
+      "blocks": 81,
+      "low_tracks": 1
+    },
+    "4": {
+      "blocks": 61,
+      "low_tracks": 0
+    },
+    "6": {
+      "blocks": 52,
+      "low_tracks": 0
+    }
+  }
+}

@@ -1,0 +1,7 @@
+ms,event,seq,state,reason,vx_mmps,w_mradps,left_pwm,right_pwm,esp_phase,tel_count,mock_delay_ms
+110,ARM,1,ARMED,NONE,0,0,0,0,2,1,0
+150,CMD,2,ARMED,NONE,0,0,0,0,2,1,2
+250,CMD,3,ARMED,NONE,100,0,144,150,3,2,2
+255,OWNER_CLOSED,4,DISARMED,DISARM,0,0,0,0,4,2,2
+500,REPLAY_REJECTED,4,DISARMED,DISARM,0,0,0,0,0,5,2
+500,END,4,DISARMED,DISARM,0,0,0,0,0,5,2

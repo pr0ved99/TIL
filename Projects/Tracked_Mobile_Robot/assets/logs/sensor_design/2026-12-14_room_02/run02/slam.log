@@ -1,0 +1,15 @@
+[INFO] [launch]: All log files can be found below <home>/.ros/log/2026-12-14-18-38-59-479464-pvd-Victus-by-HP-Gaming-Laptop-15-fb0xxx-47616
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [sync_slam_toolbox_node-1]: process started with pid [47681]
+[sync_slam_toolbox_node-1] [INFO] [1797241139.824448344] [slam_toolbox]: Node using stack size 40000000
+[sync_slam_toolbox_node-1] [INFO] [1797241140.146708750] [slam_toolbox]: Configuring
+[sync_slam_toolbox_node-1] [INFO] [1797241140.153357864] [slam_toolbox]: Using solver plugin solver_plugins::CeresSolver
+[sync_slam_toolbox_node-1] [INFO] [1797241140.153712994] [slam_toolbox]: CeresSolver: Using SCHUR_JACOBI preconditioner.
+[INFO] [launch.user]: [LifecycleLaunch] Slamtoolbox node is activating.
+[sync_slam_toolbox_node-1] [INFO] [1797241140.167142009] [slam_toolbox]: Activating
+[sync_slam_toolbox_node-1] Registering sensor: [Custom Described Lidar]
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [sync_slam_toolbox_node-1]: sending signal 'SIGINT' to process[sync_slam_toolbox_node-1]
+[INFO] [sync_slam_toolbox_node-1]: process has finished cleanly [pid 47681]
+[sync_slam_toolbox_node-1] [INFO] [1797241497.881266387] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[sync_slam_toolbox_node-1] Unregistering sensor: Custom Described Lidar

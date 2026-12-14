@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TMR · 두 번째 방 지도</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f8fa;color:#172f43;font:16px/1.55 "Noto Sans CJK KR",system-ui,sans-serif;word-break:keep-all}main{max-width:1320px;margin:auto;padding:28px 38px}header,.top,nav,.legend{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{font-size:14px;font-weight:700;letter-spacing:.035em;color:#08776e}header span{color:#506678}h1{margin:8px 0;font-size:32px;letter-spacing:-.055em}p{margin:3px 0 12px;color:#3f596d}button{font:inherit;font-size:15px;font-weight:600;border-radius:8px;border:1px solid #c7d3dc;background:#fff;color:#253f54;cursor:pointer;padding:8px 15px}button[aria-pressed=true]{color:white;background:#153b54;border-color:#153b54}button:focus-visible{outline:3px solid #4094ab}nav{margin:12px 0 16px;justify-content:flex-start}nav div{display:flex;gap:5px}article{display:grid;grid-template-columns:1fr 1fr;gap:18px}section{background:white;border:1px solid #d1dde6;border-radius:14px;overflow:hidden}h2{font-size:19px;letter-spacing:-.04em;margin:0}.top{padding:14px 18px}.top span{font-size:14px;color:#466276}svg{display:block;width:100%}svg image{image-rendering:pixelated}svg text{font-weight:bold;font-size:17px;letter-spacing:-.03em}section p{padding:12px 17px;margin:0;font-size:15px}.legend{font-size:14px;color:#3b5567;margin:15px 0 10px;gap:18px;justify-content:flex-start}.legend span{display:inline-flex;align-items:center;gap:6px}i{display:inline-block;width:14px;height:14px;border:1px solid #18394d25;border-radius:3px}footer{padding:12px 16px;border-left:4px solid #cc7618;background:#fff5e6;font-size:15px;color:#76420a;border-radius:0 8px 8px 0}
+#note{font-size:15px;min-height:24px;margin:8px 0 12px;color:#34546c}body.single article{display:block;max-width:830px;margin:auto}
+body.snap nav,body.snap #note{display:none}body.snap main{padding-top:18px}body.snap header{font-size:15px}
+@media(max-width:820px){main{padding:18px}article{grid-template-columns:1fr}h1{font-size:26px}button{font-size:14px;padding:7px 9px}.legend{gap:11px}}
+</style>
+<main>
+<header>TMR　 /　ROOM-02　 ·　2026.12.14<span>실물 수동 조종　 ·　한 칸 5 cm　 ·　PC 검토용</span></header>
+<h1>신발장 앞에서 끝나는 방 지도</h1>
+<p>출발할 때 로봇이 본 방향이 위쪽이야. 사용자가 표시한 거울과 가림막은 오른쪽 위에서 만나는 두 선이야.</p>
+<nav><div><button id="both">두 지도</button><button id="after">보정본 확대</button><button id="near">신발장 확대</button></div>
+<div><button id="clear">경계만</button><button id="record">주행 기록</button><button id="test">Nav2 경로 검사</button></div></nav>
+<article></article>
+<div class="legend"><span><i style="background:#1e3445"></i>장애물</span><span><i style="background:white"></i>빈칸</span><span><i style="background:#dce5eb"></i>미관측</span><span><i style="background:#ca490c"></i>거울</span><span><i style="background:#215ec1"></i>가림막</span><span><i style="background:#008274"></i>출발점</span></div>
+<div id="note"></div>
+<footer><strong>실물 자율주행 보류</strong>　신발장 바닥은 5 cm 낮아. 파란 선은 가림막 위치야. 실제 바닥이 낮아지는 선과 정지 여유는 아직 확인하지 않았어.</footer>
+</main>
+<script>
+const info=__MAP__, $=id=>document.getElementById(id), col=['#ca490c','#215ec1'];
+let mode='both', layer='clear';
+function line(ps,c,w){return '<polyline points="'+ps.join(' ')+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>'}
+function label(x,y,w,text,c){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="32" rx="7" fill="'+c+'"/><text fill="white" x="'+(x+w/2)+'" y="'+(y+22)+'" text-anchor="middle">'+text+'</text>'}
+function panel(raw){
+ const detail=mode==='near',box=detail?'355 145 341 345':'0 0 696 690';
+ const src=raw?info.raw:info.review;
+ let s='<image href="'+src+'" x="0" y="0" width="696" height="690" preserveAspectRatio="none"/>';
+ if(layer==='record'){
+  s+=line(info.track,'white',6)+line(info.track,'#008274',3.5);
+  for(const [x,y] of info.overlap)s+='<circle cx="'+x+'" cy="'+y+'" r="5.5" fill="#a12264" stroke="white"/>';
+ }
+ if(layer==='test'&&!raw)s+=line(info.path,'#8c3199',5);
+ if(!detail){
+  s+='<path fill="#008274" stroke="white" stroke-width="2" d="M306 577l-11 25 11-5 11 5Z"/>';
+  s+=line([[24,43],[144,43]],'#1e3445',3)+line([[24,38],[24,48]],'#1e3445',3)+line([[144,38],[144,48]],'#1e3445',3)+'<text x="84" y="32" text-anchor="middle" fill="#1e3445">1 m</text>';
+ }
+ info.lines.forEach((ps,i)=>{s+=line(ps,'white',10)+line(ps,col[i],6)});
+ s+=line([[541,303],[541,280]],col[0],2)+label(509,248,64,'거울',col[0]);
+ s+=line([[578,365],[601,365]],col[1],2)+label(601,349,82,'가림막',col[1]);
+ if(layer==='test'&&!raw)info.goals.forEach(([x,y],i)=>{s+=i?'<g stroke="#a12264" stroke-width="4" transform="translate('+x+','+y+')"><circle r="10" fill="white" stroke-width="2"/><path d="M-5 -5L5 5M5 -5L-5 5"/></g>':'<circle cx="'+x+'" cy="'+y+'" r="8" fill="#8c3199" stroke="white" stroke-width="2"/>'});
+ if(raw&&!detail){s+=line([[362,136],[440,102]],'#567082',2)+label(431,85,190,'반사로 의심되는 영역','#465f74')}
+ return '<section><div class="top"><h2>'+(raw?'01　SLAM 원본':'02　거울·가림막 보정본')+'</h2><span>'+(raw?'스캔 3,344개':'Nav2 재로딩 확인')+'</span></div><svg viewBox="'+box+'" role="img" aria-label="'+(raw?'실측 원본':'보정한 지도')+'">'+s+'</svg><p>'+(raw?'대각선으로 길게 뻗은 흰 영역이 거울 앞의 틈과 연결돼 있어.':'두 선을 막고 그 너머의 의심 영역을 미관측으로 처리했어.')+'</p></section>';
+}
+function render(){
+ for(const id of ['both','after','near','clear','record','test'])$(id).setAttribute('aria-pressed',id===mode||id===layer);
+ document.body.classList.toggle('single',mode==='after');
+ document.querySelector('article').innerHTML=(mode==='after'?'':panel(true))+panel(false);
+ $('note').textContent=layer==='record'?'청록색 선은 SLAM 위치 389개를 이은 약 14.04 m의 추정 경로야. 자주색 점은 차체 외곽과 원본 장애물 칸이 겹친 표본 7개야.':layer==='test'?'보정본에서 보라색 경로는 방 중앙까지 계산됐어. ×로 표시한 네 목표는 거부됐어. PC에서 경로만 계산했어.':'조종 중 직접 수신에 414 ms 공백이 있었어. 두 경로를 합친 상태 기록의 최대 간격은 90 ms였어.';
+}
+for(const id of ['both','after','near'])$(id).onclick=()=>{mode=id;render()};
+for(const id of ['clear','record','test'])$(id).onclick=()=>{layer=id;render()};
+render();
+</script></html>

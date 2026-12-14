@@ -1,0 +1,359 @@
+{
+  "review": {
+    "corrections": 0,
+    "all": {
+      "n": 389,
+      "xy_cm": {
+        "median": 2.8332,
+        "p95": 7.136,
+        "max": 18.6294
+      },
+      "angle_deg": {
+        "median": 1.0645,
+        "p95": 3.6844,
+        "max": 4.9635
+      }
+    },
+    "turn": {
+      "n": 10,
+      "xy_cm": {
+        "median": 7.7658,
+        "p95": 18.3595,
+        "max": 18.6294
+      },
+      "angle_deg": {
+        "median": 1.4493,
+        "p95": 2.0806,
+        "max": 2.4026
+      }
+    },
+    "outside": {
+      "n": 379,
+      "xy_cm": {
+        "median": 2.8138,
+        "p95": 6.7142,
+        "max": 17.7411
+      },
+      "angle_deg": {
+        "median": 1.0393,
+        "p95": 3.6959,
+        "max": 4.9635
+      }
+    },
+    "near_mirror": {
+      "n": 60,
+      "xy_cm": {
+        "median": 3.5087,
+        "p95": 6.7526,
+        "max": 8.5986
+      },
+      "angle_deg": {
+        "median": 1.4874,
+        "p95": 3.761,
+        "max": 4.142
+      }
+    },
+    "position_321_cm": 18.6294,
+    "max_index": 321,
+    "movement_odom_cm": 3.4488,
+    "movement_amcl_cm": 7.0726,
+    "movement_slam_cm": 27.7854,
+    "overlap": [
+      343,
+      344,
+      345,
+      351,
+      352,
+      353
+    ],
+    "overlap_all_scans": 12,
+    "original_seven": [
+      343,
+      344,
+      351,
+      352,
+      353
+    ],
+    "unknown_all_scans": 0,
+    "updates": 531,
+    "max_transform_difference": 3.0872949352556134e-07,
+    "direct_common": {
+      "n": 171,
+      "cm": [
+        3.1833,
+        7.1907,
+        13.7552
+      ]
+    }
+  },
+  "half": {
+    "corrections": 36,
+    "all": {
+      "n": 389,
+      "xy_cm": {
+        "median": 2.8346,
+        "p95": 6.8624,
+        "max": 13.0963
+      },
+      "angle_deg": {
+        "median": 0.9962,
+        "p95": 3.8295,
+        "max": 4.9635
+      }
+    },
+    "turn": {
+      "n": 10,
+      "xy_cm": {
+        "median": 9.1823,
+        "p95": 12.9869,
+        "max": 13.0963
+      },
+      "angle_deg": {
+        "median": 0.445,
+        "p95": 1.3085,
+        "max": 1.3714
+      }
+    },
+    "outside": {
+      "n": 379,
+      "xy_cm": {
+        "median": 2.8138,
+        "p95": 6.488,
+        "max": 11.7882
+      },
+      "angle_deg": {
+        "median": 1.0234,
+        "p95": 3.8449,
+        "max": 4.9635
+      }
+    },
+    "near_mirror": {
+      "n": 60,
+      "xy_cm": {
+        "median": 3.5087,
+        "p95": 6.7526,
+        "max": 8.5986
+      },
+      "angle_deg": {
+        "median": 1.4874,
+        "p95": 3.761,
+        "max": 4.142
+      }
+    },
+    "position_321_cm": 12.0547,
+    "max_index": 319,
+    "movement_odom_cm": 10.2916,
+    "movement_amcl_cm": 15.84,
+    "movement_slam_cm": 27.7854,
+    "overlap": [
+      341,
+      342,
+      343,
+      344,
+      345,
+      346,
+      349,
+      350,
+      351,
+      352,
+      353
+    ],
+    "overlap_all_scans": 21,
+    "original_seven": [
+      343,
+      344,
+      349,
+      350,
+      351,
+      352,
+      353
+    ],
+    "unknown_all_scans": 0,
+    "updates": 532,
+    "max_transform_difference": 3.0872949352556134e-07,
+    "direct_common": {
+      "n": 171,
+      "cm": [
+        3.0291,
+        6.8467,
+        9.0358
+      ]
+    }
+  },
+  "full": {
+    "corrections": 36,
+    "all": {
+      "n": 389,
+      "xy_cm": {
+        "median": 2.6837,
+        "p95": 6.2482,
+        "max": 9.0358
+      },
+      "angle_deg": {
+        "median": 1.0381,
+        "p95": 3.6844,
+        "max": 4.9635
+      }
+    },
+    "turn": {
+      "n": 10,
+      "xy_cm": {
+        "median": 1.7311,
+        "p95": 2.267,
+        "max": 2.3845
+      },
+      "angle_deg": {
+        "median": 0.623,
+        "p95": 1.4661,
+        "max": 1.6317
+      }
+    },
+    "outside": {
+      "n": 379,
+      "xy_cm": {
+        "median": 2.7447,
+        "p95": 6.267,
+        "max": 9.0358
+      },
+      "angle_deg": {
+        "median": 1.0445,
+        "p95": 3.6959,
+        "max": 4.9635
+      }
+    },
+    "near_mirror": {
+      "n": 60,
+      "xy_cm": {
+        "median": 3.5087,
+        "p95": 6.7526,
+        "max": 8.5986
+      },
+      "angle_deg": {
+        "median": 1.4874,
+        "p95": 3.761,
+        "max": 4.142
+      }
+    },
+    "position_321_cm": 0.9013,
+    "max_index": 101,
+    "movement_odom_cm": 24.0319,
+    "movement_amcl_cm": 25.7256,
+    "movement_slam_cm": 27.7854,
+    "overlap": [
+      341,
+      342,
+      343,
+      344,
+      349,
+      350,
+      351,
+      352,
+      353
+    ],
+    "overlap_all_scans": 16,
+    "original_seven": [
+      343,
+      344,
+      349,
+      350,
+      351,
+      352,
+      353
+    ],
+    "unknown_all_scans": 0,
+    "updates": 532,
+    "max_transform_difference": 3.0872949352556134e-07,
+    "direct_common": {
+      "n": 171,
+      "cm": [
+        2.7716,
+        6.7381,
+        9.0358
+      ]
+    }
+  },
+  "sustained": {
+    "corrections": 27,
+    "all": {
+      "n": 389,
+      "xy_cm": {
+        "median": 2.5894,
+        "p95": 6.2482,
+        "max": 9.0358
+      },
+      "angle_deg": {
+        "median": 1.0462,
+        "p95": 3.7344,
+        "max": 4.9635
+      }
+    },
+    "turn": {
+      "n": 10,
+      "xy_cm": {
+        "median": 2.4261,
+        "p95": 2.7794,
+        "max": 2.7951
+      },
+      "angle_deg": {
+        "median": 1.626,
+        "p95": 2.3914,
+        "max": 2.742
+      }
+    },
+    "outside": {
+      "n": 379,
+      "xy_cm": {
+        "median": 2.5937,
+        "p95": 6.267,
+        "max": 9.0358
+      },
+      "angle_deg": {
+        "median": 1.0234,
+        "p95": 3.7594,
+        "max": 4.9635
+      }
+    },
+    "near_mirror": {
+      "n": 60,
+      "xy_cm": {
+        "median": 3.5087,
+        "p95": 6.7526,
+        "max": 8.5986
+      },
+      "angle_deg": {
+        "median": 1.4874,
+        "p95": 3.761,
+        "max": 4.142
+      }
+    },
+    "position_321_cm": 1.9403,
+    "max_index": 101,
+    "movement_odom_cm": 20.2773,
+    "movement_amcl_cm": 24.2306,
+    "movement_slam_cm": 27.7854,
+    "overlap": [
+      343,
+      344,
+      349,
+      352
+    ],
+    "overlap_all_scans": 8,
+    "original_seven": [
+      343,
+      344,
+      349,
+      352
+    ],
+    "unknown_all_scans": 0,
+    "updates": 532,
+    "max_transform_difference": 3.0872949352556134e-07,
+    "direct_common": {
+      "n": 171,
+      "cm": [
+        2.7447,
+        6.7381,
+        9.0358
+      ]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "case": "forward",
+  "rate": 1.0,
+  "initial_pose": [
+    0.3843,
+    0.1491,
+    11.209
+  ],
+  "map_sha256": "80621ba30292d4725c26ecccea3d6e07a6ae48fa424aafb966a4764cca8d0e64",
+  "input_scans": 113,
+  "held_out": 16,
+  "pose_count": 5,
+  "tf_count": 113,
+  "masked_in_full_clip": 7243,
+  "first_scan": 1797182262.9590588,
+  "last_scan": 1797182274.1351557
+}

@@ -1,0 +1,88 @@
+Panels:
+- Class: rviz_common/Displays
+  Name: Displays
+Visualization Manager:
+  Global Options:
+    Background Color: 25; 30; 38
+    Fixed Frame: map
+    Frame Rate: 30
+  Displays:
+  - Class: rviz_default_plugins/Map
+    Name: Saved room 19 (5 cm)
+    Enabled: true
+    Alpha: 0.67
+    Color Scheme: map
+    Draw Behind: true
+    Topic:
+      Value: /map
+      Reliability Policy: Reliable
+      Durability Policy: Transient Local
+      Depth: 1
+    Use Timestamp: false
+  - Class: rviz_default_plugins/Grid
+    Name: Grid (25 cm)
+    Enabled: true
+    Cell Size: 0.25
+    Plane Cell Count: 32
+    Color: 120; 132; 145
+    Alpha: 0.2
+  - Class: rviz_default_plugins/RobotModel
+    Name: TMR chassis
+    Enabled: true
+    Description Source: Topic
+    Description Topic:
+      Value: /robot_description
+      Durability Policy: Transient Local
+      Reliability Policy: Reliable
+    Visual Enabled: true
+    Collision Enabled: false
+  - Class: rviz_default_plugins/Axes
+    Name: Chassis axes (X forward, Y left)
+    Enabled: true
+    Reference Frame: base_link
+    Length: 0.16
+    Radius: 0.003
+  - Class: rviz_default_plugins/LaserScan
+    Name: Live C1 scan
+    Enabled: true
+    Topic:
+      Value: /c1_map/scan
+      Reliability Policy: Best Effort
+      Durability Policy: Volatile
+      Depth: 5
+    Style: Points
+    Size (Pixels): 4
+    Color Transformer: FlatColor
+    Color: 0; 199; 255
+    Position Transformer: XYZ
+    Decay Time: 0.15
+  - Class: rviz_default_plugins/Marker
+    Name: Nearest front return
+    Enabled: true
+    Topic:
+      Value: /c1_live/front_range
+      Reliability Policy: Reliable
+      Durability Policy: Volatile
+      Depth: 1
+  - Class: rviz_default_plugins/Marker
+    Name: Localization status
+    Enabled: true
+    Topic:
+      Value: /tmr24/info
+      Reliability Policy: Reliable
+      Depth: 3
+  Tools:
+  - Class: rviz_default_plugins/MoveCamera
+  - Class: rviz_default_plugins/Measure
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Name: Current View
+      Target Frame: <Fixed Frame>
+      Scale: 126.0
+      Angle: 0.0
+      X: 1.23
+      Y: -0.35
+Window Geometry:
+  Width: 1280
+  Height: 948

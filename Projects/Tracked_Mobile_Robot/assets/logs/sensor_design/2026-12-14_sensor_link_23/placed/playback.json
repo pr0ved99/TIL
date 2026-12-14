@@ -1,0 +1,17 @@
+{
+  "case": "placed",
+  "rate": 1.0,
+  "initial_pose": [
+    0.02,
+    0.0324,
+    1.904
+  ],
+  "map_sha256": "80621ba30292d4725c26ecccea3d6e07a6ae48fa424aafb966a4764cca8d0e64",
+  "input_scans": 54,
+  "held_out": 16,
+  "pose_count": 1,
+  "tf_count": 54,
+  "masked_in_full_clip": 3811,
+  "first_scan": 1797232192.5860255,
+  "last_scan": 1797232197.9123168
+}

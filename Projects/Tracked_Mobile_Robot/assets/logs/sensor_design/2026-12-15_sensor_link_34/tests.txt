@@ -1,0 +1,5 @@
+46 browser cases PASS; simulated DOM/clock/WebSocket only
+24 normal, 29 interruptions and faults, 1160 host events, 945 commands
+Release to zero CMD (mock milliseconds): [20, 60]
+24 comparisons with the 33rd level table. Simulation labels verified.
+24 cases at 4 widths, start/high/low/zero labels and signed PWM matched. No external requests.

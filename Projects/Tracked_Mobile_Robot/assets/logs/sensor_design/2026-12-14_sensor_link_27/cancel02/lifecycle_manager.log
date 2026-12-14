@@ -1,0 +1,15 @@
+[INFO] [1797239075.431373210] [lifecycle_manager]: Creating
+[INFO] [1797239075.435370591] [lifecycle_manager]: Creating and initializing lifecycle service clients
+[INFO] [1797239075.629990242] [lifecycle_manager]: Starting managed nodes bringup...
+[INFO] [1797239075.630117471] [lifecycle_manager]: Configuring map_server
+[INFO] [1797239075.784427844] [lifecycle_manager]: Configuring controller_server
+[INFO] [1797239075.824799380] [lifecycle_manager]: Activating map_server
+[INFO] [1797239075.928374698] [lifecycle_manager]: Server map_server connected with bond.
+[INFO] [1797239075.928567220] [lifecycle_manager]: Activating controller_server
+[INFO] [1797239079.084718562] [lifecycle_manager]: Server controller_server connected with bond.
+[INFO] [1797239079.084787942] [lifecycle_manager]: Managed nodes are active
+[INFO] [1797239079.084800376] [lifecycle_manager]: Creating bond timer...
+[INFO] [1797239087.645930026] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [1797239087.646018092] [lifecycle_manager]: Running Nav2 LifecycleManager rcl preshutdown (lifecycle_manager)
+[INFO] [1797239087.646041135] [lifecycle_manager]: Terminating bond timer...
+[INFO] [1797239087.668859466] [lifecycle_manager]: Destroying lifecycle_manager

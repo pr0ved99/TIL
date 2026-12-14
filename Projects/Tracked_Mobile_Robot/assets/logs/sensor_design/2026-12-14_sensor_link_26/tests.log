@@ -1,0 +1,28 @@
+test_crossing_no_sample_inside (test_clearance.Segments.test_crossing_no_sample_inside) ... ok
+test_degenerate (test_clearance.Segments.test_degenerate) ... ok
+test_end_face (test_clearance.Segments.test_end_face) ... ok
+test_oblique_corner_minimum (test_clearance.Segments.test_oblique_corner_minimum) ... ok
+test_parallel (test_clearance.Segments.test_parallel) ... ok
+test_second_segment_and_cell (test_clearance.Segments.test_second_segment_and_cell) ... ok
+test_touch_corner (test_clearance.Segments.test_touch_corner) ... ok
+test_full_route_including_connection (test_exclusion.ShoeCabinet.test_full_route_including_connection) ... ok
+test_goal_shift_in_map_frame (test_exclusion.ShoeCabinet.test_goal_shift_in_map_frame) ... ok
+test_mask_orientation_and_original (test_exclusion.ShoeCabinet.test_mask_orientation_and_original) ... ok
+test_nearest_acceptable_grid_column_at_requested_height (test_exclusion.ShoeCabinet.test_nearest_acceptable_grid_column_at_requested_height) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.053s
+
+OK
+Two runs verified. Grid change [[18, 66, 181, 0]]
+center 0 42 1.074808 1.091616
+upper 0 89 2.271914 2.288722
+bend 0 129 3.259422 3.27623
+requested 208 0 None None
+old 206 0 None None
+wall 206 0 None None
+near 208 0 None None
+unseen 206 0 None None
+outside 204 0 None None
+All 9 goals, toggles, slider and clearance location checked at 1080
+All 9 goals, toggles, slider and clearance location checked at 375

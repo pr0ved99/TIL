@@ -77,7 +77,7 @@ def main():
                 for case in cases:assert run([exe,case]).strip()=='PASS '+case
                 report['checks'][f'mode_{mode}_adapter']=len(cases)
             # Compile the full PAGE initializer as C, including its banner slot.
-            page=re.search(r'static const char PAGE\[\] =[\s\S]*?;\n\nstatic ',source)[0][:-len('\n\nstatic ')]
+            page=re.search(r'static const char PAGE\[\] =[\s\S]*?;(?=\n+static )',source)[0]
             unit=work/'page.c';exe=work/'page.exe'
             unit.write_text('#include <string.h>\n#define WIFI_UART_PARTIAL_TEST_BANNER ""\n'+page+
                 '\nint main(void){return strstr(PAGE,"id=\'forward\'")==0 || strstr(PAGE,"</script></body></html>")==0;}\n',encoding='utf-8')

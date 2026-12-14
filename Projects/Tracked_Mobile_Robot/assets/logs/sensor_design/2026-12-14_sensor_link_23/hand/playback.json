@@ -1,0 +1,17 @@
+{
+  "case": "hand",
+  "rate": 1.0,
+  "initial_pose": [
+    -0.5329,
+    -0.5945,
+    43.978
+  ],
+  "map_sha256": "80621ba30292d4725c26ecccea3d6e07a6ae48fa424aafb966a4764cca8d0e64",
+  "input_scans": 195,
+  "held_out": 16,
+  "pose_count": 23,
+  "tf_count": 195,
+  "masked_in_full_clip": 14059,
+  "first_scan": 1797232178.5104275,
+  "last_scan": 1797232197.9123168
+}

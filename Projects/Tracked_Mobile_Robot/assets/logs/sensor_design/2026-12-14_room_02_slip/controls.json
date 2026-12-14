@@ -1,0 +1,248 @@
+{
+  "room01": {
+    "scans": 2177,
+    "corrections_without_injection": 0,
+    "eligible": 344,
+    "segments": 13,
+    "improved": 25,
+    "worsened": 0,
+    "unchanged": 1,
+    "trials": [
+      {
+        "first": 675,
+        "last": 699,
+        "sign": -1,
+        "added_cm": 21.7078,
+        "remaining_cm": 10.8803,
+        "applied": 11
+      },
+      {
+        "first": 675,
+        "last": 699,
+        "sign": 1,
+        "added_cm": 21.7078,
+        "remaining_cm": 10.9818,
+        "applied": 13
+      },
+      {
+        "first": 785,
+        "last": 807,
+        "sign": -1,
+        "added_cm": 19.5314,
+        "remaining_cm": 11.9333,
+        "applied": 9
+      },
+      {
+        "first": 785,
+        "last": 807,
+        "sign": 1,
+        "added_cm": 19.5314,
+        "remaining_cm": 10.9557,
+        "applied": 9
+      },
+      {
+        "first": 874,
+        "last": 908,
+        "sign": -1,
+        "added_cm": 30.7131,
+        "remaining_cm": 25.0557,
+        "applied": 7
+      },
+      {
+        "first": 874,
+        "last": 908,
+        "sign": 1,
+        "added_cm": 30.7131,
+        "remaining_cm": 23.8152,
+        "applied": 7
+      },
+      {
+        "first": 924,
+        "last": 942,
+        "sign": -1,
+        "added_cm": 15.8788,
+        "remaining_cm": 15.8788,
+        "applied": 0
+      },
+      {
+        "first": 924,
+        "last": 942,
+        "sign": 1,
+        "added_cm": 15.8788,
+        "remaining_cm": 14.9877,
+        "applied": 1
+      },
+      {
+        "first": 1245,
+        "last": 1263,
+        "sign": -1,
+        "added_cm": 16.2087,
+        "remaining_cm": 15.2576,
+        "applied": 1
+      },
+      {
+        "first": 1245,
+        "last": 1263,
+        "sign": 1,
+        "added_cm": 16.2087,
+        "remaining_cm": 15.3346,
+        "applied": 1
+      },
+      {
+        "first": 1277,
+        "last": 1302,
+        "sign": -1,
+        "added_cm": 22.6884,
+        "remaining_cm": 13.0258,
+        "applied": 10
+      },
+      {
+        "first": 1277,
+        "last": 1302,
+        "sign": 1,
+        "added_cm": 22.6884,
+        "remaining_cm": 14.3794,
+        "applied": 10
+      },
+      {
+        "first": 1340,
+        "last": 1355,
+        "sign": -1,
+        "added_cm": 13.8298,
+        "remaining_cm": 12.8834,
+        "applied": 1
+      },
+      {
+        "first": 1340,
+        "last": 1355,
+        "sign": 1,
+        "added_cm": 13.8298,
+        "remaining_cm": 12.7547,
+        "applied": 1
+      },
+      {
+        "first": 1604,
+        "last": 1633,
+        "sign": -1,
+        "added_cm": 25.9457,
+        "remaining_cm": 19.3136,
+        "applied": 7
+      },
+      {
+        "first": 1604,
+        "last": 1633,
+        "sign": 1,
+        "added_cm": 25.9457,
+        "remaining_cm": 19.9374,
+        "applied": 7
+      },
+      {
+        "first": 1728,
+        "last": 1747,
+        "sign": -1,
+        "added_cm": 16.9508,
+        "remaining_cm": 10.1922,
+        "applied": 7
+      },
+      {
+        "first": 1728,
+        "last": 1747,
+        "sign": 1,
+        "added_cm": 16.9508,
+        "remaining_cm": 11.2761,
+        "applied": 7
+      },
+      {
+        "first": 1808,
+        "last": 1835,
+        "sign": -1,
+        "added_cm": 24.0468,
+        "remaining_cm": 13.261,
+        "applied": 12
+      },
+      {
+        "first": 1808,
+        "last": 1835,
+        "sign": 1,
+        "added_cm": 24.0468,
+        "remaining_cm": 13.3119,
+        "applied": 12
+      },
+      {
+        "first": 1915,
+        "last": 1933,
+        "sign": -1,
+        "added_cm": 16.3695,
+        "remaining_cm": 7.0356,
+        "applied": 10
+      },
+      {
+        "first": 1915,
+        "last": 1933,
+        "sign": 1,
+        "added_cm": 16.3695,
+        "remaining_cm": 7.703,
+        "applied": 10
+      },
+      {
+        "first": 1969,
+        "last": 2018,
+        "sign": -1,
+        "added_cm": 44.0078,
+        "remaining_cm": 6.9377,
+        "applied": 41
+      },
+      {
+        "first": 1969,
+        "last": 2018,
+        "sign": 1,
+        "added_cm": 44.0078,
+        "remaining_cm": 7.5402,
+        "applied": 41
+      },
+      {
+        "first": 2035,
+        "last": 2074,
+        "sign": -1,
+        "added_cm": 35.1093,
+        "remaining_cm": 7.746,
+        "applied": 31
+      },
+      {
+        "first": 2035,
+        "last": 2074,
+        "sign": 1,
+        "added_cm": 35.1093,
+        "remaining_cm": 6.9058,
+        "applied": 31
+      }
+    ]
+  },
+  "turn25": {
+    "scans": 1348,
+    "corrections_without_injection": 0,
+    "eligible": 14,
+    "segments": 1,
+    "improved": 2,
+    "worsened": 0,
+    "unchanged": 0,
+    "trials": [
+      {
+        "first": 1218,
+        "last": 1235,
+        "sign": -1,
+        "added_cm": 15.3091,
+        "remaining_cm": 10.7944,
+        "applied": 5
+      },
+      {
+        "first": 1218,
+        "last": 1235,
+        "sign": 1,
+        "added_cm": 15.3091,
+        "remaining_cm": 10.4479,
+        "applied": 5
+      }
+    ]
+  }
+}

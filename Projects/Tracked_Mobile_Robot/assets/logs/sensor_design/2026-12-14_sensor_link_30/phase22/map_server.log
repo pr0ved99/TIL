@@ -1,0 +1,26 @@
+[INFO] [1797248814.452277758] [map_server]: 
+	map_server lifecycle node launched. 
+	Waiting on external lifecycle transitions to activate
+	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[INFO] [1797248814.452382485] [map_server]: Creating
+[INFO] [1797248814.736120429] [map_server]: Configuring
+[INFO] [1797248814.736180111] [map_io]: Loading yaml file: /home/pvd/workspace/github-repos/TIL/Projects/Tracked_Mobile_Robot/assets/logs/sensor_design/2026-12-14_sensor_link_29/new_inputs/cost.yaml
+[INFO] [1797248814.736426113] [map_io]: resolution: 0.05
+[INFO] [1797248814.736441172] [map_io]: origin[0]: -0.810341
+[INFO] [1797248814.736445700] [map_io]: origin[1]: -3.2511
+[INFO] [1797248814.736450419] [map_io]: origin[2]: 0
+[INFO] [1797248814.736454306] [map_io]: free_thresh: 0.196
+[INFO] [1797248814.736457943] [map_io]: occupied_thresh: 0.65
+[INFO] [1797248814.736463253] [map_io]: mode: trinary
+[INFO] [1797248814.736467571] [map_io]: negate: 0
+[INFO] [1797248814.736634876] [map_io]: Loading image_file: /home/pvd/workspace/github-repos/TIL/Projects/Tracked_Mobile_Robot/assets/logs/sensor_design/2026-12-14_sensor_link_29/new_inputs/cost.pgm
+[INFO] [1797248814.737016133] [map_io]: Read map /home/pvd/workspace/github-repos/TIL/Projects/Tracked_Mobile_Robot/assets/logs/sensor_design/2026-12-14_sensor_link_29/new_inputs/cost.pgm: 115 X 116 map @ 0.05 m/cell
+[INFO] [1797248814.934055530] [map_server]: Activating
+[INFO] [1797248814.934272208] [map_server]: Creating bond (map_server) to lifecycle manager.
+[INFO] [1797248832.881611701] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [1797248832.881721738] [map_server]: Running Nav2 LifecycleNode rcl preshutdown (map_server)
+[INFO] [1797248832.881770019] [map_server]: Deactivating
+[INFO] [1797248832.881784015] [map_server]: Destroying bond (map_server) to lifecycle manager.
+[INFO] [1797248832.891928441] [map_server]: Cleaning up
+[INFO] [1797248832.891982953] [map_server]: Destroying bond (map_server) to lifecycle manager.
+[INFO] [1797248832.894060841] [map_server]: Destroying

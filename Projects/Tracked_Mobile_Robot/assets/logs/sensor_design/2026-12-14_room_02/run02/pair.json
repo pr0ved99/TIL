@@ -1,0 +1,27 @@
+{
+  "direct": {
+    "rows": 5617,
+    "max_ms": 414.117,
+    "over_limit": 1
+  },
+  "browser": {
+    "rows": 5617,
+    "max_ms": 128.642,
+    "over_limit": 0
+  },
+  "combined": {
+    "rows": 5617,
+    "max_ms": 90.411,
+    "over_limit": 0
+  },
+  "identical_pairs": 5617,
+  "only_direct": 0,
+  "only_browser": 0,
+  "missing_in_combined": 0,
+  "selected": {
+    "direct": 3195,
+    "browser": 2422
+  },
+  "direct_late_250ms": 2,
+  "browser_late_250ms": 0
+}

@@ -1,0 +1,20 @@
+test_bypass (__main__.Evidence.test_bypass) ... ok
+test_loss_after_bridge (__main__.Evidence.test_loss_after_bridge) ... ok
+test_missing_delayed_test (__main__.Evidence.test_missing_delayed_test) ... ok
+test_previously_published_delivered_late (__main__.Evidence.test_previously_published_delivered_late) ... ok
+test_stale_after_cancel_even_in_same_tick (__main__.Evidence.test_stale_after_cancel_even_in_same_tick) ... ok
+test_cancel_before_acceptance (__main__.Policy.test_cancel_before_acceptance) ... ok
+test_every_boundary_in_arrival (__main__.Policy.test_every_boundary_in_arrival) ... ok
+test_invalid_latches (__main__.Policy.test_invalid_latches) ... ok
+test_missing_ack_with_late_commands (__main__.Policy.test_missing_ack_with_late_commands) ... ok
+test_repeated_stop_and_result (__main__.Policy.test_repeated_stop_and_result) ... ok
+test_replay_29 (__main__.Policy.test_replay_29) ... ok
+test_send_failure_does_not_reopen (__main__.Policy.test_send_failure_does_not_reopen) ... ok
+test_source_ordering (__main__.Policy.test_source_ordering) ... ok
+test_wait_for_acceptance (__main__.Policy.test_wait_for_acceptance) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.058s
+
+OK
+PASS: offline Chrome, baseline + six trials, three viewport widths

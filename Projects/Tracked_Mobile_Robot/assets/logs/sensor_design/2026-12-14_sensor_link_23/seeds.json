@@ -1,0 +1,382 @@
+{
+  "forward": {
+    "source": "forward",
+    "scans": 129,
+    "seed_scans": 11,
+    "grid_sha256": "80621ba30292d4725c26ecccea3d6e07a6ae48fa424aafb966a4764cca8d0e64",
+    "first_stamp": 1797182262.9590588,
+    "last_stamp": 1797182275.7211902,
+    "masked_points": 7243,
+    "candidates": [
+      {
+        "pose": [
+          0.2043,
+          0.0491,
+          -0.791
+        ],
+        "score": 0.95301,
+        "points": 312,
+        "within_10cm_pct": 98.08,
+        "median_cm": 1.79,
+        "p90_cm": 2.91
+      },
+      {
+        "pose": [
+          0.1593,
+          -0.2045,
+          -0.291
+        ],
+        "score": 0.68163,
+        "points": 312,
+        "within_10cm_pct": 71.47,
+        "median_cm": 3.08,
+        "p90_cm": 22.17
+      },
+      {
+        "pose": [
+          0.1785,
+          0.2555,
+          0.942
+        ],
+        "score": 0.67035,
+        "points": 312,
+        "within_10cm_pct": 70.19,
+        "median_cm": 2.95,
+        "p90_cm": 21.46
+      },
+      {
+        "pose": [
+          0.1434,
+          -0.6545,
+          -4.427
+        ],
+        "score": 0.62239,
+        "points": 312,
+        "within_10cm_pct": 68.91,
+        "median_cm": 6.01,
+        "p90_cm": 34.25
+      },
+      {
+        "pose": [
+          1.8206,
+          -0.0416,
+          -179.232
+        ],
+        "score": 0.6016,
+        "points": 312,
+        "within_10cm_pct": 63.78,
+        "median_cm": 5.13,
+        "p90_cm": 30.02
+      },
+      {
+        "pose": [
+          1.7428,
+          0.7419,
+          -156.413
+        ],
+        "score": 0.59067,
+        "points": 312,
+        "within_10cm_pct": 65.71,
+        "median_cm": 6.21,
+        "p90_cm": 27.67
+      },
+      {
+        "pose": [
+          1.7468,
+          0.451,
+          -156.551
+        ],
+        "score": 0.5315,
+        "points": 312,
+        "within_10cm_pct": 56.09,
+        "median_cm": 8.24,
+        "p90_cm": 24.65
+      }
+    ]
+  },
+  "turn": {
+    "source": "turn",
+    "scans": 117,
+    "seed_scans": 11,
+    "grid_sha256": "80621ba30292d4725c26ecccea3d6e07a6ae48fa424aafb966a4764cca8d0e64",
+    "first_stamp": 1797176430.2827845,
+    "last_stamp": 1797176441.8913553,
+    "masked_points": 6235,
+    "candidates": [
+      {
+        "pose": [
+          0.0859,
+          0.0842,
+          -0.135
+        ],
+        "score": 0.95501,
+        "points": 306,
+        "within_10cm_pct": 99.35,
+        "median_cm": 1.98,
+        "p90_cm": 3.2
+      },
+      {
+        "pose": [
+          0.0959,
+          0.3055,
+          1.192
+        ],
+        "score": 0.69468,
+        "points": 306,
+        "within_10cm_pct": 69.93,
+        "median_cm": 2.53,
+        "p90_cm": 19.21
+      },
+      {
+        "pose": [
+          0.0578,
+          -0.3095,
+          -1.446
+        ],
+        "score": 0.68463,
+        "points": 306,
+        "within_10cm_pct": 74.51,
+        "median_cm": 3.55,
+        "p90_cm": 26.81
+      },
+      {
+        "pose": [
+          1.8739,
+          0.7433,
+          -154.624
+        ],
+        "score": 0.60777,
+        "points": 306,
+        "within_10cm_pct": 68.63,
+        "median_cm": 6.46,
+        "p90_cm": 24.03
+      },
+      {
+        "pose": [
+          1.8912,
+          -0.2343,
+          -177.515
+        ],
+        "score": 0.59013,
+        "points": 306,
+        "within_10cm_pct": 63.4,
+        "median_cm": 4.99,
+        "p90_cm": 31.06
+      },
+      {
+        "pose": [
+          1.9134,
+          0.5231,
+          -153.657
+        ],
+        "score": 0.58923,
+        "points": 306,
+        "within_10cm_pct": 61.44,
+        "median_cm": 7.14,
+        "p90_cm": 21.42
+      },
+      {
+        "pose": [
+          2.0229,
+          -0.833,
+          161.562
+        ],
+        "score": 0.53119,
+        "points": 306,
+        "within_10cm_pct": 57.52,
+        "median_cm": 7.57,
+        "p90_cm": 37.55
+      }
+    ]
+  },
+  "hand": {
+    "source": "hand",
+    "scans": 211,
+    "seed_scans": 11,
+    "grid_sha256": "80621ba30292d4725c26ecccea3d6e07a6ae48fa424aafb966a4764cca8d0e64",
+    "first_stamp": 1797232178.5104275,
+    "last_stamp": 1797232199.4659302,
+    "masked_points": 14059,
+    "candidates": [
+      {
+        "pose": [
+          -0.5329,
+          -0.5945,
+          43.978
+        ],
+        "score": 0.61941,
+        "points": 203,
+        "within_10cm_pct": 66.5,
+        "median_cm": 5.78,
+        "p90_cm": 28.78
+      },
+      {
+        "pose": [
+          1.9329,
+          2.2872,
+          -104.185
+        ],
+        "score": 0.57015,
+        "points": 203,
+        "within_10cm_pct": 56.16,
+        "median_cm": 7.34,
+        "p90_cm": 28.18
+      },
+      {
+        "pose": [
+          0.9365,
+          -2.1709,
+          73.884
+        ],
+        "score": 0.55707,
+        "points": 203,
+        "within_10cm_pct": 62.07,
+        "median_cm": 6.87,
+        "p90_cm": 72.93
+      },
+      {
+        "pose": [
+          0.9998,
+          2.2383,
+          -104.784
+        ],
+        "score": 0.5343,
+        "points": 203,
+        "within_10cm_pct": 57.14,
+        "median_cm": 8.44,
+        "p90_cm": 38.13
+      },
+      {
+        "pose": [
+          0.2791,
+          -1.074,
+          126.054
+        ],
+        "score": 0.51757,
+        "points": 203,
+        "within_10cm_pct": 58.13,
+        "median_cm": 6.15,
+        "p90_cm": 177.6
+      },
+      {
+        "pose": [
+          0.3617,
+          -2.4471,
+          54.726
+        ],
+        "score": 0.49523,
+        "points": 203,
+        "within_10cm_pct": 51.23,
+        "median_cm": 9.45,
+        "p90_cm": 28.85
+      },
+      {
+        "pose": [
+          1.3831,
+          -1.8772,
+          96.057
+        ],
+        "score": 0.47492,
+        "points": 203,
+        "within_10cm_pct": 49.26,
+        "median_cm": 10.67,
+        "p90_cm": 136.89
+      }
+    ]
+  },
+  "placed": {
+    "source": "placed",
+    "scans": 70,
+    "seed_scans": 11,
+    "grid_sha256": "80621ba30292d4725c26ecccea3d6e07a6ae48fa424aafb966a4764cca8d0e64",
+    "first_stamp": 1797232192.5860255,
+    "last_stamp": 1797232199.4659302,
+    "masked_points": 3811,
+    "candidates": [
+      {
+        "pose": [
+          0.02,
+          0.0324,
+          1.904
+        ],
+        "score": 0.71927,
+        "points": 285,
+        "within_10cm_pct": 74.39,
+        "median_cm": 2.26,
+        "p90_cm": 40.1
+      },
+      {
+        "pose": [
+          0.0251,
+          0.37,
+          1.707
+        ],
+        "score": 0.60838,
+        "points": 285,
+        "within_10cm_pct": 64.21,
+        "median_cm": 4.8,
+        "p90_cm": 42.03
+      },
+      {
+        "pose": [
+          1.9243,
+          0.8203,
+          -147.27
+        ],
+        "score": 0.55474,
+        "points": 285,
+        "within_10cm_pct": 60.7,
+        "median_cm": 7.73,
+        "p90_cm": 24.72
+      },
+      {
+        "pose": [
+          0.3137,
+          -0.9252,
+          96.18
+        ],
+        "score": 0.53949,
+        "points": 285,
+        "within_10cm_pct": 62.11,
+        "median_cm": 6.02,
+        "p90_cm": 107.12
+      },
+      {
+        "pose": [
+          1.9226,
+          0.4774,
+          -150.343
+        ],
+        "score": 0.5326,
+        "points": 285,
+        "within_10cm_pct": 56.84,
+        "median_cm": 7.52,
+        "p90_cm": 29.69
+      },
+      {
+        "pose": [
+          1.2029,
+          -0.79,
+          114.821
+        ],
+        "score": 0.5263,
+        "points": 285,
+        "within_10cm_pct": 57.54,
+        "median_cm": 8.17,
+        "p90_cm": 86.83
+      },
+      {
+        "pose": [
+          1.5577,
+          1.4326,
+          -149.206
+        ],
+        "score": 0.50986,
+        "points": 285,
+        "within_10cm_pct": 52.98,
+        "median_cm": 9.3,
+        "p90_cm": 37.48
+      }
+    ]
+  }
+}

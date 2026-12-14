@@ -1,0 +1,26 @@
+[INFO] [1797247226.684639419] [map_server]: 
+	map_server lifecycle node launched. 
+	Waiting on external lifecycle transitions to activate
+	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[INFO] [1797247226.684828615] [map_server]: Creating
+[INFO] [1797247227.005571321] [map_server]: Configuring
+[INFO] [1797247227.005651763] [map_io]: Loading yaml file: /home/pvd/workspace/github-repos/TIL/Projects/Tracked_Mobile_Robot/assets/logs/sensor_design/2026-12-14_sensor_link_26/planning_only/room.yaml
+[INFO] [1797247227.005904469] [map_io]: resolution: 0.05
+[INFO] [1797247227.005917453] [map_io]: origin[0]: -0.79335
+[INFO] [1797247227.005924587] [map_io]: origin[1]: -3.24951
+[INFO] [1797247227.005932281] [map_io]: origin[2]: 0
+[INFO] [1797247227.005939755] [map_io]: free_thresh: 0.196
+[INFO] [1797247227.005946829] [map_io]: occupied_thresh: 0.65
+[INFO] [1797247227.005955795] [map_io]: mode: trinary
+[INFO] [1797247227.005963811] [map_io]: negate: 0
+[INFO] [1797247227.006152927] [map_io]: Loading image_file: /home/pvd/workspace/github-repos/TIL/Projects/Tracked_Mobile_Robot/assets/logs/sensor_design/2026-12-14_sensor_link_26/planning_only/room.pgm
+[INFO] [1797247227.006622201] [map_io]: Read map /home/pvd/workspace/github-repos/TIL/Projects/Tracked_Mobile_Robot/assets/logs/sensor_design/2026-12-14_sensor_link_26/planning_only/room.pgm: 82 X 116 map @ 0.05 m/cell
+[INFO] [1797247227.239636299] [map_server]: Activating
+[INFO] [1797247227.239907911] [map_server]: Creating bond (map_server) to lifecycle manager.
+[INFO] [1797247250.593630278] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [1797247250.593734163] [map_server]: Running Nav2 LifecycleNode rcl preshutdown (map_server)
+[INFO] [1797247250.593783186] [map_server]: Deactivating
+[INFO] [1797247250.593797954] [map_server]: Destroying bond (map_server) to lifecycle manager.
+[INFO] [1797247250.603943612] [map_server]: Cleaning up
+[INFO] [1797247250.603991402] [map_server]: Destroying bond (map_server) to lifecycle manager.
+[INFO] [1797247250.606329496] [map_server]: Destroying

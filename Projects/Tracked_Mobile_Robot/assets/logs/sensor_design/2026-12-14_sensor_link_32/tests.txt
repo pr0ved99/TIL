@@ -1,0 +1,19 @@
+18A 4 Counter({'ok': 4})
+18W 6 Counter({'ok': 6})
+19 232 Counter({'ok': 229, 'scan_gap': 3})
+25 5 Counter({'ok': 5})
+ROOM-02 319 Counter({'ok': 318, 'inverse': 1})
+grid {'old': Counter({'pairs': 156981, 'one_low_or_more': 97525, 'opposite': 24304, 'one_zero': 2344, 'seen_pair': 241, 'both_zero_moving': 4, 'changed': 0}), 'new': Counter({'pairs': 156981, 'changed': 154972, 'one_low_or_more': 76069, 'one_zero': 1568, 'seen_pair': 387, 'both_zero_moving': 4, 'opposite': 0})} nav {'old': Counter({'pairs': 530, 'seen_pair': 19, 'one_low_or_more': 14, 'opposite': 0, 'both_zero_moving': 0, 'one_zero': 0, 'changed': 0}), 'new': Counter({'pairs': 530, 'changed': 518, 'seen_pair': 12, 'one_low_or_more': 1, 'opposite': 0, 'both_zero_moving': 0, 'one_zero': 0})}
+test_active_output (test_speed.Evidence.test_active_output) ... ok
+test_matches_and_selection (test_speed.Evidence.test_matches_and_selection) ... ok
+test_arc (test_speed.Signals.test_arc) ... ok
+test_candidate (test_speed.Signals.test_candidate) ... ok
+test_no_borrowed_motion (test_speed.Signals.test_no_borrowed_motion) ... ok
+test_straight_and_turn_sign (test_speed.Signals.test_straight_and_turn_sign) ... ok
+test_transform (test_speed.Signals.test_transform) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.048s
+
+OK
+Offline Chrome. Seven views and seven intervals at four widths passed.

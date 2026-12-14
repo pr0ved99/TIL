@@ -1,0 +1,71 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>TMR · LiDAR와 AMCL로 달라진 위치</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:#172f44;font:15px/1.6 'Noto Sans CJK KR',sans-serif;word-break:keep-all}
+main{max-width:1080px;padding:24px;margin:auto}header,nav,.flex,.key{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header,.flex{justify-content:space-between}header{color:#006961;font-size:13px;font-weight:bold}h1{font-size:27px;letter-spacing:-1px;margin:8px 0}
+section{border:1px solid #d2e2e8;border-radius:15px;background:white;padding:18px 21px;margin:13px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}article{background:white;border:1px solid #d2e2e8;border-radius:11px;padding:10px 15px}
+small,footer,.key{font-size:13px;color:#425b6e}article b{display:block;font-size:22px;letter-spacing:-.6px;color:#14384f}em{font-style:normal;color:#007360}
+button{font:inherit;font-size:14px;background:white;padding:6px 13px;color:inherit;border:1px solid #bfced7;border-radius:8px;cursor:pointer}
+button[aria-pressed=true]{background:#17374e;color:white;border-color:#17374e}
+.line{display:grid;grid-template-columns:1.65fr 1fr;gap:20px;align-items:center;margin:13px 0}
+canvas{width:100%;border-radius:10px;display:block}table{font-size:14px;width:100%;border-collapse:collapse}td,th{text-align:right;border-bottom:1px solid #e2ebef;padding:9px 4px}th:first-child,td:first-child{text-align:left}td:last-child{color:#006962;font-weight:bold}
+.key{justify-content:center;margin-top:8px;gap:8px 15px}i{display:inline-block;width:15px;height:4px;margin-right:4px;vertical-align:middle}
+p{margin:11px 0 0;font-size:14px;padding:9px 11px;background:#f2f5f8;border-left:3px solid #6688a0}
+input{width:100%;accent-color:#007769;margin:10px 0 6px;cursor:pointer}label{font-size:14px}
+@media(max-width:760px){main{padding:13px}.line{grid-template-columns:1fr;gap:8px}h1{font-size:22px}header{font-size:11px}section{padding:11px}.grid{grid-template-columns:1fr;gap:5px}article{display:flex;align-items:center;justify-content:space-between;padding:7px 10px}article b{font-size:17px}button{padding:5px 9px}small{font-size:12px}}
+</style>
+<main><header><span>TMR　 /　 SENSOR-LINK-28</span><span>Gazebo　·　방 중앙 목표</span></header>
+<h1>라이다로 위치를 보정하면 어디에 멈출까?</h1>
+<div class="grid" id="means"></div>
+<small>각각 3회 평균　·　바퀴 추정 → <em>LiDAR + AMCL</em>　·　취소 시험은 평균에서 제외</small>
+<section><div class="flex"><nav><button data-k="1">1회</button><button data-k="2">2회</button><button data-k="3">3회</button><button data-k="cancel">주행 중 취소</button></nav>
+<button id="peak">AMCL 최대 이탈 부근</button><label><input id="show" type="checkbox" style="width:auto"> 추정 위치도 표시</label></div>
+<div class="line"><div>
+<canvas id="map" width="1120" height="526" aria-label="방 중앙 경로 확대. 점선은 계획선, 실선은 가상 차체의 실제 이동"></canvas>
+<div class="key"><span><i style="background:#788797"></i>계획선</span><span><i style="background:#7452bc"></i>바퀴 추정 주행</span><span><i style="background:#007a6c"></i>AMCL 주행</span><span><i style="background:#c65b20"></i>목표</span></div></div>
+<div><table><thead><tr><th>최종 기록</th><th id="left">바퀴</th><th>AMCL</th></tr></thead><tbody id="values"></tbody></table>
+<p id="notes"></p></div></div>
+<div class="flex"><b id="time"></b><small id="current"></small></div>
+<input type="range" id="clock" min="0" step=".001" aria-label="출발 후 시뮬레이션 시간"></section>
+<footer>실선은 Gazebo가 직접 측정한 차체 중심의 궤적이야. 추정 위치를 켜면 같은 색 점선과 빈 원으로 로봇이 추정한 위치가 보여. 목표 주위 주황색 원은 추정 위치에 적용한 5cm 도착 허용치야. 두 시험 모두 같은 시작 위치, 경로, 속도 제한을 사용했어. 이 화면은 로봇과 연결되지 않아.</footer>
+</main>
+<script>
+const d=/*MEASURED*/null,$=id=>document.getElementById(id),g=$('map').getContext('2d');
+const purple='#7452bc',teal='#007a6c',orange='#c65b20',S=764,P=(x,y)=>[88+x*S,373-y*S];
+let runs,mode;
+function line(points,color,width,dash=[]){g.beginPath();g.lineJoin='round';g.lineCap='round';g.lineWidth=width;g.strokeStyle=color;g.setLineDash(dash);points.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke();g.setLineDash([])}
+function dot(p,r,border,fill){g.beginPath();g.arc(...p,r,0,Math.PI*2);g.fillStyle=fill;g.fill();g.lineWidth=4;g.strokeStyle=border;g.stroke()}
+function draw(){
+ const t=+$('clock').value;g.fillStyle='#f4f8fa';g.fillRect(0,0,1120,526);
+ for(let i=0;i<=28;i++){const pos=i*S*.05;line([[pos,0],[pos,526]],'#dce8ed',1);line([[0,pos],[1120,pos]],'#dce8ed',1)}
+ g.fillStyle='#234459';g.font='bold 26px sans-serif';g.fillText('20 cm',47,58);line([[47,78],[47+.2*S,78]],'#234459',4);
+ g.fillText('출발',158,420);g.fillStyle=orange;g.fillText('목표',926,164);
+ line(d.path.map(a=>P(...a)),'#788797',5,[13,12]);dot(P(...d.goal),S*.05,orange,'#c65b2010');dot(P(...d.goal),6,orange,orange);
+ const distance=[];
+ for(const [r,col,title] of [[runs[0],purple,'바퀴'],[runs[1],teal,'AMCL']]){
+  if(!r)continue;
+  const p=r.samples.filter(z=>z[0]<=t);if(!p.length)p.push(r.samples[0]);const z=p.at(-1);
+  line(p.map(s=>P(s[1],s[2])),col,7);
+  if($('show').checked){line(p.map(s=>P(s[4],s[5])),col,4,[4,10]);dot(P(z[4],z[5]),10,col,'#fff')}
+  dot(P(z[1],z[2]),11,'#fff',col);
+  distance.push(title+' '+(100*Math.hypot(d.goal[0]-z[1],d.goal[1]-z[2])).toFixed(1)+'cm')
+ }
+ $('time').textContent='출발 후 '+t.toFixed(3)+'초';$('current').textContent='차체에서 목표까지　'+distance.join('　·　')
+}
+function select(k){
+ mode=k;const cancel=k==='cancel';
+ runs=cancel?[null,d.trials.smooth_cancel]:['wheel','amcl'].map(n=>d.trials['smooth_'+n+k]);
+ document.querySelectorAll('button[data-k]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===k)));
+ const fields=cancel?[['취소 후 0 명령','cancel_to_zero_ms','ms'],['첫 바퀴 정지','cancel_to_still_sample_ms','ms'],['이동 거리','travel_m','m']]:[['도착 오차','world_error_cm','cm'],['방향 오차','world_yaw_error_deg','°'],['추정점과 차체 간격','estimate_world_delta_cm','cm'],['계획선 평균 이탈','mean_path_deviation_cm','cm'],['계획선 최대 이탈','max_path_deviation_cm','cm'],['도착 시간','duration_s','초']];
+ $('values').innerHTML=fields.map(([label,key,unit])=>'<tr><td>'+label+'</td>'+runs.map(r=>'<td>'+(r?r[key].toFixed(unit==='ms'?0:2)+unit:'—')+'</td>').join('')+'</tr>').join('');
+ $('notes').textContent=cancel?'2초간 주행한 뒤 같은 목표를 취소했어. 시간은 시뮬레이션 기준이야.':'도착 오차는 목표와 차체 중심 사이 거리야. 계획선 이탈은 주행 중 차체 중심이 경로에서 가장 멀어졌을 때의 거리야.';
+ $('clock').max=runs[1].duration_s+2.6;if(!cancel)$('clock').max=Math.max(...runs.map(r=>r.duration_s))+2.6;
+ $('clock').value=$('clock').max;draw()
+}
+$('means').innerHTML=[['평균 도착 오차','world_error_cm','cm'],['평균 방향 오차','world_yaw_error_deg','°'],['최대 이탈 평균','max_path_deviation_cm','cm']].map(([label,k,u])=>'<article><small>'+label+'</small><b>'+d.means.wheel[k].toFixed(2)+u+' → <em>'+d.means.amcl[k].toFixed(2)+u+'</em></b></article>').join('');
+$('peak').onclick=()=>{$('clock').value=runs[1].sampled_peak_time_s;draw()};
+$('clock').oninput=draw;$('show').onchange=draw;document.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>select(b.dataset.k));select('1')
+</script></html>

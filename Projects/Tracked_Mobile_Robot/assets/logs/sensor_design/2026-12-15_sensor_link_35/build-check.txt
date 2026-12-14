@@ -1,0 +1,11 @@
+2026-12-15 KST | ESP-IDF v6.0.2 | esp32_wifi_link
+00:33 generated app, 00:55 user confirmed incremental build via VS Code
+esp32_wifi_link.bin binary size 0xe1b80 bytes. Smallest app partition is 0x100000 bytes. 0x1e480 bytes (12%) free.
+[4/4] Completed 'bootloader'
+Total image size: 924430 bytes (.bin may be padded larger)
+PAGE 57119 bytes matched exactly once in ELF and BIN
+Embedded ELF SHA-256, image trailer SHA-256 and .bin_timestamp MD5 verified
+5644e4b42a5e6c70260c9d3b6334644bcc61597a8d85a61a7e49bc520b410704  wifi_link_main.c
+7d91f94229ca9e1cb26933ba78885d49a3cae159341220bbd32f0817861ce023  esp32_wifi_link.bin
+68367a6645352d0d7cb903ff2cf06904d861ff8b7d414ae4eb261db069e72902  esp32_wifi_link.elf
+No device flash or motion evidence.

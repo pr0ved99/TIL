@@ -1,0 +1,12 @@
+PC candidate only 2a1261f10bf3b55d2961cf216e7565a3e5f1b17db3fab3f95e14e06367540963
+Candidate 2a1261f10bf3b55d2961cf216e7565a3e5f1b17db3fab3f95e14e06367540963 host C and browser agree on 57119 bytes
+46 browser cases PASS; simulated DOM/clock/WebSocket only
+13 WASD cases PASS; mocked browser only
+21 nonzero browser cases PASS; simulated pointer/DOM/clock/WebSocket only
+10 dashboard cases PASS; no device, build or flash
+28 distance browser cases PASS; simulated DOM/clock/WebSocket/clipboard only
+8 invalid selections and zero-only mode blocked
+Past +100 TEL clips: 8 eligible for reduction, no real low-speed samples
+24 normal, 45 interruptions and faults, 1390 host events, 1111 commands. Final PWMs zero.
+Release to zero CMD (mock milliseconds): [20, 60]
+Offline Chromium: 24 options x 4 widths, trusted W press/release, zero ACK and DISARM. No network.

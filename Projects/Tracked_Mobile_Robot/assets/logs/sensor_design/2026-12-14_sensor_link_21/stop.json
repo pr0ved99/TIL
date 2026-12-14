@@ -1,0 +1,5 @@
+{
+  "stop_request_unix_ns": 1797232348451272207,
+  "trigger": "planned local recording limit",
+  "observed_by": "timestamp of run01/STOP file"
+}

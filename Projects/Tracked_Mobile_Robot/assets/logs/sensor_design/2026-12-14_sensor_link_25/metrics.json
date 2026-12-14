@@ -1,0 +1,379 @@
+{
+  "map_sha256": "80621ba30292d4725c26ecccea3d6e07a6ae48fa424aafb966a4764cca8d0e64",
+  "cells": 9512,
+  "status": {
+    "pair": {
+      "direct": {
+        "rows": 2352,
+        "max_ms": 90.483,
+        "over_limit": 0
+      },
+      "browser": {
+        "rows": 2352,
+        "max_ms": 99.903,
+        "over_limit": 0
+      },
+      "combined": {
+        "rows": 2352,
+        "max_ms": 98.218,
+        "over_limit": 0
+      },
+      "identical_pairs": 2352,
+      "only_direct": 0,
+      "only_browser": 0,
+      "missing_in_combined": 0,
+      "selected": {
+        "direct": 1054,
+        "browser": 1298
+      },
+      "direct_late_250ms": 0,
+      "browser_late_250ms": 0
+    },
+    "tcp_ooo_delta": 0,
+    "periods": [
+      {
+        "begin": 1797237124.617225,
+        "end": 1797237125.878826,
+        "disarm": 1797237125.998295,
+        "zero": 1797237126.297061,
+        "rows": 21,
+        "request_s": 1.262,
+        "left_delta": 1076,
+        "right_delta": 1074
+      },
+      {
+        "begin": 1797237160.266452,
+        "end": 1797237161.466457,
+        "disarm": 1797237162.25793,
+        "zero": 1797237162.25793,
+        "rows": 20,
+        "request_s": 1.2,
+        "left_delta": -1055,
+        "right_delta": 796
+      }
+    ],
+    "ui_rows": 3954,
+    "begin": "2026-12-14T08:30:31.846852+00:00",
+    "end": "2026-12-14T08:32:53.367452+00:00",
+    "exit_estop": true
+  },
+  "odom_and_tf": {
+    "samples": 4235,
+    "span_s": 141.133,
+    "hz": 30.0,
+    "max_ms": 33.463
+  },
+  "scan": {
+    "samples": 1348,
+    "span_s": 134.45,
+    "hz": 10.019,
+    "max_ms": 148.995
+  },
+  "first_seq": 1,
+  "last_seq": 1348,
+  "missing": 0,
+  "passed": 1348,
+  "masked": 77841,
+  "initialization_scans": 20,
+  "seed_seq": [
+    1,
+    12
+  ],
+  "first_candidates": [
+    {
+      "pose": [
+        0.0273,
+        0.0477,
+        -1.842
+      ],
+      "score": 0.95412,
+      "points": 365,
+      "within_10cm_pct": 98.9,
+      "median_cm": 1.92,
+      "p90_cm": 2.92
+    },
+    {
+      "pose": [
+        0.0483,
+        0.2555,
+        -4.284
+      ],
+      "score": 0.73601,
+      "points": 365,
+      "within_10cm_pct": 76.99,
+      "median_cm": 3.74,
+      "p90_cm": 13.06
+    }
+  ],
+  "initial": [
+    0.0273,
+    0.0477,
+    -1.842
+  ],
+  "map_tf": {
+    "samples": 1328,
+    "span_s": 132.561,
+    "hz": 10.011,
+    "max_ms": 148.995
+  },
+  "estimates": 9,
+  "max_pose_tf_difference": 1e-07,
+  "start_pose": [
+    0.0273,
+    0.0477,
+    -1.842
+  ],
+  "end_pose": [
+    0.1227,
+    0.0455,
+    33.697
+  ],
+  "motion": {
+    "forward": {
+      "lidar": {
+        "seed_deg": -1.0,
+        "yaw_deg": -0.123,
+        "xy_m": [
+          0.0916,
+          0.0031
+        ],
+        "kept": 427,
+        "total": 534
+      },
+      "reverse": {
+        "seed_deg": 1.0,
+        "yaw_deg": 0.08,
+        "xy_m": [
+          -0.0918,
+          -0.0022
+        ],
+        "kept": 408,
+        "total": 510
+      },
+      "cycle": {
+        "xy_cm": 0.112,
+        "yaw_deg": -0.043
+      },
+      "map_search": {
+        "stops": [
+          {
+            "pose": [
+              0.0314,
+              0.0466,
+              -1.864
+            ],
+            "score": 0.95195,
+            "points": 324,
+            "within_10cm_pct": 98.15,
+            "median_cm": 1.85,
+            "p90_cm": 2.86
+          },
+          {
+            "pose": [
+              0.1264,
+              0.0511,
+              -2.191
+            ],
+            "score": 0.92765,
+            "points": 309,
+            "within_10cm_pct": 96.44,
+            "median_cm": 2.14,
+            "p90_cm": 3.83
+          }
+        ],
+        "yaw_change": -0.327
+      },
+      "before": {
+        "first": 847,
+        "last": 862,
+        "scans": 16,
+        "front_median_m": 2.17,
+        "points": 5933,
+        "within_10cm_pct": 96.71,
+        "median_cm": 1.85,
+        "p90_cm": 3.79
+      },
+      "during": {
+        "first": 865,
+        "last": 877,
+        "scans": 13,
+        "front_median_m": 2.11,
+        "points": 4735,
+        "within_10cm_pct": 96.62,
+        "median_cm": 1.92,
+        "p90_cm": 3.96
+      },
+      "after": {
+        "first": 888,
+        "last": 903,
+        "scans": 16,
+        "front_median_m": 2.07,
+        "points": 5769,
+        "within_10cm_pct": 96.57,
+        "median_cm": 1.94,
+        "p90_cm": 3.9
+      },
+      "map": {
+        "before": [
+          0.0273,
+          0.0477,
+          -1.095
+        ],
+        "after": [
+          0.1242,
+          0.0452,
+          -1.624
+        ],
+        "forward_cm": 9.7,
+        "left_cm": -0.07,
+        "shift_cm": 9.697,
+        "turn_deg": -0.529
+      },
+      "ekf": {
+        "before": [
+          0.0,
+          0.0,
+          0.759
+        ],
+        "after": [
+          0.0929,
+          0.0008,
+          0.427
+        ],
+        "forward_cm": 9.29,
+        "left_cm": -0.05,
+        "shift_cm": 9.291,
+        "turn_deg": -0.332
+      },
+      "correction_deg": -0.197,
+      "lidar_minus_ekf_deg": 0.209,
+      "lidar_minus_map_deg": 0.406
+    },
+    "turn": {
+      "lidar": {
+        "seed_deg": 38.0,
+        "yaw_deg": 37.79,
+        "xy_m": [
+          -0.0162,
+          0.0027
+        ],
+        "kept": 413,
+        "total": 517
+      },
+      "reverse": {
+        "seed_deg": -38.0,
+        "yaw_deg": -37.781,
+        "xy_m": [
+          0.0106,
+          -0.0128
+        ],
+        "kept": 429,
+        "total": 536
+      },
+      "cycle": {
+        "xy_cm": 0.092,
+        "yaw_deg": 0.009
+      },
+      "map_search": {
+        "stops": [
+          {
+            "pose": [
+              0.1249,
+              0.0523,
+              -2.176
+            ],
+            "score": 0.92627,
+            "points": 312,
+            "within_10cm_pct": 96.15,
+            "median_cm": 2.04,
+            "p90_cm": 3.74
+          },
+          {
+            "pose": [
+              0.1503,
+              0.0348,
+              36.328
+            ],
+            "score": 0.95798,
+            "points": 326,
+            "within_10cm_pct": 98.77,
+            "median_cm": 1.89,
+            "p90_cm": 2.88
+          }
+        ],
+        "yaw_change": 38.504
+      },
+      "before": {
+        "first": 1204,
+        "last": 1219,
+        "scans": 16,
+        "front_median_m": 2.07,
+        "points": 5789,
+        "within_10cm_pct": 96.56,
+        "median_cm": 1.99,
+        "p90_cm": 4.15
+      },
+      "during": {
+        "first": 1222,
+        "last": 1233,
+        "scans": 12,
+        "front_median_m": 2.035,
+        "points": 4329,
+        "within_10cm_pct": 97.34,
+        "median_cm": 2.24,
+        "p90_cm": 3.71
+      },
+      "after": {
+        "first": 1244,
+        "last": 1259,
+        "scans": 16,
+        "front_median_m": 1.35,
+        "points": 5785,
+        "within_10cm_pct": 99.72,
+        "median_cm": 2.29,
+        "p90_cm": 4.09
+      },
+      "map": {
+        "before": [
+          0.1243,
+          0.0452,
+          -1.364
+        ],
+        "after": [
+          0.1227,
+          0.0455,
+          33.561
+        ],
+        "forward_cm": -0.16,
+        "left_cm": 0.04,
+        "shift_cm": 0.166,
+        "turn_deg": 34.925
+      },
+      "ekf": {
+        "before": [
+          0.093,
+          0.0008,
+          0.687
+        ],
+        "after": [
+          0.0826,
+          -0.0027,
+          36.704
+        ],
+        "forward_cm": -1.04,
+        "left_cm": -0.34,
+        "shift_cm": 1.097,
+        "turn_deg": 36.016
+      },
+      "correction_deg": -1.091,
+      "lidar_minus_ekf_deg": 1.774,
+      "lidar_minus_map_deg": 2.865
+    }
+  },
+  "final_16": {
+    "points": 5807,
+    "within_10cm_pct": 99.72,
+    "median_cm": 2.26,
+    "p90_cm": 3.92
+  }
+}

@@ -1,0 +1,24 @@
+[INFO] [1797232160.703520513] [rviz2]: Stereo is NOT SUPPORTED
+[INFO] [1797232160.703607648] [rviz2]: OpenGl version: 4.6 (GLSL 4.6)
+[INFO] [1797232160.732397641] [rviz2]: Stereo is NOT SUPPORTED
+[INFO] [1797232166.247161006] [rviz]: Message Filter dropping message: frame 'odom' at time 1797232165.904 for reason 'discarding message because the queue is full'
+[INFO] [1797232168.774517155] [rviz]: Message Filter dropping message: frame 'odom' at time 1797232168.437 for reason 'discarding message because the queue is full'
+[INFO] [1797232171.335618246] [rviz]: Message Filter dropping message: frame 'odom' at time 1797232170.970 for reason 'discarding message because the queue is full'
+[INFO] [1797232173.862606412] [rviz]: Message Filter dropping message: frame 'odom' at time 1797232173.504 for reason 'discarding message because the queue is full'
+[INFO] [1797232174.666139258] [rviz2]: Trying to create a map of size 109 x 93 using 1 swatches
+[ERROR] [1797232174.696270058] [rviz2]: rviz/glsl120/indexed_8bit_image.vert
+rviz/glsl120/indexed_8bit_image.frag
+ GLSL link result : 
+active samplers with a different type refer to the same texture image unit
+[INFO] [1797232184.213763742] [rviz]: Message Filter dropping message: frame 'odom' at time 1797232174.370 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[INFO] [1797232184.438942322] [rviz]: Message Filter dropping message: frame 'c1_live_laser' at time 1797232174.426 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[INFO] [1797232184.439279488] [rviz]: Message Filter dropping message: frame 'c1_live_laser' at time 1797232174.426 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[INFO] [1797232185.671662095] [rviz2]: Trying to create a map of size 110 x 93 using 1 swatches
+[INFO] [1797232186.183591952] [rviz2]: Trying to create a map of size 111 x 93 using 1 swatches
+[INFO] [1797232186.664515198] [rviz2]: Trying to create a map of size 112 x 93 using 1 swatches
+[INFO] [1797232187.176273429] [rviz2]: Trying to create a map of size 114 x 97 using 1 swatches
+[INFO] [1797232187.655925455] [rviz2]: Trying to create a map of size 116 x 98 using 1 swatches
+[INFO] [1797232188.168453215] [rviz2]: Trying to create a map of size 118 x 98 using 1 swatches
+[INFO] [1797232189.160986793] [rviz2]: Trying to create a map of size 121 x 98 using 1 swatches
+[INFO] [1797232306.184701543] [rviz2]: Trying to create a map of size 125 x 98 using 1 swatches
+[INFO] [1797232349.295481684] [rclcpp]: signal_handler(SIGINT/SIGTERM)
