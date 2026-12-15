@@ -285,14 +285,14 @@ static const char PAGE[] =
     "@media(max-width:680px){section{grid-template-columns:1fr}main{margin:20px auto}article,fieldset{padding:17px}#hint{min-height:0}}\n"
     "</style>\n"
     "<main>\n"
-    "<header><span>TMR　/　SENSOR-LINK 53</span><span id=\"source\">모터 구동 · 공중 고정 전용</span></header>\n"
+    "<header><span>TMR　/　SENSOR-LINK 54</span><span id=\"source\">모터 구동 · 공중 고정 전용</span></header>\n"
     "<h1>저속 듀티 시험</h1>\n"
     "<p>궤도를 띄우고 S0에 손이 닿을 때만 사용해. 한 단계는 1초야. 키를 놓으면 시험이 끝나.</p>\n"
     "<section>\n"
     "<div>\n"
     "<fieldset id=\"form\">\n"
     "<label>구동할 궤도<select id=\"target\" autocomplete=\"off\"><option value=\"\">선택</option><option value=\"1\">왼쪽만</option><option value=\"2\">오른쪽만</option><option value=\"0\">양쪽</option></select></label>\n"
-    "<label>시험 방식<select id=\"mode\"><option value=\"UP\">연속 · 1초마다 증가</option><option value=\"DOWN\">연속 · 1초마다 감소</option><option value=\"RESTART\">단계별 · 1초 구동 후 정지하고 증가</option><option value=\"RDOWN\">단계별 · 1초 구동 후 정지하고 감소</option></select></label>\n"
+    "<label>시험 방식<select id=\"mode\"><option value=\"UP\">연속 · 1초마다 증가</option><option value=\"DOWN\">연속 · 1초마다 감소</option><option value=\"RESTART\">단계별 · 1초 구동 후 정지하고 증가</option><option value=\"RDOWN\">단계별 · 1초 구동 후 정지하고 감소</option><option value=\"SEEK\">후진 탐색 · 연속 증가 40 → 100‰</option><option value=\"SSTEP\">후진 탐색 · 정지 후 증가 40 → 100‰</option></select></label>\n"
     "<label>방향<select id=\"dir\"><option value=\"F\">전진 · W</option><option value=\"R\">후진 · S</option></select></label>\n"
     "<div class=\"row\">\n"
     "<label>최솟값 ‰<input id=\"lo\" type=\"number\" min=\"1\" max=\"100\" value=\"1\"></label>\n"
@@ -300,12 +300,14 @@ static const char PAGE[] =
     "<label>간격 ‰<input id=\"step\" type=\"number\" min=\"1\" max=\"1000\" value=\"1\"></label>\n"
     "</div>\n"
     "<div id=\"plan\"></div>\n"
+    "<small id=\"seekNote\" hidden>한쪽만 · 후진 S · 1초에 1‰ 증가. 출발하지 않아도 다음 단계로 넘어가. 걸림이나 이상이 보이면 즉시 키를 놓아 줘.</small>\n"
     "</fieldset>\n"
     "<div class=\"row\" style=\"margin-top:12px\"><button id=\"arm\" disabled>구동 시험 준비</button><button id=\"stop\" disabled>해제 · Space</button></div>\n"
     "</div>\n"
     "<article aria-live=\"polite\">\n"
     "<div id=\"phase\">상태 대기</div><div id=\"hint\">새 상태를 기다리고 있어.</div>\n"
-    "<small>전환 순번</small><div id=\"counter\">0</div><small>요청 듀티</small><div id=\"next\">—</div><small>완료한 첫 단계</small><output id=\"value\">—</output>\n"
+    "<small>전환 순번</small><div id=\"counter\">0</div><small>요청 듀티</small><div id=\"next\">—</div><small id=\"valueTitle\">완료한 첫 단계</small><output id=\"value\">—</output>\n"
+    "<div id=\"seekLog\" hidden><small id=\"seekCount\"></small><div id=\"missList\"></div></div>\n"
     "<div class=\"row\"><small>좌 / 우 CPS</small><span id=\"speed\">— / —</span></div><div class=\"row\"><small>좌 / 우 PWM</small><span id=\"pwm\">— / —</span></div>\n"
     "<button id=\"again\" type=\"button\" hidden>다음 시험 준비 화면</button></article>\n"
     "</section>\n"
@@ -319,10 +321,12 @@ static const char PAGE[] =
     "  const m=$('mode').value, d=$('dir').value, side=$('target').value;\n"
     "  if(!['0','1','2'].includes(side))return null;\n"
     "  const down=m==='DOWN' || m==='RDOWN';\n"
-    "  const restart=m==='RESTART' || m==='RDOWN';\n"
+    "  const seek=m==='SEEK' || m==='SSTEP';\n"
+    "  const restart=m==='RESTART' || m==='RDOWN' || m==='SSTEP';\n"
+    "  if(seek && (side==='0' || d!=='R' || lo!==40 || hi!==100 || step!==1))return null;\n"
     "  if(!lo || !step || lo>hi || hi>100 || step>1000 || (hi-lo)%step ||\n"
-    "     !['UP','DOWN','RESTART','RDOWN'].includes(m) || !['F','R'].includes(d)) return null;\n"
-    "  return {lo,hi,step,m,d,target:Number(side),down,restart,key:d==='F'?'W':'S',value:(d==='F'?1:-1)*(down?hi:lo)};\n"
+    "     !['UP','DOWN','RESTART','RDOWN','SEEK','SSTEP'].includes(m) || !['F','R'].includes(d)) return null;\n"
+    "  return {lo,hi,step,m,d,target:Number(side),down,restart,seek,key:d==='F'?'W':'S',value:(d==='F'?1:-1)*(down?hi:lo)};\n"
     "}\n"
     "function signed(n){return (n>0?'+':'−')+Math.abs(n)+'‰'}\n"
     "function mount(port) {\n"
@@ -366,6 +370,35 @@ static const char PAGE[] =
     "  const n=1+(picked.hi-picked.lo)/picked.step;\n"
     "  return 2000+1020*n+2000*(picked.restart?n:1);\n"
     "}\n"
+    "let previousMiss=0n;\n"
+    "function searchProgress(x){\n"
+    "  if(typeof x.miss!=='string' || !/^[0-9a-f]{16}$/.test(x.miss))return false;\n"
+    "  const completed=n=>picked.restart?Math.floor(n/2):Math.max(0,n-1);\n"
+    "  const done=completed(x.index), before=completed(seen);\n"
+    "  const mask=BigInt('0x'+x.miss), all=(1n<<BigInt(done))-1n;\n"
+    "  if((mask & ~all)!==0n || (mask & previousMiss)!==previousMiss ||\n"
+    "     (mask!==previousMiss && (done!==before+1 || (mask^previousMiss)!==(1n<<BigInt(before)))) ||\n"
+    "     (!picked.restart && (mask & (mask+1n))!==0n) ||\n"
+    "     (x.phase==='PASS' && mask===all))return false;\n"
+    "  if(done===before)return true;\n"
+    "  previousMiss=mask;\n"
+    "  let first=0, missed=0, start=0;\n"
+    "  const ranges=[];\n"
+    "  for(let i=0;i<=done;i++){\n"
+    "    if(i<done && (mask & (1n<<BigInt(i)))){\n"
+    "      if(!start)start=40+i;\n"
+    "      ++missed;\n"
+    "    }else{\n"
+    "      if(start)ranges.push(start===39+i?signed(start*-1):signed(-start)+'~'+signed(-39-i));\n"
+    "      start=0;\n"
+    "      if(!first && i<done)first=40+i;\n"
+    "    }\n"
+    "  }\n"
+    "  $('value').textContent=first?signed(-first):'—';\n"
+    "  $('seekCount').textContent='판정 '+done+' / 61 · 회전 '+(done-missed)+' · 미출발 '+missed;\n"
+    "  $('missList').textContent=ranges.length?'미출발 '+ranges.join(', '):'미출발 없음';\n"
+    "  return true;\n"
+    "}\n"
     "function progress(x){\n"
     "  if(!uint(x.index) || !Number.isInteger(x.level))return false;\n"
     "  const count=total(picked);\n"
@@ -376,6 +409,7 @@ static const char PAGE[] =
     "  const value=(!x.index || x.index===count || (rest && x.index%2===0))?0:\n"
     "              (picked.d==='F'?1:-1)*magnitude;\n"
     "  if(value!==x.level || (x.phase==='PASS' && x.index!==count))return false;\n"
+    "  if(picked.seek && !searchProgress(x))return false;\n"
     "  if(x.index>seen){\n"
     "    seen=x.index;\n"
     "    $('next').textContent=value?signed(value):'0‰';\n"
@@ -479,7 +513,12 @@ static const char PAGE[] =
     "    if(x.phase==='CANCELLED')return end('시작 취소','시험 명령이 나가기 전에 취소됐어.');\n"
     "    if(x.phase==='PASS' && !fresh())return invalid('완료 시점의 출력 또는 정지 상태 미확인');\n"
     "    if(!fresh()){release('상태 또는 출력 확인 실패');return}\n"
-    "    if(x.phase==='ABORTED')return end('중단 · 정지 확인',abortHint(x));\n"
+    "    if(x.phase==='ABORTED'){\n"
+    "      if(picked.seek && x.reason==='no_start' && x.index===total(picked) &&\n"
+    "         x.miss==='1fffffffffffffff' && progress(x))\n"
+    "        return end('전 구간 미출발 · 정지 확인','61개 단계를 모두 기록했어. 회전이 확인된 단계는 없어.');\n"
+    "      return end('중단 · 정지 확인',abortHint(x));\n"
+    "    }\n"
     "    if(!progress(x))return invalid();\n"
     "    if(x.phase==='PASS'){\n"
     "      if(!confirmed || x.proposed!==picked.value || x.reason!=='' || x.sides!==0 ||\n"
@@ -490,7 +529,7 @@ static const char PAGE[] =
     "        stage='finishing'; controls();\n"
     "        return show('마지막 응답 확인 중','출력 0 · 이번 회차의 응답을 대조하고 있어.');\n"
     "      }\n"
-    "      $('value').textContent=signed(x.proposed);\n"
+    "      if(!picked.seek)$('value').textContent=signed(x.proposed);\n"
     "      if(lateReply)return end('보드 완료 · 정지 확인',\n"
     "          (lateReply==='RELEASE'?'해제':'마지막 유지')+' 요청은 시험 종료 후 도착했어. 재실행하지 마.');\n"
     "      return end('시험 완료 · 정지 확인','이제 키를 놓아도 돼. 이번 회차는 끝났어.');\n"
@@ -526,7 +565,25 @@ static const char PAGE[] =
     "    picked=plan(); stage='primed'; controls(); $('arm').blur();\n"
     "    show('키 입력 대기',picked.key+' 키만 누르고 있어 줘. 놓으면 즉시 해제를 요청해.');\n"
     "  };\n"
-    "  $('form').oninput=controls;\n"
+    "  let saved=null;\n"
+    "  function configure(){\n"
+    "    if(stage!=='idle')return;\n"
+    "    const seek=['SEEK','SSTEP'].includes($('mode').value);\n"
+    "    const ids=['dir','lo','hi','step'];\n"
+    "    if(seek && !saved)saved=ids.map(id=>$(id).value);\n"
+    "    if(saved){\n"
+    "      const values=seek?['R',40,100,1]:saved;\n"
+    "      ids.forEach((id,i)=>{$(id).value=values[i];$(id).disabled=seek});\n"
+    "      if(!seek)saved=null;\n"
+    "    }\n"
+    "    if(seek && $('target').value==='0')$('target').value='';\n"
+    "    $('target').querySelector('[value=\"0\"]').disabled=seek;\n"
+    "    $('seekNote').hidden=$('seekLog').hidden=!seek;\n"
+    "    $('valueTitle').textContent=seek?'처음 회전을 확인한 단계':'완료한 첫 단계';\n"
+    "    $('seekCount').textContent='판정 0 / 61';\n"
+    "    controls();\n"
+    "  }\n"
+    "  $('form').oninput=configure;\n"
     "  $('stop').onclick=release;\n"
     "  addEventListener('keydown',e=>{\n"
     "    if(stage!=='primed' && stage!=='running')return;\n"
@@ -549,7 +606,7 @@ static const char PAGE[] =
     "  for(const name of ['blur','pagehide'])addEventListener(name,()=>release('창 전환'));\n"
     "  document.addEventListener('visibilitychange',()=>{if(document.hidden)release('창 전환')});\n"
     "  document.addEventListener('freeze',()=>release('화면 일시 중단'));\n"
-    "  controls();\n"
+    "  configure();\n"
     "  port.bind(receive,tick,lost);\n"
     "}\n"
     "</script>\n"
@@ -1654,7 +1711,7 @@ typedef enum {
     DP_RESULT, DP_STOP, DP_STOP_TEL, DP_PASS, DP_ABORTED, DP_UNCONFIRMED
 } dp_phase_t;
 
-typedef enum { DP_UP, DP_DOWN, DP_RESTART, DP_RESTART_DOWN } dp_mode_t;
+typedef enum { DP_UP, DP_DOWN, DP_RESTART, DP_RESTART_DOWN, DP_SEEK, DP_SEEK_STEP } dp_mode_t;
 typedef enum { DP_BOTH = 0, DP_LEFT, DP_RIGHT } dp_target_t;
 typedef struct {
     dp_mode_t mode;
@@ -3476,6 +3533,7 @@ static struct {
     bool quiet, echoed;
     int point_value, previous_value;
     uint64_t point_at;
+    uint64_t misses; // bit 0 = 40‰, bit 60 = 100‰. Only completed search steps count.
     const char *failure;
 } dp;
 
@@ -3508,7 +3566,20 @@ static bool dp_down(dp_mode_t mode)
 
 static bool dp_restarts(dp_mode_t mode)
 {
-    return mode==DP_RESTART || mode==DP_RESTART_DOWN;
+    return mode==DP_RESTART || mode==DP_RESTART_DOWN || mode==DP_SEEK_STEP;
+}
+
+static bool dp_seeking(dp_mode_t mode)
+{
+    return mode==DP_SEEK || mode==DP_SEEK_STEP;
+}
+
+/* The search is opt-in. Never grant its no-start exception to general plans. */
+static bool dp_search_valid(dp_plan_t plan)
+{
+    return !dp_seeking(plan.mode) ||
+           ((plan.target==DP_LEFT || plan.target==DP_RIGHT) && plan.direction==-1 &&
+            plan.low==40U && plan.high==100U && plan.step==1U);
 }
 
 /* Exclusive control of the UART also reserves all the sequence numbers for this trial. */
@@ -3518,7 +3589,8 @@ static bool dp_begin(dp_plan_t plan, const stm_telemetry_t *t,
     if (!exclusive || dp.phase != DP_IDLE || s_stm_startup.state != STM_STARTUP_READY ||
         !dp_zero(t) || !t->encoder_valid || strcmp(t->state, "DISARMED") || now < t->rx_ms ||
         now - t->rx_ms >= WIFI_CONTROL_TEL_MS ||
-        (unsigned)plan.target > DP_RIGHT || (unsigned)plan.mode > DP_RESTART_DOWN || (plan.direction != 1 && plan.direction != -1) ||
+        (unsigned)plan.target > DP_RIGHT || (unsigned)plan.mode > DP_SEEK_STEP ||
+        !dp_search_valid(plan) || (plan.direction != 1 && plan.direction != -1) ||
         !plan.low || plan.low > plan.high || plan.high > 100 ||
         !plan.step || plan.step > 1000 || (plan.high-plan.low) % plan.step) return false;
     uint32_t base;
@@ -3551,6 +3623,15 @@ static const char *dp_type(void)
     case DP_STOP: return "DISARM";
     default: return "";
     }
+}
+
+static const char *dp_ack_type(void)
+{
+    if (dp.phase==DP_START && dp.plan.mode==DP_SEEK)
+        return dp.plan.target==DP_LEFT ? "SEEK_LEFT" : "SEEK_RIGHT";
+    if (dp.phase==DP_START && dp.plan.mode==DP_SEEK_STEP)
+        return dp.plan.target==DP_LEFT ? "SSTEP_LEFT" : "SSTEP_RIGHT";
+    return dp_type();
 }
 
 static uint32_t dp_seq(void)
@@ -3665,6 +3746,30 @@ static void accept_quiet(const char *line, uint32_t tick)
     dp.since=since;
 }
 
+/* STM repeats all completed no-start bits at every edge and at the end.
+ * Only the preceding nonzero level can add a bit. A continuous track
+ * cannot return to the pre-start state once rotation has been proven. */
+static bool dp_match_history(const char *suffix, uint64_t mask)
+{
+    if (!dp_seeking(dp.plan.mode)) return *suffix=='\0';
+    char history[24];
+    int n=snprintf(history,sizeof history,",m=%08" PRIx32 "%08" PRIx32,
+                   (uint32_t)(mask>>32),(uint32_t)mask);
+    return n==19 && !strcmp(history,suffix);
+}
+
+static bool dp_point_history(const char *suffix)
+{
+    if (dp_match_history(suffix,dp.misses)) return true;
+    if (!dp_seeking(dp.plan.mode) || dp.point_value > -40 || dp.point_value < -100)
+        return false;
+    uint64_t bit=UINT64_C(1) << (unsigned)(-dp.point_value-40);
+    if (dp.plan.mode==DP_SEEK && dp.misses!=bit-1U) return false;
+    if (!dp_match_history(suffix,dp.misses|bit)) return false;
+    dp.misses|=bit;
+    return true;
+}
+
 static void accept_point(const char *line, uint32_t tick, uint64_t now)
 {
     const unsigned index=dp.points+1;
@@ -3677,9 +3782,9 @@ static void accept_point(const char *line, uint32_t tick, uint64_t now)
     int n=snprintf(expected,sizeof expected,
         "DUTY_POINT,arm=%" PRIu32 ",i=%u,value=%d,t_ms=%" PRIu32,
         dp.base+1U,index,value,tick);
-    if (n<=0 || (size_t)n>=sizeof expected || strcmp(line,expected) ||
-        !interval_ok(tick) ||
-        tick-dp.last_ack_tick>INT32_MAX) {
+    if (n<=0 || (size_t)n>=sizeof expected || strncmp(line,expected,(size_t)n) ||
+        !interval_ok(tick) || tick-dp.last_ack_tick>INT32_MAX ||
+        !dp_point_history(line+n)) {
         dp_cancel("point_mismatch");
         return;
     }
@@ -3759,7 +3864,7 @@ static void dp_step(uint64_t now, bool permitted)
                      ",vx_mmps=0,w_mradps=0,timeout_ms=300\n", seq);
         break;
     case DP_START: {
-        static const char *const modes[] = {"UP", "DOWN", "RESTART", "RDOWN"};
+        static const char *const modes[] = {"UP", "DOWN", "RESTART", "RDOWN", "SEEK", "SSTEP"};
         n = snprintf(line, sizeof line, "%s,seq=%" PRIu32 ",arm=%" PRIu32
                      ",mode=%s,dir=%c,lo=%u,hi=%u,step=%u\n", dp_type(), seq, arm,
                      modes[dp.plan.mode], dp.plan.direction == 1 ? 'F' : 'R',
@@ -3809,8 +3914,8 @@ static void dp_reply(const char *line, uint64_t now)
         int n = snprintf(canonical, sizeof canonical,
             "DUTY_RESULT,arm=%" PRIu32 ",seq=%" PRIu32 ",proposed=%d,t_ms=%" PRIu32,
             dp.base+1U, dp.base+3U+dp.keeps, dp.expected, tick);
-        if (n <= 0 || (size_t)n >= sizeof canonical || strcmp(canonical, line) ||
-            now - dp.start_at < 400U ||
+        if (n <= 0 || (size_t)n >= sizeof canonical || strncmp(canonical,line,(size_t)n) ||
+            !dp_match_history(line+n,dp.misses) || now - dp.start_at < 400U ||
             dp.points!=count_points() || dp.point_value!=0 ||
             !interval_ok(tick) ||
             tick - dp.last_ack_tick > INT32_MAX) {
@@ -3818,12 +3923,17 @@ static void dp_reply(const char *line, uint64_t now)
             return;
         }
         dp.last_ack_tick = tick;
+        if (dp_seeking(dp.plan.mode) && dp.misses==(UINT64_C(1)<<61)-1U) {
+            dp.sides=(unsigned)dp.plan.target;
+            dp_cancel("no_start"); // All 61 levels observed, no confirmed rotation.
+            return;
+        }
         dp.calculated = true;
         dp.phase = DP_STOP;
         return;
     }
     int n = snprintf(canonical, sizeof canonical, "ACK,seq=%" PRIu32 ",type=%s,t_ms=%" PRIu32,
-                     dp_seq(), dp_type(), tick);
+                     dp_seq(), dp_ack_type(), tick);
     if (dp.phase == DP_STOP_TEL || !dp.waiting || n <= 0 || (size_t)n >= sizeof canonical ||
         strcmp(canonical, line) || tick - dp.last_ack_tick > INT32_MAX) {
         dp_cancel("ack_mismatch");
@@ -3924,6 +4034,7 @@ static struct {
     dp_phase_t phase;
     int proposed;
     unsigned index, sides;
+    uint64_t misses;
     int level;
     const char *reason;
 } pv_public;
@@ -3933,6 +4044,7 @@ static void pv_publish_locked(void)
 {
     pv_public.phase = dp.phase;
     pv_public.index=dp.points;
+    pv_public.misses=dp.misses;
     pv_public.sides=dp.sides;
     pv_public.level=dp.point_value;
     pv_public.proposed = dp.phase == DP_PASS ? dp.expected : 0;
@@ -3977,6 +4089,8 @@ static bool pv_parse(const uint8_t *data, size_t n, pv_message_t *out)
         else if (pv_take(&p,",m=DOWN")) msg.plan.mode=DP_DOWN;
         else if (pv_take(&p,",m=RDOWN")) msg.plan.mode=DP_RESTART_DOWN;
         else if (pv_take(&p,",m=RESTART")) msg.plan.mode=DP_RESTART;
+        else if (pv_take(&p,",m=SEEK")) msg.plan.mode=DP_SEEK;
+        else if (pv_take(&p,",m=SSTEP")) msg.plan.mode=DP_SEEK_STEP;
         else return false;
         if (pv_take(&p,",d=F")) msg.plan.direction=1;
         else if (pv_take(&p,",d=R")) msg.plan.direction=-1;
@@ -3988,6 +4102,7 @@ static bool pv_parse(const uint8_t *data, size_t n, pv_message_t *out)
         msg.plan.low=(uint16_t)lo;
         msg.plan.high=(uint16_t)hi;
         msg.plan.step=(uint16_t)step;
+        if (!dp_search_valid(msg.plan)) return false;
     } else if (!pv_number(&p,",sel=",&msg.selection) || !msg.selection) return false;
     if (*p) return false;
     *out=msg;
@@ -4102,10 +4217,11 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
     int len=snprintf(dst,size,
         "{\"kind\":\"pv_state\",\"boot\":%" PRIu32 ",\"session\":%" PRIu32
         ",\"owner\":%" PRIu32 ",\"sel\":%" PRIu32 ",\"ticket\":%" PRIu32
-        ",\"target\":%u,\"phase\":\"%s\",\"proposed\":%d,\"index\":%u,\"level\":%d,\"sides\":%u,\"reason\":\"%s\",\"fresh\":%s,"
+        ",\"target\":%u,\"phase\":\"%s\",\"proposed\":%d,\"index\":%u,\"level\":%d,\"miss\":\"%08" PRIx32 "%08" PRIx32 "\",\"sides\":%u,\"reason\":\"%s\",\"fresh\":%s,"
         "\"left\":%" PRIi32 ",\"right\":%" PRIi32 ",\"lc\":%" PRIi32 ",\"rc\":%" PRIi32 "}",
         s_boot_id,s->id,preview_owner.session,preview_owner.selection,ticket,(unsigned)preview_owner.plan.target,phase,
-        pv_public.proposed,pv_public.index,pv_public.level,pv_public.sides,reason,fresh?"true":"false",
+        pv_public.proposed,pv_public.index,pv_public.level,
+        (uint32_t)(pv_public.misses>>32),(uint32_t)pv_public.misses,pv_public.sides,reason,fresh?"true":"false",
         t->left_pwm,t->right_pwm,t->left_cps,t->right_cps);
     xSemaphoreGive(s_stm_lock);
     return len>0 && (size_t)len<size ? len : -1;

@@ -1,6 +1,12 @@
 # 진행 기록
 
-## 12/16 · SENSOR-LINK-53 · [12월 16일 진행일지](2026-12-16_progress.md)
+## 12/16 · SENSOR-LINK-54 · [12월 16일 진행일지](2026-12-16_progress.md)
+
+실물 설치판은 53회차다. 54회차는 두 보드 소스 수정과 PC 검사 169건(신규 32·기존 137)을 마쳤다. 두 보드를 모두 끄고 허브를 분리했다. 다음은 사용자 빌드다.
+
+[검증 56](../verification/56_Reverse_Search_2026-12-16_ko.md) · [PC 검사 기록](../../assets/logs/sensor_design/2026-12-16_sensor_link_54/README.md) · [판정 그림 PDF](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_54_ko.pdf)
+
+## 12/16 · SENSOR-LINK-53 · 당시 기록 · [12월 16일 진행일지](2026-12-16_progress.md)
 
 공중에서 좌우를 따로 구동해 출발과 유지 조건을 대조했다. 브라우저 재연결과 ARM 직후 무효 표본, 정지 확인 지연부터 PC에서 점검한다. 실물은 오른쪽 전진 100→45‰ 단계별 감소가 남았다.
 

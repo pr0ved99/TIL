@@ -1,6 +1,12 @@
 # Firmware Safety Contract Tests
 
-## 12/16 · SENSOR-LINK-53 · PC에서 판정 재현
+## 12/16 · SENSOR-LINK-54 · PC에서 첫 회전 판정 확인
+
+[실행 안내](duty_bench_candidate/README.md) · [신규 검사](duty_bench_candidate/check_seek.py)　가상 엔코더로 61단계 전부 미출발, 마지막에만 회전, 재출발 실패와 중단 조건을 확인했다. 실물 설치판은 53회차다. 54회차는 두 보드 소스 수정과 PC 검사 169건(신규 32·기존 137)을 마쳤다.
+
+[검증 56](../../docs/verification/56_Reverse_Search_2026-12-16_ko.md) · [PC 검사 기록](../../assets/logs/sensor_design/2026-12-16_sensor_link_54/README.md) · [판정 그림 PDF](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_54_ko.pdf)
+
+## 12/16 · SENSOR-LINK-53 · 당시 기록 · PC에서 판정 재현
 
 [원본 검사](duty_bench_candidate/report53.py) · [정지 재생](duty_bench_candidate/check_stop_replay.py) · [화면 연결](duty_bench_candidate/check_next_screen.py)　현재판 PC 검사 137건을 통과했다. [실행 목록](duty_bench_candidate/README.md)에서 모의 연결과 실측 재계산을 구분한다.
 

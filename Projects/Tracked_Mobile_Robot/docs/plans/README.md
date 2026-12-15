@@ -1,6 +1,12 @@
 # 실행 계획
 
-## 12/16 · SENSOR-LINK-53 · [12월 15~16일 실적과 후속 순서](2026-11-27_TMR_Daily_Plan_ko.md)
+## 12/16 · SENSOR-LINK-54 · [12월 16일 후속 순서](2026-11-27_TMR_Daily_Plan_ko.md)
+
+실물 설치판은 53회차다. 54회차는 두 보드 소스 수정과 PC 검사 169건(신규 32·기존 137)을 마쳤다. 사용자 빌드와 무구동 확인 후 좌우 한쪽씩 전진 +100→+40‰ 감소와 후진 −40→−100‰ 증가를 연속·단계별로 비교한다. 1초마다 1‰씩 바꾸며 총 8회 모두 실측 대기다.
+
+[검증 56](../verification/56_Reverse_Search_2026-12-16_ko.md) · [PC 검사 기록](../../assets/logs/sensor_design/2026-12-16_sensor_link_54/README.md) · [판정 그림 PDF](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_54_ko.pdf)
+
+## 12/16 · SENSOR-LINK-53 · 당시 기록 · [12월 15~16일 실적과 후속 순서](2026-11-27_TMR_Daily_Plan_ko.md)
 
 브라우저 재연결과 ARM 직후 무효 표본, 정지 확인 지연부터 PC에서 점검한다. 실물은 오른쪽 전진 100→45‰ 단계별 감소가 남았다.
 

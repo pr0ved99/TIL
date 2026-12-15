@@ -1,6 +1,14 @@
 # 현재 MVP 운용·재현 절차
 
-## 12/16 · SENSOR-LINK-53 · 실물 종료 상태
+## 12/16 · SENSOR-LINK-54 · 전원 분리 상태에서 재개
+
+S0 잠금·S1 OFF, LiPo·BX100·USB 허브 분리, 두 보드 소등·양쪽 궤도 정지. JP5 U5V, XL4015 #1 보드용 2핀 두 개 분리. 실물 설치판은 53회차다. 54회차는 두 보드 소스 수정과 PC 검사 169건(신규 32·기존 137)을 마쳤다.
+
+전원을 분리한 상태에서 사용자가 CubeIDE의 stm32_uart_mvp와 VS Code의 esp32_wifi_link를 먼저 빌드한다. ESP32 경로는 ~/.cache/tmr/esp32_wifi_link/build다. 결과를 대조한 뒤 USB 플래시와 무구동 확인으로 진행한다. 아직 S2와 구동 시험을 진행하지 않는다. 이번 두 모드는 실제 PWM을 내는 공중 고정 전용이다. 일반 조종과 지상 주행은 보류한다. 53회차의 새 화면 연결 종료, ARM 직후 무효 표본 2건과 기한 내 정지 미확인 4건은 원인 미확정이다. 기한을 늘리거나 자동으로 재개하지 않는다.
+
+[검증 56](../verification/56_Reverse_Search_2026-12-16_ko.md) · [PC 검사 기록](../../assets/logs/sensor_design/2026-12-16_sensor_link_54/README.md) · [판정 그림 PDF](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_54_ko.pdf)
+
+## 12/16 · SENSOR-LINK-53 · 당시 기록 · 실물 종료 상태
 
 S0 잠금·S1 OFF, LiPo·BX100 분리, 두 보드 USB 전원만 유지, JP5 U5V·보드용 2핀 두 개 분리, 양쪽 궤도 정지. 두 보드 모두 좌우 선택 공중 시험 펌웨어다. 100‰까지 실제 PWM이 나간다. 현재 일반 WASD 운용은 중지했다. 아래 과거 플래시·조종 안내를 현 상태에 적용하지 않는다.
 

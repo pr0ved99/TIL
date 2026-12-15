@@ -1,6 +1,12 @@
 # Embedded Learning Notes
 
-## 12/16 · SENSOR-LINK-53 · 출발과 유지가 다른 이유
+## 12/16 · SENSOR-LINK-54 · 처음 회전한 값 읽기
+
+교과서 한 장에 61개 모의 단계와 판정 기준을 표시했다. 53회차 그래프는 당시 실측, 54회차는 가상 입력이다.
+
+[검증 56](../docs/verification/56_Reverse_Search_2026-12-16_ko.md) · [PC 검사 기록](../assets/logs/sensor_design/2026-12-16_sensor_link_54/README.md) · [판정 그림 PDF](06_STM32_ESP32_Firmware_Textbook/Duty_54_ko.pdf)
+
+## 12/16 · SENSOR-LINK-53 · 당시 기록 · 출발과 유지가 다른 이유
 
 [펌웨어 교과서 보충 실습](06_STM32_ESP32_Firmware_Textbook/README.md)에서 좌우 실측 곡선, 출발 실패, 정지 확인 기한을 살펴본다.
 

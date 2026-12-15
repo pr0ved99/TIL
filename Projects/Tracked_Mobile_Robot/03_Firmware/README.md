@@ -1,6 +1,12 @@
 # 펌웨어 앱과 검사 안내
 
-## 12/16 · SENSOR-LINK-53 · 현재 설치판
+## 12/16 · SENSOR-LINK-54 · 설치판과 작업 소스 구분
+
+실물 설치판은 53회차다. 54회차는 두 보드 소스 수정과 PC 검사 169건(신규 32·기존 137)을 마쳤다. 기존 증가 시험은 −40‰에서 0.5초간 못 돌면 종료됐다. 새 후진 탐색은 유효한 정지 표본이 1초간 이어지면 미출발을 남기고 다음 단계로 진행한다. 65‰에서 자르지 않는다. 회전 중 정지·표본 이상·키 해제·통신 유실은 중단한다. 사용자 빌드와 플래시 전에는 새 화면이 표시되지 않는다.
+
+[검증 56](../docs/verification/56_Reverse_Search_2026-12-16_ko.md) · [PC 검사 기록](../assets/logs/sensor_design/2026-12-16_sensor_link_54/README.md) · [판정 그림 PDF](../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_54_ko.pdf)
+
+## 12/16 · SENSOR-LINK-53 · 당시 기록 · 현재 설치판
 
 STM32와 ESP32에 공중 구동 시험을 설치했다. 선택한 궤도만 구동한다. 반대편 움직임과 응답 불일치는 중단 사유다. 100‰ 제한과 300 ms 정지 확인을 유지한다. [PC 검사](tests/README.md) · [ESP32 경로](esp32_wifi_link/README.md)
 

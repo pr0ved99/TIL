@@ -1,6 +1,12 @@
 # ESP32 Wi-Fi · STM UART 상태와 방향 제어
 
-## 12/16 · SENSOR-LINK-53 · 좌우 선택과 재출발
+## 12/16 · SENSOR-LINK-54 · 후진 탐색 화면과 수신 기록
+
+실물 설치판은 53회차다. 54회차는 두 보드 소스 수정과 PC 검사 169건(신규 32·기존 137)을 마쳤다. 새 화면에서 SEEK와 SSTEP은 후진·한쪽·40~100‰·간격 1로 제한된다. pv_state의 miss에는 완료한 단계의 미출발 이력이 남는다.
+
+[검증 56](../../docs/verification/56_Reverse_Search_2026-12-16_ko.md) · [PC 검사 기록](../../assets/logs/sensor_design/2026-12-16_sensor_link_54/README.md) · [판정 그림 PDF](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_54_ko.pdf)
+
+## 12/16 · SENSOR-LINK-53 · 당시 기록 · 좌우 선택과 재출발
 
 실제 PWM 시험판이다. 상한 100‰, 양쪽·왼쪽·오른쪽 선택, 단계별 감소를 지원한다. 사용자 빌드와 제공 화면 18,529바이트가 일치했다. VS Code 렌치 출력 경로는 §~/.cache/tmr/esp32_wifi_link/build§다.
 

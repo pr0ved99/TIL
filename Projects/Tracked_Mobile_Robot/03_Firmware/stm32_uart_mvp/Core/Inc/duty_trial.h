@@ -5,7 +5,15 @@
 #include <stdint.h>
 
 /* 전진 또는 후진 한 방향만 한 회차로 진행한다. 숫자는 듀티 크기. */
-typedef enum {DUTY_UP = 1, DUTY_DOWN, DUTY_RESTART, DUTY_RESTART_DOWN } duty_mode_t;
+typedef enum {
+    DUTY_UP = 1, DUTY_DOWN, DUTY_RESTART, DUTY_RESTART_DOWN,
+    DUTY_SEEK, DUTY_SEEK_STEP
+} duty_mode_t;
+
+static inline bool duty_seeking(duty_mode_t mode)
+{
+    return mode == DUTY_SEEK || mode == DUTY_SEEK_STEP;
+}
 typedef enum { DUTY_BOTH = 0, DUTY_LEFT, DUTY_RIGHT } duty_target_t;
 typedef struct {
     duty_mode_t mode;
@@ -54,6 +62,8 @@ typedef struct {
     duty_plan_t plan;
     uint16_t level, limit;
     bool final_rest;
+    bool motion_seen;       // 현재 단계에서 카운트 또는 CPS 변화
+    uint32_t misses[2];     // 후진 탐색 전용. 비트 0~60은 40~100‰의 미출발 기록.
     uint32_t arm_seq, poll_ms, phase_ms, still_ms, window_ms;
     duty_input_t prev;
     duty_side_t side[2];

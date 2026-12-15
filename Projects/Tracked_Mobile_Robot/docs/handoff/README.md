@@ -1,6 +1,12 @@
 # Handoff Notes
 
-## 12/16 · SENSOR-LINK-53 · 현재 공중 구동 시험판
+## 12/16 · SENSOR-LINK-54 · [다음 세션](NEXT_SESSION_START_PROMPT.md)
+
+실물 설치판은 53회차다. 54회차는 두 보드 소스 수정과 PC 검사 169건(신규 32·기존 137)을 마쳤다. S0 잠금·S1 OFF, LiPo·BX100·USB 허브 분리, 두 보드 소등·양쪽 궤도 정지. JP5 U5V, XL4015 #1 보드용 2핀 두 개 분리. 다음은 전원 분리 상태의 사용자 빌드다.
+
+[검증 56](../verification/56_Reverse_Search_2026-12-16_ko.md) · [PC 검사 기록](../../assets/logs/sensor_design/2026-12-16_sensor_link_54/README.md) · [판정 그림 PDF](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_54_ko.pdf)
+
+## 12/16 · SENSOR-LINK-53 · 당시 기록 · 현재 공중 구동 시험판
 
 [현재 상태](CURRENT_SESSION_CONTEXT.md) · [재개 지시](NEXT_SESSION_START_PROMPT.md)　브라우저 재연결과 ARM 직후 무효 표본, 정지 확인 지연부터 PC에서 점검한다. 실물은 오른쪽 전진 100→45‰ 단계별 감소가 남았다.
 

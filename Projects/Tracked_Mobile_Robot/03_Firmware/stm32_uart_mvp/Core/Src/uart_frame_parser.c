@@ -354,6 +354,8 @@ bool duty_uart_parse(const char *line, size_t len, duty_msg_t *out)
         else if (consume_literal(&c, ",mode=DOWN")) msg.plan.mode = DUTY_DOWN;
         else if (consume_literal(&c, ",mode=RDOWN")) msg.plan.mode = DUTY_RESTART_DOWN;
         else if (consume_literal(&c, ",mode=RESTART")) msg.plan.mode = DUTY_RESTART;
+        else if (consume_literal(&c, ",mode=SEEK")) msg.plan.mode = DUTY_SEEK;
+        else if (consume_literal(&c, ",mode=SSTEP")) msg.plan.mode = DUTY_SEEK_STEP;
         else return false;
 
         if (consume_literal(&c, ",dir=F")) msg.plan.direction = 1;

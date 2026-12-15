@@ -1,0 +1,8 @@
+left no_left UP -1 40 100 ABORTED no_start 2 transitions 중단 · 정지 확인 왼쪽 출발 실패 · 엔코더
+OUT [(2332, -40), (2830, 0)] ms 498
+left no_left RESTART -1 40 100 ABORTED no_start 2 transitions 중단 · 정지 확인 왼쪽 출발 실패 · 엔코더
+OUT [(2332, -40), (2830, 0)] ms 498
+right no_right UP -1 40 100 ABORTED no_start 2 transitions 중단 · 정지 확인 오른쪽 출발 실패 · 엔코더
+OUT [(2330, -40), (2830, 0)] ms 500
+right no_right RESTART -1 40 100 ABORTED no_start 2 transitions 중단 · 정지 확인 오른쪽 출발 실패 · 엔코더
+OUT [(2330, -40), (2830, 0)] ms 500

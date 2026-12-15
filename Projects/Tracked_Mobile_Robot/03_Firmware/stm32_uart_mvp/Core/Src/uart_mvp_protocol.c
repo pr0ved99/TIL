@@ -1018,7 +1018,7 @@ static void bench_fault(duty_reason_t reason, unsigned sides, uint32_t now)
 }
 
 /* Use the measured encoder, CPS, and actual signed PWM. Never substitute
- * expected movement. Keep the existing 500 ms no-start and 300 ms lease. */
+ * expected movement. The 300 ms lease also applies during a start search. */
 static int16_t bench_update(duty_trial_t *t, duty_input_t *in, uint32_t now)
 {
     if (bench_index && t->phase==DUTY_REST && now-t->phase_ms<2000U &&
@@ -1068,7 +1068,13 @@ static bool preview_message(const duty_msg_t *m, uint32_t now)
         in.last_cmd_ms = now;
         if (!duty_trial_begin(&preview.trial, &m->plan, 100U, &in, now)) return false;
         preview.phase = PREVIEW_WAIT_KEEP;
-        preview_ack(m->seq, bench_start_name(m->plan.target), now);
+        /* 첫 KEEP 전에 어느 궤도와 탐색 방식을 승인했는지 함께 대조한다. */
+        const char *type = bench_start_name(m->plan.target);
+        if (m->plan.mode == DUTY_SEEK)
+            type = m->plan.target == DUTY_LEFT ? "SEEK_LEFT" : "SEEK_RIGHT";
+        if (m->plan.mode == DUTY_SEEK_STEP)
+            type = m->plan.target == DUTY_LEFT ? "SSTEP_LEFT" : "SSTEP_RIGHT";
+        preview_ack(m->seq, type, now);
         return true;
     }
     if (m->type != DUTY_MSG_KEEP || preview.phase != PREVIEW_WAIT_KEEP) return false;
@@ -1162,8 +1168,14 @@ static void preview_poll(void)
         quiet_sent=quiet_echoed=false;
         if (!bench_index) preview_first_permille=value;
         ++bench_index;
-        uart_sendf("DUTY_POINT,arm=%lu,i=%u,value=%d,t_ms=%lu\n",
-                   (unsigned long)preview.arm,bench_index,(int)value,(unsigned long)now);
+        if (duty_seeking(next.plan.mode)) {
+            uart_sendf("DUTY_POINT,arm=%lu,i=%u,value=%d,t_ms=%lu,m=%08lx%08lx\n",
+                       (unsigned long)preview.arm,bench_index,(int)value,(unsigned long)now,
+                       (unsigned long)next.misses[1],(unsigned long)next.misses[0]);
+        } else {
+            uart_sendf("DUTY_POINT,arm=%lu,i=%u,value=%d,t_ms=%lu\n",
+                       (unsigned long)preview.arm,bench_index,(int)value,(unsigned long)now);
+        }
     } else {
         preview.trial=next;
     }
@@ -1180,9 +1192,16 @@ static void preview_poll(void)
     }
     if (next.phase==DUTY_DONE) {
         preview_close();
-        uart_sendf("DUTY_RESULT,arm=%lu,seq=%lu,proposed=%d,t_ms=%lu\n",
-                   (unsigned long)preview.arm,(unsigned long)preview.seq,
-                   (int)preview_first_permille,(unsigned long)now);
+        if (duty_seeking(next.plan.mode)) {
+            uart_sendf("DUTY_RESULT,arm=%lu,seq=%lu,proposed=%d,t_ms=%lu,m=%08lx%08lx\n",
+                       (unsigned long)preview.arm,(unsigned long)preview.seq,
+                       (int)preview_first_permille,(unsigned long)now,
+                       (unsigned long)next.misses[1],(unsigned long)next.misses[0]);
+        } else {
+            uart_sendf("DUTY_RESULT,arm=%lu,seq=%lu,proposed=%d,t_ms=%lu\n",
+                       (unsigned long)preview.arm,(unsigned long)preview.seq,
+                       (int)preview_first_permille,(unsigned long)now);
+        }
     }
 }
 #endif

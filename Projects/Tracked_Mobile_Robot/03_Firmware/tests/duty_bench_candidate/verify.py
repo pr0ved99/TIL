@@ -1,4 +1,4 @@
-"""SENSOR-LINK-53. Host compiler, two UART queues, a local Chrome pipe. No device I/O."""
+"""SENSOR-LINK-54. Host compiler, two UART queues, a local Chrome pipe. No device I/O."""
 import json
 from pathlib import Path
 import select
@@ -19,7 +19,7 @@ CORE=TESTS.parent/'stm32_uart_mvp/Core'
 def page(src):
     html=''.join(json.loads(line.strip().removesuffix(';')) for line in
         span(src,'static const char PAGE[] =','#else\nstatic const char PAGE[] =').splitlines()[1:])
-    assert 'SENSOR-LINK 53' in html and 'BV,' in html and '모터 구동' in html
+    assert 'SENSOR-LINK 54' in html and 'BV,' in html and '모터 구동' in html
     # Keep the event handlers and validation; replace only the network transport.
     return html.split('<script>\n// The ESP serves')[0]+web.PORT+'</html>'
 
@@ -53,13 +53,19 @@ def make_stm(w):
         if (step==2750U && CASE("uart_run")) uart_mvp_on_uart_error(&huart1);
         if (old && step%5U==0) {
             int sign=old>0 ? 1 : -1;
-            if (track!=2 && !CASE("no_left") && !(CASE("retry_left") && bench_index>=3))
+            bool rotate=!(CASE("seek_none") || (CASE("seek_late") && old>-100) ||
+                (CASE("seek_start") && old>(track==1?-56:-60)) ||
+                (CASE("seek_retry") && (old==-41 || old==-72 || old==-100)) ||
+                (CASE("seek_stall") && old<=-41) ||
+                (CASE("seek_twitch") && step!=1700U));
+            if (CASE("seek_reverse")) sign=-sign;
+            if (rotate && track!=2 && !CASE("no_left") && !(CASE("retry_left") && bench_index>=3))
                 htim3.counter-=sign;
             if (CASE("idle_move") && step==1700U) {
                 if (track==1) ++htim5.counter;
                 else ++htim3.counter;
             }
-            if (track!=1 && !CASE("no_right") && !(CASE("stall_right") && bench_index>=2))
+            if (rotate && track!=1 && !CASE("no_right") && !(CASE("stall_right") && bench_index>=2))
                 htim5.counter+=sign;
         }''')
     host=change(host,'        assert(!motor_timer && !motor_left_duty_permille && !motor_right_duty_permille);',
@@ -85,6 +91,12 @@ def make_stm(w):
             enqueue(&to_stm,bad,n,0); return n;
         }''')
     host=change(host,'    if (result) ++seen_result;', r'''    if (result) ++seen_result;
+    if (ack && CASE("seek_ack") && strstr(uart,"type=SEEK_RIGHT,"))
+        replace_once(uart,"SEEK_RIGHT","SSTEP_LEFT");
+    if (!strncmp(uart,"DUTY_POINT,",11) && CASE("seek_field"))
+        replace_once(uart,"m=0000","m=1000");
+    if (result && CASE("seek_result"))
+        replace_once(uart,"m=0000","m=1000");
     if (ack && CASE("wrong_side_ack") && strstr(uart,"type=DUTY_RIGHT,"))
         replace_once(uart,"DUTY_RIGHT","DUTY_START");
     if (!strncmp(uart,"DUTY_QUIET,",11) && CASE("lost_quiet")) uart[0]=0;
@@ -126,6 +138,8 @@ def build(w):
 
 
 MODES=('UP','DOWN','RESTART','RDOWN')
+SEARCH=('SEEK','SSTEP')
+REST_MODES=('RESTART','RDOWN','SSTEP')
 
 def run(w,c,h,case='ok',mode='UP',sign=1,lo=91,hi=93,want='PASS',target=0):
     if target: print(('both','left','right')[target],end=' ')
@@ -136,14 +150,17 @@ def run(w,c,h,case='ok',mode='UP',sign=1,lo=91,hi=93,want='PASS',target=0):
     d='F' if sign==1 else 'R'
     js(f"$('target').value='{target}';$('mode').value='{mode}';$('dir').value='{d}';$('lo').value={lo};$('hi').value={hi};"
        "$('form').dispatchEvent(new Event('input'))")
-    deadline=3600+(hi-lo+1)*(1800 if mode in ('RESTART','RDOWN') else 1050)
-    if want!='PASS':deadline=7500
+    deadline=3600+(hi-lo+1)*(1800 if mode in REST_MODES else 1050)
+    if want!='PASS' and mode not in SEARCH:deadline=7500
     if case=='next_run':deadline=13400
-    args=[w/'pair',case,MODES.index(mode),sign,lo,hi,1,860,64,want,deadline,target]
+    args=[w/'pair',case,(MODES+SEARCH).index(mode),sign,lo,hi,1,860,64,want,deadline,target]
     outputs,events,phases=[],[],[]
     status=None
     released=False
     summary=''
+    history={}
+    if mode in SEARCH:
+        assert js("plan().seek && ['lo','hi','step','dir'].every(id=>$(id).disabled)")
     with subprocess.Popen(list(map(str,args)),cwd=w,stdin=subprocess.PIPE,stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE,bufsize=0) as p:
         try:
@@ -168,6 +185,12 @@ def run(w,c,h,case='ok',mode='UP',sign=1,lo=91,hi=93,want='PASS',target=0):
                 if not phases or phases[-1]!=status['phase']:phases.append(status['phase'])
                 if status['owner']:
                     assert status['target']==target, status
+                    if mode in SEARCH and case!='seek_field':
+                        mask=int(status['miss'],16)
+                        i=status['index']
+                        done=i//2 if mode=='SSTEP' else max(0,i-1)
+                        assert mask < 1<<done
+                        assert history.setdefault(done,mask)==mask
                 events.append(status)
                 call='sim.at='+ts+';'+json.dumps(events)+'.forEach(sim.receive);sim.tick();'
                 events=[]
@@ -211,12 +234,38 @@ def run(w,c,h,case='ok',mode='UP',sign=1,lo=91,hi=93,want='PASS',target=0):
             if p.poll() is None:p.kill()
     vals=[x for tick,x in outputs]
     assert not vals or vals[-1]==0
+    if mode in SEARCH:
+        if case in ('seek_start','seek_retry','seek_late','seek_none'):
+            first=56 if target==1 else 60
+            skipped={'seek_none':set(range(40,101)), 'seek_retry':{41,72,100},
+                     'seek_late':set(range(40,100)), 'seek_start':set(range(40,first))}[case]
+            assert set(history)==set(range(62)),history
+            for done,mask in history.items():
+                assert mask==sum(1<<(v-40) for v in skipped if v<40+done),(done,mask)
+            value,count,ranges=js("[$('value').textContent,$('seekCount').textContent,$('missList').textContent]")
+            start=min(set(range(40,101))-skipped,default=None)
+            assert value==('−'+str(start)+'‰' if start else '—'),(title,value)
+            assert count==f'판정 61 / 61 · 회전 {61-len(skipped)} · 미출발 {len(skipped)}',count
+            if case=='seek_retry':assert ranges=='미출발 −41‰, −72‰, −100‰',ranges
+            if case=='seek_none':
+                assert title=='전 구간 미출발 · 정지 확인' and status['reason']=='no_start',(title,status)
+                assert [x for x in vals if x]==list(range(-40,-101,-1))
+                assert len(vals)==(122 if mode=='SSTEP' else 62)
+                for (a,v),(b,_) in zip(outputs,outputs[1:]):
+                    assert 980<=b-a<=1025 if v else 400<=b-a<2000
+            print('first',value,count,end=' ')
+        if case=='seek_stall':assert vals==[-40,-41,0] and status['reason']=='stopped'
+        if case=='seek_reverse':assert vals==[-40,0] and status['reason']=='reverse'
+        if case=='seek_twitch':assert vals==[-40,0] and status['reason']=='motion_unknown',status
+        if case=='seek_ack':assert not vals and status['reason']=='ack_mismatch',status
+        if case=='seek_field':assert vals==[-40,0] and status['reason']=='point_mismatch',status
+        if case=='seek_result':assert vals[-1]==0 and status['reason']=='result_mismatch',status
     if want=='PASS':
         expected=[]
         for i in (range(hi,lo-1,-1) if mode in ('DOWN','RDOWN') else range(lo,hi+1)):
             expected.append(sign*i)
-            if mode in ('RESTART','RDOWN'):expected.append(0)
-        if mode not in ('RESTART','RDOWN'):expected.append(0)
+            if mode in REST_MODES:expected.append(0)
+        if mode not in REST_MODES:expected.append(0)
         if case=='next_run':
             assert phases.count('PASS')==2
             for i in range(lo,hi+1):expected.extend([-i,0])
@@ -226,10 +275,10 @@ def run(w,c,h,case='ok',mode='UP',sign=1,lo=91,hi=93,want='PASS',target=0):
     else:
         assert 'PASS' not in phases
         if case in ('no_right','lost_quiet','lost_echo','keyup','blur','space','lost','repeat_loss'):
-            assert vals==[lo,0],vals
+            assert vals==[sign*lo,0],vals
         if case in ('old_select','wrong_side_ack'):assert not vals
         if case in ('idle_move','no_left'):
-            assert vals==[lo,0] and status['sides']==(3-target if case=='idle_move' else 1),status
+            assert vals==[sign*lo,0] and status['sides']==(3-target if case=='idle_move' else 1),status
             assert status['reason']==('idle_moved' if case=='idle_move' else 'no_start'),status
         if case=='retry_left':
             initial=hi if mode=='RDOWN' else lo

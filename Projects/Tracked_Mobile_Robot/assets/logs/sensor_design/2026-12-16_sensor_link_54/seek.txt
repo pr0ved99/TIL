@@ -1,0 +1,32 @@
+STM32 plan guard PASS both directions, bounds, step and board limit
+browser plan guard SEEK PASS invalid profiles blocked, normal form restored
+browser plan guard SSTEP PASS invalid profiles blocked, normal form restored
+left seek_start SEEK -1 40 100 first −56‰ 판정 61 / 61 · 회전 45 · 미출발 16 PASS - 62 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+right seek_start SEEK -1 40 100 first −60‰ 판정 61 / 61 · 회전 41 · 미출발 20 PASS - 62 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+left seek_none SEEK -1 40 100 first — 판정 61 / 61 · 회전 0 · 미출발 61 ABORTED no_start 62 transitions 전 구간 미출발 · 정지 확인 61개 단계를 모두 기록했어. 회전이 확인된 단
+right seek_late SEEK -1 40 100 first −100‰ 판정 61 / 61 · 회전 1 · 미출발 60 PASS - 62 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+left seek_start SSTEP -1 40 100 first −56‰ 판정 61 / 61 · 회전 45 · 미출발 16 PASS - 122 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+right seek_start SSTEP -1 40 100 first −60‰ 판정 61 / 61 · 회전 41 · 미출발 20 PASS - 122 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+left seek_none SSTEP -1 40 100 first — 판정 61 / 61 · 회전 0 · 미출발 61 ABORTED no_start 122 transitions 전 구간 미출발 · 정지 확인 61개 단계를 모두 기록했어. 회전이 확인된 단
+right seek_late SSTEP -1 40 100 first −100‰ 판정 61 / 61 · 회전 1 · 미출발 60 PASS - 122 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+left seek_retry SSTEP -1 40 100 first −40‰ 판정 61 / 61 · 회전 58 · 미출발 3 PASS - 122 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+right seek_stall SEEK -1 40 100 ABORTED stopped 3 transitions 중단 · 정지 확인 오른쪽 회전 멈춤 · 엔코더
+right seek_twitch SEEK -1 40 100 ABORTED motion_unknown 2 transitions 중단 · 정지 확인 오른쪽 회전 미확인 · 엔코더
+right seek_reverse SEEK -1 40 100 ABORTED reverse 2 transitions 중단 · 정지 확인 오른쪽 역방향 · 엔코더
+right seek_ack SEEK -1 40 100 ABORTED ack_mismatch 0 transitions 중단 · 정지 확인 ack_mismatch · 출력 0 확인
+right seek_field SEEK -1 40 100 ABORTED point_mismatch 2 transitions 중단 · 정지 확인 point_mismatch · 출력 0 확인
+right seek_result SEEK -1 40 100 ABORTED result_mismatch 62 transitions 중단 · 정지 확인 result_mismatch · 출력 0 확인
+right keyup SEEK -1 40 100 ABORTED released 2 transitions 중단 · 정지 확인 S 키 해제 · 출력 0 확인
+right lost SEEK -1 40 100 ABORTED transport_lost 2 transitions 중단 · 정지 확인 transport_lost · 출력 0 확인
+right blur SEEK -1 40 100 ABORTED released 2 transitions 중단 · 정지 확인 창 전환 · 출력 0 확인
+right space SEEK -1 40 100 ABORTED released 2 transitions 중단 · 정지 확인 다른 키 입력 · 출력 0 확인
+right idle_move SEEK -1 40 100 ABORTED idle_moved 2 transitions 중단 · 정지 확인 왼쪽 비구동 궤도 움직임 · 엔코더
+right estop_run SEEK -1 40 100 UNCONFIRMED bad_tel 3 transitions 정지 미확인 정지 근거 부족 · 재시도 금지
+left lost_quiet SSTEP -1 40 100 ABORTED model_guard 2 transitions 중단 · 정지 확인 정지 확인 실패 · 시험 중단
+left lost_echo SSTEP -1 40 100 ABORTED ack_timeout 2 transitions 중단 · 정지 확인 ack_timeout · 출력 0 확인
+left keyup SSTEP -1 40 100 ABORTED released 2 transitions 중단 · 정지 확인 S 키 해제 · 출력 0 확인
+left idle_move SSTEP -1 40 100 ABORTED idle_moved 2 transitions 중단 · 정지 확인 오른쪽 비구동 궤도 움직임 · 엔코더
+left ok DOWN 1 40 100 PASS - 62 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+left ok RDOWN 1 40 100 PASS - 122 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+right ok DOWN 1 40 100 PASS - 62 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+right ok RDOWN 1 40 100 PASS - 122 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.

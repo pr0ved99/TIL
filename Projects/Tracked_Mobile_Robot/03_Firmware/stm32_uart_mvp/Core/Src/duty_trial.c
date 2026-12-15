@@ -54,7 +54,9 @@ bool duty_trial_begin(duty_trial_t *t, const duty_plan_t *p, uint16_t limit,
     if (t == NULL) return false;
     if (t->phase != DUTY_IDLE || p == NULL || in == NULL ||
         (p->mode != DUTY_UP && p->mode != DUTY_DOWN && p->mode != DUTY_RESTART &&
-         p->mode != DUTY_RESTART_DOWN) ||
+         p->mode != DUTY_RESTART_DOWN && !duty_seeking(p->mode)) ||
+        (duty_seeking(p->mode) && (p->target == DUTY_BOTH || p->direction != -1 ||
+         p->low != 40U || p->high != 100U || p->step != 1U)) ||
         (unsigned)p->target > DUTY_RIGHT ||
         (p->direction != 1 && p->direction != -1) ||
         p->low == 0 || p->low > p->high || p->high > limit || limit > DUTY_FULL ||
@@ -99,6 +101,7 @@ static void start_level(duty_trial_t *t, uint32_t now)
         fail(t, DUTY_PLAN, 0);
         return;
     }
+    t->motion_seen = false;
     if (t->phase == DUTY_REST) {
         for (unsigned i = 0; i < 2; ++i)
             t->side[i] = (duty_side_t){.baseline = t->prev.count[i]};
@@ -116,7 +119,8 @@ static void finish_level(duty_trial_t *t, uint32_t now)
     t->final_rest = t->level == (down ? t->plan.low : t->plan.high);
     if (!t->final_rest) {
         t->level = (uint16_t)(down ? t->level - t->plan.step : t->level + t->plan.step);
-        if (t->plan.mode != DUTY_RESTART && t->plan.mode != DUTY_RESTART_DOWN) {
+        if (t->plan.mode != DUTY_RESTART && t->plan.mode != DUTY_RESTART_DOWN &&
+            t->plan.mode != DUTY_SEEK_STEP) {
             start_level(t, now);
             return;
         }
@@ -176,6 +180,7 @@ int16_t duty_trial_update(duty_trial_t *t, const duty_input_t *in, uint32_t now)
         return t->request;
     }
 
+    const bool seek = duty_seeking(t->plan.mode);
     int dir = t->plan.direction;
     unsigned bad = 0;
     for (unsigned i = 0; i < 2; ++i) {
@@ -187,6 +192,7 @@ int16_t duty_trial_update(duty_trial_t *t, const duty_input_t *in, uint32_t now)
         fail(t, DUTY_REVERSE, bad);
         return 0;
     }
+    if (!same || in->cps[0] || in->cps[1]) t->motion_seen = true;
     t->prev = *in;
     if (now - t->window_ms >= WINDOW_MS) {
         t->window_ms = now;
@@ -194,6 +200,8 @@ int16_t duty_trial_update(duty_trial_t *t, const duty_input_t *in, uint32_t now)
         for (unsigned i = 0; i < 2; ++i) {
             if (!duty_selected(t->plan.target, i)) continue;
             duty_reason_t why = observe(&t->side[i], dir, in->count[i], in->cps[i], age);
+            /* 탐색에서는 출발 전 500 ms 판정만 보류한다. 회전 중 멎음은 즉시 중단한다. */
+            if (seek && why == DUTY_NO_START) continue;
             if (why != DUTY_OK) {
                 if (cause == DUTY_OK) cause = why;
                 bad |= 1U << i;
@@ -205,10 +213,17 @@ int16_t duty_trial_update(duty_trial_t *t, const duty_input_t *in, uint32_t now)
         }
     }
     if (age >= STEP_MS) {
-        /* 진행 근거가 약한 채로 다음 단계로 넘어가면 미출발을 숨길 수 있다. */
-        for (unsigned i = 0; i < 2; ++i)
-            if (duty_selected(t->plan.target, i) &&
-                (!t->side[i].rolling || t->side[i].missing)) bad |= 1U << i;
+        for (unsigned i = 0; i < 2; ++i) {
+            if (!duty_selected(t->plan.target, i)) continue;
+            const duty_side_t *s = &t->side[i];
+            if (s->rolling && !s->missing) continue;
+            /* 온전한 1초간 유효한 정지 표본만 받은 경우가 미출발이다.
+             * 카운트가 조금 튀거나 속도만 남은 경우는 불확실하므로 올리지 않는다. */
+            if (seek && !s->rolling && !t->motion_seen && t->level >= 40U && t->level <= 100U) {
+                unsigned bit = t->level - 40U;
+                t->misses[bit / 32U] |= UINT32_C(1) << (bit % 32U);
+            } else bad |= 1U << i;
+        }
         if (bad) fail(t, DUTY_UNCONFIRMED, bad);
         else finish_level(t, now);
     }

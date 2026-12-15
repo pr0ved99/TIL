@@ -1,6 +1,12 @@
 # TMR ROS 2 시뮬레이션 인터페이스
 
-## 12/16 · SENSOR-LINK-53 · 저속 실측과 Nav2의 경계
+## 12/16 · SENSOR-LINK-54 · 출발 듀티와 주행 속도의 차이
+
+후진에서 미출발을 구분하는 PC 시험을 마쳤다. 54회차 실물은 대기다. 공중에서의 듀티와 CPS만으로 지상 최소 속도·PID·Nav2 설정을 확정하지 않는다.
+
+[검증 56](../docs/verification/56_Reverse_Search_2026-12-16_ko.md) · [PC 검사 기록](../assets/logs/sensor_design/2026-12-16_sensor_link_54/README.md) · [판정 그림 PDF](../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_54_ko.pdf)
+
+## 12/16 · SENSOR-LINK-53 · 당시 기록 · 저속 실측과 Nav2의 경계
 
 공중에서 전후진 출발과 회전 유지를 비교했다. 휠 CPS는 바닥 이동이나 실제 정지 거리를 보장하지 않는다. Nav2 목표 주행과 최저 속도 적용은 보류한다.
 

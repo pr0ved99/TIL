@@ -1,6 +1,14 @@
 # Tracked Mobile Robot
 
-## 12/16 · SENSOR-LINK-53 · 좌우 궤도의 출발과 회전 유지
+## 12/16 · SENSOR-LINK-54 · 후진 첫 회전 탐색 준비
+
+실물 설치판은 53회차다. 54회차는 두 보드 소스 수정과 PC 검사 169건(신규 32·기존 137)을 마쳤다. 좌우 한쪽씩 전진 +100→+40‰ 감소와 후진 −40→−100‰ 증가를 연속·단계별로 비교한다. 1초마다 1‰씩 바꾸며 총 8회 모두 실측 대기다.
+
+**다음**　전원을 분리한 상태에서 사용자가 CubeIDE의 stm32_uart_mvp와 VS Code의 esp32_wifi_link를 먼저 빌드한다. ESP32 경로는 ~/.cache/tmr/esp32_wifi_link/build다. 결과를 대조한 뒤 USB 플래시와 무구동 확인으로 진행한다.
+
+[검증 56](docs/verification/56_Reverse_Search_2026-12-16_ko.md) · [PC 검사 기록](assets/logs/sensor_design/2026-12-16_sensor_link_54/README.md) · [판정 그림 PDF](07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_54_ko.pdf)
+
+## 12/16 · SENSOR-LINK-53 · 당시 기록 · 좌우 궤도의 출발과 회전 유지
 
 현재 두 보드는 실제 PWM을 내는 공중 시험판이다. 시험 상한은 100‰(10%)다. 왼쪽 전진은 100‰에서 시작해 매번 정지한 뒤 48‰까지 53번 출발했다. 47‰에서는 0.5초간 2카운트로 중단했다. 앞서 65‰와 75‰에도 출발하지 못한 경우가 있어 보장 최솟값은 정하지 않았다.
 
