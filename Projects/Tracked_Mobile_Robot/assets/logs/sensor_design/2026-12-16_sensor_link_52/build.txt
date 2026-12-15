@@ -1,0 +1,11 @@
+01:10:36 Build Finished. 0 errors, 0 warnings. (took 263ms)
+03_Firmware/stm32_uart_mvp/Debug/stm32_uart_mvp.elf 2026-12-16T00:39:53.803749+09:00 1456024 02f1fac836cfc0a5b256bee78d79d6986b9a32a6b4751c4add78046f380b7316
+DUTY_LIFTED, POINT, RESULT, QUIET and ABORT present
+0800bc65 T HAL_TIM_PWM_Start
+08003845 T motor_output_init
+080037ad T motor_output_set_signed
+080063e1 t preview_poll
+08001565 T duty_trial_update
+03_Firmware/esp32_wifi_link/build/esp32_wifi_link.bin 2026-12-16T00:40:16.052606+09:00 882160 beaecf6a4b6425720014797cf04770f8b223f572f99c8a6cf6a0d3fc7b5a3227
+DUTY_LIFTED, POINT, RESULT, QUIET and ABORT present
+Embedded page matches source 14624 4b2cc306cf4b6108ff5911b9fc964499c7ca7835cd9c7f0fee9ac33dca9774fd

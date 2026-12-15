@@ -1,0 +1,11 @@
+normal ['SELECT', 'HOLD'] 구동 시험 중
+in_flight ['SELECT', 'HOLD'] 구동 시험 중
+after_ack ['SELECT', 'RELEASE'] 결과 미확인
+keyup ['SELECT', 'RELEASE'] 결과 미확인
+timeout ['SELECT', 'RELEASE'] 해제 요청
+wrong_owner ['SELECT', 'RELEASE'] 결과 미확인
+nonzero ['SELECT', 'RELEASE'] 결과 미확인
+stale ['SELECT', 'RELEASE'] 결과 미확인
+old_ticket ['SELECT', 'RELEASE'] 결과 미확인
+motion ['SELECT', 'RELEASE'] 결과 미확인
+wrong_session ['SELECT'] 연결 종료

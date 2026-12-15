@@ -1,5 +1,13 @@
 # 분야별 문서 색인
 
+## 12/16 · SENSOR-LINK-53 · 공중 저속 시험
+
+36~53회차의 실제 구동과 PC 검사를 분리했다. [현재 인수인계](handoff/CURRENT_SESSION_CONTEXT.md) · [일정](plans/2026-11-27_TMR_Daily_Plan_ko.md)
+
+[검증 55](verification/55_Lifted_Duty_2026-12-16_ko.md) · [실측 기록](../assets/logs/sensor_design/2026-12-16_sensor_link_53/README.md) · [좌우 비교 PDF](../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_53_ko.pdf)
+
+## 이전 회차 기록
+
 **12/15 마감**　실물 위치 추적과 ROOM-02 기록부터 35회차 사용자 빌드까지 정리했다. 다음은 ESP32 플래시 전 전원 구성 확인이다.
 
 [21~35회차 결과와 한계](verification/54_ROOM02_and_Low_Speed_Build_2026-12-15_ko.md) · [PCB 수령·검수](verification/51_RevA3_First_Board_Inspection_ko.md) · [일정](plans/2026-11-27_TMR_Daily_Plan_ko.md)

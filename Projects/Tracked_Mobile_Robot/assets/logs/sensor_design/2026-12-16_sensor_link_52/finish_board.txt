@@ -1,0 +1,5 @@
+hold rejected after PASS, finished_sel 1 no extra PWM
+release rejected after PASS, finished_sel 1 no extra PWM
+selection rejected after PASS, finished_sel 0 no extra PWM
+skip rejected after PASS, finished_sel 0 no extra PWM
+ticket rejected after PASS, finished_sel 0 no extra PWM

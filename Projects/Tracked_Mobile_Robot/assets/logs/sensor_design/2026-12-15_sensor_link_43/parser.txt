@@ -1,0 +1,96 @@
+Longest syntax incl. CRLF + NUL: 88/96 bytes
+PASS bounded parser, invalid fields, NUL at each offset, 6 legacy frames.
+UP_F                    proposed=  70 closed_step=433 DISARMED
+UP_R                    proposed= -70 closed_step=433 DISARMED
+DOWN_F                  proposed=  90 closed_step=433 DISARMED
+DOWN_R                  proposed= -90 closed_step=433 DISARMED
+RESTART_F               proposed=  70 closed_step=433 DISARMED
+RESTART_R               proposed= -70 closed_step=433 DISARMED
+CRLF                    proposed=  70 closed_step=433 DISARMED
+full_length_seq         proposed=  70 closed_step=433 DISARMED
+arm_mismatch            proposed=   0 closed_step= 30 DISARMED
+seq_gap                 proposed=   0 closed_step= 30 DISARMED
+local_cap               proposed=   0 closed_step= 30 DISARMED
+full_range              proposed=   0 closed_step= 30 DISARMED
+bad_mode                proposed=   0 closed_step= 30 DISARMED
+embedded_nul            proposed=   0 closed_step= 30 DISARMED
+override                proposed=   0 closed_step= 31 DISARMED
+start_before_arm        proposed=   0 closed_step= 10 DISARMED
+missing_zero            proposed=   0 closed_step= 30 DISARMED
+zero_wrong_seq          proposed=   0 closed_step= 20 DISARMED
+unpermitted             proposed=   0 closed_step= 10 DISARMED
+near_seq_wrap           proposed=   0 closed_step= 10 DISARMED
+keep_before_start       proposed=   0 closed_step= 30 DISARMED
+no_keep                 proposed=   0 closed_step=330 DISARMED
+ping_no_refresh         proposed=   0 closed_step=330 DISARMED
+deadline_300            proposed=   0 closed_step=330 DISARMED
+deadline_299            proposed=  70 closed_step=433 DISARMED
+split_late              proposed=   0 closed_step=330 DISARMED
+duplicate_keep          proposed=   0 closed_step=140 DISARMED
+skipped_keep            proposed=   0 closed_step=140 DISARMED
+other_arm               proposed=   0 closed_step=140 DISARMED
+plan_in_keep            proposed=   0 closed_step=140 DISARMED
+duplicate_start         proposed=   0 closed_step=140 DISARMED
+rearm                   proposed=   0 closed_step=140 DISARMED
+zero_during             proposed=   0 closed_step=140 DISARMED
+ordinary_forward        proposed=   0 closed_step=140 DISARMED
+ordinary_turn           proposed=   0 closed_step=140 DISARMED
+distance                proposed=   0 closed_step=140 DISARMED
+mixed_batch             proposed=   0 closed_step=140 DISARMED
+disarm                  proposed=   0 closed_step=140 DISARMED
+malformed               proposed=   0 closed_step=140 DISARMED
+line_overflow           proposed=   0 closed_step=142 DISARMED
+ring_overflow           proposed=   0 closed_step=140 DISARMED
+rx_error                proposed=   0 closed_step=140 DISARMED
+tx_error                proposed=   0 closed_step=140 DISARMED
+poll_gap                proposed=   0 closed_step=140 DISARMED
+movement                proposed=   0 closed_step=143 DISARMED
+permission_lost         proposed=   0 closed_step=140 DISARMED
+estop                   proposed=   0 closed_step=140 FAULT
+last_estop              proposed=   0 closed_step=433 FAULT
+last_stop               proposed=   0 closed_step=433 DISARMED
+queued_stop             proposed=   0 closed_step=434 DISARMED
+cancel_then_stop        proposed=   0 closed_step=433 DISARMED
+cancel_lf_then_stop     proposed=   0 closed_step=433 DISARMED
+cancel_only             proposed=   0 closed_step=433 DISARMED
+cancel_partial          proposed=   0 closed_step=433 DISARMED
+cancel_before_start     proposed=   0 closed_step= 29 DISARMED
+truncated_forever       proposed=   0 closed_step=453 DISARMED
+poll_age_20             proposed=  70 closed_step=452 DISARMED
+poll_age_21             proposed=   0 closed_step=453 DISARMED
+gap_with_keep           proposed=   0 closed_step=140 DISARMED
+partial_then_estop      proposed=   0 closed_step=435 FAULT
+partial_then_motion     proposed=   0 closed_step=438 DISARMED
+PASS 61 session cases. All timer compare writes = 0.
+PASS START: 58 two-part splits (3 ms).
+PASS KEEP: 23 two-part splits (3 ms).
+PASS DISARM: 13 two-part splits (3 ms).
+PASS CAN+LF+DISARM: 15 two-part splits (3 ms).
+Source unchanged. Parser: saved
+baddfbba8b641969b7897c578a5378b851d341fbe71c3ec9f2f84fd1fdb1cbe0 03_Firmware/stm32_uart_mvp/Core/Inc/uart_frame_parser.h
+b27f74c465e332094ca0d5017a9d1fc1cbb41973898cd011870f931d8e486ede 03_Firmware/stm32_uart_mvp/Core/Src/uart_frame_parser.c
+50a0fad3a68b08d30868c342b3076eb7ca82f54a26fbf0abba94cb14ea621140 03_Firmware/stm32_uart_mvp/Core/Inc/ring_buffer.h
+3fa2b28e93e7ba987642d86fedf3a55e5cbf2fb9a1d020561987e6aa94586ed6 03_Firmware/stm32_uart_mvp/Core/Src/ring_buffer.c
+5ff2e88772ade6550c784a77815eb87b71521108653186addb41b366a95c3312 03_Firmware/stm32_uart_mvp/Core/Inc/distance_move.h
+f1c7c73ef8e007173e028344e2934aa916f9df214dd6eec596391a7a6986c354 03_Firmware/stm32_uart_mvp/Core/Src/distance_move.c
+cfb62905f935f2e27d10b8bd0a88da60e80fd584e3e3097368c2bd5513aaa7fd 03_Firmware/stm32_uart_mvp/Core/Inc/drive_command_mapper.h
+3b2482dbfe1de99420e0927bcb8e7517ade9b616a02cbcef564656bf2616bef5 03_Firmware/stm32_uart_mvp/Core/Src/drive_command_mapper.c
+6ddb104e8cf273ae06931881bf3043a3a07128be34bd97c25f83968a765f6064 03_Firmware/stm32_uart_mvp/Core/Inc/encoder_speed.h
+06f2223b2e2c09864a783ee7f8fff70e246721c5717933e64e3cc96b4dbff908 03_Firmware/stm32_uart_mvp/Core/Src/encoder_speed.c
+35bc18e22579f6c44e8f6082b46bb63230d3e424875ceea752f5cb5d4d2a2390 03_Firmware/stm32_uart_mvp/Core/Inc/motor_output.h
+360cf8aeed68f0419cee2fa6d2ea2a511a56eae71376fe5749f97006f0edca70 03_Firmware/stm32_uart_mvp/Core/Src/motor_output.c
+58fc274a4198716eb761753f31dd9ea6af42913d3c6b994ef56204c67db298de 03_Firmware/stm32_uart_mvp/Core/Inc/uart_mvp_protocol.h
+a1d086fa4a855a5cf210588dc7fa9aae55f34370ada68e4159dd5b0fd96de4b2 03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c
+38e8ced60f6a5a9f29e45137849f574077f88267c51afa06604e74e8c223e4e5 03_Firmware/stm32_uart_mvp/Core/Inc/main.h
+ff49230a13a982fb465c70f9b22186fc771b28286f91a8bb6ded1417143fc7e0 03_Firmware/stm32_uart_mvp/Core/Src/main.c
+a7b7f03eeb0a447fd1f5a7b427558e0c93a299f5b12019cbbed98b96bbef1d15 03_Firmware/stm32_uart_mvp/Core/Inc/duty_trial.h
+1e42befc225a5fe56c9dd897c9ce477029151dceb0d7f973ecc7edb75fd55bde 03_Firmware/stm32_uart_mvp/Core/Src/duty_trial.c
+21c7eb6a8b5aae55778c7fd8e304c63479f21cb9f120f4df1a647d89d176b26c 03_Firmware/tests/sensor_link_host_fixture.c
+8155b7b474f9e9ca82f0bc5c19530c6039ab22e42151aa48ff984811bd67caf6 03_Firmware/tests/test_sensor_link_bench.py
+cd8400b242542443827f9315ea8a5119b1a38686685fb695b236eb18932655dd 03_Firmware/tests/test_sensor_link_wifi.py
+450499a03e58aedd5aea36856ce9cff9553c5f3b65ffac3a475360628b4729d7 03_Firmware/tests/duty_uart_candidate/check.py
+2d88d30d7536ae8850f4a255103e533919ba9b38c9026d7eb9a64a87890747b9 03_Firmware/tests/duty_uart_candidate/pc_session.inc
+160fcc78d1541256cb77d0d7db34df89726f8ef266e104c15b27a4a8f1c8130d 03_Firmware/tests/duty_uart_candidate/host.c
+9fcb9bb89df8da4a37838eabd70091c89de23d3c84369bcea283860881910f40 03_Firmware/tests/duty_uart_candidate/parser_test.c
+7a1b1085cdfb8c3a239485bfd97b0ea714dbf9e42d312db6ef053a87442eb569 03_Firmware/stm32_uart_mvp/Core/Inc/duty_uart.h
+67c55429e3609ec76882e7fa52862d63b925b6de84a69eed6976027dbe386912 03_Firmware/esp32_wifi_link/main/wifi_control_executor.h

@@ -13,6 +13,13 @@ MODULES = ("uart_frame_parser", "ring_buffer", "distance_move", "drive_command_m
            "encoder_speed", "motor_output", "uart_mvp_protocol")
 
 
+def copy_parser_headers(core, target):
+    """The trial decoder shares uart_frame_parser.c, even in normal drive builds."""
+    if '#include "duty_uart.h"' in (core / 'Src/uart_frame_parser.c').read_text():
+        for name in ('duty_uart.h', 'duty_trial.h'):
+            shutil.copyfile(core / 'Inc' / name, target / name)
+
+
 def section(source, name):
     start = f"/* USER CODE BEGIN {name} */"
     end = f"/* USER CODE END {name} */"
@@ -82,6 +89,7 @@ def run(core, cc):
         root = Path(temp)
         (root / "stm32f4xx_hal.h").touch()
         (root / "main.h").write_text(header, encoding="utf-8")
+        copy_parser_headers(core, root)
         for module in MODULES:
             for directory, suffix in (("Src", ".c"), ("Inc", ".h")):
                 path = core / directory / (module + suffix)

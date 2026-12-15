@@ -1,0 +1,35 @@
+local KST / 2026-12-16
+2026-12-16T00:40:42+09:00 Out of memory: Killed process 163947 (code) total-vm:1524663152kB, anon-rss:2974772kB, file-rss:332kB, shmem-rss:1680kB
+2026-12-16 00:40:42.332 [error] CodeWindow: renderer process gone (reason: killed, code: 9)
+2026-12-16T01:22:37+09:00 traps: code[164298] trap invalid opcode
+window1/exthost/output_logging_20261215T231548/12-STM32Cube Build Analyzer.log
+2026-12-16 00:40:13.516 [Info] [starm-readobj] Running command: cube starm-readobj --all --pretty-print --elf-output-style=JSON esp32_wifi_link/build/esp32_wifi_link.elf
+2026-12-16 00:40:15.711 [Info] [starm-readobj] Running command: cube starm-readobj --all --pretty-print --elf-output-style=JSON esp32_wifi_link/build/esp32_wifi_link.elf
+2026-12-16 00:40:43.718 [Info] [starm-readobj] Running command: cube starm-readobj --all --pretty-print --elf-output-style=JSON esp32_wifi_link/build/esp32_wifi_link.elf
+2026-12-16 00:40:44.107 [Info] [starm-readobj] Running command: cube starm-readobj --all --pretty-print --elf-output-style=JSON esp32_wifi_link/build/esp32_wifi_link.elf
+2026-12-16 01:29:52.250 [Info] [starm-readobj] Running command: cube starm-readobj --all --pretty-print --elf-output-style=JSON esp32_wifi_link/build/tmr_watch_rel_bmcwtkem.elf
+2026-12-16 01:30:15.492 [Info] [starm-readobj] Running command: cube starm-readobj --all --pretty-print --elf-output-style=JSON esp32_wifi_link/build/tmr_watch_abs_9h6y2o72.elf
+window2/exthost/output_logging_20261215T231548/12-STM32Cube Build Analyzer.log
+2026-12-16 00:40:13.513 [Info] [starm-readobj] Running command: cube starm-readobj --all --pretty-print --elf-output-style=JSON esp32_wifi_link/build/esp32_wifi_link.elf
+2026-12-16 00:40:15.707 [Info] [starm-readobj] Running command: cube starm-readobj --all --pretty-print --elf-output-style=JSON esp32_wifi_link/build/esp32_wifi_link.elf
+2026-12-16 00:40:43.150 [Info] [starm-readobj] Running command: cube starm-readobj --all --pretty-print --elf-output-style=JSON esp32_wifi_link/build/esp32_wifi_link.elf
+2026-12-16 00:40:44.574 [Info] [starm-readobj] Running command: cube starm-readobj --all --pretty-print --elf-output-style=JSON esp32_wifi_link/build/esp32_wifi_link.elf
+window4/exthost/output_logging_20261215T231638/10-STM32Cube Build Analyzer.log
+2026-12-16 00:40:13.615 [Info] [starm-readobj] Running command: cube starm-readobj --all --pretty-print --elf-output-style=JSON esp32_wifi_link/build/esp32_wifi_link.elf
+2026-12-16 00:40:15.696 [Info] [starm-readobj] Running command: cube starm-readobj --all --pretty-print --elf-output-style=JSON esp32_wifi_link/build/esp32_wifi_link.elf
+2026-12-16 00:40:43.578 [Info] [starm-readobj] Running command: cube starm-readobj --all --pretty-print --elf-output-style=JSON esp32_wifi_link/build/esp32_wifi_link.elf
+2026-12-16 00:40:43.858 [Info] [starm-readobj] Running command: cube starm-readobj --all --pretty-print --elf-output-style=JSON esp32_wifi_link/build/esp32_wifi_link.elf
+2026-12-16 01:29:52.249 [Info] [starm-readobj] Running command: cube starm-readobj --all --pretty-print --elf-output-style=JSON esp32_wifi_link/build/tmr_watch_rel_bmcwtkem.elf
+2026-12-16 01:30:15.491 [Info] [starm-readobj] Running command: cube starm-readobj --all --pretty-print --elf-output-style=JSON esp32_wifi_link/build/tmr_watch_abs_9h6y2o72.elf
+window5/exthost/output_logging_20261216T004047/12-STM32Cube Build Analyzer.log
+window5/exthost/output_logging_20261216T012255/12-STM32Cube Build Analyzer.log
+2026-12-16 01:29:52.251 [Info] [starm-readobj] Running command: cube starm-readobj --all --pretty-print --elf-output-style=JSON esp32_wifi_link/build/tmr_watch_rel_bmcwtkem.elf
+2026-12-16 01:30:15.492 [Info] [starm-readobj] Running command: cube starm-readobj --all --pretty-print --elf-output-style=JSON esp32_wifi_link/build/tmr_watch_abs_9h6y2o72.elf
+
+2026-12-16T01:33:53+09:00
+VS Code Build | project cache, ninja -j2
+min sampled MemAvailable (MiB) 4899 last SwapFree (MiB) 2122
+Generated /home/pvd/.cache/tmr/esp32_wifi_link/build/esp32_wifi_link.bin
+New ELF analyzer runs 0
+New kernel OOM or code trap 0
+New killed renderer 0

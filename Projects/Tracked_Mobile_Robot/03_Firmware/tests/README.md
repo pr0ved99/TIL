@@ -1,5 +1,33 @@
 # Firmware Safety Contract Tests
 
+## 12/16 · SENSOR-LINK-53 · PC에서 판정 재현
+
+[원본 검사](duty_bench_candidate/report53.py) · [정지 재생](duty_bench_candidate/check_stop_replay.py) · [화면 연결](duty_bench_candidate/check_next_screen.py)　현재판 PC 검사 137건을 통과했다. [실행 목록](duty_bench_candidate/README.md)에서 모의 연결과 실측 재계산을 구분한다.
+
+[검증 55](../../docs/verification/55_Lifted_Duty_2026-12-16_ko.md) · [실측 기록](../../assets/logs/sensor_design/2026-12-16_sensor_link_53/README.md) · [좌우 비교 PDF](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_53_ko.pdf)
+
+## 이전 회차 기록
+
+**12/16 · SENSOR-LINK-52**　[저속 듀티 시험](../../assets/logs/sensor_design/2026-12-16_sensor_link_52/README.md)　STM32·ESP32 모두 실제 PWM 시험판으로 교체했다. 공중 고정 전용으로 연속 증가·감소와 정지 후 재출발을 지원한다. 상한은 100‰(10%)다. 이전 첫 계산 전용 절차를 사용하지 않는다.
+
+**12/16 PC 전용 · 정지 확인**　[재현](duty_sequence_candidate/README.md) · [51회차 결과](../../assets/logs/sensor_design/2026-12-16_sensor_link_51/README.md)　38회차 로그를 재분석했다. 관성 모형에서 기존 시간 판정 오류 2건을 재현하고, 양쪽 응답을 대조하는 방식으로 38건을 검사했다.
+
+**12/15 PC 전용 · 1초 듀티 계획**　[재현과 모형 범위](duty_sequence_candidate/README.md) · [50회차 PC 검증](../../assets/logs/sensor_design/2026-12-15_sensor_link_50/README.md)　전진·후진의 연속 증가, 연속 감소, 매번 정지 후 재출발을 모의 UART와 화면까지 검사했다. 실제 펌웨어는 49회차 첫 계산 전용이다.
+
+**12/15 ESP32 첫 듀티 계산 통합**　[입력 위치](esp_duty_firmware_candidate/README.md) · [완성 코드](esp_duty_firmware_candidate/wifi_link_main.c.txt) · [검사기](esp_duty_firmware_candidate/check.py) · [48회차 PC 검증](../../assets/logs/sensor_design/2026-12-15_sensor_link_48/README.md)　일반 화면 보존과 시험 화면의 WebSocket 연결을 확인했다. 저장 후에는 `--saved`로 실제 파일을 비교한다.
+
+**12/15 브라우저에서 첫 듀티 확인**　[47회차 PC 검증](../../assets/logs/sensor_design/2026-12-15_sensor_link_47/README.md) · [검사기](esp_duty_browser_candidate/check.py) · [연습 화면](esp_duty_browser_candidate/preview.html)　`esp_duty_browser_candidate`에서 `python3 -B check.py`를 실행한다. 독립 Chrome과 PC용 C 모형을 파이프로 연결한다. HTML을 단독으로 열면 연습용 응답을 사용한다.
+
+**12/15 ESP32 시험 연결과 UART 분리**　[46회차 PC 검증](../../assets/logs/sensor_design/2026-12-15_sensor_link_46/README.md) · [검사기](esp_duty_owner_candidate/check.py)　`esp_duty_owner_candidate`에서 `python3 -B check.py`를 실행한다. 기존 연결·명령 처리와 45회차 첫 계산을 연결한다. 탭 종료·통신 단절·입력 해제·수동 정지·관찰 탭 종료의 시점을 1 ms 간격으로 바꿔 검사한다.
+
+**12/15 ESP32 시험 송수신**　[PC 전용 송수신 후보](esp_duty_preview_candidate/duty_preview.inc) · [45회차 PC 검증](../../assets/logs/sensor_design/2026-12-15_sensor_link_45/README.md) · [실행 원본](../../assets/logs/sensor_design/2026-12-15_sensor_link_45/checks.txt)　`esp_duty_preview_candidate`에서 `python3 -B check.py`를 실행한다. 44회차 STM32 저장본을 사용한다. 허가와 UART 독점은 검사기에서 모사한다.
+
+**12/15 듀티 시험 선택과 첫 계산**　[duty_preview_candidate](duty_preview_candidate/README.md) · [44회차 PC 결과](../../assets/logs/sensor_design/2026-12-15_sensor_link_44/README.md). 시험을 끈 임시 복사본에서 기존 조종 검사도 수행했다. [Debug 빌드와 ELF 검사](../../assets/logs/sensor_design/2026-12-15_sensor_link_44/build.txt) 오류·경고 0건. 실물 적용 전이다.
+
+**12/15 듀티 시험 UART**　[해석기 입력 위치](duty_uart_candidate/README.md) · [PC 임시 통합 61건과 분할 수신 109건](../../assets/logs/sensor_design/2026-12-15_sensor_link_42/README.md). [저장본 검사](../../assets/logs/sensor_design/2026-12-15_sensor_link_42/saved.txt)도 통과했다. [사용자 Debug 빌드](../../assets/logs/sensor_design/2026-12-15_sensor_link_42/build.txt) 오류·경고 0건. [부팅과 시험 대기 검증](../../assets/logs/sensor_design/2026-12-15_sensor_link_43/README.md)은 PC 임시 모형에서 수행했다. 보드용 호출부와 ESP32 연동 전이다.
+
+**12/15 듀티 시험 모드**　[STM32 두 파일 입력안](duty_trial_candidate/README.md) · [PC 모의시험과 38회차 재생](../../assets/logs/sensor_design/2026-12-15_sensor_link_40/README.md)　[사용자 Debug 빌드 확인](../../assets/logs/sensor_design/2026-12-15_sensor_link_40/build.txt) · [UART 무출력 모의 검사 30건](../../assets/logs/sensor_design/2026-12-15_sensor_link_41/README.md). 보드용 호출부와 모터 출력은 연결하기 전이다.
+
 **12/15 PC 재검사**　[35회차 저장본](../../assets/logs/sensor_design/2026-12-15_sensor_link_35/README.md)에서 PAGE 다음의 빈 줄을 허용하도록 세 검사기의 추출 경계를 조정했다. 호스트 정상 24조합과 중단 45건, 일반·곡선 입력 대조는 중복 항목이 있다. 실물 플래시와 제동 거리는 미확인이다.
 
 **12/14 검사 구분**　[저장본과 임시 복사본 검사](../../assets/logs/sensor_design/2026-12-14_sensor_link_20/host_checks.py)는 기본 PC 컴파일러와 Node.js로 실행한다. 주행 차단 0U는 WASD 검사에 `--expected-bench 0`을 준다. 과거 무구동 계약은 1U를 요구하므로 임시 복사본만 변경한다. [검사 결과와 적용 범위](../../assets/logs/sensor_design/2026-12-14_sensor_link_20/README.md)

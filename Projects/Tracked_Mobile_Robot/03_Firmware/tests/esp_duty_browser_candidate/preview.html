@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>TMR · 첫 듀티 계산</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f6;color:#172e42;font:16px/1.5 system-ui,sans-serif;word-break:keep-all}
+main{width:min(94%,860px);margin:5vh auto}header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{font-size:13px;letter-spacing:.06em;font-weight:700;color:#006e62}
+h1{font-size:clamp(24px,4vw,32px);letter-spacing:-.04em;line-height:1.3;margin:24px 0 6px}
+p{margin:0 0 20px;color:#496076}fieldset,article{margin:0;border:0;border-radius:18px;padding:24px;min-width:0}
+fieldset{background:white}section{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+label{display:block;font-weight:650;font-size:14px}input,select,button{color:inherit;font:inherit;border:1px solid #b6c7d4;border-radius:9px;background:#fff;padding:11px}
+input,select{display:block;margin:6px 0 17px;width:100%;min-width:0}
+.row label{flex:1;min-width:65px}#plan{font-size:14px;min-height:44px;color:#186c64}button{cursor:pointer;font-weight:700}
+button:disabled{opacity:.47;cursor:default}#arm{background:#056f62;color:white;border:0;flex:1}#stop{color:#983d1f}
+article{background:#102c40;color:#f1f6f9;display:flex;flex-direction:column}#phase{font-weight:700;color:#81e7cf;font-size:15px}
+#value{letter-spacing:-.03em;display:block;font-size:46px;font-weight:700;font-variant-numeric:tabular-nums}
+#hint{min-height:60px;color:#ecf5fd;margin:16px 0}small,footer{color:#50697c;font-size:13px}
+article small{color:#c2d3df}article .row{border-top:1px solid #476071;padding-top:15px;margin-top:auto}
+#pwm{font-weight:650;font-variant-numeric:tabular-nums}footer{margin-top:17px}#again{padding:7px 11px;font-size:13px}
+@media(max-width:680px){section{grid-template-columns:1fr}main{margin:20px auto}article,fieldset{padding:17px}#hint{min-height:0}}
+</style>
+<main>
+<header><span>TMR　/　SENSOR-LINK 47</span><span id="source">PC 연습용 · 로봇 연결 없음</span></header>
+<h1>첫 듀티 계산</h1>
+<p>한 회차의 첫 값만 확인해. 모터 출력은 0으로 유지돼.</p>
+<section>
+<div>
+<fieldset id="form">
+<label>시험 방식<select id="mode"><option value="UP">연속 증가</option><option value="DOWN">연속 감소</option><option value="RESTART">매번 정지 후 증가</option></select></label>
+<label>방향<select id="dir"><option value="F">전진 · W</option><option value="R">후진 · S</option></select></label>
+<div class="row">
+<label>최솟값 ‰<input id="lo" type="number" min="1" max="150" value="1"></label>
+<label>최댓값 ‰<input id="hi" type="number" min="1" max="150" value="100"></label>
+<label>간격 ‰<input id="step" type="number" min="1" max="1000" value="1"></label>
+</div>
+<div id="plan"></div>
+</fieldset>
+<div class="row" style="margin-top:12px"><button id="arm" disabled>시험 준비</button><button id="stop" disabled>해제 · Space</button></div>
+</div>
+<article aria-live="polite">
+<div id="phase">상태 대기</div><div id="hint">새 상태를 기다리고 있어.</div>
+<small>확인된 첫 듀티</small><output id="value">—</output>
+<div class="row"><small>좌 / 우 PWM</small><span id="pwm">— / —</span></div>
+</article>
+</section>
+<footer><span>1‰ = 0.1%　·　후진은 음수로 표시해.</span><button id="again" hidden>새 연습 회차</button></footer>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+function plan(){
+  const [lo,hi,step]=['lo','hi','step'].map(id=>/^[1-9]\d{0,3}$/.test($(id).value)?Number($(id).value):0);
+  const m=$('mode').value, d=$('dir').value;
+  if(!lo || !step || lo>hi || hi>150 || step>1000 || (hi-lo)%step ||
+     !['UP','DOWN','RESTART'].includes(m) || !['F','R'].includes(d)) return null;
+  return {lo,hi,step,m,d,key:d==='F'?'W':'S',value:(d==='F'?1:-1)*(m==='DOWN'?hi:lo)};
+}
+function signed(n){return (n>0?'+':'−')+Math.abs(n)+'‰'}
+function mount(port) {
+  const now=port.now;
+  let state=null, stage='idle', picked=null, last=-Infinity, start=0, lastHold=0;
+  let request=0, selection=0, lastTicket=0, pending=0, confirmed=false, released=false;
+  const uint=n=>Number.isInteger(n)&&n>=0&&n<=4294967295;
+  const fresh=()=>state && now()-last>=0 && now()-last<150 && state.fresh &&
+                   state.left===0 && state.right===0;
+  function show(title,hint){
+    $('phase').textContent=title;
+    $('hint').textContent=hint;
+  }
+  function controls(){
+    const p=plan();
+    $('plan').textContent=p?'예상 첫 값 '+signed(p.value)+'　·　'+(Math.abs(p.value)/10).toFixed(1)+'%':
+      '1~150‰ 사이에서 양 끝을 간격에 맞춰 줘.';
+    $('form').disabled=stage!=='idle';
+    $('arm').disabled=!(stage==='idle' && p && fresh() && state.phase==='READY' && state.ticket>0);
+    $('stop').disabled=!['primed','running'].includes(stage);
+  }
+  function end(title,hint){
+    stage='done'; show(title,hint); controls();
+    if(port.demo) $('again').hidden=false;
+  }
+  function send(op,fields){
+    const q=++request;
+    if(op!=='RELEASE') pending=q;
+    try {
+      port.send('PV,'+op+',b='+state.boot+',s='+state.session+',q='+q+fields);
+    } catch(e){lost()}
+  }
+  function release(){
+    if(stage==='primed'){stage='idle';show('준비 해제','새로 준비하면 다시 선택할 수 있어.');controls();return}
+    if(stage!=='running')return;
+    stage='stopping'; released=true;
+    show('해제 요청','정지 승인과 새 상태를 기다리고 있어.');controls();
+    send('RELEASE',',sel='+selection);
+  }
+  function lost(){
+    $('pwm').textContent='— / —';
+    if(stage!=='done') end('연결 종료','정지 미확인 · 재연결해도 이어서 실행하지 않아.');
+  }
+  function invalid(){
+    release();
+    if(stage!=='done')end('결과 미확인','응답이 이번 회차와 일치하지 않아.');
+  }
+  function receive(x){
+    if(stage==='done') return;
+    if(!x || !uint(x.boot) || !uint(x.session) || !x.session) return invalid();
+    if(state && (x.boot!==state.boot || x.session!==state.session)) return lost();
+    if(x.kind==='pv_ack'){
+      if(!state || !uint(x.q) || x.accepted!==true) return invalid();
+      if(x.q===pending){pending=0;if(x.q===selection)confirmed=true}
+      else if(!(released && x.q===request))return invalid();
+      return;
+    }
+    if(x.kind!=='pv_state' || !uint(x.ticket) || !uint(x.sel) || !uint(x.owner) ||
+       !Number.isInteger(x.proposed) || typeof x.fresh!=='boolean' ||
+       !Number.isInteger(x.left) || !Number.isInteger(x.right))return invalid();
+    // A suspended tab can resume with stale events already in its queue.
+    // Check the previous deadline before a new packet can refresh it.
+    if(state && now()-last>=150){
+      tick();
+      if(stage==='done')return;
+    }
+    state=x; last=now();
+    $('pwm').textContent=x.fresh?x.left+'‰ / '+x.right+'‰':'— / —';
+    if(!selection){
+      if(!['WAIT','READY'].includes(x.phase)) return end('회차 잠김','이미 시작된 회차야. 이 창에서는 이어서 실행하지 않아.');
+      if(x.phase!=='READY' || !fresh() || !x.ticket){
+        if(stage==='primed')release();
+        show('상태 대기','새 정지 표본을 기다리고 있어.');
+      }else if(stage==='idle')show('준비 가능','조건을 고르고 시험 준비를 눌러 줘.');
+      controls();return;
+    }
+    if(x.owner!==state.session || x.sel!==selection) return invalid();
+    if(x.phase==='UNCONFIRMED')return end('정지 미확인','해제 승인과 새 정지 표본을 모두 확인하지 못했어.');
+    if(x.phase==='CANCELLED')return end('시작 취소','시험 명령이 나가기 전에 취소됐어.');
+    if(!fresh()){release();return}
+    if(x.phase==='ABORTED')return end('중단 · 정지 확인','승인과 새 정지 표본을 확인했어.');
+    if(x.phase==='PASS'){
+      if(!confirmed || pending || released || x.proposed!==picked.value)return invalid();
+      $('value').textContent=signed(x.proposed);
+      return end('계산 완료 · 정지 확인','이제 키를 놓아도 돼. 이번 회차는 끝났어.');
+    }
+    if(!['RUNNING','STOPPING'].includes(x.phase) || x.proposed!==0)return invalid();
+    if(stage==='running'){
+      if(x.phase==='STOPPING')show('정지 확인 중','결과가 나올 때까지 '+picked.key+' 키를 유지해 줘.');
+      if(now()-start>=1100 || !document.hasFocus() || document.hidden)return release();
+      if(confirmed && !pending && x.ticket>lastTicket && now()-lastHold>=80){
+        lastTicket=x.ticket;lastHold=now();
+        send('HOLD',',k='+x.ticket+',sel='+selection);
+      }
+    }
+  }
+  function tick(){
+    if(stage==='done')return;
+    if(now()-last>=150){
+      if(selection && stage==='running')release();
+      if(selection && now()-last>=350)return lost();
+      if(stage==='primed')release();
+      $('pwm').textContent='— / —';
+      controls();
+    }
+    if(stage==='running' && now()-start>=1100)release();
+    if(selection && now()-start>=1550)lost();
+  }
+  $('arm').onclick=()=>{
+    if(stage!=='idle' || !fresh() || !plan() || state.phase!=='READY' || !state.ticket)return;
+    picked=plan(); stage='primed'; controls(); $('arm').blur();
+    show('키 입력 대기',picked.key+' 키만 누르고 있어 줘. 놓으면 즉시 해제를 요청해.');
+  };
+  $('form').oninput=controls;
+  $('stop').onclick=release;
+  addEventListener('keydown',e=>{
+    if(stage!=='primed' && stage!=='running')return;
+    e.preventDefault();
+    if(e.code!=='Key'+picked.key || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || e.isComposing)return release();
+    if(e.repeat || stage!=='primed')return;
+    if(!fresh() || document.hidden || !document.hasFocus() || state.phase!=='READY')return release();
+    stage='running'; start=lastHold=now(); lastTicket=state.ticket;
+    selection=request+1;
+    show('첫 값 계산 중',picked.key+' 키를 유지해 줘.');controls();
+    const p=picked;
+    send('SELECT',',k='+state.ticket+',m='+p.m+',d='+p.d+',lo='+p.lo+',hi='+p.hi+',step='+p.step);
+  });
+  addEventListener('keyup',e=>{if(stage==='running' && e.code==='Key'+picked.key)release()});
+  for(const name of ['blur','pagehide'])addEventListener(name,release);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});
+  document.addEventListener('freeze',release);
+  controls();
+  port.bind(receive,tick,lost);
+}
+</script>
+<!-- PC_TRANSPORT -->
+<script>
+// Only the standalone page uses this visual exercise. The native tests
+// replace PC_TRANSPORT and exchange real C frames over local pipes.
+if(!window.sim){
+  let selection=0,begin=0,ticket=0,stopped=false,receive,tick;
+  const clock=()=>performance.now();
+  $('again').onclick=()=>location.reload();
+  $('source').textContent='화면 연습 · 로봇 연결 없음';
+  mount({
+    demo:true,now:clock,
+    send(text){
+      const q=Number(text.match(/,q=(\d+)/)[1]);
+      if(text.startsWith('PV,SELECT,')){selection=q;begin=clock()}
+      if(text.startsWith('PV,RELEASE,'))stopped=true;
+      receive({kind:'pv_ack',boot:1,session:1,q,accepted:true});
+    },
+    bind(rx,watch){receive=rx;tick=watch}
+  });
+  const loop=setInterval(()=>{
+    tick();
+    const age=clock()-begin;
+    const phase=!selection?'READY':stopped?'ABORTED':age<500?'RUNNING':age<650?'STOPPING':'PASS';
+    receive({kind:'pv_state',boot:1,session:1,owner:selection?1:0,sel:selection,
+      ticket:++ticket,phase,proposed:phase==='PASS'?plan().value:0,fresh:true,left:0,right:0});
+    if(!$('again').hidden)clearInterval(loop);
+  },50);
+}
+</script>
+</html>

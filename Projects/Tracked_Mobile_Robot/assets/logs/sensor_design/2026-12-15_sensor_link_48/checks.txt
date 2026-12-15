@@ -1,0 +1,146 @@
+SHA256 3d7f9ae8eea9008dd0d6d6ca9e907d46086cbe5966b37095526cd947e35e0202
+01dccbff032fbec124ddccb8fbd3e2a8c8266bd5021d2cd8915f4376d3069a7f Inc/main.h reviewed formatting/diagnostic
+d0902f57759673d9bd778d2baf3a243284d25a15c4ca96ec8021851ba02165f7 Inc/duty_uart.h exact
+33feb86cfc2ed7ac4a11bba4f8c7982a5fa00c2a39be50969450f4d52789f251 Src/main.c reviewed formatting/diagnostic
+026042f2ae2c41d6ac3abd8abdd6ef3df164defa973bd0915bbd408920948515 Src/uart_frame_parser.c exact
+9d7247a43d5627cd30f1c0cd8546c67b8f4407f03c3e925072999d0f9a5adcc5 Src/uart_mvp_protocol.c exact
+Preview OFF, ZERO_ONLY=0: W5 21 + control 22 + nonzero 6 = 49 PASS
+Preview OFF, ZERO_ONLY=1: W5 21 + control 22 + nonzero 6 = 49 PASS
+Preview ON: simultaneous diagnostic modes 1, 2, 3 refused by preprocessor
+Invalid switch, C1-only modes and missing STM UART rejected (4/4)
+Original control page unchanged: 57119 c462d4b7d05abf33dbd3bac320e18b2ec078f295b1d3ef9f376802cdcb2f1e35
+Preview-only page: 11889 6fe658c913b5fbd39153e3dd9475baffd4487e8c168ccc5b347714c5c48fa2f6
+Wire checks: 25 malformed or stale selections, 14 control cases PASS
+Timing tests with simulated port, followed by the separate 47 demo test
+8 invalid browser plan checks PASS
+UP_F               PASS        select/hold/release=1/5/0 계산 완료 · 정지 확인 +1‰ native_PWM=0/0
+UP_R               PASS        select/hold/release=1/5/0 계산 완료 · 정지 확인 −1‰ native_PWM=0/0
+DOWN_F             PASS        select/hold/release=1/5/0 계산 완료 · 정지 확인 +100‰ native_PWM=0/0
+DOWN_R             PASS        select/hold/release=1/5/0 계산 완료 · 정지 확인 −100‰ native_PWM=0/0
+RESTART_F          PASS        select/hold/release=1/5/0 계산 완료 · 정지 확인 +1‰ native_PWM=0/0
+RESTART_R          PASS        select/hold/release=1/5/0 계산 완료 · 정지 확인 −1‰ native_PWM=0/0
+upper_bound        PASS        select/hold/release=1/5/0 계산 완료 · 정지 확인 +150‰ native_PWM=0/0
+repeat             PASS        select/hold/release=1/5/0 계산 완료 · 정지 확인 +1‰ native_PWM=0/0
+bad_result         PASS        select/hold/release=1/5/1 결과 미확인 — native_PWM=0/0
+keyup              ABORTED     select/hold/release=1/1/1 중단 · 정지 확인 — native_PWM=0/0
+space              ABORTED     select/hold/release=1/1/1 중단 · 정지 확인 — native_PWM=0/0
+overlap            ABORTED     select/hold/release=1/1/1 중단 · 정지 확인 — native_PWM=0/0
+blur               ABORTED     select/hold/release=1/1/1 중단 · 정지 확인 — native_PWM=0/0
+pagehide           ABORTED     select/hold/release=1/1/1 중단 · 정지 확인 — native_PWM=0/0
+freeze             ABORTED     select/hold/release=1/1/1 중단 · 정지 확인 — native_PWM=0/0
+hidden             ABORTED     select/hold/release=1/1/1 중단 · 정지 확인 — native_PWM=0/0
+after_result       ABORTED     select/hold/release=1/5/1 중단 · 정지 확인 — native_PWM=0/0
+drop_ack           ABORTED     select/hold/release=1/0/0 중단 · 정지 확인 — native_PWM=0/0
+suspend            ABORTED     select/hold/release=1/1/1 중단 · 정지 확인 — native_PWM=0/0
+pwm_mismatch       ABORTED     select/hold/release=1/1/1 중단 · 정지 확인 — native_PWM=0/0
+wrong_round        ABORTED     select/hold/release=1/1/1 결과 미확인 — native_PWM=0/0
+wrong_ack          ABORTED     select/hold/release=1/0/1 결과 미확인 — native_PWM=0/0
+reopen             ABORTED     select/hold/release=1/1/0 연결 종료 — native_PWM=0/0
+lost               ABORTED     select/hold/release=1/1/0 연결 종료 — native_PWM=0/0
+stale_boot         ABORTED     select/hold/release=1/1/0 연결 종료 — native_PWM=0/0
+no_updates         ABORTED     select/hold/release=1/1/1 연결 종료 — native_PWM=0/0
+stop_ack_lost      UNCONFIRMED select/hold/release=1/7/0 정지 미확인 — native_PWM=0/0
+stop_tel_lost      UNCONFIRMED select/hold/release=1/7/1 정지 미확인 — native_PWM=0/0
+wrong_key          IDLE        select/hold/release=0/0/0 준비 가능 — native_PWM=0/0
+not_pressed        IDLE        select/hold/release=0/0/0 키 입력 대기 — native_PWM=0/0
+repeat_only        IDLE        select/hold/release=0/0/0 키 입력 대기 — native_PWM=0/0
+quick_tap          IDLE        select/hold/release=1/0/1 시작 취소 — native_PWM=0/0
+reject             IDLE        select/hold/release=1/0/1 결과 미확인 — native_PWM=0/0
+send_fail          IDLE        select/hold/release=1/0/0 연결 종료 — native_PWM=0/0
+Browser cases: 34 native outcomes: {'PASS': 9, 'ABORTED': 17, 'UNCONFIRMED': 2, 'IDLE': 6}
+Standalone demo PASS, no horizontal overflow at 375 px
+Chrome TCP loopback loop states 24 20 ms pump / 60 ms snapshots one SELECT + HOLD, PASS 계산 완료 · 정지 확인/+1‰
+Chrome TCP loopback cut states 24 20 ms pump / 60 ms snapshots one SELECT + HOLD, ABORTED 연결 종료/—
+ 500 ESP  <CAN><LF>
+ 600 ESP  <CAN><LF>DISARM,seq=70
+ 624 STM  ACK,seq=70,type=DISARM,t_ms=1602
+ 627 ESP  PING,seq=71
+ 633 STM  PONG,seq=71,t_ms=1629
+ 850 ESP  DUTY_SELECT,seq=72,arm=73
+ 853 STM  ACK,seq=72,type=DUTY_SELECT,t_ms=1853
+ 857 ESP  ARM,seq=73
+ 858 STM  ACK,seq=73,type=ARM,t_ms=1858
+ 861 ESP  CMD,seq=74,vx_mmps=0,w_mradps=0,timeout_ms=300
+ 866 STM  ACK,seq=74,type=CMD,t_ms=1866
+ 900 STM  TEL,t_ms=1900,state=ARMED,reason=NONE,command_age_ms=34,last_seq=74,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=1900,left_count=0,right_count=0,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+ 923 ESP  DUTY_START,seq=75,arm=73,mode=UP,dir=F,lo=70,hi=90,step=10
+ 929 STM  ACK,seq=75,type=DUTY_START,t_ms=1929
+1000 STM  TEL,t_ms=2000,state=ARMED,reason=NONE,command_age_ms=71,last_seq=75,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=2000,left_count=0,right_count=0,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+1043 ESP  DUTY_KEEP,seq=76,arm=73
+1046 STM  ACK,seq=76,type=DUTY_KEEP,t_ms=2046
+1100 STM  TEL,t_ms=2100,state=ARMED,reason=NONE,command_age_ms=54,last_seq=76,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=2100,left_count=0,right_count=0,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+1163 ESP  DUTY_KEEP,seq=77,arm=73
+1166 STM  ACK,seq=77,type=DUTY_KEEP,t_ms=2166
+1200 STM  TEL,t_ms=2200,state=ARMED,reason=NONE,command_age_ms=34,last_seq=77,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=2200,left_count=0,right_count=0,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+1300 STM  TEL,t_ms=2300,state=ARMED,reason=NONE,command_age_ms=134,last_seq=77,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=2300,left_count=0,right_count=0,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+1330 STM  DUTY_PREVIEW,arm=73,seq=77,proposed=70,t_ms=2330
+1335 ESP  <CAN><LF>DISARM,seq=78
+1337 STM  ACK,seq=78,type=DISARM,t_ms=2337
+1400 STM  TEL,t_ms=2400,state=DISARMED,reason=DISARM,command_age_ms=234,last_seq=78,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=2400,left_count=0,right_count=0,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+1423 ESP  terminal state reached
+loss=0    stop=1335 UPF                  PASS        reason=-                 writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+loss=0    stop=1335 UPR                  PASS        reason=-                 writes=7 keeps=2 result=1 first=-70 TEL=21 PWM=0/0
+loss=0    stop=1335 DOWNF                PASS        reason=-                 writes=7 keeps=2 result=1 first=90 TEL=21 PWM=0/0
+loss=0    stop=1335 DOWNR                PASS        reason=-                 writes=7 keeps=2 result=1 first=-90 TEL=21 PWM=0/0
+loss=0    stop=1335 RESTARTF             PASS        reason=-                 writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+loss=0    stop=1335 RESTARTR             PASS        reason=-                 writes=7 keeps=2 result=1 first=-70 TEL=21 PWM=0/0
+loss=0    stop=1335 early_close          PASS        reason=-                 writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+loss=0    stop=1335 limit                PASS        reason=-                 writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+loss=0    stop=1335 queue49              PASS        reason=-                 writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+loss=0    stop=1340 poll20               PASS        reason=-                 writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+loss=0    stop=0    no_selection         IDLE        reason=-                 writes=0 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+loss=850  stop=0    queue50              IDLE        reason=-                 writes=0 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+loss=1050 stop=1050 expired              ABORTED     reason=hold_timeout      writes=6 keeps=1 result=0 first=0 TEL=21 PWM=0/0
+loss=1050 stop=1050 silent               ABORTED     reason=hold_timeout      writes=6 keeps=1 result=0 first=0 TEL=21 PWM=0/0
+loss=990  stop=990  bad_frame_990        ABORTED     reason=owner_closed      writes=5 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+loss=990  stop=990  send_fail_990        ABORTED     reason=owner_closed      writes=5 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+loss=941  stop=960  gap_941              ABORTED     reason=owner_closed      writes=5 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+loss=999  stop=1000 gap_999              ABORTED     reason=owner_closed      writes=5 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+loss=1181 stop=1200 gap_1181             ABORTED     reason=owner_closed      writes=7 keeps=2 result=0 first=0 TEL=21 PWM=0/0
+loss=990  stop=990  rx_error             UNCONFIRMED reason=transport_lost    writes=5 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+loss=0    stop=1335 stop_ack_lost        UNCONFIRMED reason=stop_timeout      writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+loss=0    stop=1335 stop_tel_lost        UNCONFIRMED reason=stop_timeout      writes=7 keeps=2 result=1 first=70 TEL=13 PWM=0/0
+loss=0    stop=1335 stop_write           UNCONFIRMED reason=short_write       writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+loss=0    stop=1335 drop_stop            UNCONFIRMED reason=stop_timeout      writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+loss=950  stop=950  close_ack_950        UNCONFIRMED reason=owner_closed      writes=5 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+loss=951  stop=951  lost_tel_951         UNCONFIRMED reason=transport_lost    writes=5 keeps=0 result=0 first=0 TEL=9 PWM=0/0
+loss=850  stop=850  before_850           ABORTED     reason=owner_closed      writes=1 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+loss=850  stop=850  during_850           ABORTED     reason=owner_closed      writes=2 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+loss=857  stop=858  before_857           ABORTED     reason=owner_closed      writes=2 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+loss=857  stop=858  during_857           ABORTED     reason=owner_closed      writes=3 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+loss=861  stop=862  before_861           ABORTED     reason=owner_closed      writes=3 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+loss=861  stop=862  during_861           ABORTED     reason=owner_closed      writes=4 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+loss=923  stop=924  before_923           ABORTED     reason=owner_closed      writes=4 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+loss=923  stop=924  during_923           ABORTED     reason=owner_closed      writes=5 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+loss=1043 stop=1043 before_1043          ABORTED     reason=owner_closed      writes=5 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+loss=1043 stop=1043 during_1043          ABORTED     reason=owner_closed      writes=6 keeps=1 result=0 first=0 TEL=21 PWM=0/0
+loss=1163 stop=1163 before_1163          ABORTED     reason=owner_closed      writes=6 keeps=1 result=0 first=0 TEL=21 PWM=0/0
+loss=1163 stop=1163 during_1163          ABORTED     reason=owner_closed      writes=7 keeps=2 result=0 first=0 TEL=21 PWM=0/0
+loss=850  stop=0    close_850            IDLE        reason=-                 writes=0 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+loss=924  stop=924  close_924            ABORTED     reason=owner_closed      writes=5 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+loss=1336 stop=1335 close_1336           ABORTED     reason=owner_closed      writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+loss=1423 stop=1335 close_1423           ABORTED     reason=owner_closed      writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+close at 850..1423 ms: {'IDLE': 1, 'ABORTED': 573} sha256=9fa5bd5113642a143efb6b32d640f97c6ffa72e182a67869deb601100bb0c47c
+loss=850  stop=0    lost_850             IDLE        reason=-                 writes=0 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+loss=924  stop=924  lost_924             ABORTED     reason=transport_lost    writes=5 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+loss=1336 stop=1335 lost_1336            ABORTED     reason=transport_lost    writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+loss=1423 stop=1335 lost_1423            ABORTED     reason=transport_lost    writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+lost at 850..1423 ms: {'IDLE': 1, 'ABORTED': 573} sha256=f1b23e44372a44be3eedcbb155cc7de0fbd873e07212301a5507c713a37a0239
+loss=850  stop=0    release_850          IDLE        reason=-                 writes=0 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+loss=924  stop=924  release_924          ABORTED     reason=released          writes=5 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+loss=1336 stop=1335 release_1336         ABORTED     reason=released          writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+loss=1423 stop=1335 release_1423         ABORTED     reason=released          writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+release at 850..1423 ms: {'IDLE': 1, 'ABORTED': 573} sha256=02245acdece5634805c12fd46b66515ae34037a0b31e3d682381c4dcbcc36fc7
+loss=850  stop=850  manual_850           ABORTED     reason=manual_stop       writes=1 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+loss=924  stop=924  manual_924           ABORTED     reason=manual_stop       writes=5 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+loss=1336 stop=1335 manual_1336          ABORTED     reason=manual_stop       writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+loss=1423 stop=1335 manual_1423          ABORTED     reason=manual_stop       writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+manual at 850..1423 ms: {'ABORTED': 574} sha256=e3efc4ae7d0ecf363ca6d3146e9b551e90ca320f7d30606347653999e49f5760
+loss=0    stop=1335 other_850            PASS        reason=-                 writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+loss=0    stop=1335 other_924            PASS        reason=-                 writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+loss=0    stop=1335 other_1336           PASS        reason=-                 writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+loss=0    stop=1335 other_1423           PASS        reason=-                 writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+other at 850..1423 ms: {'PASS': 574} sha256=b240117906e15d8a8e81dbdcf8c98c11944f9c8a3cdfc9df65f38c804b73b16c
+Preview ON: 2908 outcomes as expected: {'PASS': 584, 'IDLE': 5, 'ABORTED': 2312, 'UNCONFIRMED': 7}
+Each preview run: 35 probes of ARM, CMD, PING, ticket, diagnostic HTTP. Legacy writes=0.
+PASS PC only. No MCU build, flash, Wi-Fi or hardware.

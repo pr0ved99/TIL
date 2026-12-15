@@ -47,14 +47,16 @@
 #define MOTOR_OUTPUT_PIN_TEST_ENABLED       0U
 #define MOTOR_FAULT_INJECTION_TEST_ENABLED  0U
 
-_Static_assert(TMR_SENSOR_LINK_BENCH_ENABLED == 0U || TMR_SENSOR_LINK_BENCH_ENABLED ==1U,
+_Static_assert(TMR_DUTY_BENCH_ENABLED == 0U || TMR_DUTY_BENCH_ENABLED == 1U,
+               "invalid duty bench setting");
+_Static_assert(TMR_SENSOR_LINK_BENCH_ENABLED == 0U || TMR_SENSOR_LINK_BENCH_ENABLED == 1U,
                "Invalid drive inhibit setting");
 _Static_assert(TMR_GYRO_STREAM_ENABLED == 0U || TMR_GYRO_STREAM_ENABLED == 1U,
                "Invalid gyro stream setting");
 _Static_assert(TMR_LINK_DIAGNOSTICS_ENABLED == 0U || TMR_LINK_DIAGNOSTICS_ENABLED == 1U,
                "Invalid link diagnostic setting");
 
-#if (TMR_SENSOR_LINK_BENCH_ENABLED || TMR_GYRO_STREAM_ENABLED || TMR_LINK_DIAGNOSTICS_ENABLED) && \
+#if (TMR_DUTY_BENCH_ENABLED || TMR_SENSOR_LINK_BENCH_ENABLED || TMR_GYRO_STREAM_ENABLED || TMR_LINK_DIAGNOSTICS_ENABLED) && \
     (TMR_ADC_BENCH_ENABLED || MOTOR_OUTPUT_PIN_TEST_ENABLED || MOTOR_FAULT_INJECTION_TEST_ENABLED)
 #error "Sensor link requires ADC and motor test off"
 #endif

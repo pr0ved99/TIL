@@ -7,7 +7,7 @@ import re
 import subprocess
 import tempfile
 
-from test_sensor_link_bench import HERE, CORE, MODULES, section
+from test_sensor_link_bench import HERE, CORE, MODULES, copy_parser_headers, section
 from encoder_count_esp_candidate import ESP, c_function, c_type
 
 ESP_STUBS = r'''
@@ -154,6 +154,7 @@ def prepare_stm(d, core=CORE, *, expected_bench=1):
     (d/'step.inc').write_text(section(src,'3').rstrip()[:-1])
     (d/'stm32f4xx_hal.h').touch()
     (d/'main.h').write_bytes((core/'Inc/main.h').read_bytes())
+    copy_parser_headers(core, d)
     assert expected_bench in (0, 1)
     assert f'#define TMR_SENSOR_LINK_BENCH_ENABLED {expected_bench}U' in (d/'main.h').read_text()
     for mod in MODULES:

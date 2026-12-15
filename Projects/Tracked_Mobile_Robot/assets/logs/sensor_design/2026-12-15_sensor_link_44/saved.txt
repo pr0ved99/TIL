@@ -1,0 +1,113 @@
+01dccbff032fbec124ddccb8fbd3e2a8c8266bd5021d2cd8915f4376d3069a7f Inc/main.h reviewed formatting/diagnostic
+d0902f57759673d9bd778d2baf3a243284d25a15c4ca96ec8021851ba02165f7 Inc/duty_uart.h exact
+33feb86cfc2ed7ac4a11bba4f8c7982a5fa00c2a39be50969450f4d52789f251 Src/main.c reviewed formatting/diagnostic
+026042f2ae2c41d6ac3abd8abdd6ef3df164defa973bd0915bbd408920948515 Src/uart_frame_parser.c exact
+9d7247a43d5627cd30f1c0cd8546c67b8f4407f03c3e925072999d0f9a5adcc5 Src/uart_mvp_protocol.c exact
+PASS preprocessed startup: stop_all, no motor_output_init, no undefined #if flags
+PASS bounded parser, invalid fields, NUL at each offset, 6 legacy frames.
+PASS 3 configuration rejections (invalid, combined, absent)
+idle            READY writes=3 selected=0 ARM_ACK=0 START_ACK=0 first=0 PWM=0/0 DISARMED
+no_selection    READY writes=3 selected=0 ARM_ACK=0 START_ACK=0 first=0 PWM=0/0 DISARMED
+selected        READY writes=3 selected=1 ARM_ACK=1 START_ACK=1 first=70 PWM=0/0 DISARMED
+retry           READY writes=4 selected=1 ARM_ACK=1 START_ACK=1 first=70 PWM=0/0 DISARMED
+pre_arm_stop    READY writes=3 selected=1 ARM_ACK=0 START_ACK=0 first=0 PWM=0/0 DISARMED
+lost            READY writes=3 selected=1 ARM_ACK=1 START_ACK=1 first=0 PWM=0/0 DISARMED
+mixed           READY writes=3 selected=1 ARM_ACK=1 START_ACK=1 first=0 PWM=0/0 DISARMED
+estop           READY writes=3 selected=1 ARM_ACK=1 START_ACK=1 first=0 PWM=0/0 FAULT
+disarm          READY writes=3 selected=1 ARM_ACK=1 START_ACK=1 first=0 PWM=0/0 DISARMED
+stop_split      READY writes=3 selected=1 ARM_ACK=1 START_ACK=1 first=0 PWM=0/0 DISARMED
+UP_F                    proposed=  70 closed_step=430 DISARMED
+UP_R                    proposed= -70 closed_step=430 DISARMED
+DOWN_F                  proposed=  90 closed_step=430 DISARMED
+DOWN_R                  proposed= -90 closed_step=430 DISARMED
+RESTART_F               proposed=  70 closed_step=430 DISARMED
+RESTART_R               proposed= -70 closed_step=430 DISARMED
+CRLF                    proposed=  70 closed_step=430 DISARMED
+full_length_seq         proposed=  70 closed_step=435 DISARMED
+arm_mismatch            proposed=   0 closed_step= 30 DISARMED
+seq_gap                 proposed=   0 closed_step= 30 DISARMED
+local_cap               proposed=   0 closed_step= 30 DISARMED
+full_range              proposed=   0 closed_step= 30 DISARMED
+bad_mode                proposed=   0 closed_step= 30 DISARMED
+embedded_nul            proposed=   0 closed_step= 30 DISARMED
+override                proposed=   0 closed_step= 31 DISARMED
+start_before_arm        proposed=   0 closed_step= 10 DISARMED
+missing_zero            proposed=   0 closed_step= 30 DISARMED
+zero_wrong_seq          proposed=   0 closed_step= 20 DISARMED
+unpermitted idle, blocked
+near_seq_wrap           proposed=   0 closed_step= 10 DISARMED
+keep_before_start       proposed=   0 closed_step= 30 DISARMED
+no_keep                 proposed=   0 closed_step=330 DISARMED
+ping_no_refresh         proposed=   0 closed_step=330 DISARMED
+deadline_300            proposed=   0 closed_step=330 DISARMED
+deadline_299            proposed=  70 closed_step=430 DISARMED
+split_late              proposed=   0 closed_step=330 DISARMED
+duplicate_keep          proposed=   0 closed_step=140 DISARMED
+skipped_keep            proposed=   0 closed_step=140 DISARMED
+other_arm               proposed=   0 closed_step=140 DISARMED
+plan_in_keep            proposed=   0 closed_step=140 DISARMED
+duplicate_start         proposed=   0 closed_step=140 DISARMED
+rearm                   proposed=   0 closed_step=140 DISARMED
+zero_during             proposed=   0 closed_step=140 DISARMED
+ordinary_forward        proposed=   0 closed_step=140 DISARMED
+ordinary_turn           proposed=   0 closed_step=140 DISARMED
+distance                proposed=   0 closed_step=140 DISARMED
+mixed_batch             proposed=   0 closed_step=140 DISARMED
+disarm                  proposed=   0 closed_step=140 DISARMED
+malformed               proposed=   0 closed_step=140 DISARMED
+line_overflow           proposed=   0 closed_step=142 DISARMED
+ring_overflow           proposed=   0 closed_step=140 DISARMED
+rx_error                proposed=   0 closed_step=140 DISARMED
+tx_error                proposed=   0 closed_step=140 DISARMED
+poll_gap                proposed=   0 closed_step=140 DISARMED
+movement                proposed=   0 closed_step=140 DISARMED
+permission_lost         proposed=   0 closed_step=140 DISARMED
+estop                   proposed=   0 closed_step=140 FAULT
+last_estop              proposed=   0 closed_step=430 FAULT
+last_stop               proposed=   0 closed_step=430 DISARMED
+queued_stop             proposed=   0 closed_step=431 DISARMED
+cancel_then_stop        proposed=   0 closed_step=430 DISARMED
+cancel_lf_then_stop     proposed=   0 closed_step=430 DISARMED
+cancel_only             proposed=   0 closed_step=430 DISARMED
+cancel_partial          proposed=   0 closed_step=430 DISARMED
+cancel_before_start     proposed=   0 closed_step= 29 DISARMED
+truncated_forever       proposed=   0 closed_step=450 DISARMED
+poll_age_20             proposed=  70 closed_step=449 DISARMED
+poll_age_21             proposed=   0 closed_step=450 DISARMED
+gap_with_keep           proposed=   0 closed_step=140 DISARMED
+partial_then_estop      proposed=   0 closed_step=432 FAULT
+partial_then_motion     proposed=   0 closed_step=435 DISARMED
+PASS 61 session cases. All timer compare writes = 0.
+PASS START: 58 two-part splits (3 ms).
+PASS KEEP: 23 two-part splits (3 ms).
+PASS DISARM: 13 two-part splits (3 ms).
+PASS CAN+LF+DISARM: 15 two-part splits (3 ms).
+PASS 24 SELECT two-part splits
+wrap idle, blocked
+near_wrap idle, blocked
+wrong_arm idle, blocked
+extra idle, blocked
+noncanonical idle, blocked
+partial idle, blocked
+selection_timeout       proposed=   0 closed_step=305 DISARMED
+late_arm                proposed=   0 closed_step=305 DISARMED
+select_twice            proposed=   0 closed_step=  7 DISARMED
+cancel_before_arm       proposed=   0 closed_step=  8 DISARMED
+stop_before_arm         proposed=   0 closed_step=  7 DISARMED
+change_before_arm       proposed=   0 closed_step=  7 DISARMED
+ordinary_before_zero    proposed=   0 closed_step= 20 DISARMED
+change_timeout          proposed=   0 closed_step= 20 DISARMED
+reset_during_trial      proposed=   0 closed_step=150 DISARMED
+select_during_trial     proposed=   0 closed_step=150 DISARMED
+step_1_UP_F             proposed=   1 closed_step=430 DISARMED
+step_1_UP_R             proposed=  -1 closed_step=430 DISARMED
+step_1_RESTART_F        proposed=   1 closed_step=430 DISARMED
+step_1_RESTART_R        proposed=  -1 closed_step=430 DISARMED
+step_1_DOWN_F           proposed= 100 closed_step=430 DISARMED
+step_1_DOWN_R           proposed=-100 closed_step=430 DISARMED
+limit_1                 proposed=   1 closed_step=430 DISARMED
+limit_150               proposed= 150 closed_step=430 DISARMED
+limit_151               proposed=   0 closed_step= 30 DISARMED
+PASS preview off: SELECT/START/KEEP rejected, PING answered
+PASS 88 WASD + 56 curve cases with preview off v24.19.0
+PASS saved source STM32 Core and ESP32 source unchanged

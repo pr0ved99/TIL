@@ -1,0 +1,59 @@
+TEL start 50 left 72 15780 15794 200 None None 245.0 15795 2 200 200
+TEL start 50 right 75 15780 15794 200 900 1200 15.0 15795 0 40 200
+TEL start 60 left 86 16644 16663 200 None None 440 16664 3 270 200
+TEL start 60 right 90 16644 16663 200 None None 270 16664 3 180 200
+TEL reduce 50 left 72 17892 17911 None None None 350 17912 0 160 200
+TEL reduce 50 right 75 17892 17911 None None None 200 17912 0 110 200
+TEL reduce 40 left 58 18727 18746 None None None 210 18747 0 -20 200
+TEL reduce 40 right 60 18727 18746 None 500 500 0 18747 0 -10 200
+01dccbff032fbec124ddccb8fbd3e2a8c8266bd5021d2cd8915f4376d3069a7f Inc/main.h reviewed formatting/diagnostic
+d0902f57759673d9bd778d2baf3a243284d25a15c4ca96ec8021851ba02165f7 Inc/duty_uart.h exact
+33feb86cfc2ed7ac4a11bba4f8c7982a5fa00c2a39be50969450f4d52789f251 Src/main.c reviewed formatting/diagnostic
+026042f2ae2c41d6ac3abd8abdd6ef3df164defa973bd0915bbd408920948515 Src/uart_frame_parser.c exact
+9d7247a43d5627cd30f1c0cd8546c67b8f4407f03c3e925072999d0f9a5adcc5 Src/uart_mvp_protocol.c exact
+proof 0 tail_ms 100 cps_only RESTART 1 ABORTED points 2 HOLD 17 plan_ms None 중단 · 정지 확인 point_mismatch []
+proof 0 tail_ms 200 count_only RESTART 1 ABORTED points 2 HOLD 17 plan_ms None 중단 · 정지 확인 point_timeout []
+01dccbff032fbec124ddccb8fbd3e2a8c8266bd5021d2cd8915f4376d3069a7f Inc/main.h reviewed formatting/diagnostic
+d0902f57759673d9bd778d2baf3a243284d25a15c4ca96ec8021851ba02165f7 Inc/duty_uart.h exact
+33feb86cfc2ed7ac4a11bba4f8c7982a5fa00c2a39be50969450f4d52789f251 Src/main.c reviewed formatting/diagnostic
+026042f2ae2c41d6ac3abd8abdd6ef3df164defa973bd0915bbd408920948515 Src/uart_frame_parser.c exact
+9d7247a43d5627cd30f1c0cd8546c67b8f4407f03c3e925072999d0f9a5adcc5 Src/uart_mvp_protocol.c exact
+proof 1 tail_ms 100 rolling UP 1 PASS points 101 HOLD 842 plan_ms 100901 계산 완료 · 정지 확인 - []
+proof 1 tail_ms 100 rolling UP -1 PASS points 101 HOLD 842 plan_ms 100901 계산 완료 · 정지 확인 - []
+proof 1 tail_ms 100 rolling DOWN 1 PASS points 101 HOLD 842 plan_ms 100901 계산 완료 · 정지 확인 - []
+proof 1 tail_ms 100 rolling DOWN -1 PASS points 101 HOLD 842 plan_ms 100901 계산 완료 · 정지 확인 - []
+proof 1 tail_ms 100 rolling RESTART 1 PASS points 200 HOLD 1254 plan_ms 150401 계산 완료 · 정지 확인 - []
+proof 1 tail_ms 100 rolling RESTART -1 PASS points 200 HOLD 1254 plan_ms 150401 계산 완료 · 정지 확인 - []
+proof 1 tail_ms 0 rolling RESTART 1 PASS points 4 HOLD 28 plan_ms 3201 계산 완료 · 정지 확인 - []
+proof 1 tail_ms 5 rolling RESTART 1 PASS points 4 HOLD 28 plan_ms 3211 계산 완료 · 정지 확인 - []
+proof 1 tail_ms 20 rolling RESTART 1 PASS points 4 HOLD 28 plan_ms 3241 계산 완료 · 정지 확인 - []
+proof 1 tail_ms 25 rolling RESTART 1 PASS points 4 HOLD 28 plan_ms 3251 계산 완료 · 정지 확인 - []
+proof 1 tail_ms 200 rolling RESTART 1 PASS points 4 HOLD 31 plan_ms 3601 계산 완료 · 정지 확인 - []
+proof 1 tail_ms 500 rolling RESTART 1 PASS points 4 HOLD 36 plan_ms 4201 계산 완료 · 정지 확인 - []
+proof 1 tail_ms 1595 rolling RESTART 1 PASS points 4 HOLD 54 plan_ms 6391 계산 완료 · 정지 확인 - []
+proof 1 tail_ms 100 count_only RESTART -1 PASS points 4 HOLD 29 plan_ms 3401 계산 완료 · 정지 확인 - []
+proof 1 tail_ms 100 cps_only RESTART -1 PASS points 4 HOLD 29 plan_ms 3401 계산 완료 · 정지 확인 - []
+proof 1 tail_ms 100 rollback RESTART -1 PASS points 4 HOLD 29 plan_ms 3401 계산 완료 · 정지 확인 - []
+proof 1 tail_ms 100 quiet_wrap RESTART -1 PASS points 4 HOLD 29 plan_ms 3400 계산 완료 · 정지 확인 - []
+proof 1 tail_ms 100 poll20 RESTART -1 PASS points 4 HOLD 30 plan_ms 3402 계산 완료 · 정지 확인 - []
+proof 1 tail_ms 100 left_only RESTART -1 PASS points 4 HOLD 29 plan_ms 3401 계산 완료 · 정지 확인 - []
+proof 1 tail_ms 100 right_only RESTART -1 PASS points 4 HOLD 29 plan_ms 3401 계산 완료 · 정지 확인 - []
+proof 1 tail_ms 100 fragment RESTART 1 PASS points 4 HOLD 29 plan_ms 3402 계산 완료 · 정지 확인 - []
+proof 1 tail_ms 1600 rolling RESTART 1 ABORTED points 2 HOLD 29 plan_ms None 중단 · 정지 확인 not_still [(5330, 7, 0)]
+proof 1 tail_ms 2000 rolling RESTART 1 ABORTED points 2 HOLD 29 plan_ms None 중단 · 정지 확인 not_still [(5330, 7, 0)]
+proof 1 tail_ms 100 quiet_duplicate RESTART 1 ABORTED points 2 HOLD 15 plan_ms None 중단 · 정지 확인 invalid_quiet []
+proof 1 tail_ms 100 quiet_arm RESTART 1 ABORTED points 2 HOLD 15 plan_ms None 중단 · 정지 확인 invalid_quiet []
+proof 1 tail_ms 100 quiet_index RESTART 1 ABORTED points 2 HOLD 15 plan_ms None 중단 · 정지 확인 invalid_quiet []
+proof 1 tail_ms 100 quiet_since RESTART 1 ABORTED points 2 HOLD 15 plan_ms None 중단 · 정지 확인 invalid_quiet []
+proof 1 tail_ms 100 quiet_missing RESTART 1 ABORTED points 2 HOLD 17 plan_ms None 중단 · 정지 확인 model_guard [(3830, 2, 0)]
+proof 1 tail_ms 100 echo_missing RESTART 1 ABORTED points 2 HOLD 17 plan_ms None 중단 · 정지 확인 model_guard [(3830, 2, 0)]
+proof 1 tail_ms 100 rebound RESTART 1 ABORTED points 2 HOLD 15 plan_ms None 중단 · 정지 확인 model_guard [(3680, 2, 0)]
+proof 1 tail_ms 100 echo_bad RESTART 1 ABORTED points 2 HOLD 16 plan_ms None 중단 · 정지 확인 ack_mismatch []
+proof 1 tail_ms 500 rest_release RESTART -1 ABORTED points 2 HOLD 13 plan_ms None 중단 · 정지 확인 released []
+proof 1 tail_ms 100 no_restart RESTART -1 ABORTED points 3 HOLD 21 plan_ms None 중단 · 정지 확인 no_start [(4330, 9, 1)]
+proof 1 tail_ms 100 no_right RESTART 1 ABORTED points 1 HOLD 8 plan_ms None 중단 · 정지 확인 no_start [(2830, 9, 2)]
+proof 1 tail_ms 100 stall_right UP 1 ABORTED points 2 HOLD 15 plan_ms None 중단 · 정지 확인 stopped [(3630, 10, 2)]
+proof 1 tail_ms 100 tail_loss UP 1 ABORTED points 1 HOLD 13 plan_ms None 중단 · 정지 확인 motion_unknown [(3330, 11, 2)]
+proof 1 tail_ms 100 stop_ack_lost RESTART 1 UNCONFIRMED points 4 HOLD 31 plan_ms None 정지 미확인 stop_timeout []
+proof 1 tail_ms 100 stop_tel_lost RESTART 1 UNCONFIRMED points 4 HOLD 30 plan_ms None 정지 미확인 released []
+Verified 2 baseline reproductions + 38 with receipt {'PASS': 21, 'ABORTED': 15, 'UNCONFIRMED': 2}

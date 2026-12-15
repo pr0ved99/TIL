@@ -1,5 +1,23 @@
 # ESP32 Wi-Fi · STM UART 상태와 방향 제어
 
+## 12/16 · SENSOR-LINK-53 · 좌우 선택과 재출발
+
+실제 PWM 시험판이다. 상한 100‰, 양쪽·왼쪽·오른쪽 선택, 단계별 감소를 지원한다. 사용자 빌드와 제공 화면 18,529바이트가 일치했다. VS Code 렌치 출력 경로는 §~/.cache/tmr/esp32_wifi_link/build§다.
+
+다음 화면은 페이지를 다시 불러온다. 연결 종료 시 자동 재개하지 않는다. 일반 TEL 수신과 시험 상태를 별도로 본다. 현재 일반 조종은 사용할 수 없다.
+
+[검증 55](../../docs/verification/55_Lifted_Duty_2026-12-16_ko.md) · [실측 기록](../../assets/logs/sensor_design/2026-12-16_sensor_link_53/README.md) · [좌우 비교 PDF](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_53_ko.pdf)
+
+## 이전 회차 기록
+
+## 12/16 · SENSOR-LINK-52 공중 듀티 시험
+
+**실제 PWM이 활성화돼 있다.** 일반 조종과 첫 계산 전용 안내는 이전 버전의 기록이다. 시험 상한은 100‰(10%)다. 공중 전진에서 연속 감소 100→60‰와 정지 후 재출발 60~75‰를 확인했다. 02시 13분에 USB 인식과 플래시가 복구됐다. 현재 ESP32는 `/dev/ttyACM1`, STM32는 `/dev/ttyACM0`다. 재연결 시에는 VS Code의 ESP32 `by-id` 경로를 우선한다. [시험 기록과 빌드 경로](../../assets/logs/sensor_design/2026-12-16_sensor_link_52/README.md)
+
+02시 25분 설치한 [17,400바이트 화면](../../assets/logs/sensor_design/2026-12-16_sensor_link_52/finish_served.txt)은 전환 수와 최종 판정을 구분한다. 마지막 유지·해제 응답과 별도 PASS, 좌우 출력 및 속도 0을 대조한다. 시험 종료 후 도착한 요청은 계속 거절한다. PC에서 83건을 확인했다. 실제 종료 화면 대조는 다음 공중 후진 시험에 남아 있다.
+
+현재 노트북에서 VS Code 렌치는 `~/.cache/tmr/esp32_wifi_link/build`에 출력한다. 같은 폴더를 쓰는 ESP-IDF 터미널 빌드 명령은 `idf.py -B "$HOME/.cache/tmr/esp32_wifi_link/build" build`다. 프로젝트 안의 `build/`에는 이전 화면이 남아 있다.
+
 ## 12/15 · 저속 시험 화면 빌드 완료
 
 현재 저장본은 PAGE에 정지 출발·출력 하향 선택을 추가했다. 브라우저에서 JS를 실행하고 기존 ESP32 제어권 검사와 UART를 사용한다. 새 화면은 **플래시 전**이다. 실물에서 확인한 기존 WASD·곡선 키와 구분한다.

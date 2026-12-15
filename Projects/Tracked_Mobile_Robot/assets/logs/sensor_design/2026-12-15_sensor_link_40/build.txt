@@ -1,0 +1,13 @@
+20:30:07 **** Incremental Build of configuration Debug for project stm32_uart_mvp ****
+20:30:08 Build Finished. 0 errors, 0 warnings. (took 798ms)
+Core/Src/duty_trial.o: ../Core/Src/duty_trial.c ../Core/Inc/duty_trial.h
+Link input duty_trial.o confirmed. --gc-sections enabled.
+duty_trial_begin present in ARM object, discarded by linker, absent from ELF
+duty_trial_update present in ARM object, discarded by linker, absent from ELF
+duty_trial_cancel present in ARM object, discarded by linker, absent from ELF
+1e42befc225a5fe56c9dd897c9ce477029151dceb0d7f973ecc7edb75fd55bde  duty_trial.c
+a7b7f03eeb0a447fd1f5a7b427558e0c93a299f5b12019cbbed98b96bbef1d15  duty_trial.h
+28ab66c1c6e85c41fa767be75919924533bf85356a08b9fb2321cabf3cf7bded  duty_trial.o
+ae2bf1bd62086eaec82426a2139b19e211adce360aac6406bd55c2e7ea146940  stm32_uart_mvp.elf
+bdd0ab1db944127947c0d12da47a8e3fabfe612348d2a8604cd26bae8b7c20cb  stm32_uart_mvp.map
+7ca0b9a41ee5eb49213958854d164f326ede13f2541560443cd1fcc794490908  stm32_uart_mvp.build.log

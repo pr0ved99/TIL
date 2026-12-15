@@ -1,5 +1,15 @@
 # Tracked Mobile Robot Project Memory
 
+## 12/16 · SENSOR-LINK-53 · 판단 기준
+
+시험은 정지 출발과 연속 유지, 개별과 동시 구동을 분리한다. 1000‰는 환산 기준이고 공중 시험 상한은 100‰다. 65‰에서 시작한 단계별 재출발은 전진 좌 59·우 60‰, 후진 좌 56·우 60‰까지 확인했다. 연속 감속은 전진 좌 50·우 53‰, 후진 좌 55·우 53‰까지 1초를 채웠다. 왼쪽 전진은 100‰에서 시작해 매번 정지한 뒤 48‰까지 53번 출발했다. 47‰에서는 0.5초간 2카운트로 중단했다. 앞서 65‰와 75‰에도 출발하지 못한 경우가 있어 보장 최솟값은 정하지 않았다.
+
+S0 잠금·S1 OFF, LiPo·BX100 분리, 두 보드 USB 전원만 유지, JP5 U5V·보드용 2핀 두 개 분리, 양쪽 궤도 정지. 브라우저 재연결과 ARM 직후 무효 표본, 정지 확인 지연부터 PC에서 점검한다. 실물은 오른쪽 전진 100→45‰ 단계별 감소가 남았다. 공중에서 관측한 경계를 지상 Nav2 설정에 사용하지 않는다.
+
+[검증 55](docs/verification/55_Lifted_Duty_2026-12-16_ko.md) · [실측 기록](assets/logs/sensor_design/2026-12-16_sensor_link_53/README.md) · [좌우 비교 PDF](07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_53_ko.pdf)
+
+## 이전 회차 기록
+
 **12/15 마감**　ESP32가 제공하는 화면에서 JS를 실행하는 주체는 PC 브라우저다. STM32 PWM 상한과 PID는 유지한다. 다음은 전원 경로 확인과 사용자 ESP32 플래시 후 무구동 확인이다.
 
 [21~35회차 결과와 한계](docs/verification/54_ROOM02_and_Low_Speed_Build_2026-12-15_ko.md) · [PCB 수령·검수](docs/verification/51_RevA3_First_Board_Inspection_ko.md) · [일정](docs/plans/2026-11-27_TMR_Daily_Plan_ko.md)

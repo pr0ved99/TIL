@@ -1,0 +1,62 @@
+21:48:28 **** Incremental Build of configuration Debug for project stm32_uart_mvp ****
+21:48:29 Build Finished. 0 errors, 0 warnings. (took 744ms)
+ELF mtime 2026-12-15 21:48:29 KST. Cortex-M4, --gc-sections.
+text	   data	    bss	    dec	    hex	filename
+  59808	    220	  11112	  71140	  115e4	stm32_uart_mvp.elf
+
+Build inputs
+5 edited files match saved.txt (LF-normalized SHA-256).
+main.o linked, 45 dependency timestamps <= object <= ELF
+uart_mvp_protocol.o linked, 43 dependency timestamps <= object <= ELF
+duty_trial.o linked, 2 dependency timestamps <= object <= ELF
+uart_frame_parser.o linked, 4 dependency timestamps <= object <= ELF
+motor_output.o linked, 36 dependency timestamps <= object <= ELF
+Unchanged duty_trial.c, duty_trial.h, duty_trial.o match SENSOR-LINK-40.
+
+ELF static inspection
+motor_output_init discarded by linker, absent from ELF
+HAL_TIM_PWM_Start discarded by linker, absent from ELF
+main -> 8002cca:	f000 fffb 	bl	8003cc4 <MX_TIM4_Init>
+MX_TIM4_Init -> 8003d48:	f007 fce3 	bl	800b712 <HAL_TIM_PWM_Init>
+main -> 80032c6:	f000 f961 	bl	800358c <motor_output_stop_all>
+main -> 80033dc:	f003 fa0e 	bl	80067fc <uart_mvp_process>
+uart_mvp_process -> 80068fe:	f7ff fc5d 	bl	80061bc <handle_line>
+handle_line -> 80061e6:	f7ff fea9 	bl	8005f3c <preview_intercept>
+preview_intercept -> 800601c:	f7fe fb88 	bl	8004730 <duty_uart_parse>
+preview_intercept -> 8006036:	f7ff fe9f 	bl	8005d78 <preview_message>
+preview_message -> 8005e80:	f7fb f95d 	bl	800113e <duty_trial_begin>
+preview_message -> 8005ede:	f7fb fb41 	bl	8001564 <duty_trial_update>
+uart_mvp_process -> 8006952:	f7ff fbaf 	bl	80060b4 <preview_poll>
+preview_poll -> 800611e:	f7fb fa21 	bl	8001564 <duty_trial_update>
+preview_poll -> 80060e6:	f7ff fcd1 	bl	8005a8c <preview_close>
+preview_poll -> 8006166:	f7ff fc91 	bl	8005a8c <preview_close>
+preview_close -> 8005aa8:	f7fb faae 	bl	8001008 <duty_trial_cancel>
+preview_close -> 8005aac:	f7fd fd6e 	bl	800358c <motor_output_stop_all>
+preview_poll -> 8006190:	f7fe fea8 	bl	8004ee4 <uart_sendf>
+No direct motor_output_set* calls from preview_* or motor_output_pin_test_process.
+Ordinary drive code still linked: motor_output_set_raw, motor_output_set_signed
+20002468 00000002 b preview_first_permille
+Local cap before duty_trial_begin: movs	r2, #150	@ 0x96
+ 8005e7e:	482c      	ldr	r0, [pc, #176]	@ (8005f30 <preview_message+0x1b8>)
+ 8005e80:	f7fb f95d 	bl	800113e <duty_trial_begin>
+[   3e4]  DUTY_SELECT
+[   3cc]  DUTY_START
+[   3d8]  DUTY_KEEP
+[   87c]  PREVIEW_BLOCKED
+[   88c]  DUTY_PREVIEW,arm=%lu,seq=%lu,proposed=%d,t_ms=%lu\n
+
+No board access, no flashing or pin measurements.
+SHA-256 (raw bytes)
+2cc34a485167b5226b8a1ccbf8539026e98d39e31e51dabd5689316538fa20ad  main.h
+d0902f57759673d9bd778d2baf3a243284d25a15c4ca96ec8021851ba02165f7  duty_uart.h
+8dda66f742e5a93b698345ac34fb67139dc9f44dd8ebc783f26838bcc80a88d5  main.c
+026042f2ae2c41d6ac3abd8abdd6ef3df164defa973bd0915bbd408920948515  uart_frame_parser.c
+9d7247a43d5627cd30f1c0cd8546c67b8f4407f03c3e925072999d0f9a5adcc5  uart_mvp_protocol.c
+8b14b6b74dc943f3449066bbb17680bb0ec25d1bd59176a6b91b6415ba46dc26  main.o
+c61127f85eced173f91899b98c71e68f85032fa32d20113c73fbf61913631012  uart_mvp_protocol.o
+28ab66c1c6e85c41fa767be75919924533bf85356a08b9fb2321cabf3cf7bded  duty_trial.o
+127c1cfb4d812a7e13e9c7096dff887f0f92b81f90267faddb065a265786be99  uart_frame_parser.o
+cd12942350b36b01bf406cebe0dd51304f793a10bdf7c9a02c990d3159d801aa  motor_output.o
+061161bd78888333b345751ee4a615b7761004bd0cc00b8969926a0ab7b3264c  stm32_uart_mvp.elf
+d9bda41700e2b748553540bac8dfa29c5529677c0e3e2373c9d4e26739477f80  stm32_uart_mvp.map
+f078aa48224cbfa2fcca7c85b1a3e924b8d18d0c9a29d5c7bb87fd8d10b005d4  stm32_uart_mvp.build.log

@@ -1,5 +1,13 @@
 # Handoff Notes
 
+## 12/16 · SENSOR-LINK-53 · 현재 공중 구동 시험판
+
+[현재 상태](CURRENT_SESSION_CONTEXT.md) · [재개 지시](NEXT_SESSION_START_PROMPT.md)　브라우저 재연결과 ARM 직후 무효 표본, 정지 확인 지연부터 PC에서 점검한다. 실물은 오른쪽 전진 100→45‰ 단계별 감소가 남았다.
+
+[검증 55](../verification/55_Lifted_Duty_2026-12-16_ko.md) · [실측 기록](../../assets/logs/sensor_design/2026-12-16_sensor_link_53/README.md) · [좌우 비교 PDF](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_53_ko.pdf)
+
+## 이전 회차 기록
+
 **12/15 마감**　SENSOR-LINK-35 빌드 완료, 플래시 전이다. 전원은 분리한 채 실제 USB 전원 경로부터 확인한다.
 
 [21~35회차 결과와 한계](../verification/54_ROOM02_and_Low_Speed_Build_2026-12-15_ko.md) · [PCB 수령·검수](../verification/51_RevA3_First_Board_Inspection_ko.md) · [일정](../plans/2026-11-27_TMR_Daily_Plan_ko.md)

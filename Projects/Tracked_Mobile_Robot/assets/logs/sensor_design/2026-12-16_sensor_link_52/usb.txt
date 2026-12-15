@@ -1,0 +1,14 @@
+2026-12-16T01:14:00+09:00 usb 3-1.3: USB disconnect, device number 4
+2026-12-16T01:14:01+09:00 usb 3-1.3: new full-speed USB device number 5 using xhci_hcd
+2026-12-16T01:14:01+09:00 usb 3-1.3: Product: STM32 STLink
+2026-12-16T01:14:01+09:00 cdc_acm 3-1.3:1.2: ttyACM1: USB ACM device
+2026-12-16T01:16:33+09:00 usb 3-1: USB disconnect, device number 2
+2026-12-16T01:16:33+09:00 usb 3-1.2: USB disconnect, device number 3
+2026-12-16T01:16:33+09:00 usb 3-1: clear tt 1 (9021) error -71
+2026-12-16T01:16:33+09:00 usb 3-1.3: USB disconnect, device number 5
+2026-12-16T01:16:35+09:00 usb 3-1: new high-speed USB device number 6 using xhci_hcd
+2026-12-16T01:16:35+09:00 usb 3-1.2: new full-speed USB device number 7 using xhci_hcd
+2026-12-16T01:16:35+09:00 cdc_acm 3-1.2:1.0: ttyACM0: USB ACM device
+2026-12-16T01:16:35+09:00 usb 3-1.3: new full-speed USB device number 8 using xhci_hcd
+2026-12-16T01:16:35+09:00 usb 3-1.3: Product: STM32 STLink
+2026-12-16T01:16:36+09:00 cdc_acm 3-1.3:1.2: ttyACM1: USB ACM device

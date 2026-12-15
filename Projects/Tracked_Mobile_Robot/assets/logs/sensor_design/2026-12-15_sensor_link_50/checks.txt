@@ -1,0 +1,46 @@
+01dccbff032fbec124ddccb8fbd3e2a8c8266bd5021d2cd8915f4376d3069a7f Inc/main.h reviewed formatting/diagnostic
+d0902f57759673d9bd778d2baf3a243284d25a15c4ca96ec8021851ba02165f7 Inc/duty_uart.h exact
+33feb86cfc2ed7ac4a11bba4f8c7982a5fa00c2a39be50969450f4d52789f251 Src/main.c reviewed formatting/diagnostic
+026042f2ae2c41d6ac3abd8abdd6ef3df164defa973bd0915bbd408920948515 Src/uart_frame_parser.c exact
+9d7247a43d5627cd30f1c0cd8546c67b8f4407f03c3e925072999d0f9a5adcc5 Src/uart_mvp_protocol.c exact
+normal UP 1 PASS points 101 HOLD 841 plan_ms 100801 계산 완료 · 정지 확인 - []
+normal UP -1 PASS points 101 HOLD 841 plan_ms 100801 계산 완료 · 정지 확인 - []
+normal DOWN 1 PASS points 101 HOLD 841 plan_ms 100801 계산 완료 · 정지 확인 - []
+normal DOWN -1 PASS points 101 HOLD 841 plan_ms 100801 계산 완료 · 정지 확인 - []
+normal RESTART 1 PASS points 200 HOLD 1171 plan_ms 140401 계산 완료 · 정지 확인 - []
+normal RESTART -1 PASS points 200 HOLD 1171 plan_ms 140401 계산 완료 · 정지 확인 - []
+tick_wrap DOWN -1 PASS points 5 HOLD 41 plan_ms 4800 계산 완료 · 정지 확인 - []
+poll20 RESTART 1 PASS points 8 HOLD 52 plan_ms 6002 계산 완료 · 정지 확인 - []
+fragment DOWN 1 PASS points 4 HOLD 33 plan_ms 3802 계산 완료 · 정지 확인 - []
+limit RESTART -1 PASS points 2 HOLD 16 plan_ms 1801 계산 완료 · 정지 확인 - []
+rest_release RESTART -1 ABORTED points 2 HOLD 13 plan_ms None 중단 · 정지 확인 released []
+no_both UP -1 ABORTED points 1 HOLD 8 plan_ms None 중단 · 정지 확인 no_start [(2830, 9, 3)]
+no_restart RESTART -1 ABORTED points 3 HOLD 20 plan_ms None 중단 · 정지 확인 no_start [(4230, 9, 1)]
+keyup UP 1 ABORTED points 2 HOLD 15 plan_ms None 중단 · 정지 확인 released []
+blur UP 1 ABORTED points 2 HOLD 15 plan_ms None 중단 · 정지 확인 released []
+space UP 1 ABORTED points 2 HOLD 15 plan_ms None 중단 · 정지 확인 released []
+frozen UP 1 ABORTED points 2 HOLD 15 plan_ms None 연결 종료 released []
+lost UP 1 ABORTED points 2 HOLD 15 plan_ms None 연결 종료 transport_lost []
+ui_corrupt UP 1 ABORTED points 2 HOLD 12 plan_ms None 결과 미확인 released []
+skip UP 1 ABORTED points 1 HOLD 13 plan_ms None 중단 · 정지 확인 point_timeout []
+number UP 1 ABORTED points 1 HOLD 13 plan_ms None 중단 · 정지 확인 point_mismatch []
+value UP 1 ABORTED points 1 HOLD 13 plan_ms None 중단 · 정지 확인 point_mismatch []
+duplicate UP 1 ABORTED points 2 HOLD 13 plan_ms None 중단 · 정지 확인 point_mismatch []
+point_arm UP 1 ABORTED points 1 HOLD 13 plan_ms None 중단 · 정지 확인 point_mismatch []
+point_time UP 1 ABORTED points 1 HOLD 13 plan_ms None 중단 · 정지 확인 point_mismatch []
+no_right UP 1 ABORTED points 1 HOLD 8 plan_ms None 중단 · 정지 확인 no_start [(2830, 9, 2)]
+stall_right UP 1 ABORTED points 2 HOLD 15 plan_ms None 중단 · 정지 확인 stopped [(3630, 10, 2)]
+reverse_left UP 1 ABORTED points 2 HOLD 13 plan_ms None 중단 · 정지 확인 reverse [(3335, 8, 1)]
+late_encoder UP 1 ABORTED points 2 HOLD 17 plan_ms None 중단 · 정지 확인 model_guard [(3750, 2, 0)]
+late_rx UP 1 ABORTED points 2 HOLD 17 plan_ms None 중단 · 정지 확인 uart_error []
+late_ack_loss UP 1 ABORTED points 2 HOLD 16 plan_ms None 중단 · 정지 확인 ack_timeout []
+tel_lost UP 1 ABORTED points 2 HOLD 15 plan_ms None 중단 · 정지 확인 stale_tel []
+false_pwm UP 1 ABORTED points 0 HOLD 2 plan_ms None 중단 · 정지 확인 bad_tel []
+result_lost UP 1 ABORTED points 5 HOLD 42 plan_ms None 중단 · 정지 확인 no_result []
+bad_abort UP 1 ABORTED points 1 HOLD 8 plan_ms None 중단 · 정지 확인 invalid_abort [(2830, 9, 2)]
+stop_ack_lost UP 1 UNCONFIRMED points 5 HOLD 43 plan_ms None 정지 미확인 stop_timeout []
+stop_tel_lost UP 1 UNCONFIRMED points 5 HOLD 42 plan_ms None 정지 미확인 released []
+late_estop UP 1 UNCONFIRMED points 2 HOLD 18 plan_ms None 정지 미확인 fault []
+Verified 38 {'PASS': 10, 'ABORTED': 25, 'UNCONFIRMED': 3} PWM=0/0 in mock HAL
+Six full plans: 804 points, 600 levels, 204 zeros
+a052b5fcb32b686e6734cfcbff0a43683cf2b145513b50a93746bca168196c5c sequence.csv

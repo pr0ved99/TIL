@@ -1,0 +1,4 @@
+ACK 120 ms 시험 완료 · 정지 확인 18 transitions
+HOLD 60 ms 보드 완료 · 정지 확인 18 transitions
+RELEASE 120 ms 보드 완료 · 정지 확인 18 transitions
+EXPIRED 120 ms 중단 · 정지 확인 18 transitions

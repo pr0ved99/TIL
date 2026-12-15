@@ -1,0 +1,55 @@
+normal_up         proposed=  70 permille   mock PWM=0/0   final=DISARMED
+normal_down       proposed=  90 permille   mock PWM=0/0   final=DISARMED
+normal_restart    proposed=  70 permille   mock PWM=0/0   final=DISARMED
+normal_reverse_up proposed= -70 permille   mock PWM=0/0   final=DISARMED
+normal_reverse_down proposed= -90 permille   mock PWM=0/0   final=DISARMED
+normal_reverse_restart proposed= -70 permille   mock PWM=0/0   final=DISARMED
+over_cap          proposed=   0 permille   mock PWM=0/0   final=DISARMED
+prior_arm         proposed=   0 permille   mock PWM=0/0   final=DISARMED
+estop             proposed=   0 permille   mock PWM=0/0   final=FAULT
+disarm            proposed=   0 permille   mock PWM=0/0   final=DISARMED
+forward           proposed=   0 permille   mock PWM=0/0   final=DISARMED
+yaw               proposed=   0 permille   mock PWM=0/0   final=DISARMED
+distance          proposed=   0 permille   mock PWM=0/0   final=DISARMED
+wrong_timeout     proposed=   0 permille   mock PWM=0/0   final=DISARMED
+duplicate         proposed=   0 permille   mock PWM=0/0   final=DISARMED
+rearm             proposed=   0 permille   mock PWM=0/0   final=DISARMED
+mixed             proposed=   0 permille   mock PWM=0/0   final=DISARMED
+moving            proposed=   0 permille   mock PWM=0/0   final=DISARMED
+bad_frame         proposed=   0 permille   mock PWM=0/0   final=DISARMED
+tx_fault          proposed=   0 permille   mock PWM=0/0   final=DISARMED
+rx_error          proposed=   0 permille   mock PWM=0/0   final=DISARMED
+gap               proposed=   0 permille   mock PWM=0/0   final=DISARMED
+lost              proposed=   0 permille   mock PWM=0/0   final=DISARMED
+ping_only         proposed=   0 permille   mock PWM=0/0   final=DISARMED
+last_disarm       proposed=   0 permille   mock PWM=0/0   final=DISARMED
+last_estop        proposed=   0 permille   mock PWM=0/0   final=FAULT
+partial           proposed=   0 permille   mock PWM=0/0   final=DISARMED
+queued            proposed=   0 permille   mock PWM=0/0   final=DISARMED
+late_zero         proposed=   0 permille   mock PWM=0/0   final=DISARMED
+stale_zero        proposed=   0 permille   mock PWM=0/0   final=DISARMED
+PASS 30 native simulation cases, STM source unchanged.
+baddfbba8b641969b7897c578a5378b851d341fbe71c3ec9f2f84fd1fdb1cbe0 03_Firmware/stm32_uart_mvp/Core/Inc/uart_frame_parser.h
+11d2465cab13b7aec796a52779645dcf49973e3528f2c7f9336c01731e68bf33 03_Firmware/stm32_uart_mvp/Core/Src/uart_frame_parser.c
+50a0fad3a68b08d30868c342b3076eb7ca82f54a26fbf0abba94cb14ea621140 03_Firmware/stm32_uart_mvp/Core/Inc/ring_buffer.h
+3fa2b28e93e7ba987642d86fedf3a55e5cbf2fb9a1d020561987e6aa94586ed6 03_Firmware/stm32_uart_mvp/Core/Src/ring_buffer.c
+5ff2e88772ade6550c784a77815eb87b71521108653186addb41b366a95c3312 03_Firmware/stm32_uart_mvp/Core/Inc/distance_move.h
+f1c7c73ef8e007173e028344e2934aa916f9df214dd6eec596391a7a6986c354 03_Firmware/stm32_uart_mvp/Core/Src/distance_move.c
+cfb62905f935f2e27d10b8bd0a88da60e80fd584e3e3097368c2bd5513aaa7fd 03_Firmware/stm32_uart_mvp/Core/Inc/drive_command_mapper.h
+3b2482dbfe1de99420e0927bcb8e7517ade9b616a02cbcef564656bf2616bef5 03_Firmware/stm32_uart_mvp/Core/Src/drive_command_mapper.c
+6ddb104e8cf273ae06931881bf3043a3a07128be34bd97c25f83968a765f6064 03_Firmware/stm32_uart_mvp/Core/Inc/encoder_speed.h
+06f2223b2e2c09864a783ee7f8fff70e246721c5717933e64e3cc96b4dbff908 03_Firmware/stm32_uart_mvp/Core/Src/encoder_speed.c
+35bc18e22579f6c44e8f6082b46bb63230d3e424875ceea752f5cb5d4d2a2390 03_Firmware/stm32_uart_mvp/Core/Inc/motor_output.h
+360cf8aeed68f0419cee2fa6d2ea2a511a56eae71376fe5749f97006f0edca70 03_Firmware/stm32_uart_mvp/Core/Src/motor_output.c
+58fc274a4198716eb761753f31dd9ea6af42913d3c6b994ef56204c67db298de 03_Firmware/stm32_uart_mvp/Core/Inc/uart_mvp_protocol.h
+a1d086fa4a855a5cf210588dc7fa9aae55f34370ada68e4159dd5b0fd96de4b2 03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c
+38e8ced60f6a5a9f29e45137849f574077f88267c51afa06604e74e8c223e4e5 03_Firmware/stm32_uart_mvp/Core/Inc/main.h
+ff49230a13a982fb465c70f9b22186fc771b28286f91a8bb6ded1417143fc7e0 03_Firmware/stm32_uart_mvp/Core/Src/main.c
+a7b7f03eeb0a447fd1f5a7b427558e0c93a299f5b12019cbbed98b96bbef1d15 03_Firmware/stm32_uart_mvp/Core/Inc/duty_trial.h
+1e42befc225a5fe56c9dd897c9ce477029151dceb0d7f973ecc7edb75fd55bde 03_Firmware/stm32_uart_mvp/Core/Src/duty_trial.c
+21c7eb6a8b5aae55778c7fd8e304c63479f21cb9f120f4df1a647d89d176b26c 03_Firmware/tests/sensor_link_host_fixture.c
+ad07accacc5c6aae2fa8377a787458e22fe1271521012db821c2e5385003f33f 03_Firmware/tests/test_sensor_link_wifi.py
+10ae5c093641cd65e6cd55cd33ee39232fb95684ab3b5d6269659e1e51d49649 03_Firmware/tests/test_sensor_link_bench.py
+1dded35481cd5bc1b42d6359c0e1283f7f5093dbb945ea368f1203e4712bd5c8 assets/logs/sensor_design/2026-12-15_sensor_link_41/host.c
+e8bf495d01738fd3dff31da49239ae9d02efcf39f0dfef0538f198b19c388335 assets/logs/sensor_design/2026-12-15_sensor_link_41/uart_preview.inc
+041ca5aca347c4151f42a3de8e8a8b5855a3dc8af76a1e9e4cf96111a884c393 assets/logs/sensor_design/2026-12-15_sensor_link_41/check_uart.py

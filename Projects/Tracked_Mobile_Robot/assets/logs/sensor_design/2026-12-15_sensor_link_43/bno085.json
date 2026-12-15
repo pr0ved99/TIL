@@ -1,0 +1,278 @@
+{
+  "mode": "saved",
+  "normalized_main_sha256": "2aeb99f51108f9f68af965b40f6268e72a1cf87515dab27a7d1c29d371a81a7e",
+  "passed": 30,
+  "scope": "Mock PC HAL. No device I/O. All times simulated.",
+  "cases": [
+    {
+      "case": "cold",
+      "result": "OK",
+      "resets": 0,
+      "sets": 1,
+      "samples": 13,
+      "reads": 3,
+      "mock_boot_ms": 193
+    },
+    {
+      "case": "reverse",
+      "result": "OK",
+      "resets": 0,
+      "sets": 1,
+      "samples": 13,
+      "reads": 3,
+      "mock_boot_ms": 143
+    },
+    {
+      "case": "streaming",
+      "result": "OK",
+      "resets": 0,
+      "sets": 1,
+      "samples": 13,
+      "reads": 1,
+      "mock_boot_ms": 11
+    },
+    {
+      "case": "just_before",
+      "result": "OK",
+      "resets": 0,
+      "sets": 1,
+      "samples": 13,
+      "reads": 1,
+      "mock_boot_ms": 505
+    },
+    {
+      "case": "edge",
+      "result": "OK",
+      "resets": 0,
+      "sets": 1,
+      "samples": 13,
+      "reads": 1,
+      "mock_boot_ms": 506
+    },
+    {
+      "case": "empty",
+      "result": "first_packet_timeout",
+      "resets": 0,
+      "sets": 0,
+      "samples": 0,
+      "reads": 1,
+      "mock_boot_ms": 500
+    },
+    {
+      "case": "read_failed",
+      "result": "first_read_fail",
+      "resets": 0,
+      "sets": 0,
+      "samples": 0,
+      "reads": 1,
+      "mock_boot_ms": 96
+    },
+    {
+      "case": "bad_size",
+      "result": "ready_packet_format",
+      "resets": 0,
+      "sets": 0,
+      "samples": 0,
+      "reads": 1,
+      "mock_boot_ms": 96
+    },
+    {
+      "case": "init_error",
+      "result": "init_failed",
+      "resets": 0,
+      "sets": 0,
+      "samples": 0,
+      "reads": 2,
+      "mock_boot_ms": 82
+    },
+    {
+      "case": "partial",
+      "result": "ready_timeout",
+      "resets": 0,
+      "sets": 0,
+      "samples": 0,
+      "reads": 2,
+      "mock_boot_ms": 1000
+    },
+    {
+      "case": "duplicate",
+      "result": "ready_timeout",
+      "resets": 0,
+      "sets": 0,
+      "samples": 0,
+      "reads": 3,
+      "mock_boot_ms": 1000
+    },
+    {
+      "case": "normal",
+      "result": "OK",
+      "resets": 1,
+      "sets": 1,
+      "samples": 13,
+      "reads": 3,
+      "mock_boot_ms": 658
+    },
+    {
+      "case": "retry_edge",
+      "result": "OK",
+      "resets": 1,
+      "sets": 1,
+      "samples": 13,
+      "reads": 3,
+      "mock_boot_ms": 1018
+    },
+    {
+      "case": "wrap",
+      "result": "OK",
+      "resets": 1,
+      "sets": 1,
+      "samples": 13,
+      "reads": 3,
+      "mock_boot_ms": 658
+    },
+    {
+      "case": "stale_before_advert",
+      "result": "OK",
+      "resets": 1,
+      "sets": 1,
+      "samples": 13,
+      "reads": 4,
+      "mock_boot_ms": 664
+    },
+    {
+      "case": "stale_only",
+      "result": "reset_advert_timeout",
+      "resets": 1,
+      "sets": 0,
+      "samples": 0,
+      "reads": 1,
+      "mock_boot_ms": 1000
+    },
+    {
+      "case": "no_advert",
+      "result": "reset_advert_timeout",
+      "resets": 1,
+      "sets": 0,
+      "samples": 0,
+      "reads": 2,
+      "mock_boot_ms": 1000
+    },
+    {
+      "case": "stale_after_advert",
+      "result": "ready_timeout",
+      "resets": 1,
+      "sets": 0,
+      "samples": 0,
+      "reads": 2,
+      "mock_boot_ms": 1500
+    },
+    {
+      "case": "new_advert",
+      "result": "OK",
+      "resets": 1,
+      "sets": 1,
+      "samples": 13,
+      "reads": 5,
+      "mock_boot_ms": 670
+    },
+    {
+      "case": "lost_ready",
+      "result": "ready_timeout",
+      "resets": 1,
+      "sets": 0,
+      "samples": 0,
+      "reads": 4,
+      "mock_boot_ms": 1500
+    },
+    {
+      "case": "missing_irq",
+      "result": "reset_int_timeout",
+      "resets": 1,
+      "sets": 0,
+      "samples": 0,
+      "reads": 0,
+      "mock_boot_ms": 1000
+    },
+    {
+      "case": "reset_nack",
+      "result": "reset_tx_fail",
+      "resets": 1,
+      "sets": 0,
+      "samples": 0,
+      "reads": 0,
+      "mock_boot_ms": 500
+    },
+    {
+      "case": "write_timeout",
+      "result": "reset_tx_fail",
+      "resets": 1,
+      "sets": 0,
+      "samples": 0,
+      "reads": 0,
+      "mock_boot_ms": 600
+    },
+    {
+      "case": "bus_busy",
+      "result": "reset_tx_fail",
+      "resets": 1,
+      "sets": 0,
+      "samples": 0,
+      "reads": 0,
+      "mock_boot_ms": 500
+    },
+    {
+      "case": "retry_bad_size",
+      "result": "ready_packet_format",
+      "resets": 1,
+      "sets": 0,
+      "samples": 0,
+      "reads": 1,
+      "mock_boot_ms": 646
+    },
+    {
+      "case": "retry_first_read",
+      "result": "first_read_fail",
+      "resets": 1,
+      "sets": 0,
+      "samples": 0,
+      "reads": 1,
+      "mock_boot_ms": 646
+    },
+    {
+      "case": "retry_ready_read",
+      "result": "ready_read_fail",
+      "resets": 1,
+      "sets": 0,
+      "samples": 0,
+      "reads": 2,
+      "mock_boot_ms": 652
+    },
+    {
+      "case": "retry_init_error",
+      "result": "init_failed",
+      "resets": 1,
+      "sets": 0,
+      "samples": 0,
+      "reads": 3,
+      "mock_boot_ms": 658
+    },
+    {
+      "case": "set_nack",
+      "result": "set_tx_fail",
+      "resets": 1,
+      "sets": 1,
+      "samples": 0,
+      "reads": 3,
+      "mock_boot_ms": 658
+    },
+    {
+      "case": "silent",
+      "result": "no_report_1s",
+      "resets": 1,
+      "sets": 1,
+      "samples": 0,
+      "reads": 3,
+      "mock_boot_ms": 658
+    }
+  ]
+}

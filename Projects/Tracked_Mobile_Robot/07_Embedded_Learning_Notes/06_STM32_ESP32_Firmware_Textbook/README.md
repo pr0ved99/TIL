@@ -1,5 +1,17 @@
 # STM32·ESP32 로봇 펌웨어 교과서
 
+## 12/16 · SENSOR-LINK-53 · 같은 65‰로 어느 쪽이 더 빨랐을까?
+
+후진을 유지할 때 왼쪽 220, 오른쪽 270 CPS였다. 속도 차이는 +50 CPS다. 매번 멈춰서 다시 출발하면 왼쪽 56‰, 오른쪽 60‰까지 출발했다. 한쪽이 빨리 돈다는 관찰만으로 출발 출력을 정하면 안 되는 이유다.
+
+1. PDF에서 전진과 후진 곡선이 교차하는 구간을 찾아본다.
+2. [오른쪽 정지 기록](../../assets/logs/sensor_design/2026-12-16_sensor_link_53/stop.csv)에서 14번 PWM이 0일 때 CPS가 바로 0인지 확인한다.
+3. [판정 코드](../../03_Firmware/stm32_uart_mvp/Core/Src/duty_trial.c)에서 §no_start§와 §stopped§가 갈리는 조건을 설명해 본다.
+
+기존 Sensor_Link 교재와 HTML은 당시 무구동 실습을 보존한다.
+
+[검증 55](../../docs/verification/55_Lifted_Duty_2026-12-16_ko.md) · [실측 기록](../../assets/logs/sensor_design/2026-12-16_sensor_link_53/README.md) · [좌우 비교 PDF](Duty_53_ko.pdf)
+
 ## 12/15 보충 실습 · 같은 50 mm/s에서 무엇이 달라질까?
 
 [회전 유지 그래프](../../assets/logs/sensor_design/2026-12-14_sensor_link_33/speed.png) · [조종 화면](../../assets/logs/sensor_design/2026-12-15_sensor_link_35/preview.png) · [코드](../../assets/logs/sensor_design/2026-12-15_sensor_link_35/low_speed.js)

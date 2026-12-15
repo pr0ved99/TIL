@@ -1,0 +1,5 @@
+STM saved mapper: all 201 straight requests at cap 150 match; cap 1000 rejected, request cleared
+STM saved mapper: pure turn -200/+200 and mixed +50/+150 unchanged
+ESP saved ACTIVE TEL validator: both directions allow 0..200 and reject 201..1001 with nonzero vx
+PC candidate: independent per-run limit 0..1000, both signs, equal raw duty, excess rejected
+No physical output, firmware edit or actuation test.

@@ -1,5 +1,13 @@
 # Embedded Learning Notes
 
+## 12/16 · SENSOR-LINK-53 · 출발과 유지가 다른 이유
+
+[펌웨어 교과서 보충 실습](06_STM32_ESP32_Firmware_Textbook/README.md)에서 좌우 실측 곡선, 출발 실패, 정지 확인 기한을 살펴본다.
+
+[검증 55](../docs/verification/55_Lifted_Duty_2026-12-16_ko.md) · [실측 기록](../assets/logs/sensor_design/2026-12-16_sensor_link_53/README.md) · [좌우 비교 PDF](06_STM32_ESP32_Firmware_Textbook/Duty_53_ko.pdf)
+
+## 이전 회차 기록
+
 **12/15 마감**　정지에서 50으로 시작한 경우와 이미 회전 중 50으로 낮춘 경우를 비교한다. 같은 요청에서 다른 결과가 나올 수 있다.
 
 [저속 실습](06_STM32_ESP32_Firmware_Textbook/README.md) · [21~35회차 결과와 한계](../docs/verification/54_ROOM02_and_Low_Speed_Build_2026-12-15_ko.md) · [PCB 수령·검수](../docs/verification/51_RevA3_First_Board_Inspection_ko.md) · [일정](../docs/plans/2026-11-27_TMR_Daily_Plan_ko.md)

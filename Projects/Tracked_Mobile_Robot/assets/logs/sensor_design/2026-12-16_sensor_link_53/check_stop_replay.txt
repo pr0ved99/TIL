@@ -1,0 +1,2 @@
+run02.jsonl.gz ABORTED 중단 · 정지 확인 왼쪽 회전 멈춤 · 엔코더 next_hidden False arm_locked True
+run03.jsonl.gz UNCONFIRMED 정지 미확인 오른쪽 회전 멈춤 · 엔코더 · 정지 근거 부족 · 재시도 금지 next_hidden True arm_locked True

@@ -1,0 +1,9 @@
+mode,request_mmps,side,pwm_permille,first_tel,last_tel,start_pair_ms,first_gap_after_500_ms,third_quiet_ms,tail_median_cps,zero_tel,delta_at_100_ms,cps_at_100_ms,first_quiet_ms
+start,50,left,72,15780,15794,200,,,245.0,15795,2,200,200
+start,50,right,75,15780,15794,200,900,1200,15.0,15795,0,40,200
+start,60,left,86,16644,16663,200,,,440,16664,3,270,200
+start,60,right,90,16644,16663,200,,,270,16664,3,180,200
+reduce,50,left,72,17892,17911,,,,350,17912,0,160,200
+reduce,50,right,75,17892,17911,,,,200,17912,0,110,200
+reduce,40,left,58,18727,18746,,,,210,18747,0,-20,200
+reduce,40,right,60,18727,18746,,500,500,0,18747,0,-10,200

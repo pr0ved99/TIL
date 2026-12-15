@@ -1,0 +1,17 @@
+PC only: user saved pair
+PASS 6 direction/profile combinations, 1%p and 0.1%p increments with simulated rotation
+PASS bounds, start, stall, feedback, stale inputs, cancellation, no resume, rest and wrap
+PASS classifier replay start 50, TEL 15780..15794: 15792 1 STOPPED
+PASS classifier replay start 60, TEL 16644..16663: CLEAR
+PASS classifier replay 100 to 50, TEL 17885..17911: CLEAR
+PASS classifier replay 100 to 40, TEL 18720..18746: 18732 1 STOPPED
+1e42befc225a5fe56c9dd897c9ce477029151dceb0d7f973ecc7edb75fd55bde 03_Firmware/stm32_uart_mvp/Core/Src/duty_trial.c
+a7b7f03eeb0a447fd1f5a7b427558e0c93a299f5b12019cbbed98b96bbef1d15 03_Firmware/stm32_uart_mvp/Core/Inc/duty_trial.h
+090ee8b34f27ee0fbfa80e7afd2104d3ff60fe9fe7be133215c883462a74f25b 03_Firmware/tests/duty_trial_candidate/test_host.c
+6954ac3af81993fcdf5060f94dd281c8cc97f21f5a38386b06a3de67bd00dd35 03_Firmware/tests/duty_trial_candidate/check.py
+4135bd614f25fe3103fb75881c4c56dd47ea8fec12b0b3163daf6cdc9cee8685 assets/logs/sensor_design/2026-12-15_sensor_link_38/direct.jsonl.gz
+Review saved changes in duty_trial.h
+check.py --saved exit 1: exact-text review required.
+Manual review: header comments, whitespace, final LF. C source matches byte for byte.
+GCC -std=c11 -E -P -dD -x c: only difference after preprocessing is one space between { and DUTY_UP.
+PASS reviewed saved pair on native PC. No board build, flash or hardware test.

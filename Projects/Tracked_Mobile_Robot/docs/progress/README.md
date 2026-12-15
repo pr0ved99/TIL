@@ -1,10 +1,46 @@
 # 진행 기록
 
-**12/15 마감**　실물 위치 추적과 ROOM-02 기록부터 35회차 사용자 빌드까지 정리했다. 다음은 ESP32 플래시 전 전원 구성 확인이다.
+## 12/16 · SENSOR-LINK-53 · [12월 16일 진행일지](2026-12-16_progress.md)
+
+공중에서 좌우를 따로 구동해 출발과 유지 조건을 대조했다. 브라우저 재연결과 ARM 직후 무효 표본, 정지 확인 지연부터 PC에서 점검한다. 실물은 오른쪽 전진 100→45‰ 단계별 감소가 남았다.
+
+[검증 55](../verification/55_Lifted_Duty_2026-12-16_ko.md) · [실측 기록](../../assets/logs/sensor_design/2026-12-16_sensor_link_53/README.md) · [좌우 비교 PDF](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_53_ko.pdf)
+
+## 이전 회차 기록
+
+**12/16 · SENSOR-LINK-52**　[저속 듀티 시험](../../assets/logs/sensor_design/2026-12-16_sensor_link_52/README.md)　STM32·ESP32 모두 실제 PWM 시험판으로 교체했다. 공중 고정 전용으로 연속 증가·감소와 정지 후 재출발을 지원한다. 상한은 100‰(10%)다. 이전 첫 계산 전용 절차를 사용하지 않는다.
+
+**12/16 새벽 · SENSOR-LINK-51**　[진행일지](2026-12-16_progress.md) · [실측 재분석과 PC 결과](../../assets/logs/sensor_design/2026-12-16_sensor_link_51/README.md)　출발과 유지 판정을 구분했다. 마지막 움직임부터 정지 대기를 세도록 PC 모형을 수정하고 40건을 검사했다. 실물은 49회차 상태다.
+
+**12/15 밤 · SENSOR-LINK-50**　[전진·후진 100단계 PC 검증](../../assets/logs/sensor_design/2026-12-15_sensor_link_50/README.md)　연속 증가·감소와 정지 후 재출발 등 여섯 계획의 전환 804개를 화면과 모의 UART에서 대조했다. 미출발 때 0.5초 만에 중단되므로 출발과 유지 조건을 따로 확인한다. 실물은 49회차의 첫 계산 전용 상태다.
+
+**12/15 밤 · SENSOR-LINK-49**　[실물에서 첫 듀티 +1‰ 계산과 해제 확인](../../assets/logs/sensor_design/2026-12-15_sensor_link_49/README.md)　사용자가 두 보드를 플래시했다. 전진 증가 한 회차에서 첫 값 +1‰를 확인했다. PWM 보고값은 계속 0이었고 궤도도 정지했다. 현재는 첫 계산 전용 펌웨어다.
+
+**12/15 저녁 · SENSOR-LINK-48**　[48회차 PC 검증](../../assets/logs/sensor_design/2026-12-15_sensor_link_48/README.md) · [검사 출력](../../assets/logs/sensor_design/2026-12-15_sensor_link_48/checks.txt) · [입력 위치와 완성 코드](../../03_Firmware/tests/esp_duty_firmware_candidate/README.md)　일반 제어 98건과 시험 모드 2,908건이 예상과 일치했다. 실제 내장 화면으로 PC에서 계산 완료와 연결 종료를 확인했다. [저장본 검사](../../assets/logs/sensor_design/2026-12-15_sensor_link_48/saved.txt)도 통과했다. [사용자 ESP-IDF 빌드와 BIN 검사](../../assets/logs/sensor_design/2026-12-15_sensor_link_48/build.txt)까지 확인했다.
+
+**12/15 저녁 · SENSOR-LINK-47**　[47회차 PC 검증](../../assets/logs/sensor_design/2026-12-15_sensor_link_47/README.md) · [검사 출력](../../assets/logs/sensor_design/2026-12-15_sensor_link_47/checks.txt)　브라우저와 C 모형 연동 34건, 메시지 39건, 화면 설정 8건이 모두 예상과 일치했다. 해제 승인과 새 정지 표본을 확인한 뒤에만 첫 값을 표시했다. 다음은 ESP32 시험 전용 화면과 통신 코드 입력안이다.
+
+**12/15 저녁 · SENSOR-LINK-46**　[46회차 PC 검증](../../assets/logs/sensor_design/2026-12-15_sensor_link_46/README.md) · [검사 출력](../../assets/logs/sensor_design/2026-12-15_sensor_link_46/checks.txt)　시험 탭 종료·통신 단절·입력 해제 시 허가 철회와 재연결 후 재시작 차단을 확인했다. 관찰 탭 종료는 시험에 영향을 주지 않았다. 시험 모드 2,908건과 기존 제어 98건이 예상과 일치했다. 다음은 브라우저 입력과 결과 표시의 PC 검증이다.
+
+**12/15 저녁 · SENSOR-LINK-45**　[45회차 PC 검증](../../assets/logs/sensor_design/2026-12-15_sensor_link_45/README.md) · [실행 원본](../../assets/logs/sensor_design/2026-12-15_sensor_link_45/checks.txt)　첫 계산값과 해제 후 새 정지 표본을 함께 확인했다. 387건 모두 예상과 일치했다. 다음은 ESP32에서 일반 조종·진단과 시험의 UART 사용을 분리하고 연결이 끊길 때 시험 허가 철회를 PC에서 검증하는 단계다.
+
+**12/15 저녁 · [SENSOR-LINK-44](../../assets/logs/sensor_design/2026-12-15_sensor_link_44/README.md)**　[STM32 입력안](../../03_Firmware/tests/duty_preview_candidate/README.md)에서 듀티 시험을 따로 선택하고 PWM을 시작하지 않은 채 첫 값만 계산했다. [저장본 검사](../../assets/logs/sensor_design/2026-12-15_sensor_link_44/saved.txt) 통과. [Debug 빌드와 ELF 검사](../../assets/logs/sensor_design/2026-12-15_sensor_link_44/build.txt) 오류·경고 0건. 다음은 ESP32 시험 송수신을 PC에서 확인한다.
+
+**12/15 저녁 · [SENSOR-LINK-43](../../assets/logs/sensor_design/2026-12-15_sensor_link_43/README.md)**　PC에서 기동 DISARM과 시험 중 해제를 구분했다. 기동 10건 통과. 다음은 일반 조종과 시험 선택을 분리하는 STM32 무출력 연결부 설계다.
+
+**12/15 저녁 · [SENSOR-LINK-42](../../assets/logs/sensor_design/2026-12-15_sensor_link_42/README.md)**　듀티 시험 시작·유지 명령과 기존 DISARM을 PC에서 검증했다. 회차 61건·분할 수신 109건 통과. [저장본 검사](../../assets/logs/sensor_design/2026-12-15_sensor_link_42/saved.txt)도 통과했다. [사용자 Debug 빌드](../../assets/logs/sensor_design/2026-12-15_sensor_link_42/build.txt) 오류·경고 0건.
+
+**12/15 저녁 · [SENSOR-LINK-41](../../assets/logs/sensor_design/2026-12-15_sensor_link_41/README.md)**　[사용자 Debug 빌드](../../assets/logs/sensor_design/2026-12-15_sensor_link_40/build.txt) 오류·경고 0건. 미호출 함수는 최종 ELF에서 제외됐다. PC 무출력 검사 30건 통과. 다음은 시험 전용 UART 명령 설계다.
+
+**12/15 저녁 · [SENSOR-LINK-40](../../assets/logs/sensor_design/2026-12-15_sensor_link_40/README.md)**　[39회차 상한 검토](../../assets/logs/sensor_design/2026-12-15_sensor_link_39/README.md) 이후 STM32 시험 순서와 중단 판정을 PC에서 확인했다. [두 파일 저장본 검사](../../assets/logs/sensor_design/2026-12-15_sensor_link_40/saved.txt)까지 완료했다. 다음은 무출력 통합 검토다.
+
+**12/15 저녁 · [SENSOR-LINK-38](../../assets/logs/sensor_design/2026-12-15_sensor_link_38/README.md)**　공중 전진에서 정지 출발 60·감속 100 → 50은 양쪽 회전 유지, 정지 출발 50·감속 100 → 40은 오른쪽 정체. 다음은 PC에서 한쪽 미출발과 회전 중 정체를 구분하는 검사다.
 
 [12/15 진행일지](2026-12-15_progress.md) · [21~35회차 결과와 한계](../verification/54_ROOM02_and_Low_Speed_Build_2026-12-15_ko.md) · [PCB 수령·검수](../verification/51_RevA3_First_Board_Inspection_ko.md) · [일정](../plans/2026-11-27_TMR_Daily_Plan_ko.md)
 
 ### 회차별 기록
+
+**12/15 저녁 · [SENSOR-LINK-37](../../assets/logs/sensor_design/2026-12-15_sensor_link_37/README.md)**　[36회차 플래시와 잠금](../../assets/logs/sensor_design/2026-12-15_sensor_link_36/README.md)에 이어 무구동으로 저속 선택·취소를 확인했다. 다음은 저속 출발과 회전 유지 실측 준비다.
 
 **12/15 새벽 · [SENSOR-LINK-35](../../assets/logs/sensor_design/2026-12-15_sensor_link_35/README.md)**　[ESP32 저속 시험 화면](../../assets/logs/sensor_design/2026-12-15_sensor_link_35/preview.png) · [교체 코드](../../assets/logs/sensor_design/2026-12-15_sensor_link_35/PAGE.c.txt)　PC에서 정상 24개 조합과 중단·오류 45개를 확인했다. 사용자가 PAGE를 반영했고 저장본 PC 검사를 통과했다. ESP-IDF 빌드 성공, 앱 파티션 12% 여유. 플래시와 실물 시험은 남았다.
 

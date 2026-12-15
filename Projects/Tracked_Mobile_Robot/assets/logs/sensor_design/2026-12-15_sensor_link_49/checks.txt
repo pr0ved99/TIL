@@ -1,0 +1,36 @@
+USB after STM reset: enc 121 imu OK 121 gyro 121 t_ms 156 12156
+HTTP stopped 5 STM ms 9666100 9667300
+HTTP stopped 10 STM ms 7400 10000
+HTTP stopped 6 STM ms 74600 76100
+ESP boot changed. HTTP PAGE matches reviewed firmware.
+locked WS status 51 unique TEL 31 pv_state 50 phases {'WAIT': 50}
+Trial: RUNNING through PASS 729.3 ms, 6 unique ARMED TEL; DISARM 40436884
+PASS +1 permille. Reported PWM zero throughout; CPS zero during trial.
+23:24:28.890 TEL FAULT ESTOP_ACTIVE 40436877 False
+23:24:28.961 PV WAIT  0 0 True
+23:25:22.710 TEL FAULT ESTOP_LATCHED 40436877 False
+23:26:21.951 PV WAIT  0 0 False
+23:26:22.190 TEL FAULT ESTOP_LATCHED 40436877 True
+23:26:22.371 TEL DISARMED BOOT 0 False
+23:26:22.371 PV READY  0 0 True
+23:29:44.053 PV RUNNING  1 0 True
+23:29:44.183 TEL ARMED NONE 40436879 False
+23:29:44.243 TEL ARMED NONE 40436880 False
+23:29:44.354 TEL ARMED NONE 40436881 False
+23:29:44.482 TEL ARMED NONE 40436882 False
+23:29:44.542 TEL ARMED NONE 40436883 False
+23:29:44.723 PV STOPPING  1 0 True
+23:29:44.782 TEL DISARMED DISARM 40436884 False
+23:29:44.782 PV PASS  1 1 True
+23:30:11.813 TEL FAULT ESTOP_ACTIVE 40436884 False
+Observed interval (s) 428.423
+ESP boot IDs 1
+STM resets 1
+Status 7160 unique TEL 4288
+Skipped TEL numbers 0
+Stale reports 3
+Reported speed, PWM, CPS {(0, 0, 0, 0, 0, 0): 7156, (0, 0, 0, 0, -10, 0): 2, (0, 0, 0, 0, 10, 0): 2}
+Counts {('0', '0'): 4311, ('-1', '0'): 1476, ('1', '0'): 1373}
+Drop / err {(0, 0): 7160}
+Preview 7158 phase / proposal {('WAIT', 0): 1895, ('READY', 0): 3372, ('RUNNING', 0): 11, ('STOPPING', 0): 1, ('PASS', 1): 1879}
+Preview PWM {(0, 0): 7158}

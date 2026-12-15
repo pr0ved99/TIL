@@ -1,0 +1,274 @@
+{
+  "all": {
+    "start": "2026-12-15T18:39:45.576+09:00",
+    "end": "2026-12-15T18:44:04.398+09:00",
+    "reports": 4309,
+    "unique_tel": 2588,
+    "tel_skipped": 0,
+    "tel_regressions": 0,
+    "esp_boot_ids": [
+      4122518481
+    ],
+    "states": [
+      [
+        "DISARMED",
+        "BOOT"
+      ],
+      [
+        "FAULT",
+        "ESTOP_ACTIVE"
+      ],
+      [
+        "FAULT",
+        "ESTOP_LATCHED"
+      ]
+    ],
+    "last_seq_values": [
+      0,
+      697158350
+    ],
+    "nonzero_request_or_pwm": 0,
+    "count_pairs": [
+      [
+        "-1",
+        "0"
+      ],
+      [
+        "0",
+        "0"
+      ],
+      [
+        "1",
+        "0"
+      ]
+    ],
+    "cps_pairs": [
+      [
+        -10,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        10,
+        0
+      ]
+    ],
+    "counter_pairs_err_drop": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "gyro_present": 4299,
+    "stm_stale": 6,
+    "max_stm_age_ms": 806,
+    "max_gap_ms": 180.703,
+    "median_gap_ms": 60.067,
+    "gaps_ge_200_ms": 0
+  },
+  "sections": [
+    {
+      "start": "2026-12-15T18:39:45.576+09:00",
+      "end": "2026-12-15T18:41:10.817+09:00",
+      "reports": 1419,
+      "unique_tel": 855,
+      "tel_skipped": 0,
+      "tel_regressions": 0,
+      "esp_boot_ids": [
+        4122518481
+      ],
+      "states": [
+        [
+          "FAULT",
+          "ESTOP_ACTIVE"
+        ]
+      ],
+      "last_seq_values": [
+        697158350
+      ],
+      "nonzero_request_or_pwm": 0,
+      "count_pairs": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0"
+        ]
+      ],
+      "cps_pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          0
+        ]
+      ],
+      "counter_pairs_err_drop": [
+        [
+          1,
+          0
+        ]
+      ],
+      "gyro_present": 1419,
+      "stm_stale": 0,
+      "max_stm_age_ms": 101,
+      "max_gap_ms": 170.389,
+      "median_gap_ms": 60.062,
+      "gaps_ge_200_ms": 0
+    },
+    {
+      "start": "2026-12-15T18:41:10.867+09:00",
+      "end": "2026-12-15T18:41:28.687+09:00",
+      "reports": 298,
+      "unique_tel": 172,
+      "tel_skipped": 0,
+      "tel_regressions": 0,
+      "esp_boot_ids": [
+        4122518481
+      ],
+      "states": [
+        [
+          "FAULT",
+          "ESTOP_LATCHED"
+        ]
+      ],
+      "last_seq_values": [
+        697158350
+      ],
+      "nonzero_request_or_pwm": 0,
+      "count_pairs": [
+        [
+          "1",
+          "0"
+        ]
+      ],
+      "cps_pairs": [
+        [
+          0,
+          0
+        ]
+      ],
+      "counter_pairs_err_drop": [
+        [
+          1,
+          0
+        ]
+      ],
+      "gyro_present": 288,
+      "stm_stale": 6,
+      "max_stm_age_ms": 806,
+      "max_gap_ms": 74.109,
+      "median_gap_ms": 60.089,
+      "gaps_ge_200_ms": 0
+    },
+    {
+      "start": "2026-12-15T18:41:28.747+09:00",
+      "end": "2026-12-15T18:43:33.487+09:00",
+      "reports": 2078,
+      "unique_tel": 1251,
+      "tel_skipped": 0,
+      "tel_regressions": 0,
+      "esp_boot_ids": [
+        4122518481
+      ],
+      "states": [
+        [
+          "DISARMED",
+          "BOOT"
+        ]
+      ],
+      "last_seq_values": [
+        0
+      ],
+      "nonzero_request_or_pwm": 0,
+      "count_pairs": [
+        [
+          "0",
+          "0"
+        ]
+      ],
+      "cps_pairs": [
+        [
+          0,
+          0
+        ]
+      ],
+      "counter_pairs_err_drop": [
+        [
+          0,
+          0
+        ]
+      ],
+      "gyro_present": 2078,
+      "stm_stale": 0,
+      "max_stm_age_ms": 105,
+      "max_gap_ms": 180.703,
+      "median_gap_ms": 60.067,
+      "gaps_ge_200_ms": 0
+    },
+    {
+      "start": "2026-12-15T18:43:33.547+09:00",
+      "end": "2026-12-15T18:44:04.398+09:00",
+      "reports": 514,
+      "unique_tel": 310,
+      "tel_skipped": 0,
+      "tel_regressions": 0,
+      "esp_boot_ids": [
+        4122518481
+      ],
+      "states": [
+        [
+          "FAULT",
+          "ESTOP_ACTIVE"
+        ]
+      ],
+      "last_seq_values": [
+        0
+      ],
+      "nonzero_request_or_pwm": 0,
+      "count_pairs": [
+        [
+          "-1",
+          "0"
+        ],
+        [
+          "0",
+          "0"
+        ]
+      ],
+      "cps_pairs": [
+        [
+          -10,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "counter_pairs_err_drop": [
+        [
+          0,
+          0
+        ]
+      ],
+      "gyro_present": 514,
+      "stm_stale": 0,
+      "max_stm_age_ms": 92,
+      "max_gap_ms": 170.484,
+      "median_gap_ms": 60.066,
+      "gaps_ge_200_ms": 0
+    }
+  ]
+}

@@ -1,6 +1,30 @@
 # Tracked Mobile Robot
 
-**12/15 마감**　기존 지도에서 수동 주행 위치를 추적하고 ROOM-02를 다시 그렸다. 저속 시험 화면은 ESP32 빌드 완료, 플래시 전이다.
+## 12/16 · SENSOR-LINK-53 · 좌우 궤도의 출발과 회전 유지
+
+현재 두 보드는 실제 PWM을 내는 공중 시험판이다. 시험 상한은 100‰(10%)다. 왼쪽 전진은 100‰에서 시작해 매번 정지한 뒤 48‰까지 53번 출발했다. 47‰에서는 0.5초간 2카운트로 중단했다. 앞서 65‰와 75‰에도 출발하지 못한 경우가 있어 보장 최솟값은 정하지 않았다.
+
+브라우저 재연결과 ARM 직후 무효 표본, 정지 확인 지연부터 PC에서 점검한다. 실물은 오른쪽 전진 100→45‰ 단계별 감소가 남았다. 지상 주행과 Nav2 목표 구동은 보류한다.
+
+[검증 55](docs/verification/55_Lifted_Duty_2026-12-16_ko.md) · [실측 기록](assets/logs/sensor_design/2026-12-16_sensor_link_53/README.md) · [좌우 비교 PDF](07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_53_ko.pdf)
+
+## 이전 회차 기록
+
+**12/16 · SENSOR-LINK-52**　[저속 듀티 시험](assets/logs/sensor_design/2026-12-16_sensor_link_52/README.md)　STM32·ESP32 모두 실제 PWM 시험판으로 교체했다. 공중 고정 전용으로 연속 증가·감소와 정지 후 재출발을 지원한다. 상한은 100‰(10%)다. 이전 첫 계산 전용 절차를 사용하지 않는다.
+
+**12/16 새벽 · SENSOR-LINK-51**　[저속 출발과 회전 유지, 정지 후 재출발](assets/logs/sensor_design/2026-12-16_sensor_link_51/README.md)　오른쪽 75‰에서 출발 후 회전이 끊긴 경우와 감속 후 유지된 경우를 비교했다. PC에서 정지 대기를 수정했다. 실물은 49회차 첫 계산 전용이다.
+
+**12/15 밤 · SENSOR-LINK-50**　[전진·후진 100단계 PC 검증](assets/logs/sensor_design/2026-12-15_sensor_link_50/README.md)　연속 증가·감소와 정지 후 재출발 등 여섯 계획의 전환 804개를 화면과 모의 UART에서 대조했다. 미출발 때 0.5초 만에 중단되므로 출발과 유지 조건을 따로 확인한다. 실물은 49회차의 첫 계산 전용 상태다.
+
+**12/15 밤 · SENSOR-LINK-49**　[실물에서 첫 듀티 +1‰ 계산과 해제 확인](assets/logs/sensor_design/2026-12-15_sensor_link_49/README.md)　사용자가 두 보드를 플래시했다. 전진 증가 한 회차에서 첫 값 +1‰를 확인했다. PWM 보고값은 계속 0이었고 궤도도 정지했다. 현재는 첫 계산 전용 펌웨어다.
+
+**12/15 저녁 · SENSOR-LINK-48**　[ESP32 첫 듀티 계산 화면과 통신 통합](assets/logs/sensor_design/2026-12-15_sensor_link_48/README.md) · [저장할 위치와 코드](03_Firmware/tests/esp_duty_firmware_candidate/README.md)　PC에서 첫 값 표시와 연결 종료를 확인했다. ESP32 저장본 대조와 PC 재검사를 마쳤다. [사용자 ESP-IDF 빌드와 BIN 검사](assets/logs/sensor_design/2026-12-15_sensor_link_48/build.txt)까지 확인했다. 실제 PWM 구동은 아직 진행하지 않았다.
+
+**12/15 저녁 · SENSOR-LINK-47**　[브라우저에서 첫 듀티 계산과 해제 확인](assets/logs/sensor_design/2026-12-15_sensor_link_47/README.md)　PC에서 세 시험 방식의 전진·후진 첫 값을 검증했다. 좌우 PWM은 0으로 유지됐다. 다음은 ESP32 시험 전용 화면과 통신 코드 입력안이다.
+
+**12/15 저녁 · SENSOR-LINK-46**　[ESP32 시험 연결과 UART 분리](assets/logs/sensor_design/2026-12-15_sensor_link_46/README.md)　PC에서 시험 탭을 닫고 다시 연결했을 때 이전 시험이 재개되지 않았다. 시험 모드 2,908건과 기존 제어 98건 확인. 다음은 브라우저 시험 메시지와 결과 표시의 PC 검증이다.
+
+**12/15 저녁**　[ESP32 저속 화면 플래시](assets/logs/sensor_design/2026-12-15_sensor_link_36/README.md)와 [공중 전진 실측](assets/logs/sensor_design/2026-12-15_sensor_link_38/README.md)을 마쳤다. [STM32 시험용 입력안](03_Firmware/tests/duty_preview_candidate/README.md)에서 PWM 채널을 시작하지 않고 첫 듀티를 계산하는 순서를 [PC에서 확인했다](assets/logs/sensor_design/2026-12-15_sensor_link_44/README.md). [저장본 PC 검사](assets/logs/sensor_design/2026-12-15_sensor_link_44/saved.txt) 통과. [Debug 빌드와 ELF 검사](assets/logs/sensor_design/2026-12-15_sensor_link_44/build.txt) 오류·경고 0건. [ESP32 시험 송수신 PC 검증](assets/logs/sensor_design/2026-12-15_sensor_link_45/README.md)에서 387건의 판정이 예상과 일치했다. 실제 보드 적용 전이다.
 
 [21~35회차 결과와 한계](docs/verification/54_ROOM02_and_Low_Speed_Build_2026-12-15_ko.md) · [PCB 수령·검수](docs/verification/51_RevA3_First_Board_Inspection_ko.md) · [일정](docs/plans/2026-11-27_TMR_Daily_Plan_ko.md)
 

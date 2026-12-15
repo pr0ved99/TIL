@@ -85,8 +85,9 @@ void Error_Handler(void);
 #define MOTOR_RIGHT_PWM_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
-/* Drive inhibit only. Keep both existing protection paths active. */
+/* 1 enables the supervised lifted-track duty bench. PWM starts at zero. */
 #define TMR_SENSOR_LINK_BENCH_ENABLED 0U
+#define TMR_DUTY_BENCH_ENABLED      1U
 #define TMR_GYRO_STREAM_ENABLED       1U /* BNO085 to ESP32 over USART1. */
 #define TMR_LINK_DIAGNOSTICS_ENABLED  1U /* Timing and runtime USB traces. */
 

@@ -1,0 +1,4 @@
+run,arm,start,mode,duty_pm,track,samples,continuous,from_rest,left_count_delta,right_count_delta,left_median_cps,right_median_cps,left_end_cps,right_end_cps,left_tail_cps,right_tail_cps,right_minus_left_tail,valid_full_step
+run07.jsonl.gz,1046607591,2026-12-16T03:11:50.011+09:00,UNKNOWN,65,left,5,True,True,0,0,0,0,0,0,0,0,,False
+run09.jsonl.gz,1046615783,2026-12-16T03:15:33.753+09:00,DOWN,75,left,5,True,True,0,0,0,0,0,0,0,0,,False
+run11.jsonl.gz,1046623975,2026-12-16T03:16:53.213+09:00,UNKNOWN,50,both,5,True,True,33,1,80,0,90,0,80,0,,False

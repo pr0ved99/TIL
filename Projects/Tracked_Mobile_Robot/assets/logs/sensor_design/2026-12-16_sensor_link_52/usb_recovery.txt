@@ -1,0 +1,26 @@
+2026-12-16T02:08:58+09:00 usb 1-2.2: Product: STM32 STLink
+2026-12-16T02:08:59+09:00 cdc_acm 1-2.2:1.2: ttyACM0: USB ACM device
+2026-12-16T02:11:56+09:00 usb 1-2.3: Product: USB JTAG/serial debug unit
+2026-12-16T02:11:56+09:00 cdc_acm 1-2.3:1.0: ttyACM1: USB ACM device
+2026-12-16T02:12:27+09:00 usb 1-2.3: USB disconnect, device number 8
+2026-12-16T02:12:34+09:00 usb 1-2.2: USB disconnect, device number 7
+2026-12-16T02:12:36+09:00 usb 1-2.2: Product: STM32 STLink
+2026-12-16T02:12:36+09:00 cdc_acm 1-2.2:1.2: ttyACM0: USB ACM device
+2026-12-16T02:12:39+09:00 usb 1-2.3: Product: USB JTAG/serial debug unit
+2026-12-16T02:12:39+09:00 cdc_acm 1-2.3:1.0: ttyACM1: USB ACM device
+/dev/ttyACM0
+ID_MODEL=STM32_STLink
+ID_MODEL_ID=374b
+ID_VENDOR_ID=0483
+ID_USB_DRIVER=cdc_acm
+ID_PATH=pci-0000:06:00.3-usb-0:2.2:1.2
+/dev/ttyACM1
+ID_MODEL=USB_JTAG_serial_debug_unit
+ID_MODEL_ID=1001
+ID_VENDOR_ID=303a
+ID_USB_DRIVER=cdc_acm
+ID_PATH=pci-0000:06:00.3-usb-0:2.3:1.0
+idf.port by-id exists = True target = /dev/ttyACM1 rw = True
+VS Code ESP-IDF log mtime 2026-12-16 02:13:13.616536344 +0900
+Flash Done ⚡️
+ESP-IDF monitor /dev/ttyACM1

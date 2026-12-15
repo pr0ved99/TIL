@@ -8,7 +8,7 @@ import shutil
 import subprocess
 import tempfile
 
-from test_sensor_link_bench import CORE, HERE, MODULES
+from test_sensor_link_bench import CORE, HERE, MODULES, copy_parser_headers
 from test_sensor_link_wifi import prepare_stm
 from test_wasd_sensor_link import once
 
@@ -74,6 +74,7 @@ def make_core(work, mode):
         for name in (*MODULES, 'main'):
             rel = Path(folder) / (name + ext)
             shutil.copyfile(CORE / rel, core / rel)
+    copy_parser_headers(CORE, core/'Inc')
     file = core / 'Src/main.c'
     original = file.read_text()
     insert, replacement = re.findall(r'^\x60{3}c\n(.*?)^\x60{3}$',

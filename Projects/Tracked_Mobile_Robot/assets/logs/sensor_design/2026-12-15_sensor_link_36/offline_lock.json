@@ -1,0 +1,55 @@
+{
+  "source": "SENSOR-LINK-13 after.json, offline Chrome mock BLOCKED",
+  "sha256": "c462d4b7d05abf33dbd3bac320e18b2ec078f295b1d3ef9f376802cdcb2f1e35",
+  "results": [
+    {
+      "tel": 97,
+      "reason": "ESTOP_ACTIVE",
+      "locked": true,
+      "count": 13
+    },
+    {
+      "tel": 101,
+      "reason": "ESTOP_ACTIVE",
+      "locked": true,
+      "count": 13
+    },
+    {
+      "tel": 105,
+      "reason": "ESTOP_ACTIVE",
+      "locked": true,
+      "count": 13
+    },
+    {
+      "tel": 109,
+      "reason": "ESTOP_ACTIVE",
+      "locked": true,
+      "count": 13
+    },
+    {
+      "tel": 112,
+      "reason": "ESTOP_ACTIVE",
+      "locked": true,
+      "count": 13
+    }
+  ],
+  "sent": [
+    "HELLO"
+  ],
+  "scope": "Offline only. Original STM status samples with a synthetic BLOCKED control_state. No connection, flash, motor operation, or fresh telemetry.",
+  "fixture_status_sha256": "2d561eafe26ecb3f8643900c6c2500fd2f118a360a908eb4cf0c5eb4128de489",
+  "controls": [
+    "arm",
+    "slow_mode",
+    "slow_dir",
+    "slow_level",
+    "pointerButtons",
+    "distanceButtons"
+  ],
+  "page_bytes": 57119,
+  "build_hashes": {
+    "wifi_link_main.c": "5644e4b42a5e6c70260c9d3b6334644bcc61597a8d85a61a7e49bc520b410704",
+    "esp32_wifi_link.bin": "7d91f94229ca9e1cb26933ba78885d49a3cae159341220bbd32f0817861ce023",
+    "esp32_wifi_link.elf": "68367a6645352d0d7cb903ff2cf06904d861ff8b7d414ae4eb261db069e72902"
+  }
+}

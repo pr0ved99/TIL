@@ -1,0 +1,33 @@
+SENSOR-LINK-48 / user build / offline artifact inspection, ESP32-S3
+KST / bytes / SHA-256 / file
+2026-12-15T23:05:36+09:00  205757  3d7f9ae8eea9008dd0d6d6ca9e907d46086cbe5966b37095526cd947e35e0202  wifi_link_main.c
+2026-12-15T23:09:36+09:00  392704  238d6555e538fd2643f26688f7e7339d2ef12e73decc9bf0f50c11462081a2cd  wifi_link_main.c.obj
+2026-12-15T23:09:52+09:00  9235780  716cece3dcb361086f4dfc13b518671827965a44d728d258a81697d50a2c8346  esp32_wifi_link.elf
+2026-12-15T23:09:52+09:00  877104  9edc2b348b246379eda33e035e42337ff370f3b9a7f3207bf9f65e8d3c2b682e  esp32_wifi_link.bin
+2026-12-15T21:48:29+09:00  1449976  061161bd78888333b345751ee4a615b7761004bd0cc00b8969926a0ab7b3264c  stm32_uart_mvp.elf
+STM32 Debug ELF matches SENSOR-LINK-44.
+Source matches reviewed candidate.
+
+Ninja deps: VALID. 166 files at or before object mtime.
+ELF digest matches app image at offset 176. Appended SHA-256 verified.
+Embedded PAGE (without terminator) 11889 bytes 6fe658c913b5fbd39153e3dd9475baffd4487e8c168ccc5b347714c5c48fa2f6
+wifi_link_main.c.obj exact PAGE once, offset 30156
+esp32_wifi_link.elf exact PAGE once, offset 82948
+esp32_wifi_link.bin exact PAGE once, offset 78852
+In BIN: DUTY_SELECT, DUTY_START, DUTY_KEEP, DUTY_PREVIEW, pv_state, pv_ack.
+
+preview_step -> 42011dee:	ff7b65               	call8	420115a4 <dp_begin>
+preview_step -> 42011e15:	ffdae5               	call8	42011bc4 <dp_step>
+stm_uart_dispatch -> 42011e3b:	fff5e5               	call8	42011d98 <preview_step>
+stm_uart_handle_line -> 42012c75:	ff8ae5               	call8	42012524 <preview_reply>
+stm_uart_handle_line -> 42012d4b:	fee065               	call8	42011b50 <preview_tel_locked>
+stm_uart_rx_task -> 4201306c:	fedca5               	call8	42011e38 <stm_uart_dispatch>
+stm_uart_rx_task -> 42013082:	fed165               	call8	42011d98 <preview_step>
+stm_uart_rx_task -> 420130d3:	fed665               	call8	42011e38 <stm_uart_dispatch>
+wifi_control_snapshot -> 420133e1:	ffdea5               	call8	420131cc <pv_snapshot>
+ws_receive -> 4201436b:	ffe9a5               	call8	42014204 <pv_receive>
+
+23:16 ESP-IDF extension incremental build / size check
+esp32_wifi_link.bin binary size 0xd6230 bytes. Smallest app partition is 0x100000 bytes. 0x29dd0 bytes (16%) free.
+Latest extension log warning/error matches: 0
+No full compiler output for the 23:09 compilation. Board execution is separate.

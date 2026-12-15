@@ -1,0 +1,30 @@
+next_run UP 1 91 93 PASS - 10 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+ok UP 1 91 93 PASS - 4 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+ok UP -1 91 93 PASS - 4 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+ok DOWN 1 91 93 PASS - 4 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+ok DOWN -1 91 93 PASS - 4 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+ok RESTART 1 91 93 PASS - 6 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+ok RESTART -1 91 93 PASS - 6 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+keyup RESTART 1 91 93 ABORTED released 2 transitions 중단 · 정지 확인 W 키 해제 · 출력 0 확인
+blur RESTART 1 91 93 ABORTED released 2 transitions 중단 · 정지 확인 창 전환 · 출력 0 확인
+space RESTART 1 91 93 ABORTED released 2 transitions 중단 · 정지 확인 다른 키 입력 · 출력 0 확인
+lost RESTART 1 91 93 ABORTED transport_lost 2 transitions 중단 · 정지 확인 transport_lost · 출력 0 확인
+repeat_loss RESTART 1 91 93 ABORTED released 2 transitions 중단 · 정지 확인 키 반복 끊김 · 출력 0 확인
+old_select RESTART 1 91 93 ABORTED ack_mismatch 0 transitions 중단 · 정지 확인 ack_mismatch · 출력 0 확인
+no_right RESTART 1 91 93 ABORTED no_start 2 transitions 중단 · 정지 확인 오른쪽 출발 실패 · 엔코더
+lost_quiet RESTART 1 91 93 ABORTED model_guard 2 transitions 중단 · 정지 확인 정지 확인 실패 · 시험 중단
+lost_echo RESTART 1 91 93 ABORTED ack_timeout 2 transitions 중단 · 정지 확인 ack_timeout · 출력 0 확인
+point_bad RESTART 1 91 93 ABORTED point_mismatch 2 transitions 중단 · 정지 확인 point_mismatch · 출력 0 확인
+lost_keep RESTART 1 91 93 ABORTED ack_timeout 2 transitions 중단 · 정지 확인 ack_timeout · 출력 0 확인
+uart_run RESTART 1 91 93 ABORTED uart_error 2 transitions 중단 · 정지 확인 uart_error · 출력 0 확인
+stop_ack_lost RESTART 1 91 93 UNCONFIRMED stop_timeout 6 transitions 정지 미확인 해제 승인 또는 새 정지 표본이 부족해.
+stop_tel_lost RESTART 1 91 93 UNCONFIRMED released 6 transitions 정지 미확인 상태 또는 출력 확인 실패 · 해제 승인 또는 
+estop_run RESTART 1 91 93 UNCONFIRMED fault 2 transitions 정지 미확인 해제 승인 또는 새 정지 표본이 부족해.
+retry_left RESTART -1 91 93 ABORTED no_start 4 transitions 중단 · 정지 확인 왼쪽 출발 실패 · 엔코더
+stall_right DOWN 1 91 93 ABORTED stopped 3 transitions 중단 · 정지 확인 오른쪽 회전 멈춤 · 엔코더
+ok UP 1 1 100 PASS - 101 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+ok UP -1 1 100 PASS - 101 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+ok DOWN 1 1 100 PASS - 101 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+ok DOWN -1 1 100 PASS - 101 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+ok RESTART 1 1 100 PASS - 200 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+ok RESTART -1 1 100 PASS - 200 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.

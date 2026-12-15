@@ -1,5 +1,11 @@
 # Left Right Drivetrain Test
 
+## 12/16 · SENSOR-LINK-53 · 실측 보충
+
+공중 개별 후진 55~65‰에서 오른쪽이 11단계 모두 빨랐다. 전진 53~98‰는 빠른 쪽이 달라졌다. 양쪽 동시 시험과 구별해 읽는다.
+
+[검증 55](../docs/verification/55_Lifted_Duty_2026-12-16_ko.md) · [실측 기록](../assets/logs/sensor_design/2026-12-16_sensor_link_53/README.md) · [좌우 비교 PDF](../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_53_ko.pdf)
+
 ## 목적
 
 이 문서는 left/right motor와 MDD10A dual-channel driver를 사용해 궤도차량 drivetrain을 저속으로 검증하는 절차를 정의한다.

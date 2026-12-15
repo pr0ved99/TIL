@@ -1,0 +1,21 @@
+SENSOR-LINK-48 / ESP32 saved firmware / PC only
+Working directory: 03_Firmware/tests/esp_duty_firmware_candidate
+Command: ~/.espressif/tools/python/v6.0.2/venv/bin/python -Bu check.py --saved
+Exit status: 0
+3d7f9ae8eea9008dd0d6d6ca9e907d46086cbe5966b37095526cd947e35e0202  03_Firmware/esp32_wifi_link/main/wifi_link_main.c
+3d7f9ae8eea9008dd0d6d6ca9e907d46086cbe5966b37095526cd947e35e0202  03_Firmware/tests/esp_duty_firmware_candidate/wifi_link_main.c.txt
+  4581 205757 03_Firmware/esp32_wifi_link/main/wifi_link_main.c
+Saved run stdout SHA-256 and matching original stdout SHA-256
+cf7e61a792b2f2b916f85a427dfe930672ca0babecb8a79e89606dd854330d3c
+cf7e61a792b2f2b916f85a427dfe930672ca0babecb8a79e89606dd854330d3c  assets/logs/sensor_design/2026-12-15_sensor_link_48/checks.txt
+cmp saved run stdout vs checks.txt: identical
+Preview OFF, ZERO_ONLY=0: W5 21 + control 22 + nonzero 6 = 49 PASS
+Preview OFF, ZERO_ONLY=1: W5 21 + control 22 + nonzero 6 = 49 PASS
+Preview-only page: 11889 6fe658c913b5fbd39153e3dd9475baffd4487e8c168ccc5b347714c5c48fa2f6
+Wire checks: 25 malformed or stale selections, 14 control cases PASS
+8 invalid browser plan checks PASS
+Browser cases: 34 native outcomes: {'PASS': 9, 'ABORTED': 17, 'UNCONFIRMED': 2, 'IDLE': 6}
+Chrome TCP loopback loop states 24 20 ms pump / 60 ms snapshots one SELECT + HOLD, PASS 계산 완료 · 정지 확인/+1‰
+Chrome TCP loopback cut states 24 20 ms pump / 60 ms snapshots one SELECT + HOLD, ABORTED 연결 종료/—
+Preview ON: 2908 outcomes as expected: {'PASS': 584, 'IDLE': 5, 'ABORTED': 2312, 'UNCONFIRMED': 7}
+PASS PC only. No MCU build, flash, Wi-Fi or hardware.

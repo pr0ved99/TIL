@@ -1,6 +1,18 @@
 # 현재 MVP 운용·재현 절차
 
-**12/15 현재**　S0 잠금·S1 OFF, LiPo·BX100·USB 허브 분리, 두 보드 소등·LiDAR와 궤도 정지. JP5 E5V·보드용 2핀 두 개 연결 유지. 실제 전원 경로 확인 전에는 USB를 추가하지 않는다. 주행 차단 0U, 자이로·진단 각 1U다. 21회차 수신 대조와 22회차 무구동 해제를 마쳤다. 저속 시험 화면은 사용자 빌드 완료, 플래시 전이다. 다음은 전원 구성 확인과 사용자 ESP32 단독 플래시 후 무구동 화면 점검이다. [검증 54](../verification/54_ROOM02_and_Low_Speed_Build_2026-12-15_ko.md) · [인수인계](CURRENT_SESSION_CONTEXT.md)
+## 12/16 · SENSOR-LINK-53 · 실물 종료 상태
+
+S0 잠금·S1 OFF, LiPo·BX100 분리, 두 보드 USB 전원만 유지, JP5 U5V·보드용 2핀 두 개 분리, 양쪽 궤도 정지. 두 보드 모두 좌우 선택 공중 시험 펌웨어다. 100‰까지 실제 PWM이 나간다. 현재 일반 WASD 운용은 중지했다. 아래 과거 플래시·조종 안내를 현 상태에 적용하지 않는다.
+
+브라우저 재연결과 ARM 직후 무효 표본, 정지 확인 지연부터 PC에서 점검한다. 실물은 오른쪽 전진 100→45‰ 단계별 감소가 남았다. 자동 재개 없이 정지 미확인은 그대로 보존한다. 전원 구성과 실제 정지는 재개 시 사용자가 확인한다.
+
+[검증 55](../verification/55_Lifted_Duty_2026-12-16_ko.md) · [실측 기록](../../assets/logs/sensor_design/2026-12-16_sensor_link_53/README.md) · [좌우 비교 PDF](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_53_ko.pdf)
+
+## 과거 운용 기록
+
+**12/15 저녁 · 마지막 확인**　S0 잠금·S1 OFF·S2 미조작, LiPo·BX100 분리, 두 보드 USB 전원 유지, JP5 U5V·JP1 개방·JP6 장착, XL4015 #1 보드용 2핀 두 개 분리, 궤도 정지. 저속 화면 플래시·비상정지 잠금·메뉴 선택과 초기화 확인 완료. 실제 저속 출발과 출력 하향 후 회전 유지는 미측정이다. [37회차 실물 기록](../../assets/logs/sensor_design/2026-12-15_sensor_link_37/README.md) · [현재 인수인계](CURRENT_SESSION_CONTEXT.md)
+
+**12/15 새벽 기록**　S0 잠금·S1 OFF, LiPo·BX100·USB 허브 분리, 두 보드 소등·LiDAR와 궤도 정지. JP5 E5V·보드용 2핀 두 개 연결 유지. 실제 전원 경로 확인 전에는 USB를 추가하지 않는다. 주행 차단 0U, 자이로·진단 각 1U다. 21회차 수신 대조와 22회차 무구동 해제를 마쳤다. 저속 시험 화면은 사용자 빌드 완료, 플래시 전이다. 다음은 전원 구성 확인과 사용자 ESP32 단독 플래시 후 무구동 화면 점검이다. [검증 54](../verification/54_ROOM02_and_Low_Speed_Build_2026-12-15_ko.md) · [인수인계](CURRENT_SESSION_CONTEXT.md)
 
 ### 이전 회차 기록
 

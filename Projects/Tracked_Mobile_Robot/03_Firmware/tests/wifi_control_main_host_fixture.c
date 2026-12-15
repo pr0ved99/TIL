@@ -148,7 +148,10 @@ static void adapter_fault_stale_and_zero(void)
     mock_now_ms+=1;tel_at(WIFI_CONTROL_STM_DISARMED,0,UINT32_MAX);offer();
     wifi_command_request_t r=request(WIFI_COMMAND_ARM,1);CHECK(admit(client,&r)==NULL);wifi_control_step();
     mock_now_ms+=20;ack("ARM",102);offer();r=request(WIFI_COMMAND_CMD,2);r.control.vx_mmps=1;
-    CHECK(strcmp(admit(client,&r),"BAD_INPUT")==0);CHECK(s_control.state.phase==WIFI_CONTROL_STOPPING);
+    /* Zero-only rejects the value. Normal control still requires a zero first CMD. */
+    const char *reason=admit(client,&r);
+    CHECK(reason && strcmp(reason,WIFI_CONTROL_ZERO_ONLY ? "BAD_INPUT" : "NOT_READY")==0);
+    CHECK(s_control.state.phase==WIFI_CONTROL_STOPPING);
 }
 static void adapter_rate_boot_and_session(void)
 {

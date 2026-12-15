@@ -1,5 +1,13 @@
 # 펌웨어 앱과 검사 안내
 
+## 12/16 · SENSOR-LINK-53 · 현재 설치판
+
+STM32와 ESP32에 공중 구동 시험을 설치했다. 선택한 궤도만 구동한다. 반대편 움직임과 응답 불일치는 중단 사유다. 100‰ 제한과 300 ms 정지 확인을 유지한다. [PC 검사](tests/README.md) · [ESP32 경로](esp32_wifi_link/README.md)
+
+[검증 55](../docs/verification/55_Lifted_Duty_2026-12-16_ko.md) · [실측 기록](../assets/logs/sensor_design/2026-12-16_sensor_link_53/README.md) · [좌우 비교 PDF](../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_53_ko.pdf)
+
+## 이전 회차 기록
+
 **12/15 마감**　저속 PAGE를 포함한 ESP-IDF v6.0.2 빌드가 통과했다. 마지막 실물 확인은 기존 곡선 키 버전이다. 새 버전은 플래시 전이다.
 
 [21~35회차 결과와 한계](../docs/verification/54_ROOM02_and_Low_Speed_Build_2026-12-15_ko.md) · [PCB 수령·검수](../docs/verification/51_RevA3_First_Board_Inspection_ko.md) · [일정](../docs/plans/2026-11-27_TMR_Daily_Plan_ko.md)

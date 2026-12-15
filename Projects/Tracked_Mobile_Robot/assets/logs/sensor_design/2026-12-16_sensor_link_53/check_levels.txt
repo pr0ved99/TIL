@@ -1,0 +1,26 @@
+paired DOWN F 60 75 n 16 R faster 11 ties 1 median(R-L) 25.0
+paired DOWN R 60 75 n 16 R faster 15 ties 0 median(R-L) 50.0
+paired RESTART F 60 75 n 16 R faster 10 ties 1 median(R-L) 25.0
+paired UP F 67 71 n 5 R faster 3 ties 0 median(R-L) 10
+single DOWN F 53 98 n 46 R faster 14 ties 5 median(R-L) -20.0
+single DOWN R 55 65 n 11 R faster 11 ties 0 median(R-L) 50
+single RDOWN F 60 65 n 6 R faster 2 ties 1 median(R-L) -15.0
+single RDOWN R 60 65 n 6 R faster 6 ties 0 median(R-L) 60.0
+01 both DOWN -80 -51 30 -50 stopped UNCONFIRMED first_disarmed_zero_rx_ms 359
+02 left DOWN -65 -55 11 -54 stopped ABORTED first_disarmed_zero_rx_ms 59
+03 right DOWN -65 -53 13 -52 stopped UNCONFIRMED first_disarmed_zero_rx_ms 416
+04b left RDOWN -65 -56 10 -55 no_start ABORTED first_disarmed_zero_rx_ms 0
+05b right RDOWN -65 -60 6 -59 no_start ABORTED first_disarmed_zero_rx_ms 64
+06 left RDOWN 65 59 7 58 no_start ABORTED first_disarmed_zero_rx_ms 0
+08 right RDOWN 65 60 6 59 no_start ABORTED first_disarmed_zero_rx_ms 68
+13 left DOWN 98 50 49 49 motion_unknown ABORTED first_disarmed_zero_rx_ms 70
+14 right DOWN 100 53 48 52 stopped UNCONFIRMED first_disarmed_zero_rx_ms 361
+16 left RDOWN 100 48 53 47 no_start ABORTED first_disarmed_zero_rx_ms 50
+05 2026-12-16T03:07:17.320+09:00 invalid_encoder, zero PWM, valid after 100 ms
+15 2026-12-16T03:26:02.297+09:00 invalid_encoder, zero PWM, valid after 100 ms
+17 601 distinct reports, no new ARM or counts, 997 preview states, READY/WAIT only
+01 unconfirmed at 304 ms, zero at 359 ms PC
+03 unconfirmed at 370 ms, zero at 416 ms PC
+11 unconfirmed at 299 ms, zero at 359 ms PC
+14 unconfirmed at 301 ms, zero at 361 ms PC
+final 2026-12-16T03:30:35.432+09:00 ESTOP_ACTIVE both PWM/CPS 0

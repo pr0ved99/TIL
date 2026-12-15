@@ -1,0 +1,62 @@
+01dccbff032fbec124ddccb8fbd3e2a8c8266bd5021d2cd8915f4376d3069a7f Inc/main.h reviewed formatting/diagnostic
+d0902f57759673d9bd778d2baf3a243284d25a15c4ca96ec8021851ba02165f7 Inc/duty_uart.h exact
+33feb86cfc2ed7ac4a11bba4f8c7982a5fa00c2a39be50969450f4d52789f251 Src/main.c reviewed formatting/diagnostic
+026042f2ae2c41d6ac3abd8abdd6ef3df164defa973bd0915bbd408920948515 Src/uart_frame_parser.c exact
+9d7247a43d5627cd30f1c0cd8546c67b8f4407f03c3e925072999d0f9a5adcc5 Src/uart_mvp_protocol.c exact
+Wire checks: 25 malformed or stale selections, 14 control cases PASS
+Chrome/159.0.8154.58 headless / pipes / simulated 50 ms broadcasts
+8 invalid browser plan checks PASS
+UP_F               PASS        select/hold/release=1/5/0 계산 완료 · 정지 확인 +1‰ native_PWM=0/0
+UP_R               PASS        select/hold/release=1/5/0 계산 완료 · 정지 확인 −1‰ native_PWM=0/0
+DOWN_F             PASS        select/hold/release=1/5/0 계산 완료 · 정지 확인 +100‰ native_PWM=0/0
+DOWN_R             PASS        select/hold/release=1/5/0 계산 완료 · 정지 확인 −100‰ native_PWM=0/0
+RESTART_F          PASS        select/hold/release=1/5/0 계산 완료 · 정지 확인 +1‰ native_PWM=0/0
+RESTART_R          PASS        select/hold/release=1/5/0 계산 완료 · 정지 확인 −1‰ native_PWM=0/0
+upper_bound        PASS        select/hold/release=1/5/0 계산 완료 · 정지 확인 +150‰ native_PWM=0/0
+repeat             PASS        select/hold/release=1/5/0 계산 완료 · 정지 확인 +1‰ native_PWM=0/0
+bad_result         PASS        select/hold/release=1/5/1 결과 미확인 — native_PWM=0/0
+keyup              ABORTED     select/hold/release=1/1/1 중단 · 정지 확인 — native_PWM=0/0
+space              ABORTED     select/hold/release=1/1/1 중단 · 정지 확인 — native_PWM=0/0
+overlap            ABORTED     select/hold/release=1/1/1 중단 · 정지 확인 — native_PWM=0/0
+blur               ABORTED     select/hold/release=1/1/1 중단 · 정지 확인 — native_PWM=0/0
+pagehide           ABORTED     select/hold/release=1/1/1 중단 · 정지 확인 — native_PWM=0/0
+freeze             ABORTED     select/hold/release=1/1/1 중단 · 정지 확인 — native_PWM=0/0
+hidden             ABORTED     select/hold/release=1/1/1 중단 · 정지 확인 — native_PWM=0/0
+after_result       ABORTED     select/hold/release=1/5/1 중단 · 정지 확인 — native_PWM=0/0
+drop_ack           ABORTED     select/hold/release=1/0/0 중단 · 정지 확인 — native_PWM=0/0
+suspend            ABORTED     select/hold/release=1/1/1 중단 · 정지 확인 — native_PWM=0/0
+pwm_mismatch       ABORTED     select/hold/release=1/1/1 중단 · 정지 확인 — native_PWM=0/0
+wrong_round        ABORTED     select/hold/release=1/1/1 결과 미확인 — native_PWM=0/0
+wrong_ack          ABORTED     select/hold/release=1/0/1 결과 미확인 — native_PWM=0/0
+reopen             ABORTED     select/hold/release=1/1/0 연결 종료 — native_PWM=0/0
+lost               ABORTED     select/hold/release=1/1/0 연결 종료 — native_PWM=0/0
+stale_boot         ABORTED     select/hold/release=1/1/0 연결 종료 — native_PWM=0/0
+no_updates         ABORTED     select/hold/release=1/1/1 연결 종료 — native_PWM=0/0
+stop_ack_lost      UNCONFIRMED select/hold/release=1/7/0 정지 미확인 — native_PWM=0/0
+stop_tel_lost      UNCONFIRMED select/hold/release=1/7/1 정지 미확인 — native_PWM=0/0
+wrong_key          IDLE        select/hold/release=0/0/0 준비 가능 — native_PWM=0/0
+not_pressed        IDLE        select/hold/release=0/0/0 키 입력 대기 — native_PWM=0/0
+repeat_only        IDLE        select/hold/release=0/0/0 키 입력 대기 — native_PWM=0/0
+quick_tap          IDLE        select/hold/release=1/0/1 시작 취소 — native_PWM=0/0
+reject             IDLE        select/hold/release=1/0/1 결과 미확인 — native_PWM=0/0
+send_fail          IDLE        select/hold/release=1/0/0 연결 종료 — native_PWM=0/0
+Browser cases: 34 native outcomes: {'PASS': 9, 'ABORTED': 17, 'UNCONFIRMED': 2, 'IDLE': 6}
+Standalone demo PASS, no horizontal overflow at 375 px
+PC only. Inputs unchanged.
+5644e4b42a5e6c70260c9d3b6334644bcc61597a8d85a61a7e49bc520b410704 03_Firmware/esp32_wifi_link/main/wifi_link_main.c
+932a26f5cda86a3b882e948e98e82a37c607952ca144cfbc0626120b5c30601a 03_Firmware/tests/esp_duty_browser_candidate/browser.py
+3eb30a1a4f770e7693f2bdef5d3a6c44d9d9a1afbc58ae79d37f74b3c7db46ee 03_Firmware/tests/esp_duty_browser_candidate/check.py
+86972de7213b922180970c80b5b9f66590ce01af8ea003e28cf3300ffa14f84d 03_Firmware/tests/esp_duty_browser_candidate/native.py
+2997926b41df3a7af188ac16ae91f333e693f039846b00ee359775e152aa4f6e 03_Firmware/tests/esp_duty_browser_candidate/pc_web.inc
+a6199f30879aa8815e38b168fc33aad71f53b1b815700db2ce5508c115262cf2 03_Firmware/tests/esp_duty_browser_candidate/preview.html
+c7ed9a7287c76d86f5bbee62ecc9f14a6de8e090f7cf669155bcab8b8133cb79 03_Firmware/tests/esp_duty_browser_candidate/preview_wire.inc
+ba2797e61308c7d03cb5a65408cfececf9a2b97c9ead95eabbb1308c025bfca2 03_Firmware/tests/esp_duty_owner_candidate/check.py
+61f966daa0c0a40c32c93bbdbc208bfddc518b6cd1eee2d38740ec8ae96f1499 03_Firmware/tests/esp_duty_owner_candidate/pc_owner.inc
+b7805fbb39aaf104f11aa05f17516093731ae98fd4f9db50b7b69c4322c727ed 03_Firmware/tests/esp_duty_owner_candidate/pc_platform.inc
+dda740692ba4fe5ed953ee4d079429966570a1bda1cbf7714dc86561c040c718 03_Firmware/tests/esp_duty_owner_candidate/prepare.py
+f3904ac4ad2063d30c6bbb45ea0dc085fac891ecc196c8d37dfa867c40235aea 03_Firmware/tests/esp_duty_owner_candidate/preview_owner.inc
+cc1d2da90ad6d1c0780278855d7ac61ca690a295fe29ace682738926b9deba60 03_Firmware/tests/esp_duty_owner_candidate/preview_uart.inc
+0060951a2584abbc21c6495f52b7b013512d4bb36ce0ac3ba9136fcf312f086b 03_Firmware/tests/esp_duty_preview_candidate/check.py
+235f98c32bfa2272a45987c9ce33392f6ab90107ec3cbe7822c47fbf3a516006 03_Firmware/tests/esp_duty_preview_candidate/duty_preview.inc
+7275b345c2a6f86e07dcbcf671757d4cf0cd1c4d0d959c044be0eb16de770c80 03_Firmware/tests/esp_duty_preview_candidate/esp_host.c
+66e27dfa3b069c28d1e0554daa229e666b3dcfb481e604dfc82146bd0702a017 03_Firmware/tests/esp_duty_preview_candidate/stm_host.c

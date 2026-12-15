@@ -1,5 +1,13 @@
 # Verification Documentation
 
+## 12/16 · SENSOR-LINK-53 · 검증 55 · 좌우 저속 비교
+
+65‰에서 시작한 단계별 재출발은 전진 좌 59·우 60‰, 후진 좌 56·우 60‰까지 확인했다. 연속 감속은 전진 좌 50·우 53‰, 후진 좌 55·우 53‰까지 1초를 채웠다. 오른쪽 전진 100‰부터 단계별 재출발은 미측정이다. 지상 구동 수용은 보류한다.
+
+[검증 55](55_Lifted_Duty_2026-12-16_ko.md) · [실측 기록](../../assets/logs/sensor_design/2026-12-16_sensor_link_53/README.md) · [좌우 비교 PDF](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_53_ko.pdf)
+
+## 이전 회차 기록
+
 **12/15 마감**　AMCL 실물 추적, ROOM-02, PC 취소·저속 검사와 사용자 빌드를 구분했다. 실물 저속 성능과 정지 거리는 미확인이다.
 
 [21~35회차 결과와 한계](54_ROOM02_and_Low_Speed_Build_2026-12-15_ko.md) · [PCB 수령·검수](51_RevA3_First_Board_Inspection_ko.md) · [일정](../plans/2026-11-27_TMR_Daily_Plan_ko.md)

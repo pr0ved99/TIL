@@ -47,6 +47,14 @@ static unsigned s_retry_count;
  * Test images reject normal PING/ARM/CMD for the entire boot.
  * One manual POST per boot; never inject automatically at startup. */
 #define WIFI_UART_PARTIAL_TEST_MODE 0U
+/* 1: 공중 고정, 실제 듀티 시험 전용. 0: 기존 조종 화면과 UART 처리. */
+#define TMR_ESP_DUTY_BENCH_ENABLED 1U
+#if TMR_ESP_DUTY_BENCH_ENABLED != 0U && TMR_ESP_DUTY_BENCH_ENABLED != 1U
+#error "Select 0 or 1 for the duty preview"
+#endif
+#if TMR_ESP_DUTY_BENCH_ENABLED && WIFI_UART_PARTIAL_TEST_MODE != 0U
+#error "Preview and partial UART/watchdog diagnostics cannot share UART1"
+#endif
 #if WIFI_UART_PARTIAL_TEST_MODE > 3U
 #error "WIFI_UART_PARTIAL_TEST_MODE must be 0, 1, 2 or 3"
 #endif
@@ -250,6 +258,349 @@ static bool wifi_command_parse(
     return true;
 }
 
+#if TMR_ESP_DUTY_BENCH_ENABLED
+static const char PAGE[] =
+    "<!doctype html>\n"
+    "<html lang=\"ko\">\n"
+    "<meta charset=\"utf-8\">\n"
+    "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
+    "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'\">\n"
+    "<title>TMR · 저속 듀티 시험</title>\n"
+    "<style>\n"
+    "*{box-sizing:border-box}body{margin:0;background:#eff3f6;color:#172e42;font:16px/1.5 system-ui,sans-serif;word-break:keep-all}\n"
+    "main{width:min(94%,860px);margin:5vh auto}header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}\n"
+    "header{font-size:13px;letter-spacing:.06em;font-weight:700;color:#006e62}\n"
+    "h1{font-size:clamp(24px,4vw,32px);letter-spacing:-.04em;line-height:1.3;margin:24px 0 6px}\n"
+    "p{margin:0 0 20px;color:#496076}fieldset,article{margin:0;border:0;border-radius:18px;padding:24px;min-width:0}\n"
+    "fieldset{background:white}section{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}\n"
+    "label{display:block;font-weight:650;font-size:14px}input,select,button{color:inherit;font:inherit;border:1px solid #b6c7d4;border-radius:9px;background:#fff;padding:11px}\n"
+    "input,select{display:block;margin:6px 0 17px;width:100%;min-width:0}\n"
+    ".row label{flex:1;min-width:65px}#plan{font-size:14px;min-height:44px;color:#186c64}button{cursor:pointer;font-weight:700}\n"
+    "button:disabled{opacity:.47;cursor:default}#arm{background:#056f62;color:white;border:0;flex:1}#stop{color:#983d1f}\n"
+    "article{background:#102c40;color:#f1f6f9;display:flex;flex-direction:column}#phase{font-weight:700;color:#81e7cf;font-size:15px}\n"
+    "#value{letter-spacing:-.03em;display:block;font-size:46px;font-weight:700;font-variant-numeric:tabular-nums}\n"
+    "#hint{min-height:60px;color:#ecf5fd;margin:16px 0}small,footer{color:#50697c;font-size:13px}\n"
+    "article small{color:#c2d3df}article .row{border-top:1px solid #476071;padding-top:15px;margin-top:auto}\n"
+    "#pwm{font-weight:650;font-variant-numeric:tabular-nums}footer{margin-top:17px}\n"
+    "@media(max-width:680px){section{grid-template-columns:1fr}main{margin:20px auto}article,fieldset{padding:17px}#hint{min-height:0}}\n"
+    "</style>\n"
+    "<main>\n"
+    "<header><span>TMR　/　SENSOR-LINK 53</span><span id=\"source\">모터 구동 · 공중 고정 전용</span></header>\n"
+    "<h1>저속 듀티 시험</h1>\n"
+    "<p>궤도를 띄우고 S0에 손이 닿을 때만 사용해. 한 단계는 1초야. 키를 놓으면 시험이 끝나.</p>\n"
+    "<section>\n"
+    "<div>\n"
+    "<fieldset id=\"form\">\n"
+    "<label>구동할 궤도<select id=\"target\" autocomplete=\"off\"><option value=\"\">선택</option><option value=\"1\">왼쪽만</option><option value=\"2\">오른쪽만</option><option value=\"0\">양쪽</option></select></label>\n"
+    "<label>시험 방식<select id=\"mode\"><option value=\"UP\">연속 · 1초마다 증가</option><option value=\"DOWN\">연속 · 1초마다 감소</option><option value=\"RESTART\">단계별 · 1초 구동 후 정지하고 증가</option><option value=\"RDOWN\">단계별 · 1초 구동 후 정지하고 감소</option></select></label>\n"
+    "<label>방향<select id=\"dir\"><option value=\"F\">전진 · W</option><option value=\"R\">후진 · S</option></select></label>\n"
+    "<div class=\"row\">\n"
+    "<label>최솟값 ‰<input id=\"lo\" type=\"number\" min=\"1\" max=\"100\" value=\"1\"></label>\n"
+    "<label>최댓값 ‰<input id=\"hi\" type=\"number\" min=\"1\" max=\"100\" value=\"100\"></label>\n"
+    "<label>간격 ‰<input id=\"step\" type=\"number\" min=\"1\" max=\"1000\" value=\"1\"></label>\n"
+    "</div>\n"
+    "<div id=\"plan\"></div>\n"
+    "</fieldset>\n"
+    "<div class=\"row\" style=\"margin-top:12px\"><button id=\"arm\" disabled>구동 시험 준비</button><button id=\"stop\" disabled>해제 · Space</button></div>\n"
+    "</div>\n"
+    "<article aria-live=\"polite\">\n"
+    "<div id=\"phase\">상태 대기</div><div id=\"hint\">새 상태를 기다리고 있어.</div>\n"
+    "<small>전환 순번</small><div id=\"counter\">0</div><small>요청 듀티</small><div id=\"next\">—</div><small>완료한 첫 단계</small><output id=\"value\">—</output>\n"
+    "<div class=\"row\"><small>좌 / 우 CPS</small><span id=\"speed\">— / —</span></div><div class=\"row\"><small>좌 / 우 PWM</small><span id=\"pwm\">— / —</span></div>\n"
+    "<button id=\"again\" type=\"button\" hidden>다음 시험 준비 화면</button></article>\n"
+    "</section>\n"
+    "<footer><span>1‰ = 0.1%　·　100‰ = 10%　·　후진은 음수로 표시해.</span></footer>\n"
+    "</main>\n"
+    "<script>\n"
+    "'use strict';\n"
+    "const $ = id => document.getElementById(id);\n"
+    "function plan(){\n"
+    "  const [lo,hi,step]=['lo','hi','step'].map(id=>/^[1-9]\\d{0,3}$/.test($(id).value)?Number($(id).value):0);\n"
+    "  const m=$('mode').value, d=$('dir').value, side=$('target').value;\n"
+    "  if(!['0','1','2'].includes(side))return null;\n"
+    "  const down=m==='DOWN' || m==='RDOWN';\n"
+    "  const restart=m==='RESTART' || m==='RDOWN';\n"
+    "  if(!lo || !step || lo>hi || hi>100 || step>1000 || (hi-lo)%step ||\n"
+    "     !['UP','DOWN','RESTART','RDOWN'].includes(m) || !['F','R'].includes(d)) return null;\n"
+    "  return {lo,hi,step,m,d,target:Number(side),down,restart,key:d==='F'?'W':'S',value:(d==='F'?1:-1)*(down?hi:lo)};\n"
+    "}\n"
+    "function signed(n){return (n>0?'+':'−')+Math.abs(n)+'‰'}\n"
+    "function mount(port) {\n"
+    "  const now=port.now;\n"
+    "  let state=null, stage='idle', picked=null, last=-Infinity, start=0, lastHold=0;\n"
+    "  let request=0, selection=0, lastTicket=0, pending=0, confirmed=false, released=false;\n"
+    "  const uint=n=>Number.isInteger(n)&&n>=0&&n<=4294967295;\n"
+    "  const fresh=()=>state && now()-last>=0 && now()-last<150 && state.fresh &&\n"
+    "    Math.abs(state.left)<=100 && Math.abs(state.right)<=100 &&\n"
+    "    (selection && (state.phase==='RUNNING' || state.phase==='STOPPING')\n"
+    "      ? outputMatches(state) : !state.left && !state.right && !state.lc && !state.rc);\n"
+    "  function outputMatches(x){\n"
+    "    if(picked.target===1 && (x.right || x.rc))return false;\n"
+    "    if(picked.target===2 && (x.left || x.lc))return false;\n"
+    "    if(!picked.target && x.left!==x.right)return false;\n"
+    "    const v=picked.target===2?x.right:x.left;\n"
+    "    return !v || Math.sign(v)===(picked.d==='F'?1:-1);\n"
+    "  }\n"
+    "  function show(title,hint){\n"
+    "    $('phase').textContent=title;\n"
+    "    $('hint').textContent=hint;\n"
+    "  }\n"
+    "// The operator tab validates progress independently from the UART parser.\n"
+    "let seen=0,lastKey=-Infinity,releaseCause='';\n"
+    "  let lateReply='',finalAt=null,releasePending=false;\n"
+    "  $('again').onclick=()=>location.reload();\n"
+    "function abortHint(x){\n"
+    "  if(x.reason==='released' && releaseCause)return releaseCause+' · 출력 0 확인';\n"
+    "  if(x.reason==='not_still')return '정지 대기 시간 초과';\n"
+    "  if(x.reason==='output')return '출력 불일치';\n"
+    "  if(x.reason==='model_guard')return '정지 확인 실패 · 시험 중단';\n"
+    "  const side=['','왼쪽','오른쪽','양쪽'][x.sides];\n"
+    "  const issue={idle_moved:'비구동 궤도 움직임',no_start:'출발 실패',stopped:'회전 멈춤',reverse:'역방향',motion_unknown:'회전 미확인'}[x.reason];\n"
+    "  return side && issue ? side+' '+issue+' · 엔코더' : (x.reason||'해제')+' · 출력 0 확인';\n"
+    "}\n"
+    "function total(p){\n"
+    "  const n=1+(p.hi-p.lo)/p.step;\n"
+    "  return p.restart?2*n:n+1;\n"
+    "}\n"
+    "function deadline(){\n"
+    "  const n=1+(picked.hi-picked.lo)/picked.step;\n"
+    "  return 2000+1020*n+2000*(picked.restart?n:1);\n"
+    "}\n"
+    "function progress(x){\n"
+    "  if(!uint(x.index) || !Number.isInteger(x.level))return false;\n"
+    "  const count=total(picked);\n"
+    "  if(x.index<seen || x.index>seen+1 || x.index>count)return false;\n"
+    "  const rest=picked.restart;\n"
+    "  const i=rest?Math.floor((x.index-1)/2):x.index-1;\n"
+    "  const magnitude=picked.down?picked.hi-i*picked.step:picked.lo+i*picked.step;\n"
+    "  const value=(!x.index || x.index===count || (rest && x.index%2===0))?0:\n"
+    "              (picked.d==='F'?1:-1)*magnitude;\n"
+    "  if(value!==x.level || (x.phase==='PASS' && x.index!==count))return false;\n"
+    "  if(x.index>seen){\n"
+    "    seen=x.index;\n"
+    "    $('next').textContent=value?signed(value):'0‰';\n"
+    "    $('counter').textContent=seen+' / '+count;\n"
+    "  }\n"
+    "  return true;\n"
+    "}\n"
+    "\n"
+    "  function controls(){\n"
+    "    const p=plan();\n"
+    "    $('plan').textContent=!$('target').value?'구동할 궤도를 먼저 선택해 줘.':\n"
+    "      p?['양쪽','왼쪽만','오른쪽만'][p.target]+' · 첫 요청 '+signed(p.value)+'　·　'+(Math.abs(p.value)/10).toFixed(1)+'%':\n"
+    "      '1~100‰ 사이에서 양 끝을 간격에 맞춰 줘.';\n"
+    "    $('form').disabled=stage!=='idle';\n"
+    "    $('arm').disabled=!(stage==='idle' && p && fresh() && state.phase==='READY' && state.ticket>0);\n"
+    "    $('stop').disabled=!['primed','running'].includes(stage);\n"
+    "  }\n"
+    "  function end(title,hint){\n"
+    "    stage='done'; show(title,hint); controls();\n"
+    "    $('again').hidden=!(state && ['ABORTED','PASS'].includes(state.phase) &&\n"
+    "                         state.fresh && !state.left && !state.right && !state.lc && !state.rc);\n"
+    "  }\n"
+    "  function send(op,fields){\n"
+    "    const q=++request;\n"
+    "    if(op!=='RELEASE') pending=q;\n"
+    "    try {\n"
+    "      port.send('BV,'+op+',b='+state.boot+',s='+state.session+',q='+q+fields);\n"
+    "    } catch(e){lost()}\n"
+    "  }\n"
+    "  function release(cause){\n"
+    "    if(stage==='primed'){stage='idle';show('준비 해제','새로 준비하면 다시 선택할 수 있어.');controls();return}\n"
+    "    if(stage!=='running')return;\n"
+    "    stage='stopping'; released=true; releasePending=true;\n"
+    "    releaseCause=typeof cause==='string'?cause:'해제 요청';\n"
+    "    show('해제 요청','정지 승인과 새 상태를 기다리고 있어.');controls();\n"
+    "    send('RELEASE',',sel='+selection);\n"
+    "  }\n"
+    "  function lost(title='연결 종료'){\n"
+    "    $('speed').textContent=$('pwm').textContent='— / —';\n"
+    "    if(stage!=='done') end(title,(releaseCause?releaseCause+' · ':'')+'정지 미확인 · 자동 재개 없음');\n"
+    "  }\n"
+    "  function invalid(why='응답이 이번 회차와 일치하지 않아.'){\n"
+    "    release();\n"
+    "    if(stage!=='done')end('결과 미확인',why);\n"
+    "  }\n"
+    "  function receive(x){\n"
+    "    if(stage==='done') return;\n"
+    "    if(!x || !uint(x.boot) || !uint(x.session) || !x.session) return invalid();\n"
+    "    if(state && (x.boot!==state.boot || x.session!==state.session)) return lost();\n"
+    "    if(x.kind==='pv_ack'){\n"
+    "      const regular=pending!==0 && x.q===pending;\n"
+    "      const stop=releasePending && x.q===request;\n"
+    "      if(!state || !uint(x.q) || (!regular && !stop))return invalid('응답 번호 불일치');\n"
+    "      if(x.accepted===false && x.finished_sel===selection && confirmed &&\n"
+    "         seen===total(picked) && state.level===0 && state.sel===selection &&\n"
+    "         state.owner===state.session){\n"
+    "        // A refusal after completion is not an ACK. Require a separate fresh PASS.\n"
+    "        lateReply=stop?'RELEASE':'HOLD';\n"
+    "        stage='finishing'; controls();\n"
+    "        if(finalAt===null)finalAt=now();\n"
+    "      }else if(x.accepted!==true || (x.finished_sel!==undefined && x.finished_sel!==0)){\n"
+    "        return invalid('요청 거절 또는 응답 형식 오류');\n"
+    "      }\n"
+    "      if(regular){pending=0;if(x.q===selection)confirmed=true}\n"
+    "      if(stop)releasePending=false;\n"
+    "      return;\n"
+    "    }\n"
+    "    if(x.kind!=='pv_state' || !uint(x.ticket) || !uint(x.sel) || !uint(x.owner) ||\n"
+    "       !Number.isInteger(x.proposed) || typeof x.fresh!=='boolean' ||\n"
+    "       !Number.isInteger(x.lc) || !Number.isInteger(x.rc) || !Number.isInteger(x.left) || !Number.isInteger(x.right))return invalid();\n"
+    "    // A suspended tab can resume with stale events already in its queue.\n"
+    "    // Check the previous deadline before a new packet can refresh it.\n"
+    "    if(state && now()-last>=150){\n"
+    "      tick();\n"
+    "      if(stage==='done')return;\n"
+    "    }\n"
+    "    // A pre-SELECT READY may be in flight. It grants no lease and cannot refresh last.\n"
+    "    if(stage==='running' && !confirmed && selection && pending===selection &&\n"
+    "       state.phase==='READY' && x.phase==='READY' && x.fresh && x.ticket>lastTicket &&\n"
+    "       x.owner===0 && x.sel===0 && x.index===0 && x.level===0 && x.proposed===0 &&\n"
+    "       x.reason==='' && x.sides===0 && !x.left && !x.right && !x.lc && !x.rc)return;\n"
+    "    state=x; last=now();\n"
+    "    $('speed').textContent=x.fresh?x.lc+' / '+x.rc:'— / —';\n"
+    "    $('pwm').textContent=x.fresh?x.left+'‰ / '+x.right+'‰':'— / —';\n"
+    "    if(!selection){\n"
+    "      if(!['WAIT','READY'].includes(x.phase)) return end('회차 잠김','이미 시작된 회차야. 이 창에서는 이어서 실행하지 않아.');\n"
+    "      if(x.phase!=='READY' || !fresh() || !x.ticket){\n"
+    "        if(stage==='primed')release();\n"
+    "        show('상태 대기','새 정지 표본을 기다리고 있어.');\n"
+    "      }else if(stage==='idle')show('준비 가능','조건을 고르고 시험 준비를 눌러 줘.');\n"
+    "      controls();return;\n"
+    "    }\n"
+    "    if(x.owner!==state.session || x.sel!==selection) return invalid();\n"
+    "    if(x.target!==picked.target)return invalid('구동할 궤도가 선택과 달라.');\n"
+    "    if(x.phase==='UNCONFIRMED'){\n"
+    "      const why=['stopped','no_start','reverse','motion_unknown','idle_moved'].includes(x.reason)\n"
+    "        ? abortHint(x)+' · ' : '';\n"
+    "      return end('정지 미확인',why+'정지 근거 부족 · 재시도 금지');\n"
+    "    }\n"
+    "    if(finalAt!==null && (now()-finalAt>=150 || x.phase!=='PASS'))return invalid('완료 응답 지연 또는 상태 변경');\n"
+    "    if(x.phase==='CANCELLED')return end('시작 취소','시험 명령이 나가기 전에 취소됐어.');\n"
+    "    if(x.phase==='PASS' && !fresh())return invalid('완료 시점의 출력 또는 정지 상태 미확인');\n"
+    "    if(!fresh()){release('상태 또는 출력 확인 실패');return}\n"
+    "    if(x.phase==='ABORTED')return end('중단 · 정지 확인',abortHint(x));\n"
+    "    if(!progress(x))return invalid();\n"
+    "    if(x.phase==='PASS'){\n"
+    "      if(!confirmed || x.proposed!==picked.value || x.reason!=='' || x.sides!==0 ||\n"
+    "         x.ticket!==0 || (released && !releasePending && lateReply!=='RELEASE'))return invalid('완료 조건 불일치');\n"
+    "      if(pending || releasePending){\n"
+    "        // PASS arrived first. No more HOLDs. A missing response cannot yield success.\n"
+    "        if(finalAt===null)finalAt=now();\n"
+    "        stage='finishing'; controls();\n"
+    "        return show('마지막 응답 확인 중','출력 0 · 이번 회차의 응답을 대조하고 있어.');\n"
+    "      }\n"
+    "      $('value').textContent=signed(x.proposed);\n"
+    "      if(lateReply)return end('보드 완료 · 정지 확인',\n"
+    "          (lateReply==='RELEASE'?'해제':'마지막 유지')+' 요청은 시험 종료 후 도착했어. 재실행하지 마.');\n"
+    "      return end('시험 완료 · 정지 확인','이제 키를 놓아도 돼. 이번 회차는 끝났어.');\n"
+    "    }\n"
+    "    if(!['RUNNING','STOPPING'].includes(x.phase) || x.proposed!==0)return invalid();\n"
+    "    if(stage==='running'){\n"
+    "      if(x.phase==='STOPPING')show('정지 확인 중','결과가 나올 때까지 '+picked.key+' 키를 유지해 줘.');\n"
+    "      if(now()-start>=deadline())return release('시험 시간 초과');\n"
+    "      if(now()-lastKey>=1200)return release('키 반복 끊김');\n"
+    "      if(!document.hasFocus() || document.hidden)return release('창 전환');\n"
+    "      if(confirmed && !pending && x.ticket>lastTicket && now()-lastHold>=80){\n"
+    "        lastTicket=x.ticket;lastHold=now();\n"
+    "        send('HOLD',',k='+x.ticket+',sel='+selection);\n"
+    "      }\n"
+    "    }\n"
+    "  }\n"
+    "  function tick(){\n"
+    "    if(stage==='done')return;\n"
+    "    if(finalAt!==null && now()-finalAt>=150)return invalid('마지막 응답 확인 시간 초과');\n"
+    "    if(now()-last>=150){\n"
+    "      if(selection && stage==='running')release('상태 수신 지연');\n"
+    "      if(selection && now()-last>=350)return lost('상태 수신 지연 '+Math.floor(now()-last)+' ms');\n"
+    "      if(stage==='primed')release();\n"
+    "      $('speed').textContent=$('pwm').textContent='— / —';\n"
+    "      controls();\n"
+    "    }\n"
+    "    if(stage==='running' && now()-start>=deadline())release('시험 시간 초과');\n"
+    "    if(stage==='running' && now()-lastKey>=1200)release('키 반복 끊김');\n"
+    "    if(selection && now()-start>=deadline()+450)lost('시험 시간 초과');\n"
+    "  }\n"
+    "  $('arm').onclick=()=>{\n"
+    "    if(stage!=='idle' || !fresh() || !plan() || state.phase!=='READY' || !state.ticket)return;\n"
+    "    picked=plan(); stage='primed'; controls(); $('arm').blur();\n"
+    "    show('키 입력 대기',picked.key+' 키만 누르고 있어 줘. 놓으면 즉시 해제를 요청해.');\n"
+    "  };\n"
+    "  $('form').oninput=controls;\n"
+    "  $('stop').onclick=release;\n"
+    "  addEventListener('keydown',e=>{\n"
+    "    if(stage!=='primed' && stage!=='running')return;\n"
+    "    e.preventDefault();\n"
+    "    if(e.code!=='Key'+picked.key || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || e.isComposing)return release('다른 키 입력');\n"
+    "    if(stage==='running'){\n"
+    "      if(now()-lastKey>=1200 || !e.repeat)return release('키 반복 끊김');\n"
+    "      lastKey=now();return;\n"
+    "    }\n"
+    "    if(e.repeat || stage!=='primed')return;\n"
+    "    lastKey=now();\n"
+    "    if(!fresh() || document.hidden || !document.hasFocus() || state.phase!=='READY')return release();\n"
+    "    stage='running'; start=lastHold=now(); lastTicket=state.ticket;\n"
+    "    selection=request+1;\n"
+    "    show('구동 시험 중',picked.key+' 키를 유지해 줘.');controls();\n"
+    "    const p=picked;\n"
+    "    send(['SELECT','LEFT','RIGHT'][p.target],',k='+state.ticket+',m='+p.m+',d='+p.d+',lo='+p.lo+',hi='+p.hi+',step='+p.step);\n"
+    "  });\n"
+    "  addEventListener('keyup',e=>{if(stage==='running' && e.code==='Key'+picked.key)release(picked.key+' 키 해제')});\n"
+    "  for(const name of ['blur','pagehide'])addEventListener(name,()=>release('창 전환'));\n"
+    "  document.addEventListener('visibilitychange',()=>{if(document.hidden)release('창 전환')});\n"
+    "  document.addEventListener('freeze',()=>release('화면 일시 중단'));\n"
+    "  controls();\n"
+    "  port.bind(receive,tick,lost);\n"
+    "}\n"
+    "</script>\n"
+    "<script>\n"
+    "// The ESP serves this page on its own origin. No automatic reconnection.\n"
+    "function connectPreview(){\n"
+    "  const ws=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/ws');\n"
+    "  let timer=null,lastState=performance.now();\n"
+    "  mount({\n"
+    "    now:()=>performance.now(),\n"
+    "    send(text){\n"
+    "      if(ws.readyState!==WebSocket.OPEN || ws.bufferedAmount>0){\n"
+    "        ws.close();\n"
+    "        throw Error('연결 지연');\n"
+    "      }\n"
+    "      ws.send(text);\n"
+    "    },\n"
+    "    bind(receive,tick,lost){\n"
+    "      let ended=false;\n"
+    "      function disconnect(){\n"
+    "        if(ended)return;\n"
+    "        ended=true;\n"
+    "        clearInterval(timer);\n"
+    "        lost();\n"
+    "        ws.close();\n"
+    "      }\n"
+    "      ws.onopen=()=>{if(!ended)ws.send('HELLO')};\n"
+    "      ws.onmessage=e=>{\n"
+    "        if(ended)return;\n"
+    "        let x;\n"
+    "        try{x=JSON.parse(e.data)}catch{disconnect();return}\n"
+    "        if(!x || typeof x!=='object'){disconnect();return}\n"
+    "        // Legacy telemetry is still published for observers.\n"
+    "        if(x.kind==='pv_state')lastState=performance.now();\n"
+    "        else if(x.kind!=='pv_ack')return;\n"
+    "        receive(x);\n"
+    "      };\n"
+    "      ws.onclose=ws.onerror=disconnect;\n"
+    "      window.addEventListener('offline',disconnect);\n"
+    "      window.addEventListener('pagehide',disconnect);\n"
+    "      timer=setInterval(()=>{\n"
+    "        tick();\n"
+    "        if(performance.now()-lastState>=2000)disconnect();\n"
+    "      },25);\n"
+    "    }\n"
+    "  });\n"
+    "}\n"
+    "connectPreview();\n"
+    "</script>\n"
+    "</html>\n";
+#else
 static const char PAGE[] =
     "<!doctype html><html lang='ko'><head><meta charset='utf-8'>\n"
     "<meta name='viewport' content='width=device-width,initial-scale=1'>\n"
@@ -1127,6 +1478,8 @@ static const char PAGE[] =
     "</script></body></html>\n";
 
 
+#endif
+
 static int status_json(char *json, size_t capacity)
 {
     stm_telemetry_t tel;
@@ -1294,9 +1647,143 @@ static void wifi_control_cleanup_locked(void)
     wifi_control_executor_inputs_cleared(&s_control);
 }
 
+#if TMR_ESP_DUTY_BENCH_ENABLED
+/* 시험 요청과 허가는 s_stm_lock 안에서만 변경한다. */
+typedef enum {
+    DP_IDLE, DP_SELECT, DP_ARM, DP_ZERO, DP_START, DP_KEEP1, DP_KEEP2,
+    DP_RESULT, DP_STOP, DP_STOP_TEL, DP_PASS, DP_ABORTED, DP_UNCONFIRMED
+} dp_phase_t;
+
+typedef enum { DP_UP, DP_DOWN, DP_RESTART, DP_RESTART_DOWN } dp_mode_t;
+typedef enum { DP_BOTH = 0, DP_LEFT, DP_RIGHT } dp_target_t;
+typedef struct {
+    dp_mode_t mode;
+    dp_target_t target;
+    int direction;
+    uint16_t low, high, step; /* 1 = 0.1 percentage point */
+} dp_plan_t;
+
+static struct {
+    uint32_t session, boot, selection;
+    uint32_t invalid_through, closed[WS_MAX_CLIENTS];
+    uint64_t queued_at, refreshed_at;
+    dp_plan_t plan;
+    bool used, pending, live, stop_requested, finished, retired;
+    const char *loss;
+} preview_owner;
+
+static void preview_revoke_locked(const char *reason)
+{
+    if (!preview_owner.live) return;
+    preview_owner.live = false;
+    preview_owner.pending = false;
+    preview_owner.loss = reason;
+}
+
+/* A failed response can call closed(id) before the server frees the slot. */
+static void preview_closed_locked(uint32_t id)
+{
+    for (size_t i=0; i<WS_MAX_CLIENTS; ++i) {
+        if (s_sessions[i] && s_sessions[i]->id == id) preview_owner.closed[i] = id;
+    }
+    if (id && id==preview_owner.session) {
+        preview_revoke_locked("owner_closed");
+    }
+}
+
+static void preview_transport_lost_locked(void)
+{
+    preview_owner.invalid_through = s_wifi_ws_next_session_id;
+    preview_revoke_locked("transport_lost");
+}
+
+static bool preview_session_locked(const wifi_ws_session_t *s, uint32_t boot,
+                                   uint32_t session, uint32_t request)
+{
+    if (!s || !session || boot != s_boot_id || session <= preview_owner.invalid_through ||
+        !wifi_control_ready_locked()) return false;
+    for (size_t i=0; i<WS_MAX_CLIENTS; ++i) {
+        if (s_sessions[i] == s && preview_owner.closed[i] != session &&
+            s->id == session && request > s->last_request_id) return true;
+    }
+    return false;
+}
+
+/* HELLO는 등록만 담당한다. UART 태스크가 계획과 정지 표본을 다시 확인한다. */
+static bool preview_select_locked(wifi_ws_session_t *s, uint32_t boot, uint32_t session,
+                                  uint32_t request, dp_plan_t plan)
+{
+    if (preview_owner.used || !preview_session_locked(s, boot, session, request)) return false;
+    const uint64_t now = wifi_control_now();
+    preview_owner.used = preview_owner.live = preview_owner.pending = true;
+    preview_owner.plan = plan;
+    preview_owner.boot = boot;
+    preview_owner.session = session;
+    preview_owner.selection = s->last_request_id = request;
+    preview_owner.queued_at = preview_owner.refreshed_at = s->last_accepted_ms = now;
+    return true;
+}
+
+static bool preview_permitted_locked(uint64_t now)
+{
+    if (!preview_owner.live) return false;
+    if (!wifi_control_ready_locked() || s_boot_id != preview_owner.boot)
+        preview_revoke_locked("not_ready");
+    else if (now < preview_owner.refreshed_at ||
+             now - preview_owner.refreshed_at >= WIFI_CONTROL_SOURCE_MS)
+        preview_revoke_locked("hold_timeout");
+    else if (preview_owner.pending && now - preview_owner.queued_at >= WIFI_CONTROL_QUEUE_MS)
+        preview_revoke_locked("queue_timeout");
+    return preview_owner.live;
+}
+
+static bool preview_hold_locked(wifi_ws_session_t *s, uint32_t boot, uint32_t session,
+                                uint32_t selection, uint32_t request)
+{
+    const uint64_t now = wifi_control_now();
+    if (!preview_permitted_locked(now) || session != preview_owner.session ||
+        selection != preview_owner.selection ||
+        !preview_session_locked(s, boot, session, request)) return false;
+    s->last_request_id = request;
+    preview_owner.refreshed_at = s->last_accepted_ms = now;
+    return true;
+}
+
+static bool preview_release_locked(wifi_ws_session_t *s, uint32_t boot, uint32_t session,
+                                   uint32_t selection, uint32_t request)
+{
+    if (!preview_owner.live || session != preview_owner.session ||
+        selection != preview_owner.selection ||
+        !preview_session_locked(s, boot, session, request)) return false;
+    s->last_request_id = request;
+    s->last_accepted_ms = wifi_control_now();
+    preview_revoke_locked("released");
+    return true;
+}
+
+/* Existing DISARM bypasses ownership. ACCEPTED only means queued locally. */
+static const char *preview_command_locked(wifi_ws_session_t *s, wifi_command_request_t *r)
+{
+    if (r->type != WIFI_COMMAND_DISARM) return "PREVIEW_ONLY";
+    if (preview_owner.finished) return "PREVIEW_CLOSED";
+    r->ws_session_id = s->id;
+    s->last_request_id = r->request_id;
+    s->last_accepted_ms = r->accepted_ms = wifi_control_now();
+    preview_owner.used = preview_owner.stop_requested = true;
+    preview_revoke_locked("manual_stop");
+    return NULL;
+}
+
+static int pv_snapshot(wifi_ws_session_t *, char *, size_t);
+static esp_err_t pv_receive(httpd_req_t *, wifi_ws_session_t *, const uint8_t *, size_t);
+#endif
+
 static void wifi_control_closed(uint32_t id)
 {
     xSemaphoreTake(s_stm_lock, portMAX_DELAY);
+#if TMR_ESP_DUTY_BENCH_ENABLED
+    preview_closed_locked(id);
+#endif
     wifi_control_executor_owner_closed(&s_control, id, wifi_control_now());
     if (s_wifi_command_owner_session_id == id) {
         s_wifi_command_owner_session_id = 0U;
@@ -1309,6 +1796,9 @@ static void wifi_control_closed(uint32_t id)
 static void wifi_control_transport_lost(void)
 {
     xSemaphoreTake(s_stm_lock, portMAX_DELAY);
+#if TMR_ESP_DUTY_BENCH_ENABLED
+    preview_transport_lost_locked();
+#endif
     wifi_uart_test_cancel_locked();
     /* An unrelated read-only tab must not stop a different owner. This helper
      * is for loss of the whole transport; per-session loss uses closed(id). */
@@ -1329,7 +1819,12 @@ static void wifi_ws_session_free(void *context)
     xSemaphoreTake(s_stm_lock, portMAX_DELAY);
     wifi_control_ticket_invalidate(&session->ticket);
     for (size_t i = 0U; i < WS_MAX_CLIENTS; ++i) {
-        if (s_sessions[i] == session) s_sessions[i] = NULL;
+        if (s_sessions[i] == session) {
+#if TMR_ESP_DUTY_BENCH_ENABLED
+            if (preview_owner.session==session->id) preview_owner.retired=true;
+#endif
+            s_sessions[i] = NULL;
+        }
     }
     xSemaphoreGive(s_stm_lock);
     free(session);
@@ -1367,6 +1862,9 @@ static const char *wifi_command_admit_locked(
     if (request->request_id <= session->last_request_id) return "DUPLICATE";
     if (!wifi_control_ready_locked() && strcmp(s_stm_startup_status, "FAILED") != 0)
         return "STARTUP_PENDING";
+#if TMR_ESP_DUTY_BENCH_ENABLED
+    return preview_command_locked(session, request);
+#endif
     if (WIFI_UART_PARTIAL_TEST_MODE != 0U && request->type != WIFI_COMMAND_DISARM)
         return "BUSY"; /* Bench image: normal control stays disabled. */
     request->ws_session_id = session->id;
@@ -1422,6 +1920,9 @@ static const char *wifi_command_admit_locked(
 
 static int wifi_control_snapshot(wifi_ws_session_t *session, char *json, size_t capacity)
 {
+#if TMR_ESP_DUTY_BENCH_ENABLED
+    return pv_snapshot(session, json, capacity);
+#endif
     static const char *const phases[] = {"IDLE", "ARM_PENDING", "ZERO_PENDING", "ACTIVE", "STOPPING", "BLOCKED"};
     xSemaphoreTake(s_stm_lock, portMAX_DELAY);
     const uint64_t now = wifi_control_now();
@@ -1526,6 +2027,10 @@ static esp_err_t ws_receive(httpd_req_t *req)
     if (session == NULL) return ESP_FAIL;
     /* HELLO only registers the live connection. It never queues a UART command. */
     if (frame.len == 5U && memcmp(payload, "HELLO", 5U) == 0) return ESP_OK;
+#if TMR_ESP_DUTY_BENCH_ENABLED
+    if (frame.len >= 3U && memcmp(payload, "BV,", 3U) == 0)
+        return pv_receive(req, session, payload, frame.len);
+#endif
     wifi_command_request_t request = {0};
     if (!wifi_command_parse((const char *)payload, frame.len, &request)) {
         if (wifi_control_parse((const char *)payload, frame.len, &request.control) != WIFI_CONTROL_PARSE_OK) {
@@ -1636,7 +2141,10 @@ static void ws_broadcast(void *arg)
             result = httpd_ws_send_frame_async(server, clients[i], &frame);
         }
         if (result == ESP_OK && session != NULL) {
-            char control[320];
+#if TMR_ESP_DUTY_BENCH_ENABLED
+            if (!send_status) continue;
+#endif
+            char control[448];
             const int length = wifi_control_snapshot(session, control, sizeof(control));
             if (length < 0) result = ESP_FAIL;
             else {
@@ -2953,6 +3461,756 @@ static void stm_accept_gyro(const char *line)
     xSemaphoreGive(s_stm_lock);
 }
 
+#if TMR_ESP_DUTY_BENCH_ENABLED
+/* 시험 상태와 UART 순번은 수신 태스크 하나가 관리한다. */
+static int preview_write(int port, const char *line, int n);
+
+static struct {
+    dp_phase_t phase;
+    dp_plan_t plan;
+    uint32_t base, arm_tick, start_tick, last_ack_tick, last_tel_tick, drop, err;
+    uint64_t sent_at, start_at, last_tel_at;
+    bool waiting, calculated, sample_ready;
+    int expected;
+    uint32_t point_tick, points, keeps, sides, since;
+    bool quiet, echoed;
+    int point_value, previous_value;
+    uint64_t point_at;
+    const char *failure;
+} dp;
+
+static bool dp_active(void)
+{
+    return dp.phase >= DP_SELECT && dp.phase <= DP_STOP_TEL;
+}
+
+static void dp_cancel(const char *reason)
+{
+    if (!dp_active()) return;
+    if (!dp.failure) dp.failure = reason;
+    /* Stop is sent once, even if a late reply or a second cancel arrives. */
+    if (dp.phase < DP_STOP) {
+        dp.phase = DP_STOP;
+        dp.waiting = false;
+    }
+}
+
+static bool dp_zero(const stm_telemetry_t *t)
+{
+    return t->valid && !t->left_pwm && !t->right_pwm &&
+        !t->vx_mmps && !t->w_mradps && !t->left_cps && !t->right_cps;
+}
+
+static bool dp_down(dp_mode_t mode)
+{
+    return mode==DP_DOWN || mode==DP_RESTART_DOWN;
+}
+
+static bool dp_restarts(dp_mode_t mode)
+{
+    return mode==DP_RESTART || mode==DP_RESTART_DOWN;
+}
+
+/* Exclusive control of the UART also reserves all the sequence numbers for this trial. */
+static bool dp_begin(dp_plan_t plan, const stm_telemetry_t *t,
+                     uint64_t now, bool exclusive)
+{
+    if (!exclusive || dp.phase != DP_IDLE || s_stm_startup.state != STM_STARTUP_READY ||
+        !dp_zero(t) || !t->encoder_valid || strcmp(t->state, "DISARMED") || now < t->rx_ms ||
+        now - t->rx_ms >= WIFI_CONTROL_TEL_MS ||
+        (unsigned)plan.target > DP_RIGHT || (unsigned)plan.mode > DP_RESTART_DOWN || (plan.direction != 1 && plan.direction != -1) ||
+        !plan.low || plan.low > plan.high || plan.high > 100 ||
+        !plan.step || plan.step > 1000 || (plan.high-plan.low) % plan.step) return false;
+    uint32_t base;
+    if (!wifi_uart_allocate_seq(&base) || base > UINT32_MAX - 4095U) return false;
+    for (unsigned i = 1; i <= 4095; ++i) {
+        uint32_t n;
+        if (!wifi_uart_allocate_seq(&n) || n != base + i) return false;
+    }
+    dp.plan = plan;
+    dp.base = base;
+    dp.expected = plan.direction * (dp_down(plan.mode) ? plan.high : plan.low);
+    dp.last_tel_at = t->rx_ms;
+    dp.last_tel_tick = dp.last_ack_tick = t->t_ms;
+    dp.drop = t->drop;
+    dp.err = t->err;
+    dp.phase = DP_SELECT;
+    return true;
+}
+
+static const char *dp_type(void)
+{
+    switch (dp.phase) {
+    case DP_SELECT: return "DUTY_LIFTED";
+    case DP_ARM: return "ARM";
+    case DP_ZERO: return "CMD";
+    case DP_START:
+        return dp.plan.target==DP_LEFT ? "DUTY_LEFT" :
+               dp.plan.target==DP_RIGHT ? "DUTY_RIGHT" : "DUTY_START";
+    case DP_KEEP1: case DP_KEEP2: return "DUTY_KEEP";
+    case DP_STOP: return "DISARM";
+    default: return "";
+    }
+}
+
+static uint32_t dp_seq(void)
+{
+    /* The final number is reserved for DISARM, including early termination. */
+    if (dp.phase>=DP_STOP) return dp.base+4095U;
+    if (dp.phase==DP_KEEP1) return dp.base+4U+dp.keeps;
+    return dp.base+(unsigned)(dp.phase-DP_SELECT);
+}
+
+/* Use local receipt times for deadlines. Compare STM ticks only to STM ticks. */
+/* UART reason numbers mirror duty_reason_t on STM32. */
+enum { DUTY_PERMISSION=2, DUTY_OUTPUT=6, DUTY_NOT_STILL=7, DUTY_REVERSE=8,
+       DUTY_NO_START=9, DUTY_STOPPED=10, DUTY_UNCONFIRMED=11, DUTY_IDLE_MOVED=12 };
+
+static unsigned count_levels(void)
+{
+    return 1U + (dp.plan.high-dp.plan.low)/dp.plan.step;
+}
+
+/* A malformed abort still stops the run, but cannot assign a motor fault. */
+static void accept_abort(const char *line, uint32_t tick)
+{
+    uint32_t code, sides;
+    char expected[112];
+    if (dp.phase!=DP_KEEP1 || tick-dp.last_ack_tick>INT32_MAX ||
+        !stm_parse_u32_field(line,"code=",&code) ||
+        !stm_parse_u32_field(line,"sides=",&sides) ||
+        !(((code==DUTY_PERMISSION || code==DUTY_NOT_STILL || code==DUTY_OUTPUT) && sides==0) ||
+          ((code==DUTY_REVERSE || code==DUTY_NO_START || code==DUTY_STOPPED ||
+            code==DUTY_UNCONFIRMED) && sides>=1 && sides<=3) ||
+          (code==DUTY_IDLE_MOVED && ((dp.plan.target==DP_LEFT && sides==2U) ||
+                                     (dp.plan.target==DP_RIGHT && sides==1U))))) {
+        dp_cancel("invalid_abort");
+        return;
+    }
+    int n=snprintf(expected,sizeof expected,
+        "DUTY_ABORT,arm=%" PRIu32 ",seq=%" PRIu32 ",code=%" PRIu32
+        ",sides=%" PRIu32 ",t_ms=%" PRIu32,
+        dp.base+1U,dp.base+3U+dp.keeps,code,sides,tick);
+    if (n<=0 || (size_t)n>=sizeof expected || strcmp(line,expected)) {
+        dp_cancel("invalid_abort");
+        return;
+    }
+    dp.sides=sides;
+    dp_cancel(code==DUTY_OUTPUT ? "output" : code==DUTY_NOT_STILL ? "not_still" : code==DUTY_PERMISSION ? "model_guard" :
+              code==DUTY_NO_START ? "no_start" : code==DUTY_STOPPED ? "stopped" :
+              code==DUTY_REVERSE ? "reverse" : code==DUTY_IDLE_MOVED ? "idle_moved" : "motion_unknown");
+}
+
+static unsigned count_points(void)
+{
+    return dp_restarts(dp.plan.mode) ? 2U*count_levels() : count_levels()+1U;
+}
+
+static int expected_point(unsigned index)
+{
+    unsigned i=index-1U;
+    if (dp_restarts(dp.plan.mode)) {
+        if (i%2U) return 0;
+        i/=2U;
+    }
+    if (i>=count_levels()) return 0;
+    const int delta=(int)i*dp.plan.step;
+    const int level=dp_down(dp.plan.mode) ? dp.plan.high-delta : dp.plan.low+delta;
+    return dp.plan.direction*level;
+}
+
+static uint32_t point_interval(void)
+{
+    return dp.point_value==0 ? 400U : 1000U;
+}
+
+/* The first preparation has no prior output. Subsequent zeros are different:
+ * even with PWM off, counts or CPS may still be changing. */
+static uint32_t point_deadline(void)
+{
+    if (dp.points && !dp.point_value) return 2000U;
+    return point_interval();
+}
+
+static bool interval_ok(uint32_t tick)
+{
+    uint32_t origin=dp.points ? dp.point_tick : dp.start_tick;
+    if (dp.points && !dp.point_value) {
+        if (!dp.quiet || tick-dp.point_tick>=2000U) return false;
+        origin=dp.since;
+    }
+    const uint32_t gap=tick-origin;
+    return gap>=point_interval() && gap<=point_interval()+20U;
+}
+
+static void accept_quiet(const char *line, uint32_t tick)
+{
+    uint32_t since;
+    char canonical[112];
+    if (dp.phase!=DP_KEEP1 || !dp.points || dp.point_value || dp.quiet ||
+        !stm_parse_u32_field(line,"since=",&since) ||
+        since-dp.point_tick>=1600U || tick-since<200U || tick-since>220U ||
+        tick-dp.last_ack_tick>INT32_MAX) {
+        dp_cancel("invalid_quiet");
+        return;
+    }
+    int n=snprintf(canonical,sizeof canonical,
+        "DUTY_QUIET,arm=%" PRIu32 ",i=%" PRIu32 ",since=%" PRIu32 ",t_ms=%" PRIu32,
+        dp.base+1U,dp.points,since,tick);
+    if (n<=0 || (size_t)n>=sizeof canonical || strcmp(line,canonical)) {
+        dp_cancel("invalid_quiet");
+        return;
+    }
+    dp.quiet=true;
+    dp.since=since;
+}
+
+static void accept_point(const char *line, uint32_t tick, uint64_t now)
+{
+    const unsigned index=dp.points+1;
+    if (dp.phase!=DP_KEEP1 || index>count_points() || dp.failure) {
+        dp_cancel("unexpected_point");
+        return;
+    }
+    char expected[112];
+    int value=expected_point(index);
+    int n=snprintf(expected,sizeof expected,
+        "DUTY_POINT,arm=%" PRIu32 ",i=%u,value=%d,t_ms=%" PRIu32,
+        dp.base+1U,index,value,tick);
+    if (n<=0 || (size_t)n>=sizeof expected || strcmp(line,expected) ||
+        !interval_ok(tick) ||
+        tick-dp.last_ack_tick>INT32_MAX) {
+        dp_cancel("point_mismatch");
+        return;
+    }
+    dp.points=index;
+    dp.quiet=dp.echoed=false;
+    dp.point_tick=tick;
+    dp.previous_value=dp.point_value;
+    dp.point_value=value;
+    dp.point_at=now;
+}
+
+/* The final 400 ms at zero still needs a fresh KEEP. Wait until an ACK in
+ * that window, then stop issuing KEEP before the terminal message. */
+static void keep_due(uint64_t now)
+{
+    const uint32_t origin=dp.quiet ? dp.since : dp.point_tick;
+    if (dp.points==count_points() &&
+        dp.quiet && dp.echoed &&
+        dp.last_ack_tick-origin<=400U && dp.last_ack_tick-origin>=145U) {
+        dp.phase=DP_RESULT;
+        return;
+    }
+    uint64_t since=now-dp.sent_at;
+    if (since>=220U || dp.keeps>=4090U) dp_cancel("keep_late");
+}
+
+static void dp_expire(uint64_t now)
+{
+    if (!dp_active()) return;
+    if (dp.phase >= DP_STOP) {
+        if (dp.waiting && now - dp.sent_at >= WIFI_CONTROL_STOP_CONFIRM_MS) {
+            dp_cancel("stop_timeout");
+            dp.phase = DP_UNCONFIRMED;
+        }
+        return;
+    }
+    if (now - dp.last_tel_at >= WIFI_CONTROL_TEL_MS) dp_cancel("stale_tel");
+    else if (dp.waiting && now - dp.sent_at >= WIFI_CONTROL_ACK_MS) dp_cancel("ack_timeout");
+    else if (dp.phase == DP_START && !dp.waiting && now-dp.sent_at >= 200U)
+        dp_cancel("sample_timeout");
+    else if (dp.phase>=DP_KEEP1 && now-(dp.points ? dp.point_at : dp.start_at)
+             >=point_deadline()+150U) dp_cancel("point_timeout");
+}
+
+static void dp_step(uint64_t now, bool permitted)
+{
+    dp_expire(now);
+    if (!dp_active()) return;
+    if (dp.phase < DP_STOP && (!permitted || s_stm_startup.state != STM_STARTUP_READY))
+        dp_cancel("permission");
+    if (dp.waiting || dp.phase == DP_RESULT || dp.phase == DP_STOP_TEL) return;
+    if (dp.phase == DP_START && !dp.sample_ready) return;
+    if (dp.phase==DP_KEEP1) {
+        keep_due(now);
+        if (dp.phase==DP_RESULT || (dp.phase==DP_KEEP1 && now-dp.sent_at<120U)) return;
+    }
+
+    char line[WIFI_CONTROL_UART_FRAME_SIZE];
+    const uint32_t seq = dp_seq(), arm = dp.base + 1U;
+    int n;
+    switch (dp.phase) {
+    case DP_SELECT: case DP_KEEP1: case DP_KEEP2:
+        n = snprintf(line, sizeof line, "%s,seq=%" PRIu32 ",arm=%" PRIu32 "\n",
+                     dp_type(), seq, arm);
+        if (dp.phase==DP_KEEP1 && dp.quiet && !dp.echoed) {
+            n=snprintf(line,sizeof line,
+                "DUTY_KEEP,seq=%" PRIu32 ",arm=%" PRIu32 ",quiet=%" PRIu32 ",since=%" PRIu32 "\n",
+                seq,arm,dp.points,dp.since);
+            dp.echoed=true;
+        }
+        break;
+    case DP_ARM:
+        n = snprintf(line, sizeof line, "ARM,seq=%" PRIu32 "\n", seq);
+        break;
+    case DP_ZERO:
+        n = snprintf(line, sizeof line, "CMD,seq=%" PRIu32
+                     ",vx_mmps=0,w_mradps=0,timeout_ms=300\n", seq);
+        break;
+    case DP_START: {
+        static const char *const modes[] = {"UP", "DOWN", "RESTART", "RDOWN"};
+        n = snprintf(line, sizeof line, "%s,seq=%" PRIu32 ",arm=%" PRIu32
+                     ",mode=%s,dir=%c,lo=%u,hi=%u,step=%u\n", dp_type(), seq, arm,
+                     modes[dp.plan.mode], dp.plan.direction == 1 ? 'F' : 'R',
+                     (unsigned)dp.plan.low, (unsigned)dp.plan.high, (unsigned)dp.plan.step);
+        dp.start_at = now;
+        break;
+    }
+    case DP_STOP:
+        n = snprintf(line, sizeof line, WIFI_CONTROL_UART_CANCEL "DISARM,seq=%" PRIu32 "\n", seq);
+        break;
+    default: return;
+    }
+    dp.sent_at = now;
+    dp.waiting = true;
+    if (n <= 0 || (size_t)n >= sizeof line || preview_write(STM_UART_PORT, line, n) != n) {
+        bool stop_failed = dp.phase == DP_STOP;
+        dp_cancel("short_write");
+        if (stop_failed) dp.phase = DP_UNCONFIRMED;
+    }
+}
+
+/* Only a complete, canonical acknowledgment for the one outstanding request
+ * can advance the transaction. RESULT also binds the signed first value. */
+static void dp_reply(const char *line, uint64_t now)
+{
+    dp_expire(now);
+    if (!dp_active()) return;
+    char canonical[WIFI_CONTROL_UART_FRAME_SIZE];
+    uint32_t tick;
+    if (!stm_parse_u32_field(line, "t_ms=", &tick)) {
+        dp_cancel("bad_tick");
+        return;
+    }
+    if (!strncmp(line,"DUTY_ABORT,",11)) {
+        accept_abort(line,tick);
+        return;
+    }
+    if (!strncmp(line,"DUTY_QUIET,",11)) {
+        accept_quiet(line,tick);
+        return;
+    }
+    if (!strncmp(line,"DUTY_POINT,",11)) {
+        accept_point(line,tick,now);
+        return;
+    }
+    if (dp.phase == DP_RESULT) {
+        int n = snprintf(canonical, sizeof canonical,
+            "DUTY_RESULT,arm=%" PRIu32 ",seq=%" PRIu32 ",proposed=%d,t_ms=%" PRIu32,
+            dp.base+1U, dp.base+3U+dp.keeps, dp.expected, tick);
+        if (n <= 0 || (size_t)n >= sizeof canonical || strcmp(canonical, line) ||
+            now - dp.start_at < 400U ||
+            dp.points!=count_points() || dp.point_value!=0 ||
+            !interval_ok(tick) ||
+            tick - dp.last_ack_tick > INT32_MAX) {
+            dp_cancel("result_mismatch");
+            return;
+        }
+        dp.last_ack_tick = tick;
+        dp.calculated = true;
+        dp.phase = DP_STOP;
+        return;
+    }
+    int n = snprintf(canonical, sizeof canonical, "ACK,seq=%" PRIu32 ",type=%s,t_ms=%" PRIu32,
+                     dp_seq(), dp_type(), tick);
+    if (dp.phase == DP_STOP_TEL || !dp.waiting || n <= 0 || (size_t)n >= sizeof canonical ||
+        strcmp(canonical, line) || tick - dp.last_ack_tick > INT32_MAX) {
+        dp_cancel("ack_mismatch");
+        return;
+    }
+    dp.last_ack_tick = tick;
+    if (dp.phase == DP_ARM) dp.arm_tick = tick;
+    if (dp.phase == DP_START) dp.start_tick = tick;
+    if (dp.phase == DP_STOP) {
+        dp.phase = DP_STOP_TEL; /* Keep the original deadline from the stop write. */
+    } else {
+        if (dp.phase==DP_KEEP1) ++dp.keeps;
+        else dp.phase = (dp_phase_t)(dp.phase + 1);
+        dp.waiting = false;
+    }
+}
+
+static bool dp_output_matches(const stm_telemetry_t *t, int level)
+{
+    switch (dp.plan.target) {
+    case DP_LEFT: return t->left_pwm==level && !t->right_pwm && !t->right_cps;
+    case DP_RIGHT: return t->right_pwm==level && !t->left_pwm && !t->left_cps;
+    case DP_BOTH: return t->left_pwm==level && t->right_pwm==level;
+    default: return false;
+    }
+}
+
+/* Even a correct preview is provisional until a new stopped TEL follows the
+ * matching DISARM ACK. A stop without proof has its own terminal state. */
+static void dp_tel(const stm_telemetry_t *t, uint64_t now)
+{
+    dp_expire(now);
+    if (!dp_active()) return;
+    uint32_t elapsed = t->t_ms - dp.last_tel_tick;
+    /* A queued TEL can predate a point. Use its STM time to distinguish
+     * that one old sample from an unexpected motor output. */
+    int expected=0;
+    if (dp.phase==DP_KEEP1 || dp.phase==DP_RESULT) {
+        expected=dp.point_value;
+        if (dp.points && t->t_ms-dp.point_tick>INT32_MAX &&
+            dp.point_tick-t->t_ms<=50U) expected=dp.previous_value;
+    }
+    bool stopping=dp.phase==DP_STOP || dp.phase==DP_STOP_TEL;
+    bool matches=dp_output_matches(t,expected);
+    if (stopping && !strcmp(t->state,"ARMED") && dp.phase==DP_STOP)
+        matches=matches || dp_output_matches(t,dp.point_value);
+    if (!elapsed || elapsed>INT32_MAX || !t->valid || t->vx_mmps || t->w_mradps ||
+        !matches || (dp.phase<=DP_START && !dp_zero(t))) {
+        dp_cancel("bad_tel");
+        return;
+    }
+    /* ARM invalidates the preceding sample. That one transient TEL cannot
+     * authorize START, refresh freshness, or mask nonzero output or a fault. */
+    if (!t->encoder_valid) {
+        if (dp.phase == DP_ZERO && t->t_ms - dp.arm_tick < 5U &&
+            !strcmp(t->state,"ARMED") && t->last_seq == dp.base+1U &&
+            !t->encoder_arm_valid && !t->encoder_arm_seq &&
+            t->drop == dp.drop && t->err == dp.err) return;
+        dp_cancel("invalid_encoder");
+        return;
+    }
+    dp.last_tel_tick = t->t_ms;
+    dp.last_tel_at = now;
+    if (t->drop != dp.drop || t->err != dp.err) dp_cancel("uart_error");
+    if (!strcmp(t->state, "FAULT")) dp_cancel("fault");
+    if (dp.phase >= DP_START && dp.phase < DP_STOP) {
+        const uint32_t age = t->encoder_t_ms - dp.arm_tick;
+        if (dp.phase == DP_RESULT && !strcmp(t->state,"DISARMED")) {
+            dp_cancel("no_result");
+        } else if (strcmp(t->state,"ARMED") || !t->encoder_arm_valid ||
+            t->encoder_arm_seq != dp.base+1U || t->t_ms-t->encoder_t_ms > 20U ||
+            !age || age > INT32_MAX) {
+            dp_cancel("arm_sample");
+        } else if (dp.phase == DP_START && !dp.waiting &&
+                   t->last_seq == dp.base+2U && t->t_ms-dp.last_ack_tick < 200U) {
+            dp.sample_ready = true;
+        }
+    }
+    if (dp.phase == DP_STOP_TEL && dp_zero(t) && !strcmp(t->state, "DISARMED") &&
+        !strcmp(t->reason,"DISARM") && t->last_seq == dp.base + 4095U &&
+        t->t_ms - dp.last_ack_tick < WIFI_CONTROL_STOP_CONFIRM_MS &&
+        t->t_ms - t->encoder_t_ms <= 20U &&
+        t->encoder_t_ms - dp.last_ack_tick < WIFI_CONTROL_STOP_CONFIRM_MS) {
+        dp.phase = dp.calculated && !dp.failure ? DP_PASS : DP_ABORTED;
+    }
+}
+
+/* Lifted bench /ws. Session, lease and tickets use
+ * s_stm_lock. The HTTP task reads a publication, never UART task state. */
+typedef enum { PV_SELECT, PV_HOLD, PV_RELEASE } pv_op_t;
+typedef struct {
+    pv_op_t op;
+    uint32_t boot, session, request, ticket, selection;
+    dp_plan_t plan;
+} pv_message_t;
+
+static struct {
+    dp_phase_t phase;
+    int proposed;
+    unsigned index, sides;
+    int level;
+    const char *reason;
+} pv_public;
+
+/* Called at the end of a UART decision with s_stm_lock already held. */
+static void pv_publish_locked(void)
+{
+    pv_public.phase = dp.phase;
+    pv_public.index=dp.points;
+    pv_public.sides=dp.sides;
+    pv_public.level=dp.point_value;
+    pv_public.proposed = dp.phase == DP_PASS ? dp.expected : 0;
+    pv_public.reason = dp.failure;
+}
+
+static bool pv_take(const char **p, const char *literal)
+{
+    size_t n = strlen(literal);
+    if (strncmp(*p, literal, n)) return false;
+    *p += n;
+    return true;
+}
+
+static bool pv_number(const char **p, const char *name, uint32_t *v)
+{
+    if (!pv_take(p, name) || (**p == '0' && (*p)[1] >= '0' && (*p)[1] <= '9')) return false;
+    return wifi_command_parse_u32(p, v);
+}
+
+static bool pv_parse(const uint8_t *data, size_t n, pv_message_t *out)
+{
+    if (!data || !out || !n || n > WIFI_COMMAND_MAX_FRAME_SIZE) return false;
+    for (size_t i=0; i<n; ++i)
+        if (data[i] < 0x21 || data[i] > 0x7e) return false;
+    char text[WIFI_COMMAND_MAX_FRAME_SIZE+1];
+    memcpy(text,data,n);
+    text[n]=0;
+    const char *p=text;
+    pv_message_t msg={0};
+    if (pv_take(&p,"BV,SELECT")) msg.op=PV_SELECT;
+    else if (pv_take(&p,"BV,LEFT")) {msg.op=PV_SELECT; msg.plan.target=DP_LEFT;}
+    else if (pv_take(&p,"BV,RIGHT")) {msg.op=PV_SELECT; msg.plan.target=DP_RIGHT;}
+    else if (pv_take(&p,"BV,HOLD")) msg.op=PV_HOLD;
+    else if (pv_take(&p,"BV,RELEASE")) msg.op=PV_RELEASE;
+    else return false;
+    if (!pv_number(&p,",b=",&msg.boot) || !pv_number(&p,",s=",&msg.session) ||
+        !pv_number(&p,",q=",&msg.request) || !msg.request || !msg.session) return false;
+    if (msg.op != PV_RELEASE && (!pv_number(&p,",k=",&msg.ticket) || !msg.ticket)) return false;
+    if (msg.op == PV_SELECT) {
+        if (pv_take(&p,",m=UP")) msg.plan.mode=DP_UP;
+        else if (pv_take(&p,",m=DOWN")) msg.plan.mode=DP_DOWN;
+        else if (pv_take(&p,",m=RDOWN")) msg.plan.mode=DP_RESTART_DOWN;
+        else if (pv_take(&p,",m=RESTART")) msg.plan.mode=DP_RESTART;
+        else return false;
+        if (pv_take(&p,",d=F")) msg.plan.direction=1;
+        else if (pv_take(&p,",d=R")) msg.plan.direction=-1;
+        else return false;
+        uint32_t lo,hi,step;
+        if (!pv_number(&p,",lo=",&lo) || !pv_number(&p,",hi=",&hi) ||
+            !pv_number(&p,",step=",&step) || !lo || lo>hi || hi>100 ||
+            !step || step>1000 || (hi-lo)%step) return false;
+        msg.plan.low=(uint16_t)lo;
+        msg.plan.high=(uint16_t)hi;
+        msg.plan.step=(uint16_t)step;
+    } else if (!pv_number(&p,",sel=",&msg.selection) || !msg.selection) return false;
+    if (*p) return false;
+    *out=msg;
+    return true;
+}
+
+/* A new offer every 50 ms. Permit an in-flight response to a recent offer.
+ * Consuming an offer also retires all older offers for the same session.
+ * These numbers limit replay and queue age. They are not authentication. */
+typedef struct {
+    uint32_t id, session, selection;
+    uint64_t issued;
+} pv_offer_t;
+static pv_offer_t pv_offers[WS_MAX_CLIENTS][3];
+static uint32_t pv_next;
+
+static uint32_t pv_issue_locked(size_t slot, uint32_t session, uint32_t selection, uint64_t now)
+{
+    if (pv_next == UINT32_MAX) return 0;
+    pv_offer_t *offers=pv_offers[slot];
+    memmove(offers+1,offers,2*sizeof(*offers));
+    offers[0]=(pv_offer_t){++pv_next,session,selection,now};
+    return pv_next;
+}
+
+static bool pv_take_ticket_locked(wifi_ws_session_t *s, const pv_message_t *m)
+{
+    const uint64_t now=wifi_control_now();
+    for (size_t slot=0; slot<WS_MAX_CLIENTS; ++slot) {
+        if (s_sessions[slot] != s) continue;
+        pv_offer_t *offers=pv_offers[slot];
+        for (size_t i=0; i<3; ++i) {
+            const pv_offer_t t=offers[i];
+            if (t.id != m->ticket || t.session != s->id || t.selection != m->selection) continue;
+            if (now<t.issued || now-t.issued>=WIFI_CONTROL_TICKET_VALID_MS) return false;
+            memset(offers+i,0,(3-i)*sizeof(*offers));
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool pv_admit_locked(wifi_ws_session_t *s, const pv_message_t *m)
+{
+    if (m->op==PV_RELEASE)
+        return preview_release_locked(s,m->boot,m->session,m->selection,m->request);
+    if (!preview_session_locked(s,m->boot,m->session,m->request) ||
+        !pv_take_ticket_locked(s,m)) return false;
+    if (m->op==PV_SELECT)
+        return preview_select_locked(s,m->boot,m->session,m->request,m->plan);
+    return preview_hold_locked(s,m->boot,m->session,m->selection,m->request);
+}
+
+static esp_err_t pv_receive(httpd_req_t *req, wifi_ws_session_t *s, const uint8_t *data, size_t n)
+{
+    pv_message_t m={0};
+    const bool parsed=pv_parse(data,n,&m);
+    xSemaphoreTake(s_stm_lock,portMAX_DELAY);
+    /* A request sent just before PASS can arrive after ownership ended.
+     * Report that ordering separately. Never grant it or refresh the lease. */
+    const bool late=parsed && preview_owner.finished && !preview_owner.live &&
+        pv_public.phase==DP_PASS && (m.op==PV_HOLD || m.op==PV_RELEASE) &&
+        m.session==preview_owner.session && m.selection==preview_owner.selection &&
+        m.boot==preview_owner.boot && preview_session_locked(s,m.boot,m.session,m.request) &&
+        m.request==s->last_request_id+1U && (m.op==PV_RELEASE || pv_take_ticket_locked(s,&m));
+    const bool accepted=parsed && !late && pv_admit_locked(s,&m);
+    if (!accepted) preview_closed_locked(s->id);
+    xSemaphoreGive(s_stm_lock);
+    char buf[160];
+    const int len=snprintf(buf,sizeof buf,
+        "{\"kind\":\"pv_ack\",\"boot\":%" PRIu32 ",\"session\":%" PRIu32
+        ",\"q\":%" PRIu32 ",\"accepted\":%s,\"finished_sel\":%" PRIu32 "}",
+        s_boot_id,s->id,m.request,accepted?"true":"false",late ? m.selection : 0U);
+    esp_err_t status=ESP_FAIL;
+    if (len>0 && (size_t)len<sizeof buf) {
+        httpd_ws_frame_t frame={.type=HTTPD_WS_TYPE_TEXT,.payload=(uint8_t *)buf,.len=(size_t)len};
+        status=httpd_ws_send_frame(req,&frame);
+    }
+    if (status!=ESP_OK) wifi_control_closed(s->id);
+    return status;
+}
+
+/* A queued selection can be revoked before UART sees it, with no stop sent.
+ * Keep that outcome separate from an acknowledged stop. */
+static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
+{
+    xSemaphoreTake(s_stm_lock,portMAX_DELAY);
+    const uint64_t now=wifi_control_now();
+    const stm_telemetry_t *t=&s_stm_telemetry;
+    const bool fresh=t->valid && now>=t->rx_ms && now-t->rx_ms<WIFI_CONTROL_TEL_MS;
+    const bool ready=fresh && t->encoder_valid && dp_zero(t) && !strcmp(t->state,"DISARMED");
+    const char *phase="WAIT";
+    uint32_t ticket=0;
+    if (preview_owner.finished) {
+        phase=pv_public.phase==DP_PASS ? "PASS" :
+              pv_public.phase==DP_ABORTED ? "ABORTED" : "UNCONFIRMED";
+    } else if (preview_owner.used) {
+        phase=pv_public.phase==DP_IDLE && !preview_owner.live &&
+              !preview_owner.stop_requested ? "CANCELLED" :
+              (!preview_owner.live || pv_public.phase>=DP_STOP ? "STOPPING" : "RUNNING");
+    } else if (ready && wifi_control_ready_locked()) phase="READY";
+
+    for (size_t i=0; i<WS_MAX_CLIENTS; ++i) {
+        if (s_sessions[i]!=s || s->id<=preview_owner.invalid_through ||
+            s->id==preview_owner.closed[i]) continue;
+        if (!strcmp(phase,"READY") || (preview_owner.live && preview_owner.session==s->id))
+            ticket=pv_issue_locked(i,s->id,preview_owner.selection,now);
+        break;
+    }
+    const char *reason=pv_public.reason ? pv_public.reason :
+                       preview_owner.loss ? preview_owner.loss : "";
+    int len=snprintf(dst,size,
+        "{\"kind\":\"pv_state\",\"boot\":%" PRIu32 ",\"session\":%" PRIu32
+        ",\"owner\":%" PRIu32 ",\"sel\":%" PRIu32 ",\"ticket\":%" PRIu32
+        ",\"target\":%u,\"phase\":\"%s\",\"proposed\":%d,\"index\":%u,\"level\":%d,\"sides\":%u,\"reason\":\"%s\",\"fresh\":%s,"
+        "\"left\":%" PRIi32 ",\"right\":%" PRIi32 ",\"lc\":%" PRIi32 ",\"rc\":%" PRIi32 "}",
+        s_boot_id,s->id,preview_owner.session,preview_owner.selection,ticket,(unsigned)preview_owner.plan.target,phase,
+        pv_public.proposed,pv_public.index,pv_public.level,pv_public.sides,reason,fresh?"true":"false",
+        t->left_pwm,t->right_pwm,t->left_cps,t->right_cps);
+    xSemaphoreGive(s_stm_lock);
+    return len>0 && (size_t)len<size ? len : -1;
+}
+
+/* Called only by stm_uart_rx_task. Recheck the owner's lease at the last
+ * possible point before committing each non-stop frame. No lock spans I/O. */
+static int preview_write(int port, const char *line, int n)
+{
+    if (dp.phase != DP_STOP) {
+        xSemaphoreTake(s_stm_lock, portMAX_DELAY);
+        const bool commit = preview_permitted_locked(wifi_control_now());
+        if (!commit) dp.failure = preview_owner.loss;
+        xSemaphoreGive(s_stm_lock);
+        if (!commit) return -1;
+    }
+    return uart_write_bytes(port, line, n);
+}
+
+static bool preview_check_locked(void)
+{
+    const bool permitted = preview_permitted_locked(wifi_control_now());
+    if (!permitted && dp_active()) dp_cancel(preview_owner.loss ? preview_owner.loss : "permission");
+    return permitted;
+}
+
+/* Validation of the last stopped TEL and final publication have one lock
+ * boundary. A revoked lease cannot turn into PASS during stop confirmation. */
+static void preview_finish_locked(void)
+{
+    pv_publish_locked();
+    if (dp.phase < DP_PASS || preview_owner.finished) return;
+    preview_owner.live = false;
+    preview_owner.pending = false;
+    preview_owner.finished = true;
+}
+
+static void preview_tel_locked(const stm_telemetry_t *tel)
+{
+    preview_check_locked();
+    dp_tel(tel, wifi_control_now());
+    preview_finish_locked();
+}
+
+static void preview_reply(const char *line)
+{
+    xSemaphoreTake(s_stm_lock, portMAX_DELAY);
+    preview_check_locked();
+    dp_reply(line, wifi_control_now());
+    preview_finish_locked();
+    xSemaphoreGive(s_stm_lock);
+}
+
+/* DISARM can arrive before SELECT has been transmitted. Send just the stop,
+ * without selecting, arming, or claiming that STM has acknowledged it. */
+static void preview_stop_only(void)
+{
+    uint32_t seq;
+    dp.failure = "manual_stop";
+    if (!wifi_uart_allocate_seq(&seq)) {
+        dp.phase = DP_UNCONFIRMED;
+        return;
+    }
+    dp.base = seq - 4095U;
+    dp.last_ack_tick = dp.last_tel_tick = s_stm_telemetry.t_ms;
+    dp.drop = s_stm_telemetry.drop;
+    dp.err = s_stm_telemetry.err;
+    dp.phase = DP_STOP;
+}
+
+static void preview_step(void)
+{
+    xSemaphoreTake(s_stm_lock, portMAX_DELAY);
+    /* Reopening the page clears only a fully confirmed, retired session.
+     * It never selects a plan or sends ARM. Old tickets cannot transfer. */
+    if (preview_owner.finished && preview_owner.retired &&
+        (dp.phase==DP_PASS || dp.phase==DP_ABORTED) && dp_zero(&s_stm_telemetry) &&
+        !strcmp(s_stm_telemetry.state,"DISARMED") && s_stm_telemetry.encoder_valid &&
+        wifi_control_now()-s_stm_telemetry.rx_ms<WIFI_CONTROL_TEL_MS) {
+        uint32_t old=preview_owner.session;
+        if (old<preview_owner.invalid_through) old=preview_owner.invalid_through;
+        memset(&dp,0,sizeof dp);
+        memset(&pv_offers,0,sizeof pv_offers);
+        memset(&preview_owner,0,sizeof preview_owner);
+        preview_owner.invalid_through=old;
+        pv_publish_locked();
+    }
+    const bool permitted = preview_check_locked();
+    if (preview_owner.stop_requested && dp.phase == DP_IDLE) {
+        preview_stop_only();
+    } else if (permitted && preview_owner.pending) {
+        preview_owner.pending = false;
+        if (!dp_begin(preview_owner.plan, &s_stm_telemetry, wifi_control_now(), true))
+            preview_revoke_locked("selection_rejected");
+    }
+    pv_publish_locked();
+    xSemaphoreGive(s_stm_lock);
+    dp_step(wifi_control_now(), permitted);
+    xSemaphoreTake(s_stm_lock, portMAX_DELAY);
+    preview_check_locked();
+    preview_finish_locked();
+    xSemaphoreGive(s_stm_lock);
+}
+#endif
+
 static void stm_uart_handle_line(const char *line)
 {
     if (strncmp(line, "IMU_GYRO,", 9U) == 0) {
@@ -2960,11 +4218,17 @@ static void stm_uart_handle_line(const char *line)
         return;
     }
 
-    if (wifi_control_handle_response(line)) {
+#if TMR_ESP_DUTY_BENCH_ENABLED
+    if (dp_active() && strncmp(line, "TEL,", 4U) != 0) {
+        preview_reply(line);
+        return;
+    }
+#endif
+    if (!TMR_ESP_DUTY_BENCH_ENABLED && wifi_control_handle_response(line)) {
         return;
     }
 
-    if (wifi_command_handle_response(line)) {
+    if (!TMR_ESP_DUTY_BENCH_ENABLED && wifi_command_handle_response(line)) {
         return;
     }
 
@@ -2980,6 +4244,9 @@ static void stm_uart_handle_line(const char *line)
     stm_telemetry_t parsed = {0};
 
     if (!stm_parse_tel(line, &parsed)) {
+#if TMR_ESP_DUTY_BENCH_ENABLED
+        dp_cancel("invalid_tel");
+#endif
         ESP_LOGW(TAG, "STM TEL rejected: %s", line);
         return;
     }
@@ -2993,6 +4260,9 @@ static void stm_uart_handle_line(const char *line)
         s_stm_gyro.valid = false;
     }
     s_stm_telemetry = parsed;
+#if TMR_ESP_DUTY_BENCH_ENABLED
+    preview_tel_locked(&parsed);
+#else
     const wifi_control_tel_t tel = {
         .state = strcmp(parsed.state, "ARMED") == 0 ? WIFI_CONTROL_STM_ARMED :
                  strcmp(parsed.state, "DISARMED") == 0 ? WIFI_CONTROL_STM_DISARMED : WIFI_CONTROL_STM_FAULT,
@@ -3003,6 +4273,7 @@ static void stm_uart_handle_line(const char *line)
     };
     wifi_control_executor_tel(&s_control, &tel, wifi_control_now());
     wifi_control_cleanup_locked();
+#endif
     const uint32_t count = ++s_stm_tel_count;
     xSemaphoreGive(s_stm_lock);
 
@@ -3058,6 +4329,9 @@ static void stm_uart_handle_byte(uint8_t byte)
         ESP_LOGW(TAG, "STM RX invalid line; discard until LF");
         s_stm_rx_length = 0U;
         s_stm_discard_until_lf = true;
+#if TMR_ESP_DUTY_BENCH_ENABLED
+        dp_cancel("invalid_line");
+#endif
         return;
     }
 
@@ -3065,6 +4339,9 @@ static void stm_uart_handle_byte(uint8_t byte)
         ESP_LOGW(TAG, "STM RX line overflow; discard until LF");
         s_stm_rx_length = 0U;
         s_stm_discard_until_lf = true;
+#if TMR_ESP_DUTY_BENCH_ENABLED
+        dp_cancel("invalid_line");
+#endif
         return;
     }
 
@@ -3101,6 +4378,17 @@ static void stm_startup_publish_status(void)
     xSemaphoreGive(s_stm_lock);
 }
 
+static void stm_uart_dispatch(void)
+{
+#if TMR_ESP_DUTY_BENCH_ENABLED
+    preview_step();
+    return;
+#endif
+    wifi_uart_test_step();
+    wifi_control_step();
+    wifi_command_step();
+}
+
 static void stm_uart_rx_task(void *arg)
 {
     (void)arg;
@@ -3114,9 +4402,7 @@ static void stm_uart_rx_task(void *arg)
 
     for(;;) {
         stm_startup_step((uint64_t)esp_timer_get_time() / 1000U);
-        wifi_uart_test_step();
-        wifi_control_step();
-        wifi_command_step();
+        stm_uart_dispatch();
 
         const int count = uart_read_bytes(
             STM_UART_PORT, bytes, sizeof(bytes),
@@ -3125,7 +4411,11 @@ static void stm_uart_rx_task(void *arg)
 
         if (count < 0) {
             wifi_control_transport_lost();
+#if TMR_ESP_DUTY_BENCH_ENABLED
+            preview_step();
+#else
             wifi_command_finish("RX_ERROR");
+#endif
             stm_startup_fail("UART read failed");
             stm_startup_publish_status();
             s_stm_rx_length = 0U;
@@ -3140,15 +4430,16 @@ static void stm_uart_rx_task(void *arg)
 
         stm_startup_step((uint64_t)esp_timer_get_time() / 1000U);
         stm_startup_publish_status();
-        wifi_uart_test_step();
-        wifi_control_step();
-        wifi_command_step();
+        stm_uart_dispatch();
     }
 }
 
 // 0: STM control, 1: C1 USB, 2: C1 Wi-Fi, 3: C1 Wi-Fi + dashboard
 #define C1_INFO_BENCH_MODE 3
 #define C1_COMBINED_STM_UART 1
+#if TMR_ESP_DUTY_BENCH_ENABLED && !(C1_INFO_BENCH_MODE == 0 || (C1_INFO_BENCH_MODE == 3 && C1_COMBINED_STM_UART))
+#error "Preview requires STM UART and the dashboard"
+#endif
 #define C1_WIFI_ENABLED (C1_INFO_BENCH_MODE >= 2)
 #define C1_FRAME_INTERVAL_SCANS (C1_WIFI_ENABLED ? 1U : 2U)
 #define C1_WIFI_CAPTURE_MS 0U

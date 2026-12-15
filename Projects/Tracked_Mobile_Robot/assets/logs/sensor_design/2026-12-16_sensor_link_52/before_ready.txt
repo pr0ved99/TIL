@@ -1,0 +1,3 @@
+old_ready [['SELECT', 'RELEASE'], '결과 미확인', '응답이 이번 회차와 일치하지 않아.']
+keyup [['SELECT', 'RELEASE'], '해제 요청', '정지 승인과 새 상태를 기다리고 있어.']
+ok [['SELECT', 'HOLD'], '구동 시험 중', 'W 키를 유지해 줘.']

@@ -1,5 +1,11 @@
 # Hardware Validation
 
+## 12/16 · SENSOR-LINK-53 · 공중에서 출발과 회전 유지 확인
+
+65‰에서 시작한 단계별 재출발은 전진 좌 59·우 60‰, 후진 좌 56·우 60‰까지 확인했다. 연속 감속은 전진 좌 50·우 53‰, 후진 좌 55·우 53‰까지 1초를 채웠다. 지상 부하 시험과 정지 거리 검증은 남아 있다.
+
+[검증 55](../docs/verification/55_Lifted_Duty_2026-12-16_ko.md) · [실측 기록](../assets/logs/sensor_design/2026-12-16_sensor_link_53/README.md) · [좌우 비교 PDF](../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_53_ko.pdf)
+
 이 폴더는 궤도형 모바일 로봇의 전원, 배선, 모터 드라이버, 엔코더, 초기 구동을 실제로 검증한 기록을 남기는 공간이다.
 
 **상태 대조: 2026-11-12.** 10/18 지상 주행·10/20 유실/timeout 기능·10/23 1m 거리 기록·10/24 시연과 11/5 외부 전류/온도 관측까지 [최신 검증표](../docs/verification/05_Final_MVP_Requirements_and_Verification_Matrix_ko.md)에 연결한다. 아래 단계별 체크리스트는 초기 시험과 각 회차 기록이다. 완료 시험을 자동 반복하지 않는다.

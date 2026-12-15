@@ -1,0 +1,165 @@
+01dccbff032fbec124ddccb8fbd3e2a8c8266bd5021d2cd8915f4376d3069a7f Inc/main.h reviewed formatting/diagnostic
+d0902f57759673d9bd778d2baf3a243284d25a15c4ca96ec8021851ba02165f7 Inc/duty_uart.h exact
+33feb86cfc2ed7ac4a11bba4f8c7982a5fa00c2a39be50969450f4d52789f251 Src/main.c reviewed formatting/diagnostic
+026042f2ae2c41d6ac3abd8abdd6ef3df164defa973bd0915bbd408920948515 Src/uart_frame_parser.c exact
+9d7247a43d5627cd30f1c0cd8546c67b8f4407f03c3e925072999d0f9a5adcc5 Src/uart_mvp_protocol.c exact
+UP_+1_1              PASS        reason=-                 writes=7 keeps=2 result=1 first=1 TEL=21 PWM=0/0
+ 500 ESP  <CAN><LF>
+ 600 ESP  <CAN><LF>DISARM,seq=70
+ 624 STM  ACK,seq=70,type=DISARM,t_ms=1602
+ 627 ESP  PING,seq=71
+ 633 STM  PONG,seq=71,t_ms=1629
+ 850 ESP  DUTY_SELECT,seq=72,arm=73
+ 853 STM  ACK,seq=72,type=DUTY_SELECT,t_ms=1853
+ 857 ESP  ARM,seq=73
+ 858 STM  ACK,seq=73,type=ARM,t_ms=1858
+ 861 ESP  CMD,seq=74,vx_mmps=0,w_mradps=0,timeout_ms=300
+ 866 STM  ACK,seq=74,type=CMD,t_ms=1866
+ 900 STM  TEL,t_ms=1900,state=ARMED,reason=NONE,command_age_ms=34,last_seq=74,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=1900,left_count=0,right_count=0,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+ 923 ESP  DUTY_START,seq=75,arm=73,mode=UP,dir=F,lo=70,hi=90,step=10
+ 929 STM  ACK,seq=75,type=DUTY_START,t_ms=1929
+1000 STM  TEL,t_ms=2000,state=ARMED,reason=NONE,command_age_ms=71,last_seq=75,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=2000,left_count=0,right_count=0,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+1043 ESP  DUTY_KEEP,seq=76,arm=73
+1046 STM  ACK,seq=76,type=DUTY_KEEP,t_ms=2046
+1100 STM  TEL,t_ms=2100,state=ARMED,reason=NONE,command_age_ms=54,last_seq=76,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=2100,left_count=0,right_count=0,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+1163 ESP  DUTY_KEEP,seq=77,arm=73
+1166 STM  ACK,seq=77,type=DUTY_KEEP,t_ms=2166
+1200 STM  TEL,t_ms=2200,state=ARMED,reason=NONE,command_age_ms=34,last_seq=77,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=2200,left_count=0,right_count=0,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+1300 STM  TEL,t_ms=2300,state=ARMED,reason=NONE,command_age_ms=134,last_seq=77,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=2300,left_count=0,right_count=0,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+1330 STM  DUTY_PREVIEW,arm=73,seq=77,proposed=70,t_ms=2330
+1335 ESP  <CAN><LF>DISARM,seq=78
+1337 STM  ACK,seq=78,type=DISARM,t_ms=2337
+1400 STM  TEL,t_ms=2400,state=DISARMED,reason=DISARM,command_age_ms=234,last_seq=78,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=2400,left_count=0,right_count=0,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+1423 ESP  terminal state reached
+UP_+1_10             PASS        reason=-                 writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+UP_-1_1              PASS        reason=-                 writes=7 keeps=2 result=1 first=-1 TEL=21 PWM=0/0
+UP_-1_10             PASS        reason=-                 writes=7 keeps=2 result=1 first=-70 TEL=21 PWM=0/0
+DOWN_+1_1            PASS        reason=-                 writes=7 keeps=2 result=1 first=100 TEL=21 PWM=0/0
+DOWN_+1_10           PASS        reason=-                 writes=7 keeps=2 result=1 first=90 TEL=21 PWM=0/0
+DOWN_-1_1            PASS        reason=-                 writes=7 keeps=2 result=1 first=-100 TEL=21 PWM=0/0
+DOWN_-1_10           PASS        reason=-                 writes=7 keeps=2 result=1 first=-90 TEL=21 PWM=0/0
+RESTART_+1_1         PASS        reason=-                 writes=7 keeps=2 result=1 first=1 TEL=21 PWM=0/0
+RESTART_+1_10        PASS        reason=-                 writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+RESTART_-1_1         PASS        reason=-                 writes=7 keeps=2 result=1 first=-1 TEL=21 PWM=0/0
+RESTART_-1_10        PASS        reason=-                 writes=7 keeps=2 result=1 first=-70 TEL=21 PWM=0/0
+max_seq              PASS        reason=-                 writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+tick_wrap            PASS        reason=-                 writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+esp_wrap             PASS        reason=-                 writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+crlf                 PASS        reason=-                 writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+ack_149              PASS        reason=-                 writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+no_selection         IDLE        reason=-                 writes=0 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+early                IDLE        reason=-                 writes=0 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+near_wrap            IDLE        reason=-                 writes=0 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+reserved_gap         IDLE        reason=-                 writes=0 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+owner_busy           IDLE        reason=-                 writes=0 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+invalid_encoder      IDLE        reason=-                 writes=0 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+initial_motion       IDLE        reason=-                 writes=0 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+initial_stale        IDLE        reason=-                 writes=0 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+reject_0_1_1_151_1   IDLE        reason=-                 writes=0 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+reject_0_1_1_1000_1  IDLE        reason=-                 writes=0 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+reject_0_1_0_100_1   IDLE        reason=-                 writes=0 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+reject_0_1_90_70_1   IDLE        reason=-                 writes=0 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+reject_0_1_1_100_0   IDLE        reason=-                 writes=0 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+reject_0_1_1_100_7   IDLE        reason=-                 writes=0 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+reject_0_0_1_100_1   IDLE        reason=-                 writes=0 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+reject_3_1_1_100_1   IDLE        reason=-                 writes=0 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+transient_pwm        ABORTED     reason=bad_tel           writes=4 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+select_lost          ABORTED     reason=ack_timeout       writes=2 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+select_type          ABORTED     reason=ack_mismatch      writes=2 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+select_seq           ABORTED     reason=ack_mismatch      writes=2 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+select_duplicate     ABORTED     reason=ack_mismatch      writes=3 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+select_delay         ABORTED     reason=ack_timeout       writes=2 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+legacy_err           ABORTED     reason=ack_mismatch      writes=2 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+ack_150              ABORTED     reason=ack_timeout       writes=2 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+duplicate_result     ABORTED     reason=ack_mismatch      writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+sample_lost          ABORTED     reason=sample_timeout    writes=4 keeps=0 result=0 first=0 TEL=19 PWM=0/0
+sample_arm           ABORTED     reason=arm_sample        writes=4 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+sample_old           ABORTED     reason=arm_sample        writes=4 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+sample_nonzero       ABORTED     reason=bad_tel           writes=4 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+sample_invalid       ABORTED     reason=invalid_encoder   writes=4 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+noncanonical         ABORTED     reason=result_mismatch   writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+arm_lost             ABORTED     reason=ack_timeout       writes=3 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+arm_corrupt          ABORTED     reason=ack_mismatch      writes=3 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+zero_lost            ABORTED     reason=ack_timeout       writes=4 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+start_lost           ABORTED     reason=ack_timeout       writes=5 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+keep_lost            ABORTED     reason=ack_timeout       writes=6 keeps=1 result=0 first=0 TEL=21 PWM=0/0
+keep_replay          ABORTED     reason=ack_mismatch      writes=6 keeps=1 result=0 first=0 TEL=21 PWM=0/0
+short_start          ABORTED     reason=short_write       writes=5 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+no_keep              ABORTED     reason=ack_timeout       writes=6 keeps=1 result=0 first=0 TEL=21 PWM=0/0
+tel_lost             ABORTED     reason=stale_tel         writes=7 keeps=2 result=0 first=0 TEL=19 PWM=0/0
+false_pwm            ABORTED     reason=bad_tel           writes=6 keeps=1 result=0 first=0 TEL=21 PWM=0/0
+count_error          ABORTED     reason=uart_error        writes=6 keeps=1 result=0 first=0 TEL=21 PWM=0/0
+clock_restart        ABORTED     reason=bad_tel           writes=6 keeps=1 result=0 first=0 TEL=21 PWM=0/0
+invalid_tel          ABORTED     reason=invalid_tel       writes=6 keeps=1 result=0 first=0 TEL=20 PWM=0/0
+bad_arm              ABORTED     reason=result_mismatch   writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+bad_seq              ABORTED     reason=result_mismatch   writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+bad_value            ABORTED     reason=result_mismatch   writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+repeat_field         ABORTED     reason=result_mismatch   writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+wrong_tick           ABORTED     reason=result_mismatch   writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+overflow             ABORTED     reason=bad_tick          writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+result_lost          ABORTED     reason=no_result         writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+result_delay         ABORTED     reason=result_timeout    writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+overlong             ABORTED     reason=invalid_line      writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+nul                  ABORTED     reason=invalid_line      writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+release              ABORTED     reason=permission        writes=6 keeps=1 result=0 first=0 TEL=21 PWM=0/0
+encoder              ABORTED     reason=bad_tel           writes=6 keeps=1 result=0 first=0 TEL=21 PWM=0/0
+ordinary             ABORTED     reason=ack_mismatch      writes=6 keeps=1 result=0 first=0 TEL=21 PWM=0/0
+reset_rx             ABORTED     reason=uart_error        writes=6 keeps=1 result=0 first=0 TEL=21 PWM=0/0
+stop_local           ABORTED     reason=ack_mismatch      writes=6 keeps=1 result=0 first=0 TEL=21 PWM=0/0
+paused               ABORTED     reason=keep_late         writes=5 keeps=0 result=0 first=0 TEL=21 PWM=0/0
+estop                UNCONFIRMED reason=fault             writes=6 keeps=1 result=0 first=0 TEL=21 PWM=0/0
+select_tx_stall      UNCONFIRMED reason=ack_timeout       writes=2 keeps=0 result=0 first=0 TEL=8 PWM=0/0
+result_tx_stall      UNCONFIRMED reason=result_timeout    writes=7 keeps=2 result=1 first=70 TEL=13 PWM=0/0
+stop_write           UNCONFIRMED reason=short_write       writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+drop_stop            UNCONFIRMED reason=stop_timeout      writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+stop_ack_lost        UNCONFIRMED reason=stop_timeout      writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+stop_ack_seq         UNCONFIRMED reason=ack_mismatch      writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+stop_tel_lost        UNCONFIRMED reason=stop_timeout      writes=7 keeps=2 result=1 first=70 TEL=13 PWM=0/0
+stop_tel_seq         UNCONFIRMED reason=stop_timeout      writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+stop_tel_old         UNCONFIRMED reason=stop_timeout      writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+ 500 ESP  <CAN><LF>
+ 600 ESP  <CAN><LF>DISARM,seq=70
+ 624 STM  ACK,seq=70,type=DISARM,t_ms=1602
+ 627 ESP  PING,seq=71
+ 633 STM  PONG,seq=71,t_ms=1629
+ 892 ESP  DUTY_SELECT,seq=72,arm=73
+ 895 STM  ACK,seq=72,type=DUTY_SELECT,t_ms=1895
+ 899 ESP  ARM,seq=73
+ 900 STM  ACK,seq=73,type=ARM,t_ms=1900
+ 903 ESP  CMD,seq=74,vx_mmps=0,w_mradps=0,timeout_ms=300
+ 903 STM  TEL,t_ms=1900,state=ARMED,reason=NONE,command_age_ms=4294967295,last_seq=73,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=0,encoder_t_ms=1900,left_count=0,right_count=0,encoder_arm_valid=0,encoder_arm_seq=0,batt_mv=0,drop=0,err=0
+ 927 STM  ACK,seq=74,type=CMD,t_ms=1908
+1000 STM  TEL,t_ms=2000,state=ARMED,reason=NONE,command_age_ms=92,last_seq=74,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=2000,left_count=0,right_count=0,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+1023 ESP  DUTY_START,seq=75,arm=73,mode=UP,dir=F,lo=70,hi=90,step=10
+1029 STM  ACK,seq=75,type=DUTY_START,t_ms=2029
+1100 STM  TEL,t_ms=2100,state=ARMED,reason=NONE,command_age_ms=71,last_seq=75,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=2100,left_count=0,right_count=0,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+1143 ESP  DUTY_KEEP,seq=76,arm=73
+1146 STM  ACK,seq=76,type=DUTY_KEEP,t_ms=2146
+1200 STM  TEL,t_ms=2200,state=ARMED,reason=NONE,command_age_ms=54,last_seq=76,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=2200,left_count=0,right_count=0,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+1263 ESP  DUTY_KEEP,seq=77,arm=73
+1266 STM  ACK,seq=77,type=DUTY_KEEP,t_ms=2266
+1300 STM  TEL,t_ms=2300,state=ARMED,reason=NONE,command_age_ms=34,last_seq=77,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=2300,left_count=0,right_count=0,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+1400 STM  TEL,t_ms=2400,state=ARMED,reason=NONE,command_age_ms=134,last_seq=77,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=2400,left_count=0,right_count=0,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+1430 STM  DUTY_PREVIEW,arm=73,seq=77,proposed=70,t_ms=2430
+1435 ESP  <CAN><LF>DISARM,seq=78
+1437 STM  ACK,seq=78,type=DISARM,t_ms=2437
+1500 STM  TEL,t_ms=2500,state=DISARMED,reason=DISARM,command_age_ms=234,last_seq=78,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=2500,left_count=0,right_count=0,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+1523 ESP  terminal state reached
+offset               PASS        reason=-                 writes=7 keeps=2 result=1 first=70 TEL=21 PWM=0/0
+100 launch offsets x (7 or 64 bytes per ms, or 64 bytes / 20 ms wakeup)
+Expected outcomes confirmed: {'PASS': 317, 'IDLE': 16, 'ABORTED': 44, 'UNCONFIRMED': 10}
+Source inputs unchanged. PC only.
+67c55429e3609ec76882e7fa52862d63b925b6de84a69eed6976027dbe386912 03_Firmware/esp32_wifi_link/main/wifi_control_executor.h
+134e69e993bff5a30c1c58f56c2a02814fa8dfd70d2119964b46812b771e938d 03_Firmware/esp32_wifi_link/main/wifi_control_state.h
+5644e4b42a5e6c70260c9d3b6334644bcc61597a8d85a61a7e49bc520b410704 03_Firmware/esp32_wifi_link/main/wifi_link_main.c
+2cc34a485167b5226b8a1ccbf8539026e98d39e31e51dabd5689316538fa20ad 03_Firmware/stm32_uart_mvp/Core/Inc/main.h
+1e42befc225a5fe56c9dd897c9ce477029151dceb0d7f973ecc7edb75fd55bde 03_Firmware/stm32_uart_mvp/Core/Src/duty_trial.c
+8dda66f742e5a93b698345ac34fb67139dc9f44dd8ebc783f26838bcc80a88d5 03_Firmware/stm32_uart_mvp/Core/Src/main.c
+026042f2ae2c41d6ac3abd8abdd6ef3df164defa973bd0915bbd408920948515 03_Firmware/stm32_uart_mvp/Core/Src/uart_frame_parser.c
+9d7247a43d5627cd30f1c0cd8546c67b8f4407f03c3e925072999d0f9a5adcc5 03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c
+0060951a2584abbc21c6495f52b7b013512d4bb36ce0ac3ba9136fcf312f086b 03_Firmware/tests/esp_duty_preview_candidate/check.py
+235f98c32bfa2272a45987c9ce33392f6ab90107ec3cbe7822c47fbf3a516006 03_Firmware/tests/esp_duty_preview_candidate/duty_preview.inc
+7275b345c2a6f86e07dcbcf671757d4cf0cd1c4d0d959c044be0eb16de770c80 03_Firmware/tests/esp_duty_preview_candidate/esp_host.c
+66e27dfa3b069c28d1e0554daa229e666b3dcfb481e604dfc82146bd0702a017 03_Firmware/tests/esp_duty_preview_candidate/stm_host.c
+21c7eb6a8b5aae55778c7fd8e304c63479f21cb9f120f4df1a647d89d176b26c 03_Firmware/tests/sensor_link_host_fixture.c
+cd8400b242542443827f9315ea8a5119b1a38686685fb695b236eb18932655dd 03_Firmware/tests/test_sensor_link_wifi.py

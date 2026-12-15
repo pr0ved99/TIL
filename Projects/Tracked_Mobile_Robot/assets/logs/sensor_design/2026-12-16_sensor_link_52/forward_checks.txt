@@ -1,0 +1,6 @@
+live 90 to 92 continuous complete 3 excluded None
+live2 100 to 60 continuous complete 41 excluded None
+live3 60 to 66 restart complete 7 excluded 67
+live8 67 to 71 continuous complete 5 excluded 72
+live10 67 to 75 restart complete 9 excluded None
+65 complete levels, 650 fresh nonzero PWM samples

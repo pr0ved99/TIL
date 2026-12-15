@@ -1,0 +1,9 @@
+fresh 준비 가능 one mock connection, HELLO only
+no_state_1999 상태 대기 one mock connection, HELLO only
+no_state_2000 연결 종료 one mock connection, HELLO only
+only_legacy_tel 연결 종료 one mock connection, HELLO only
+closed 연결 종료 one mock connection, HELLO only
+error 연결 종료 one mock connection, HELLO only
+different_session 연결 종료 one mock connection, HELLO only
+offline 연결 종료 one mock connection, HELLO only
+hidden_page 연결 종료 one mock connection, HELLO only

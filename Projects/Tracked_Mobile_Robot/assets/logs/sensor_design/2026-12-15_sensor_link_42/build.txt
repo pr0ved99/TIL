@@ -1,0 +1,18 @@
+20:58:52 **** Incremental Build of configuration Debug for project stm32_uart_mvp ****
+20:58:53 Build Finished. 0 errors, 0 warnings. (took 408ms)
+Compiler target: Cortex-M4. Link input: ./Core/Src/uart_frame_parser.o (--gc-sections).
+All four parser dependencies match saved.txt and predate the object.
+duty_field present in ARM object, discarded by linker, absent from ELF
+duty_uart_parse present in ARM object, discarded by linker, absent from ELF
+uart_frame_parse present in ARM object and ELF
+uart_frame_type_name present in ARM object and ELF
+duty_trial_begin/update/cancel also absent from ELF.
+b27f74c465e332094ca0d5017a9d1fc1cbb41973898cd011870f931d8e486ede  uart_frame_parser.c
+baddfbba8b641969b7897c578a5378b851d341fbe71c3ec9f2f84fd1fdb1cbe0  uart_frame_parser.h
+7a1b1085cdfb8c3a239485bfd97b0ea714dbf9e42d312db6ef053a87442eb569  duty_uart.h
+a7b7f03eeb0a447fd1f5a7b427558e0c93a299f5b12019cbbed98b96bbef1d15  duty_trial.h
+d28e4e03e3af052ff80f1d9523e5dbeb93cfe71e0d77eb95ccea26833e364e14  uart_frame_parser.d
+7bf08ec75f40724f7a27206c41b2f170aefc867a25f36381cd17ee65ab034eba  uart_frame_parser.o
+134a5b82f0163ca576a445a112530a97c74ac2bac898d06a550f9edb7e3c2ec9  stm32_uart_mvp.elf
+1a268aa647492c77b720013fce6a7a94ca3d18cc1860aee43aabfffa42ef41a7  stm32_uart_mvp.map
+e02c0e43dc237fe771ed40a007089ad319f3a4ee4455536d53275c71e0794682  stm32_uart_mvp.build.log

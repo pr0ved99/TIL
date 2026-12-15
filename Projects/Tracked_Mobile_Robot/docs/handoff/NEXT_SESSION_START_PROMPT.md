@@ -1,5 +1,27 @@
 # 다음 세션 시작 프롬프트
 
+## 12/16 · SENSOR-LINK-53 · 재개 지시
+
+[인수인계](CURRENT_SESSION_CONTEXT.md)와 53회차 원본을 읽고 보드는 그대로 둔 채 PC에서 이어가자. 다음 화면 재접속 시 WebSocket 종료 원인과 첫 상태 시각을 기록하는 방법부터 검토해. ARM 직후 무효 표본 2건과 정지 미확인 4건도 따로 봐. 왼쪽 100‰ 재출발은 완료했고 오른쪽은 미측정이야. 정지 기한·100‰ 상한은 그대로 유지해.
+
+마지막 상태는 S0 잠금·S1 OFF, LiPo·BX100 분리, 두 보드 USB 전원만 유지, JP5 U5V·보드용 2핀 두 개 분리, 양쪽 궤도 정지. 전원·빌드·플래시와 실제 구동은 사용자가 맡아.
+
+[검증 55](../verification/55_Lifted_Duty_2026-12-16_ko.md) · [실측 기록](../../assets/logs/sensor_design/2026-12-16_sensor_link_53/README.md) · [좌우 비교 PDF](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_53_ko.pdf)
+
+## 이전 재개 지시
+
+## 12/15 저녁 재개 · SENSOR-LINK-38 이후
+
+[인수인계](CURRENT_SESSION_CONTEXT.md)와 [38회차 실측](../../assets/logs/sensor_design/2026-12-15_sensor_link_38/README.md)을 보고 PC에서 한쪽 미출발과 회전 후 정체를 구분하는 검사부터 이어가자. 공중 비교는 끝났고 직진 상한 150‰는 유지해. 마지막 상태는 S0 잠금·S1 OFF, LiPo·BX100 분리, 두 보드 USB 유지, JP5 U5V·보드용 2핀 두 개 분리, 궤도 정지야. 지상 이동과 물리 정지 거리는 미확인이야.
+
+### 이전 재개 지시
+
+## 12/15 저녁 재개 · SENSOR-LINK-37 이후
+
+[현재 인수인계](CURRENT_SESSION_CONTEXT.md)와 [37회차 실물 기록](../../assets/logs/sensor_design/2026-12-15_sensor_link_37/README.md)을 확인하고 정지 출발과 출력 하향의 실측 준비부터 이어가자. ESP32 플래시·잠금·메뉴 확인은 끝났어. 마지막 확인 상태는 S0 잠금·S1 OFF·S2 미조작, LiPo·BX100 분리, 두 보드 USB 전원 유지, JP5 U5V·JP1 개방·JP6 장착, XL4015 #1 보드용 2핀 두 개 분리, 궤도 정지. 실제 출발·회전 유지와 물리 정지 거리는 아직 확인하지 않았어.
+
+### 이전 재개 지시
+
 ## 12/15 새벽 재개 · SENSOR-LINK-35 이후
 
 [현재 인수인계](CURRENT_SESSION_CONTEXT.md)와 [35회차 저장본 검사](../../assets/logs/sensor_design/2026-12-15_sensor_link_35/saved.txt)를 확인해 줘. 저속 시험 PAGE는 내가 저장했고 PC 검사까지 완료했어. ESP32가 화면을 제공하는 기존 방식으로 계속하자. v6.0.2를 재선택해 Ninja 오류를 복구했고 내가 빌드를 완료했어. 다음은 ESP32 플래시 전 전원 구성 확인이야. 아직 실물 연결은 보류해.
