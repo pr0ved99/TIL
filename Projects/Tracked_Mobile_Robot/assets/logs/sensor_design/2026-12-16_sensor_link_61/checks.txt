@@ -1,0 +1,42 @@
+Scanned 33 included 28 excluded (no RUNNING): run04.jsonl.gz run10.jsonl.gz run12.jsonl.gz run17.jsonl.gz bench01.jsonl.gz
+Recorded terminal state: {'UNCONFIRMED': 4, 'ABORTED': 23, 'PASS': 1}
+FAULTS 17 negative cases and 499/500 ms boundary passed
+Browser, unchanged 300 ms / one report
+left ok DOWN 1 100 100 PASS - 2 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+left keyup DOWN 1 100 100 ABORTED released 2 transitions 중단 · 정지 확인 W 키 해제 · 출력 0 확인
+left blur DOWN 1 100 100 ABORTED released 2 transitions 중단 · 정지 확인 창 전환 · 출력 0 확인
+left space DOWN 1 100 100 ABORTED released 2 transitions 중단 · 정지 확인 다른 키 입력 · 출력 0 확인
+left stop_ack_lost DOWN 1 100 100 UNCONFIRMED stop_timeout 2 transitions 정지 미확인 정지 근거 부족 · 재시도 금지
+left stop_tel_lost DOWN 1 100 100 UNCONFIRMED released 2 transitions 정지 미확인 정지 근거 부족 · 재시도 금지
+left estop_run DOWN 1 100 100 UNCONFIRMED fault 2 transitions 정지 미확인 정지 근거 부족 · 재시도 금지
+Browser, temporary 500 ms / stable pair
+left ok DOWN 1 100 100 PASS - 2 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+left keyup DOWN 1 100 100 ABORTED released 2 transitions 중단 · 정지 확인 W 키 해제 · 출력 0 확인
+left blur DOWN 1 100 100 ABORTED released 2 transitions 중단 · 정지 확인 창 전환 · 출력 0 확인
+left space DOWN 1 100 100 ABORTED released 2 transitions 중단 · 정지 확인 다른 키 입력 · 출력 0 확인
+left stop_ack_lost DOWN 1 100 100 UNCONFIRMED stop_timeout 2 transitions 정지 미확인 정지 근거 부족 · 재시도 금지
+left stop_tel_lost DOWN 1 100 100 UNCONFIRMED released 2 transitions 정지 미확인 정지 근거 부족 · 재시도 금지
+left estop_run DOWN 1 100 100 UNCONFIRMED fault 2 transitions 정지 미확인 정지 근거 부족 · 재시도 금지
+Browser ok identical output events and DISARM write at 2898 ms, verdict offset before/after: 124 224 legacy reader: accepted
+Browser keyup identical output events and DISARM write at 1700 ms, verdict offset before/after: 222 322 legacy reader: old_limit
+Browser blur identical output events and DISARM write at 1700 ms, verdict offset before/after: 222 322 legacy reader: old_limit
+Browser space identical output events and DISARM write at 1700 ms, verdict offset before/after: 222 322 legacy reader: old_limit
+Browser stop_ack_lost identical output events and DISARM write at 2898 ms, verdict offset before/after: 300 300 legacy reader: accepted
+Browser stop_tel_lost identical output events and DISARM write at 2898 ms, verdict offset before/after: 300 300 legacy reader: accepted
+Browser estop_run identical output events and DISARM write at 2822 ms, verdict offset before/after: 300 300 legacy reader: accepted
+Host-only proof: 4 paired stops checked, 12 missing/duplicate/changed-count controls rejected.
+Within eight matching DISARM reports: subsequent nonzero CPS or count change after one zero: ['54-05', '54-07', '54-10', '54-11'] after a stable pair: none
+Sensitivity only, veto on err/drop change: ['53-08', '54-04', '54-05']
+Measured DISARM origin: 59, 60. First-report delay varied on the other 26.
+window ms | zeros | old records confirmed at assumed delay ms 60 99 100 120 150 200 | 59 60 ms
+300 1 | 22 22 22 22 22 21 | 91 261
+300 2 | 18 18 17 17 17 1 | 191 -1
+400 2 | 22 22 19 18 18 17 | 191 361
+450 2 | 22 22 22 22 19 18 | 191 361
+500 1 | 26 26 26 26 26 22 | 91 261
+500 2 | 26 26 22 22 22 19 | 191 361
+550 2 | 26 26 26 26 22 22 | 191 361
+600 2 | 26 26 26 26 26 22 | 191 361
+Times of -1 denote no confirmation. Scenarios are not probabilities.
+At +60 ms the 300/1 model matches 26/26 recorded stop verdicts.
+500/2: four older timeouts need the first matching report in 0..99 ms.

@@ -1,0 +1,72 @@
+/* Host candidate only. Append one optional field to an observer's terminal pv_state.
+ * All marks use timestamps already passed to the decision functions. No clock,
+ * I/O, allocation, retries or control state writes inside the measurement hooks. */
+enum {
+    TR_ARM=1, TR_REPORT=2, TR_INVALID=4, TR_SKIPPED=8,
+    TR_WRITE=16, TR_ACK=32, TR_OFF=64, TR_ZERO=128,
+    TR_DECIDED=256, TR_PHASE_SHIFT=12, TR_PHASE_MASK=0xf000
+};
+typedef struct {
+    unsigned flags;
+    uint32_t seq, arm_stm, arm_esp, tel_stm, enc_stm, tel_esp;
+    uint32_t write_esp, ack_stm, ack_esp, off_stm, off_esp, zero_stm, zero_esp, end_esp;
+} trace58_t;
+
+/* Keep the first ARMED start-up report. An invalid report takes precedence.
+ * A later invalid report that cancels the run supersedes a skipped one. */
+static void trace58_start(trace58_t *r, const stm_telemetry_t *t, dp_phase_t phase,
+                          uint64_t now)
+{
+    if (!r->seq || phase < DP_ARM || phase > DP_START || strcmp(t->state,"ARMED")) return;
+    if ((r->flags & TR_REPORT) && t->encoder_valid) return;
+    r->flags &= ~(TR_PHASE_MASK | TR_SKIPPED);
+    r->flags |= TR_REPORT | ((unsigned)phase << TR_PHASE_SHIFT);
+    if (!t->encoder_valid) r->flags |= TR_INVALID;
+    r->tel_stm=t->t_ms;
+    r->enc_stm=t->encoder_t_ms;
+    r->tel_esp=(uint32_t)now;
+}
+
+/* Observe the first matching DISARMED and zero reports even after timeout.
+ * A late observation must never revise the original decision. */
+static void trace58_off(trace58_t *r, const stm_telemetry_t *t, uint64_t now)
+{
+    if (!r->seq || !(r->flags & TR_WRITE) || !t->valid ||
+        t->last_seq != r->seq+4094U || strcmp(t->state,"DISARMED") ||
+        strcmp(t->reason,"DISARM")) return;
+    if (!(r->flags & TR_OFF)) {
+        r->flags |= TR_OFF;
+        r->off_stm=t->t_ms;
+        r->off_esp=(uint32_t)now;
+    }
+    if (!(r->flags & TR_ZERO) && t->encoder_valid && dp_zero(t)) {
+        r->flags |= TR_ZERO;
+        r->zero_stm=t->t_ms;
+        r->zero_esp=(uint32_t)now;
+    }
+}
+
+static void trace58_end(trace58_t *r, uint64_t now)
+{
+    r->flags |= TR_DECIDED;
+    r->end_esp=(uint32_t)now;
+}
+
+/* Fixed-width hex, 4 + 14*8 digits. Preserve the original JSON intact if full. */
+static int trace58_append(const trace58_t *r, char *dst, size_t size, int len)
+{
+    enum { EXTRA=125 }; /* ,"t58":"<116 hex>" */
+    if (!r->seq || !(r->flags & TR_DECIDED) || len<=0 ||
+        (size_t)len>=size || size-(size_t)len<=EXTRA || dst[len-1]!='}') return len;
+    int n=snprintf(dst+len-1,size-(size_t)len+1,
+        ",\"t58\":\"%04x"
+        "%08" PRIx32 "%08" PRIx32 "%08" PRIx32 "%08" PRIx32 "%08" PRIx32
+        "%08" PRIx32 "%08" PRIx32 "%08" PRIx32 "%08" PRIx32 "%08" PRIx32
+        "%08" PRIx32 "%08" PRIx32 "%08" PRIx32 "%08" PRIx32 "\"}",
+        r->flags,r->seq,r->arm_stm,r->arm_esp,r->tel_stm,r->enc_stm,r->tel_esp,
+        r->write_esp,r->ack_stm,r->ack_esp,r->off_stm,r->off_esp,r->zero_stm,r->zero_esp,r->end_esp);
+    if (n==EXTRA+1) return len+EXTRA;
+    dst[len-1]='}';
+    dst[len]=0;
+    return len;
+}

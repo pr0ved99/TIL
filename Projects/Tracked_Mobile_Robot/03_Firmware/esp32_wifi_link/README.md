@@ -1,8 +1,18 @@
 # ESP32 Wi-Fi · STM UART 상태와 방향 제어
 
-## 12/16 · SENSOR-LINK-54 · 후진 탐색 화면과 수신 기록
+## 12/17 · SENSOR-LINK-70 · 두 궤도 속도 보정
 
-실물 설치판은 53회차다. 54회차는 두 보드 소스 수정과 PC 검사 169건(신규 32·기존 137)을 마쳤다. 새 화면에서 SEEK와 SSTEP은 후진·한쪽·40~100‰·간격 1로 제한된다. pv_state의 miss에는 완료한 단계의 미출발 이력이 남는다.
+[두 보드 변경점](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Speed_Control_70_ko.md) · [비교 PDF](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Speed_70_ko.pdf) · [검증 57](../../docs/verification/57_Speed_Control_Build_2026-12-17_ko.md)
+
+70회차는 STM32·ESP32 모두 소스 반영과 사용자 빌드를 마쳤다. 새 버전 플래시·구동은 미확인이다. 마지막으로 확인한 설치판은 STM32 54회차와 ESP32 62회차(화면 55)다.
+
+ESP32 70회차 산출물은 `~/.cache/tmr/esp32_wifi_link/build/`에 있다. 프로젝트 내부 `build/`에는 구버전이 남아 있다. USB 장치 번호는 재연결 때 바뀔 수 있다. 일반 주행·Nav2 명령을 실제 보드에 전송하는 단계는 보류한다.
+
+## 12/16 · SENSOR-LINK-54 · 당시 기록 · 후진 탐색 화면과 수신 기록
+
+사용자가 두 프로젝트를 빌드하고 두 보드에 54회차를 설치했다. ESP32 화면 21,454바이트가 빌드와 일치했다. SEEK와 SSTEP은 후진·한쪽·40~100‰·간격 1로 제한된다. pv_state의 miss에는 완료한 단계의 미출발 이력이 남는다. 전진 왼쪽과 후진 오른쪽 연속 감속은 보드가 중단과 정지를 확인했지만 화면에는 ‘결과 미확인’이 떴다. PC에서 거절 응답과 종료 상태의 순서를 바꿔 같은 문구를 재현했다. 실제 조종 탭의 응답 순서는 미확정이다.
+
+[실측 비교 PDF](../../assets/logs/sensor_design/2026-12-16_sensor_link_54/board/duty_54_board_ko.pdf) · [시험별 원본과 분석](../../assets/logs/sensor_design/2026-12-16_sensor_link_54/board/README.md)
 
 [검증 56](../../docs/verification/56_Reverse_Search_2026-12-16_ko.md) · [PC 검사 기록](../../assets/logs/sensor_design/2026-12-16_sensor_link_54/README.md) · [판정 그림 PDF](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_54_ko.pdf)
 

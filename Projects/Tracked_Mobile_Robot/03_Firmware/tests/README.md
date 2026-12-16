@@ -1,8 +1,50 @@
 # Firmware Safety Contract Tests
 
-## 12/16 · SENSOR-LINK-54 · PC에서 첫 회전 판정 확인
+## 12/17 · SENSOR-LINK-70 · 두 궤도 속도 보정
 
-[실행 안내](duty_bench_candidate/README.md) · [신규 검사](duty_bench_candidate/check_seek.py)　가상 엔코더로 61단계 전부 미출발, 마지막에만 회전, 재출발 실패와 중단 조건을 확인했다. 실물 설치판은 53회차다. 54회차는 두 보드 소스 수정과 PC 검사 169건(신규 32·기존 137)을 마쳤다.
+[두 보드 변경점](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Speed_Control_70_ko.md) · [비교 PDF](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Speed_70_ko.pdf) · [검증 57](../../docs/verification/57_Speed_Control_Build_2026-12-17_ko.md)
+
+70회차는 STM32·ESP32 모두 소스 반영과 사용자 빌드를 마쳤다. 새 버전 플래시·구동은 미확인이다. 마지막으로 확인한 설치판은 STM32 54회차와 ESP32 62회차(화면 55)다.
+
+현재 소스를 PC에서 재검사할 때는 [반영 후 검사](speed_mode_candidate/check_applied.py)를 사용한다. 이전 후보 생성기는 당시 소스가 필요하다.
+
+## 12/17 · SENSOR-LINK-69 · 당시 기록 · 목표 속도와 좌우 출력의 통신 검증
+
+[PC 통신 검증](../../assets/logs/sensor_design/2026-12-17_sensor_link_69/README.md) · [한 장 설명](../../assets/logs/sensor_design/2026-12-17_sensor_link_69/speed_p_69_ko.pdf) · [후보와 실행 방법](speed_link_candidate/README.md)
+
+PC에서 ESP32가 목표를 보내고 STM32가 좌우 출력을 보정해 돌려주는 전 과정을 확인했다. 단독 120건과 재부팅 없는 연속 시험 6개 조합이 모두 예상과 일치했다. 정상 P 시험 62건의 속도·출력 보고 434쌍이 일치했다.
+
+가상 전진 목표 320 CPS에서 좌우 속도가 300 / 320에서 360 / 260 CPS로 바뀌자 좌우 출력이 7.2% / 7.0%에서 6.6% / 7.6%로 바뀌었다. 마지막 상태 보고를 빼면 완료를 거절했다.
+
+68회차 PC 검사 248건도 재현했다. [기존 정적 검사](../../assets/logs/sensor_design/2026-12-17_sensor_link_68/static_checks.md)는 27건 중 같은 5건이 실패했다.
+
+가상 엔코더와 PC용 임시 코드만 사용했다. 실물 속도 추종은 미검증이며 실제 보드 소스 변경·MCU 빌드·플래시·구동은 없었다.
+
+## 12/17 · SENSOR-LINK-68 · 당시 기록 · 출발 후 P 제어 전환과 정지 확인
+
+[PC 통합 검증](../../assets/logs/sensor_design/2026-12-17_sensor_link_68/README.md) · [한 장 설명](../../assets/logs/sensor_design/2026-12-17_sensor_link_68/speed_p_68_ko.pdf) · [후보와 실행 방법](speed_handoff_candidate/README.md)
+
+기존 STM32 코드의 임시 복사본에 67회차 P 제어를 연결했다. 양쪽 회전 확인 뒤 새 속도로 보정하고 첫 출력부터 1초에 양쪽을 껐다. PC 통합 검사 248건이 예상대로 동작했다.
+
+통신 유지 요청과 완료 시점이 겹치면 기존 코드가 종료 보고를 건너뛰었다. 전후진 40조건에서 보고 누락은 기존 2건, 순서를 바꾼 P 후보 0건이다. 과거 화면 오류의 원인은 미확정이다.
+
+[별도 정적 검사](../../assets/logs/sensor_design/2026-12-17_sensor_link_68/static_checks.md)는 27건 중 5건이 실패했다. 새 후보를 제외한 복사본에서도 같았다.
+
+출발 7.0%와 Kp 0.10은 PC 모의 시험용이다. 실제 보드 소스 변경·MCU 빌드·플래시·구동은 없었다.
+
+## 12/17 · SENSOR-LINK-67 · 당시 기록 · P 제어 C 후보와 엔코더 갱신 시각
+
+[PC 검증](../../assets/logs/sensor_design/2026-12-17_sensor_link_67/README.md) · [한 장 설명](../../assets/logs/sensor_design/2026-12-17_sensor_link_67/speed_p_67_ko.pdf) · [C 후보](../../03_Firmware/tests/speed_control_candidate/README.md)
+
+⑤ 중 PC용 C 후보를 작성했다. 66회차 288조건의 요청 69,120개 중 69,109개는 제한 전 수식과 같고, 11개는 100‰ 상한에 걸렸다. 204조건은 상태 검사까지, 84조건은 계산만 대조했다. 두 타이머의 속도 갱신과 카운트 시각을 맞춰 보정한다. C 검사 152건과 시각 비교 40건이 통과했다. 실제 로그의 속도 차이가 전부 시각 차이 때문인지는 미확정이다.
+
+양쪽이 이미 회전 중인 공중 조건용 PC 후보이며 기동 로직과 실물용 Kp는 미정이다. 보드 소스 변경·MCU 빌드·플래시·추가 구동은 없었다.
+
+## 12/16 · SENSOR-LINK-54 · 당시 기록 · PC에서 첫 회전 판정 확인
+
+[실행 안내](duty_bench_candidate/README.md) · [신규 검사](duty_bench_candidate/check_seek.py)　설치 전 PC 검사 169건을 마쳤다. 이후 실측 8회와 후진 탐색 2회 원본, 모의 브라우저 재생을 따로 검증했다.
+
+[실측 비교 PDF](../../assets/logs/sensor_design/2026-12-16_sensor_link_54/board/duty_54_board_ko.pdf) · [시험별 원본과 분석](../../assets/logs/sensor_design/2026-12-16_sensor_link_54/board/README.md)
 
 [검증 56](../../docs/verification/56_Reverse_Search_2026-12-16_ko.md) · [PC 검사 기록](../../assets/logs/sensor_design/2026-12-16_sensor_link_54/README.md) · [판정 그림 PDF](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_54_ko.pdf)
 

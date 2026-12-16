@@ -1,0 +1,9 @@
+PASS. Trial starts at RUNNING. Excludes the two manual resets and switch changes.
+Matching t58 records: 18 distinct STM reports: 33 max STM report age (ms): 98
+Left PWM 100/1000, samples: 10 counts L/R: 592 0
+STM ms: ARM, encoder, report: 63352 63395 63400
+STM ms: first PWM zero, first CPS zero, DISARMED: 64900 65100 65500
+ESP ms from DISARM attempt to ACK, confirmed zero: 20 91
+before ESTOP_ACTIVE five zero-output and zero-speed samples, counts: 20117 -1
+after DISARM five zero-output and zero-speed samples, counts: 592 0
+relock ESTOP_ACTIVE five zero-output and zero-speed samples, counts: 591 -1

@@ -1,0 +1,149 @@
+Reviewed candidate 9f75b3efe165ead196d33c32485c07ee5570cb977394b7215cacb29f85705d7b
+60 ms  TX LEFT q=1 sel=1
+70 ms  ACK q=1 accepted=true pass=0 abort=0 boot=4210885855 session=6
+70 ms  RUNNING sel=1 target=1 index=0 level=0 fresh=true PWM=0/0 CPS=0/0  owner=6 boot=4210885855 session=6
+301 ms  STOPPING sel=1 target=1 index=55 level=46 fresh=true PWM=46/0 CPS=0/0 stopped owner=6 boot=4210885855 session=6
+301 ms  TX HOLD q=2 sel=1
+301 ms  ACK q=2 accepted=false pass=0 abort=1 boot=4210885855 session=6
+301 ms  ABORTED sel=1 target=1 index=55 level=46 fresh=true PWM=0/0 CPS=0/0 stopped owner=6 boot=4210885855 session=6
+301 ms  중단 · 정지 확인 · 왼쪽 회전 멈춤 · 엔코더
+bench04 hold 중단 · 정지 확인
+bench04 release 중단 · 정지 확인
+bench04 terminal_first 중단 · 정지 확인
+bench04 both_ok 중단 · 정지 확인
+bench04 both_timeout 결과 미확인
+bench04 both_bad_q 결과 미확인
+bench04 both_conflict 결과 미확인
+bench04 both_false_first 결과 미확인
+bench04 late_terminal_first 결과 미확인
+bench04 accepted 중단 · 정지 확인
+bench04 149ms 중단 · 정지 확인
+bench04 150ms 결과 미확인
+bench04 old_state 결과 미확인
+bench04 old_ack 결과 미확인
+bench04 missing_state 결과 미확인
+bench04 untagged 결과 미확인
+bench04 ack_sel 결과 미확인
+bench04 ack_type 결과 미확인
+bench04 conflict 결과 미확인
+bench04 accepted_tag 결과 미확인
+bench04 wrong_q 결과 미확인
+bench04 dup 결과 미확인
+bench04 boot 연결 종료
+bench04 session 연결 종료
+bench04 owner 결과 미확인
+bench04 selection 결과 미확인
+bench04 target 결과 미확인
+bench04 level 결과 미확인
+bench04 index 결과 미확인
+bench04 bad_progress 결과 미확인
+bench04 proposed 결과 미확인
+bench04 ticket 결과 미확인
+bench04 empty_reason 결과 미확인
+bench04 sides 결과 미확인
+bench04 stale 결과 미확인
+bench04 left 결과 미확인
+bench04 right 결과 미확인
+bench04 lc 결과 미확인
+bench04 rc 결과 미확인
+bench04 pass 결과 미확인
+bench04 stopping 결과 미확인
+bench04 unconfirmed 정지 미확인
+60 ms  TX RIGHT q=1 sel=1
+70 ms  ACK q=1 accepted=true pass=0 abort=0 boot=4210885855 session=18
+70 ms  RUNNING sel=1 target=2 index=0 level=0 fresh=true PWM=0/0 CPS=0/0  owner=18 boot=4210885855 session=18
+270 ms  STOPPING sel=1 target=2 index=48 level=-53 fresh=true PWM=0/-53 CPS=0/0 stopped owner=18 boot=4210885855 session=18
+271 ms  TX HOLD q=2 sel=1
+271 ms  ACK q=2 accepted=false pass=0 abort=1 boot=4210885855 session=18
+271 ms  ABORTED sel=1 target=2 index=48 level=-53 fresh=true PWM=0/0 CPS=0/0 stopped owner=18 boot=4210885855 session=18
+271 ms  중단 · 정지 확인 · 오른쪽 회전 멈춤 · 엔코더
+bench10 hold 중단 · 정지 확인
+bench10 release 중단 · 정지 확인
+bench10 terminal_first 중단 · 정지 확인
+bench10 both_ok 중단 · 정지 확인
+bench10 both_timeout 결과 미확인
+bench10 both_bad_q 결과 미확인
+bench10 both_conflict 결과 미확인
+bench10 both_false_first 결과 미확인
+bench10 late_terminal_first 결과 미확인
+bench10 accepted 중단 · 정지 확인
+bench10 149ms 중단 · 정지 확인
+bench10 150ms 결과 미확인
+bench10 old_state 결과 미확인
+bench10 old_ack 결과 미확인
+bench10 missing_state 결과 미확인
+bench10 untagged 결과 미확인
+bench10 ack_sel 결과 미확인
+bench10 ack_type 결과 미확인
+bench10 conflict 결과 미확인
+bench10 accepted_tag 결과 미확인
+bench10 wrong_q 결과 미확인
+bench10 dup 결과 미확인
+bench10 boot 연결 종료
+bench10 session 연결 종료
+bench10 owner 결과 미확인
+bench10 selection 결과 미확인
+bench10 target 결과 미확인
+bench10 level 결과 미확인
+bench10 index 결과 미확인
+bench10 bad_progress 결과 미확인
+bench10 proposed 결과 미확인
+bench10 ticket 결과 미확인
+bench10 empty_reason 결과 미확인
+bench10 sides 결과 미확인
+bench10 stale 결과 미확인
+bench10 left 결과 미확인
+bench10 right 결과 미확인
+bench10 lc 결과 미확인
+bench10 rc 결과 미확인
+bench10 pass 결과 미확인
+bench10 stopping 결과 미확인
+bench10 unconfirmed 정지 미확인
+OK check_abort_order
+1820 ms  ACK q=9 accepted=true pass=0 abort=0 boot=123 session=1
+1940 ms  TX HOLD q=10 sel=1
+1940 ms  ACK q=10 accepted=true pass=0 abort=0 boot=123 session=1
+2060 ms  TX HOLD q=11 sel=1
+2060 ms  ACK q=11 accepted=true pass=0 abort=0 boot=123 session=1
+2180 ms  TX HOLD q=12 sel=1
+2180 ms  ACK q=12 accepted=true pass=0 abort=0 boot=123 session=1
+2300 ms  TX HOLD q=13 sel=1
+2300 ms  ACK q=13 accepted=true pass=0 abort=0 boot=123 session=1
+2420 ms  TX HOLD q=14 sel=1
+2420 ms  ACK q=14 accepted=true pass=0 abort=0 boot=123 session=1
+2540 ms  TX HOLD q=15 sel=1
+2540 ms  ACK q=15 accepted=true pass=0 abort=0 boot=123 session=1
+2660 ms  TX HOLD q=16 sel=1
+2660 ms  ACK q=16 accepted=true pass=0 abort=0 boot=123 session=1
+2780 ms  STOPPING sel=1 target=2 index=2 level=-92 fresh=true PWM=0/-92 CPS=0/0 stopped owner=1 boot=123 session=1
+2780 ms  TX HOLD q=17 sel=1
+2840 ms  ACK q=17 accepted=false pass=0 abort=1 boot=123 session=1
+2841 ms  ABORTED sel=1 target=2 index=2 level=-92 fresh=true PWM=0/0 CPS=0/0 stopped owner=1 boot=123 session=1
+2841 ms  중단 · 정지 확인 · 오른쪽 회전 멈춤 · 엔코더
+hold (q, aborted_sel) [(17, 1)] 중단 결과 확인 중 -> 중단 · 정지 확인 [-93, -92, 0]
+release (q, aborted_sel) [(17, 1)] 중단 결과 확인 중 -> 중단 · 정지 확인 [-93, -92, 0]
+selection (q, aborted_sel) [(17, 0)] 결과 미확인 -> 결과 미확인 [-93, -92, 0]
+ticket (q, aborted_sel) [(17, 0)] 결과 미확인 -> 결과 미확인 [-93, -92, 0]
+skip (q, aborted_sel) [(18, 0)] 결과 미확인 -> 결과 미확인 [-93, -92, 0]
+1940 ms  ACK q=10 accepted=true pass=0 abort=0 boot=123 session=1
+2060 ms  TX HOLD q=11 sel=1
+2060 ms  ACK q=11 accepted=true pass=0 abort=0 boot=123 session=1
+2180 ms  TX HOLD q=12 sel=1
+2180 ms  ACK q=12 accepted=true pass=0 abort=0 boot=123 session=1
+2300 ms  TX HOLD q=13 sel=1
+2300 ms  ACK q=13 accepted=true pass=0 abort=0 boot=123 session=1
+2420 ms  TX HOLD q=14 sel=1
+2420 ms  ACK q=14 accepted=true pass=0 abort=0 boot=123 session=1
+2540 ms  TX HOLD q=15 sel=1
+2540 ms  ACK q=15 accepted=true pass=0 abort=0 boot=123 session=1
+2660 ms  TX HOLD q=16 sel=1
+2660 ms  ACK q=16 accepted=true pass=0 abort=0 boot=123 session=1
+2780 ms  STOPPING sel=1 target=2 index=2 level=-92 fresh=true PWM=0/-92 CPS=0/0 stopped owner=1 boot=123 session=1
+2780 ms  TX HOLD q=17 sel=1
+2780 ms  TX RELEASE q=18 sel=1
+2840 ms  ACK q=17 accepted=false pass=0 abort=1 boot=123 session=1
+2840 ms  ACK q=18 accepted=false pass=0 abort=0 boot=123 session=1
+2841 ms  ABORTED sel=1 target=2 index=2 level=-92 fresh=true PWM=0/0 CPS=0/0 stopped owner=1 boot=123 session=1
+2841 ms  중단 · 정지 확인 · 오른쪽 회전 멈춤 · 엔코더
+both (q, aborted_sel) [(17, 1), (18, 0)] 중단 결과 확인 중 -> 중단 · 정지 확인 [-93, -92, 0]
+OK check_abort_pair

@@ -1,0 +1,14 @@
+{
+  "idf_monitor_started_kst": "2026-12-16T16:53:02+09:00",
+  "no_reset_flag": false,
+  "last_tel": "2026-12-16 16:53:03.286000+09:00",
+  "restored_tel": "2026-12-16 16:53:40.216000+09:00",
+  "esp_boot_ids": [
+    3132938884,
+    4210885855
+  ],
+  "esp_boot_estimate_from_uptime": "2026-12-16 16:53:03.667000+09:00",
+  "stm_elapsed_ms": 37000,
+  "wall_elapsed_ms": 36930,
+  "watcher_error": "TimeoutError: timed out in 3.0s"
+}

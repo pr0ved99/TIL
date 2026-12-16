@@ -1,0 +1,11 @@
+59 PASS owner 1 excluded. 60 owner/observer: 5 6 matching terminal snapshots: 18
+Chrome: 7/7 requests accepted. RELEASE to ACK, STOPPING, ABORTED, UI log (ms): [61, 61, 351, 351]
+STM reports: 20 counts L/R: +70/0. ARM to first report: 51 ms, sample age: 4 ms.
+ESP: DISARM attempt to STM ACK 20 ms. (relative ms, left PWM, CPS, count): [(-37, 100, 0, 9), (61, 0, 280, 62), (161, 0, 420, 70), (261, 0, 0, 70)]
+before ESTOP_ACTIVE 5 zero-output/zero-speed readings. Counts L/R: 591 -1
+after DISARM 5 zero-output/zero-speed readings. Counts L/R: 70 0
+relock ESTOP_ACTIVE 5 zero-output/zero-speed readings. Counts L/R: 71 -1
+PASS. Expected controlled interruption observed (ABORTED/released).
+Host replay: delay +0 ms, zero sample received at +261 ms, ABORTED
+Host replay: delay +38 ms, zero sample received at +299 ms, ABORTED
+Host replay: delay +39 ms, zero sample received at +300 ms, UNCONFIRMED

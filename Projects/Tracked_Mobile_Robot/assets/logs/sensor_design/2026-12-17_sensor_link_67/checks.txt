@@ -1,0 +1,8 @@
+PASS 152 C result checks including timing, rollover and paired cancellation
+PASS 40 synthetic offsets with STM encoder functions; +50 ms gives 300 vs 240 CPS
+PASS 288 prior scorecards, 34560 C pairs, 69120 signed requests checked at 100 pm cap
+PASS 69109 exact pre-cap matches, 11 expected cap events
+PASS 204 complete guarded cases, 24480 control updates, 489600 polls at 5 ms
+PASS 84 math-only cases requiring external simulation limits
+PASS simulation-only clipping below 60: 1054, above 79: 633; all simulated speeds match
+PASS 796 side observations compared for each of two hypothetical gains

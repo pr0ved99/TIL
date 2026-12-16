@@ -1,0 +1,18 @@
+59812 ms  TX LEFT q=1 sel=1
+59879 ms  ACK q=1 accepted=true pass=0 abort=0 boot=3054862285 session=5
+59879 ms  RUNNING sel=1 target=1 index=0 level=0 fresh=true PWM=0/0 CPS=0/0  owner=5 boot=3054862285 session=5
+59929 ms  TX HOLD q=2 sel=1
+59989 ms  ACK q=2 accepted=true pass=0 abort=0 boot=3054862285 session=5
+60050 ms  TX HOLD q=3 sel=1
+60110 ms  ACK q=3 accepted=true pass=0 abort=0 boot=3054862285 session=5
+60179 ms  TX HOLD q=4 sel=1
+60240 ms  ACK q=4 accepted=true pass=0 abort=0 boot=3054862285 session=5
+60291 ms  TX HOLD q=5 sel=1
+60349 ms  ACK q=5 accepted=true pass=0 abort=0 boot=3054862285 session=5
+60409 ms  TX HOLD q=6 sel=1
+60469 ms  ACK q=6 accepted=true pass=0 abort=0 boot=3054862285 session=5
+60478 ms  TX RELEASE q=7 sel=1
+60539 ms  ACK q=7 accepted=true pass=0 abort=0 boot=3054862285 session=5
+60539 ms  STOPPING sel=1 target=1 index=1 level=100 fresh=true PWM=100/0 CPS=0/0 released owner=5 boot=3054862285 session=5
+60829 ms  ABORTED sel=1 target=1 index=1 level=100 fresh=true PWM=0/0 CPS=0/0 released owner=5 boot=3054862285 session=5
+60829 ms  중단 · 정지 확인 · W 키 해제 · 출력 0 확인

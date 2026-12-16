@@ -1,0 +1,8 @@
+PASS 2/2, 18 matching terminal states, 1.012 s saved after PASS
+34 distinct STM reports from RUNNING. Left 100 permille x 10, right zero.
+STM ms at first PWM zero, first CPS zero, DISARMED pair: 278600 278800 279200 279300
+ESP ms from DISARM attempt to ACK, first DISARMED zero, pair: 20 91 191
+Chrome port 39516 continued for 54.218 s, +830915 bytes observed
+Preflight EOF before RUNNING excluded. Two TCP connections observed in the actual trial.
+before 5/5 ESTOP_ACTIVE, both PWM and CPS zero
+after 5/5 ESTOP_ACTIVE, both PWM and CPS zero

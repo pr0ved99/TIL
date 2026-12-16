@@ -1,0 +1,28 @@
+mode,goal,action,board,window,reason,updates,final_zero
+OFF,280,normal,PASS,시험 완료 · 정지 확인,이제 키를 놓아도 돼. 이번 회차는 끝났어.,7,True
+OFF,300,normal,PASS,시험 완료 · 정지 확인,이제 키를 놓아도 돼. 이번 회차는 끝났어.,7,True
+OFF,320,normal,PASS,시험 완료 · 정지 확인,이제 키를 놓아도 돼. 이번 회차는 끝났어.,7,True
+OFF,-280,normal,PASS,시험 완료 · 정지 확인,이제 키를 놓아도 돼. 이번 회차는 끝났어.,7,True
+OFF,-300,normal,PASS,시험 완료 · 정지 확인,이제 키를 놓아도 돼. 이번 회차는 끝났어.,7,True
+OFF,-320,normal,PASS,시험 완료 · 정지 확인,이제 키를 놓아도 돼. 이번 회차는 끝났어.,7,True
+P,280,normal,PASS,시험 완료 · 정지 확인,이제 키를 놓아도 돼. 이번 회차는 끝났어.,7,True
+P,300,normal,PASS,시험 완료 · 정지 확인,이제 키를 놓아도 돼. 이번 회차는 끝났어.,7,True
+P,320,normal,PASS,시험 완료 · 정지 확인,이제 키를 놓아도 돼. 이번 회차는 끝났어.,7,True
+P,-280,normal,PASS,시험 완료 · 정지 확인,이제 키를 놓아도 돼. 이번 회차는 끝났어.,7,True
+P,-300,normal,PASS,시험 완료 · 정지 확인,이제 키를 놓아도 돼. 이번 회차는 끝났어.,7,True
+P,-320,normal,PASS,시험 완료 · 정지 확인,이제 키를 놓아도 돼. 이번 회차는 끝났어.,7,True
+PI,280,normal,PASS,시험 완료 · 정지 확인,이제 키를 놓아도 돼. 이번 회차는 끝났어.,7,True
+PI,300,normal,PASS,시험 완료 · 정지 확인,이제 키를 놓아도 돼. 이번 회차는 끝났어.,7,True
+PI,320,normal,PASS,시험 완료 · 정지 확인,이제 키를 놓아도 돼. 이번 회차는 끝났어.,7,True
+PI,-280,normal,PASS,시험 완료 · 정지 확인,이제 키를 놓아도 돼. 이번 회차는 끝났어.,7,True
+PI,-300,normal,PASS,시험 완료 · 정지 확인,이제 키를 놓아도 돼. 이번 회차는 끝났어.,7,True
+PI,-320,normal,PASS,시험 완료 · 정지 확인,이제 키를 놓아도 돼. 이번 회차는 끝났어.,7,True
+PI,320,keyup,ABORTED,중단 · 정지 확인,W 키 해제 · 출력 0 확인,2,True
+PI,320,blur,ABORTED,중단 · 정지 확인,창 전환 · 출력 0 확인,2,True
+PI,320,space,ABORTED,중단 · 정지 확인,다른 키 입력 · 출력 0 확인,2,True
+PI,320,stop_tel_lost,UNCONFIRMED,정지 미확인,정지 근거 부족 · 재시도 금지,7,True
+PI,320,changed_mode,ABORTED,결과 미확인,"보정 방식, 목표 속도 또는 보고 순번이 달라.",2,True
+PI,320,changed_goal,ABORTED,결과 미확인,"보정 방식, 목표 속도 또는 보고 순번이 달라.",2,True
+PI,320,lost_count,ABORTED,결과 미확인,"보정 방식, 목표 속도 또는 보고 순번이 달라.",2,True
+PI,320,extra_count,ABORTED,결과 미확인,"보정 방식, 목표 속도 또는 보고 순번이 달라.",2,True
+PI,320,reverse_output,ABORTED,중단 · 정지 확인,상태 또는 출력 확인 실패 · 출력 0 확인,2,True

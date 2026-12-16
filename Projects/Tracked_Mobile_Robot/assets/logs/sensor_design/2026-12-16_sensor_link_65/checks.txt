@@ -1,0 +1,7 @@
+PASS 24 input digests, 21 also checked against older manifests
+PASS 54 lifted runs 8, full levels 379, excluded 8
+PASS previous CPS medians and differences for 331 pairs (175 in 54, 156 in 53 export)
+PASS matched 54 data 4 x 39 levels, medians R-L = -24, -58, +4, -30 CPS
+PASS 64 export three 500 ms changes = 288, 312, 278 counts
+PASS continuous paired runs, R-L = +410 and +834 counts in 200 reports each
+PASS all seven CSV files identical after offline replay

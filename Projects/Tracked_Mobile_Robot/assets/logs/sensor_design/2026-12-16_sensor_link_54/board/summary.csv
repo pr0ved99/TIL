@@ -1,0 +1,9 @@
+run,mode,side,first_rx,last_full_pm,full_steps,last_request_pm,transition,reason,armed_samples,err_armed,err_disarmed,disarmed_rx_ms,post_count_delta
+bench04.jsonl.gz,DOWN,left,2026-12-16T17:12:28.001+09:00,47,54,46,55,stopped,552,0,1,60,0
+bench05.jsonl.gz,DOWN,right,2026-12-16T17:16:56.213+09:00,53,48,52,49,stopped,488,0,1,59,-4
+bench06.jsonl.gz,RDOWN,left,2026-12-16T17:18:56.083+09:00,56,45,55,91,no_start,732,1,1,60,0
+bench07.jsonl.gz,RDOWN,right,2026-12-16T17:24:06.881+09:00,61,40,60,81,motion_unknown,655,1,1,59,-4
+bench08.jsonl.gz,DOWN,left,2026-12-16T17:28:01.996+09:00,-48,53,-47,54,stopped,538,1,1,62,0
+bench09.jsonl.gz,RDOWN,left,2026-12-16T17:29:52.367+09:00,-49,52,-48,105,no_start,838,1,1,124,0
+bench10.jsonl.gz,DOWN,right,2026-12-16T17:32:21.230+09:00,-54,47,-53,48,stopped,480,1,1,120,3
+bench11.jsonl.gz,RDOWN,right,2026-12-16T17:36:32.383+09:00,-61,40,-60,81,no_start,649,0,0,60,2

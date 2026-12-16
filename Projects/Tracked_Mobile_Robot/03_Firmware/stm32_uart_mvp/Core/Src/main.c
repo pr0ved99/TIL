@@ -274,15 +274,18 @@ static void encoder_speed_log_process(void){
     raw3 = __HAL_TIM_GET_COUNTER(&htim3);
     raw5 = __HAL_TIM_GET_COUNTER(&htim5);
     (void)encoder_speed_update(&s_encoder_tim3, raw3, now_ms);
-    (void)encoder_speed_update(&s_encoder_tim5, raw5, now_ms);
+    (void)encoder_speed_update(&s_encoder_tim5, raw5, now_ms); // 100ms 전엔 false지만 무시
 
     valid = encoder_speed_snapshot(&s_encoder_tim3, raw3, &left_raw_count) &&
         encoder_speed_snapshot(&s_encoder_tim5, raw5, &right_count) &&
         left_raw_count != INT64_MIN;
+#if TMR_DUTY_BENCH_ENABLED
+    uart_mvp_speed_snapshot(now_ms, s_encoder_tim3.last_sample_ms, s_encoder_tim5.last_sample_ms);
+#endif
     uart_mvp_set_encoder_sample(
-        encoder_cps_to_i32(-s_encoder_tim3.counts_per_second),
+        encoder_cps_to_i32(-s_encoder_tim3.counts_per_second), // 직전 100ms에 구한 속도
         encoder_cps_to_i32(s_encoder_tim5.counts_per_second),
-        valid ? -left_raw_count : 0,
+        valid ? -left_raw_count : 0,  // 방금 5ms 시점의 누적 카운트
         valid ? right_count : 0,
         now_ms,
         valid

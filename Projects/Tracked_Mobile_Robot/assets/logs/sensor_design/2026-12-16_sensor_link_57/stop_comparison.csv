@@ -1,0 +1,9 @@
+run,phase,reason,right_change_to_third,r1,r2,r3,r4,l1,l2,l3,l4,first_zero_number,esp_to_zero_ms,stm_to_zero_ms,pc_from_stopping_to_zero_ms
+01,UNCONFIRMED,stopped,2,0,10,10,0,-140,-70,0,0,4,300,300,359
+03,UNCONFIRMED,stopped,3,20,20,10,0,0,0,0,0,4,300,300,416
+11,UNCONFIRMED,no_start,-3,0,-20,-10,0,70,50,0,0,4,300,300,359
+14,UNCONFIRMED,stopped,-4,-20,-20,-20,0,0,0,0,0,4,300,300,361
+54-05,ABORTED,stopped,-4,0,-40,0,0,0,0,0,0,1,0,0,59
+54-07,ABORTED,motion_unknown,-4,0,-40,0,0,0,0,0,0,1,0,0,59
+54-10,ABORTED,stopped,3,0,30,0,0,0,0,0,0,1,0,0,120
+54-11,ABORTED,no_start,2,0,20,0,0,0,0,0,0,1,0,0,60

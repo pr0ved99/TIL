@@ -1,0 +1,5 @@
+Chrome ms from RELEASE q=9 to ACK 8, ACK 9, STOPPING, ABORTED, UI log: [12, 62, 62, 392, 392]
+ESP ms from DISARM write attempt to ACK, PWM zero, zero CPS, pair, verdict: [20, 64, 263, 363, 363]
+STM reports 4027..4733 consecutive: 707 pair 4037/4038 counts 122/0
+Last observer row after ABORTED (s): 69.421 USB-only power, HTTP recheck: 5/5
+Offline TrialEnd replay would close at 2026-12-16T22:53:02.805+09:00 with matching t62 and STM pair

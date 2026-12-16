@@ -1,0 +1,12 @@
+ESP32-S3 / ESP-IDF / local artifacts only
+wifi_link_main.c SHA256 5890545c2dbcce264a5e1da9ced5dcfa75e70facdd882a8417c85418c033e012
+PAGE 24516 bytes SHA256 831b8569a3497d109af040cc3dd4cfd6e4565d50c3a163967f57a47f1c4fdbc8
+wifi_link_main.c.obj 2026-12-16T18:06:50+09:00 459768 bytes, exact PAGE x1, 54 absent, pv_ack has aborted_sel and finished_sel, SHA256 a539bd4b23311af4884118cac779d5626440e8d420df9e3d7c0c1670e42839d7
+esp32_wifi_link.elf 2026-12-16T18:07:01+09:00 9266384 bytes, exact PAGE x1, 54 absent, pv_ack has aborted_sel and finished_sel, SHA256 cc728f7e3d63ed459548ce93afbaf389f10406bf4c7848c78742d18a3e7a1e2a
+esp32_wifi_link.bin 2026-12-16T18:07:01+09:00 893632 bytes, exact PAGE x1, 54 absent, pv_ack has aborted_sel and finished_sel, SHA256 665d6ff69e56b4ac4edd272c0ee57a9c166573d0fe43f55ee43c57889bf36112
+factory partition 1048576 bytes, remaining 154944 bytes
+Chip ID: 9 (ESP32-S3)
+Checksum: 0xdb (valid)
+Validation hash: f4409d75e94971dbbc944506ff980ced9856cbc65eeffd6fb2ab0a908c5f3da6 (valid)
+Project name: esp32_wifi_link
+ESP-IDF: v6.0.2

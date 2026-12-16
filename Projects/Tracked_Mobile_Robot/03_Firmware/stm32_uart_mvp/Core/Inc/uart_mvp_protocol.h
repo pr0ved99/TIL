@@ -13,6 +13,9 @@ void uart_mvp_on_tx_complete(UART_HandleTypeDef *huart);
 #if TMR_GYRO_STREAM_ENABLED
 void uart_mvp_queue_gyro(const char *line, uint16_t length, uint32_t rx_ms);
 #endif
+#if TMR_DUTY_BENCH_ENABLED
+void uart_mvp_speed_snapshot(uint32_t sample, uint32_t tim3, uint32_t tim5);
+#endif
 void uart_mvp_set_encoder_sample(
     int32_t left_cps,
     int32_t right_cps,

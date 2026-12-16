@@ -1,0 +1,22 @@
+2026-12-16T23:06:01.458+09:00 ('ABORTED', 1, 100, 'released', 0)
+2026-12-16T23:07:43.929+09:00 ('READY', 0, 0, '', 0)
+Traceback (most recent call last):
+  File "protocol.py", line 584, in parse
+    raise EOFError("unexpected end of stream")
+EOFError: unexpected end of stream
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "observe_trial.py", line 141, in <module>
+    capture(args.ip, args.log, args.seconds)
+  File "observe_trial.py", line 122, in capture
+    if not record(ip, path, seconds, until=TrialEnd()):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "observe.py", line 24, in record
+    msg = json.loads(ws.recv(timeout=3))
+                     ^^^^^^^^^^^^^^^^^^
+  File "connection.py", line 354, in recv
+    raise self.close_exc
+websockets.exceptions.ConnectionClosedError: no close frame received or sent
+exit=1

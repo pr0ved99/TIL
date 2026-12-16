@@ -1,10 +1,20 @@
 # 현재 MVP 운용·재현 절차
 
-## 12/16 · SENSOR-LINK-54 · 전원 분리 상태에서 재개
+## 12/17 · SENSOR-LINK-70 · 두 궤도 속도 보정
 
-S0 잠금·S1 OFF, LiPo·BX100·USB 허브 분리, 두 보드 소등·양쪽 궤도 정지. JP5 U5V, XL4015 #1 보드용 2핀 두 개 분리. 실물 설치판은 53회차다. 54회차는 두 보드 소스 수정과 PC 검사 169건(신규 32·기존 137)을 마쳤다.
+[두 보드 변경점](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Speed_Control_70_ko.md) · [비교 PDF](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Speed_70_ko.pdf) · [검증 57](../verification/57_Speed_Control_Build_2026-12-17_ko.md)
 
-전원을 분리한 상태에서 사용자가 CubeIDE의 stm32_uart_mvp와 VS Code의 esp32_wifi_link를 먼저 빌드한다. ESP32 경로는 ~/.cache/tmr/esp32_wifi_link/build다. 결과를 대조한 뒤 USB 플래시와 무구동 확인으로 진행한다. 아직 S2와 구동 시험을 진행하지 않는다. 이번 두 모드는 실제 PWM을 내는 공중 고정 전용이다. 일반 조종과 지상 주행은 보류한다. 53회차의 새 화면 연결 종료, ARM 직후 무효 표본 2건과 기한 내 정지 미확인 4건은 원인 미확정이다. 기한을 늘리거나 자동으로 재개하지 않는다.
+70회차는 STM32·ESP32 모두 소스 반영과 사용자 빌드를 마쳤다. 새 버전 플래시·구동은 미확인이다. 마지막으로 확인한 설치판은 STM32 54회차와 ESP32 62회차(화면 55)다.
+
+ESP32 70회차 산출물은 `~/.cache/tmr/esp32_wifi_link/build/`에 있다. 프로젝트 내부 `build/`에는 구버전이 남아 있다. USB 장치 번호는 재연결 때 바뀔 수 있다. 일반 주행·Nav2 명령을 실제 보드에 전송하는 단계는 보류한다.
+
+## 12/16 · SENSOR-LINK-54 · 당시 기록 · 공중 감속 종료 · USB 전원 유지
+
+사용자가 두 프로젝트를 빌드하고 두 보드에 54회차를 설치했다. ESP32 화면 21,454바이트가 빌드와 일치했다. S0 잠금·S1 OFF, LiPo·BX100 분리, 두 보드는 USB 전원만 유지하고 양쪽 궤도는 정지했다. JP5 U5V, XL4015 #1 보드용 2핀 두 개 분리.
+
+실제 PWM을 내는 공중 고정 전용 버전이다. 포트는 USB 재연결 뒤 바뀌므로 by-id로 확인한다. 일반 조종과 지상 주행은 보류한다. 53회차의 새 화면 연결 종료, ARM 직후 무효 표본 2건과 기한 내 정지 미확인 4건은 원인 미확정이다. 기한을 늘리거나 자동으로 재개하지 않는다. 다음은 조종 탭에서 요청 번호와 응답·종료 상태의 수신 순서를 기록할 방법을 점검한다. 정지 조건과 100‰ 상한을 유지한다.
+
+[실측 비교 PDF](../../assets/logs/sensor_design/2026-12-16_sensor_link_54/board/duty_54_board_ko.pdf) · [시험별 원본과 분석](../../assets/logs/sensor_design/2026-12-16_sensor_link_54/board/README.md)
 
 [검증 56](../verification/56_Reverse_Search_2026-12-16_ko.md) · [PC 검사 기록](../../assets/logs/sensor_design/2026-12-16_sensor_link_54/README.md) · [판정 그림 PDF](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_54_ko.pdf)
 

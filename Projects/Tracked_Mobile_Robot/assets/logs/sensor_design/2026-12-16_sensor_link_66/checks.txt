@@ -1,0 +1,5 @@
+PASS signed corrections, no correction, limits, invalid inputs, lag, integrated count, step metrics
+PASS 6 source hashes, 80 speed pairs, 400 simultaneous reports, gaps rejected
+PASS withheld levels, 380 unique reports, 100 ms MAE L/R = F 21.79/21.47, B 19.68/20.89 CPS
+PASS 288 simulations, 34560 paired ticks, 864 transitions, causal signed feedback and metrics
+PASS 9 CSV files reproduced exactly from saved data

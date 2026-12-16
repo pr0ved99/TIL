@@ -1,10 +1,20 @@
 # Tracked Mobile Robot
 
-## 12/16 · SENSOR-LINK-54 · 후진 첫 회전 탐색 준비
+## 12/17 · SENSOR-LINK-70 · 두 궤도 속도 보정
 
-실물 설치판은 53회차다. 54회차는 두 보드 소스 수정과 PC 검사 169건(신규 32·기존 137)을 마쳤다. 좌우 한쪽씩 전진 +100→+40‰ 감소와 후진 −40→−100‰ 증가를 연속·단계별로 비교한다. 1초마다 1‰씩 바꾸며 총 8회 모두 실측 대기다.
+[두 보드 변경점](07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Speed_Control_70_ko.md) · [비교 PDF](07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Speed_70_ko.pdf) · [검증 57](docs/verification/57_Speed_Control_Build_2026-12-17_ko.md)
 
-**다음**　전원을 분리한 상태에서 사용자가 CubeIDE의 stm32_uart_mvp와 VS Code의 esp32_wifi_link를 먼저 빌드한다. ESP32 경로는 ~/.cache/tmr/esp32_wifi_link/build다. 결과를 대조한 뒤 USB 플래시와 무구동 확인으로 진행한다.
+70회차는 STM32·ESP32 모두 소스 반영과 사용자 빌드를 마쳤다. 새 버전 플래시·구동은 미확인이다. 마지막으로 확인한 설치판은 STM32 54회차와 ESP32 62회차(화면 55)다.
+
+다음은 전원 구성과 설치판을 확인하고 USB 전원에서 새 화면·출력 잠금을 검증하는 일이다. 이후 공중에서 300 CPS를 기준으로 OFF·P·PI의 전후진을 비교한다. 지상 정지 거리와 좌우 독립 목표를 확인한 뒤 Nav2 목표 도착을 실측하고 D항의 필요성을 검토한다. PCB 1호 검수는 병행한다.
+
+## 12/16 · SENSOR-LINK-54 · 당시 기록 · 공중 전진·후진 감속 실측
+
+사용자가 두 프로젝트를 빌드하고 두 보드에 54회차를 설치했다. ESP32 화면 21,454바이트가 빌드와 일치했다. 공중에서 한쪽씩 감속한 8회에서 마지막으로 1초간 회전을 유지한 듀티는 좌·우 순으로 전진 4.7%·5.3%, 후진 4.8%·5.4%였다. 정지 후 재출발은 전진 5.6%·6.1%, 후진 4.9%·6.1%까지 확인했다.
+
+전진 왼쪽과 후진 오른쪽 연속 감속은 보드가 중단과 정지를 확인했지만 화면에는 ‘결과 미확인’이 떴다. PC에서 거절 응답과 종료 상태의 순서를 바꿔 같은 문구를 재현했다. 실제 조종 탭의 응답 순서는 미확정이다. 한 조건당 한 번씩 공중에서 측정했다. 지상 최저 속도·PID·Nav2 설정은 미확정이다.
+
+[실측 비교 PDF](assets/logs/sensor_design/2026-12-16_sensor_link_54/board/duty_54_board_ko.pdf) · [시험별 원본과 분석](assets/logs/sensor_design/2026-12-16_sensor_link_54/board/README.md)
 
 [검증 56](docs/verification/56_Reverse_Search_2026-12-16_ko.md) · [PC 검사 기록](assets/logs/sensor_design/2026-12-16_sensor_link_54/README.md) · [판정 그림 PDF](07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_54_ko.pdf)
 

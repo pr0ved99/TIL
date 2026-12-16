@@ -1,8 +1,16 @@
 # Hardware Validation
 
-## 12/16 · SENSOR-LINK-54 · 다음 공중 시험
+## 12/17 · SENSOR-LINK-70 · 두 궤도 속도 보정
 
-실물 설치판은 53회차다. 54회차는 두 보드 소스 수정과 PC 검사 169건(신규 32·기존 137)을 마쳤다. 좌우 한쪽씩 전진 +100→+40‰ 감소와 후진 −40→−100‰ 증가를 연속·단계별로 비교한다. 1초마다 1‰씩 바꾸며 총 8회 모두 실측 대기다. 실물에 적용하기 전에 새 빌드와 무구동 상태를 확인한다.
+[두 보드 변경점](../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Speed_Control_70_ko.md) · [비교 PDF](../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Speed_70_ko.pdf) · [검증 57](../docs/verification/57_Speed_Control_Build_2026-12-17_ko.md)
+
+70회차는 STM32·ESP32 모두 소스 반영과 사용자 빌드를 마쳤다. 새 버전 플래시·구동은 미확인이다. 마지막으로 확인한 설치판은 STM32 54회차와 ESP32 62회차(화면 55)다.
+
+## 12/16 · SENSOR-LINK-54 · 당시 기록 · 공중에서 좌우 비교
+
+공중에서 한쪽씩 감속한 8회에서 마지막으로 1초간 회전을 유지한 듀티는 좌·우 순으로 전진 4.7%·5.3%, 후진 4.8%·5.4%였다. 정지 후 재출발은 전진 5.6%·6.1%, 후진 4.9%·6.1%까지 확인했다. 한 조건당 한 번씩 공중에서 측정했다. 지상 최저 속도·PID·Nav2 설정은 미확정이다.
+
+[실측 비교 PDF](../assets/logs/sensor_design/2026-12-16_sensor_link_54/board/duty_54_board_ko.pdf) · [시험별 원본과 분석](../assets/logs/sensor_design/2026-12-16_sensor_link_54/board/README.md)
 
 [검증 56](../docs/verification/56_Reverse_Search_2026-12-16_ko.md) · [PC 검사 기록](../assets/logs/sensor_design/2026-12-16_sensor_link_54/README.md) · [판정 그림 PDF](../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_54_ko.pdf)
 

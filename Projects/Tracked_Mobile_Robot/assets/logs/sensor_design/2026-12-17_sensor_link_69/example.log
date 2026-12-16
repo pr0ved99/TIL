@@ -1,0 +1,198 @@
+STATE 800 {"kind":"pv_state","boot":123,"session":1,"owner":0,"sel":0,"ticket":1,"target":0,"phase":"READY","proposed":0,"index":0,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0}
+STATE 860 {"kind":"pv_state","boot":123,"session":1,"owner":0,"sel":0,"ticket":2,"target":0,"phase":"READY","proposed":0,"index":0,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0}
+WEB 860 BV,SPEED,b=123,s=1,q=1,k=2,d=F,cps=320
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":1,"accepted":true,"finished_sel":0,"aborted_sel":0}
+TX 860 P,320,DUTY_LIFTED,seq=72,arm=73
+RX 863 P,320,0,ACK,seq=72,type=DUTY_LIFTED,t_ms=1863
+TX 867 ARM,seq=73
+RX 868 ACK,seq=73,type=ARM,t_ms=1868
+TX 871 CMD,seq=74,vx_mmps=0,w_mradps=0,timeout_ms=300
+RX 876 ACK,seq=74,type=CMD,t_ms=1876
+RX 900 TEL,t_ms=1900,state=ARMED,reason=NONE,command_age_ms=24,last_seq=74,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=1900,left_count=0,right_count=0,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 920 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":3,"target":0,"phase":"RUNNING","proposed":0,"index":0,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":0}
+TX 923 P,320,DUTY_START,seq=75,arm=73,mode=DOWN,dir=F,lo=70,hi=70,step=1
+RX 929 P,320,0,ACK,seq=75,type=DUTY_START,t_ms=1929
+STATE 980 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":4,"target":0,"phase":"RUNNING","proposed":0,"index":0,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":0}
+WEB 980 BV,HOLD,b=123,s=1,q=2,k=4,sel=1
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":2,"accepted":true,"finished_sel":0,"aborted_sel":0}
+RX 1000 TEL,t_ms=2000,state=ARMED,reason=NONE,command_age_ms=71,last_seq=75,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=2000,left_count=0,right_count=0,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 1040 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":5,"target":0,"phase":"RUNNING","proposed":0,"index":0,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":0}
+TX 1043 P,320,DUTY_KEEP,seq=76,arm=73
+RX 1046 P,320,0,ACK,seq=76,type=DUTY_KEEP,t_ms=2046
+STATE 1100 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":6,"target":0,"phase":"RUNNING","proposed":0,"index":0,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":0}
+WEB 1100 BV,HOLD,b=123,s=1,q=3,k=6,sel=1
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":3,"accepted":true,"finished_sel":0,"aborted_sel":0}
+RX 1100 TEL,t_ms=2100,state=ARMED,reason=NONE,command_age_ms=54,last_seq=76,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=2100,left_count=0,right_count=0,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 1160 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":7,"target":0,"phase":"RUNNING","proposed":0,"index":0,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":0}
+TX 1163 P,320,DUTY_KEEP,seq=77,arm=73
+RX 1166 P,320,0,ACK,seq=77,type=DUTY_KEEP,t_ms=2166
+RX 1200 TEL,t_ms=2200,state=ARMED,reason=NONE,command_age_ms=34,last_seq=77,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=2200,left_count=0,right_count=0,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 1220 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":8,"target":0,"phase":"RUNNING","proposed":0,"index":0,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":0}
+WEB 1220 BV,HOLD,b=123,s=1,q=4,k=8,sel=1
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":4,"accepted":true,"finished_sel":0,"aborted_sel":0}
+STATE 1280 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":9,"target":0,"phase":"RUNNING","proposed":0,"index":0,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":0}
+TX 1283 P,320,DUTY_KEEP,seq=78,arm=73
+RX 1286 P,320,0,ACK,seq=78,type=DUTY_KEEP,t_ms=2286
+RX 1300 TEL,t_ms=2300,state=ARMED,reason=NONE,command_age_ms=14,last_seq=78,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=2300,left_count=0,right_count=0,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 1330 P,320,0,DUTY_POINT,arm=73,i=1,value=70,t_ms=2330
+OUTPUT 1330 70 70
+STATE 1340 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":10,"target":0,"phase":"RUNNING","proposed":0,"index":1,"level":70,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":0}
+WEB 1340 BV,HOLD,b=123,s=1,q=5,k=10,sel=1
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":5,"accepted":true,"finished_sel":0,"aborted_sel":0}
+RX 1398 TEL,t_ms=2400,state=ARMED,reason=NONE,command_age_ms=114,last_seq=78,vx_mmps=0,w_mradps=0,left_pwm=70,right_pwm=70,left_cps=200,right_cps=210,encoder_valid=1,encoder_t_ms=2400,left_count=20,right_count=21,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 1400 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":11,"target":0,"phase":"RUNNING","proposed":0,"index":1,"level":70,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":0}
+TX 1403 P,320,DUTY_KEEP,seq=79,arm=73
+RX 1422 P,320,0,ACK,seq=79,type=DUTY_KEEP,t_ms=2408
+STATE 1460 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":12,"target":0,"phase":"RUNNING","proposed":0,"index":1,"level":70,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":70,"right":70,"lc":200,"rc":210,"goal":320,"updates":0}
+WEB 1460 BV,HOLD,b=123,s=1,q=6,k=12,sel=1
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":6,"accepted":true,"finished_sel":0,"aborted_sel":0}
+RX 1498 TEL,t_ms=2500,state=ARMED,reason=NONE,command_age_ms=92,last_seq=79,vx_mmps=0,w_mradps=0,left_pwm=70,right_pwm=70,left_cps=300,right_cps=320,encoder_valid=1,encoder_t_ms=2500,left_count=50,right_count=53,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 1520 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":13,"target":0,"phase":"RUNNING","proposed":0,"index":1,"level":70,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":70,"right":70,"lc":200,"rc":210,"goal":320,"updates":0}
+TX 1523 P,320,DUTY_KEEP,seq=80,arm=73
+RX 1528 P,320,0,ACK,seq=80,type=DUTY_KEEP,t_ms=2528
+STATE 1580 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":14,"target":0,"phase":"RUNNING","proposed":0,"index":1,"level":70,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":70,"right":70,"lc":300,"rc":320,"goal":320,"updates":0}
+WEB 1580 BV,HOLD,b=123,s=1,q=7,k=14,sel=1
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":7,"accepted":true,"finished_sel":0,"aborted_sel":0}
+RX 1598 TEL,t_ms=2600,state=ARMED,reason=NONE,command_age_ms=72,last_seq=80,vx_mmps=0,w_mradps=0,left_pwm=70,right_pwm=70,left_cps=300,right_cps=320,encoder_valid=1,encoder_t_ms=2600,left_count=80,right_count=85,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 1640 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":15,"target":0,"phase":"RUNNING","proposed":0,"index":1,"level":70,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":70,"right":70,"lc":300,"rc":320,"goal":320,"updates":0}
+TX 1643 P,320,DUTY_KEEP,seq=81,arm=73
+RX 1646 P,320,0,ACK,seq=81,type=DUTY_KEEP,t_ms=2648
+RX 1698 P,320,1,DRIVE,arm=73,lc=300,rc=320,lp=72,rp=70,t_ms=2700
+OUTPUT 1698 72 70
+STATE 1700 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":16,"target":0,"phase":"RUNNING","proposed":0,"index":1,"level":70,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":70,"right":70,"lc":300,"rc":320,"goal":320,"updates":0}
+WEB 1700 BV,HOLD,b=123,s=1,q=8,k=16,sel=1
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":8,"accepted":true,"finished_sel":0,"aborted_sel":0}
+RX 1703 TEL,t_ms=2700,state=ARMED,reason=NONE,command_age_ms=52,last_seq=81,vx_mmps=0,w_mradps=0,left_pwm=72,right_pwm=70,left_cps=300,right_cps=320,encoder_valid=1,encoder_t_ms=2700,left_count=110,right_count=117,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 1760 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":17,"target":0,"phase":"RUNNING","proposed":0,"index":1,"level":70,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":72,"right":70,"lc":300,"rc":320,"goal":320,"updates":1}
+TX 1763 P,320,DUTY_KEEP,seq=82,arm=73
+RX 1766 P,320,1,ACK,seq=82,type=DUTY_KEEP,t_ms=2768
+RX 1798 P,320,2,DRIVE,arm=73,lc=300,rc=320,lp=72,rp=70,t_ms=2800
+RX 1803 TEL,t_ms=2800,state=ARMED,reason=NONE,command_age_ms=32,last_seq=82,vx_mmps=0,w_mradps=0,left_pwm=72,right_pwm=70,left_cps=300,right_cps=320,encoder_valid=1,encoder_t_ms=2800,left_count=140,right_count=149,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 1820 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":18,"target":0,"phase":"RUNNING","proposed":0,"index":1,"level":70,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":72,"right":70,"lc":300,"rc":320,"goal":320,"updates":2}
+WEB 1820 BV,HOLD,b=123,s=1,q=9,k=18,sel=1
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":9,"accepted":true,"finished_sel":0,"aborted_sel":0}
+STATE 1880 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":19,"target":0,"phase":"RUNNING","proposed":0,"index":1,"level":70,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":72,"right":70,"lc":300,"rc":320,"goal":320,"updates":2}
+TX 1883 P,320,DUTY_KEEP,seq=83,arm=73
+RX 1886 P,320,2,ACK,seq=83,type=DUTY_KEEP,t_ms=2888
+RX 1898 P,320,3,DRIVE,arm=73,lc=340,rc=280,lp=68,rp=74,t_ms=2900
+OUTPUT 1898 68 74
+RX 1903 TEL,t_ms=2900,state=ARMED,reason=NONE,command_age_ms=12,last_seq=83,vx_mmps=0,w_mradps=0,left_pwm=68,right_pwm=74,left_cps=340,right_cps=280,encoder_valid=1,encoder_t_ms=2900,left_count=174,right_count=177,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 1940 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":20,"target":0,"phase":"RUNNING","proposed":0,"index":1,"level":70,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":68,"right":74,"lc":340,"rc":280,"goal":320,"updates":3}
+WEB 1940 BV,HOLD,b=123,s=1,q=10,k=20,sel=1
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":10,"accepted":true,"finished_sel":0,"aborted_sel":0}
+RX 1998 P,320,4,DRIVE,arm=73,lc=360,rc=260,lp=66,rp=76,t_ms=3000
+OUTPUT 1998 66 76
+STATE 2000 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":21,"target":0,"phase":"RUNNING","proposed":0,"index":1,"level":70,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":68,"right":74,"lc":340,"rc":280,"goal":320,"updates":3}
+TX 2003 P,320,DUTY_KEEP,seq=84,arm=73
+RX 2003 TEL,t_ms=3000,state=ARMED,reason=NONE,command_age_ms=112,last_seq=83,vx_mmps=0,w_mradps=0,left_pwm=66,right_pwm=76,left_cps=360,right_cps=260,encoder_valid=1,encoder_t_ms=3000,left_count=210,right_count=203,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 2027 P,320,4,ACK,seq=84,type=DUTY_KEEP,t_ms=3008
+STATE 2060 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":22,"target":0,"phase":"RUNNING","proposed":0,"index":1,"level":70,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":66,"right":76,"lc":360,"rc":260,"goal":320,"updates":4}
+WEB 2060 BV,HOLD,b=123,s=1,q=11,k=22,sel=1
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":11,"accepted":true,"finished_sel":0,"aborted_sel":0}
+RX 2098 P,320,5,DRIVE,arm=73,lc=360,rc=260,lp=66,rp=76,t_ms=3100
+RX 2103 TEL,t_ms=3100,state=ARMED,reason=NONE,command_age_ms=92,last_seq=84,vx_mmps=0,w_mradps=0,left_pwm=66,right_pwm=76,left_cps=360,right_cps=260,encoder_valid=1,encoder_t_ms=3100,left_count=246,right_count=229,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 2120 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":23,"target":0,"phase":"RUNNING","proposed":0,"index":1,"level":70,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":66,"right":76,"lc":360,"rc":260,"goal":320,"updates":5}
+TX 2123 P,320,DUTY_KEEP,seq=85,arm=73
+RX 2127 P,320,5,ACK,seq=85,type=DUTY_KEEP,t_ms=3128
+STATE 2180 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":24,"target":0,"phase":"RUNNING","proposed":0,"index":1,"level":70,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":66,"right":76,"lc":360,"rc":260,"goal":320,"updates":5}
+WEB 2180 BV,HOLD,b=123,s=1,q=12,k=24,sel=1
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":12,"accepted":true,"finished_sel":0,"aborted_sel":0}
+RX 2198 P,320,6,DRIVE,arm=73,lc=360,rc=260,lp=66,rp=76,t_ms=3200
+RX 2203 TEL,t_ms=3200,state=ARMED,reason=NONE,command_age_ms=72,last_seq=85,vx_mmps=0,w_mradps=0,left_pwm=66,right_pwm=76,left_cps=360,right_cps=260,encoder_valid=1,encoder_t_ms=3200,left_count=282,right_count=255,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 2240 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":25,"target":0,"phase":"RUNNING","proposed":0,"index":1,"level":70,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":66,"right":76,"lc":360,"rc":260,"goal":320,"updates":6}
+TX 2243 P,320,DUTY_KEEP,seq=86,arm=73
+RX 2246 P,320,6,ACK,seq=86,type=DUTY_KEEP,t_ms=3248
+RX 2298 P,320,7,DRIVE,arm=73,lc=360,rc=260,lp=66,rp=76,t_ms=3300
+STATE 2300 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":26,"target":0,"phase":"RUNNING","proposed":0,"index":1,"level":70,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":66,"right":76,"lc":360,"rc":260,"goal":320,"updates":6}
+WEB 2300 BV,HOLD,b=123,s=1,q=13,k=26,sel=1
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":13,"accepted":true,"finished_sel":0,"aborted_sel":0}
+RX 2303 TEL,t_ms=3300,state=ARMED,reason=NONE,command_age_ms=52,last_seq=86,vx_mmps=0,w_mradps=0,left_pwm=66,right_pwm=76,left_cps=360,right_cps=260,encoder_valid=1,encoder_t_ms=3300,left_count=318,right_count=281,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+OUTPUT 2328 0 0
+RX 2333 P,320,7,DUTY_POINT,arm=73,i=2,value=0,t_ms=3330
+STATE 2360 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":27,"target":0,"phase":"RUNNING","proposed":0,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":66,"right":76,"lc":360,"rc":260,"goal":320,"updates":7}
+TX 2363 P,320,DUTY_KEEP,seq=87,arm=73
+RX 2366 P,320,7,ACK,seq=87,type=DUTY_KEEP,t_ms=3368
+RX 2398 TEL,t_ms=3400,state=ARMED,reason=NONE,command_age_ms=32,last_seq=87,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=110,right_cps=80,encoder_valid=1,encoder_t_ms=3400,left_count=329,right_count=289,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 2420 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":28,"target":0,"phase":"RUNNING","proposed":0,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":66,"right":76,"lc":360,"rc":260,"goal":320,"updates":7}
+WEB 2420 BV,HOLD,b=123,s=1,q=14,k=28,sel=1
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":14,"accepted":true,"finished_sel":0,"aborted_sel":0}
+STATE 2480 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":29,"target":0,"phase":"RUNNING","proposed":0,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":110,"rc":80,"goal":320,"updates":7}
+TX 2483 P,320,DUTY_KEEP,seq=88,arm=73
+RX 2486 P,320,7,ACK,seq=88,type=DUTY_KEEP,t_ms=3488
+RX 2498 TEL,t_ms=3500,state=ARMED,reason=NONE,command_age_ms=12,last_seq=88,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=3500,left_count=329,right_count=289,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 2540 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":30,"target":0,"phase":"RUNNING","proposed":0,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+WEB 2540 BV,HOLD,b=123,s=1,q=15,k=30,sel=1
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":15,"accepted":true,"finished_sel":0,"aborted_sel":0}
+RX 2598 TEL,t_ms=3600,state=ARMED,reason=NONE,command_age_ms=112,last_seq=88,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=3600,left_count=329,right_count=289,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 2600 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":31,"target":0,"phase":"RUNNING","proposed":0,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+TX 2603 P,320,DUTY_KEEP,seq=89,arm=73
+RX 2621 P,320,7,ACK,seq=89,type=DUTY_KEEP,t_ms=3608
+STATE 2660 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":32,"target":0,"phase":"RUNNING","proposed":0,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+WEB 2660 BV,HOLD,b=123,s=1,q=16,k=32,sel=1
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":16,"accepted":true,"finished_sel":0,"aborted_sel":0}
+RX 2693 P,320,7,DUTY_QUIET,arm=73,i=2,since=3495,t_ms=3695
+RX 2698 TEL,t_ms=3700,state=ARMED,reason=NONE,command_age_ms=92,last_seq=89,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=3700,left_count=329,right_count=289,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 2720 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":33,"target":0,"phase":"RUNNING","proposed":0,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+TX 2723 P,320,DUTY_KEEP,seq=90,arm=73,quiet=2,since=3495
+RX 2728 P,320,7,ACK,seq=90,type=DUTY_KEEP,t_ms=3730
+STATE 2780 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":34,"target":0,"phase":"RUNNING","proposed":0,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+WEB 2780 BV,HOLD,b=123,s=1,q=17,k=34,sel=1
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":17,"accepted":true,"finished_sel":0,"aborted_sel":0}
+RX 2798 TEL,t_ms=3800,state=ARMED,reason=NONE,command_age_ms=70,last_seq=90,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=3800,left_count=329,right_count=289,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 2840 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":35,"target":0,"phase":"RUNNING","proposed":0,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+RX 2893 P,320,7,DUTY_RESULT,arm=73,seq=90,proposed=70,t_ms=3895
+TX 2898 DISARM,seq=4167
+RX 2898 TEL,t_ms=3900,state=DISARMED,reason=DISARM,command_age_ms=170,last_seq=90,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=3900,left_count=329,right_count=289,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 2900 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":36,"target":0,"phase":"STOPPING","proposed":0,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+WEB 2900 BV,HOLD,b=123,s=1,q=18,k=36,sel=1
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":18,"accepted":true,"finished_sel":0,"aborted_sel":0}
+RX 2922 ACK,seq=4167,type=DISARM,t_ms=3902
+STATE 2960 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":37,"target":0,"phase":"STOPPING","proposed":0,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+RX 2998 TEL,t_ms=4000,state=DISARMED,reason=DISARM,command_age_ms=270,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=4000,left_count=329,right_count=289,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 3020 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":38,"target":0,"phase":"STOPPING","proposed":0,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+WEB 3020 BV,HOLD,b=123,s=1,q=19,k=38,sel=1
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":19,"accepted":true,"finished_sel":0,"aborted_sel":0}
+STATE 3080 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":39,"target":0,"phase":"STOPPING","proposed":0,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+RX 3098 TEL,t_ms=4100,state=DISARMED,reason=DISARM,command_age_ms=370,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=4100,left_count=329,right_count=289,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 3140 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":0,"target":0,"phase":"PASS","proposed":70,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+RX 3198 TEL,t_ms=4200,state=DISARMED,reason=DISARM,command_age_ms=470,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=4200,left_count=329,right_count=289,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 3200 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":0,"target":0,"phase":"PASS","proposed":70,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+STATE 3260 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":0,"target":0,"phase":"PASS","proposed":70,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+RX 3298 TEL,t_ms=4300,state=DISARMED,reason=DISARM,command_age_ms=570,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=4300,left_count=329,right_count=289,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 3320 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":0,"target":0,"phase":"PASS","proposed":70,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+STATE 3380 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":0,"target":0,"phase":"PASS","proposed":70,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+RX 3398 TEL,t_ms=4400,state=DISARMED,reason=DISARM,command_age_ms=670,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=4400,left_count=329,right_count=289,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 3440 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":0,"target":0,"phase":"PASS","proposed":70,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+RX 3498 TEL,t_ms=4500,state=DISARMED,reason=DISARM,command_age_ms=770,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=4500,left_count=329,right_count=289,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 3500 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":0,"target":0,"phase":"PASS","proposed":70,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+STATE 3560 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":0,"target":0,"phase":"PASS","proposed":70,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+RX 3598 TEL,t_ms=4600,state=DISARMED,reason=DISARM,command_age_ms=870,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=4600,left_count=329,right_count=289,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 3620 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":0,"target":0,"phase":"PASS","proposed":70,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+STATE 3680 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":0,"target":0,"phase":"PASS","proposed":70,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+RX 3698 TEL,t_ms=4700,state=DISARMED,reason=DISARM,command_age_ms=970,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=4700,left_count=329,right_count=289,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 3740 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":0,"target":0,"phase":"PASS","proposed":70,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+RX 3798 TEL,t_ms=4800,state=DISARMED,reason=DISARM,command_age_ms=1070,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=4800,left_count=329,right_count=289,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 3800 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":0,"target":0,"phase":"PASS","proposed":70,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+STATE 3860 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":0,"target":0,"phase":"PASS","proposed":70,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+RX 3898 TEL,t_ms=4900,state=DISARMED,reason=DISARM,command_age_ms=1170,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=4900,left_count=329,right_count=289,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 3920 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":0,"target":0,"phase":"PASS","proposed":70,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+STATE 3980 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":0,"target":0,"phase":"PASS","proposed":70,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+RX 3998 TEL,t_ms=5000,state=DISARMED,reason=DISARM,command_age_ms=1270,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=5000,left_count=329,right_count=289,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 4040 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":0,"target":0,"phase":"PASS","proposed":70,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+RX 4098 TEL,t_ms=5100,state=DISARMED,reason=DISARM,command_age_ms=1370,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=5100,left_count=329,right_count=289,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 4100 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":0,"target":0,"phase":"PASS","proposed":70,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+STATE 4160 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":0,"target":0,"phase":"PASS","proposed":70,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+RX 4198 TEL,t_ms=5200,state=DISARMED,reason=DISARM,command_age_ms=1470,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=5200,left_count=329,right_count=289,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 4220 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":0,"target":0,"phase":"PASS","proposed":70,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+STATE 4280 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":0,"target":0,"phase":"PASS","proposed":70,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+RX 4298 TEL,t_ms=5300,state=DISARMED,reason=DISARM,command_age_ms=1570,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=5300,left_count=329,right_count=289,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 4340 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":0,"target":0,"phase":"PASS","proposed":70,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+RX 4398 TEL,t_ms=5400,state=DISARMED,reason=DISARM,command_age_ms=1670,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=5400,left_count=329,right_count=289,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 4400 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":0,"target":0,"phase":"PASS","proposed":70,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+STATE 4460 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":0,"target":0,"phase":"PASS","proposed":70,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+RX 4498 TEL,t_ms=5500,state=DISARMED,reason=DISARM,command_age_ms=1770,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=5500,left_count=329,right_count=289,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+STATE 4520 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":0,"target":0,"phase":"PASS","proposed":70,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+STATE 4580 {"kind":"pv_state","boot":123,"session":1,"owner":1,"sel":1,"ticket":0,"target":0,"phase":"PASS","proposed":70,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7}
+RX 4598 TEL,t_ms=5600,state=DISARMED,reason=DISARM,command_age_ms=1870,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=5600,left_count=329,right_count=289,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+OBSERVER {"kind":"pv_state","boot":123,"session":2,"owner":1,"sel":1,"ticket":0,"target":0,"phase":"PASS","proposed":70,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"goal":320,"updates":7,"t62":"47f3000000490000074c000003670000076c0000076c0000039b00000b5200000f3e00000b6e00000fa000000bce006200c600000bce00000c32"}
+change               PASS        reason=-                 writes=20 keeps=15 result=1 first=70 TEL=45 PWM=0/0

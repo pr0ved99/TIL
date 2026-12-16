@@ -930,11 +930,39 @@ static struct {
 /* 첫 적용값을 최종 결과 프레임과 대조한다. */
 static volatile int16_t preview_first_permille;
 
+#include "speed_controller.h"
+
+typedef struct {
+    bool enabled, tracking;
+    uint32_t arm;
+    int32_t target;
+    p67_loop_t loop;
+    control70_t ctl;
+} speed68_t;
+
+static speed68_t speed;
+static p67_clock_t clocks68;
+static uint32_t snapshot68;
+
+/* Called by the same foreground code as uart_mvp_set_encoder_sample.
+ * Capture both timestamps with this counter snapshot, before polling UART. */
+void uart_mvp_speed_snapshot(uint32_t sample, uint32_t tim3, uint32_t tim5)
+{
+    snapshot68 = sample;
+    clocks68 = (p67_clock_t){tim3, tim5};
+}
+
+static inline int16_t expected68(const duty_trial_t *t, const speed68_t *s, unsigned side)
+{
+    if (s->tracking) return s->loop.result.pm[side];
+    return duty_output(t->plan.target, side, t->request);
+}
 static void preview_close(void)
 {
     if (preview.phase == PREVIEW_IDLE || preview.phase == PREVIEW_CLOSED) return;
     preview.phase = PREVIEW_CLOSED;
     duty_trial_cancel(&preview.trial);
+    speed = (speed68_t){0};
     motor_output_stop_all();
     if (s_state == ROBOT_ARMED) {
         s_state = ROBOT_DISARMED;
@@ -949,8 +977,8 @@ static bool preview_ready(void)
     return !s_tx_fault && !s_estop_latched && !estop_input_active() &&
         !s_rx_desync_pending && s_rx_line_mode == UART_RX_COLLECT &&
         !s_line_overflow && !s_distance_mm && !s_vx_mmps && !s_w_mradps &&
-        out.left_signed_permille==duty_output(preview.trial.plan.target,0,preview.trial.request) &&
-        out.right_signed_permille==duty_output(preview.trial.plan.target,1,preview.trial.request);
+        out.left_signed_permille==expected68(&preview.trial, &speed, 0) &&
+        out.right_signed_permille==expected68(&preview.trial, &speed, 1);
 }
 
 static bool preview_live(uint32_t now)
@@ -980,12 +1008,105 @@ static duty_input_t preview_input(uint32_t now)
     };
 }
 
+#ifndef SPEED_WIRE_69_H
+#define SPEED_WIRE_69_H
+#include <stdbool.h>
+#ifndef TMR_TAGS70_H
+#define TMR_TAGS70_H
+#include <stddef.h>
+
+/* Explicit tags. An uninitialized transaction cannot fall back to OFF. */
+enum { MODE70_OFF = 'O', MODE70_P = 'P', MODE70_PI = 'I' };
+
+static inline const char *name70(char mode)
+{
+    switch (mode) {
+    case MODE70_OFF: return "OFF";
+    case MODE70_P: return "P";
+    case MODE70_PI: return "PI";
+    default: return NULL;
+    }
+}
+
+#endif
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+
+/* The only speed setpoints evaluated in 67. No gain or duty from the client. */
+static bool target69(int cps)
+{
+    return cps == 280 || cps == 300 || cps == 320 || cps == -280 || cps == -300 || cps == -320;
+}
+
+static const char *prefix69(const char *line, int *cps, char *mode)
+{
+    *mode = 0;
+    if (!name70(line[0]) || line[1] != ',') return line;
+    *mode = line[0];
+    const char *p = line + 2;
+    int sign = *p == '-' ? -1 : 1;
+    if (sign < 0) ++p;
+    int n = 0;
+    for (unsigned i = 0; i < 3; ++i) {
+        if (*p < '0' || *p > '9') return NULL;
+        n = 10*n + (*p++ - '0');
+    }
+    if (*p != ',' || !target69(sign*n)) return NULL;
+    *cps = sign*n;
+    return p+1;
+}
+#endif
+
+/* Retain the tag long enough to serialize the terminal line after preview_close.
+ * A newly accepted SELECT always replaces it, including ordinary duty mode. */
+static int tag69;
+static char mode70;
+static unsigned reports69;
+
+static void reply69(const char *fmt, ...)
+{
+    char text[160];
+    va_list args;
+    va_start(args, fmt);
+    int n = vsnprintf(text, sizeof text, fmt, args);
+    va_end(args);
+    if (n <= 0 || (size_t)n >= sizeof text) {
+        uart_tx_force_safe();
+        return;
+    }
+    if (tag69) uart_sendf("%c,%d,%u,%s", mode70, tag69, reports69, text);
+    else uart_sendf("%s", text);
+}
+
+static void ack69(uint32_t seq, const char *type)
+{
+    if (!tag69 || !strcmp(type, "CMD")) send_ack(seq, type);
+    else reply69("ACK,seq=%lu,type=%s,t_ms=%lu\n",
+                (unsigned long)seq, type, (unsigned long)HAL_GetTick());
+}
+
+/* Called once after the actual signed output has been applied and checked.
+ * Increment even when two successive corrections happen to be identical. */
+static void report69(uint32_t now)
+{
+    if (!speed.tracking || speed.loop.result.status != P67_COMPUTED) return;
+    motor_output_applied_t a = motor_output_get_applied();
+    /* DRIVE t_ms identifies the encoder window, not UART send time. */
+    ++reports69;
+    /* Publish the same encoder snapshot in this poll. The regular TEL
+     * scheduler runs immediately after preview_poll and resets its epoch. */
+    s_last_tel_ms = now - TEL_PERIOD_MS;
+    reply69("DRIVE,arm=%lu,lc=%ld,rc=%ld,lp=%d,rp=%d,t_ms=%lu\n",
+            (unsigned long)preview.arm, (long)s_left_cps, (long)s_right_cps,
+            a.left_signed_permille, a.right_signed_permille, (unsigned long)speed.loop.window_ms);
+}
 static void preview_ack(uint32_t seq, const char *type, uint32_t now)
 {
     preview.seq = s_last_seq = seq;
     s_last_accepted_cmd_ms = s_last_cmd_ms = now;
     s_has_accepted_cmd = 1U;
-    send_ack(seq, type);
+    ack69(seq, type);
 }
 
 /* A stop resets PWM immediately. The next step is possible only after
@@ -1012,7 +1133,7 @@ static bool bench_echo(const char *line, size_t len, duty_msg_t *m)
 static void bench_fault(duty_reason_t reason, unsigned sides, uint32_t now)
 {
     preview_close();
-    uart_sendf("DUTY_ABORT,arm=%lu,seq=%lu,code=%u,sides=%u,t_ms=%lu\n",
+    reply69("DUTY_ABORT,arm=%lu,seq=%lu,code=%u,sides=%u,t_ms=%lu\n",
                (unsigned long)preview.arm,(unsigned long)preview.seq,
                (unsigned)reason,sides,(unsigned long)now);
 }
@@ -1037,7 +1158,141 @@ static const char *bench_start_name(duty_target_t target)
     return target==DUTY_LEFT ? "DUTY_LEFT" : target==DUTY_RIGHT ? "DUTY_RIGHT" : "DUTY_START";
 }
 
-static bool preview_message(const duty_msg_t *m, uint32_t now)
+static bool speed_plan_ok(const duty_msg_t *m)
+{
+    const duty_plan_t *p = &m->plan;
+    return !speed.enabled || (speed.arm == m->arm_seq && name70(speed.ctl.mode) && speed.loop.result.status == P67_IDLE &&
+        p->target == DUTY_BOTH && p->mode == DUTY_DOWN && p->high == 70U &&
+        p->low == p->high && p->step == 1U && target69(speed.target) && (speed.target > 0 ? 1 : -1) == p->direction);
+}
+
+static duty_reason_t speed_failure(p67_status_t status)
+{
+    switch (status) {
+    case P67_ZERO: case P67_PERMISSION: return DUTY_PERMISSION;
+    case P67_TIMEOUT: return DUTY_TIMEOUT;
+    case P67_POLL_GAP: return DUTY_POLL_GAP;
+    case P67_SAMPLE: return DUTY_SAMPLE;
+    case P67_DIRECTION: return DUTY_REVERSE;
+    case P67_NO_START: return DUTY_NO_START;
+    case P67_LOST_MOTION: return DUTY_STOPPED;
+    default: return DUTY_OUTPUT;
+    }
+}
+
+static void reject_speed(duty_trial_t *t, duty_reason_t reason)
+{
+    duty_trial_cancel(t);
+    t->reason = reason;
+}
+
+/* Only modifies the proposed states. A KEEP validates copies using the OLD
+ * command time. No output, point count or window is committed by the parser. */
+static void predict68(duty_trial_t *t, speed68_t *s, duty_input_t *in, uint32_t now)
+{
+    if (!s->enabled || t->final_rest) {
+        (void)bench_update(t, in, now);
+        return;
+    }
+    if (s->arm != in->arm_seq || !target69(s->target) || s->target != tag69 || s->ctl.mode != mode70 || (s->target > 0 ? 1 : -1) != t->plan.direction) {
+        reject_speed(t, DUTY_PERMISSION);
+        return;
+    }
+    if (snapshot68 != in->sample_ms || clocks68.tim3_ms != clocks68.tim5_ms ||
+        in->sample_ms - clocks68.tim3_ms >= 100U) {
+        reject_speed(t, DUTY_SAMPLE);
+        return;
+    }
+
+    if (!s->tracking) {
+        /* Original quiet check, fixed drive and 500 ms startup supervision. */
+        (void)bench_update(t, in, now);
+        if (t->phase == DUTY_ABORT) return;
+        if (t->final_rest) {
+            reject_speed(t, DUTY_UNCONFIRMED);
+            return;
+        }
+        if (t->phase != DUTY_RUN) return;
+        if (now - t->phase_ms >= 1000U) {
+            reject_speed(t, DUTY_UNCONFIRMED);
+            return;
+        }
+        if (!t->side[0].rolling || !t->side[1].rolling ||
+            t->side[0].good < 2U || t->side[1].good < 2U ||
+            in->sample_ms != clocks68.tim3_ms) return;
+
+        const p67_config_t cfg = {.arm_seq=s->arm, .kp_milli=gain70(s->ctl.mode), .cap_pm=t->limit};
+        p67_result_t first = p67_attach(&s->loop, cfg, s->target, true, in, clocks68, now);
+        if (first.status != P67_HOLD) {
+            reject_speed(t, speed_failure(first.status));
+            return;
+        }
+        s->tracking = true;
+        return;
+    }
+
+    /* During P the old equal-output check cannot run alongside p67_update.
+     * Keep the initial phase_ms. Handoff does not grant another second. */
+    p67_result_t out = update70(&s->loop, &s->ctl, s->target, in, clocks68, now);
+    if (out.status != P67_HOLD && out.status != P67_COMPUTED) {
+
+        reject_speed(t, speed_failure(out.status));
+        for (unsigned i=0; i<2; ++i) {
+            if (out.status == P67_LOST_MOTION &&
+                (!in->cps[i] || in->count[i] == s->loop.baseline[i]))
+                t->fault_sides |= 1U<<i;
+            if (out.status == P67_DIRECTION && (t->plan.direction>0 ?
+                in->cps[i]<0 || in->count[i]<s->loop.last.count[i] :
+                in->cps[i]>0 || in->count[i]>s->loop.last.count[i]))
+                t->fault_sides |= 1U<<i;
+        }
+        return;
+    }
+    if (now - t->phase_ms >= 1000U) {
+        /* Close the only drive step even on a duplicate snapshot. Let the
+         * existing final REST, quiet echo and DONE checks own the rest. */
+        s->tracking = false;
+        s->loop = (p67_loop_t){0};
+        s->ctl = (control70_t){0};
+        t->request = 0;
+        t->phase = DUTY_REST;
+        t->final_rest = true;
+        t->phase_ms = t->still_ms = t->poll_ms = now;
+        t->prev = *in;
+    }
+}
+
+static bool apply68(duty_trial_t next, speed68_t proposed, uint32_t now)
+{
+    const int16_t left = expected68(&next, &proposed, 0);
+    const int16_t right = expected68(&next, &proposed, 1);
+    const bool changed = left != expected68(&preview.trial, &speed, 0) ||
+                         right != expected68(&preview.trial, &speed, 1);
+    const bool pending = s_line_len || ring_buffer_available(&s_rx_rb);
+    if (!left && !right) {
+        if (changed) motor_output_stop_all();
+    } else {
+        if (pending && (changed || proposed.tracking != speed.tracking)) {
+            /* A partial line might be a stop. Never apply a deferred correction. */
+            bench_fault(DUTY_PERMISSION, 0U, now);
+            return false;
+        }
+        if (changed && (left < -100 || left > 100 || right < -100 || right > 100 ||
+            !preview_live(HAL_GetTick()) || motor_output_set_signed(left, right) != HAL_OK)) {
+            bench_fault(DUTY_OUTPUT, 0U, now);
+            return false;
+        }
+    }
+    if (pending && next.phase == DUTY_DONE) return false;
+    preview.trial = next;
+    speed = proposed;
+    if (!preview_live(HAL_GetTick())) {
+        preview_close();
+        return false;
+    }
+    return true;
+}
+static bool preview_message(const duty_msg_t *m, uint32_t now, int goal, char mode)
 {
     if (m->type == DUTY_MSG_SELECT) {
         /* 선택만으로 ARM을 실행하지 않는다. seq 순환은 허용하지 않는다. */
@@ -1049,6 +1304,10 @@ static bool preview_message(const duty_msg_t *m, uint32_t now)
         if (preview.phase != PREVIEW_IDLE || s_state != ROBOT_DISARMED ||
             !preview_ready() || m->seq > UINT32_MAX - 4U ||
             m->arm_seq != m->seq + 1U) return false;
+        tag69 = goal;
+        mode70 = mode;
+        reports69 = 0;
+        speed = (speed68_t){.enabled=goal!=0, .ctl={.mode=mode}, .target=goal, .arm=m->arm_seq};
         bench_index=0;
         quiet_sent=quiet_echoed=false;
         preview.phase = PREVIEW_WAIT_ARM;
@@ -1057,7 +1316,7 @@ static bool preview_message(const duty_msg_t *m, uint32_t now)
         preview.selected_ms = now;
         preview.errors = s_error_count;
         preview.drops = ring_buffer_dropped(&s_rx_rb);
-        send_ack(m->seq, "DUTY_LIFTED");
+        ack69(m->seq, "DUTY_LIFTED");
         return true;
     }
 
@@ -1066,6 +1325,7 @@ static bool preview_message(const duty_msg_t *m, uint32_t now)
         preview.seq == UINT32_MAX || m->seq != preview.seq + 1U) return false;
     if (m->type == DUTY_MSG_START && preview.phase == PREVIEW_WAIT_START) {
         in.last_cmd_ms = now;
+        if (!speed_plan_ok(m)) return false;
         if (!duty_trial_begin(&preview.trial, &m->plan, 100U, &in, now)) return false;
         preview.phase = PREVIEW_WAIT_KEEP;
         /* 첫 KEEP 전에 어느 궤도와 탐색 방식을 승인했는지 함께 대조한다. */
@@ -1081,8 +1341,9 @@ static bool preview_message(const duty_msg_t *m, uint32_t now)
 
     /* 이전 승인 시각으로 먼저 검사한다. 남은 RX 처리 전에 전환을 확정하지 않는다. */
     duty_trial_t check = preview.trial;
-    (void)bench_update(&check, &in, now);
-    if (check.phase == DUTY_ABORT || check.phase == DUTY_DONE) {
+    speed68_t dry = speed;
+    predict68(&check, &dry, &in, now);
+    if (check.phase == DUTY_ABORT || (!speed.enabled && check.phase == DUTY_DONE)) {
         if (check.phase==DUTY_ABORT) bench_fault(check.reason,check.fault_sides,now);
         else preview_close();
         return true;
@@ -1119,8 +1380,16 @@ static bool preview_intercept(const char *line, size_t len,
         }
     }
     duty_msg_t m;
-    bool decoded = duty_uart_parse(line, len, &m) || bench_echo(line,len,&m);
-    if (decoded && preview_message(&m, now)) return true;
+
+    int goal = 0;
+    char mode;
+    const char *body = prefix69(line, &goal, &mode);
+    size_t skip = body ? (size_t)(body-line) : len;
+    bool decoded = body && skip < len &&
+        (duty_uart_parse(body, len-skip, &m) ||
+         (goal == tag69 && bench_echo(body,len-skip,&m)));
+    if (decoded && (m.type == DUTY_MSG_SELECT || (goal == tag69 && mode == mode70)) &&
+        preview_message(&m, now, goal, mode)) return true;
     preview_close();
     const char *type = uart_frame_type_name(f->type);
     if (decoded) {
@@ -1144,40 +1413,49 @@ static void preview_poll(void)
     duty_input_t in=preview_input(now);
     duty_trial_t next=preview.trial;
     const int16_t old=next.request;
-    const int16_t value=bench_update(&next,&in,now);
+
+    speed68_t proposed = speed;
+    predict68(&next, &proposed, &in, now);
+    const int16_t value = next.request;
     if (next.phase==DUTY_ABORT) {
         bench_fault(next.reason,next.fault_sides,now);
         return;
     }
-    /* An unfinished line can be a stop. Do not postpone any zero. */
-    if (((value && value!=old) || next.phase==DUTY_DONE) &&
-        (s_line_len || ring_buffer_available(&s_rx_rb))) return;
+    if (speed.enabled) {
+        if (!apply68(next, proposed, now)) return;
+        report69(now);
+    } else {
+        /* An unfinished line can be a stop. Do not postpone any zero. */
+        if (((value && value!=old) || next.phase==DUTY_DONE) &&
+            (s_line_len || ring_buffer_available(&s_rx_rb))) return;
+        if (value!=old) {
+            if (!value) motor_output_stop_all();
+            else if (value < -100 || value > 100 || !preview_live(HAL_GetTick()) ||
+                     motor_output_set_signed(duty_output(next.plan.target,0,value),
+                                             duty_output(next.plan.target,1,value))!=HAL_OK) {
+                bench_fault(DUTY_OUTPUT,0U,now);
+                return;
+            }
+            preview.trial=next;
+            if (!preview_live(HAL_GetTick())) {
+                preview_close();
+                return;
+            }
+        } else preview.trial=next;
+
+    }
     if (value!=old) {
-        if (!value) motor_output_stop_all();
-        else if (value < -100 || value > 100 || !preview_live(HAL_GetTick()) ||
-                 motor_output_set_signed(duty_output(next.plan.target,0,value),
-                                         duty_output(next.plan.target,1,value))!=HAL_OK) {
-            bench_fault(DUTY_OUTPUT,0U,now);
-            return;
-        }
-        preview.trial=next;
-        if (!preview_live(HAL_GetTick())) {
-            preview_close();
-            return;
-        }
         quiet_sent=quiet_echoed=false;
         if (!bench_index) preview_first_permille=value;
         ++bench_index;
         if (duty_seeking(next.plan.mode)) {
-            uart_sendf("DUTY_POINT,arm=%lu,i=%u,value=%d,t_ms=%lu,m=%08lx%08lx\n",
+            reply69("DUTY_POINT,arm=%lu,i=%u,value=%d,t_ms=%lu,m=%08lx%08lx\n",
                        (unsigned long)preview.arm,bench_index,(int)value,(unsigned long)now,
                        (unsigned long)next.misses[1],(unsigned long)next.misses[0]);
         } else {
-            uart_sendf("DUTY_POINT,arm=%lu,i=%u,value=%d,t_ms=%lu\n",
+            reply69("DUTY_POINT,arm=%lu,i=%u,value=%d,t_ms=%lu\n",
                        (unsigned long)preview.arm,bench_index,(int)value,(unsigned long)now);
         }
-    } else {
-        preview.trial=next;
     }
     /* Both tracks must be still. Signal the midpoint once, then require
      * the remaining 200 ms and a matching echo before any restart. */
@@ -1186,19 +1464,19 @@ static void preview_poll(void)
         now-in.sample_ms<=5U) {
         quiet_sent=true;
         quiet_since=next.still_ms;
-        uart_sendf("DUTY_QUIET,arm=%lu,i=%u,since=%lu,t_ms=%lu\n",
+        reply69("DUTY_QUIET,arm=%lu,i=%u,since=%lu,t_ms=%lu\n",
                    (unsigned long)preview.arm,bench_index,(unsigned long)quiet_since,
                    (unsigned long)now);
     }
     if (next.phase==DUTY_DONE) {
         preview_close();
         if (duty_seeking(next.plan.mode)) {
-            uart_sendf("DUTY_RESULT,arm=%lu,seq=%lu,proposed=%d,t_ms=%lu,m=%08lx%08lx\n",
+            reply69("DUTY_RESULT,arm=%lu,seq=%lu,proposed=%d,t_ms=%lu,m=%08lx%08lx\n",
                        (unsigned long)preview.arm,(unsigned long)preview.seq,
                        (int)preview_first_permille,(unsigned long)now,
                        (unsigned long)next.misses[1],(unsigned long)next.misses[0]);
         } else {
-            uart_sendf("DUTY_RESULT,arm=%lu,seq=%lu,proposed=%d,t_ms=%lu\n",
+            reply69("DUTY_RESULT,arm=%lu,seq=%lu,proposed=%d,t_ms=%lu\n",
                        (unsigned long)preview.arm,(unsigned long)preview.seq,
                        (int)preview_first_permille,(unsigned long)now);
         }

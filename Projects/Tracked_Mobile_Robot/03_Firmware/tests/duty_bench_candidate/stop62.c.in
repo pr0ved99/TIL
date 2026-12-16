@@ -1,0 +1,114 @@
+/* Only injected into the PC model. Reuse the 61 replay fixtures and
+ * the ESP decision paths extracted from the exact 62 paste blocks. */
+static void dump62(const char *name, unsigned delay, int at)
+{
+    char frame[133]="{\"x\":0}";
+    assert(trace58_append(&pv_trace,frame,sizeof frame,7)==132);
+    assert(!frame[132] && !!(pv_trace.flags & TR_ZERO)==(at>=0));
+    printf("TRACE %s %u %d %s\n",name,delay,at,frame);
+}
+
+static void boundaries62(const run61_t *r)
+{
+    stm_telemetry_t a=r->tel[0], b=r->tel[1], c=r->tel[2], d=r->tel[3];
+    /* Error or drop during a pair: discard that TEL and forbid PASS. */
+    for (unsigned drop=0;drop<2;++drop) {
+        begin61(r);
+        reply61(20,r->ack_tick,a.last_seq);
+        sample61(a,91);
+        b=r->tel[1]; c=r->tel[2]; d=r->tel[3];
+        if (drop) { ++b.drop; ++c.drop; ++d.drop; }
+        else { ++b.err; ++c.err; ++d.err; }
+        sample61(b,191);
+        assert(!dp.have_zero && !strcmp(dp.failure,"uart_error"));
+        sample61(c,291);
+        assert(dp.phase==DP_STOP_TEL && dp.have_zero);
+        sample61(d,391);
+        assert(dp.phase==DP_ABORTED && pv_trace.zero_esp==1291);
+        dump62(drop?"drop":"err",91,391);
+    }
+
+    /* Mismatched data must not open a longer initial window. */
+    for (unsigned i=0;i<9;++i) {
+        begin61(r);
+        reply61(20,r->ack_tick,a.last_seq);
+        stm_telemetry_t t=a;
+        switch (i) {
+        case 0: ++t.last_seq; break;
+        case 1: ++t.right_pwm; break;
+        case 2: ++t.err; break;
+        case 3: t.encoder_valid=false; break;
+        case 4: t.encoder_t_ms=r->ack_tick-1; break;
+        case 5: t.encoder_t_ms=t.t_ms-21; break;
+        case 6: t.valid=false; break;
+        case 7: strcpy(t.reason,"BOOT"); break;
+        case 8: strcpy(t.state,"FAULT"); break;
+        }
+        sample61(t,91);
+        assert(!dp.off_seen && !dp.have_zero);
+        dp_expire(1300);
+        assert(dp.phase==DP_UNCONFIRMED);
+    }
+    begin61(r);
+    reply61(20,r->ack_tick,a.last_seq);
+    a.rx_ms=1000;
+    dp_tel(&a,1000+WIFI_CONTROL_TEL_MS);
+    assert(!dp.off_seen);
+
+    /* A repeat cannot stand in for 100 ms. A malformed TEL breaks a streak. */
+    begin61(r);
+    reply61(20,r->ack_tick,a.last_seq);
+    sample61(a,91);
+    sample61(a,95);
+    sample61(r->tel[1],191);
+    assert(dp.phase==DP_STOP_TEL);
+    sample61(r->tel[2],291);
+    assert(dp.phase==DP_ABORTED && pv_trace.zero_esp==1191);
+
+    /* 299 ms is still in time. An ACK or first output proof at 300 ms is not. */
+    begin61(r);
+    reply61(299,r->ack_tick,a.last_seq);
+    sample61(a,299);
+    sample61(r->tel[1],399);
+    assert(dp.phase==DP_PASS);
+    dump62("first299",299,399);
+    /* Both STM and ESP clocks can cross 32-bit rollover independently. */
+    begin61(r);
+    const uint32_t tick=UINT32_MAX-50;
+    dp.last_ack_tick=dp.last_tel_tick=tick-10;
+    reply61(20,tick,a.last_seq);
+    a.t_ms=tick+10; a.encoder_t_ms=tick+5;
+    b=r->tel[1]; b.t_ms=tick+110; b.encoder_t_ms=tick+105;
+    sample61(a,91); sample61(b,191);
+    assert(dp.phase==DP_PASS);
+    dump62("wrap",91,191);
+    /* A timeout freezes the diagnostic, including after two late zeros. */
+    begin61(r);
+    reply61(20,r->ack_tick,a.last_seq);
+    sample61(r->tel[0],91);
+    sample61(r->tel[1],500);
+    assert(dp.phase==DP_UNCONFIRMED);
+    trace58_t frozen=pv_trace;
+    sample61(r->tel[2],600);
+    sample61(r->tel[3],700);
+    assert(!memcmp(&frozen,&pv_trace,sizeof frozen));
+    dump62("expired",91,-1);
+}
+
+static void experiment62(void)
+{
+    static const unsigned delays[]={60,99,100,120,150,200,299};
+    for (size_t i=0;i<sizeof cases61/sizeof cases61[0];++i) {
+        const run61_t *r=&cases61[i];
+        if (r->completed) {
+            faults61(r);
+            boundaries62(r);
+        }
+        for (size_t k=0;k<(r->traced ? 1 : sizeof delays/sizeof delays[0]);++k) {
+            const unsigned delay=r->traced ? r->first_ms : delays[k];
+            int result=run61(r,delay,false);
+            dump62(r->id,delay,result);
+        }
+    }
+    /* LIMITS */
+}

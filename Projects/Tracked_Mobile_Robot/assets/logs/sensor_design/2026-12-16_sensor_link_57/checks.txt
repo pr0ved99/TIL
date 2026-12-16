@@ -1,0 +1,31 @@
+05b control: first ARMED encoder age 5 ms, valid, PWM later observed
+16 control: first ARMED encoder age 5 ms, valid, PWM later observed
+05 ABORTED invalid_encoder PC end relative to STOPPING 111 ms
+  old count sample age 5 ms; last accepted CMD at +16 ms; valid TEL at +100 ms STM
+15 ABORTED invalid_encoder PC end relative to STOPPING 120 ms
+  old count sample age 5 ms; last accepted CMD at +16 ms; valid TEL at +100 ms STM
+01 UNCONFIRMED stopped PC end relative to STOPPING 304 ms
+  first joint zero +300 ms on both STM and ESP, right counts 2
+03 UNCONFIRMED stopped PC end relative to STOPPING 370 ms
+  first joint zero +300 ms on both STM and ESP, right counts 3
+11 UNCONFIRMED no_start PC end relative to STOPPING 299 ms
+  first joint zero +300 ms on both STM and ESP, right counts -3
+14 UNCONFIRMED stopped PC end relative to STOPPING 301 ms
+  first joint zero +300 ms on both STM and ESP, right counts -4
+54-05 ABORTED stopped PC end relative to STOPPING 59 ms
+54-07 ABORTED motion_unknown PC end relative to STOPPING 59 ms
+54-10 ABORTED stopped PC end relative to STOPPING 120 ms
+54-11 ABORTED no_start PC end relative to STOPPING 60 ms
+53 archived ESP/STM sources match build manifest; 8 ESP functions and 3 timing constants match working tree
+STM synthetic count +1 at 95 ms, steady; CPS 10 at 100..195 ms, 0 at 200 ms
+05 ARM ACK ages 0..4 ignored at ZERO, 5 cancels; START 0..5 cancels; no start approval
+15 ARM ACK ages 0..4 ignored at ZERO, 5 cancels; START 0..5 cancels; no start approval
+01 delays 0..299 ms: 300/300 UNCONFIRMED
+03 delays 0..299 ms: 300/300 UNCONFIRMED
+11 delays 0..299 ms: 300/300 UNCONFIRMED
+14 delays 0..299 ms: 300/300 UNCONFIRMED
+54-05 delays 0..299 ms: 300/300 ABORTED
+54-07 delays 0..299 ms: 300/300 ABORTED
+54-10 delays 0..299 ms: 300/300 ABORTED
+54-11 delays 0..299 ms: 300/300 ABORTED
+Synthetic stopped TEL: accepted at 299 ms, expired at 300 ms

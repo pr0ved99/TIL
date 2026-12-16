@@ -1,0 +1,6 @@
+accepted 중단 · 정지 확인 왼쪽 회전 멈춤 · 엔코더 ['LEFT', 'HOLD']
+terminal_first 중단 · 정지 확인 왼쪽 회전 멈춤 · 엔코더 ['LEFT', 'HOLD']
+rejected 결과 미확인 요청 거절 또는 응답 형식 오류 ['LEFT', 'HOLD', 'RELEASE']
+accepted 중단 · 정지 확인 오른쪽 회전 멈춤 · 엔코더 ['RIGHT', 'HOLD']
+terminal_first 중단 · 정지 확인 오른쪽 회전 멈춤 · 엔코더 ['RIGHT', 'HOLD']
+rejected 결과 미확인 요청 거절 또는 응답 형식 오류 ['RIGHT', 'HOLD', 'RELEASE']

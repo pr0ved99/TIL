@@ -1,0 +1,21 @@
+Reviewed candidate 9f75b3efe165ead196d33c32485c07ee5570cb977394b7215cacb29f85705d7b
+10 original observer logs: timing absent. No synthetic times inserted.
+Large observer frame 440 / 448 bytes with room for NUL. No extension on operator tab.
+53/05 and 15: 24 simulated ACK/phase combinations. Encoder age stays 5 ms.
+8 stop replays with simulated ACK +1 ms, DISARMED +10 ms. 299/300 boundary, ACK loss and ESP wrap OK.
+Malformed, mixed, changed, incomplete records rejected. Independent 32-bit clocks and zero tick OK.
+ok-UP PASS frames 294 write -> ACK/zero/end (ESP ms) 28 124 124
+ok-RDOWN PASS frames 406 write -> ACK/zero/end (ESP ms) 28 124 124
+next_run-UP PASS frames 614 write -> ACK/zero/end (ESP ms) 28 124 124
+no_left-UP ABORTED frames 331 write -> ACK/zero/end (ESP ms) 6 89 89
+stall_right-DOWN ABORTED frames 331 write -> ACK/zero/end (ESP ms) 6 86 86
+keyup-UP ABORTED frames 331 write -> ACK/zero/end (ESP ms) 25 222 222
+Mock observer: timing field preserved, HELLO only, ticket removed.
+stop_ack_lost-RESTART UNCONFIRMED frames 331 write -> ACK/zero/end (ESP ms) None 124 300
+stop_tel_lost-RESTART UNCONFIRMED frames 331 write -> ACK/zero/end (ESP ms) 28 None 300
+estop_run-RDOWN UNCONFIRMED frames 331 write -> ACK/zero/end (ESP ms) 10 None 300
+Wide observer frame 442 B. All 449 capacities 0..448 checked. Host trace struct 60 B.
+Terminal frames per trial: [86, 149, 50, 99, 278, 233, 278, 65, 65, 218]
+First terminal missing and later one present: 10 recovered.
+All terminal frames missing: rejected. No t58: original result with timing absent.
+Decoded results equal the 58 prototype. Existing UI and controller functions unchanged.

@@ -1,0 +1,20 @@
+186118 ms  ACK q=415 accepted=true pass=0 abort=0 boot=2914587558 session=4
+186169 ms  TX HOLD q=416 sel=1
+186238 ms  ACK q=416 accepted=true pass=0 abort=0 boot=2914587558 session=4
+186298 ms  TX HOLD q=417 sel=1
+186358 ms  ACK q=417 accepted=true pass=0 abort=0 boot=2914587558 session=4
+186418 ms  TX HOLD q=418 sel=1
+186478 ms  ACK q=418 accepted=true pass=0 abort=0 boot=2914587558 session=4
+186538 ms  TX HOLD q=419 sel=1
+186598 ms  ACK q=419 accepted=true pass=0 abort=0 boot=2914587558 session=4
+186659 ms  TX HOLD q=420 sel=1
+186718 ms  ACK q=420 accepted=true pass=0 abort=0 boot=2914587558 session=4
+186789 ms  TX HOLD q=421 sel=1
+186848 ms  ACK q=421 accepted=true pass=0 abort=0 boot=2914587558 session=4
+186899 ms  TX HOLD q=422 sel=1
+186958 ms  ACK q=422 accepted=true pass=0 abort=0 boot=2914587558 session=4
+187018 ms  STOPPING sel=1 target=1 index=50 level=51 fresh=true PWM=51/0 CPS=0/0 stopped owner=4 boot=2914587558 session=4
+187019 ms  TX HOLD q=423 sel=1
+187078 ms  ACK q=423 accepted=true pass=0 abort=0 boot=2914587558 session=4
+187078 ms  ABORTED sel=1 target=1 index=50 level=51 fresh=true PWM=0/0 CPS=0/0 stopped owner=4 boot=2914587558 session=4
+187078 ms  중단 · 정지 확인 · 왼쪽 회전 멈춤 · 엔코더

@@ -1,10 +1,184 @@
 # 다음 세션 시작 프롬프트
 
-## 12/16 · SENSOR-LINK-54 · 재개 지시
+## 12/17 · SENSOR-LINK-70 · OFF·P·PI 공중 시험용 소스 반영
 
-[현재 인수인계](CURRENT_SESSION_CONTEXT.md)와 검증 56을 읽고, 전원 연결 없이 두 프로젝트 빌드부터 이어가자. 실물 설치판은 53회차다. 54회차는 두 보드 소스 수정과 PC 검사 169건(신규 32·기존 137)을 마쳤다. 내가 빌드·플래시·실물 조작을 할게. 54회차를 아직 플래시하지 않았으니 보드 53 화면을 새 버전으로 판단하지 마.
+[두 보드 변경점](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Speed_Control_70_ko.md) · [비교 PDF](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Speed_70_ko.pdf) · [검증 57](../verification/57_Speed_Control_Build_2026-12-17_ko.md)
 
-S0 잠금·S1 OFF, LiPo·BX100·USB 허브 분리, 두 보드 소등·양쪽 궤도 정지. JP5 U5V, XL4015 #1 보드용 2핀 두 개 분리. 좌우 한쪽씩 전진 +100→+40‰ 감소와 후진 −40→−100‰ 증가를 연속·단계별로 비교한다. 1초마다 1‰씩 바꾸며 총 8회 모두 실측 대기다. 후진 탐색에서 미출발은 기록하고 이어 간다. 53회차의 새 화면 연결 종료, ARM 직후 무효 표본 2건과 기한 내 정지 미확인 4건은 원인 미확정이다. 기한을 늘리거나 자동으로 재개하지 않는다.
+[교체 ZIP](../../assets/logs/sensor_design/2026-12-17_sensor_link_70/TMR_70_replacements.zip) · [반영 전 안내 보관본](../../assets/logs/sensor_design/2026-12-17_sensor_link_70/APPLY_ko.md) · [PC 검증](../../assets/logs/sensor_design/2026-12-17_sensor_link_70/README.md) · [비교 PDF](../../assets/logs/sensor_design/2026-12-17_sensor_link_70/speed_modes_70_ko.pdf)
+
+STM32·ESP32 소스 4개를 수정하고 2개를 추가했다. 6개 모두 PC 검증본과 일치한다. 두 프로젝트 모두 사용자 빌드가 성공했고 산출물에서 70회차 변경을 확인했다. 플래시와 실물 동작은 미확인이다.
+
+다음 펌웨어 변경부터 파일명과 함수, 기존 코드에서 찾을 위치, 수정·추가할 코드와 이유를 먼저 짚어 준다. 사용자가 직접 입력할 때는 해당 부분의 완성된 코드만 제시한다. 파일 전체를 만들어 수동 교체를 맡기지 않는다. 70회차의 직접 반영 요청은 이번에만 적용한다.
+
+ESP32 최신 빌드는 `~/.cache/tmr/esp32_wifi_link/build/`에 있다. 프로젝트 내부 `build/`에는 70회차 화면이 없는 이전 BIN이 남아 있다. [빌드 산출물 대조](../../assets/logs/sensor_design/2026-12-17_sensor_link_70/user_build_check.json)
+
+다음은 실제 전원 구성과 이미 플래시한 보드가 있는지 확인하는 일이다. USB 장치 번호는 재연결에 따라 달라질 수 있다.
+
+[실물 Nav2 첫 목표 도착](../../05_ROS2_Integration/bench/nav2_first_goal/README.md)을 우선하며 PCB 1장 검증을 병행한다. 공중에서 300 CPS를 기준으로 OFF·P·PI를 같은 방향과 조건에서 비교한다. D항은 실물 목표 도착을 측정한 뒤 검토한다. 실시간 Nav2 속도 명령과 취소·통신 중단은 PC 모의 수신기로 먼저 확인할 계획이다. 실물 목표 주행은 단차 경계, 정지 여유 및 주행 진입 조건 검증 전까지 보류한다.
+
+다음은 전원 구성과 설치판을 확인하고 USB 전원에서 새 화면·출력 잠금을 검증하는 일이다. 이후 공중에서 300 CPS를 기준으로 OFF·P·PI의 전후진을 비교한다. 지상 정지 거리와 좌우 독립 목표를 확인한 뒤 Nav2 목표 도착을 실측하고 D항의 필요성을 검토한다. PCB 1호 검수는 병행한다.
+
+기존 정적 검사 27개 중 5개는 68회차와 동일한 이름으로 실패했다. 별도 검토가 필요하다.
+
+## 12/17 · SENSOR-LINK-69 · 당시 기록 · 목표 속도와 좌우 출력의 통신 검증
+
+[PC 통신 검증](../../assets/logs/sensor_design/2026-12-17_sensor_link_69/README.md) · [한 장 설명](../../assets/logs/sensor_design/2026-12-17_sensor_link_69/speed_p_69_ko.pdf) · [통신 후보](../../03_Firmware/tests/speed_link_candidate/README.md)
+
+[실물 Nav2 첫 목표 도착](../../05_ROS2_Integration/bench/nav2_first_goal/README.md)을 우선하고 PCB 1장 검증을 병행한다. 다음은 PC에서 실시간 Nav2 속도 명령을 모의 수신기에 연결해 좌우 목표 속도와 취소·통신 중단 시 정지를 확인하는 일이다. P 전용 화면은 후순위다.
+
+기존 ROOM-02 도착 1회·취소 6회 PC 재생은 완료했다. 현재 공중 시험용 펌웨어는 일반 주행 요청을 차단한다. 실물 속도 응답·정지 거리와 단차 경계, G4·G6 및 주행 진입 조건을 확인하기 전에는 실물 목표를 보내지 않는다.
+
+68회차 PC 검사 248건도 재현했다. [기존 정적 검사](../../assets/logs/sensor_design/2026-12-17_sensor_link_68/static_checks.md)는 27건 중 같은 5건이 실패했다.
+
+가상 엔코더와 PC용 임시 코드만 사용했다. 실물 속도 추종은 미검증이며 실제 보드 소스 변경·MCU 빌드·플래시·구동은 없었다.
+
+마지막 사용자 확인은 S0 잠금·S1 OFF·LiPo와 셀 알람 분리·두 보드 USB만 유지·양쪽 정지다. 설치판은 ESP32 62회차·화면 표기 55·STM32 54회차다. 공중 시험 상한은 100‰다.
+
+## 12/17 · SENSOR-LINK-68 · 당시 기록 · 출발 후 P 제어 전환과 정지 확인
+
+[PC 통합 검증](../../assets/logs/sensor_design/2026-12-17_sensor_link_68/README.md) · [한 장 설명](../../assets/logs/sensor_design/2026-12-17_sensor_link_68/speed_p_68_ko.pdf) · [전환 코드](../../03_Firmware/tests/speed_handoff_candidate/README.md)
+
+다음은 ESP32와 STM32가 P 시험 선택, 목표 속도, 좌우 출력과 종료 사유를 같은 회차로 주고받는지 PC에서 검증하는 일이다. 실제 출발 듀티와 Kp는 미정이다.
+
+PC에서만 회차별로 P 제어 선택을 지정했다. 현재 통신은 시작·종료 두 전환만 보고한다. 기존 듀티 시험과 잘못 섞이지 않도록 모드·목표·회차 불일치, 종료와 KEEP이 겹치는 경우부터 확인한다.
+
+[별도 정적 검사](../../assets/logs/sensor_design/2026-12-17_sensor_link_68/static_checks.md)는 27건 중 5건이 실패했다. 새 후보를 제외한 복사본에서도 같았다.
+
+출발 7.0%와 Kp 0.10은 PC 모의 시험용이다. 실제 보드 소스 변경·MCU 빌드·플래시·구동은 없었다.
+
+마지막 사용자 확인은 S0 잠금·S1 OFF·LiPo와 셀 알람 분리·두 보드 USB만 유지·양쪽 정지다. 설치판은 ESP32 62회차·화면 표기 55·STM32 54회차다. 공중 시험 상한은 100‰다.
+
+## 12/17 · SENSOR-LINK-67 · 당시 기록 · P 제어 C 후보와 엔코더 갱신 시각
+
+[PC 검증](../../assets/logs/sensor_design/2026-12-17_sensor_link_67/README.md) · [한 장 설명](../../assets/logs/sensor_design/2026-12-17_sensor_link_67/speed_p_67_ko.pdf) · [C 후보](../../03_Firmware/tests/speed_control_candidate/README.md)
+
+다음은 기존 STM32의 두 속도 갱신 시각과 카운트·권한을 함께 전달하고 출력 제어권을 전환하는 경로를 PC에서 검증하는 일이다. 실제 펌웨어에는 아직 반영하지 않는다.
+
+두 타이머의 속도 갱신과 카운트 시각을 맞춰 보정한다. C 검사 152건과 시각 비교 40건이 통과했다. 실제 로그의 속도 차이가 전부 시각 차이 때문인지는 미확정이다.
+
+양쪽이 이미 회전 중인 공중 조건용 PC 후보이며 기동 로직과 실물용 Kp는 미정이다. 보드 소스 변경·MCU 빌드·플래시·추가 구동은 없었다.
+
+마지막 사용자 확인은 S0 잠금·S1 OFF·LiPo와 셀 알람 분리·두 보드 USB만 유지·양쪽 정지다. 설치판은 ESP32 62회차·화면 표기 55·STM32 54회차다. 공중 시험 상한은 100‰다.
+
+## 12/16 · SENSOR-LINK-66 · 당시 기록 · 같은 목표 속도와 좌우 P 제어 PC 실험
+
+[평가 방법과 결과](../../assets/logs/sensor_design/2026-12-16_sensor_link_66/README.md) · [그래프 PDF](../../assets/logs/sensor_design/2026-12-16_sensor_link_66/speed_p_66_ko.pdf)
+
+다음은 ⑤ STM32 적용 전 PC에서 속도 제어 C 후보를 검증하는 일이다. 0 요청·미출발·엔코더 오류·기한 초과·출력 제한부터 확인한다. 시뮬레이션의 60‰ 하한은 실물에 적용하지 않는다.
+
+52·53·54회차 공중 기록을 사용했다. 일부 듀티를 제외한 예측에서 실측과 평균 약 20 CPS씩 차이가 났다. 모델의 범위 60~79‰와 비교 계수 0.075·0.10은 PC 실험용이다. 실물용 Kp는 미확정이다.
+
+마지막 사용자 확인은 S0 잠금·S1 OFF·LiPo와 셀 알람 분리·두 보드 USB만 유지·양쪽 정지다. 설치판은 ESP32 62회차·화면 표기 55·STM32 54회차다. 공중 시험 상한은 100‰다.
+
+이 단계는 PC 검증부터 진행한다. 양쪽 펌웨어 실제 입력과 빌드·플래시·실물 조작은 프로젝트의 기존 사용자 작업 범위를 유지한다.
+
+## 12/16 · SENSOR-LINK-65 · 당시 기록 · 좌우 궤도의 전진·후진 속도 비교
+
+[분석 기록](../../assets/logs/sensor_design/2026-12-16_sensor_link_65/README.md) · [그래프 PDF](../../assets/logs/sensor_design/2026-12-16_sensor_link_65/speed_65_ko.pdf)
+
+사용자가 마지막으로 확인한 상태는 S0 잠금·S1 OFF·LiPo와 셀 알람 분리·두 보드 USB만 유지·양쪽 정지다. 설치판은 ESP32 62회차·화면 표기 55·STM32 54회차다. 공중 시험 상한은 100‰다.
+
+반면 52·53회차 양쪽 동시 감속 7.9→6.0%에서 누적 카운트는 오른쪽이 전진 6.5%, 후진 15.7% 많았다. 구동 조건과 회차가 달라 고정 듀티 보정이나 지면 속도 환산은 보류한다.
+
+다음은 PC에서 동시 구동 기록으로 좌우 목표 속도를 같게 두는 경우의 제어 평가 기준을 정한다. 완료한 공중 시험은 반복하지 않는다.
+
+두 모터 모두 같은 듀티를 받은 구간에서 속도와 누적 카운트가 달랐다. 실제 제어 명령은 개방 루프 듀티였으므로 목표 CPS와 제어 성능은 실측으로 간주하지 않는다.
+
+## 12/16 · SENSOR-LINK-64 · 당시 기록 · 왼쪽 전진 한 단계 완료와 기록기 자동 종료
+
+[실측 기록](../../assets/logs/sensor_design/2026-12-16_sensor_link_64/README.md) · [STM32 보고](../../assets/logs/sensor_design/2026-12-16_sensor_link_64/timeline.csv) · [비교표](../../assets/logs/sensor_design/2026-12-16_sensor_link_64/compare.csv) · [검사 결과](../../assets/logs/sensor_design/2026-12-16_sensor_link_64/checks.txt)
+
+사용자가 S0 잠금·S1 OFF·LiPo와 셀 알람 분리·두 보드 USB만 유지·양쪽 정지를 확인했다. 설치판은 ESP32 62회차·화면 표기 55·STM32 54회차다. 공중 시험 상한은 100‰다.
+
+54-06·59·64회차의 왼쪽 전진 10%에서 구동 중 같은 0.5초에 288·312·278카운트가 증가했다. 다음은 저장된 좌우·전후진 자료로 같은 듀티의 속도 차이를 비교한다. 완료한 공중 시험은 반복하지 않는다.
+
+준비 중 탭을 다시 연 시점에 기록기 연결이 한 번 끊겼다. 새 실측에서는 첫 PASS 뒤 1.012초를 더 저장하고 기록기만 자동 종료됐다. 이후 같은 Chrome 연결에서 54초 이상 수신이 이어졌다. 새로고침 도중 연결 유지 여부는 보장되지 않는다. 실측 때는 탭 설정을 끝낸 뒤 대상 연결이 하나일 때 한 회차 기록기를 시작한다. 기록 중에는 로컬 파일에서 상태를 읽고 새로고침이나 추가 HTTP 조회는 피한다.
+
+## 12/16 · SENSOR-LINK-63 · 당시 기록 · 공중에서 W 해제 후 정지 보고 두 건 확인
+
+[실측 기록](../../assets/logs/sensor_design/2026-12-16_sensor_link_63/README.md) · [정지 전후 보고](../../assets/logs/sensor_design/2026-12-16_sensor_link_63/timeline.csv) · [조종 탭](../../assets/logs/sensor_design/2026-12-16_sensor_link_63/operator.txt) · [PC 대조 결과](../../assets/logs/sensor_design/2026-12-16_sensor_link_63/checks.txt)
+
+사용자가 왼쪽만 잠깐 회전한 뒤 양쪽 정지, S0 잠금·S1 OFF·LiPo와 셀 알람 분리·두 보드 USB 전원 유지를 확인했다. 이후 상태 5건 모두 ESTOP_ACTIVE·양쪽 출력과 속도 0이었다. ESP32 62회차·화면 표기 55·STM32 54회차와 공중 시험 상한 100‰를 유지한다.
+
+이번 공중 시험에서 64 ms에 PWM 0, 263·363 ms에 연속 정지 보고를 확인했다. 탭과 ESP32의 경과 시간은 각각 따로 계산한다.
+
+결과 수신 약 69초 뒤 별도 HTTP 상태 조회와 동시에 PC 기록기 연결이 닫혔다. 조종 탭 연결은 유지됐다. 두 연결이 찬 상태에서 추가 요청의 영향이 의심되며 서버 종료 사유는 미확인이다.
+
+같은 W 해제 시험은 반복하지 않는다. 다음 실측은 [한 회차 기록기](../../03_Firmware/tests/duty_bench_candidate/observe_trial.py)를 사용하고 기록 중에는 로컬 파일에서 상태를 읽는다. 이번 원본 재생에서는 자동 종료 시점까지 두 보고가 모두 보존됐다. 실제 자동 종료 확인은 남아 있다.
+
+## 12/16 · SENSOR-LINK-62 · 당시 기록 · 공중 시험 정지 확인과 PC 판독
+
+[ESP32 교체 코드](../../03_Firmware/tests/duty_bench_candidate/SENSOR_LINK_62.md) · [재생 결과](../../assets/logs/sensor_design/2026-12-16_sensor_link_62/README.md) · [검사 로그](../../assets/logs/sensor_design/2026-12-16_sensor_link_62/checks.txt)
+
+[저장 후 PC 재검사](../../assets/logs/sensor_design/2026-12-16_sensor_link_62/saved_checks.txt)에서 wifi_link_main.c의 7개 구간과 파일 전체가 검증본과 일치했고 기존 검사도 통과했다. 사용자가 ESP32 빌드·플래시를 마쳤다. 새 화면 24,531바이트가 BIN과 일치했고 대기 보고 65건 모두 시험 준비가 잠겼다. 공중 시험에서 실제 `t62`와 STM 원본 두 보고의 대조는 남아 있다.
+
+설치판은 ESP32 62회차·화면 55 표기·STM32 54회차다. 공중 시험 전용 100‰ 상한은 유지한다. 이번 실물 확인은 S0 잠금·S1 OFF·LiPo 및 셀 알람 분리·두 보드 USB 전원에서 대기 잠금과 정지까지다. 구동 시험은 하지 않았다.
+
+## 12/16 · SENSOR-LINK-61 · 당시 기록 · 정지 확인 기한과 연속 보고 비교
+
+[28건 PC 재생 결과](../../assets/logs/sensor_design/2026-12-16_sensor_link_61/README.md) · [현재 상태](CURRENT_SESSION_CONTEXT.md)
+
+PC 후보는 DISARM 승인과 해제 상태·양쪽 PWM 0 확인까지 기존 300 ms를 유지한다. 이 조건을 충족했을 때만 송신 시도부터 총 500 ms 미만까지 연속 정지 보고를 기다린다. 59·60회차의 후보 판정 시점은 각각 191·361 ms였다.
+
+실물 시험·펌웨어 변경·MCU 빌드·플래시는 없었다. 설치판은 ESP32 59회차·화면 55 표기·STM32 54회차다. 실물은 기존 300 ms·1회 확인과 100‰ 상한을 유지한다. 60회차 마지막 사용자 확인은 S0 잠금·S1 OFF·LiPo 및 BX100 분리·JP5 U5V·보드용 2핀 분리·두 보드 USB 전원·양쪽 정지다.
+
+다음은 후보용 진단 기록과 PC 판독을 함께 검증한다. 기존 판독기는 322 ms에 확인한 모의 결과 3건을 거부했다. 이전 형식의 300 ms 검사를 보존하고, 새 형식은 마지막 두 보고의 근거와 시험 번호를 대조한다. UART 오류 카운터 증가 3건도 별도로 확인한다.
+
+## 12/16 · SENSOR-LINK-60 · 당시 기록 · 회전 중 W 키 해제
+
+[실측과 PC 재현](../../assets/logs/sensor_design/2026-12-16_sensor_link_60/README.md) · [현재 상태](CURRENT_SESSION_CONTEXT.md)
+
+왼쪽 전진 중 W를 놓아 중단했고 양쪽 정지를 확인했다. ESP32 내부 확인은 261 ms, 조종 탭 요청부터 결과 기록까지는 351 ms였다.
+
+ESP32 59회차·화면 55 표기·STM32 54회차와 100‰ 상한을 유지했다. 사용자 확인 상태는 양쪽 정지·S0 잠금·S1 OFF·LiPo와 BX100 분리·두 보드 USB 전원만 유지다. 시험 구성은 JP5 U5V·보드용 2핀 두 개 분리였다.
+
+59회차 정상 완료와 60회차 키 해제는 반복하지 않는다. 이후 오류가 발생하면 같은 조종 세션의 요청·응답과 종료 보고 `t58`을 대조한다. 과거의 요청 거절 여부와 첫 출력 전 중단 원인은 미확정이다.
+
+## 12/16 · SENSOR-LINK-59 · 당시 기록 · ESP32 출발·정지 시각 실물 확인
+
+[교체 코드 ①·②](../../03_Firmware/tests/duty_bench_candidate/SENSOR_LINK_59.md) · [PC 확인 결과와 한계](../../assets/logs/sensor_design/2026-12-16_sensor_link_59/README.md)
+
+[왼쪽 전진 1초 실측](../../assets/logs/sensor_design/2026-12-16_sensor_link_59/left_forward/README.md)에서 ESP32 진단 기록을 확인했다. 화면과 종료 보고 18건 모두 PASS·2/2였다. 왼쪽 +592, 오른쪽 0카운트였다.
+
+STM32가 ARM 승인 후 48 ms에 보낸 첫 보고에서 엔코더 값은 측정 후 5 ms가 지났다. PWM 0 보고 200 ms 후 속도도 0으로 보고됐다. 별도로 ESP32는 DISARM 송신 시도 20 ms 후 승인을 받았고 91 ms 후 해제·양쪽 0을 확인했다. 91 ms는 기계적인 정지 시간이 아니다.
+
+ESP32 59회차와 STM32 54회차다. 조종 화면은 55 표기 그대로다. 사용자가 실제 정지·S0 잠금·S1 OFF·LiPo와 BX100 분리·두 보드 USB 전원 유지를 확인했다. JP5 U5V와 보드용 2핀 분리 상태로 시험했다.
+
+정상 종료 1회를 확인했다. 같은 시험은 반복하지 않는다. 이후 중단이나 정지 미확인이 발생하면 해당 시험의 `t58`과 조종 화면 응답 순서를 대조한다. 과거 출발 전 중단 원인은 미확정이다. 300 ms 기한·100‰ 상한은 유지했다.
+
+## 12/16 · SENSOR-LINK-58 · 당시 기록 · 출발·정지 시각 기록 PC 검증
+
+[모의 시험 원리 PDF](../../assets/logs/sensor_design/2026-12-16_sensor_link_58/how_pc_test_ko.pdf) · [기록 형식과 검사 결과](../../assets/logs/sensor_design/2026-12-16_sensor_link_58/README.md)
+
+설치판은 ESP32 55회차와 STM32 54회차다. 마지막 사용자 확인은 S0 잠금·S1 OFF, LiPo·BX100과 보드용 2핀 분리, JP5 U5V, 두 보드 USB 전원·양쪽 정지다. 58회차는 PC 모의 시험만 했다.
+
+다음은 ESP32의 관측 연결에만 진단을 추가할 범위를 검토해 줘. [PC 검사 코드](../../03_Firmware/tests/duty_bench_candidate/check_trace58.py)는 임시 모의 실행 파일에서만 동작한다. 기존 448바이트 버퍼와 지연, 종료 직후 기록 누락 가능성을 검토하고 실제 펌웨어 입력은 이번 회차 사용자 선택을 따라 줘. STM32와 조종 탭, 보호 조건, 300 ms 기한, 100‰ 상한은 유지해 줘. 이전 실제 승인 시각은 추정하지 마.
+
+## 12/16 · SENSOR-LINK-57 · 당시 기록 · 첫 출력 전 중단과 정지 미확인
+
+[6건 분석과 한계](../../assets/logs/sensor_design/2026-12-16_sensor_link_57/README.md) · [한 장 요약](../../assets/logs/sensor_design/2026-12-16_sensor_link_57/timing_57_ko.pdf)
+
+설치판은 ESP32 55회차와 STM32 54회차다. 마지막 사용자 확인은 S0 잠금·S1 OFF, LiPo·BX100과 보드용 2핀 둘 다 분리, JP5 U5V, 두 보드 USB 전원·양쪽 정지다. 이번 작업은 저장 기록만 사용했다.
+
+57회차 분석에서 빠진 ARM 승인 시각, 무효 표본을 처리한 ESP 단계, DISARM 송신·승인·첫 정지 보고 시각을 한 회차 안에서 구분할 수 있도록 PC에서 기록 형식과 재생 검사를 설계해 줘. 보드별 시계를 따로 비교하고 기존 판정 조건은 유지해 줘. 이후 실물 기록에는 [56회차 기록기](../../03_Firmware/tests/duty_bench_candidate/README.md)를 쓰고 조종 탭과 기록기 외에 별도 HTTP 조회를 열지 마.
+
+## 12/16 · SENSOR-LINK-56 · 당시 기록 · 한 회차 기록과 화면 전환
+
+[기록기와 검증 결과](../../assets/logs/sensor_design/2026-12-16_sensor_link_56/README.md)를 확인했어. S0 잠금·S1 OFF·배터리 분리·두 보드 USB 전원·궤도 정지 상태야. 다음은 [53회차 실측](../../assets/logs/sensor_design/2026-12-16_sensor_link_53/README.md)의 첫 출력 전 엔코더 무효 두 건과 정지 미확인 네 건을 PC에서 분석해 줘. 새 구동·재시험·펌웨어 변경은 보류해. 이후 한 회차를 기록할 때는 observe_trial.py를 쓰고 조종 탭과 기록기가 열려 있는 동안 별도 HTTP 조회는 열지 마.
+
+## 12/16 · SENSOR-LINK-55 · 재개 지시
+
+[ESP32 교체 코드](../../03_Firmware/tests/duty_bench_candidate/SENSOR_LINK_55.md) · [PC 검사와 재현 기록](../../assets/logs/sensor_design/2026-12-16_sensor_link_55/README.md)
+
+ESP32 55회차와 STM32 54회차의 [왼쪽 전진과 응답 순서 비교](../../assets/logs/sensor_design/2026-12-16_sensor_link_55/left_forward/README.md)를 마쳤어. 실제 탭에서 q=423 승인 뒤 ABORTED가 왔고 50/62·+51‰와 정지 확인이 일치했어. 늦은 거절 처리는 PC에서 확인했어. 같은 시험을 반복하지 말고 이후 실물 작업에서 거절이 자연스럽게 발생하면 새로고침 전에 마지막 통신 기록을 보존해 줘. Chrome과 기록기가 연결된 동안에는 별도 HTTP 조회를 열지 마. 마지막 상태는 S0 잠금·S1 OFF, LiPo·셀 알람과 보드용 2핀 분리, 두 보드 USB 전원·정지였어. 전원·구동·빌드·플래시는 내가 맡아.
+
+## 12/16 · SENSOR-LINK-54 · 당시 기록 · 재개 지시
+
+[현재 인수인계](CURRENT_SESSION_CONTEXT.md)와 검증 56에서 이어가자. 54회차 설치와 전진·후진 감속 각 4회를 마쳤어. S0 잠금·S1 OFF, LiPo·BX100 분리, 두 보드는 USB 전원만 유지하고 양쪽 궤도는 정지했다. JP5 U5V, XL4015 #1 보드용 2핀 두 개 분리.
+
+04·10에서 중단 직후 화면이 결과 미확인으로 남았어. 두 기록과 check_abort_reply.py를 기준으로 실제 조종 창의 마지막 응답과 종료 순서를 확인할 방법을 검토해. 내가 직접 실물 조작을 맡아. 자동 재개나 구동 시험은 하지 마.
+
+[실측 비교 PDF](../../assets/logs/sensor_design/2026-12-16_sensor_link_54/board/duty_54_board_ko.pdf) · [시험별 원본과 분석](../../assets/logs/sensor_design/2026-12-16_sensor_link_54/board/README.md)
 
 [검증 56](../verification/56_Reverse_Search_2026-12-16_ko.md) · [PC 검사 기록](../../assets/logs/sensor_design/2026-12-16_sensor_link_54/README.md) · [판정 그림 PDF](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_54_ko.pdf)
 

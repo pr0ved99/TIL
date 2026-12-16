@@ -1,0 +1,189 @@
+/* PC only. Inserted into the temporary ESP host model, never the device source.
+ * The timeout starts at the original DISARM write. No effect on stop dispatch. */
+static unsigned limit61 = 500;
+static unsigned need61 = 2;
+static bool strict61 = false;
+
+static unsigned window61(void)
+{
+    return dp.phase == DP_STOP_TEL && dp.off61 ? limit61 : WIFI_CONTROL_STOP_CONFIRM_MS;
+}
+
+static bool observe61(const stm_telemetry_t *t, uint64_t now)
+{
+    /* The existing parser, command/velocity checks and encoder checks still run.
+     * Only a matching zero-output DISARMED sample can open the extra observation time. */
+    const unsigned limit = window61();
+    if (strcmp(t->state,"DISARMED") || strcmp(t->reason,"DISARM") ||
+        t->last_seq != dp.base + 4095U || t->left_pwm || t->right_pwm ||
+        t->t_ms - dp.last_ack_tick >= limit || t->t_ms - t->encoder_t_ms > 20U ||
+        t->encoder_t_ms - dp.last_ack_tick >= limit ||
+        now < t->rx_ms || now - t->rx_ms >= WIFI_CONTROL_TEL_MS ||
+        (strict61 && (t->err != dp.err || t->drop != dp.drop))) {
+        dp.zero61 = false;
+        return false;
+    }
+    dp.off61 = true;
+    if (!dp_zero(t)) {
+        dp.zero61 = false;
+        return false;
+    }
+    /* One STM UART report per 100 ms. A gap or changed count starts a new pair. */
+    const bool pair = dp.zero61 && t->t_ms - dp.tick61 == 100U &&
+        t->left_count == dp.l61 && t->right_count == dp.r61;
+    dp.zero61 = true;
+    dp.tick61 = t->t_ms;
+    dp.l61 = t->left_count;
+    dp.r61 = t->right_count;
+    return need61 == 1 || pair;
+}
+
+/* HOST TESTS */
+typedef struct {
+    const char *id;
+    unsigned target, first_ms, ack_ms, ack_tick, prior_err, prior_drop;
+    bool traced, completed;
+    unsigned rx[8];
+    stm_telemetry_t tel[8];
+} run61_t;
+
+static const run61_t cases61[] = {
+    /* CAPTURES */
+};
+
+static void begin61(const run61_t *r)
+{
+    memset(&dp,0,sizeof dp);
+    dp.phase=DP_STOP;
+    dp.waiting=true;
+    dp.sent_at=1000;
+    dp.base=r->tel[0].encoder_arm_seq-1U;
+    dp.plan.target=r->target;
+    dp.err=r->prior_err;
+    dp.drop=r->prior_drop;
+    dp.last_tel_tick=dp.last_ack_tick=r->tel[0].t_ms-100U;
+    dp.failure=r->completed ? NULL : "recorded_abort";
+    dp.calculated=r->completed;
+}
+
+static void reply61(unsigned at, uint32_t tick, uint32_t seq)
+{
+    char ack[100];
+    int n=snprintf(ack,sizeof ack,"ACK,seq=%" PRIu32 ",type=DISARM,t_ms=%" PRIu32,seq,tick);
+    assert(n>0 && n<(int)sizeof ack);
+    dp_reply(ack,1000U+at);
+}
+
+static void sample61(stm_telemetry_t t, unsigned at)
+{
+    t.rx_ms=1000U+at;
+    dp_tel(&t,1000U+at);
+}
+
+static int run61(const run61_t *r, unsigned delay, bool late_tick)
+{
+    begin61(r);
+    const unsigned ack = r->traced ? r->ack_ms : (delay < 20 ? delay : 20);
+    const uint32_t tick = late_tick ? r->tel[0].t_ms : r->ack_tick;
+    reply61(ack,tick,r->tel[0].last_seq);
+    assert(dp.phase==DP_STOP_TEL);
+    for (unsigned i=0; i<8; ++i) {
+        const unsigned at=delay+r->rx[i];
+        sample61(r->tel[i],at);
+        if (dp.phase==DP_UNCONFIRMED) return -1;
+        if (dp.phase==DP_PASS || dp.phase==DP_ABORTED) {
+            assert(dp.phase==(r->completed ? DP_PASS : DP_ABORTED));
+            assert(dp.sent_at==1000 && at<limit61);
+            return (int)at;
+        }
+    }
+    assert(false);
+    return -2;
+}
+
+static void faults61(const run61_t *r)
+{
+    /* 59: two eligible, stationary samples. Perturb one property at a time. */
+    stm_telemetry_t a=r->tel[0], b=r->tel[1];
+    assert(r->completed && dp_zero(&a) && dp_zero(&b));
+    limit61=500;
+    need61=2;
+    for (unsigned i=0; i<17; ++i) {
+        begin61(r);
+        if (i!=0) reply61(i==1 ? 300 : 20,r->ack_tick,a.last_seq+(i==2));
+        if (i==3) { sample61(a,300); assert(dp.phase==DP_UNCONFIRMED); continue; }
+        sample61(a,91);
+        stm_telemetry_t t=b;
+        switch (i) {
+        case 4: t=a; break;
+        case 5: ++t.left_count; break;
+        case 6: ++t.right_count; break;
+        case 7: t.left_cps=10; break;
+        case 8: t.right_cps=-10; break;
+        case 9: t.left_pwm=1; break;
+        case 10: t.right_pwm=1; break;
+        case 11: t.encoder_valid=false; break;
+        case 12: t.encoder_t_ms=t.t_ms-21U; break;
+        case 13: t.last_seq--; break;
+        case 14: strcpy(t.state,"FAULT"); break;
+        case 15: t=r->tel[2]; break;
+        case 16: strcpy(t.reason,"BOOT"); break;
+        }
+        sample61(t,i==15 ? 291 : 191);
+        assert(dp.phase!=DP_PASS && dp.phase!=DP_ABORTED);
+        dp_expire(1500);
+        assert(dp.phase==DP_UNCONFIRMED);
+        sample61(r->tel[5],591);
+        assert(dp.phase==DP_UNCONFIRMED);
+    }
+    for (unsigned at=499;at<=500;++at) {
+        begin61(r);
+        reply61(20,r->ack_tick,a.last_seq);
+        /* Break a previous pair with motion, then provide two new zeros. */
+        b.left_cps=10;
+        sample61(r->tel[0],99);
+        sample61(b,199);
+        assert(dp.phase==DP_STOP_TEL);
+        stm_telemetry_t moving=r->tel[2];
+        moving.left_cps=10;
+        sample61(moving,299);
+        sample61(r->tel[3],399);
+        assert(dp.phase==DP_STOP_TEL);
+        sample61(r->tel[4],at);
+        assert(dp.phase==(at==499 ? DP_PASS : DP_UNCONFIRMED));
+    }
+    puts("FAULTS 17 negative cases and 499/500 ms boundary passed");
+}
+
+static void experiment61(void)
+{
+    const unsigned windows[]={300,300,400,450,500,500,550,600};
+    const unsigned hits[]   ={  1,  2,  2,  2,  1,  2,  2,  2};
+    for (unsigned j=0; j<sizeof cases61/sizeof cases61[0]; ++j) {
+        const run61_t *r=&cases61[j];
+        if (r->completed) faults61(r);
+        for (unsigned k=0;k<sizeof windows/sizeof windows[0];++k) {
+            limit61=windows[k]; need61=hits[k];
+            const unsigned lo=r->traced ? r->first_ms : 0;
+            const unsigned hi=r->traced ? lo : 299;
+            unsigned ok=0, late=0;
+            int last=-1, first=-1;
+            for (unsigned d=lo; d<=hi; ++d) {
+                const int at=run61(r,d,false);
+                if (d==lo) first=at;
+                /* Only the proposed two-sample rule needs the extra ACK sensitivity test. */
+                if (limit61==500 && need61==2 && !r->traced)
+                    late+=run61(r,d,true)>=0;
+                if (at>=0) {
+                    assert(d==lo+ok);
+                    ++ok;
+                    last=(int)d;
+                }
+            }
+            printf("RUN %s %u %u %d %d %u %u %u\n",r->id,limit61,need61,first,last,ok,hi-lo+1,late);
+        }
+        limit61=500; need61=2; strict61=true;
+        printf("STRICT %s %d\n",r->id,run61(r,r->traced ? r->first_ms : 60,false));
+        strict61=false;
+    }
+}

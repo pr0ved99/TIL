@@ -6,10 +6,10 @@ from pathlib import Path
 import sys
 import time
 
-from websockets.sync.client import connect
 
+def record(ip, path, seconds, *, until=None):
+    from websockets.sync.client import connect
 
-def record(ip, path, seconds):
     if not (ip.is_private and ip.is_global is False) or ip.is_loopback or ip.is_unspecified:
         raise ValueError("Expected a private LAN address")
     done = path.with_suffix('.done')
@@ -40,6 +40,9 @@ def record(ip, path, seconds):
                 if previous != now:
                     print(stamp, now, flush=True)
                     previous = now
+            if until is not None and until(elapsed, msg):
+                return True
+    return False
 
 
 if __name__ == '__main__':

@@ -1,0 +1,163 @@
+#include "speed_p67.h"
+#include <stddef.h>
+
+/* Times follow the existing duty_trial guard. This is not a startup controller. */
+enum { MAX_PM = 100, LEASE_MS = 300, FRESH_MS = 20, POLL_MS = 20, WINDOW_MS = 100 };
+
+static p67_result_t zero(p67_status_t reason)
+{
+    return (p67_result_t){.pm = {0, 0}, .status = reason};
+}
+
+static bool valid_gain(uint16_t k)
+{
+    return k == 0 || k == 25 || k == 50 || k == 75 ||
+           k == 100 || k == 150 || k == 200 || k == 300;
+}
+
+/* Inverse of the two independent "base/all" fits from 66. Keep 0.001
+ * permille until AFTER adding the correction. Reject untested targets. */
+static int32_t base_milli(int32_t target)
+{
+    switch (target) {
+    case  280: return 66323;
+    case  300: return 68349;
+    case  320: return 70376;
+    case -280: return 68228;
+    case -300: return 70531;
+    case -320: return 72833;
+    default: return 0;
+    }
+}
+
+static bool along(int32_t value, int dir)
+{
+    return dir > 0 ? value > 0 : value < 0;
+}
+
+p67_result_t p67_calculate(int32_t target, int32_t left, int32_t right,
+                           uint16_t k, uint16_t cap)
+{
+    if (target == 0) return zero(P67_ZERO);
+    int32_t base = base_milli(target);
+    if (!base || !valid_gain(k) || !cap || cap > MAX_PM) return zero(P67_CONFIG);
+
+    const int dir = target > 0 ? 1 : -1;
+    const int32_t cps[2] = {left, right};
+    p67_result_t out = zero(P67_COMPUTED);
+    for (unsigned i = 0; i < 2; ++i) {
+        if (!cps[i]) return zero(P67_LOST_MOTION);
+        if (!along(cps[i], dir)) return zero(P67_DIRECTION);
+        int64_t error = ((int64_t)target - cps[i]) * dir;
+        int64_t milli = base + k * error;
+        if (milli < 500) return zero(P67_NONPOSITIVE);
+        int64_t pm = (milli + 500) / 1000;
+        if (pm > cap) pm = cap;
+        out.pm[i] = (int16_t)(dir * pm);
+    }
+    return out;
+}
+
+static p67_result_t stop(p67_loop_t *s, p67_status_t reason)
+{
+    s->result = zero(reason);
+    return s->result;
+}
+
+static bool running(const p67_loop_t *s)
+{
+    return s->result.status == P67_HOLD || s->result.status == P67_COMPUTED;
+}
+
+static p67_status_t check(const p67_config_t *cfg, int32_t target,
+                          const duty_input_t *in, uint32_t now)
+{
+    if (!target) return P67_ZERO;
+    if (!cfg->arm_seq || !base_milli(target) || !valid_gain(cfg->kp_milli) ||
+        !cfg->cap_pm || cfg->cap_pm > MAX_PM) return P67_CONFIG;
+    if (!in || !in->permitted || in->arm_seq != cfg->arm_seq) return P67_PERMISSION;
+    if (now - in->last_cmd_ms >= LEASE_MS) return P67_TIMEOUT;
+    if (!in->valid || now - in->sample_ms > FRESH_MS) return P67_SAMPLE;
+    return P67_HOLD;
+}
+
+p67_result_t p67_attach(p67_loop_t *s, p67_config_t cfg, int32_t target,
+                        bool rolling, const duty_input_t *in, p67_clock_t speed, uint32_t now)
+{
+    if (!s) return zero(P67_CONFIG);
+    if (s->result.status != P67_IDLE) {
+        return running(s) ? stop(s, P67_REENTRY) : s->result;
+    }
+    p67_status_t why = check(&cfg, target, in, now);
+    if (why != P67_HOLD) return stop(s, why);
+    if (!rolling) return stop(s, P67_NO_START);
+    /* The two CPS windows must begin at this exact count snapshot. */
+    if (speed.tim3_ms != in->sample_ms || speed.tim5_ms != in->sample_ms)
+        return stop(s, P67_SAMPLE);
+    int8_t dir = target > 0 ? 1 : -1;
+    for (unsigned i = 0; i < 2; ++i) {
+        if (!in->cps[i] || !in->applied[i]) return stop(s, P67_NO_START);
+        if (!along(in->cps[i], dir) || !along(in->applied[i], dir))
+            return stop(s, P67_DIRECTION);
+        if (dir * in->applied[i] > cfg.cap_pm) return stop(s, P67_OUTPUT);
+    }
+    /* Copy the previous authorized pair only. A complete new measurement
+     * interval is needed before the first proportional correction. */
+    *s = (p67_loop_t){
+        .config = cfg, .last = *in, .baseline = {in->count[0], in->count[1]},
+        .poll_ms = now, .window_ms = in->sample_ms, .direction = dir,
+        .result = {.pm = {in->applied[0], in->applied[1]}, .status = P67_HOLD}
+    };
+    return s->result;
+}
+
+p67_result_t p67_update(p67_loop_t *s, int32_t target, const duty_input_t *in, p67_clock_t speed, uint32_t now)
+{
+    if (!s) return zero(P67_CONFIG);
+    if (!running(s)) return s->result;
+    p67_status_t why = check(&s->config, target, in, now);
+    if (why != P67_HOLD) return stop(s, why);
+    if (!along(target, s->direction)) return stop(s, P67_DIRECTION);
+    /* A late renewal cannot bridge a gap in the previous command lease. */
+    if (in->last_cmd_ms - s->last.last_cmd_ms >= LEASE_MS) return stop(s, P67_TIMEOUT);
+    if (now - s->poll_ms > POLL_MS) return stop(s, P67_POLL_GAP);
+    uint32_t dt = in->sample_ms - s->last.sample_ms;
+    if (dt > FRESH_MS) return stop(s, P67_SAMPLE);
+    for (unsigned i = 0; i < 2; ++i) {
+        if (in->applied[i] != s->result.pm[i]) return stop(s, P67_OUTPUT);
+        if (!dt && (in->count[i] != s->last.count[i] || in->cps[i] != s->last.cps[i]))
+            return stop(s, P67_SAMPLE);
+        if (!in->cps[i]) return stop(s, P67_LOST_MOTION);
+        if (!along(in->cps[i], s->direction) ||
+            (s->direction > 0 ? in->count[i] < s->last.count[i]
+                              : in->count[i] > s->last.count[i]))
+            return stop(s, P67_DIRECTION);
+    }
+    s->poll_ms = now;
+    s->last = *in;
+    uint32_t elapsed = in->sample_ms - s->window_ms;
+    /* Between updates, both timers must still identify the previous window.
+     * Once due, never mix a 5 ms position with an older speed estimate. */
+    uint32_t expected = elapsed < WINDOW_MS ? s->window_ms : in->sample_ms;
+    if (speed.tim3_ms != expected || speed.tim5_ms != expected) return stop(s, P67_SAMPLE);
+    if (elapsed < WINDOW_MS) {
+        s->result.status = P67_HOLD;
+        return s->result;
+    }
+    int32_t cps[2];
+    for (unsigned i = 0; i < 2; ++i) {
+        /* Compare signed counts first. Unsigned subtraction avoids overflow
+         * at INT64_MIN/MAX. Never promote a stale nonzero CPS into motion. */
+        uint64_t a = (uint64_t)s->baseline[i], b = (uint64_t)in->count[i];
+        uint64_t delta = s->direction > 0 ? b - a : a - b;
+        if (!delta) return stop(s, P67_LOST_MOTION);
+        if (delta > (uint64_t)INT32_MAX * elapsed / 1000U) return stop(s, P67_SAMPLE);
+        cps[i] = s->direction * (int32_t)(delta * 1000U / elapsed);
+        if (cps[i] != in->cps[i]) return stop(s, P67_SAMPLE);
+    }
+    s->window_ms = in->sample_ms;
+    s->baseline[0] = in->count[0];
+    s->baseline[1] = in->count[1];
+    s->result = p67_calculate(target, cps[0], cps[1], s->config.kp_milli, s->config.cap_pm);
+    return s->result;
+}

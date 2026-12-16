@@ -1,0 +1,90 @@
+/* PC only. Called from the mock pair's entry point before either simulated board runs. */
+static void dump58(const char *name)
+{
+    char obj[133]="{\"x\":0}";
+    assert(trace58_append(&dp.trace,obj,sizeof obj,7)==132);
+    assert(obj[132]==0);
+    printf("%s %s\n",name,obj);
+}
+static void reply58(const char *type, uint32_t seq, uint32_t tick, uint64_t at)
+{
+    char text[100];
+    int n=snprintf(text,sizeof text,"ACK,seq=%" PRIu32 ",type=%s,t_ms=%" PRIu32,seq,type,tick);
+    assert(n>0 && n<(int)sizeof text);
+    dp_reply(text,at);
+}
+static void arm58(const char *name, stm_telemetry_t t, unsigned age, bool start)
+{
+    memset(&dp,0,sizeof dp);
+    dp.base=t.last_seq-1U;
+    dp.trace.seq=t.last_seq;
+    dp.phase=DP_ARM; dp.waiting=true;
+    dp.drop=t.drop; dp.err=t.err;
+    dp.sent_at=dp.last_tel_at=1000;
+    dp.last_tel_tick=dp.last_ack_tick=t.t_ms-100U;
+    reply58("ARM",t.last_seq,t.t_ms-age,1001);
+    assert(dp.phase==DP_ZERO && dp.trace.flags==TR_ARM);
+    if (start) {
+        dp.waiting=true;
+        reply58("CMD",t.last_seq+1U,t.t_ms,1002);
+        assert(dp.phase==DP_START);
+    }
+    dp_tel(&t,1020);
+    bool skip=age<5 && !start;
+    assert(!dp.sample_ready && dp.last_tel_at==1000);
+    assert(skip ? dp.phase==DP_ZERO && !dp.failure :
+                  dp.phase==DP_STOP && !strcmp(dp.failure,"invalid_encoder"));
+    /* End the fixture after observing the actual decision. Subsequent stop times are synthetic. */
+    if (skip) dp_cancel("fixture_end");
+    dp.sent_at=1021; dp.waiting=true;
+    dp.trace.flags|=TR_WRITE; dp.trace.write_esp=1021;
+    dp_expire(1321);
+    assert(dp.phase==DP_UNCONFIRMED);
+    dump58(name);
+}
+
+static void stop58(const char *name, stm_telemetry_t *t, unsigned *rx, unsigned delay,
+                   bool missed, bool ack)
+{
+    memset(&dp,0,sizeof dp);
+    dp.base=t->encoder_arm_seq-1U;
+    dp.trace.seq=t->encoder_arm_seq;
+    dp.phase=DP_STOP; dp.waiting=true; dp.failure="recorded_abort";
+    dp.err=t->err; dp.drop=t->drop;
+    dp.last_tel_tick=dp.last_ack_tick=t->t_ms-100U;
+    uint64_t written=(uint64_t)UINT32_MAX-19;
+    dp.sent_at=written; dp.trace.write_esp=(uint32_t)written;
+    dp.trace.flags=TR_WRITE;
+    if (ack) reply58("DISARM",t->last_seq,t->encoder_t_ms,written+1);
+    assert(dp.phase==(ack ? DP_STOP_TEL : DP_STOP));
+    for (int i=0; i<4; ++i) {
+        if (delay+rx[i]>=300) dp_expire(written+300);
+        dp_tel(t+i,written+delay+rx[i]);
+    }
+    assert(dp.phase==(missed ? DP_UNCONFIRMED : DP_ABORTED));
+    dump58(name);
+}
+static void fixture58(void)
+{
+    /* TRIALS */
+    char small[132]="{\"x\":0}";
+    assert(trace58_append(&dp.trace,small,sizeof small,7)==7 && !strcmp(small,"{\"x\":0}"));
+    /* Maximum field widths, including a stale terminal report. */
+    preview_owner.finished=true; preview_owner.used=true;
+    preview_owner.plan.target=DP_RIGHT; preview_owner.session=UINT32_MAX-1;
+    preview_owner.selection=UINT32_MAX;
+    dp.phase=DP_UNCONFIRMED; dp.point_value=-100; dp.points=122; dp.sides=3;
+    dp.failure="selection_rejected";
+    pv_publish_locked();
+    s_boot_id=UINT32_MAX;
+    s_stm_telemetry=(stm_telemetry_t){.left_pwm=-100,.right_pwm=-100,
+                                      .left_cps=INT32_MIN,.right_cps=INT32_MIN};
+    wifi_ws_session_t reader={.id=UINT32_MAX};
+    char out[448];
+    int n=pv_snapshot(&reader,out,sizeof out);
+    assert(n>0 && n<448 && (size_t)n==strlen(out) && strstr(out,"\"t58\""));
+    printf("length %s\n",out);
+    reader.id=preview_owner.session;
+    assert(pv_snapshot(&reader,out,sizeof out)>0 && !strstr(out,"\"t58\""));
+    exit(0);
+}

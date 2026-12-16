@@ -19,7 +19,7 @@ CORE=TESTS.parent/'stm32_uart_mvp/Core'
 def page(src):
     html=''.join(json.loads(line.strip().removesuffix(';')) for line in
         span(src,'static const char PAGE[] =','#else\nstatic const char PAGE[] =').splitlines()[1:])
-    assert 'SENSOR-LINK 54' in html and 'BV,' in html and '모터 구동' in html
+    assert any('SENSOR-LINK '+v in html for v in ('54','55')) and 'BV,' in html and '모터 구동' in html
     # Keep the event handlers and validation; replace only the network transport.
     return html.split('<script>\n// The ESP serves')[0]+web.PORT+'</html>'
 

@@ -1,0 +1,3 @@
+run,start_pm,end_pm,reports,first_tel,last_tel,dt_ms,L_start,L_end,R_start,R_end,L_delta,R_delta,R_minus_L,relative_pct
+52/live2,79,60,200,3192,3391,19900,12098,18423,11784,18519,6325,6735,410,6.482213438735178
+53/run01,-79,-60,200,7830,8029,19895,-321,-5626,-224,-6363,5305,6139,834,15.721017907634307

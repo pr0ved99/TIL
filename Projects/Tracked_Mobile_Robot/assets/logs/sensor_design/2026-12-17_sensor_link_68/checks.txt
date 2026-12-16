@@ -1,0 +1,7 @@
+SENSOR-LINK-68 / Linux native GCC, -Wall -Werror, UBSan, synthetic counters + UART
+PASS 248 process runs / 128 P candidate
+PASS 40 original vs 40 disabled comparisons, identical summaries and output events
+PASS 40 P before vs 40 P after order fix, identical output events including zero time
+Observed missing DUTY_RESULT in 2/40 original, 2/40 disabled, 2/40 P before, 0/40 P after
+PASS 12 additional successful runs and 76 expected stops/rejections
+No MCU build, flash, device connection, real motor or ESP32 timing in this test.

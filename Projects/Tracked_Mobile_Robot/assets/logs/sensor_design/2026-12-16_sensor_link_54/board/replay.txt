@@ -1,0 +1,4 @@
+side=1 mode=SEEK offsets=20 abort_ms=600 reason=stopped misses=0
+side=1 mode=SSTEP offsets=20 abort_ms=600 reason=stopped misses=0
+side=2 mode=SEEK offsets=20 abort_ms=1000 reason=motion_unknown misses=0
+side=2 mode=SSTEP offsets=20 abort_ms=1000 reason=motion_unknown misses=0

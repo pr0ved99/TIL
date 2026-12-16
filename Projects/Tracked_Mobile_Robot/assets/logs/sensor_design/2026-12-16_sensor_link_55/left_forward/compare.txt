@@ -1,0 +1,14 @@
+54 criteria: ('left.jsonl.gz', 'DOWN', 'left', '2026-12-16T18:20:54.230+09:00', 52, 49, 51, 50, 'stopped', 504, 0, 0, 60, 0)
+Tab HOLD to ACK (ms): [69, 60, 60, 60, 59, 59, 59, 59]
+Tab STOPPING to ABORTED (ms): 60
+54 observed 중단 · 정지 확인 왼쪽 회전 멈춤 · 엔코더
+54 late 결과 미확인 요청 거절 또는 응답 형식 오류
+54 generic 결과 미확인 요청 거절 또는 응답 형식 오류
+54 timeout 결과 미확인 요청 거절 또는 응답 형식 오류
+54 nonzero 결과 미확인 요청 거절 또는 응답 형식 오류
+Observed tab excerpt matches all 20 messages; mock STOPPING clock rounded by 1 ms.
+55 observed 중단 · 정지 확인 왼쪽 회전 멈춤 · 엔코더
+55 late 중단 · 정지 확인 왼쪽 회전 멈춤 · 엔코더
+55 generic 결과 미확인 요청 거절 또는 응답 형식 오류
+55 timeout 결과 미확인 마지막 응답 확인 시간 초과
+55 nonzero 결과 미확인 중단 시점의 진행 또는 정지 상태 미확인

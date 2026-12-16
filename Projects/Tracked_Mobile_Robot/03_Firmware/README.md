@@ -1,8 +1,16 @@
 # 펌웨어 앱과 검사 안내
 
-## 12/16 · SENSOR-LINK-54 · 설치판과 작업 소스 구분
+## 12/17 · SENSOR-LINK-70 · 두 궤도 속도 보정
 
-실물 설치판은 53회차다. 54회차는 두 보드 소스 수정과 PC 검사 169건(신규 32·기존 137)을 마쳤다. 기존 증가 시험은 −40‰에서 0.5초간 못 돌면 종료됐다. 새 후진 탐색은 유효한 정지 표본이 1초간 이어지면 미출발을 남기고 다음 단계로 진행한다. 65‰에서 자르지 않는다. 회전 중 정지·표본 이상·키 해제·통신 유실은 중단한다. 사용자 빌드와 플래시 전에는 새 화면이 표시되지 않는다.
+[두 보드 변경점](../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Speed_Control_70_ko.md) · [비교 PDF](../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Speed_70_ko.pdf) · [검증 57](../docs/verification/57_Speed_Control_Build_2026-12-17_ko.md)
+
+70회차는 STM32·ESP32 모두 소스 반영과 사용자 빌드를 마쳤다. 새 버전 플래시·구동은 미확인이다. 마지막으로 확인한 설치판은 STM32 54회차와 ESP32 62회차(화면 55)다.
+
+## 12/16 · SENSOR-LINK-54 · 당시 기록 · 두 보드에 54회차 설치
+
+사용자가 두 프로젝트를 빌드하고 두 보드에 54회차를 설치했다. ESP32 화면 21,454바이트가 빌드와 일치했다. 후진 탐색에서만 유효한 정지 표본이 1초간 이어지면 미출발을 남기고 다음 단계로 진행한다. 회전 중 정지·표본 이상·키 해제·통신 유실은 중단한다. 후진 증가 시험은 좌우 모두 −40‰에서 작은 움직임이 발생해 중단됐다. 사용자 선택에 따라 전진·후진 모두 100→40‰ 감속으로 비교했다.
+
+[실측 비교 PDF](../assets/logs/sensor_design/2026-12-16_sensor_link_54/board/duty_54_board_ko.pdf) · [시험별 원본과 분석](../assets/logs/sensor_design/2026-12-16_sensor_link_54/board/README.md)
 
 [검증 56](../docs/verification/56_Reverse_Search_2026-12-16_ko.md) · [PC 검사 기록](../assets/logs/sensor_design/2026-12-16_sensor_link_54/README.md) · [판정 그림 PDF](../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_54_ko.pdf)
 

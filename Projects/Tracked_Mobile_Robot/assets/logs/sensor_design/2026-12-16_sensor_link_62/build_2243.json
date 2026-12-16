@@ -1,0 +1,24 @@
+{
+  "scope": "ESP-IDF build files only",
+  "target": "esp32s3",
+  "source_sha256": "e1f3b0efaa90ec4013cd468b9fbcf074cd100a0ad9bf2f95423e76bbabff1e80",
+  "bin_file_time": "2026-12-16T22:43:30+09:00",
+  "elf_sha256": "301fce5cc53d37cd9256978b046c7b5de18d18cf6283f41e8a3768b2d1f200c2",
+  "bin_sha256": "f4f087585ddd34453a371e86062413d886ccc265c50b072390371dbabb907105",
+  "bin_bytes": 894880,
+  "digest_and_elf_match": true,
+  "symbols_bytes": {
+    "dp_stop_limit": 39,
+    "dp_expire": 276,
+    "pv_trace": 60,
+    "trace58_after_locked": 474,
+    "dp_tel": 922,
+    "trace58_append": 159,
+    "PAGE": 24532
+  },
+  "t62_format_found": true,
+  "t58_format_found": false,
+  "page_bytes": 24531,
+  "page_sha256": "5dab7d902bee3eb89a7395d29c36ab7be3fe6092f896c095a6f9fce695db5655",
+  "page_matches_saved_source": true
+}

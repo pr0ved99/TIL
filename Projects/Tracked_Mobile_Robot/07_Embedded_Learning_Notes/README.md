@@ -1,8 +1,16 @@
 # Embedded Learning Notes
 
-## 12/16 · SENSOR-LINK-54 · 처음 회전한 값 읽기
+## 12/17 · SENSOR-LINK-70 · 두 궤도 속도 보정
 
-교과서 한 장에 61개 모의 단계와 판정 기준을 표시했다. 53회차 그래프는 당시 실측, 54회차는 가상 입력이다.
+[두 보드 변경점](06_STM32_ESP32_Firmware_Textbook/Speed_Control_70_ko.md) · [비교 PDF](06_STM32_ESP32_Firmware_Textbook/Speed_70_ko.pdf) · [검증 57](../docs/verification/57_Speed_Control_Build_2026-12-17_ko.md)
+
+70회차는 STM32·ESP32 모두 소스 반영과 사용자 빌드를 마쳤다. 새 버전 플래시·구동은 미확인이다. 마지막으로 확인한 설치판은 STM32 54회차와 ESP32 62회차(화면 55)다.
+
+## 12/16 · SENSOR-LINK-54 · 당시 기록 · 공중 실측과 모의 예시
+
+실측 비교표는 8회 감속 기록에서 마지막으로 1초를 채운 값을 읽는다. 판정 그림은 가상의 후진 증가 예시다.
+
+[실측 비교 PDF](../assets/logs/sensor_design/2026-12-16_sensor_link_54/board/duty_54_board_ko.pdf) · [시험별 원본과 분석](../assets/logs/sensor_design/2026-12-16_sensor_link_54/board/README.md)
 
 [검증 56](../docs/verification/56_Reverse_Search_2026-12-16_ko.md) · [PC 검사 기록](../assets/logs/sensor_design/2026-12-16_sensor_link_54/README.md) · [판정 그림 PDF](06_STM32_ESP32_Firmware_Textbook/Duty_54_ko.pdf)
 

@@ -1,0 +1,3 @@
+left keyup DOWN 1 100 100 ABORTED released 2 transitions 중단 · 정지 확인 W 키 해제 · 출력 0 확인
+PC mock output [(2332, 100), (2703, 0)]
+simulated {'boot': 123, 'session': 80001, 'owner': 1, 'sel': 1, 'target': 1, 'phase': 'ABORTED', 'reason': 'released', 'index': 1, 'level': 100, 'timing': {'arm_seq': 73, 'report_phase': 'START', 'invalid': False, 'skipped': False, 'arm_stm': 1868, 'arm_esp': 871, 'tel_stm': 1900, 'enc_stm': 1900, 'tel_esp': 923, 'write_esp': 1700, 'ack_stm': 2704, 'ack_esp': 1725, 'off_stm': 2800, 'off_esp': 1822, 'zero_stm': 2900, 'zero_esp': 1922, 'end_esp': 1922, 'arm_to_report_ms': 32, 'sample_age_ms': 0, 'write_to_ack_ms': 25, 'write_to_off_ms': 122, 'write_to_zero_ms': 222, 'write_to_end_ms': 222, 'off_to_zero_stm_ms': 100, 'off_to_zero_esp_ms': 100}}

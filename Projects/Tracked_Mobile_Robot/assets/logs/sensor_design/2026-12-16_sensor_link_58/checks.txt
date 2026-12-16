@@ -1,0 +1,16 @@
+10 original observer logs: timing absent. No synthetic times inserted.
+Large observer frame 440 / 448 bytes with room for NUL. No extension on operator tab.
+53/05 and 15: 24 simulated ACK/phase combinations. Encoder age stays 5 ms.
+8 stop replays with simulated ACK +1 ms, DISARMED +10 ms. 299/300 boundary, ACK loss and ESP wrap OK.
+Malformed, mixed, changed, incomplete records rejected. Independent 32-bit clocks and zero tick OK.
+ok-UP PASS frames 294 write -> ACK/zero/end (ESP ms) 28 124 124
+ok-RDOWN PASS frames 406 write -> ACK/zero/end (ESP ms) 28 124 124
+next_run-UP PASS frames 614 write -> ACK/zero/end (ESP ms) 28 124 124
+no_left-UP ABORTED frames 331 write -> ACK/zero/end (ESP ms) 6 89 89
+stall_right-DOWN ABORTED frames 331 write -> ACK/zero/end (ESP ms) 6 86 86
+keyup-UP ABORTED frames 331 write -> ACK/zero/end (ESP ms) 25 222 222
+Mock observer: timing field preserved, HELLO only, ticket removed.
+stop_ack_lost-RESTART UNCONFIRMED frames 331 write -> ACK/zero/end (ESP ms) None 124 300
+stop_tel_lost-RESTART UNCONFIRMED frames 331 write -> ACK/zero/end (ESP ms) 28 None 300
+estop_run-RDOWN UNCONFIRMED frames 331 write -> ACK/zero/end (ESP ms) 10 None 300
+PC only. 9 paired comparisons: all mock output events and original observer fields unchanged.

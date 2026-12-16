@@ -1,0 +1,348 @@
+Host candidate SHA256 5890545c2dbcce264a5e1da9ced5dcfa75e70facdd882a8417c85418c033e012
+=== check_seek
+STM32 plan guard PASS both directions, bounds, step and board limit
+browser plan guard SEEK PASS invalid profiles blocked, normal form restored
+browser plan guard SSTEP PASS invalid profiles blocked, normal form restored
+left seek_start SEEK -1 40 100 first −56‰ 판정 61 / 61 · 회전 45 · 미출발 16 PASS - 62 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+right seek_start SEEK -1 40 100 first −60‰ 판정 61 / 61 · 회전 41 · 미출발 20 PASS - 62 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+left seek_none SEEK -1 40 100 first — 판정 61 / 61 · 회전 0 · 미출발 61 ABORTED no_start 62 transitions 전 구간 미출발 · 정지 확인 61개 단계를 모두 기록했어. 회전이 확인된 단
+right seek_late SEEK -1 40 100 first −100‰ 판정 61 / 61 · 회전 1 · 미출발 60 PASS - 62 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+left seek_start SSTEP -1 40 100 first −56‰ 판정 61 / 61 · 회전 45 · 미출발 16 PASS - 122 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+right seek_start SSTEP -1 40 100 first −60‰ 판정 61 / 61 · 회전 41 · 미출발 20 PASS - 122 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+left seek_none SSTEP -1 40 100 first — 판정 61 / 61 · 회전 0 · 미출발 61 ABORTED no_start 122 transitions 전 구간 미출발 · 정지 확인 61개 단계를 모두 기록했어. 회전이 확인된 단
+right seek_late SSTEP -1 40 100 first −100‰ 판정 61 / 61 · 회전 1 · 미출발 60 PASS - 122 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+left seek_retry SSTEP -1 40 100 first −40‰ 판정 61 / 61 · 회전 58 · 미출발 3 PASS - 122 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+right seek_stall SEEK -1 40 100 ABORTED stopped 3 transitions 중단 · 정지 확인 오른쪽 회전 멈춤 · 엔코더
+right seek_twitch SEEK -1 40 100 ABORTED motion_unknown 2 transitions 중단 · 정지 확인 오른쪽 회전 미확인 · 엔코더
+right seek_reverse SEEK -1 40 100 ABORTED reverse 2 transitions 중단 · 정지 확인 오른쪽 역방향 · 엔코더
+right seek_ack SEEK -1 40 100 ABORTED ack_mismatch 0 transitions 중단 · 정지 확인 ack_mismatch · 출력 0 확인
+right seek_field SEEK -1 40 100 ABORTED point_mismatch 2 transitions 중단 · 정지 확인 point_mismatch · 출력 0 확인
+right seek_result SEEK -1 40 100 ABORTED result_mismatch 62 transitions 중단 · 정지 확인 result_mismatch · 출력 0 확인
+right keyup SEEK -1 40 100 ABORTED released 2 transitions 중단 · 정지 확인 S 키 해제 · 출력 0 확인
+right lost SEEK -1 40 100 ABORTED transport_lost 2 transitions 중단 · 정지 확인 transport_lost · 출력 0 확인
+right blur SEEK -1 40 100 ABORTED released 2 transitions 중단 · 정지 확인 창 전환 · 출력 0 확인
+right space SEEK -1 40 100 ABORTED released 2 transitions 중단 · 정지 확인 다른 키 입력 · 출력 0 확인
+right idle_move SEEK -1 40 100 ABORTED idle_moved 2 transitions 중단 · 정지 확인 왼쪽 비구동 궤도 움직임 · 엔코더
+right estop_run SEEK -1 40 100 UNCONFIRMED bad_tel 3 transitions 정지 미확인 정지 근거 부족 · 재시도 금지
+left lost_quiet SSTEP -1 40 100 ABORTED model_guard 2 transitions 중단 · 정지 확인 정지 확인 실패 · 시험 중단
+left lost_echo SSTEP -1 40 100 ABORTED ack_timeout 2 transitions 중단 · 정지 확인 ack_timeout · 출력 0 확인
+left keyup SSTEP -1 40 100 ABORTED released 2 transitions 중단 · 정지 확인 S 키 해제 · 출력 0 확인
+left idle_move SSTEP -1 40 100 ABORTED idle_moved 2 transitions 중단 · 정지 확인 오른쪽 비구동 궤도 움직임 · 엔코더
+left ok DOWN 1 40 100 PASS - 62 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+left ok RDOWN 1 40 100 PASS - 122 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+right ok DOWN 1 40 100 PASS - 62 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+right ok RDOWN 1 40 100 PASS - 122 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+OK check_seek
+=== verify
+next_run UP 1 91 93 PASS - 10 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+ok UP 1 91 93 PASS - 4 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+ok UP -1 91 93 PASS - 4 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+ok DOWN 1 91 93 PASS - 4 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+ok DOWN -1 91 93 PASS - 4 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+ok RESTART 1 91 93 PASS - 6 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+ok RESTART -1 91 93 PASS - 6 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+ok RDOWN 1 91 93 PASS - 6 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+ok RDOWN -1 91 93 PASS - 6 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+keyup RESTART 1 91 93 ABORTED released 2 transitions 중단 · 정지 확인 W 키 해제 · 출력 0 확인
+blur RESTART 1 91 93 ABORTED released 2 transitions 중단 · 정지 확인 창 전환 · 출력 0 확인
+space RESTART 1 91 93 ABORTED released 2 transitions 중단 · 정지 확인 다른 키 입력 · 출력 0 확인
+lost RESTART 1 91 93 ABORTED transport_lost 2 transitions 중단 · 정지 확인 transport_lost · 출력 0 확인
+repeat_loss RESTART 1 91 93 ABORTED released 2 transitions 중단 · 정지 확인 키 반복 끊김 · 출력 0 확인
+old_select RESTART 1 91 93 ABORTED ack_mismatch 0 transitions 중단 · 정지 확인 ack_mismatch · 출력 0 확인
+no_right RESTART 1 91 93 ABORTED no_start 2 transitions 중단 · 정지 확인 오른쪽 출발 실패 · 엔코더
+lost_quiet RESTART 1 91 93 ABORTED model_guard 2 transitions 중단 · 정지 확인 정지 확인 실패 · 시험 중단
+lost_echo RESTART 1 91 93 ABORTED ack_timeout 2 transitions 중단 · 정지 확인 ack_timeout · 출력 0 확인
+point_bad RESTART 1 91 93 ABORTED point_mismatch 2 transitions 중단 · 정지 확인 point_mismatch · 출력 0 확인
+lost_keep RESTART 1 91 93 ABORTED ack_timeout 2 transitions 중단 · 정지 확인 ack_timeout · 출력 0 확인
+uart_run RESTART 1 91 93 ABORTED uart_error 2 transitions 중단 · 정지 확인 uart_error · 출력 0 확인
+stop_ack_lost RESTART 1 91 93 UNCONFIRMED stop_timeout 6 transitions 정지 미확인 정지 근거 부족 · 재시도 금지
+stop_tel_lost RESTART 1 91 93 UNCONFIRMED released 6 transitions 정지 미확인 정지 근거 부족 · 재시도 금지
+estop_run RESTART 1 91 93 UNCONFIRMED fault 2 transitions 정지 미확인 정지 근거 부족 · 재시도 금지
+retry_left RESTART -1 91 93 ABORTED no_start 4 transitions 중단 · 정지 확인 왼쪽 출발 실패 · 엔코더
+stall_right DOWN 1 91 93 ABORTED stopped 3 transitions 중단 · 정지 확인 오른쪽 회전 멈춤 · 엔코더
+left ok UP 1 50 52 PASS - 4 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+left ok UP -1 50 52 PASS - 4 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+left ok DOWN 1 50 52 PASS - 4 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+left ok DOWN -1 50 52 PASS - 4 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+left ok RESTART 1 50 52 PASS - 6 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+left ok RESTART -1 50 52 PASS - 6 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+left ok RDOWN 1 50 52 PASS - 6 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+left ok RDOWN -1 50 52 PASS - 6 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+left idle_move UP 1 91 93 ABORTED idle_moved 2 transitions 중단 · 정지 확인 오른쪽 비구동 궤도 움직임 · 엔코더
+left no_left UP 1 91 93 ABORTED no_start 2 transitions 중단 · 정지 확인 왼쪽 출발 실패 · 엔코더
+left keyup UP 1 91 93 ABORTED released 2 transitions 중단 · 정지 확인 W 키 해제 · 출력 0 확인
+left lost UP 1 91 93 ABORTED transport_lost 2 transitions 중단 · 정지 확인 transport_lost · 출력 0 확인
+left stop_tel_lost RDOWN 1 91 93 UNCONFIRMED released 6 transitions 정지 미확인 정지 근거 부족 · 재시도 금지
+left estop_run RDOWN 1 91 93 UNCONFIRMED fault 2 transitions 정지 미확인 정지 근거 부족 · 재시도 금지
+right ok UP 1 50 52 PASS - 4 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+right ok UP -1 50 52 PASS - 4 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+right ok DOWN 1 50 52 PASS - 4 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+right ok DOWN -1 50 52 PASS - 4 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+right ok RESTART 1 50 52 PASS - 6 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+right ok RESTART -1 50 52 PASS - 6 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+right ok RDOWN 1 50 52 PASS - 6 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+right ok RDOWN -1 50 52 PASS - 6 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+right idle_move UP 1 91 93 ABORTED idle_moved 2 transitions 중단 · 정지 확인 왼쪽 비구동 궤도 움직임 · 엔코더
+right no_right UP 1 91 93 ABORTED no_start 2 transitions 중단 · 정지 확인 오른쪽 출발 실패 · 엔코더
+right keyup UP 1 91 93 ABORTED released 2 transitions 중단 · 정지 확인 W 키 해제 · 출력 0 확인
+right lost UP 1 91 93 ABORTED transport_lost 2 transitions 중단 · 정지 확인 transport_lost · 출력 0 확인
+right stop_tel_lost RDOWN 1 91 93 UNCONFIRMED released 6 transitions 정지 미확인 정지 근거 부족 · 재시도 금지
+right estop_run RDOWN 1 91 93 UNCONFIRMED fault 2 transitions 정지 미확인 정지 근거 부족 · 재시도 금지
+right wrong_side_ack UP 1 91 93 ABORTED ack_mismatch 0 transitions 중단 · 정지 확인 ack_mismatch · 출력 0 확인
+left retry_left RDOWN -1 91 93 ABORTED no_start 4 transitions 중단 · 정지 확인 왼쪽 출발 실패 · 엔코더
+right stall_right DOWN 1 91 93 ABORTED stopped 3 transitions 중단 · 정지 확인 오른쪽 회전 멈춤 · 엔코더
+ok UP 1 1 100 PASS - 101 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+ok UP -1 1 100 PASS - 101 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+ok DOWN 1 1 100 PASS - 101 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+ok DOWN -1 1 100 PASS - 101 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+ok RESTART 1 1 100 PASS - 200 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+ok RESTART -1 1 100 PASS - 200 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+ok RDOWN 1 1 100 PASS - 200 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+ok RDOWN -1 1 100 PASS - 200 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+OK verify
+=== check_ready
+normal ['SELECT', 'HOLD'] 구동 시험 중
+in_flight ['SELECT', 'HOLD'] 구동 시험 중
+after_ack ['SELECT', 'RELEASE'] 결과 미확인
+keyup ['SELECT', 'RELEASE'] 결과 미확인
+timeout ['SELECT', 'RELEASE'] 해제 요청
+wrong_owner ['SELECT', 'RELEASE'] 결과 미확인
+nonzero ['SELECT', 'RELEASE'] 결과 미확인
+stale ['SELECT', 'RELEASE'] 결과 미확인
+old_ticket ['SELECT', 'RELEASE'] 결과 미확인
+motion ['SELECT', 'RELEASE'] 결과 미확인
+wrong_session ['SELECT'] 연결 종료
+OK check_ready
+=== check_state_gap
+149 ['SELECT', 'HOLD'] 구동 시험 중 구동 시험 중 W 키를 유지해 줘.
+150 ['SELECT', 'RELEASE'] 해제 요청 해제 요청 정지 승인과 새 상태를 기다리고 있어.
+349 ['SELECT', 'RELEASE'] 해제 요청 해제 요청 정지 승인과 새 상태를 기다리고 있어.
+350 ['SELECT', 'RELEASE'] 상태 수신 지연 350 ms 상태 수신 지연 350 ms 상태 수신 지연 · 정지 미확인 · 자동 재개 없음
+500 ['SELECT', 'RELEASE'] 상태 수신 지연 500 ms 상태 수신 지연 500 ms 상태 수신 지연 · 정지 미확인 · 자동 재개 없음
+OK check_state_gap
+=== check_finish
+normal 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어. ['SELECT', 'HOLD']
+before_ack 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어. ['SELECT', 'HOLD']
+late 보드 완료 · 정지 확인 마지막 유지 요청은 시험 종료 후 도착했어. 재실행하지 마. ['SELECT', 'HOLD']
+before_reject 보드 완료 · 정지 확인 마지막 유지 요청은 시험 종료 후 도착했어. 재실행하지 마. ['SELECT', 'HOLD']
+release 보드 완료 · 정지 확인 해제 요청은 시험 종료 후 도착했어. 재실행하지 마. ['SELECT', 'RELEASE']
+missing 결과 미확인 마지막 응답 확인 시간 초과 ['SELECT', 'HOLD']
+reject 결과 미확인 요청 거절 또는 응답 형식 오류 ['SELECT', 'HOLD', 'RELEASE']
+wrong_ack 결과 미확인 응답 번호 불일치 ['SELECT', 'HOLD', 'RELEASE']
+wrong_sel 결과 미확인 요청 거절 또는 응답 형식 오류 ['SELECT', 'HOLD', 'RELEASE']
+wrong_value 결과 미확인 완료 조건 불일치 ['SELECT', 'HOLD']
+wrong_owner 결과 미확인 응답이 이번 회차와 일치하지 않아. ['SELECT', 'HOLD']
+wrong_count 결과 미확인 응답이 이번 회차와 일치하지 않아. ['SELECT', 'HOLD']
+wrong_boot 연결 종료 정지 미확인 · 자동 재개 없음 ['SELECT', 'HOLD']
+bad_status 결과 미확인 완료 시점의 출력 또는 정지 상태 미확인 ['SELECT', 'HOLD']
+nonzero 결과 미확인 완료 시점의 출력 또는 정지 상태 미확인 ['SELECT', 'HOLD']
+coast 결과 미확인 완료 시점의 출력 또는 정지 상태 미확인 ['SELECT', 'HOLD']
+wrong_direction 결과 미확인 완료 조건 불일치 ['SELECT', 'HOLD']
+fault 결과 미확인 완료 조건 불일치 ['SELECT', 'HOLD']
+unconfirmed 정지 미확인 정지 근거 부족 · 재시도 금지 ['SELECT', 'HOLD']
+aborted 결과 미확인 완료 응답 지연 또는 상태 변경 ['SELECT', 'HOLD']
+release_accepted 결과 미확인 완료 조건 불일치 ['SELECT', 'RELEASE']
+hold_then_release 결과 미확인 완료 조건 불일치 ['SELECT', 'HOLD', 'RELEASE']
+boundary_ok 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어. ['SELECT', 'HOLD']
+boundary_expired 결과 미확인 마지막 응답 확인 시간 초과 ['SELECT', 'HOLD']
+wrong_session 연결 종료 정지 미확인 · 자동 재개 없음 ['SELECT', 'HOLD']
+ticket 결과 미확인 완료 조건 불일치 ['SELECT', 'HOLD']
+sides 결과 미확인 완료 조건 불일치 ['SELECT', 'HOLD']
+wrong_state_sel 결과 미확인 응답이 이번 회차와 일치하지 않아. ['SELECT', 'HOLD']
+OK check_finish
+=== check_finish_pair
+ACK 120 ms 시험 완료 · 정지 확인 18 transitions
+HOLD 60 ms 보드 완료 · 정지 확인 18 transitions
+RELEASE 120 ms 보드 완료 · 정지 확인 18 transitions
+EXPIRED 120 ms 중단 · 정지 확인 18 transitions
+OK check_finish_pair
+=== check_finish_board
+hold rejected after PASS, finished_sel 1 no extra PWM
+release rejected after PASS, finished_sel 1 no extra PWM
+selection rejected after PASS, finished_sel 0 no extra PWM
+skip rejected after PASS, finished_sel 0 no extra PWM
+ticket rejected after PASS, finished_sel 0 no extra PWM
+OK check_finish_board
+=== check_target
+1 wrong_side ['LEFT', 'RELEASE']
+1 wrong_pwm ['LEFT', 'RELEASE']
+1 idle_speed ['LEFT', 'RELEASE']
+1 opposite ['LEFT', 'RELEASE']
+2 wrong_side ['RIGHT', 'RELEASE']
+2 wrong_pwm ['RIGHT', 'RELEASE']
+2 idle_speed ['RIGHT', 'RELEASE']
+2 opposite ['RIGHT', 'RELEASE']
+OK check_target
+=== check_stop_replay
+run02.jsonl.gz ABORTED 중단 · 정지 확인 왼쪽 회전 멈춤 · 엔코더 next_hidden False arm_locked True
+run03.jsonl.gz UNCONFIRMED 정지 미확인 오른쪽 회전 멈춤 · 엔코더 · 정지 근거 부족 · 재시도 금지 next_hidden True arm_locked True
+OK check_stop_replay
+=== check_next_screen
+fresh 준비 가능 one mock connection, HELLO only
+no_state_1999 상태 대기 one mock connection, HELLO only
+no_state_2000 연결 종료 one mock connection, HELLO only
+only_legacy_tel 연결 종료 one mock connection, HELLO only
+closed 연결 종료 one mock connection, HELLO only
+error 연결 종료 one mock connection, HELLO only
+different_session 연결 종료 one mock connection, HELLO only
+offline 연결 종료 one mock connection, HELLO only
+hidden_page 연결 종료 one mock connection, HELLO only
+OK check_next_screen
+=== check_abort_reply
+accepted 중단 · 정지 확인 왼쪽 회전 멈춤 · 엔코더 ['LEFT', 'HOLD']
+terminal_first 중단 · 정지 확인 왼쪽 회전 멈춤 · 엔코더 ['LEFT', 'HOLD']
+rejected 결과 미확인 요청 거절 또는 응답 형식 오류 ['LEFT', 'HOLD', 'RELEASE']
+accepted 중단 · 정지 확인 오른쪽 회전 멈춤 · 엔코더 ['RIGHT', 'HOLD']
+terminal_first 중단 · 정지 확인 오른쪽 회전 멈춤 · 엔코더 ['RIGHT', 'HOLD']
+rejected 결과 미확인 요청 거절 또는 응답 형식 오류 ['RIGHT', 'HOLD', 'RELEASE']
+OK check_abort_reply
+=== check_abort_pair
+1820 ms  ACK q=9 accepted=true pass=0 abort=0 boot=123 session=1
+1940 ms  TX HOLD q=10 sel=1
+1940 ms  ACK q=10 accepted=true pass=0 abort=0 boot=123 session=1
+2060 ms  TX HOLD q=11 sel=1
+2060 ms  ACK q=11 accepted=true pass=0 abort=0 boot=123 session=1
+2180 ms  TX HOLD q=12 sel=1
+2180 ms  ACK q=12 accepted=true pass=0 abort=0 boot=123 session=1
+2300 ms  TX HOLD q=13 sel=1
+2300 ms  ACK q=13 accepted=true pass=0 abort=0 boot=123 session=1
+2420 ms  TX HOLD q=14 sel=1
+2420 ms  ACK q=14 accepted=true pass=0 abort=0 boot=123 session=1
+2540 ms  TX HOLD q=15 sel=1
+2540 ms  ACK q=15 accepted=true pass=0 abort=0 boot=123 session=1
+2660 ms  TX HOLD q=16 sel=1
+2660 ms  ACK q=16 accepted=true pass=0 abort=0 boot=123 session=1
+2780 ms  STOPPING sel=1 target=2 index=2 level=-92 fresh=true PWM=0/-92 CPS=0/0 stopped owner=1 boot=123 session=1
+2780 ms  TX HOLD q=17 sel=1
+2840 ms  ACK q=17 accepted=false pass=0 abort=1 boot=123 session=1
+2841 ms  ABORTED sel=1 target=2 index=2 level=-92 fresh=true PWM=0/0 CPS=0/0 stopped owner=1 boot=123 session=1
+2841 ms  중단 · 정지 확인 · 오른쪽 회전 멈춤 · 엔코더
+hold (q, aborted_sel) [(17, 1)] 중단 결과 확인 중 -> 중단 · 정지 확인 [-93, -92, 0]
+release (q, aborted_sel) [(17, 1)] 중단 결과 확인 중 -> 중단 · 정지 확인 [-93, -92, 0]
+selection (q, aborted_sel) [(17, 0)] 결과 미확인 -> 결과 미확인 [-93, -92, 0]
+ticket (q, aborted_sel) [(17, 0)] 결과 미확인 -> 결과 미확인 [-93, -92, 0]
+skip (q, aborted_sel) [(18, 0)] 결과 미확인 -> 결과 미확인 [-93, -92, 0]
+1940 ms  ACK q=10 accepted=true pass=0 abort=0 boot=123 session=1
+2060 ms  TX HOLD q=11 sel=1
+2060 ms  ACK q=11 accepted=true pass=0 abort=0 boot=123 session=1
+2180 ms  TX HOLD q=12 sel=1
+2180 ms  ACK q=12 accepted=true pass=0 abort=0 boot=123 session=1
+2300 ms  TX HOLD q=13 sel=1
+2300 ms  ACK q=13 accepted=true pass=0 abort=0 boot=123 session=1
+2420 ms  TX HOLD q=14 sel=1
+2420 ms  ACK q=14 accepted=true pass=0 abort=0 boot=123 session=1
+2540 ms  TX HOLD q=15 sel=1
+2540 ms  ACK q=15 accepted=true pass=0 abort=0 boot=123 session=1
+2660 ms  TX HOLD q=16 sel=1
+2660 ms  ACK q=16 accepted=true pass=0 abort=0 boot=123 session=1
+2780 ms  STOPPING sel=1 target=2 index=2 level=-92 fresh=true PWM=0/-92 CPS=0/0 stopped owner=1 boot=123 session=1
+2780 ms  TX HOLD q=17 sel=1
+2780 ms  TX RELEASE q=18 sel=1
+2840 ms  ACK q=17 accepted=false pass=0 abort=1 boot=123 session=1
+2840 ms  ACK q=18 accepted=false pass=0 abort=0 boot=123 session=1
+2841 ms  ABORTED sel=1 target=2 index=2 level=-92 fresh=true PWM=0/0 CPS=0/0 stopped owner=1 boot=123 session=1
+2841 ms  중단 · 정지 확인 · 오른쪽 회전 멈춤 · 엔코더
+both (q, aborted_sel) [(17, 1), (18, 0)] 중단 결과 확인 중 -> 중단 · 정지 확인 [-93, -92, 0]
+OK check_abort_pair
+=== check_abort_order
+60 ms  TX LEFT q=1 sel=1
+70 ms  ACK q=1 accepted=true pass=0 abort=0 boot=4210885855 session=6
+70 ms  RUNNING sel=1 target=1 index=0 level=0 fresh=true PWM=0/0 CPS=0/0  owner=6 boot=4210885855 session=6
+301 ms  STOPPING sel=1 target=1 index=55 level=46 fresh=true PWM=46/0 CPS=0/0 stopped owner=6 boot=4210885855 session=6
+301 ms  TX HOLD q=2 sel=1
+301 ms  ACK q=2 accepted=false pass=0 abort=1 boot=4210885855 session=6
+301 ms  ABORTED sel=1 target=1 index=55 level=46 fresh=true PWM=0/0 CPS=0/0 stopped owner=6 boot=4210885855 session=6
+301 ms  중단 · 정지 확인 · 왼쪽 회전 멈춤 · 엔코더
+bench04 hold 중단 · 정지 확인
+bench04 release 중단 · 정지 확인
+bench04 terminal_first 중단 · 정지 확인
+bench04 both_ok 중단 · 정지 확인
+bench04 both_timeout 결과 미확인
+bench04 both_bad_q 결과 미확인
+bench04 both_conflict 결과 미확인
+bench04 both_false_first 결과 미확인
+bench04 late_terminal_first 결과 미확인
+bench04 accepted 중단 · 정지 확인
+bench04 149ms 중단 · 정지 확인
+bench04 150ms 결과 미확인
+bench04 old_state 결과 미확인
+bench04 old_ack 결과 미확인
+bench04 missing_state 결과 미확인
+bench04 untagged 결과 미확인
+bench04 ack_sel 결과 미확인
+bench04 ack_type 결과 미확인
+bench04 conflict 결과 미확인
+bench04 accepted_tag 결과 미확인
+bench04 wrong_q 결과 미확인
+bench04 dup 결과 미확인
+bench04 boot 연결 종료
+bench04 session 연결 종료
+bench04 owner 결과 미확인
+bench04 selection 결과 미확인
+bench04 target 결과 미확인
+bench04 level 결과 미확인
+bench04 index 결과 미확인
+bench04 bad_progress 결과 미확인
+bench04 proposed 결과 미확인
+bench04 ticket 결과 미확인
+bench04 empty_reason 결과 미확인
+bench04 sides 결과 미확인
+bench04 stale 결과 미확인
+bench04 left 결과 미확인
+bench04 right 결과 미확인
+bench04 lc 결과 미확인
+bench04 rc 결과 미확인
+bench04 pass 결과 미확인
+bench04 stopping 결과 미확인
+bench04 unconfirmed 정지 미확인
+60 ms  TX RIGHT q=1 sel=1
+70 ms  ACK q=1 accepted=true pass=0 abort=0 boot=4210885855 session=18
+70 ms  RUNNING sel=1 target=2 index=0 level=0 fresh=true PWM=0/0 CPS=0/0  owner=18 boot=4210885855 session=18
+270 ms  STOPPING sel=1 target=2 index=48 level=-53 fresh=true PWM=0/-53 CPS=0/0 stopped owner=18 boot=4210885855 session=18
+271 ms  TX HOLD q=2 sel=1
+271 ms  ACK q=2 accepted=false pass=0 abort=1 boot=4210885855 session=18
+271 ms  ABORTED sel=1 target=2 index=48 level=-53 fresh=true PWM=0/0 CPS=0/0 stopped owner=18 boot=4210885855 session=18
+271 ms  중단 · 정지 확인 · 오른쪽 회전 멈춤 · 엔코더
+bench10 hold 중단 · 정지 확인
+bench10 release 중단 · 정지 확인
+bench10 terminal_first 중단 · 정지 확인
+bench10 both_ok 중단 · 정지 확인
+bench10 both_timeout 결과 미확인
+bench10 both_bad_q 결과 미확인
+bench10 both_conflict 결과 미확인
+bench10 both_false_first 결과 미확인
+bench10 late_terminal_first 결과 미확인
+bench10 accepted 중단 · 정지 확인
+bench10 149ms 중단 · 정지 확인
+bench10 150ms 결과 미확인
+bench10 old_state 결과 미확인
+bench10 old_ack 결과 미확인
+bench10 missing_state 결과 미확인
+bench10 untagged 결과 미확인
+bench10 ack_sel 결과 미확인
+bench10 ack_type 결과 미확인
+bench10 conflict 결과 미확인
+bench10 accepted_tag 결과 미확인
+bench10 wrong_q 결과 미확인
+bench10 dup 결과 미확인
+bench10 boot 연결 종료
+bench10 session 연결 종료
+bench10 owner 결과 미확인
+bench10 selection 결과 미확인
+bench10 target 결과 미확인
+bench10 level 결과 미확인
+bench10 index 결과 미확인
+bench10 bad_progress 결과 미확인
+bench10 proposed 결과 미확인
+bench10 ticket 결과 미확인
+bench10 empty_reason 결과 미확인
+bench10 sides 결과 미확인
+bench10 stale 결과 미확인
+bench10 left 결과 미확인
+bench10 right 결과 미확인
+bench10 lc 결과 미확인
+bench10 rc 결과 미확인
+bench10 pass 결과 미확인
+bench10 stopping 결과 미확인
+bench10 unconfirmed 정지 미확인
+OK check_abort_order

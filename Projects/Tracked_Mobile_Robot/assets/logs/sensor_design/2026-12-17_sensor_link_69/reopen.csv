@@ -1,0 +1,7 @@
+direction,first,second,first_arm,second_arm,new_owner,new_goal,new_updates,left_pm,right_pm,verdict
+1,320cps,280cps,73,4169,2,280,7,64,62,PASS
+-1,320cps,280cps,73,4169,2,-280,7,-66,-64,PASS
+1,320cps,70pm,73,4169,2,,,70,70,PASS
+-1,320cps,70pm,73,4169,2,,,-70,-70,PASS
+1,70pm,320cps,73,4169,2,320,7,72,70,PASS
+-1,70pm,320cps,73,4169,2,-320,7,-75,-73,PASS

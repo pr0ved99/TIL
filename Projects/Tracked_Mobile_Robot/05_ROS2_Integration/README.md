@@ -1,8 +1,14 @@
 # TMR ROS 2 시뮬레이션 인터페이스
 
+## 12/17 · [ROOM-02 실물 Nav2 첫 도착 계획](bench/nav2_first_goal/README.md)
+
+도착 1회와 취소 6회의 저장 명령을 PC에서 재현했다. 다음 PC 과제는 실시간 Nav2 속도 명령과 모의 수신기 연결이다. [70회차](../docs/verification/57_Speed_Control_Build_2026-12-17_ko.md)는 양쪽에 같은 속도를 지정하므로 회전을 위한 별도 좌우 목표는 후속 작업이다. 실물 목표 전송은 보류 중이다.
+
 ## 12/16 · SENSOR-LINK-54 · 출발 듀티와 주행 속도의 차이
 
-후진에서 미출발을 구분하는 PC 시험을 마쳤다. 54회차 실물은 대기다. 공중에서의 듀티와 CPS만으로 지상 최소 속도·PID·Nav2 설정을 확정하지 않는다.
+오른쪽은 전후진 모두 6.1%까지 재출발을 확인했다. 후진 연속 감속에서는 같은 듀티에서 좌우 속도 차이의 중앙값이 0 CPS였다. 한 조건당 한 번씩 공중에서 측정했다. 지상 최저 속도·PID·Nav2 설정은 미확정이다.
+
+[실측 비교 PDF](../assets/logs/sensor_design/2026-12-16_sensor_link_54/board/duty_54_board_ko.pdf) · [시험별 원본과 분석](../assets/logs/sensor_design/2026-12-16_sensor_link_54/board/README.md)
 
 [검증 56](../docs/verification/56_Reverse_Search_2026-12-16_ko.md) · [PC 검사 기록](../assets/logs/sensor_design/2026-12-16_sensor_link_54/README.md) · [판정 그림 PDF](../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_54_ko.pdf)
 

@@ -1,0 +1,18 @@
+bench02.jsonl.gz ABORTED 16:58:43.587 1.009s stop_rows 14 levels -
+bench03.jsonl.gz ABORTED 17:03:33.168 1.029s stop_rows 14 levels -
+bench04.jsonl.gz ABORTED 17:13:23.602 1.021s stop_rows 14 levels 54
+bench05.jsonl.gz ABORTED 17:17:45.462 1.020s stop_rows 14 levels 48
+bench06.jsonl.gz ABORTED 17:20:09.475 1.020s stop_rows 14 levels 45
+bench07.jsonl.gz ABORTED 17:25:12.743 1.030s stop_rows 14 levels 40
+bench08.jsonl.gz ABORTED 17:28:56.126 1.017s stop_rows 14 levels 53
+bench09.jsonl.gz ABORTED 17:31:16.499 1.014s stop_rows 13 levels 52
+bench10.jsonl.gz ABORTED 17:33:09.630 1.019s stop_rows 13 levels 47
+bench11.jsonl.gz ABORTED 17:37:37.574 1.030s stop_rows 14 levels 40
+left.jsonl.gz ABORTED 18:21:45.030 1.020s stop_rows 14 levels 49
+Preserved 428 full steps and 152 stop rows
+Three UNCONFIRMED records, WAIT and previous ABORTED kept open
+52 PASS replay with target=0 added
+Mock transport: one connection, HELLO only, ticket removed, last row saved, closed
+No early close: prior result, no STOPPING, short tail, varying counts and 22 changed fields
+Local status: complete records only, old data, boot change, stale telemetry
+Two established connections refused locally, one allowed in mock

@@ -1,0 +1,31 @@
+{
+  "user_build_report": "both succeeded",
+  "stm_log": "16:38:44 Build Finished. 0 errors, 0 warnings.",
+  "artifacts": [
+    {
+      "file": "stm32_uart_mvp.elf",
+      "sha256": "947c74aaf9590804714e1b6ad90bf4e471812f27d4ae432a54e5a701e3ac4565",
+      "size": 1458880,
+      "mtime": "2026-12-16T16:38:44+09:00"
+    },
+    {
+      "file": "esp32_wifi_link.elf",
+      "sha256": "987e62bca00b1a25e3a42623e9965e31854e8e91d08ada4fb19f4f9d2ba03899",
+      "size": 9262184,
+      "mtime": "2026-12-16T16:38:46+09:00"
+    },
+    {
+      "file": "esp32_wifi_link.bin",
+      "sha256": "bffa4f4d5e1b116bffca52f95487bca529bff91b86792e1040bc170aa8469802",
+      "size": 890480,
+      "mtime": "2026-12-16T16:38:46+09:00"
+    }
+  ],
+  "stm_search_markers_present": true,
+  "esp_page": {
+    "bytes": 21454,
+    "sha256": "0cadf5456685564645bf2a51fd3a3ee21aade20d36f9debd0a7c4bd4aae98de9",
+    "in_bin_and_elf": true
+  },
+  "pre_flash_served_version": 53
+}

@@ -1,0 +1,47 @@
+{
+  "scope": "SENSOR-LINK-70 user builds, static artifact inspection only",
+  "source_hashes_verified": 6,
+  "stm32_controller_objects": 1,
+  "stm32_linked_calls": [
+    "uart_mvp_speed_snapshot",
+    "p67_attach",
+    "p67_update",
+    "update70",
+    "finish70",
+    "report69"
+  ],
+  "esp32_symbols": [
+    "drive69",
+    "output69",
+    "unwrap69",
+    "pv_snapshot"
+  ],
+  "page_bytes": 27591,
+  "page_sha256": "41452deade3531b23bc4776024f7f095b871415a912c142dbfe37a67affdc50b",
+  "page_matches_elf_and_bin": true,
+  "other_bin": {
+    "path": "03_Firmware/esp32_wifi_link/build/esp32_wifi_link.bin",
+    "modified": "2026-12-16T00:40:16+09:00",
+    "contains_page70": false
+  },
+  "artifacts": [
+    {
+      "path": "03_Firmware/stm32_uart_mvp/Debug/stm32_uart_mvp.elf",
+      "modified": "2026-12-17T02:37:43+09:00",
+      "bytes": 1483392,
+      "sha256": "2a90bc392175ab07cd8a034fafa311fde9a7853521471994b32d7905bb4dcf80"
+    },
+    {
+      "path": "~/.cache/tmr/esp32_wifi_link/build/esp32_wifi_link.elf",
+      "modified": "2026-12-17T02:37:27+09:00",
+      "bytes": 9285020,
+      "sha256": "e951f57be8104053224f4b8545a70cd7f10bfa1fc692abdfeb0063e49fe3d1fd"
+    },
+    {
+      "path": "~/.cache/tmr/esp32_wifi_link/build/esp32_wifi_link.bin",
+      "modified": "2026-12-17T02:37:27+09:00",
+      "bytes": 900352,
+      "sha256": "f9e0366e0c1680e37af894fb0e88bdd7a80fbdcdbaeb53aa37c7ab1d44414728"
+    }
+  ]
+}

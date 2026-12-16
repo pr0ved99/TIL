@@ -1,0 +1,140 @@
+Reviewed candidate 9f75b3efe165ead196d33c32485c07ee5570cb977394b7215cacb29f85705d7b
+STM32 plan guard PASS both directions, bounds, step and board limit
+browser plan guard SEEK PASS invalid profiles blocked, normal form restored
+browser plan guard SSTEP PASS invalid profiles blocked, normal form restored
+left seek_start SEEK -1 40 100 first −56‰ 판정 61 / 61 · 회전 45 · 미출발 16 PASS - 62 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+right seek_start SEEK -1 40 100 first −60‰ 판정 61 / 61 · 회전 41 · 미출발 20 PASS - 62 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+left seek_none SEEK -1 40 100 first — 판정 61 / 61 · 회전 0 · 미출발 61 ABORTED no_start 62 transitions 전 구간 미출발 · 정지 확인 61개 단계를 모두 기록했어. 회전이 확인된 단
+right seek_late SEEK -1 40 100 first −100‰ 판정 61 / 61 · 회전 1 · 미출발 60 PASS - 62 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+left seek_start SSTEP -1 40 100 first −56‰ 판정 61 / 61 · 회전 45 · 미출발 16 PASS - 122 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+right seek_start SSTEP -1 40 100 first −60‰ 판정 61 / 61 · 회전 41 · 미출발 20 PASS - 122 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+left seek_none SSTEP -1 40 100 first — 판정 61 / 61 · 회전 0 · 미출발 61 ABORTED no_start 122 transitions 전 구간 미출발 · 정지 확인 61개 단계를 모두 기록했어. 회전이 확인된 단
+right seek_late SSTEP -1 40 100 first −100‰ 판정 61 / 61 · 회전 1 · 미출발 60 PASS - 122 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+left seek_retry SSTEP -1 40 100 first −40‰ 판정 61 / 61 · 회전 58 · 미출발 3 PASS - 122 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+right seek_stall SEEK -1 40 100 ABORTED stopped 3 transitions 중단 · 정지 확인 오른쪽 회전 멈춤 · 엔코더
+right seek_twitch SEEK -1 40 100 ABORTED motion_unknown 2 transitions 중단 · 정지 확인 오른쪽 회전 미확인 · 엔코더
+right seek_reverse SEEK -1 40 100 ABORTED reverse 2 transitions 중단 · 정지 확인 오른쪽 역방향 · 엔코더
+right seek_ack SEEK -1 40 100 ABORTED ack_mismatch 0 transitions 중단 · 정지 확인 ack_mismatch · 출력 0 확인
+right seek_field SEEK -1 40 100 ABORTED point_mismatch 2 transitions 중단 · 정지 확인 point_mismatch · 출력 0 확인
+right seek_result SEEK -1 40 100 ABORTED result_mismatch 62 transitions 중단 · 정지 확인 result_mismatch · 출력 0 확인
+right keyup SEEK -1 40 100 ABORTED released 2 transitions 중단 · 정지 확인 S 키 해제 · 출력 0 확인
+right lost SEEK -1 40 100 ABORTED transport_lost 2 transitions 중단 · 정지 확인 transport_lost · 출력 0 확인
+right blur SEEK -1 40 100 ABORTED released 2 transitions 중단 · 정지 확인 창 전환 · 출력 0 확인
+right space SEEK -1 40 100 ABORTED released 2 transitions 중단 · 정지 확인 다른 키 입력 · 출력 0 확인
+right idle_move SEEK -1 40 100 ABORTED idle_moved 2 transitions 중단 · 정지 확인 왼쪽 비구동 궤도 움직임 · 엔코더
+right estop_run SEEK -1 40 100 UNCONFIRMED bad_tel 3 transitions 정지 미확인 정지 근거 부족 · 재시도 금지
+left lost_quiet SSTEP -1 40 100 ABORTED model_guard 2 transitions 중단 · 정지 확인 정지 확인 실패 · 시험 중단
+left lost_echo SSTEP -1 40 100 ABORTED ack_timeout 2 transitions 중단 · 정지 확인 ack_timeout · 출력 0 확인
+left keyup SSTEP -1 40 100 ABORTED released 2 transitions 중단 · 정지 확인 S 키 해제 · 출력 0 확인
+left idle_move SSTEP -1 40 100 ABORTED idle_moved 2 transitions 중단 · 정지 확인 오른쪽 비구동 궤도 움직임 · 엔코더
+left ok DOWN 1 40 100 PASS - 62 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+left ok RDOWN 1 40 100 PASS - 122 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+right ok DOWN 1 40 100 PASS - 62 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+right ok RDOWN 1 40 100 PASS - 122 transitions 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어.
+OK check_seek
+normal ['SELECT', 'HOLD'] 구동 시험 중
+in_flight ['SELECT', 'HOLD'] 구동 시험 중
+after_ack ['SELECT', 'RELEASE'] 결과 미확인
+keyup ['SELECT', 'RELEASE'] 결과 미확인
+timeout ['SELECT', 'RELEASE'] 해제 요청
+wrong_owner ['SELECT', 'RELEASE'] 결과 미확인
+nonzero ['SELECT', 'RELEASE'] 결과 미확인
+stale ['SELECT', 'RELEASE'] 결과 미확인
+old_ticket ['SELECT', 'RELEASE'] 결과 미확인
+motion ['SELECT', 'RELEASE'] 결과 미확인
+wrong_session ['SELECT'] 연결 종료
+OK check_ready
+149 ['SELECT', 'HOLD'] 구동 시험 중 구동 시험 중 W 키를 유지해 줘.
+150 ['SELECT', 'RELEASE'] 해제 요청 해제 요청 정지 승인과 새 상태를 기다리고 있어.
+349 ['SELECT', 'RELEASE'] 해제 요청 해제 요청 정지 승인과 새 상태를 기다리고 있어.
+350 ['SELECT', 'RELEASE'] 상태 수신 지연 350 ms 상태 수신 지연 350 ms 상태 수신 지연 · 정지 미확인 · 자동 재개 없음
+500 ['SELECT', 'RELEASE'] 상태 수신 지연 500 ms 상태 수신 지연 500 ms 상태 수신 지연 · 정지 미확인 · 자동 재개 없음
+OK check_state_gap
+normal 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어. ['SELECT', 'HOLD']
+before_ack 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어. ['SELECT', 'HOLD']
+late 보드 완료 · 정지 확인 마지막 유지 요청은 시험 종료 후 도착했어. 재실행하지 마. ['SELECT', 'HOLD']
+before_reject 보드 완료 · 정지 확인 마지막 유지 요청은 시험 종료 후 도착했어. 재실행하지 마. ['SELECT', 'HOLD']
+release 보드 완료 · 정지 확인 해제 요청은 시험 종료 후 도착했어. 재실행하지 마. ['SELECT', 'RELEASE']
+missing 결과 미확인 마지막 응답 확인 시간 초과 ['SELECT', 'HOLD']
+reject 결과 미확인 요청 거절 또는 응답 형식 오류 ['SELECT', 'HOLD', 'RELEASE']
+wrong_ack 결과 미확인 응답 번호 불일치 ['SELECT', 'HOLD', 'RELEASE']
+wrong_sel 결과 미확인 요청 거절 또는 응답 형식 오류 ['SELECT', 'HOLD', 'RELEASE']
+wrong_value 결과 미확인 완료 조건 불일치 ['SELECT', 'HOLD']
+wrong_owner 결과 미확인 응답이 이번 회차와 일치하지 않아. ['SELECT', 'HOLD']
+wrong_count 결과 미확인 응답이 이번 회차와 일치하지 않아. ['SELECT', 'HOLD']
+wrong_boot 연결 종료 정지 미확인 · 자동 재개 없음 ['SELECT', 'HOLD']
+bad_status 결과 미확인 완료 시점의 출력 또는 정지 상태 미확인 ['SELECT', 'HOLD']
+nonzero 결과 미확인 완료 시점의 출력 또는 정지 상태 미확인 ['SELECT', 'HOLD']
+coast 결과 미확인 완료 시점의 출력 또는 정지 상태 미확인 ['SELECT', 'HOLD']
+wrong_direction 결과 미확인 완료 조건 불일치 ['SELECT', 'HOLD']
+fault 결과 미확인 완료 조건 불일치 ['SELECT', 'HOLD']
+unconfirmed 정지 미확인 정지 근거 부족 · 재시도 금지 ['SELECT', 'HOLD']
+aborted 결과 미확인 완료 응답 지연 또는 상태 변경 ['SELECT', 'HOLD']
+release_accepted 결과 미확인 완료 조건 불일치 ['SELECT', 'RELEASE']
+hold_then_release 결과 미확인 완료 조건 불일치 ['SELECT', 'HOLD', 'RELEASE']
+boundary_ok 시험 완료 · 정지 확인 이제 키를 놓아도 돼. 이번 회차는 끝났어. ['SELECT', 'HOLD']
+boundary_expired 결과 미확인 마지막 응답 확인 시간 초과 ['SELECT', 'HOLD']
+wrong_session 연결 종료 정지 미확인 · 자동 재개 없음 ['SELECT', 'HOLD']
+ticket 결과 미확인 완료 조건 불일치 ['SELECT', 'HOLD']
+sides 결과 미확인 완료 조건 불일치 ['SELECT', 'HOLD']
+wrong_state_sel 결과 미확인 응답이 이번 회차와 일치하지 않아. ['SELECT', 'HOLD']
+OK check_finish
+ACK 120 ms 시험 완료 · 정지 확인 18 transitions
+HOLD 60 ms 보드 완료 · 정지 확인 18 transitions
+RELEASE 120 ms 보드 완료 · 정지 확인 18 transitions
+EXPIRED 120 ms 중단 · 정지 확인 18 transitions
+OK check_finish_pair
+hold rejected after PASS, finished_sel 1 no extra PWM
+release rejected after PASS, finished_sel 1 no extra PWM
+selection rejected after PASS, finished_sel 0 no extra PWM
+skip rejected after PASS, finished_sel 0 no extra PWM
+ticket rejected after PASS, finished_sel 0 no extra PWM
+OK check_finish_board
+1 wrong_side ['LEFT', 'RELEASE']
+1 wrong_pwm ['LEFT', 'RELEASE']
+1 idle_speed ['LEFT', 'RELEASE']
+1 opposite ['LEFT', 'RELEASE']
+2 wrong_side ['RIGHT', 'RELEASE']
+2 wrong_pwm ['RIGHT', 'RELEASE']
+2 idle_speed ['RIGHT', 'RELEASE']
+2 opposite ['RIGHT', 'RELEASE']
+OK check_target
+run02.jsonl.gz ABORTED 중단 · 정지 확인 왼쪽 회전 멈춤 · 엔코더 next_hidden False arm_locked True
+run03.jsonl.gz UNCONFIRMED 정지 미확인 오른쪽 회전 멈춤 · 엔코더 · 정지 근거 부족 · 재시도 금지 next_hidden True arm_locked True
+OK check_stop_replay
+fresh 준비 가능 one mock connection, HELLO only
+no_state_1999 상태 대기 one mock connection, HELLO only
+no_state_2000 연결 종료 one mock connection, HELLO only
+only_legacy_tel 연결 종료 one mock connection, HELLO only
+closed 연결 종료 one mock connection, HELLO only
+error 연결 종료 one mock connection, HELLO only
+different_session 연결 종료 one mock connection, HELLO only
+offline 연결 종료 one mock connection, HELLO only
+hidden_page 연결 종료 one mock connection, HELLO only
+OK check_next_screen
+accepted 중단 · 정지 확인 왼쪽 회전 멈춤 · 엔코더 ['LEFT', 'HOLD']
+terminal_first 중단 · 정지 확인 왼쪽 회전 멈춤 · 엔코더 ['LEFT', 'HOLD']
+rejected 결과 미확인 요청 거절 또는 응답 형식 오류 ['LEFT', 'HOLD', 'RELEASE']
+accepted 중단 · 정지 확인 오른쪽 회전 멈춤 · 엔코더 ['RIGHT', 'HOLD']
+terminal_first 중단 · 정지 확인 오른쪽 회전 멈춤 · 엔코더 ['RIGHT', 'HOLD']
+rejected 결과 미확인 요청 거절 또는 응답 형식 오류 ['RIGHT', 'HOLD', 'RELEASE']
+OK check_abort_reply
+bench02.jsonl.gz ABORTED 16:58:43.587 1.009s stop_rows 14 levels -
+bench03.jsonl.gz ABORTED 17:03:33.168 1.029s stop_rows 14 levels -
+bench04.jsonl.gz ABORTED 17:13:23.602 1.021s stop_rows 14 levels 54
+bench05.jsonl.gz ABORTED 17:17:45.462 1.020s stop_rows 14 levels 48
+bench06.jsonl.gz ABORTED 17:20:09.475 1.020s stop_rows 14 levels 45
+bench07.jsonl.gz ABORTED 17:25:12.743 1.030s stop_rows 14 levels 40
+bench08.jsonl.gz ABORTED 17:28:56.126 1.017s stop_rows 14 levels 53
+bench09.jsonl.gz ABORTED 17:31:16.499 1.014s stop_rows 13 levels 52
+bench10.jsonl.gz ABORTED 17:33:09.630 1.019s stop_rows 13 levels 47
+bench11.jsonl.gz ABORTED 17:37:37.574 1.030s stop_rows 14 levels 40
+left.jsonl.gz ABORTED 18:21:45.030 1.020s stop_rows 14 levels 49
+Preserved 428 full steps and 152 stop rows
+Three UNCONFIRMED records, WAIT and previous ABORTED kept open
+52 PASS replay with target=0 added
+Mock transport: one connection, HELLO only, ticket removed, last row saved, closed
+No early close: prior result, no STOPPING, short tail, varying counts and 22 changed fields
+Local status: complete records only, old data, boot change, stale telemetry
+Two established connections refused locally, one allowed in mock
+OK check_observe_trial

@@ -1,0 +1,9 @@
+Host pair only, GCC C11 + UBSan. Expected outcomes matched: 120/120
+P trials completed: 62, matched DRIVE/TEL pairs: 434
+Fixed duty controls completed: 4
+Refused before UART: 12, stopped after cancellation: 39, stop unconfirmed: 3
+Additional two-run sequences, no reboot: 6/6
+Synthetic counters and time. No sockets, devices, MCU builds or firmware writes.
+70 host pair: 36 normal, 18 restart, 36 fault cases OK
+Chrome/159.0.8154.58 27 offline page checks OK
+Applied source hashes 6/6. Timing cases 42/42. Matching archived CSVs 6/6.

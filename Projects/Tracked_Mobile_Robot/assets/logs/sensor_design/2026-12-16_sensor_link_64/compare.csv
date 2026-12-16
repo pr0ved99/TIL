@@ -1,0 +1,4 @@
+source,first_tel,on1,on5,on10,delta_500ms,first_off,delta_after_off,at_first_zero,off_to_zero_ms
+54/board/bench06,15536,8,231,519,288,560,0,560,200
+59/left_forward/observer,4187,7,228,540,312,590,2,592,200
+64/observer,15640,8,221,499,278,541,-2,539,200

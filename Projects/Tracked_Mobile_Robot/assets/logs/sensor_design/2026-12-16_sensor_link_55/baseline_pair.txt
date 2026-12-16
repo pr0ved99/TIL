@@ -1,0 +1,6 @@
+hold (q, aborted_sel) [(17, None)] 결과 미확인 -> 결과 미확인 [-93, -92, 0]
+release (q, aborted_sel) [(17, None)] 결과 미확인 -> 결과 미확인 [-93, -92, 0]
+selection (q, aborted_sel) [(17, None)] 결과 미확인 -> 결과 미확인 [-93, -92, 0]
+ticket (q, aborted_sel) [(17, None)] 결과 미확인 -> 결과 미확인 [-93, -92, 0]
+skip (q, aborted_sel) [(18, None)] 결과 미확인 -> 결과 미확인 [-93, -92, 0]
+both (q, aborted_sel) [(17, None), (18, None)] 결과 미확인 -> 결과 미확인 [-93, -92, 0]

@@ -1,8 +1,14 @@
-# SENSOR-LINK-54 · 첫 회전 탐색의 PC 검사
+# SENSOR-LINK-54 · 공중 감속 실측과 후진 탐색 검사
 
-[검증 56과 8회 실물 계획](../../../../docs/verification/56_Reverse_Search_2026-12-16_ko.md) · [검사 실행 방법](../../../../03_Firmware/tests/duty_bench_candidate/README.md) · [판정 그림](../../../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_54_ko.pdf)
+[실측 비교 PDF](board/duty_54_board_ko.pdf) · [시험별 원본과 분석](board/README.md)
 
-**두 보드에는 53회차가 설치돼 있다.** 54회차의 모터 구동 자료는 아직 없다.
+공중에서 한쪽씩 감속한 8회에서 마지막으로 1초간 회전을 유지한 듀티는 좌·우 순으로 전진 4.7%·5.3%, 후진 4.8%·5.4%였다. 정지 후 재출발은 전진 5.6%·6.1%, 후진 4.9%·6.1%까지 확인했다. 후진 증가 시험은 좌우 모두 −40‰에서 작은 움직임이 발생해 중단됐다. 사용자 선택에 따라 전진·후진 모두 100→40‰ 감속으로 비교했다.
+
+## 빌드 전 PC 검사
+
+[검증 56과 실측 결과](../../../../docs/verification/56_Reverse_Search_2026-12-16_ko.md) · [검사 실행 방법](../../../../03_Firmware/tests/duty_bench_candidate/README.md) · [판정 그림](../../../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_54_ko.pdf)
+
+아래 표는 54회차 설치 전 PC에서 확인한 항목이다. 실물 기록은 board 폴더에 따로 보존했다.
 
 | 근거 | 내용 |
 |---|---|
@@ -16,4 +22,4 @@
 
 수정 후 32 + 137 = **169건이 예상과 일치**했다. 중단이나 정지 미확인을 기대한 결함 주입도 포함한다. 출력의 PASS는 모든 단계가 회전했다는 뜻으로 해석하지 않는다. 예를 들어 seek_retry는 61단계 중 58회 회전, 3회 미출발이다. seek_none은 61개를 기록하고 no_start로 끝난다.
 
-[소스 지문](sources.sha256)은 프로젝트 최상위에서 확인한다. [자료 지문](evidence.sha256)은 이 폴더에서 확인한다. 실물 빌드와 전기적 측정은 하지 않았다.
+[소스 지문](sources.sha256)은 프로젝트 최상위에서 확인한다. [자료 지문](evidence.sha256)은 이 폴더에서 확인한다. 두 보드 빌드와 공중 실측은 별도 기록이며 이번에 전류를 측정하지 않았다.
