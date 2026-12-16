@@ -2,6 +2,8 @@
 
 ## 12/17 · SENSOR-LINK-70 · 두 궤도 속도 보정
 
+[노션 교과서 · 같은 목표인데 왜 좌우 PWM은 다를까?](https://app.notion.com/p/438a7326f87b81dea5e3dfcc9f6ad3ec)
+
 [두 보드 변경점](Speed_Control_70_ko.md) · [비교 PDF](Speed_70_ko.pdf) · [검증 57](../../docs/verification/57_Speed_Control_Build_2026-12-17_ko.md)
 
 70회차는 STM32·ESP32 모두 소스 반영과 사용자 빌드를 마쳤다. 새 버전 플래시·구동은 미확인이다. 마지막으로 확인한 설치판은 STM32 54회차와 ESP32 62회차(화면 55)다.
