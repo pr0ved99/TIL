@@ -1,0 +1,3 @@
+tracks,case,chunk,select_ms,phase,reason,window,left,right,on_step,off_step,final_pwm,index,old
+12,mixed,64,860,ABORTED,stm_rejected,,0,0,,,0/0,0,uart_mvp_protocol.c
+12,mixed,64,860,IDLE,,,0,0,,,0/0,0,wifi_link_main.c

@@ -1,0 +1,3 @@
+mode,phase,updates,first_changed,change_span_ms,total_left,total_right,mean_left,mean_right,mae,mean_gap
+OFF,PASS,47,16:40:28.964,5000,1660,1283,315.25,242.0,40.625,73.75
+P,ABORTED,4,16:41:06.489,800,285,250,,,,

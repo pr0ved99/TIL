@@ -1,0 +1,14 @@
+mode,goal,action,board,window,reason,updates,final_zero
+PI,500,normal,PASS,시험 완료 · 정지 확인,이제 키를 놓아도 돼. 이번 회차는 끝났어.,47,True
+PI,500,keyup,ABORTED,중단 · 정지 확인,W 키 해제 · 출력 0 확인,40,True
+PI,500,space,ABORTED,중단 · 정지 확인,다른 키 입력 · 출력 0 확인,40,True
+PI,500,blur,ABORTED,중단 · 정지 확인,창 전환 · 출력 0 확인,40,True
+PI,500,stop_tel_lost,UNCONFIRMED,정지 미확인,정지 근거 부족 · 재시도 금지,47,True
+PI,500,changed_goal,ABORTED,결과 미확인,"보정 방식, 목표 속도 또는 보고 순번이 달라.",40,True
+PI,500,changed_mode,ABORTED,결과 미확인,"보정 방식, 목표 속도 또는 보고 순번이 달라.",40,True
+PI,500,extra_count,ABORTED,결과 미확인,"보정 방식, 목표 속도 또는 보고 순번이 달라.",40,True
+PI,500,lost_count,ABORTED,결과 미확인,"보정 방식, 목표 속도 또는 보고 순번이 달라.",40,True
+PI,500,reverse_output,ABORTED,중단 · 정지 확인,상태 또는 출력 확인 실패 · 출력 0 확인,40,True
+PI,500,cap_missing,ABORTED,결과 미확인,10% 출력 횟수가 보고와 맞지 않아.,40,True
+PI,500,cap_excess,ABORTED,결과 미확인,10% 출력 횟수가 보고와 맞지 않아.,40,True
+PI,500,cap_decrease,ABORTED,결과 미확인,10% 출력 횟수가 보고와 맞지 않아.,40,True

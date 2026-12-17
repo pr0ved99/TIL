@@ -1,0 +1,40 @@
+mode,case,parsed,queued,phase,reports,reason,usb_why,hold_ms,zero_ms,pwm40,integral40
+OFF,full,0,0,PASS,47,,,0,6338,"(70, 70)","(0, 0)"
+OFF,one,0,0,PASS,47,,,0,6338,"(70, 70)","(0, 0)"
+OFF,both,0,0,PASS,47,,,0,6338,"(70, 70)","(0, 0)"
+OFF,two,47,1,PASS,47,,,1,6338,"(70, 70)","(0, 0)"
+OFF,late,47,0,PASS,47,,,1,6338,"(70, 70)","(0, 0)"
+OFF,cancel,0,0,ABORTED,39,bad_tel,,,5598,,
+OFF,two_veto,47,1,ABORTED,39,rx_update,prefix,,5598,,
+OFF,two_corrupt,47,1,ABORTED,39,rx_update,prefix,,5598,,
+OFF,late_wait2,47,0,PASS,47,,,2,6338,"(70, 70)","(0, 0)"
+OFF,late_wait3,47,0,PASS,47,,,3,6338,"(70, 70)","(0, 0)"
+OFF,late_wait4,47,0,PASS,47,,,4,6338,"(70, 70)","(0, 0)"
+OFF,late_wait5,47,0,PASS,47,,,5,6338,"(70, 70)","(0, 0)"
+OFF,late_wait6,47,0,ABORTED,39,rx_update,timeout,,5604,,
+P,full,0,0,PASS,47,,,0,6338,"(71, 70)","(0, 0)"
+P,one,0,0,PASS,47,,,0,6338,"(71, 70)","(0, 0)"
+P,both,0,0,PASS,47,,,0,6338,"(71, 70)","(0, 0)"
+P,two,47,1,PASS,47,,,1,6338,"(71, 70)","(0, 0)"
+P,late,47,0,PASS,47,,,1,6338,"(71, 70)","(0, 0)"
+P,cancel,0,0,ABORTED,39,bad_tel,,,5598,,
+P,two_veto,47,1,ABORTED,39,rx_update,prefix,,5598,,
+P,two_corrupt,47,1,ABORTED,39,rx_update,prefix,,5598,,
+P,late_wait2,47,0,PASS,47,,,2,6338,"(71, 70)","(0, 0)"
+P,late_wait3,47,0,PASS,47,,,3,6338,"(71, 70)","(0, 0)"
+P,late_wait4,47,0,PASS,47,,,4,6338,"(71, 70)","(0, 0)"
+P,late_wait5,47,0,PASS,47,,,5,6338,"(71, 70)","(0, 0)"
+P,late_wait6,47,0,ABORTED,39,rx_update,timeout,,5604,,
+PI,full,0,0,PASS,47,,,0,6338,"(62, 80)","(-9000000, 10000000)"
+PI,one,0,0,PASS,47,,,0,6338,"(62, 80)","(-9000000, 10000000)"
+PI,both,0,0,PASS,47,,,0,6338,"(62, 80)","(-9000000, 10000000)"
+PI,two,47,1,PASS,47,,,1,6338,"(62, 80)","(-9000000, 10000000)"
+PI,late,47,0,PASS,47,,,1,6338,"(62, 80)","(-9000000, 10000000)"
+PI,cancel,0,0,ABORTED,39,bad_tel,,,5598,,
+PI,two_veto,47,1,ABORTED,39,rx_update,prefix,,5598,,
+PI,two_corrupt,47,1,ABORTED,39,rx_update,prefix,,5598,,
+PI,late_wait2,47,0,PASS,47,,,2,6338,"(62, 80)","(-9000000, 10000000)"
+PI,late_wait3,47,0,PASS,47,,,3,6338,"(62, 80)","(-9000000, 10000000)"
+PI,late_wait4,47,0,PASS,47,,,4,6338,"(62, 80)","(-9000000, 10000000)"
+PI,late_wait5,47,0,PASS,47,,,5,6338,"(62, 80)","(-9000000, 10000000)"
+PI,late_wait6,47,0,ABORTED,39,rx_update,timeout,,5604,,

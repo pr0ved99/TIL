@@ -1,0 +1,5 @@
+c74352699cd0958c3cd3d98377b13e75238459176a1735c55db4f36dc5ca7d0b  03_Firmware/stm32_uart_mvp/Debug/stm32_uart_mvp.elf
+c27ecddefd6d174ce0d8ec68cd1acca1bc1ec0346466a809be08e960117cffc3  ~/.cache/tmr/esp32_wifi_link/build/esp32_wifi_link.bin
+1e17a2eaf6386eb5edc8569dc42139a9c9c79f349cfe689dae15872904957ae6  03_Firmware/stm32_uart_mvp/Debug/Core/Src/uart_mvp_protocol.o
+2287700b19f2a85147f47f4ee6b4175c0f4baa8053cac6140c46919e3eb1a970  03_Firmware/stm32_uart_mvp/Debug/Core/Src/speed_controller.o
+0929882e44847001c3bee008dc74de083640bd1fc390320a11bb4b6fd2043564  ~/.cache/tmr/esp32_wifi_link/build/esp-idf/main/CMakeFiles/__idf_main.dir/wifi_link_main.c.obj

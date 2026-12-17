@@ -1,0 +1,11 @@
+{
+  "reason": "owner_closed",
+  "inputs": 1,
+  "commands": 1,
+  "different": 0,
+  "stop_ms": 5,
+  "start_host_ms": 25508777,
+  "replay": "REPLAY_REJECTED",
+  "final": "DISARMED",
+  "max_age_ms": 0
+}

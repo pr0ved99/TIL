@@ -1,0 +1,7 @@
+case,first_len,first_queued,second_len,second_queued,bytes_left,result,reports,reason,zero_step,usb_record
+full,0,0,,,52,PASS,47,,6338,
+one,47,1,0,0,52,PASS,47,,6338,
+both,46,2,0,0,52,PASS,47,,6338,
+two,46,1,47,1,53,ABORTED,39,rx_update,5598,"RX_UPDATE,arm=1615680111,t_ms=6600,reports=39,why=queued,len=47,queued=1,age_ms=0,held=0,waiting=0"
+late,47,0,,,53,PASS,47,,6338,
+cancel,47,1,0,0,52,ABORTED,39,bad_tel,5598,

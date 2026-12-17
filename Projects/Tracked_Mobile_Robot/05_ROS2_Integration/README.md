@@ -1,8 +1,8 @@
 # TMR ROS 2 시뮬레이션 인터페이스
 
-## 12/17 · [ROOM-02 실물 Nav2 첫 도착 계획](bench/nav2_first_goal/README.md)
+## 12/18 · [ROOM-02 실물 Nav2 첫 도착 계획](bench/nav2_first_goal/README.md)
 
-도착 1회와 취소 6회의 저장 명령을 PC에서 재현했다. 다음 PC 과제는 실시간 Nav2 속도 명령과 모의 수신기 연결이다. [70회차](../docs/verification/57_Speed_Control_Build_2026-12-17_ko.md)는 양쪽에 같은 속도를 지정하므로 회전을 위한 별도 좌우 목표는 후속 작업이다. 실물 목표 전송은 보류 중이다.
+[89회차](../assets/logs/sensor_design/2026-12-17_sensor_link_89/README.md)에서 실시간 Nav2 명령을 PC 모의 수신기에 연결했다. ROOM-02 가상 도착 오차는 2.82 cm였다. 취소 및 중단 상황에서 모의 출력이 0으로 돌아왔다. [105회차 공중 실측](../assets/logs/sensor_design/2026-12-18_sensor_link_105/README.md)에서 좌 500·우 320 CPS 감속 후 평균은 500.8·318.4 CPS였다. 12/21에는 우 280 미만인 8개 요청의 지속 시간을 검토한다. 실물 목표 전송은 닫아 두었다. [경로와 좌우 목표 속도 그래프](../assets/logs/sensor_design/2026-12-17_sensor_link_89/nav2_89_ko.pdf)
 
 ## 12/16 · SENSOR-LINK-54 · 출발 듀티와 주행 속도의 차이
 

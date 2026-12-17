@@ -1,0 +1,17 @@
+model,case,tau_ms,delay_ms,updates,stop_ms,reason,source_stop,source_reason,final_L,final_R,mae_L,mae_R
+bothF,arrive,150,0,132,13100,outside_model,13850,zero,0,0,6.5,5.76
+54F,arrive,150,0,139,13850,zero,13850,zero,0,0,3.57,6.17
+bothF,cancel,150,0,68,6723,cancel,6723,cancel,0,0,6.85,6.31
+54F,cancel,150,0,68,6723,cancel,6723,cancel,0,0,3.39,7.06
+bothF,cancel100,150,0,65,6472,cancel,6472,cancel,0,0,6.33,6.17
+54F,cancel100,150,0,65,6472,cancel,6472,cancel,0,0,3.42,7.2
+bothF,faults/duplicate,150,0,1,5,identity_or_age,5,identity_or_age,0,0,,
+54F,faults/duplicate,150,0,1,5,identity_or_age,5,identity_or_age,0,0,,
+bothF,faults/killed,150,0,1,5,owner_closed,5,owner_closed,0,0,,
+54F,faults/killed,150,0,1,5,owner_closed,5,owner_closed,0,0,,
+bothF,faults/reversal,150,0,1,5,opposite_track,5,opposite_track,0,0,,
+54F,faults/reversal,150,0,1,5,opposite_track,5,opposite_track,0,0,,
+bothF,faults/rival,150,0,1,4,identity_or_age,4,identity_or_age,0,0,,
+54F,faults/rival,150,0,1,4,identity_or_age,4,identity_or_age,0,0,,
+bothF,faults/silent,150,0,2,150,expired,152,expired,0,0,0,0
+54F,faults/silent,150,0,2,150,expired,152,expired,0,0,0,10

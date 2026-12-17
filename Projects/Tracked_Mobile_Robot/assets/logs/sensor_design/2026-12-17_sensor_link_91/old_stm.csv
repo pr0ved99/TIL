@@ -1,0 +1,5 @@
+tracks,case,chunk,select_ms,phase,reason,window,left,right,on_step,off_step,final_pwm,index
+FF,mixed,64,860,ABORTED,stm_rejected,,0,0,,,0/0,0
+RR,mixed,64,860,ABORTED,stm_rejected,,0,0,,,0/0,0
+RF,mixed,64,860,ABORTED,stm_rejected,,0,0,,,0/0,0
+FR,mixed,64,860,ABORTED,stm_rejected,,0,0,,,0/0,0

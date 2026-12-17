@@ -1,0 +1,10 @@
+{'incoming': 1481, 'moving': 844, 'would_be_close': 106, 'sent': 530}
+maximum sample age (ms) 50
+PASS: 7 saved streams, 4 interruption scenarios, 12 command pairs
+first: unequal track targets 36/36, final DISARMED 0/0
+phase28: unequal track targets 37/37, final DISARMED 0/0
+phase16: unequal track targets 45/45, final DISARMED 0/0
+phase04: unequal track targets 63/63, final DISARMED 0/0
+phase30: unequal track targets 80/81, final DISARMED 0/0
+phase22: unequal track targets 98/99, final DISARMED 0/0
+arrival: unequal track targets 169/169, final DISARMED 0/0

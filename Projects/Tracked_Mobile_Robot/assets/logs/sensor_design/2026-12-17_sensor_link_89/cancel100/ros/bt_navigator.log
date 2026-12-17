@@ -1,0 +1,20 @@
+[INFO] [1797509963.940389267] [bt_navigator]: 
+	bt_navigator lifecycle node launched. 
+	Waiting on external lifecycle transitions to activate
+	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[INFO] [1797509963.942424431] [bt_navigator]: Creating
+[INFO] [1797509964.461162309] [bt_navigator]: Configuring
+[INFO] [1797509964.470276781] [bt_navigator]: Creating navigator id navigate_to_pose of type nav2_bt_navigator::NavigateToPoseNavigator
+[INFO] [1797509967.531735684] [bt_navigator]: Activating
+[INFO] [1797509967.546756593] [bt_navigator]: Creating bond (bt_navigator) to lifecycle manager.
+[INFO] [1797509969.092679744] [bt_navigator]: Begin navigating from current location (0.19, 0.07) to (1.11, 0.12)
+[INFO] [1797509975.615082950] [bt_navigator]: [navigate_to_pose] [ActionServer] Client requested to cancel the goal. Cancelling.
+[INFO] [1797509975.615559137] [bt_navigator]: Goal canceled
+[INFO] [1797509980.007846603] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [1797509980.007959035] [bt_navigator]: Running Nav2 LifecycleNode rcl preshutdown (bt_navigator)
+[INFO] [1797509980.008037202] [bt_navigator]: Deactivating
+[INFO] [1797509980.008070665] [bt_navigator]: Destroying bond (bt_navigator) to lifecycle manager.
+[INFO] [1797509980.018287152] [bt_navigator]: Cleaning up
+[INFO] [1797509980.037282038] [bt_navigator]: Completed Cleaning up
+[INFO] [1797509980.037426881] [bt_navigator]: Destroying bond (bt_navigator) to lifecycle manager.
+[INFO] [1797509980.041081215] [bt_navigator]: Destroying

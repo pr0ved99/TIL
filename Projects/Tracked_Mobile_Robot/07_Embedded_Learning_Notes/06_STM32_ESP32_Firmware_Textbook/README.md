@@ -1,6 +1,12 @@
 # STM32·ESP32 로봇 펌웨어 교과서
 
-## 12/17 · SENSOR-LINK-70 · 두 궤도 속도 보정
+## 12/18 · SENSOR-LINK-105 · 좌우 독립 PI 전진 완료
+
+[검증 58](../../docs/verification/58_Independent_PI_2026-12-18_ko.md) · [소스 위치와 원본](../../assets/logs/sensor_design/2026-12-18_sensor_link_105/README.md) · [실측 그래프 PDF](../../assets/logs/sensor_design/2026-12-18_sensor_link_105/speed105.pdf)
+
+104회차 전용 메뉴에서 STM32가 왼쪽 목표를 500 CPS로 두고 오른쪽 목표만 보정마다 15씩 320까지 낮춘다. ESP32는 목표와 순번을 대조한다. 105회차는 공중 전진 5초, 9% 출발, 10% 상한으로 47회 보고와 정지 확인을 마쳤다. 70회차 설명·비교 PDF와 PC 검사 결과는 당시 버전 기준이다.
+
+## 12/17 당시 · SENSOR-LINK-70 · 두 궤도 속도 보정
 
 [노션 교과서 · 같은 목표인데 왜 좌우 PWM은 다를까?](https://app.notion.com/p/438a7326f87b81dea5e3dfcc9f6ad3ec)
 

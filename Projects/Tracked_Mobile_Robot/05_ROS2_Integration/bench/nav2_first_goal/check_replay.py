@@ -3,6 +3,7 @@
 The archived receiver isolates the normal command modules. It does not
 exercise the installed duty-test firmware's command admission path.
 """
+from contextlib import contextmanager
 import csv
 from pathlib import Path
 import sys
@@ -25,13 +26,19 @@ def extract_parser(source, start, end):
     return extract(source, start, end)
 
 
-def check(output):
+@contextmanager
+def host_modules():
     # The current UART parser includes both headers. Copy them to the host
     # fixture without editing the source tree or the signed-off test archive.
     headers = [native.STM / "Inc" / h for h in ("duty_uart.h", "duty_trial.h")]
     with patch.object(native, "between", extract_parser), patch.object(
         native, "SOURCES", native.SOURCES + headers
     ):
+        yield
+
+
+def check(output):
+    with host_modules():
         replay.evaluate(output)
 
     for case in replay.CASES:

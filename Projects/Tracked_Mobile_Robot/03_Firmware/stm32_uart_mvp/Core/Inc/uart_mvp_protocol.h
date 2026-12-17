@@ -15,6 +15,9 @@ void uart_mvp_queue_gyro(const char *line, uint16_t length, uint32_t rx_ms);
 #endif
 #if TMR_DUTY_BENCH_ENABLED
 void uart_mvp_speed_snapshot(uint32_t sample, uint32_t tim3, uint32_t tim5);
+#if TMR_LINK_DIAGNOSTICS_ENABLED
+uint16_t uart_mvp_take_rx_trace(char *line, uint16_t capacity);
+#endif
 #endif
 void uart_mvp_set_encoder_sample(
     int32_t left_cps,

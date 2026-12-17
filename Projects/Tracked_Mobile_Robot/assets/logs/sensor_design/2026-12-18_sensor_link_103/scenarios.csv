@@ -1,0 +1,13 @@
+model,case,tau_ms,delay_ms,updates,stop_ms,reason,source_stop,source_reason,final_L,final_R,mae_L,mae_R
+bothF,arrive,50,0,135,13400,outside_model,13850,zero,0,0,6.86,6.69
+bothF,arrive,50,100,132,13100,outside_model,13850,zero,0,0,15.02,9.85
+bothF,arrive,150,0,132,13100,outside_model,13850,zero,0,0,6.5,5.76
+bothF,arrive,150,100,132,13100,outside_model,13850,zero,0,0,9.41,8.92
+bothF,arrive,300,0,132,13100,outside_model,13850,zero,0,0,6.53,5.87
+bothF,arrive,300,100,131,13000,outside_model,13850,zero,0,0,8.76,8.53
+54F,arrive,50,0,139,13850,zero,13850,zero,0,0,3.89,6.24
+54F,arrive,50,100,139,13850,zero,13850,zero,0,0,8.82,9.5
+54F,arrive,150,0,139,13850,zero,13850,zero,0,0,3.57,6.17
+54F,arrive,150,100,139,13850,zero,13850,zero,0,0,7.08,9.17
+54F,arrive,300,0,139,13850,zero,13850,zero,0,0,4.88,7.18
+54F,arrive,300,100,139,13850,zero,13850,zero,0,0,7.37,8.92

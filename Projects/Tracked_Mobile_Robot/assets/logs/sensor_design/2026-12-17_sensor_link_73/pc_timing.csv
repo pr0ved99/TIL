@@ -1,0 +1,10 @@
+test,mode,ack_ms,first_pwm_ms,diff_ms,phase,reason,changes,output_off
+steady,OFF,1935,2335,400,PASS,,47,True
+steady,P,1935,2335,400,PASS,,47,True
+steady,PI,1935,2335,400,PASS,,47,True
+ack_boundary,OFF,1936,2335,399,ABORTED,point_mismatch,0,True
+ack_boundary,P,1936,2335,399,ABORTED,point_mismatch,0,True
+ack_boundary,PI,1936,2335,399,ABORTED,point_mismatch,0,True
+rx_boundary,OFF,1935,2335,400,ABORTED,model_guard,0,True
+rx_boundary,P,1935,2335,400,ABORTED,model_guard,0,True
+rx_boundary,PI,1935,2335,400,ABORTED,model_guard,0,True

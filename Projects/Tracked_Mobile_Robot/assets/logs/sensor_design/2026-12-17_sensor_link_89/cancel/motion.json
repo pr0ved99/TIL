@@ -1,0 +1,35 @@
+{
+  "status": 5,
+  "seed": 2703,
+  "scans": 121,
+  "plans": 7,
+  "world_goal_cm": 48.261,
+  "min_gap_cm": 10.466,
+  "final_count": 228,
+  "gazebo_count": 228,
+  "zero_observations": 93,
+  "close_to_gz_zero_host_ms": 2.042,
+  "close_to_ros_zero_host_ms": 2.775,
+  "close_to_send_host_ms": 0.129,
+  "last_smooth_to_close_sim_ms": 16.0,
+  "delayed_blocked": 3,
+  "post_raw_source_host_ms": [],
+  "post_smooth_source_host_ms": [
+    26.47
+  ],
+  "post_smooth_rx_sim_ms": [
+    19.0
+  ],
+  "post_final_nonzero": 0,
+  "post_gazebo_nonzero": 0,
+  "cancel_sim_s": 4.534,
+  "max_extra_world_mm": 0.495,
+  "zero_sim_s": 9.108,
+  "drift_mm": 0.0,
+  "stop_samples": 59,
+  "peak_mps": 0.1,
+  "peak_radps": 0.0344623,
+  "no_post_request_motion_command": true,
+  "cancel_to_zero_ms": 2.0,
+  "cancel_to_still_sample_ms": 40.0
+}

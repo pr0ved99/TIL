@@ -1,6 +1,26 @@
 # Tracked Mobile Robot Project Memory
 
-## 12/17 · SENSOR-LINK-70 · 빌드 확인과 다음 비교
+## 12/18 · SENSOR-LINK-105 · 좌우 독립 PI 전진 완료
+
+104회차 펌웨어를 두 보드에 적용했다. 105회차 공중 전진 5초에서 좌 500·우 320 CPS로 목표를 나눴고 감속 후 2.5초 평균은 좌 500.8·우 318.4 CPS였다. 지면 정지 거리와 실물 Nav2 도착은 미확인이다.
+
+12/18~19 예정 작업은 비우고 20일 일요일 휴식도 유지한다. 21일에 ROOM-02 후반 저속 요청 8건과 PCB 1호 검수부터 재개한다. PCB 첫 보드 판정은 12/24로 조정했다. 실물 Nav2 도착 후 D항 도입을 판단한다. 104회차 직접 수정과 모의시험 생략은 해당 회차에 한한다.
+
+[검증 58](docs/verification/58_Independent_PI_2026-12-18_ko.md) · [일자별 계획](docs/plans/2026-11-27_TMR_Daily_Plan_ko.md) · [실측 그래프 PDF](assets/logs/sensor_design/2026-12-18_sensor_link_105/speed105.pdf)
+
+## 12/17 · SENSOR-LINK-71 · 전진 비교와 후진 출발 확인
+
+[실물 비교](assets/logs/sensor_design/2026-12-17_sensor_link_71/after_fix/README.md) · [전진 그래프](assets/logs/sensor_design/2026-12-17_sensor_link_71/after_fix/speed_comparison_ko.pdf) · [구간별 기록](assets/logs/sensor_design/2026-12-17_sensor_link_71/after_fix/intervals.csv)
+
+사용자가 STM32의 같은 시각 보고를 피하는 수정안을 적용하고 다운로드했다. ESP32는 70회차다. 공중 전진 300 CPS에서 OFF·P·PI 모두 보고 7회·2/2로 끝났다. USB 후반 약 0.5초에서 평균 절대 오차는 각각 35.0·30.9·15.0 CPS였다. 각 1회 측정이다. 후진 OFF는 첫 중단 뒤 15시 38분에 7회·2/2로 완료했다.
+
+오른쪽이 후진 출발 직후 멎은 구간이 있어 구동부 간섭과 출발 재현성을 먼저 확인한다. 후진 P·PI는 보류했다. 사용자 종료 보고는 S0 잠금·S1 OFF·LiPo 분리이며 재잠금 후 서로 다른 상태 20건 모두 비상정지·좌우 출력 및 속도 0이었다.
+
+## 12/17 · 공중 시험 준비와 종료 보고
+
+같은 배선과 시험 구성에서 사용자의 “S0 잠금·S1 OFF” 보고는 LiPo 분리까지, “다시 연결해 준비 완료” 보고는 B2와 S2까지 마쳤다는 뜻으로 받는다. 전원과 스위치 단계를 하나씩 다시 묻거나 반복하도록 하지 않는다. 사용자 보고와 센서 확인을 구분한다. 무응답으로 조작을 추정하지 않는다. 기록과 보고가 충돌하거나 이상이 있으면 필요한 차이만 확인한다.
+
+## 12/17 · SENSOR-LINK-70 · 당시 기록 · 빌드 확인과 다음 비교
 
 [두 보드 변경점](07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Speed_Control_70_ko.md) · [비교 PDF](07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Speed_70_ko.pdf) · [검증 57](docs/verification/57_Speed_Control_Build_2026-12-17_ko.md)
 

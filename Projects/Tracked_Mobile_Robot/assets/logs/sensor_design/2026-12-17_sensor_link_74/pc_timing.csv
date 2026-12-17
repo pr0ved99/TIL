@@ -1,0 +1,5 @@
+pm,case,ack,point,gap,simulated_output_ms,phase,index,reason
+70,steady,1935,2335,400,998,PASS,2,
+70,ack_boundary,1936,2335,399,7,ABORTED,0,point_mismatch
+90,steady,1935,2335,400,998,PASS,2,
+90,ack_boundary,1936,2335,399,7,ABORTED,0,point_mismatch

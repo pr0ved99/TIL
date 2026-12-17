@@ -17,14 +17,15 @@ static bool valid_gain(uint16_t k)
            k == 100 || k == 150 || k == 200 || k == 300;
 }
 
-/* Inverse of the two independent "base/all" fits from 66. Keep 0.001
- * permille until AFTER adding the correction. Reject untested targets. */
+/* 280..320 use the fits from 66. At +500 use the 90 permille bench
+ * starting point, without extrapolating the low-speed fit. */
 static int32_t base_milli(int32_t target)
 {
     switch (target) {
     case  280: return 66323;
     case  300: return 68349;
     case  320: return 70376;
+    case  500: return 90000;
     case -280: return 68228;
     case -300: return 70531;
     case -320: return 72833;
@@ -172,22 +173,33 @@ static p67_result_t reset70(control70_t *ctl, p67_status_t status)
     return zero(status);
 }
 
-static p67_result_t finish70(control70_t *ctl, int32_t goal, int32_t left, int32_t right,
-                             uint32_t dt, uint16_t cap, p67_result_t out)
+static p67_result_t finish_targets(control70_t *ctl, int32_t goal, int32_t right_goal,
+                                   int32_t left, int32_t right, uint32_t dt,
+                                   uint16_t cap, p67_result_t out)
 {
     if (out.status != P67_COMPUTED) return reset70(ctl, out.status);
     if (dt < WINDOW_MS || dt > WINDOW_MS + FRESH_MS) return reset70(ctl, P67_SAMPLE);
-    if (ctl->mode != MODE70_PI) return out;
+    if (ctl->mode != MODE70_PI && ctl->mode != MODE104_SPLIT) return out;
 
-    /* P67 has checked motion, base, direction and cap, including rejecting a
-     * nonpositive P request. The I term must never mask such a rejection. */
+    /* Only the dedicated ramp interpolates the two forward base outputs.
+     * Keep the ordinary discrete target whitelist unchanged. */
+    int32_t base = base_milli(goal);
+    int32_t right_base = base;
+    if (ctl->mode == MODE104_SPLIT) {
+        if (goal != 500 || right_goal < 320 || right_goal > 500)
+            return reset70(ctl, P67_CONFIG);
+        right_base = base_milli(320) +
+            ((base - base_milli(320)) * (right_goal - 320) + 90) / 180;
+    }
     const int dir = goal > 0 ? 1 : -1;
     const int32_t speed[2] = {left, right};
     const int64_t ceiling = (int64_t)cap * SCALE;
     int32_t next[2];
     for (unsigned i=0; i<2; ++i) {
-        int64_t error = ((int64_t)goal - speed[i]) * dir;
-        int64_t p = (base_milli(goal) + error * gain70(ctl->mode)) * 1000;
+        int64_t error = ((int64_t)(i ? right_goal : goal) - speed[i]) * dir;
+        int64_t p = ((i ? right_base : base) + error * gain70(ctl->mode)) * 1000;
+        /* Check the actual side target before I can mask a nonpositive P. */
+        if (p < SCALE/2) return reset70(ctl, P67_NONPOSITIVE);
         int64_t integral = ctl->integral[i];
         int64_t proposed = integral + KI_MILLI * error * dt;
         if (proposed > I_LIMIT) proposed = I_LIMIT;
@@ -206,11 +218,19 @@ static p67_result_t finish70(control70_t *ctl, int32_t goal, int32_t left, int32
     return out;
 }
 
+static p67_result_t finish70(control70_t *ctl, int32_t goal, int32_t left, int32_t right,
+                             uint32_t dt, uint16_t cap, p67_result_t out)
+{
+    return finish_targets(ctl, goal, goal, left, right, dt, cap, out);
+}
+
 p67_result_t update70(p67_loop_t *loop, control70_t *ctl, int32_t goal,
                       const duty_input_t *in, p67_clock_t clock, uint32_t now)
 {
     if (!loop) return reset70(ctl, P67_CONFIG);
-    if (!ctl || !name70(ctl->mode) || loop->config.kp_milli != gain70(ctl->mode))
+    if (!ctl || !name70(ctl->mode) || ctl->mode == MODE104_SPLIT ||
+        (goal == 500 && ctl->mode != MODE70_PI) ||
+        loop->config.kp_milli != gain70(ctl->mode))
         return loop->result = reset70(ctl, P67_CONFIG);
 
     uint32_t previous = loop->window_ms;
@@ -219,6 +239,26 @@ p67_result_t update70(p67_loop_t *loop, control70_t *ctl, int32_t goal,
     if (checked.status != P67_COMPUTED) return reset70(ctl, checked.status);
     loop->result = finish70(ctl, goal, in->cps[0], in->cps[1],
                             loop->window_ms - previous, loop->config.cap_pm, checked);
+    return loop->result;
+}
+
+p67_result_t update_split104(p67_loop_t *loop, control70_t *ctl, unsigned committed,
+                             const duty_input_t *in, p67_clock_t clock, uint32_t now)
+{
+    if (!loop) return reset70(ctl, P67_CONFIG);
+    if (!ctl || ctl->mode != MODE104_SPLIT || loop->config.kp_milli != gain70(ctl->mode)
+        || loop->config.cap_pm != MAX_PM || loop->direction != 1)
+        return loop->result = reset70(ctl, P67_CONFIG);
+
+    /* The common guard verifies both encoders and the previous output.
+     * Its provisional P values never reach the driver. */
+    uint32_t previous = loop->window_ms;
+    p67_result_t checked = p67_update(loop, 500, in, clock, now);
+    if (checked.status == P67_HOLD) return checked;
+    if (checked.status != P67_COMPUTED) return reset70(ctl, checked.status);
+    loop->result = finish_targets(ctl, 500, right_goal104(committed + 1U),
+                                  in->cps[0], in->cps[1], loop->window_ms - previous,
+                                  loop->config.cap_pm, checked);
     return loop->result;
 }
 

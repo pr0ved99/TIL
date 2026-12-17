@@ -1,0 +1,21 @@
+080099b8 <uart_mvp_process>:
+ 80099ce:	f7ff ff33 	bl	8009838 <process_rx85>
+ 80099ec:	f7ff f9f0 	bl	8008dd0 <preview_poll>
+ 8009a92:	f7fc fee5 	bl	8006860 <send_tel>
+08009838 <process_rx85>:
+ 8009842:	f7fd f959 	bl	8006af8 <estop_enforce_latch>
+ 8009846:	f7fd f96b 	bl	8006b20 <command_timeout_enforce>
+ 8009864:	f7fa fa45 	bl	8003cf2 <ring_buffer_pop>
+08008314 <apply68>:
+ 8008406:	f7ff fed1 	bl	80081ac <rx_abort83>
+ 8008460:	f7ff fea4 	bl	80081ac <rx_abort83>
+ 8008496:	f7ff fec7 	bl	8008228 <keep_prefix87>
+ 80084ac:	f7ff fe7e 	bl	80081ac <rx_abort83>
+ 8008586:	f7fb f9bb 	bl	8003900 <motor_output_stop_all>
+ 8008674:	f7fb fa4c 	bl	8003b10 <motor_output_set_signed>
+08008dd0 <preview_poll>:
+ 8008eda:	f7ff fa1b 	bl	8008314 <apply68>
+ 8008ef0:	f7fe fcdc 	bl	80078ac <report69>
+ 8008f34:	f7fe fd0a 	bl	800794c <preview_ack>
+08008228 <keep_prefix87>:
+ 8008292:	f008 fbc1 	bl	8010a18 <memcmp>

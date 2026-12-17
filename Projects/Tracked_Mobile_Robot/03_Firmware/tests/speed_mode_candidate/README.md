@@ -1,5 +1,7 @@
 # SENSOR-LINK-70 · PC 검증과 교체본 생성
 
+> 이 폴더는 70회차 당시의 코드와 검사 기록이다. 현재 설치한 104회차와 105회차 실측은 [검증 58](../../../docs/verification/58_Independent_PI_2026-12-18_ko.md)을 참고한다.
+
 ## 반영한 소스 검사
 
 프로젝트 루트에서 `python3 -B 03_Firmware/tests/speed_mode_candidate/check_applied.py`를 실행한다. 변경 전 상태는 검사용 임시 폴더에서만 복원한다. 원본 해시 4개, 적용본 6개와 시험 결과표 6개를 대조한다. 실제 MCU를 빌드하거나 보드에 연결하지 않는다.

@@ -1,0 +1,7 @@
+goal,mode,pm,case,reports,phase,reason,pending,final_zero
+300,P,90,baseline,47,PASS,,,True
+300,P,90,guard,4,ABORTED,model_guard,PENDING step=2098 bytes=11,True
+280,P,70,baseline,47,PASS,,,True
+280,P,70,guard,4,ABORTED,model_guard,PENDING step=2098 bytes=11,True
+320,P,70,baseline,47,PASS,,,True
+320,P,70,guard,4,ABORTED,model_guard,PENDING step=2098 bytes=11,True

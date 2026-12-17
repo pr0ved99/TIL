@@ -1,0 +1,56 @@
+[사용자 결과 화면과 통신 기록]
+중단 · 정지 확인
+출력을 바꾸기 직전에 처리 중인 수신 데이터가 있어 중단
+보정 / 목표 속도 / 수신 기록
+P / 320 CPS / 보고 43회
+전환 순번
+1 / 2
+출발 단계 요청
++90‰
+완료한 출발 듀티
+—
+좌 / 우 CPS
+0 / 0
+좌 / 우 PWM
+0‰ / 0‰
+다음 시험 준비 화면
+---
+89643 ms  ACK q=45 accepted=true pass=0 abort=0 boot=99653793 session=1
+89643 ms  STOPPING sel=1 target=0 index=1 level=90 fresh=true PWM=69/74 CPS=330/280 rx_update owner=1 boot=99653793 session=1
+89704 ms  TX HOLD q=46 sel=1
+89764 ms  ACK q=46 accepted=true pass=0 abort=0 boot=99653793 session=1
+89823 ms  TX HOLD q=47 sel=1
+89883 ms  ACK q=47 accepted=true pass=0 abort=0 boot=99653793 session=1
+89953 ms  TX HOLD q=48 sel=1
+90013 ms  ACK q=48 accepted=true pass=0 abort=0 boot=99653793 session=1
+90063 ms  ABORTED sel=1 target=0 index=1 level=90 fresh=true PWM=0/0 CPS=0/0 rx_update owner=1 boot=99653793 session=1
+90064 ms  중단 · 정지 확인 · 출력을 바꾸기 직전에 처리 중인 수신 데이터가 있어 중단
+
+[사용자 확인 · 새 빌드 다운로드 후 두 번째 P]
+Run까지 했었고 혹시나해서 다시 Run하고 다시 진행했지만 결과는
+중단 · 정지 확인
+출력을 바꾸기 직전에 처리 중인 수신 데이터가 있어 중단
+보정 / 목표 속도 / 수신 기록
+P / 320 CPS / 보고 13회
+전환 순번
+1 / 2
+출발 단계 요청
++90‰
+완료한 출발 듀티
+—
+좌 / 우 CPS
+0 / 0
+좌 / 우 PWM
+0‰ / 0‰
+다음 시험 준비 화면
+8921 ms  ACK q=20 accepted=true pass=0 abort=0 boot=99653793 session=5
+8921 ms  STOPPING sel=1 target=0 index=1 level=90 fresh=true PWM=0/0 CPS=330/330 rx_update owner=5 boot=99653793 session=5
+8982 ms  TX HOLD q=21 sel=1
+9051 ms  ACK q=21 accepted=true pass=0 abort=0 boot=99653793 session=5
+9112 ms  TX HOLD q=22 sel=1
+9171 ms  ACK q=22 accepted=true pass=0 abort=0 boot=99653793 session=5
+9221 ms  ABORTED sel=1 target=0 index=1 level=90 fresh=true PWM=0/0 CPS=0/0 rx_update owner=5 boot=99653793 session=5
+9221 ms  중단 · 정지 확인 · 출력을 바꾸기 직전에 처리 중인 수신 데이터가 있어 중단
+
+[사용자 종료 확인]
+양쪽 정지·S0 잠금·S1 OFF·이상 없음

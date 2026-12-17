@@ -1,0 +1,11 @@
+{
+  "reason": "identity_or_age",
+  "inputs": 2,
+  "commands": 1,
+  "different": 0,
+  "stop_ms": 5,
+  "start_host_ms": 25506000,
+  "replay": "REPLAY_REJECTED",
+  "final": "DISARMED",
+  "max_age_ms": 1
+}

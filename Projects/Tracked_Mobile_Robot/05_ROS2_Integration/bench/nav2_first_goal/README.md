@@ -1,21 +1,32 @@
 # ROOM-02에서 실물 로봇으로 첫 목표에 도착하기
 
-2026-12-17 기준. 첫 목표는 사용자가 RViz에서 방 안쪽의 가까운 한 점을 지정하고, 실제 로봇이 스스로 이동해 그 지점에 멈추는 것이다. PCB 1장 검증은 병행한다. P 제어 전용 조종 화면과 추가 게인 비교는 뒤로 옮겼다.
+2026-12-18 기준. 첫 목표는 사용자가 RViz에서 방 안쪽의 가까운 한 점을 지정하고, 실제 로봇이 스스로 이동해 그 지점에 멈추는 것이다. PCB 1장 검증은 병행한다. P 제어 전용 조종 화면과 추가 게인 비교는 뒤로 옮겼다.
+
+[12/21 재개 일정](../../../docs/plans/2026-11-27_TMR_Daily_Plan_ko.md) · 12/18~20에 추가 작업을 배정하지 않는다.
 
 ## 지금 확인한 범위
+
+- [105회차 좌우 독립 PI 실측](../../../assets/logs/sensor_design/2026-12-18_sensor_link_105/README.md)에서 왼쪽은 500 CPS, 오른쪽은 500에서 320 CPS로 낮추도록 설정했다. 공중 전진 5초 중 첫 엔코더 변화 후 2.0~4.5초 평균은 좌 500.8·우 318.4 CPS였다. 보정 47회 중 양쪽 모두 10% 상한에 닿지 않았다. [실측 그래프](../../../assets/logs/sensor_design/2026-12-18_sensor_link_105/speed105.pdf)
+- [103회차 좌우 독립 PI 모의시험](../../../assets/logs/sensor_design/2026-12-18_sensor_link_103/README.md)에서 빠른 쪽을 500 CPS로 제한했을 때 필요한 최저 목표는 오른쪽 229.56 CPS였다. 0.1초에 15 CPS씩 낮춰 좌 500·우 320을 유지하는 계산은 12개 조건 모두 측정 자료 범위에 머물렀다. 우 230으로 낮추는 계산에는 동시 구동의 저속 자료가 부족했다. [경로와 감속 그래프](../../../assets/logs/sensor_design/2026-12-18_sensor_link_103/forward103.pdf)
+- [102회차 전진 PI 500 CPS 실측](../../../assets/logs/sensor_design/2026-12-18_sensor_link_102/README.md)에서 [101회차 소스](../../../assets/logs/sensor_design/2026-12-18_sensor_link_101/README.md)의 5초 시험을 완료했다. 가운데 4초 평균은 좌 507.5·우 500.25 CPS였고 47회 중 10% 도달은 좌 0회·우 1회였다. 공중에서 양쪽 목표가 같은 전진 1회다.
+- [100회차 공중 전진 실측](../../../assets/logs/sensor_design/2026-12-18_sensor_link_100/README.md)에서 [99회차](../../../docs/progress/2026-12-18_progress.md)의 12% 양쪽 전진 5초 요청을 완료했다. 가운데 4초 평균은 좌 856.25·우 698.25 CPS였다. 같은 구간의 100 ms별 최솟값은 좌 810·우 620 CPS였다. 양쪽 모두 후보 속도 500 CPS를 넘었다. 고정 출력에서의 속도를 측정한 회차다. 500 CPS를 목표로 둔 공중 PI 결과는 위의 102회차에서 확인했고, 지면에서 부하가 걸린 상태의 응답은 아직 측정하지 않았다.
+- [98회차 공중 전진](../../../assets/logs/sensor_design/2026-12-18_sensor_link_98/README.md)에서 양쪽 12%를 1초 요청했다. 후반 0.5초는 좌 870·우 562 CPS였다. [97회차 설치판](../../../assets/logs/sensor_design/2026-12-18_sensor_link_97/README.md)의 12% 메뉴는 양쪽 전진에만 쓴다. 전류와 지면 속도는 미측정이다.
+- [95회차 좌우 독립 PI 계산](../../../assets/logs/sensor_design/2026-12-17_sensor_link_95/README.md)은 저장된 명령을 PC에서 재생했다. 좌우 목표가 다른 172개에서 회전 방향을 유지했다. 첫 99개를 받은 뒤 7.977초에 느린 쪽이 설정한 범위 아래로 내려가 모의 출력을 껐다. [목표와 모의 응답 그래프](../../../assets/logs/sensor_design/2026-12-17_sensor_link_95/pair_pi_95_ko.pdf)
+- [89회차 실시간 연결](../../../assets/logs/sensor_design/2026-12-17_sensor_link_89/README.md)에서 ROOM-02 목표에 도착했고 가상 차체의 위치 오차는 2.82 cm였다. 도중 취소와 PC 중단 조건 5개에서 모의 출력이 0으로 돌아왔다. 별도 파이프로 받은 명령을 모의 수신기가 처리했고 Gazebo는 기존 속도 명령으로 움직였다. [도착 경로와 좌우 속도](../../../assets/logs/sensor_design/2026-12-17_sensor_link_89/nav2_89_ko.pdf)
+- [88회차 공중 전진](../../../assets/logs/sensor_design/2026-12-17_sensor_link_88/README.md)에서 PI의 좌우 평균 속도 차이는 7.25 CPS였다. 실시간 도착 경로의 이동 명령 172개는 전부 좌우 목표가 달랐다. 빠른 쪽을 320 CPS로 제한해 좌우 비율을 유지하면 71개에서 느린 쪽이 현재 시험 메뉴의 최솟값 280 CPS를 밑돈다.
 
 - [29회차](../../../assets/logs/sensor_design/2026-12-14_sensor_link_29/README.md)에서 가상 로봇은 중앙 목표에 3회 모두 도착했다. 평균 오차 2.85 cm는 가상 차체 중심 기준이다. 실제 출발 위치와 목표는 새로 잡는다.
 - [30회차](../../../assets/logs/sensor_design/2026-12-14_sensor_link_30/README.md)의 도착 1회와 취소 6회를 [31회차 PC 수신기](../../../assets/logs/sensor_design/2026-12-14_sensor_link_31/README.md)로 재생했다. 이동 입력 844개에서 명령 530개가 나왔다. 7회 모두 마지막에 DISARMED와 좌우 출력 0을 확인했다. 변환·수신 CSV 14개가 보관본과 바이트 단위로 일치했다.
 - [도착 주행](../../../assets/logs/sensor_design/2026-12-14_sensor_link_31/results/arrival/conversion.csv)의 명령 169개 모두 좌우 이론 목표 속도가 달랐다. 첫 명령은 왼쪽 33.835, 오른쪽 36.165 mm/s였다. [70회차 빌드](../../../docs/verification/57_Speed_Control_Build_2026-12-17_ko.md)는 공통 목표 하나를 받아 좌우 출력을 따로 보정한다. Nav2가 요청하는 방향 보정을 살리려면 양쪽 목표 속도를 독립적으로 다룰 수 있어야 한다.
-- 마지막으로 확인한 설치판은 공중 시험용이다. [ESP32](../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c)의 `preview_command_locked`는 일반 주행 요청에 `PREVIEW_ONLY`를 반환한다. [STM32](../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c)의 `preview_intercept`도 시험 절차 밖의 일반 주행을 차단한다. 위 PC 수신기는 일반 명령 처리 모듈을 분리해 실행한다. 실제 보드 연결과 실시간 ROS 전송은 검증하지 않았다.
+- 마지막으로 확인한 설치판은 공중 시험용이다. [ESP32](../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c)의 `preview_command_locked`는 일반 주행 요청에 `PREVIEW_ONLY`를 반환한다. [STM32](../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c)의 `preview_intercept`도 시험 절차 밖의 일반 주행을 차단한다. 위 PC 수신기는 일반 명령 처리 모듈을 분리해 실행한다. 실시간 ROS 명령을 실제 보드로 전송하는 경로는 여전히 닫혀 있다.
 
 ## 진행 순서
 
-1. **PC에서 Nav2 연결**　실시간 속도 명령을 모의 수신기로 보내고 좌우 목표 속도와 방향을 대조한다. 기존 변환에서 방향이 뒤집힐 수 있는 조합을 차단한다. 취소·명령 끊김·중복 제어·프로세스 종료 후 출력이 0이고 재연결만으로 주행이 재개되지 않는지 확인한다. 실제 보드 전송은 닫아 둔다.
+1. **좌우 목표 범위 정하기**　[도착 경로의 172개 이동 명령](../../../assets/logs/sensor_design/2026-12-18_sensor_link_98/route_limits.csv)을 좌우 같은 비율로 축소했을 때 상한 320 CPS에서는 71개, 상한 500 CPS에서는 8개가 하한 280 CPS를 밑돈다. 남은 [8개 저속 요청](../../../assets/logs/sensor_design/2026-12-18_sensor_link_101/below_280.csv)은 모두 경로 후반의 오른쪽이다. 공중에서 좌 500·우 320 CPS까지 한 번 확인했다. 다음은 오른쪽 목표를 320 아래로 낮출 때 회전을 유지할 수 있는 범위를 검토한다. 169번째 요청의 우 229.56 CPS는 80 ms 동안 지속되므로 그 속도를 길게 유지하는 시험과 경로 명령에 대한 응답을 구분한다. Nav2 실물 전송은 계속 차단한다.
 2. **실물 주행 준비**　PCB 조립·전원·채널과 배선 확인을 병행한다. 실제 제어 경로의 속도 응답과 정지 동작, ROOM-02 위치 추정과 센서 시각, 시뮬레이션 수용 조건을 확인한다. 신발장 단차 5 cm는 높이이고 표시한 가림막과 실제 바닥 경계는 다를 수 있다. 경계를 확인하고 감독하에 제한 구역에서 저속 수동 주행으로 실제 정지 거리를 측정한다.
 3. **첫 실물 도착**　정지 여유가 확보된 평지에서 거울과 단차를 피해 회전이 적은 짧은 경로를 고른다. 출발 전에 도착 허용 오차와 중단 조건을 정한다. Nav2 성공 상태, 실제 차체의 목표 오차, 좌우 출력·속도 0과 실제 정지를 함께 남긴다. 이후 취소·장애물·신호 유실을 포함한 정식 시연으로 확장한다.
 
-[통합 계획의 G4·G6 및 I03·R02~R05](../../../docs/plans/2026-11-18_Detailed_Design_to_Final_Completion_Plan_ko.md) · [PCB 12/23 및 정식 시연 2/12 기준일](../../../docs/plans/2026-11-27_TMR_Milestone_Deadlines_ko.md)
+[통합 계획의 G4·G6 및 I03·R02~R05](../../../docs/plans/2026-11-18_Detailed_Design_to_Final_Completion_Plan_ko.md) · [PCB 첫 판정 12/24 예정 및 정식 시연 2/12 기준일](../../../docs/plans/2026-11-27_TMR_Milestone_Deadlines_ko.md)
 
 ## PC 재현
 
@@ -24,3 +35,49 @@
 ```bash
 python3 -B 05_ROS2_Integration/bench/nav2_first_goal/check_replay.py
 ```
+
+### 103회차 좌우 독립 목표와 저속 구간 확인
+
+기존 측정 CSV와 저장된 명령으로 계산한다. 아래 출력 경로에는 새 모의 결과만 생성한다.
+
+```bash
+bench=05_ROS2_Integration/bench/nav2_first_goal
+out=$(mktemp -d)
+python3 -B "$bench/test_forward.py"
+python3 -B "$bench/replay_forward.py" "$out"
+python3 -B "$bench/plot_forward.py" "$out"
+```
+
+[전진 목표 계산](forward_pair.py) · [재생 코드](replay_forward.py) · [판정과 한계](../../../assets/logs/sensor_design/2026-12-18_sensor_link_103/README.md)
+
+### 95회차 좌우 목표 제어와 정지 재현
+
+저장된 89회차 명령과 66회차 공중 회전 모델을 읽는다. C 계산 대조에는 PC용 GCC를 쓴다. 이 검사는 ROS 노드나 USB를 열지 않는다.
+
+```bash
+bench=05_ROS2_Integration/bench/nav2_first_goal
+out=$(mktemp -d)
+python3 -B "$bench/test_pair_pi.py"
+python3 -B "$bench/replay_pair_pi.py" "$out"
+python3 -B "$bench/plot_pair_pi.py" "$out"
+```
+
+[계산 코드](pair_pi.py) · [단위 검사](test_pair_pi.py) · [모의 재생](replay_pair_pi.py) · [결과 해석과 한계](../../../assets/logs/sensor_design/2026-12-17_sensor_link_95/README.md)
+
+### 실시간 도착·취소·중단 검사
+
+프로젝트 루트에서 Jazzy 환경과 기존 ROOM-02 입력을 사용한다. 각 주행은 비어 있는 ROS 도메인 하나와 임시 Gazebo 파티션을 사용한다. 시작 전에 별도 로봇을 켜거나 연결할 필요가 없다. 30회차 출력 제어기가 최종 명령을 발행하는 시점에 [실행기](run_live.py)가 복사본을 [PC 수신기](live_receiver.py)에 보낸다. 저장된 경로를 읽어 이동 명령을 만들지 않는다.
+
+```bash
+bench=05_ROS2_Integration/bench/nav2_first_goal
+dds=05_ROS2_Integration/bench/encoder_odom/local_dds.py
+out=$(mktemp -d)
+ROS_DOMAIN_ID=105 python3 -B "$dds" python3 -B "$bench/run_live.py" arrive "$out/arrive"
+ROS_DOMAIN_ID=106 python3 -B "$dds" python3 -B "$bench/run_live.py" cancel "$out/cancel"
+ROS_DOMAIN_ID=107 python3 -B "$dds" python3 -B "$bench/check_cancel.py" "$out/cancel100"
+python3 -B "$bench/check_stops.py" "$out/faults"
+python3 -B "$bench/analyze_live.py" "$out"
+python3 -B "$bench/plot_live.py" "$out"
+```
+
+[취소 대조](check_cancel.py)는 Nav2가 내부 동작의 종료 응답을 기다리는 시간만 100 ms로 설정한다. [중단 검사](check_stops.py)는 모의 수신기에 입력 중단·다른 제어자·순번 중복·방향 충돌·송신 프로세스 종료를 넣는다. [분석](analyze_live.py)은 가상 차체의 위치, 발행한 값과 수신 기록, 좌우 부호 및 출력 해제를 대조하고 [그래프](plot_live.py)는 그 결과를 PDF로 만든다. 실행마다 명령 수와 위치 오차는 달라질 수 있다.

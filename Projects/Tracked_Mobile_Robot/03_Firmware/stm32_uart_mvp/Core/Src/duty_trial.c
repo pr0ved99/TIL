@@ -5,7 +5,7 @@
 enum {
     SAMPLE_MS = 20, POLL_MS = 20, COMMAND_MS = 300,
     REST_MS = 400, REST_LIMIT_MS = 2000, WINDOW_MS = 100,
-    START_LIMIT_MS = 500, STEP_MS = 1000, DUTY_FULL = 1000
+    START_LIMIT_MS = 500, STEP_MS = 1000, FORWARD12_MS = 5000, DUTY_FULL = 1000
 };
 
 static void fail(duty_trial_t *t, duty_reason_t reason, unsigned sides)
@@ -212,7 +212,8 @@ int16_t duty_trial_update(duty_trial_t *t, const duty_input_t *in, uint32_t now)
             return 0;
         }
     }
-    if (age >= STEP_MS) {
+    /* F5 runs one continuous step. KEEP never resets the first PWM timestamp. */
+    if (age >= (t->forward12_5s ? FORWARD12_MS : STEP_MS)) {
         for (unsigned i = 0; i < 2; ++i) {
             if (!duty_selected(t->plan.target, i)) continue;
             const duty_side_t *s = &t->side[i];

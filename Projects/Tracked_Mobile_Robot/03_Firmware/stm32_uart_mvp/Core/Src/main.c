@@ -708,7 +708,20 @@ static void link_diagnostics_process(void)
   if (HAL_UART_GetState(&huart2) != HAL_UART_STATE_READY) {
     return;
   }
-
+#if TMR_DUTY_BENCH_ENABLED
+  static uint16_t rx_len;
+  bool retry = rx_len != 0U;
+  if (!retry) rx_len = uart_mvp_take_rx_trace(line, sizeof line);
+  if (rx_len) {
+    if (HAL_UART_Transmit_IT(&huart2, (uint8_t *)line, rx_len) == HAL_OK) {
+      rx_len = 0U;
+    } else {
+      ++link_usb_errors;
+      if (retry) rx_len = 0U;
+    }
+    return;
+  }
+#endif
 #if TMR_GYRO_STREAM_ENABLED
   if (link_usb_count != 0U) {
     uint16_t length = link_usb_gyro[link_usb_head].length;

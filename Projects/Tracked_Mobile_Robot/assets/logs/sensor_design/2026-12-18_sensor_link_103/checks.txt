@@ -1,0 +1,41 @@
+test_abort_and_bad_input (__main__.Checks.test_abort_and_bad_input) ... ok
+test_independent_integrals_and_signs (__main__.Checks.test_independent_integrals_and_signs) ... ok
+test_invalid_side_stops_both (__main__.Checks.test_invalid_side_stops_both) ... ok
+test_limit_and_unwind (__main__.Checks.test_limit_and_unwind) ... ok
+test_no_command_or_feedback (__main__.Checks.test_no_command_or_feedback) ... ok
+test_no_double_integration_and_timeout (__main__.Checks.test_no_double_integration_and_timeout) ... ok
+test_one_stopped_and_reactivation (__main__.Checks.test_one_stopped_and_reactivation) ... ok
+test_range_and_zero (__main__.Checks.test_range_and_zero) ... ok
+test_same_goal_matches_stm_math (__main__.Checks.test_same_goal_matches_stm_math) ... ok
+test_symmetric_swap_all_goals (__main__.Checks.test_symmetric_swap_all_goals) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.157s
+
+OK
+test_all_cmd_intervals (__main__.ForwardTests.test_all_cmd_intervals) ... ok
+test_new_and_existing_anchors (__main__.ForwardTests.test_new_and_existing_anchors) ... ok
+test_rounding_and_rejections (__main__.ForwardTests.test_rounding_and_rejections) ... ok
+test_sensitivity_and_no_extrapolation (__main__.ForwardTests.test_sensitivity_and_no_extrapolation) ... ok
+test_separate_targets_and_integrals (__main__.ForwardTests.test_separate_targets_and_integrals) ... ok
+test_stop_and_no_restart (__main__.ForwardTests.test_stop_and_no_restart) ... ok
+test_update_limits (__main__.ForwardTests.test_update_limits) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.055s
+
+OK
+PI lower error than P 16 / 18
+arrive 172 commands, lost turns 168 vs 0 below band 71 first stop 7977 outside_band
+cancel 84 commands, lost turns 83 vs 0 below band 0 first stop 6723 cancel
+cancel100 81 commands, lost turns 81 vs 0 below band 0 first stop 6472 cancel
+faults/duplicate identity_or_age 5 ms, final 0/0
+faults/killed owner_closed 5 ms, final 0/0
+faults/reversal opposite_track 5 ms, final 0/0
+faults/rival identity_or_age 4 ms, final 0/0
+faults/silent expired 150 ms, final 0/0
+targets.csv matches 95
+windows.csv matches 95
+scores.csv matches 95
+stops.csv matches 95
+models.csv matches 95

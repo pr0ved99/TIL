@@ -1,0 +1,5 @@
+mode,goal,action,board,window,reason,updates,final_zero
+P,320,rx_start,ABORTED,중단 · 정지 확인,출발 직전에 처리 중인 수신 데이터가 있어 중단,0,True
+P,320,rx_attach,ABORTED,중단 · 정지 확인,속도 제어로 전환할 때 처리 중인 수신 데이터가 있어 중단,0,True
+P,320,rx_update,ABORTED,중단 · 정지 확인,출력을 바꾸기 직전에 처리 중인 수신 데이터가 있어 중단,4,True
+P,320,rx_legacy,ABORTED,중단 · 정지 확인,구동 허가 조건 불충족,4,True

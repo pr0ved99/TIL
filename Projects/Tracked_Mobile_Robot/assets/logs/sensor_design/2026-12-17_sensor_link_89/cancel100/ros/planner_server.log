@@ -1,0 +1,44 @@
+[INFO] [1797509963.920824958] [planner_server]: 
+	planner_server lifecycle node launched. 
+	Waiting on external lifecycle transitions to activate
+	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[INFO] [1797509963.923778603] [planner_server]: Creating
+[INFO] [1797509963.949166613] [global_costmap.global_costmap]: 
+	global_costmap lifecycle node launched. 
+	Waiting on external lifecycle transitions to activate
+	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[INFO] [1797509963.949791129] [global_costmap.global_costmap]: Creating Costmap
+[INFO] [1797509964.291497338] [planner_server]: Configuring
+[INFO] [1797509964.291590744] [global_costmap.global_costmap]: Configuring
+[INFO] [1797509964.302599735] [global_costmap.global_costmap]: Using plugin "static_layer"
+[INFO] [1797509964.308285136] [global_costmap.global_costmap]: Subscribing to the map topic (/map) with transient local durability
+[INFO] [1797509964.312346387] [global_costmap.global_costmap]: Initialized plugin "static_layer"
+[INFO] [1797509964.312429023] [global_costmap.global_costmap]: Using plugin "inflation_layer"
+[INFO] [1797509964.314657802] [global_costmap.global_costmap]: Initialized plugin "inflation_layer"
+[INFO] [1797509964.345949554] [planner_server]: Created global planner plugin GridBased of type nav2_navfn_planner::NavfnPlanner
+[INFO] [1797509964.346026739] [planner_server]: Configuring plugin GridBased of type NavfnPlanner
+[INFO] [1797509964.347155045] [planner_server]: Planner Server has GridBased  planners available.
+[INFO] [1797509964.576852785] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 115 X 116 at 0.050000 m/pix
+[INFO] [1797509964.903208013] [planner_server]: Activating
+[INFO] [1797509964.903281923] [global_costmap.global_costmap]: Activating
+[INFO] [1797509964.903310797] [global_costmap.global_costmap]: Checking transform
+[INFO] [1797509964.903386720] [global_costmap.global_costmap]: Timed out waiting for transform from base_footprint to map to become available, tf error: Invalid frame ID "map" passed to canTransform argument target_frame - frame does not exist
+[INFO] [1797509965.403456498] [global_costmap.global_costmap]: Timed out waiting for transform from base_footprint to map to become available, tf error: Invalid frame ID "map" passed to canTransform argument target_frame - frame does not exist
+[INFO] [1797509965.903453630] [global_costmap.global_costmap]: Timed out waiting for transform from base_footprint to map to become available, tf error: Invalid frame ID "map" passed to canTransform argument target_frame - frame does not exist
+[INFO] [1797509966.403422707] [global_costmap.global_costmap]: Timed out waiting for transform from base_footprint to map to become available, tf error: Invalid frame ID "map" passed to canTransform argument target_frame - frame does not exist
+[INFO] [1797509966.903782451] [global_costmap.global_costmap]: start
+[INFO] [1797509967.154037078] [planner_server]: Activating plugin GridBased of type NavfnPlanner
+[INFO] [1797509967.155610002] [planner_server]: Creating bond (planner_server) to lifecycle manager.
+[INFO] [1797509980.171731812] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [1797509980.171841058] [planner_server]: Running Nav2 LifecycleNode rcl preshutdown (planner_server)
+[INFO] [1797509980.171902053] [planner_server]: Deactivating
+[INFO] [1797509980.171937009] [global_costmap.global_costmap]: Deactivating
+[INFO] [1797509980.304227255] [planner_server]: Deactivating plugin GridBased of type NavfnPlanner
+[INFO] [1797509980.304508595] [planner_server]: Destroying bond (planner_server) to lifecycle manager.
+[INFO] [1797509980.314661312] [planner_server]: Cleaning up
+[INFO] [1797509980.322661794] [global_costmap.global_costmap]: Cleaning up
+[INFO] [1797509980.325788204] [planner_server]: Cleaning up plugin GridBased of type NavfnPlanner
+[INFO] [1797509980.326133725] [planner_server]: Destroying plugin GridBased of type NavfnPlanner
+[INFO] [1797509980.333366511] [planner_server]: Destroying bond (planner_server) to lifecycle manager.
+[INFO] [1797509980.337101748] [global_costmap.global_costmap]: Destroying
+[INFO] [1797509980.344924245] [planner_server]: Destroying

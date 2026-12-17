@@ -1,0 +1,47 @@
+[OFF · 사용자 결과 화면]
+시험 완료 · 정지 확인
+이제 키를 놓아도 돼. 이번 회차는 끝났어.
+보정 / 목표 속도 / 수신 기록
+OFF / 320 CPS / 보고 47회
+전환 순번
+2 / 2
+출발 단계 요청
+0‰
+완료한 출발 듀티
++90‰
+좌 / 우 CPS
+0 / 0
+좌 / 우 PWM
+0‰ / 0‰
+다음 시험 준비 화면
+
+[P · 사용자 결과 화면과 마지막 통신 기록]
+중단 · 정지 확인
+출력을 바꾸기 직전에 처리 중인 수신 데이터가 있어 중단
+보정 / 목표 속도 / 수신 기록
+P / 320 CPS / 보고 15회
+전환 순번
+1 / 2
+출발 단계 요청
++90‰
+완료한 출발 듀티
+—
+좌 / 우 CPS
+0 / 0
+좌 / 우 PWM
+0‰ / 0‰
+다음 시험 준비 화면
+---
+10236 ms  ACK q=21 accepted=true pass=0 abort=0 boot=401267494 session=2
+10297 ms  STOPPING sel=1 target=0 index=1 level=90 fresh=true PWM=0/0 CPS=320/220 rx_update owner=2 boot=401267494 session=2
+10297 ms  TX HOLD q=22 sel=1
+10356 ms  ACK q=22 accepted=true pass=0 abort=0 boot=401267494 session=2
+10416 ms  TX HOLD q=23 sel=1
+10476 ms  ACK q=23 accepted=true pass=0 abort=0 boot=401267494 session=2
+10537 ms  TX HOLD q=24 sel=1
+10597 ms  ACK q=24 accepted=true pass=0 abort=0 boot=401267494 session=2
+10597 ms  ABORTED sel=1 target=0 index=1 level=90 fresh=true PWM=0/0 CPS=0/0 rx_update owner=2 boot=401267494 session=2
+10597 ms  중단 · 정지 확인 · 출력을 바꾸기 직전에 처리 중인 수신 데이터가 있어 중단
+
+[사용자 종료 확인]
+양쪽 정지·S0 잠금·S1 OFF·이상 없음

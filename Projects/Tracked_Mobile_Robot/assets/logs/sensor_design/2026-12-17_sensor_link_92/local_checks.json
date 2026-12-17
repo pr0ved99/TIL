@@ -1,0 +1,22 @@
+{
+  "local_changes_before_indent_normalization": [
+    "wifi_link_main.c"
+  ],
+  "match_after_normalization": true,
+  "functions_in_elf": [
+    "tracks91",
+    "left91",
+    "right91",
+    "opposite91",
+    "parse91"
+  ],
+  "page_size": 30034,
+  "page_sha256": "d2c437219207bfbdc37d514167c575608a147969d32e8386f8faea18f1a05ed1",
+  "copy_in_bin": 1,
+  "timestamps": {
+    "uart_mvp_protocol.c": "2026-12-17T22:18:30+09:00",
+    "wifi_link_main.c": "2026-12-17T22:18:52+09:00",
+    "stm32_uart_mvp.elf": "2026-12-17T22:19:34+09:00",
+    "esp32_wifi_link.bin": "2026-12-17T22:19:48+09:00"
+  }
+}

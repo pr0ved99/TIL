@@ -1,6 +1,12 @@
 # 실행 계획
 
-## 12/17 · SENSOR-LINK-70 · OFF·P·PI 공중 시험용 소스 반영
+## 12/18 · 21일 재개와 첫 보드 일정 조정
+
+12/18~19 예정 작업은 비우고 20일 일요일 휴식도 유지한다. 21일에 ROOM-02 후반 저속 요청 8건과 PCB 1호 검수부터 재개한다. 22일 조립·무전원 검사, 23일 조건부 첫 통전, 24일 첫 기준 입력과 판정 순서다.
+
+[일자별 계획](../../docs/plans/2026-11-27_TMR_Daily_Plan_ko.md) · [간트 차트](../../docs/plans/2026-11-27_TMR_Project_Gantt_ko.md) · [마일스톤](../../docs/plans/2026-11-27_TMR_Milestone_Deadlines_ko.md) · [검증 58](../../docs/verification/58_Independent_PI_2026-12-18_ko.md)
+
+## 12/17 당시 · SENSOR-LINK-70 · OFF·P·PI 공중 시험용 소스 반영
 
 [두 보드 변경점](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Speed_Control_70_ko.md) · [비교 PDF](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Speed_70_ko.pdf) · [검증 57](../verification/57_Speed_Control_Build_2026-12-17_ko.md)
 

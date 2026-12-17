@@ -1,0 +1,4 @@
+run,requested_permille,seq_start,seq_end,start_ms,end_ms,delta_left,delta_right,left_cps,right_cps,gap_cps,net_left,net_right
+74,90,424,429,42832,43332,275,230,550,460,90,531,447
+93,90,424,429,42832,43332,261,150,522,300,222,510,269
+98,120,333,338,33732,34232,435,281,870,562,308,856,555

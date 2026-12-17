@@ -1,0 +1,11 @@
+{
+  "reason": "cancel",
+  "inputs": 136,
+  "commands": 84,
+  "different": 83,
+  "stop_ms": 6723,
+  "start_host_ms": 25455054,
+  "replay": "REPLAY_REJECTED",
+  "final": "DISARMED",
+  "max_age_ms": 49
+}

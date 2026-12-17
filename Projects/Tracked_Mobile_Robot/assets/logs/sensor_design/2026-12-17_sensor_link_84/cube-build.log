@@ -1,0 +1,10 @@
+19:22:01 **** Incremental Build of configuration Debug for project stm32_uart_mvp ****
+make -j16 all 
+arm-none-eabi-size  stm32_uart_mvp.elf 
+   text	   data	    bss	    dec	    hex	filename
+  73176	    220	  11328	  84724	  14af4	stm32_uart_mvp.elf
+Finished building: default.size.stdout
+ 
+
+19:22:01 Build Finished. 0 errors, 0 warnings. (took 142ms)
+

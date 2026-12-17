@@ -1,0 +1,15 @@
+goal_cps,mode,delay_ms,keep_bytes,received_at_first_update,phase,reason,reports,first_update_pwm_pm,final_zero
+300,OFF,0,32,32,PASS,,47,68,True
+300,OFF,45,32,32,PASS,,47,68,True
+300,OFF,46,32,32,PASS,,47,68,True
+300,OFF,47,32,23,ABORTED,rx_update,0,0,True
+300,OFF,48,32,11,ABORTED,rx_update,0,0,True
+300,OFF,49,32,0,PASS,,47,68,True
+300,OFF,50,32,0,PASS,,47,68,True
+320,OFF,0,32,32,PASS,,47,70,True
+320,OFF,45,32,32,PASS,,47,70,True
+320,OFF,46,32,32,PASS,,47,70,True
+320,OFF,47,32,23,ABORTED,rx_update,0,0,True
+320,OFF,48,32,11,ABORTED,rx_update,0,0,True
+320,OFF,49,32,0,PASS,,47,70,True
+320,OFF,50,32,0,PASS,,47,70,True

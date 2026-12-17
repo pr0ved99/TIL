@@ -1,0 +1,7 @@
+{
+  "main.c": "03020efef4b56f9909a540dfd8a20ac6e037c90fcec4b3737e394386de97ece6",
+  "uart_mvp_protocol.h": "86769410b33b389dfa61a79e1760e538aa8804b76a80f9b3282855aafd432414",
+  "uart_mvp_protocol.c": "5a27cb4da55cd8567f50f85136393c5f4bebb765dffff6474120a76eca4a4c20",
+  "duty_trial.h": "bcc5b889e0844e12fc027a61cb273b1604d60f0a9fc4b5714d3c1d814e856e65",
+  "wifi_link_main.c": "10a3510b7b194b710c5d914a7de051ba44f94e69ad19374322d7cd5f5aa48ba4"
+}

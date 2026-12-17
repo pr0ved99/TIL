@@ -1,0 +1,5 @@
+direction,mid_first_seq,mid_last_seq,start_ms,end_ms,duration_ms,left_cps,left_peak_abs_cps,left_span_pct,right_cps,right_peak_abs_cps,right_span_pct,both_within_5pct_span,peak_common_floor_cps
+W,5090,5109,509332,511332,2000,9184.5,9220.0,0.653,8712.0,8740.0,0.803,True,8740.0
+S,5167,5186,517032,519032,2000,-8906.5,8940.0,0.786,-8748.0,8780.0,1.143,True,8780.0
+D,5270,5289,527332,529332,2000,9187.0,9210.0,0.435,-8793.0,8810.0,0.341,True,8810.0
+A,5350,5369,535332,537332,2000,-8907.5,8950.0,0.898,8738.0,8770.0,0.801,True,8770.0

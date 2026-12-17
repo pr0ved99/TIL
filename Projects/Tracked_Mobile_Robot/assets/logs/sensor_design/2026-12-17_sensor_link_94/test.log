@@ -1,0 +1,14 @@
+test_all_directions_and_both_orders (test_pair.PairTest.test_all_directions_and_both_orders) ... ok
+test_four_independent_runs_90_are_not_joint (test_pair.PairTest.test_four_independent_runs_90_are_not_joint) ... ok
+test_lost_or_repeated_sample (test_pair.PairTest.test_lost_or_repeated_sample) ... ok
+test_missing_lead_or_second_and_short_overlap (test_pair.PairTest.test_missing_lead_or_second_and_short_overlap) ... ok
+test_old_forward_and_reverse (test_pair.PairTest.test_old_forward_and_reverse) ... ok
+test_peaks_do_not_merge_between_intervals (test_pair.PairTest.test_peaks_do_not_merge_between_intervals) ... ok
+test_simultaneous_93_is_not_staged (test_pair.PairTest.test_simultaneous_93_is_not_staged) ... ok
+test_staged_from_raw_timer_wrap (test_pair.PairTest.test_staged_from_raw_timer_wrap) ... ok
+test_stall_drift_direction_and_stop (test_pair.PairTest.test_stall_drift_direction_and_stop) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.130s
+
+OK

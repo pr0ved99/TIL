@@ -1,0 +1,164 @@
+WEB 860 BV,PAIR1,b=123,s=1,q=1,k=2,tracks=RF
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":1,"accepted":true,"finished_sel":0,"aborted_sel":0}
+TX 860 B1RF,DUTY_LIFTED,seq=72,arm=73
+RX 863 B1RF,ACK,seq=72,type=DUTY_LIFTED,t_ms=1863
+TX 867 ARM,seq=73
+RX 868 ACK,seq=73,type=ARM,t_ms=1868
+TX 871 CMD,seq=74,vx_mmps=0,w_mradps=0,timeout_ms=300
+RX 876 ACK,seq=74,type=CMD,t_ms=1876
+RX 900 TEL,t_ms=1900,state=ARMED,reason=NONE,command_age_ms=24,last_seq=74,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=1900,left_count=0,right_count=0,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+TX 923 B1RF,DUTY_START,seq=75,arm=73,mode=DOWN,dir=R,lo=90,hi=90,step=1
+RX 929 B1RF,ACK,seq=75,type=DUTY_START,t_ms=1929
+WEB 980 BV,HOLD,b=123,s=1,q=2,k=4,sel=1,tracks=RF
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":2,"accepted":true,"finished_sel":0,"aborted_sel":0}
+RX 1000 TEL,t_ms=2000,state=ARMED,reason=NONE,command_age_ms=71,last_seq=75,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=2000,left_count=0,right_count=0,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+TX 1043 B1RF,DUTY_KEEP,seq=76,arm=73
+RX 1046 B1RF,ACK,seq=76,type=DUTY_KEEP,t_ms=2046
+WEB 1100 BV,HOLD,b=123,s=1,q=3,k=6,sel=1,tracks=RF
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":3,"accepted":true,"finished_sel":0,"aborted_sel":0}
+RX 1100 TEL,t_ms=2100,state=ARMED,reason=NONE,command_age_ms=54,last_seq=76,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=2100,left_count=0,right_count=0,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+TX 1163 B1RF,DUTY_KEEP,seq=77,arm=73
+RX 1166 B1RF,ACK,seq=77,type=DUTY_KEEP,t_ms=2166
+RX 1200 TEL,t_ms=2200,state=ARMED,reason=NONE,command_age_ms=34,last_seq=77,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=2200,left_count=0,right_count=0,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+WEB 1220 BV,HOLD,b=123,s=1,q=4,k=8,sel=1,tracks=RF
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":4,"accepted":true,"finished_sel":0,"aborted_sel":0}
+TX 1283 B1RF,DUTY_KEEP,seq=78,arm=73
+RX 1286 B1RF,ACK,seq=78,type=DUTY_KEEP,t_ms=2286
+RX 1300 TEL,t_ms=2300,state=ARMED,reason=NONE,command_age_ms=14,last_seq=78,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=2300,left_count=0,right_count=0,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 1330 B1RF,DUTY_POINT,arm=73,i=1,value=-90,t_ms=2330
+OUTPUT 1330 -90 90
+WEB 1340 BV,HOLD,b=123,s=1,q=5,k=10,sel=1,tracks=RF
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":5,"accepted":true,"finished_sel":0,"aborted_sel":0}
+RX 1398 TEL,t_ms=2400,state=ARMED,reason=NONE,command_age_ms=114,last_seq=78,vx_mmps=0,w_mradps=0,left_pwm=-90,right_pwm=90,left_cps=-200,right_cps=210,encoder_valid=1,encoder_t_ms=2400,left_count=-20,right_count=21,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+TX 1403 B1RF,DUTY_KEEP,seq=79,arm=73
+RX 1422 B1RF,ACK,seq=79,type=DUTY_KEEP,t_ms=2408
+WEB 1460 BV,HOLD,b=123,s=1,q=6,k=12,sel=1,tracks=RF
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":6,"accepted":true,"finished_sel":0,"aborted_sel":0}
+RX 1498 TEL,t_ms=2500,state=ARMED,reason=NONE,command_age_ms=92,last_seq=79,vx_mmps=0,w_mradps=0,left_pwm=-90,right_pwm=90,left_cps=-300,right_cps=320,encoder_valid=1,encoder_t_ms=2500,left_count=-50,right_count=53,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+TX 1523 B1RF,DUTY_KEEP,seq=80,arm=73
+RX 1528 B1RF,ACK,seq=80,type=DUTY_KEEP,t_ms=2528
+WEB 1580 BV,HOLD,b=123,s=1,q=7,k=14,sel=1,tracks=RF
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":7,"accepted":true,"finished_sel":0,"aborted_sel":0}
+RX 1598 TEL,t_ms=2600,state=ARMED,reason=NONE,command_age_ms=72,last_seq=80,vx_mmps=0,w_mradps=0,left_pwm=-90,right_pwm=90,left_cps=-300,right_cps=320,encoder_valid=1,encoder_t_ms=2600,left_count=-80,right_count=85,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+TX 1643 B1RF,DUTY_KEEP,seq=81,arm=73
+RX 1646 B1RF,ACK,seq=81,type=DUTY_KEEP,t_ms=2648
+RX 1698 TEL,t_ms=2700,state=ARMED,reason=NONE,command_age_ms=52,last_seq=81,vx_mmps=0,w_mradps=0,left_pwm=-90,right_pwm=90,left_cps=-300,right_cps=320,encoder_valid=1,encoder_t_ms=2700,left_count=-110,right_count=117,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+WEB 1700 BV,HOLD,b=123,s=1,q=8,k=16,sel=1,tracks=RF
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":8,"accepted":true,"finished_sel":0,"aborted_sel":0}
+TX 1763 B1RF,DUTY_KEEP,seq=82,arm=73
+RX 1766 B1RF,ACK,seq=82,type=DUTY_KEEP,t_ms=2768
+RX 1798 TEL,t_ms=2800,state=ARMED,reason=NONE,command_age_ms=32,last_seq=82,vx_mmps=0,w_mradps=0,left_pwm=-90,right_pwm=90,left_cps=-300,right_cps=320,encoder_valid=1,encoder_t_ms=2800,left_count=-140,right_count=149,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+WEB 1820 BV,HOLD,b=123,s=1,q=9,k=18,sel=1,tracks=RF
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":9,"accepted":true,"finished_sel":0,"aborted_sel":0}
+TX 1883 B1RF,DUTY_KEEP,seq=83,arm=73
+RX 1886 B1RF,ACK,seq=83,type=DUTY_KEEP,t_ms=2888
+RX 1898 TEL,t_ms=2900,state=ARMED,reason=NONE,command_age_ms=12,last_seq=83,vx_mmps=0,w_mradps=0,left_pwm=-90,right_pwm=90,left_cps=-300,right_cps=320,encoder_valid=1,encoder_t_ms=2900,left_count=-170,right_count=181,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+WEB 1940 BV,HOLD,b=123,s=1,q=10,k=20,sel=1,tracks=RF
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":10,"accepted":true,"finished_sel":0,"aborted_sel":0}
+RX 1998 TEL,t_ms=3000,state=ARMED,reason=NONE,command_age_ms=112,last_seq=83,vx_mmps=0,w_mradps=0,left_pwm=-90,right_pwm=90,left_cps=-300,right_cps=320,encoder_valid=1,encoder_t_ms=3000,left_count=-200,right_count=213,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+TX 2003 B1RF,DUTY_KEEP,seq=84,arm=73
+RX 2022 B1RF,ACK,seq=84,type=DUTY_KEEP,t_ms=3008
+WEB 2060 BV,HOLD,b=123,s=1,q=11,k=22,sel=1,tracks=RF
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":11,"accepted":true,"finished_sel":0,"aborted_sel":0}
+RX 2098 TEL,t_ms=3100,state=ARMED,reason=NONE,command_age_ms=92,last_seq=84,vx_mmps=0,w_mradps=0,left_pwm=-90,right_pwm=90,left_cps=-300,right_cps=320,encoder_valid=1,encoder_t_ms=3100,left_count=-230,right_count=245,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+TX 2123 B1RF,DUTY_KEEP,seq=85,arm=73
+RX 2128 B1RF,ACK,seq=85,type=DUTY_KEEP,t_ms=3128
+WEB 2180 BV,HOLD,b=123,s=1,q=12,k=24,sel=1,tracks=RF
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":12,"accepted":true,"finished_sel":0,"aborted_sel":0}
+RX 2198 TEL,t_ms=3200,state=ARMED,reason=NONE,command_age_ms=72,last_seq=85,vx_mmps=0,w_mradps=0,left_pwm=-90,right_pwm=90,left_cps=-300,right_cps=320,encoder_valid=1,encoder_t_ms=3200,left_count=-260,right_count=277,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+TX 2243 B1RF,DUTY_KEEP,seq=86,arm=73
+RX 2246 B1RF,ACK,seq=86,type=DUTY_KEEP,t_ms=3248
+RX 2298 TEL,t_ms=3300,state=ARMED,reason=NONE,command_age_ms=52,last_seq=86,vx_mmps=0,w_mradps=0,left_pwm=-90,right_pwm=90,left_cps=-300,right_cps=320,encoder_valid=1,encoder_t_ms=3300,left_count=-290,right_count=309,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+WEB 2300 BV,HOLD,b=123,s=1,q=13,k=26,sel=1,tracks=RF
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":13,"accepted":true,"finished_sel":0,"aborted_sel":0}
+RX 2328 B1RF,DUTY_POINT,arm=73,i=2,value=0,t_ms=3330
+OUTPUT 2328 0 0
+TX 2363 B1RF,DUTY_KEEP,seq=87,arm=73
+RX 2366 B1RF,ACK,seq=87,type=DUTY_KEEP,t_ms=3368
+RX 2398 TEL,t_ms=3400,state=ARMED,reason=NONE,command_age_ms=32,last_seq=87,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=-90,right_cps=100,encoder_valid=1,encoder_t_ms=3400,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+WEB 2420 BV,HOLD,b=123,s=1,q=14,k=28,sel=1,tracks=RF
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":14,"accepted":true,"finished_sel":0,"aborted_sel":0}
+TX 2483 B1RF,DUTY_KEEP,seq=88,arm=73
+RX 2486 B1RF,ACK,seq=88,type=DUTY_KEEP,t_ms=3488
+RX 2498 TEL,t_ms=3500,state=ARMED,reason=NONE,command_age_ms=12,last_seq=88,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=3500,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+WEB 2540 BV,HOLD,b=123,s=1,q=15,k=30,sel=1,tracks=RF
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":15,"accepted":true,"finished_sel":0,"aborted_sel":0}
+RX 2598 TEL,t_ms=3600,state=ARMED,reason=NONE,command_age_ms=112,last_seq=88,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=3600,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+TX 2603 B1RF,DUTY_KEEP,seq=89,arm=73
+RX 2621 B1RF,ACK,seq=89,type=DUTY_KEEP,t_ms=3608
+WEB 2660 BV,HOLD,b=123,s=1,q=16,k=32,sel=1,tracks=RF
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":16,"accepted":true,"finished_sel":0,"aborted_sel":0}
+RX 2693 B1RF,DUTY_QUIET,arm=73,i=2,since=3495,t_ms=3695
+RX 2698 TEL,t_ms=3700,state=ARMED,reason=NONE,command_age_ms=92,last_seq=89,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=3700,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+TX 2723 B1RF,DUTY_KEEP,seq=90,arm=73,quiet=2,since=3495
+RX 2728 B1RF,ACK,seq=90,type=DUTY_KEEP,t_ms=3730
+WEB 2780 BV,HOLD,b=123,s=1,q=17,k=34,sel=1,tracks=RF
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":17,"accepted":true,"finished_sel":0,"aborted_sel":0}
+RX 2798 TEL,t_ms=3800,state=ARMED,reason=NONE,command_age_ms=70,last_seq=90,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=3800,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 2893 B1RF,DUTY_RESULT,arm=73,seq=90,proposed=-90,t_ms=3895
+TX 2898 DISARM,seq=4167
+RX 2898 TEL,t_ms=3900,state=DISARMED,reason=DISARM,command_age_ms=170,last_seq=90,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=3900,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+WEB 2900 BV,HOLD,b=123,s=1,q=18,k=36,sel=1,tracks=RF
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":18,"accepted":true,"finished_sel":0,"aborted_sel":0}
+RX 2922 ACK,seq=4167,type=DISARM,t_ms=3902
+RX 2998 TEL,t_ms=4000,state=DISARMED,reason=DISARM,command_age_ms=270,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=4000,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+WEB 3020 BV,HOLD,b=123,s=1,q=19,k=38,sel=1,tracks=RF
+ACK {"kind":"pv_ack","boot":123,"session":1,"q":19,"accepted":true,"finished_sel":0,"aborted_sel":0}
+RX 3098 TEL,t_ms=4100,state=DISARMED,reason=DISARM,command_age_ms=370,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=4100,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 3198 TEL,t_ms=4200,state=DISARMED,reason=DISARM,command_age_ms=470,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=4200,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 3298 TEL,t_ms=4300,state=DISARMED,reason=DISARM,command_age_ms=570,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=4300,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 3398 TEL,t_ms=4400,state=DISARMED,reason=DISARM,command_age_ms=670,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=4400,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 3498 TEL,t_ms=4500,state=DISARMED,reason=DISARM,command_age_ms=770,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=4500,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 3598 TEL,t_ms=4600,state=DISARMED,reason=DISARM,command_age_ms=870,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=4600,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 3698 TEL,t_ms=4700,state=DISARMED,reason=DISARM,command_age_ms=970,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=4700,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 3798 TEL,t_ms=4800,state=DISARMED,reason=DISARM,command_age_ms=1070,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=4800,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 3898 TEL,t_ms=4900,state=DISARMED,reason=DISARM,command_age_ms=1170,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=4900,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 3998 TEL,t_ms=5000,state=DISARMED,reason=DISARM,command_age_ms=1270,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=5000,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 4098 TEL,t_ms=5100,state=DISARMED,reason=DISARM,command_age_ms=1370,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=5100,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 4198 TEL,t_ms=5200,state=DISARMED,reason=DISARM,command_age_ms=1470,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=5200,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 4298 TEL,t_ms=5300,state=DISARMED,reason=DISARM,command_age_ms=1570,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=5300,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 4398 TEL,t_ms=5400,state=DISARMED,reason=DISARM,command_age_ms=1670,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=5400,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 4498 TEL,t_ms=5500,state=DISARMED,reason=DISARM,command_age_ms=1770,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=5500,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 4598 TEL,t_ms=5600,state=DISARMED,reason=DISARM,command_age_ms=1870,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=5600,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 4698 TEL,t_ms=5700,state=DISARMED,reason=DISARM,command_age_ms=1970,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=5700,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 4798 TEL,t_ms=5800,state=DISARMED,reason=DISARM,command_age_ms=2070,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=5800,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 4898 TEL,t_ms=5900,state=DISARMED,reason=DISARM,command_age_ms=2170,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=5900,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 4998 TEL,t_ms=6000,state=DISARMED,reason=DISARM,command_age_ms=2270,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=6000,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 5098 TEL,t_ms=6100,state=DISARMED,reason=DISARM,command_age_ms=2370,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=6100,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 5198 TEL,t_ms=6200,state=DISARMED,reason=DISARM,command_age_ms=2470,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=6200,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 5298 TEL,t_ms=6300,state=DISARMED,reason=DISARM,command_age_ms=2570,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=6300,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 5398 TEL,t_ms=6400,state=DISARMED,reason=DISARM,command_age_ms=2670,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=6400,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 5498 TEL,t_ms=6500,state=DISARMED,reason=DISARM,command_age_ms=2770,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=6500,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 5598 TEL,t_ms=6600,state=DISARMED,reason=DISARM,command_age_ms=2870,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=6600,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 5698 TEL,t_ms=6700,state=DISARMED,reason=DISARM,command_age_ms=2970,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=6700,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 5798 TEL,t_ms=6800,state=DISARMED,reason=DISARM,command_age_ms=3070,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=6800,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 5898 TEL,t_ms=6900,state=DISARMED,reason=DISARM,command_age_ms=3170,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=6900,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 5998 TEL,t_ms=7000,state=DISARMED,reason=DISARM,command_age_ms=3270,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=7000,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 6098 TEL,t_ms=7100,state=DISARMED,reason=DISARM,command_age_ms=3370,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=7100,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 6198 TEL,t_ms=7200,state=DISARMED,reason=DISARM,command_age_ms=3470,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=7200,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 6298 TEL,t_ms=7300,state=DISARMED,reason=DISARM,command_age_ms=3570,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=7300,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 6398 TEL,t_ms=7400,state=DISARMED,reason=DISARM,command_age_ms=3670,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=7400,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 6498 TEL,t_ms=7500,state=DISARMED,reason=DISARM,command_age_ms=3770,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=7500,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 6598 TEL,t_ms=7600,state=DISARMED,reason=DISARM,command_age_ms=3870,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=7600,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 6698 TEL,t_ms=7700,state=DISARMED,reason=DISARM,command_age_ms=3970,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=7700,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 6798 TEL,t_ms=7800,state=DISARMED,reason=DISARM,command_age_ms=4070,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=7800,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 6898 TEL,t_ms=7900,state=DISARMED,reason=DISARM,command_age_ms=4170,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=7900,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 6998 TEL,t_ms=8000,state=DISARMED,reason=DISARM,command_age_ms=4270,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=8000,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 7098 TEL,t_ms=8100,state=DISARMED,reason=DISARM,command_age_ms=4370,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=8100,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 7198 TEL,t_ms=8200,state=DISARMED,reason=DISARM,command_age_ms=4470,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=8200,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 7298 TEL,t_ms=8300,state=DISARMED,reason=DISARM,command_age_ms=4570,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=8300,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 7398 TEL,t_ms=8400,state=DISARMED,reason=DISARM,command_age_ms=4670,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=8400,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 7498 TEL,t_ms=8500,state=DISARMED,reason=DISARM,command_age_ms=4770,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=8500,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 7598 TEL,t_ms=8600,state=DISARMED,reason=DISARM,command_age_ms=4870,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=8600,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 7698 TEL,t_ms=8700,state=DISARMED,reason=DISARM,command_age_ms=4970,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=8700,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 7798 TEL,t_ms=8800,state=DISARMED,reason=DISARM,command_age_ms=5070,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=8800,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 7898 TEL,t_ms=8900,state=DISARMED,reason=DISARM,command_age_ms=5170,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=8900,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 7998 TEL,t_ms=9000,state=DISARMED,reason=DISARM,command_age_ms=5270,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=9000,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 8098 TEL,t_ms=9100,state=DISARMED,reason=DISARM,command_age_ms=5370,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=9100,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 8198 TEL,t_ms=9200,state=DISARMED,reason=DISARM,command_age_ms=5470,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=9200,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 8298 TEL,t_ms=9300,state=DISARMED,reason=DISARM,command_age_ms=5570,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=9300,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 8398 TEL,t_ms=9400,state=DISARMED,reason=DISARM,command_age_ms=5670,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=9400,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 8498 TEL,t_ms=9500,state=DISARMED,reason=DISARM,command_age_ms=5770,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=9500,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+RX 8598 TEL,t_ms=9600,state=DISARMED,reason=DISARM,command_age_ms=5870,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=0,right_cps=0,encoder_valid=1,encoder_t_ms=9600,left_count=-299,right_count=319,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+OBSERVER {"kind":"pv_state","boot":123,"session":2,"owner":1,"sel":1,"ticket":0,"target":0,"phase":"PASS","proposed":-90,"index":2,"level":0,"miss":"0000000000000000","sides":0,"reason":"","fresh":true,"left":0,"right":0,"lc":0,"rc":0,"tracks":"RF","t62":"47f3000000490000074c000003670000076c0000076c0000039b00000b5200000f3e00000b6e00000fa000000bce006200c600000bce00000c32"}
+normal               PASS        reason=-                 writes=20 keeps=15 result=1 first=-90 TEL=85 PWM=0/0

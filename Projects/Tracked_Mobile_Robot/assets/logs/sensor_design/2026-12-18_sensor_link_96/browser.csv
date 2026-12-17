@@ -1,0 +1,8 @@
+tracks,case,chunk,select_ms,phase,reason,window,left,right,on_step,off_step,final_pwm,index
+12,normal,64,860,PASS,,시험 완료 · 정지 확인,120,120,1330,2328,0/0,2
+12,keyup,64,860,ABORTED,released,중단 · 정지 확인,120,120,1330,1461,0/0,1
+12,space,64,860,ABORTED,released,중단 · 정지 확인,120,120,1330,1461,0/0,1
+12,blur,64,860,ABORTED,released,중단 · 정지 확인,120,120,1330,1461,0/0,1
+12,changed_view,64,860,ABORTED,released,결과 미확인,120,120,1330,1461,0/0,1
+12,changed_sign,64,860,ABORTED,released,중단 · 정지 확인,120,120,1330,1461,0/0,1
+12,stop_tel_lost,64,860,UNCONFIRMED,released,정지 미확인,120,120,1330,2328,0/0,2

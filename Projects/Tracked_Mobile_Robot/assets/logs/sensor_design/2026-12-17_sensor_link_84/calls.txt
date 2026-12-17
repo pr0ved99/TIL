@@ -1,0 +1,14 @@
+08002e00 <link_diagnostics_process>:
+ 8002e38:	f005 f952 	bl	80080e0 <uart_mvp_take_rx_trace>
+ 8002e56:	f00c fc80 	bl	800f75a <HAL_UART_Transmit_IT>
+ 8002eec:	f00c fc35 	bl	800f75a <HAL_UART_Transmit_IT>
+ 8002f9c:	f00c fbdd 	bl	800f75a <HAL_UART_Transmit_IT>
+080082c0 <apply68>:
+ 80083bc:	f7ff ff22 	bl	8008204 <keep_block83>
+ 80083d8:	f7ff fed6 	bl	8008188 <rx_abort83>
+ 8008472:	f7ff fb09 	bl	8007a88 <bench_fault>
+ 80084c2:	f7ff fe9f 	bl	8008204 <keep_block83>
+ 80084ea:	f7ff fe4d 	bl	8008188 <rx_abort83>
+ 8008588:	f7ff fa7e 	bl	8007a88 <bench_fault>
+08008188 <rx_abort83>:
+ 80081e2:	f7ff fc51 	bl	8007a88 <bench_fault>

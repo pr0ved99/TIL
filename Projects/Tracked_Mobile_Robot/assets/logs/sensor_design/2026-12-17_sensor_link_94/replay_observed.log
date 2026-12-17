@@ -1,0 +1,8 @@
+discontinuity 22:48:36.221 1865 1752 -11300
+discontinuity 22:49:24.343 2232 2234 200
+discontinuity 22:50:13.458 2724 2726 200
+discontinuity 22:51:30.267 3493 3495 200
+discontinuity 22:51:42.558 3616 3618 200
+discontinuity 22:52:44.796 4239 4241 200
+Central 2 s: {'direction': 'W', 'start_ms': 275632, 'end_ms': 277632, 'duration_ms': 2000, 'left_cps': 9194.0, 'left_peak_abs_cps': 9230.0, 'left_span_pct': 0.87, 'right_cps': 8688.5, 'right_peak_abs_cps': 8740.0, 'right_span_pct': 1.036, 'both_within_5pct_span': True, 'peak_common_floor_cps': 8740.0}
+Counter differences match both pairs of status snapshots.

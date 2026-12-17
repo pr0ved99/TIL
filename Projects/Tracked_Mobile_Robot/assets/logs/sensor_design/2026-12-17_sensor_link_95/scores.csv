@@ -1,0 +1,10 @@
+route,mode,windows,mean_abs_error,mean_abs_turn_error
+arrive,OFF,79,15.791,19.608
+arrive,P,79,8.639,11.101
+arrive,PI,79,4.677,7.101
+cancel,OFF,67,15.246,20.881
+cancel,P,67,8.604,11.627
+cancel,PI,67,4.59,6.612
+cancel100,OFF,64,15.461,20.984
+cancel100,P,64,8.508,11.609
+cancel100,PI,64,4.883,7.266

@@ -1,0 +1,3 @@
+9af4819a9ae3bad3ac0ccea507d0104b4cf5a6916e0c84bff1d09380eac05192  03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c
+513e5859a15691a4bd9c4437eeb5eaa9045821e041bac3a017b22288dec68c4c  03_Firmware/stm32_uart_mvp/Debug/Core/Src/uart_mvp_protocol.o
+0127505c53287f4b619f7d98abedba774a334b404ed8e8e073994a758da545b7  03_Firmware/stm32_uart_mvp/Debug/stm32_uart_mvp.elf

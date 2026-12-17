@@ -1,6 +1,14 @@
 # Verification Documentation
 
-## 12/17 · SENSOR-LINK-70 · 두 궤도 속도 보정
+## 12/18 · SENSOR-LINK-105 · 좌우 독립 PI 전진 완료
+
+[검증 58](../../docs/verification/58_Independent_PI_2026-12-18_ko.md) · [실측 그래프 PDF](../../assets/logs/sensor_design/2026-12-18_sensor_link_105/speed105.pdf) · [일자별 계획](../../docs/plans/2026-11-27_TMR_Daily_Plan_ko.md) · [간트 차트](../../docs/plans/2026-11-27_TMR_Project_Gantt_ko.md)
+
+104회차 펌웨어를 두 보드에 적용했다. 105회차 공중 전진 5초에서 좌 500·우 320 CPS로 목표를 나눴고 감속 후 2.5초 평균은 좌 500.8·우 318.4 CPS였다. 지면 정지 거리와 실물 Nav2 도착은 미확인이다.
+
+12/18~19 예정 작업은 비우고 20일 일요일 휴식도 유지한다. 21일에 ROOM-02 후반 저속 요청 8건과 PCB 1호 검수부터 재개한다.
+
+## 12/17 당시 · SENSOR-LINK-70 · 두 궤도 속도 보정
 
 [두 보드 변경점](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Speed_Control_70_ko.md) · [비교 PDF](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Speed_70_ko.pdf) · [검증 57](57_Speed_Control_Build_2026-12-17_ko.md)
 

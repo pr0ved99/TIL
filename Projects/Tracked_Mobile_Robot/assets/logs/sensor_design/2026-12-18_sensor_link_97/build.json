@@ -1,0 +1,27 @@
+{
+  "timestamps": {
+    "uart_mvp_protocol.c": "2026-12-18T00:17:56.737+09:00",
+    "uart_mvp_protocol.o": "2026-12-18T00:28:13.684+09:00",
+    "stm32_uart_mvp.elf": "2026-12-18T00:28:13.812+09:00",
+    "wifi_link_main.c": "2026-12-18T00:20:12.224+09:00",
+    "wifi_link_main.c.obj": "2026-12-18T00:28:16.554+09:00",
+    "esp32_wifi_link.elf": "2026-12-18T00:28:27.018+09:00",
+    "esp32_wifi_link.bin": "2026-12-18T00:28:27.220+09:00"
+  },
+  "stm_function": "pair_level96",
+  "stm_called_by": [
+    "preview_message",
+    "preview_poll"
+  ],
+  "stm_permille": [
+    120,
+    90,
+    0
+  ],
+  "esp_elf_hash_matches_bin": true,
+  "bin_hash_valid": true,
+  "page_bytes": 30486,
+  "page_hash": "ee5ce9490491cb1c069ee4936029cd25d61443651d7b0fe2711209fb58216ca7",
+  "bin_page_count": 1,
+  "bin_bytes": 904784
+}

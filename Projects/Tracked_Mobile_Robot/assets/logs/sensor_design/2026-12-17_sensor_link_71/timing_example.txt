@@ -1,0 +1,19 @@
+original (host, simulated motors)
+RX 1697 TEL,t_ms=2700,state=ARMED,reason=NONE,command_age_ms=52,last_seq=81,vx_mmps=0,w_mradps=0,left_pwm=70,right_pwm=70,left_cps=300,right_cps=320,encoder_valid=1,encoder_t_ms=2695,left_count=108,right_count=116,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+OUTPUT 1698 68 68
+RX 1721 O,300,1,DRIVE,arm=73,lc=300,rc=320,lp=68,rp=68,t_ms=2700
+RX 1726 TEL,t_ms=2700,state=ARMED,reason=NONE,command_age_ms=52,last_seq=81,vx_mmps=0,w_mradps=0,left_pwm=68,right_pwm=68,left_cps=300,right_cps=320,encoder_valid=1,encoder_t_ms=2700,left_count=110,right_count=117,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+TX 1750 DISARM,seq=4167
+OUTPUT 1751 0 0
+RX 1756 ACK,seq=4167,type=DISARM,t_ms=2754
+RX 1798 TEL,t_ms=2800,state=DISARMED,reason=DISARM,command_age_ms=152,last_seq=4167,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=160,right_cps=170,encoder_valid=1,encoder_t_ms=2800,left_count=126,right_count=134,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+edge_1               ABORTED     reason=bad_tel           writes=11 keeps=6 result=0 first=70 TEL=46 PWM=0/0
+candidate (host, simulated motors)
+RX 1697 TEL,t_ms=2700,state=ARMED,reason=NONE,command_age_ms=52,last_seq=81,vx_mmps=0,w_mradps=0,left_pwm=70,right_pwm=70,left_cps=300,right_cps=320,encoder_valid=1,encoder_t_ms=2695,left_count=108,right_count=116,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+OUTPUT 1698 68 68
+RX 1721 O,300,1,DRIVE,arm=73,lc=300,rc=320,lp=68,rp=68,t_ms=2700
+RX 1726 TEL,t_ms=2701,state=ARMED,reason=NONE,command_age_ms=53,last_seq=81,vx_mmps=0,w_mradps=0,left_pwm=68,right_pwm=68,left_cps=300,right_cps=320,encoder_valid=1,encoder_t_ms=2700,left_count=110,right_count=117,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
+TX 1763 O,300,DUTY_KEEP,seq=82,arm=73
+RX 1766 O,300,1,ACK,seq=82,type=DUTY_KEEP,t_ms=2768
+RX 1798 O,300,2,DRIVE,arm=73,lc=300,rc=320,lp=68,rp=68,t_ms=2800
+edge_1               PASS        reason=-                 writes=20 keeps=15 result=1 first=70 TEL=46 PWM=0/0

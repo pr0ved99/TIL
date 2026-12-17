@@ -1,0 +1,42 @@
+[사용자 화면과 통신 기록]
+중단 · 정지 확인
+출력을 바꾸기 직전에 처리 중인 수신 데이터가 있어 중단
+보정 / 목표 속도 / 수신 기록
+P / 320 CPS / 보고 15회
+전환 순번
+1 / 2
+출발 단계 요청
++90‰
+완료한 출발 듀티
+—
+좌 / 우 CPS
+0 / 0
+좌 / 우 PWM
+0‰ / 0‰
+다음 시험 준비 화면
+---
+19425 ms  ACK q=16 accepted=true pass=0 abort=0 boot=99653793 session=11
+19486 ms  TX HOLD q=17 sel=1
+19554 ms  ACK q=17 accepted=true pass=0 abort=0 boot=99653793 session=11
+19606 ms  TX HOLD q=18 sel=1
+19664 ms  ACK q=18 accepted=true pass=0 abort=0 boot=99653793 session=11
+19725 ms  TX HOLD q=19 sel=1
+19785 ms  ACK q=19 accepted=true pass=0 abort=0 boot=99653793 session=11
+19845 ms  TX HOLD q=20 sel=1
+19905 ms  ACK q=20 accepted=true pass=0 abort=0 boot=99653793 session=11
+19970 ms  TX HOLD q=21 sel=1
+20035 ms  ACK q=21 accepted=true pass=0 abort=0 boot=99653793 session=11
+20087 ms  STOPPING sel=1 target=0 index=1 level=90 fresh=true PWM=0/0 CPS=340/310 rx_update owner=11 boot=99653793 session=11
+20087 ms  TX HOLD q=22 sel=1
+20145 ms  ACK q=22 accepted=true pass=0 abort=0 boot=99653793 session=11
+20205 ms  TX HOLD q=23 sel=1
+20265 ms  ACK q=23 accepted=true pass=0 abort=0 boot=99653793 session=11
+20324 ms  TX HOLD q=24 sel=1
+20385 ms  ACK q=24 accepted=true pass=0 abort=0 boot=99653793 session=11
+20385 ms  ABORTED sel=1 target=0 index=1 level=90 fresh=true PWM=0/0 CPS=0/0 rx_update owner=11 boot=99653793 session=11
+20386 ms  중단 · 정지 확인 · 출력을 바꾸기 직전에 처리 중인 수신 데이터가 있어 중단
+
+[사용자 확인]
+Run 완료·다운로드 검증 성공·양쪽 정지
+직접 조작한 기동·S2까지 완료·준비 가능·정지·경고 없음
+양쪽 정지·S0 잠금·S1 OFF·이상 없음

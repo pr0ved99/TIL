@@ -1,0 +1,10 @@
+run,table,identical_rows
+91,cases.csv,228
+91,browser.csv,28
+87,browser.csv,27
+87,faults.csv,100
+87,last_order.csv,12
+87,normal.csv,218
+87,rejected.csv,28
+87,release.csv,6
+87,timing.csv,324

@@ -1,0 +1,7 @@
+older,mode,reason,output_writes
+uart_mvp_protocol.c,OFF,stm_rejected,0
+uart_mvp_protocol.c,P,stm_rejected,0
+uart_mvp_protocol.c,PI,stm_rejected,0
+wifi_link_main.c,OFF,stm_rejected,0
+wifi_link_main.c,P,stm_rejected,0
+wifi_link_main.c,PI,stm_rejected,0

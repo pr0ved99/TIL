@@ -1,0 +1,21 @@
+goal,case,phase,index,updates,reason,last_write
+300,baseline,PASS,2,47,,"(6333, 0, 0)"
+300,rx_start,ABORTED,0,0,rx_start,none
+300,rx_attach,ABORTED,1,0,rx_attach,"(1598, 0, 0)"
+300,rx_update,ABORTED,1,4,rx_update,"(2098, 0, 0)"
+300,rx_legacy,ABORTED,1,4,model_guard,"(2098, 0, 0)"
+300,rx_bad_stage,ABORTED,1,4,invalid_abort,"(2098, 0, 0)"
+300,rx_bad_index,ABORTED,1,4,invalid_abort,"(2098, 0, 0)"
+300,rx_bad_side,ABORTED,1,4,invalid_abort,"(2098, 0, 0)"
+300,rx_bad_arm,ABORTED,1,4,invalid_abort,"(2098, 0, 0)"
+300,rx_bad_code,ABORTED,1,4,invalid_abort,"(2098, 0, 0)"
+320,baseline,PASS,2,47,,"(6333, 0, 0)"
+320,rx_start,ABORTED,0,0,rx_start,none
+320,rx_attach,ABORTED,1,0,rx_attach,"(1598, 0, 0)"
+320,rx_update,ABORTED,1,4,rx_update,"(2098, 0, 0)"
+320,rx_legacy,ABORTED,1,4,model_guard,"(2098, 0, 0)"
+320,rx_bad_stage,ABORTED,1,4,invalid_abort,"(2098, 0, 0)"
+320,rx_bad_index,ABORTED,1,4,invalid_abort,"(2098, 0, 0)"
+320,rx_bad_side,ABORTED,1,4,invalid_abort,"(2098, 0, 0)"
+320,rx_bad_arm,ABORTED,1,4,invalid_abort,"(2098, 0, 0)"
+320,rx_bad_code,ABORTED,1,4,invalid_abort,"(2098, 0, 0)"

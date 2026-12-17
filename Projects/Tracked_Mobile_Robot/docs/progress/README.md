@@ -1,6 +1,178 @@
 # 진행 기록
 
-## 12/17 · SENSOR-LINK-70 · OFF·P·PI 공중 시험용 소스 반영
+## 12/18 마감 · 12/21 재개
+
+12/18~19 예정 작업은 비우고 20일 일요일 휴식도 유지한다. 21일에 ROOM-02 후반 저속 요청 8건과 PCB 1호 검수부터 재개한다. 22일 조립·무전원 검사, 23일 조건부 첫 통전, 24일 기준 입력 판정으로 옮겼다. 105회차에서 확인한 500·320 CPS의 공중 전진은 반복할 필요가 없다. 다음은 [오른쪽 280 미만 요청](../../assets/logs/sensor_design/2026-12-18_sensor_link_101/below_280.csv)의 지속 시간과 필요한 감속량 비교다.
+
+[검증 58](../../docs/verification/58_Independent_PI_2026-12-18_ko.md) · [일자별 계획](../../docs/plans/2026-11-27_TMR_Daily_Plan_ko.md) · [간트 차트](../../docs/plans/2026-11-27_TMR_Project_Gantt_ko.md)
+
+## 12/18 · SENSOR-LINK-104~105 · 좌우 독립 PI 전진 실측 완료
+
+[변경 위치와 실측 근거](../../assets/logs/sensor_design/2026-12-18_sensor_link_105/README.md) · [속도 그래프](../../assets/logs/sensor_design/2026-12-18_sensor_link_105/speed105.pdf) · [구간별 수치](../../assets/logs/sensor_design/2026-12-18_sensor_link_105/speeds.csv)
+
+104회차에 5초 전진 전용 메뉴를 추가했다. STM32는 왼쪽 500 CPS를 유지하고 오른쪽 목표만 보정마다 15씩 낮춰 12회째 320에 도달한다. ESP32는 양쪽 목표와 보고 순번을 대조한다. 요청대로 이번 PC 모의시험은 생략했고 사용자가 두 보드를 빌드·다운로드했다.
+
+105회차 공중 전진 1회가 PASS 2/2로 끝났다. 47회 보고 중 10% 도달은 좌우 0회였다. 첫 엔코더 변화 후 2.0~4.5초 평균은 좌 500.8·우 318.4 CPS, 좌우 차이는 목표 180에 실측 182.4 CPS였다. 마지막 유지 요청이 종료 뒤 도착했다는 안내와 보드 PASS가 일치했다. 사용자 확인은 양쪽 정지·S0 잠금·S1 OFF·이상 없음, 보드 5회 모두 비상정지·양쪽 출력과 속도 0이다.
+
+자이로는 `reset_tx_fail`로 속도만 분석했다. 다음은 ROOM-02의 오른쪽 280 CPS 미만 요청 8개에 필요한 저속 범위 검토다. 오른쪽 목표 230 유지, 접지 회전, 실제 Nav2 주행은 미확인이다.
+
+## 12/18 · SENSOR-LINK-103 · 좌우 독립 PI와 ROOM-02 저속 구간
+
+[PC 분석](../../assets/logs/sensor_design/2026-12-18_sensor_link_103/README.md) · [그래프](../../assets/logs/sensor_design/2026-12-18_sensor_link_103/forward103.pdf) · [검사 17개](../../assets/logs/sensor_design/2026-12-18_sensor_link_103/checks.txt)
+
+172개 요청을 비율대로 최대 500 CPS까지 줄이면 우 280 미만은 8개, 합계 630 ms다. 169번째 좌 500·우 229.56 CPS는 80 ms 동안 유지됐다. 100 ms마다 우 목표를 15 CPS씩 낮추는 별도 모의시험에서 좌 500·우 320은 12개 조건 모두 끝까지 계산됐다. 우 230까지는 양쪽 동시 실측 자료의 최저 출력 6% 아래가 필요해 해당 모델의 계산을 중단했다.
+
+다음 후보는 공중 전진 5초 동안 왼쪽 목표는 500 CPS로 유지하고 오른쪽 목표만 320 CPS까지 낮추는 시험이다. 두 보드 소스는 101회차와 같고 아직 공통 목표만 받는다. 이번에는 PC에서만 계산했다. 마지막 실측과 종료 확인은 102회차다. 우 230 유지·접지·Nav2 실물 주행은 미확인이다.
+
+## 12/18 · SENSOR-LINK-102 · 양쪽 전진 PI 500 CPS 실측
+
+[실측 근거와 한계](../../assets/logs/sensor_design/2026-12-18_sensor_link_102/README.md) · [속도 그래프](../../assets/logs/sensor_design/2026-12-18_sensor_link_102/speed102.pdf) · [보드 결과](../../assets/logs/sensor_design/2026-12-18_sensor_link_102/end.jsonl)
+
+사용자가 101 화면에서 양쪽 전진 PI 500 CPS를 1회 실행했다. 9% 출발, 5초, PASS 2/2, 47회 보고 중 10% 도달은 좌 0회·우 1회였다. 가운데 4초의 좌우 평균은 507.5·500.25 CPS, 목표에서 벗어난 크기의 평균은 15·14.75 CPS였다. 자이로는 `reset_tx_fail`로 분석에서 제외했다.
+
+사용자가 양쪽 전진 후 정지·S0 잠금·S1 OFF·이상 없음을 확인했다. [종료 후 상태 5건](../../assets/logs/sensor_design/2026-12-18_sensor_link_102/finish_012029.jsonl) 모두 비상정지 활성, 양쪽 출력과 속도 0이었다. USB 기록을 종료했다. 다음 분석 대상은 ROOM-02의 좌우 독립 목표와 오른쪽이 280 CPS 아래인 경로 후반 8개다. 접지 성능과 Nav2 실물 도착은 미확인이다.
+
+## 12/18 · SENSOR-LINK-101 · 공중 전진 PI 500 CPS 추가
+
+[근거·변경 위치·판독 방법](../../assets/logs/sensor_design/2026-12-18_sensor_link_101/README.md) · [모의 통신 49건](../../assets/logs/sensor_design/2026-12-18_sensor_link_101/cases.csv) · [오프라인 화면 13건](../../assets/logs/sensor_design/2026-12-18_sensor_link_101/browser.csv)
+
+기존 PI 상한 10%로 함께 전진했던 52회차의 후반 0.5초는 좌 608·우 518 CPS였다. 사용자가 위임한 두 보드 소스에 양쪽 +500 CPS 전진 PI만 추가했다. 9%로 출발하고 5초 동안 10% 이내에서 보정한다. ESP32 101 화면은 각 궤도에서 10%에 도달한 보고 횟수를 표시한다. PC 62건이 예상과 일치했다. 기존 280·300·320 CPS, 12% 고정 전진, 일반 조종 잠금은 유지했다.
+
+마지막 실측은 99 화면의 100회차다. 다음은 사용자 빌드와 모터 전원 분리 상태의 두 보드 다운로드 및 화면 잠금 확인이다. 실물 시험에서는 가운데 4초의 좌우 500 CPS 추종 오차와 전체 보정 보고의 10% 도달 횟수를 함께 본다. 도착 경로 172개 중 500 CPS 상한에서도 오른쪽이 280 미만인 8개는 별도 과제다.
+
+## 12/18 · SENSOR-LINK-100 · 양쪽 전진 12% 5초 실측
+
+[실측 기록](../../assets/logs/sensor_design/2026-12-18_sensor_link_100/README.md) · [속도 그래프](../../assets/logs/sensor_design/2026-12-18_sensor_link_100/speed100.pdf)
+
+사용자가 두 보드 다운로드와 99 화면을 확인했다. 공중에서 양쪽 +120‰로 5초 전진 1회, 시험 완료 및 정지 확인 2/2, 양쪽 정지·S0 잠금·S1 OFF·이상 없음을 보고했다. STM32 USB 기준 가운데 4초간 좌 856.25·우 698.25 CPS로 차이는 158 CPS였다. 100 ms별로 좌 810~900·우 620~760 CPS였다. USB 기록은 종료했다. 자이로는 `reset_tx_fail`이었다. PC 펌웨어 검증은 요청대로 생략했다.
+
+다음은 속도 제어용 출력 범위에서 좌우가 각각 500 CPS를 유지하며 오차를 보정할 여유가 있는지 판단하는 일이다. 12% 고정 전진에서 얻은 수치로 500 CPS 추종, 지면 주행, 전류·발열 여유를 확정하지 않는다.
+
+## 12/18 · SENSOR-LINK-99 · 12% 양쪽 전진 측정 시간 변경
+
+98회차의 1초 자료는 출발과 짧은 구간의 비교용으로 보존한다. 사용자의 요청으로 두 보드 소스에서 12% 양쪽 전진 한 단계만 출발 포함 5초로 바꿨다. [STM32 시작 처리](../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c)에서 새 식별자 `F5`로 승인된 회차에만 [전용 표시](../../03_Firmware/stm32_uart_mvp/Core/Inc/duty_trial.h)를 설정하고 [구동 시간](../../03_Firmware/stm32_uart_mvp/Core/Src/duty_trial.c)을 첫 출력부터 센다. [ESP32 화면과 응답 처리](../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c)도 같은 식별자와 5초를 사용한다. 기존 96 화면의 1초 요청과 구분한다. 9% 방향 시험과 일반 듀티 시험은 단계당 1초를 유지한다.
+
+사용자 요청으로 PC 검증을 생략했다. 99회차의 빌드·다운로드·실측은 미확인이고 마지막 설치 확인은 96 화면이다. 다음은 두 보드 빌드 후 모터 전원 분리 상태에서 99 화면과 준비 잠금을 확인하는 일이다. 실제 구동 전 연속 출력의 전류·발열 여유와 중단 조건을 검토한다. 이후 측정 시 출발과 종료 구간을 분리하고 0.5~4.5초의 좌우 평균 CPS와 변동을 비교한다.
+
+## 12/18 · SENSOR-LINK-98 · 공중 양쪽 전진 12% 실측
+
+[결과와 근거](../../assets/logs/sensor_design/2026-12-18_sensor_link_98/README.md) · [한 장 그래프](../../assets/logs/sensor_design/2026-12-18_sensor_link_98/speed98.pdf) · [속도 범위 비교](../../assets/logs/sensor_design/2026-12-18_sensor_link_98/route_limits.csv)
+
+사용자가 12% 전진 1초를 한 번 실행했다. 양쪽 전진과 정지, 2/2, S0 잠금·S1 OFF·이상 없음을 확인했다. 후반 USB 0.5초는 좌 870·우 562 CPS로 차이가 308 CPS였다. 기동 전류와 지면 속도는 미측정이다. 도착 경로에서 상한을 320→500 CPS로 가정하면 280 CPS 미만 명령이 71→8개로 줄었다. 다음은 전진 500 CPS에서 좌우 제어 여유를 PC에서 평가하는 일이다. 실제 속도 제어 설정은 그대로다.
+
+## 12/18 · SENSOR-LINK-97 · 12% 전진 시험 빌드와 화면 대조
+
+[사용자 빌드와 두 보드 상태](../../assets/logs/sensor_design/2026-12-18_sensor_link_97/README.md) · [빌드 대조](../../assets/logs/sensor_design/2026-12-18_sensor_link_97/build.json)
+
+96회차 저장본으로 사용자가 두 프로젝트를 빌드하고 STM32 다운로드 검증 성공을 확인했다. 사용자가 ESP32도 직접 플래시했다. 96 화면 30,486바이트는 BIN의 화면과 일치했다. 사용자가 실제 탭에서 +120/+120‰ 요청·실제 0/0·준비 잠금과 정지를 확인했다. 두 보드 재기동 뒤 비상정지·좌우 출력과 속도 0과 엔코더 갱신을 확인했다. 자이로는 수신되지 않았다. 다음은 공중 전진 12% 1초에서 양쪽 출발과 후반 0.5초 CPS 및 정지를 확인하는 일이다. 속도와 전류는 미측정이다.
+
+## 12/18 · SENSOR-LINK-96 · 양쪽 전진 12% 1초 후보 PC 검증
+
+[검증 결과](../../assets/logs/sensor_design/2026-12-18_sensor_link_96/README.md) · [입력 위치와 코드](../../assets/logs/sensor_design/2026-12-18_sensor_link_96/blocks.md)
+
+도착 경로의 172개 이동 명령 중 141개에서 양쪽 원래 목표가 1,000 CPS를 넘었다. 실측 범위를 넓히기 위해 양쪽 전진 12% 한 단계만 별도 메뉴로 준비했다. PC 116건이 예상과 일치했고 기존 971행을 재현했다. 사용자가 입력한 [저장본](../../assets/logs/sensor_design/2026-12-18_sensor_link_96/saved_sources.sha256)을 PC에서 다시 검사했다. STM32 3곳과 ESP32 10곳은 모두 일치하며 STM32의 빈 줄 하나만 위치가 달랐다. 저장본으로도 116건과 기존 971행을 그대로 재현했다. 다음은 사용자 빌드다. 다운로드와 구동은 미확인이다. 12%의 실제 CPS와 전류는 미측정이다.
+
+## 12/17 · SENSOR-LINK-95 · Nav2 좌우 목표 PI 제어 PC 검증
+
+[근거와 판단](../../assets/logs/sensor_design/2026-12-17_sensor_link_95/README.md) · [그래프](../../assets/logs/sensor_design/2026-12-17_sensor_link_95/pair_pi_95_ko.pdf) · [PC 검사](../../05_ROS2_Integration/bench/nav2_first_goal/README.md)
+
+89회차 도착·취소 명령 337개를 대조했다. 도착 경로에서 좌우 목표를 같은 비율로 줄여 172개 모두 회전 지시를 유지했다. PC 후보는 100번째 명령인 7.977초에 좌 278.84·우 320 CPS를 받아 기존 메뉴 하한 280 아래에서 양쪽 출력을 껐다. 중단 전 79구간의 평균 절대 오차는 모의 OFF 15.79·P 8.64·PI 4.68 CPS였다. 취소 2건과 이상 입력 5건 모두 양쪽 모의 출력 0을 확인했다. 실물과 펌웨어 변경은 없다. 다음은 도착 경로의 147~279 CPS 구간과 기존 저속 실측을 대조해 좌우 목표 범위를 정하는 일이다.
+
+## 12/17 · SENSOR-LINK-94 · MDD10A 양쪽 동시 구동 네 방향 실측
+
+[기록과 근거](../../assets/logs/sensor_design/2026-12-17_sensor_link_94/README.md) · [한 장 그래프](../../assets/logs/sensor_design/2026-12-17_sensor_link_94/pairs94.pdf) · [네 방향 CSV](../../assets/logs/sensor_design/2026-12-17_sensor_link_94/later_runs.csv)
+
+22시 54분 공중 수동 동시 구동의 가운데 2초 평균은 좌/우 CPS 기준 전진 +9,184.5/+8,712, 후진 −8,906.5/−8,748, 우회전 방향 +9,187/−8,793, 좌회전 방향 −8,907.5/+8,738이었다. 별도 LiPo +선 표시가 기본 0.33 A, 동시 출발 3 A 미만, 유지 0.93 A였다. 순간 기동 피크와 실제 듀티는 미확인이다. 사용자가 양쪽 정지·S0 잠금·S1 OFF를 확인했다. 종료 상태 5건 모두 비상정지·좌우 PWM과 속도 0이었다. 순차 기동 판독은 PC에서만 확인했다. 다음은 Nav2 좌우 목표를 독립 처리하는 PC 검증이다. 수동 속도를 지상 상한에 적용하지 않는다.
+
+## 12/17 · SENSOR-LINK-93 · 공중 양쪽 방향 시험 4/4 완료
+
+[실측 기록과 판정](../../assets/logs/sensor_design/2026-12-17_sensor_link_93/README.md) · [구간별 카운트](../../assets/logs/sensor_design/2026-12-17_sensor_link_93/observed.csv) · [종료 상태](../../assets/logs/sensor_design/2026-12-17_sensor_link_93/finish_223313.jsonl)
+
+양쪽 9%·1초에서 좌/우 순카운트는 W +510/+269, S −509/−447, A −458/+345, D +504/−451이었다. 네 방향 모두 사용자 관찰과 엔코더 부호가 맞았고 화면은 각각 2/2 완료였다. 양쪽 정지·S0 잠금·S1 OFF 후 5회 모두 비상정지·좌우 PWM과 속도 0을 확인했다. 자이로 초기화 오류가 남아 있다. 지면 주행과 양쪽 동시 최대 CPS는 미측정이다. 다음은 동시 최대 CPS 측정에 필요한 전원·전류 한계와 비교 기준을 정하는 일이다.
+
+## 12/17 · SENSOR-LINK-92 · 양쪽 방향 시험 두 보드 적용
+
+[적용과 9% 선택 근거](../../assets/logs/sensor_design/2026-12-17_sensor_link_92/README.md) · [ESP32의 91 화면 대조](../../assets/logs/sensor_design/2026-12-17_sensor_link_92/page_222201.json) · [플래시 후 상태](../../assets/logs/sensor_design/2026-12-17_sensor_link_92/after_esp_222201.jsonl)
+
+사용자가 두 프로젝트 빌드와 STM32 Run·ESP32 플래시를 마쳤다. 화면 30,034바이트가 빌드와 일치했다. 적용 전과 각 보드 적용 후 5회씩 비상정지·좌우 PWM과 속도 0을 확인했다. 자이로 값은 없었다. 네 방향의 9%·1초 요청과 잠금은 오프라인 화면에서 확인했다. 실제 탭의 방향 선택과 공중 양쪽 구동은 미확인이다. 9%는 전진 출발 이력을 참고한 방향 확인용이다. 다음은 실제 화면 점검 후 공중에서 양쪽 동작을 확인하는 일이다.
+
+## 12/17 · SENSOR-LINK-91 · 양쪽 전후진과 제자리 좌우 회전 PC 검증
+
+[시험 결과](../../assets/logs/sensor_design/2026-12-17_sensor_link_91/README.md) · [두 파일의 수정 위치와 코드](../../assets/logs/sensor_design/2026-12-17_sensor_link_91/blocks.md)
+
+양쪽 90‰ 한 단계 1초 후보에서 ESP32와 STM32가 두 방향을 일치시킨 뒤 출력하도록 했다. 모의 UART 228건, Chrome 28건, 구버전 혼합 8건, 연속 회차 25건이 예상과 맞았다. 기존 시험 715행도 87회차와 일치했다. 실제 소스 변경·보드 빌드·플래시·실물 구동은 없었다. 다음은 두 파일에 반영한 뒤 저장본을 대조하고 각각 빌드하는 일이다. 동시 기동 전류와 실제 제자리 회전은 미검증이다.
+
+## 12/17 · SENSOR-LINK-90 · MDD10A 수동 버튼 단독 공중 전진·후진 측정
+
+[그래프](../../assets/logs/sensor_design/2026-12-17_sensor_link_90/button_speed_ko.pdf) · [방향별 원본과 한계](../../assets/logs/sensor_design/2026-12-17_sensor_link_90/README.md) · [두 궤도 PC 시험](../../assets/logs/sensor_design/2026-12-17_sensor_link_90/pair_host.csv)
+
+단독 1회씩 전진 좌 9,185·우 8,742 CPS, 후진 좌 8,948.5·우 8,728 CPS였다. 엔코더 변화가 계획한 1초보다 긴 3.5~4.4초여서 가운데 2초 평균을 비교했다. 버튼 듀티와 기동 전류는 미측정이다. 73회차 왼쪽 방향 표기를 전진 6,580·후진 6,990 CPS로 정정했다. 사용자는 추가 구동 없이 양쪽 정지·S0 잠금·S1 OFF로 종료했다. 종료 후 5회 모두 ESTOP_ACTIVE·출력과 속도 0이었다. USB 기록기는 종료했다.
+
+동시 구동은 PC에서만 확인했다. 전진·후진·좌우 제자리 회전 90‰ 1초 모형 4건과 중단 72건에서 최종 출력이 0이었다. 다음은 양 보드의 방향 일치와 해제를 PC에서 검증하는 일이다. 현재 설치판의 양쪽 선택은 같은 방향만 지원한다. 실제 동시 고속, 접지 Nav2와 독립 PI는 미검증이다. 펌웨어 변경 없음.
+
+## 12/17 · SENSOR-LINK-89 · 실시간 Nav2 명령과 PC 모의 수신기 연결
+
+[경로와 속도 그래프](../../assets/logs/sensor_design/2026-12-17_sensor_link_89/nav2_89_ko.pdf) · [시험 기록](../../assets/logs/sensor_design/2026-12-17_sensor_link_89/README.md) · [실행 방법](../../05_ROS2_Integration/bench/nav2_first_goal/README.md)
+
+ROOM-02 가상 도착 오차는 2.82 cm였다. 취소 2회와 중단 조건 5개에서 PC 모의 출력이 0으로 돌아왔고 재연결만으로 움직이지 않았다. 첫 취소 때 내부 추적기의 종료 결과 대기 시간이 초과됐다. 대조 실행에서만 대기를 20→100 ms로 바꾸자 오류가 재현되지 않았다. 두 실행 모두 취소 40 ms 뒤 정지 표본이 잡혔다. Gazebo는 원래 속도 명령을 따랐고 모의 PWM은 별도로 기록했다.
+
+도착 명령 172개 모두 좌우 목표가 달랐다. 치수 기준으로 빠른 쪽을 320 CPS에 맞춰 좌우를 함께 줄이면 71개에서 느린 쪽이 280 CPS 미만이다. 다음은 PC에서 좌우 목표를 따로 받는 PI와 저속·한쪽 정지 처리를 확인하는 일이다. 88회차 이후 추가 실물 구동·보드 변경은 없었다. 실제 Nav2 전송은 계속 차단한다. IMU 통신, 접지 정지 거리와 위치 추정은 미검증이다.
+
+## 12/17 · SENSOR-LINK-88 · 320 CPS 공중 전진 P·PI·OFF 모두 47회·2/2 완료
+
+[그래프 PDF](../../assets/logs/sensor_design/2026-12-17_sensor_link_88/speed_comparison_ko.pdf) · [해석과 한계](../../assets/logs/sensor_design/2026-12-17_sensor_link_88/README.md) · [결과표](../../assets/logs/sensor_design/2026-12-17_sensor_link_88/summary.csv) · [재잠금](../../assets/logs/sensor_design/2026-12-17_sensor_link_88/finish.jsonl)
+
+## 12/17 · SENSOR-LINK-87 · OFF·P·PI 보정과 유지 명령 수신 분리, STM32 저장본 PC 2,220건 통과 · 빌드 성공
+
+[결과와 검증 범위](../../assets/logs/sensor_design/2026-12-17_sensor_link_87/README.md) · [STM32 변경 위치 7곳](../../assets/logs/sensor_design/2026-12-17_sensor_link_87/blocks.md) · [86회차 재생](../../assets/logs/sensor_design/2026-12-17_sensor_link_87/installed/replay86_at87.csv) · [반복 수신](../../assets/logs/sensor_design/2026-12-17_sensor_link_87/installed/repeated87.csv)
+
+## 12/17 · SENSOR-LINK-86 · P 320 CPS 39회 뒤 중단, 수신 순서 PC 재현
+
+[실물 결과와 PC 비교](../../assets/logs/sensor_design/2026-12-17_sensor_link_86/README.md) · [USB](../../assets/logs/sensor_design/2026-12-17_sensor_link_86/forward_usb.txt) · [화면](../../assets/logs/sensor_design/2026-12-17_sensor_link_86/browser.txt) · [재현 6건](../../assets/logs/sensor_design/2026-12-17_sensor_link_86/replay86.csv)
+
+## 12/17 · SENSOR-LINK-85 · STM32 수신 재확인 저장본 PC 2,039건 통과 · 빌드 성공
+
+[수정 위치와 이유](../../assets/logs/sensor_design/2026-12-17_sensor_link_85/README.md) · [세 구간 전체](../../assets/logs/sensor_design/2026-12-17_sensor_link_85/blocks.md) · [저장본 재현 결과](../../assets/logs/sensor_design/2026-12-17_sensor_link_85/installed/replay84_at85.csv) · [도착 위치별 결과](../../assets/logs/sensor_design/2026-12-17_sensor_link_85/installed/cuts85.csv)
+
+## 12/17 · SENSOR-LINK-84 · P 320 CPS에서 수신 대기 1바이트로 중단
+
+[실물 기록과 해석](../../assets/logs/sensor_design/2026-12-17_sensor_link_84/README.md) · [USB 원본](../../assets/logs/sensor_design/2026-12-17_sensor_link_84/forward_usb.txt) · [PC 대조](../../assets/logs/sensor_design/2026-12-17_sensor_link_84/replay84.csv)
+
+## 12/17 · SENSOR-LINK-83 · STM32 수신 중단 진단 저장본 PC 검증 완료
+
+[STM32 입력 위치 세 곳과 코드](../../assets/logs/sensor_design/2026-12-17_sensor_link_83/README.md) · [USB 진단 검사](../../assets/logs/sensor_design/2026-12-17_sensor_link_83/installed/usb83.csv)
+
+## 12/17 · SENSOR-LINK-82 · P 320 CPS 재시험 두 번 모두 중단
+
+[실측 및 판정 근거](../../assets/logs/sensor_design/2026-12-17_sensor_link_82/README.md) · [화면](../../assets/logs/sensor_design/2026-12-17_sensor_link_82/browser.txt) · [모의시험 20건](../../assets/logs/sensor_design/2026-12-17_sensor_link_82/replay82.csv)
+
+## 12/17 · SENSOR-LINK-81 · 수신 중 보정 한 번 보류하는 STM32 변경안
+
+[입력 위치 두 곳과 코드](../../assets/logs/sensor_design/2026-12-17_sensor_link_81/README.md) · [PC 재현 결과](../../assets/logs/sensor_design/2026-12-17_sensor_link_81/replay81.csv) · [중단 검사](../../assets/logs/sensor_design/2026-12-17_sensor_link_81/faults81.csv)
+
+## 12/17 · SENSOR-LINK-80 · 전진 320 CPS에서 P 중단 재현
+
+[실측 그래프](../../assets/logs/sensor_design/2026-12-17_sensor_link_80/forward_80_ko.pdf) · [중단 근거와 PC 재현](../../assets/logs/sensor_design/2026-12-17_sensor_link_80/README.md)
+
+## 12/17 · SENSOR-LINK-79 · ESP32 유지 명령 시점 조정안
+
+[두 줄 추가 위치와 결과](../../assets/logs/sensor_design/2026-12-17_sensor_link_79/README.md) · [PC 검사](../../03_Firmware/tests/speed_guard_77/check79.py)
+
+## 12/17 · SENSOR-LINK-76 · 9% 출발 및 P 조기 중단
+
+[그래프](../../assets/logs/sensor_design/2026-12-17_sensor_link_76/start_76_ko.pdf) · [실측과 PC 재현](../../assets/logs/sensor_design/2026-12-17_sensor_link_76/README.md)
+
+## 12/17 · SENSOR-LINK-74 · 공중 전진 출발 듀티
+
+[출발 실측과 PC 대조](../../assets/logs/sensor_design/2026-12-17_sensor_link_74/README.md) · [USB 카운트](../../assets/logs/sensor_design/2026-12-17_sensor_link_74/measured.csv) · [오늘 진행 기록](2026-12-17_progress.md)
+
+## 12/17 · SENSOR-LINK-71 · 전진 비교와 후진 출발 확인
+
+[실물 비교](../../assets/logs/sensor_design/2026-12-17_sensor_link_71/after_fix/README.md) · [전진 그래프](../../assets/logs/sensor_design/2026-12-17_sensor_link_71/after_fix/speed_comparison_ko.pdf) · [구간별 기록](../../assets/logs/sensor_design/2026-12-17_sensor_link_71/after_fix/intervals.csv)
+
+공중 전진 300 CPS에서 OFF·P·PI 모두 보고 7회·2/2로 끝났다. USB 후반 약 0.5초에서 평균 절대 오차는 각각 35.0·30.9·15.0 CPS였다. 각 1회 측정이다. 후진 OFF는 첫 중단 뒤 15시 38분에 7회·2/2로 완료했다. 후진 P·PI 전 오른쪽 출발을 먼저 확인한다.
+
+## 12/17 · SENSOR-LINK-70 · 당시 기록 · OFF·P·PI 공중 시험용 소스 반영
 
 [두 보드 변경점](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Speed_Control_70_ko.md) · [비교 PDF](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Speed_70_ko.pdf) · [검증 57](../verification/57_Speed_Control_Build_2026-12-17_ko.md)
 

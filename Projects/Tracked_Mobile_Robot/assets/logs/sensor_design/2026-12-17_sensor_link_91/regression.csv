@@ -1,0 +1,8 @@
+table,rows,identical
+browser.csv,27,True
+faults.csv,100,True
+last_order.csv,12,True
+normal.csv,218,True
+rejected.csv,28,True
+release.csv,6,True
+timing.csv,324,True

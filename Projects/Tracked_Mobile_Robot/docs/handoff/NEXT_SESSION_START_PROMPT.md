@@ -1,6 +1,16 @@
 # 다음 세션 시작 프롬프트
 
-## 12/17 · SENSOR-LINK-70 · OFF·P·PI 공중 시험용 소스 반영
+## 12/18 마감 · 12/21 첫 작업
+
+104회차 펌웨어를 두 보드에 적용했다. 105회차 공중 전진 5초에서 좌 500·우 320 CPS로 목표를 나눴고 감속 후 2.5초 평균은 좌 500.8·우 318.4 CPS였다. 지면 정지 거리와 실물 Nav2 도착은 미확인이다.
+
+12/18~19 예정 작업은 비우고 20일 일요일 휴식도 유지한다. 21일에 ROOM-02 후반 저속 요청 8건과 PCB 1호 검수부터 재개한다. [저속 요청표](../../assets/logs/sensor_design/2026-12-18_sensor_link_101/below_280.csv)에서 우 229.56 CPS가 80 ms만 요청된 구간을 먼저 확인한다. 장시간 유지 목표와 짧은 경로 명령의 차이를 설명하고 다음 시험 범위를 정한다. 105회차는 그대로 보존한다.
+
+사용자는 양쪽 정지·S0 잠금·S1 OFF·이상 없음을 확인했다. 마지막 자이로는 `reset_tx_fail`이었다. 실물 조작과 빌드·플래시는 사용자가 맡는다. 104회차의 직접 수정 요청과 PC 모의시험 생략은 해당 변경에 한한다.
+
+[검증 58](../../docs/verification/58_Independent_PI_2026-12-18_ko.md) · [일자별 계획](../../docs/plans/2026-11-27_TMR_Daily_Plan_ko.md)
+
+## 12/17 당시 · SENSOR-LINK-70 · OFF·P·PI 공중 시험용 소스 반영
 
 [두 보드 변경점](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Speed_Control_70_ko.md) · [비교 PDF](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Speed_70_ko.pdf) · [검증 57](../verification/57_Speed_Control_Build_2026-12-17_ko.md)
 

@@ -18,7 +18,7 @@ typedef enum { DUTY_BOTH = 0, DUTY_LEFT, DUTY_RIGHT } duty_target_t;
 typedef struct {
     duty_mode_t mode;
     int8_t direction;           // +1 전진, -1 후진
-    uint16_t low, high, step;   // 0은 정지 전용. 각 구간은 1초.
+    uint16_t low, high, step;   // 0은 정지 전용. 일반 듀티 시험은 단계당 1초.
     duty_target_t target;
 } duty_plan_t;
 
@@ -37,7 +37,8 @@ typedef enum { DUTY_IDLE, DUTY_REST, DUTY_RUN, DUTY_DONE, DUTY_ABORT } duty_phas
 typedef enum {
     DUTY_OK, DUTY_PLAN, DUTY_PERMISSION, DUTY_TIMEOUT, DUTY_SAMPLE,
     DUTY_POLL_GAP, DUTY_OUTPUT, DUTY_NOT_STILL, DUTY_REVERSE,
-    DUTY_NO_START, DUTY_STOPPED, DUTY_UNCONFIRMED, DUTY_IDLE_MOVED
+    DUTY_NO_START, DUTY_STOPPED, DUTY_UNCONFIRMED, DUTY_IDLE_MOVED,
+    DUTY_RX_START = 13, DUTY_RX_ATTACH = 14, DUTY_RX_UPDATE = 15
 } duty_reason_t;
 
 typedef struct {
@@ -63,6 +64,7 @@ typedef struct {
     uint16_t level, limit;
     bool final_rest;
     bool motion_seen;       // 현재 단계에서 카운트 또는 CPS 변화
+    bool forward12_5s;      // 양쪽 전진 120‰ 한 단계 승인 후에만 설정. 외부 시간 입력 없음.
     uint32_t misses[2];     // 후진 탐색 전용. 비트 0~60은 40~100‰의 미출발 기록.
     uint32_t arm_seq, poll_ms, phase_ms, still_ms, window_ms;
     duty_input_t prev;

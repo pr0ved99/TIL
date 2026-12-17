@@ -1,0 +1,11 @@
+{
+  "reason": "zero",
+  "inputs": 278,
+  "commands": 172,
+  "different": 172,
+  "stop_ms": 13850,
+  "start_host_ms": 25419499,
+  "replay": "REPLAY_REJECTED",
+  "final": "DISARMED",
+  "max_age_ms": 50
+}

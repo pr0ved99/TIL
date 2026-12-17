@@ -1,0 +1,29 @@
+tracks,case,chunk,select_ms,phase,reason,window,left,right,on_step,off_step,final_pwm,index
+FF,normal,64,860,PASS,,시험 완료 · 정지 확인,90,90,1330,2328,0/0,2
+FF,keyup,64,860,ABORTED,released,중단 · 정지 확인,90,90,1330,1461,0/0,1
+FF,space,64,860,ABORTED,released,중단 · 정지 확인,90,90,1330,1461,0/0,1
+FF,blur,64,860,ABORTED,released,중단 · 정지 확인,90,90,1330,1461,0/0,1
+FF,changed_view,64,860,ABORTED,released,결과 미확인,90,90,1330,1461,0/0,1
+FF,changed_sign,64,860,ABORTED,released,중단 · 정지 확인,90,90,1330,1461,0/0,1
+FF,stop_tel_lost,64,860,UNCONFIRMED,released,정지 미확인,90,90,1330,2328,0/0,2
+RR,normal,64,860,PASS,,시험 완료 · 정지 확인,-90,-90,1330,2328,0/0,2
+RR,keyup,64,860,ABORTED,released,중단 · 정지 확인,-90,-90,1330,1461,0/0,1
+RR,space,64,860,ABORTED,released,중단 · 정지 확인,-90,-90,1330,1461,0/0,1
+RR,blur,64,860,ABORTED,released,중단 · 정지 확인,-90,-90,1330,1461,0/0,1
+RR,changed_view,64,860,ABORTED,released,결과 미확인,-90,-90,1330,1461,0/0,1
+RR,changed_sign,64,860,ABORTED,released,중단 · 정지 확인,-90,-90,1330,1461,0/0,1
+RR,stop_tel_lost,64,860,UNCONFIRMED,released,정지 미확인,-90,-90,1330,2328,0/0,2
+RF,normal,64,860,PASS,,시험 완료 · 정지 확인,-90,90,1330,2328,0/0,2
+RF,keyup,64,860,ABORTED,released,중단 · 정지 확인,-90,90,1330,1461,0/0,1
+RF,space,64,860,ABORTED,released,중단 · 정지 확인,-90,90,1330,1461,0/0,1
+RF,blur,64,860,ABORTED,released,중단 · 정지 확인,-90,90,1330,1461,0/0,1
+RF,changed_view,64,860,ABORTED,released,결과 미확인,-90,90,1330,1461,0/0,1
+RF,changed_sign,64,860,ABORTED,released,중단 · 정지 확인,-90,90,1330,1461,0/0,1
+RF,stop_tel_lost,64,860,UNCONFIRMED,released,정지 미확인,-90,90,1330,2328,0/0,2
+FR,normal,64,860,PASS,,시험 완료 · 정지 확인,90,-90,1330,2330,0/0,2
+FR,keyup,64,860,ABORTED,released,중단 · 정지 확인,90,-90,1330,1461,0/0,1
+FR,space,64,860,ABORTED,released,중단 · 정지 확인,90,-90,1330,1461,0/0,1
+FR,blur,64,860,ABORTED,released,중단 · 정지 확인,90,-90,1330,1461,0/0,1
+FR,changed_view,64,860,ABORTED,released,결과 미확인,90,-90,1330,1461,0/0,1
+FR,changed_sign,64,860,ABORTED,released,중단 · 정지 확인,90,-90,1330,1461,0/0,1
+FR,stop_tel_lost,64,860,UNCONFIRMED,released,정지 미확인,90,-90,1330,2330,0/0,2

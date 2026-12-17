@@ -1,0 +1,19 @@
+FF done 57
+RR done 114
+RF done 171
+FR done 228
+Chrome 28
+Mixed version blocked uart_mvp_protocol.c
+Mixed version blocked wifi_link_main.c
+OFF 300 1662 1820 (1821, 0, 0)
+OFF 320 1662 1820 (1821, 0, 0)
+P 300 1662 1820 (1821, 0, 0)
+P 320 1662 1820 (1821, 0, 0)
+PI 300 1662 1820 (1821, 0, 0)
+PI 320 1662 1820 (1821, 0, 0)
+normal 218 OK
+timing 324 OK
+faults 100 OK
+rejected 28
+browser 27
+Previous results unchanged: 715

@@ -1,0 +1,15 @@
+route,mode,tau_ms,delay_ms,fold,updates,stop_ms,reason,original_stop_ms,original_reason,final_L,final_R
+arrive,OFF,150,0,all,80,7977,outside_band,13850,zero,0,0
+arrive,P,150,0,all,80,7977,outside_band,13850,zero,0,0
+arrive,PI,150,0,all,80,7977,outside_band,13850,zero,0,0
+cancel,OFF,150,0,all,68,6723,cancel,6723,cancel,0,0
+cancel,P,150,0,all,68,6723,cancel,6723,cancel,0,0
+cancel,PI,150,0,all,68,6723,cancel,6723,cancel,0,0
+cancel100,OFF,150,0,all,65,6472,cancel,6472,cancel,0,0
+cancel100,P,150,0,all,65,6472,cancel,6472,cancel,0,0
+cancel100,PI,150,0,all,65,6472,cancel,6472,cancel,0,0
+faults/duplicate,PI,150,0,all,1,5,identity_or_age,5,identity_or_age,0,0
+faults/killed,PI,150,0,all,1,5,owner_closed,5,owner_closed,0,0
+faults/reversal,PI,150,0,all,1,5,opposite_track,5,opposite_track,0,0
+faults/rival,PI,150,0,all,1,4,identity_or_age,4,identity_or_age,0,0
+faults/silent,PI,150,0,all,2,150,expired,152,expired,0,0
