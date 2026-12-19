@@ -23,7 +23,8 @@ Use `PROJECT_MEMORY.md`, older handoffs, and archived conversations only to reso
 - Do not attach the same image repeatedly. Do not paste complete build logs when the failing or measured section
   is enough.
 - For bench work, state the goal once, give one action, wait for the result, and advance after `통과 다음`.
-- Accumulate factual results and write progress/evidence once at the end of the work block.
+- Identify the day's tasks and completion criteria. At each completed task, record evidence and make a
+  scoped local commit under the [TIL workflow](../../../../AGENTS.md). Keep unrelated edits out.
 
 ## Session Closeout
 
@@ -37,7 +38,8 @@ Before moving to a new conversation:
 1. Update the dated progress/evidence documents once.
 2. Replace the status and next action in `CURRENT_SESSION_CONTEXT.md`.
 3. Update `docs/progress/README.md` and `docs/handoff/README.md` when their current pointer changed. Reconcile the project/app/domain READMEs, `PROJECT_MEMORY.md` and plan index when their current status or next action changed. Check for missed updates using the freshness checklist below; preserve dated historical evidence.
-4. Commit/push only when requested for that work block.
+4. At daily closeout, commit remaining closeout changes, push the day's scoped commits together and
+   verify the remote branch. Intermediate local commits do not trigger a push.
 5. Update the relevant existing Notion project/tasks and Calendar events when closeout includes them; “정리” includes both. Read back the affected content/properties and preserve calendar start/end boundaries unless a change was requested.
 6. Start the next conversation with `NEXT_SESSION_START_PROMPT.md`.
 

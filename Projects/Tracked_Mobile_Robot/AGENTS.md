@@ -99,6 +99,12 @@ explicitly requested these reading locations on 2026-10-30.
 
 ## Progress Logging
 
+Follow the [TIL commit workflow](../../AGENTS.md) agreed on 2026-12-20. Plan completion points with
+the daily tasks and make scoped local commits at those points without asking again. Keep coupled STM32
+and ESP32 changes together once the user confirms the relevant builds. Record independent bench results
+separately with the tested revision, outcome and limitations. Push the day's commits together at closeout.
+This does not change ownership of firmware input, board builds, downloads or physical testing.
+
 User shorthand confirmed on 2026-10-23: “정리” means all five closeout actions — documentation,
 current-progress/handoff reconciliation, scoped Git commit/push with remote verification, relevant Calendar
 updates, and relevant Notion updates with readback. Proceed with that authorized work without asking again.
