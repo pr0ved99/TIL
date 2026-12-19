@@ -1,0 +1,24 @@
+상태 수신 지연 361 ms
+상태 수신 지연 · 정지 미확인 · 자동 재개 없음
+보정 / 목표 속도 / 수신 기록
+PI · 목표 좌 500 / 우 320 CPS / 보고 12회 · 10% 출력 좌 0회 / 우 2회
+전환 순번
+1 / 2
+출발 단계 요청
++90‰
+완료한 출발 듀티
+—
+좌 / 우 CPS
+— / —
+좌 / 우 PWM
+---
+139109 ms  ACK q=17 accepted=true pass=0 abort=0 boot=4128868457 session=1
+139177 ms  TX HOLD q=18 sel=1
+139249 ms  ACK q=18 accepted=true pass=0 abort=0 boot=4128868457 session=1
+139287 ms  TX HOLD q=19 sel=1
+139451 ms  TX RELEASE q=20 sel=1
+139648 ms  ACK q=19 accepted=true pass=0 abort=0 boot=4128868457 session=1
+139649 ms  상태 수신 지연 361 ms · 상태 수신 지연 · 정지 미확인 · 자동 재개 없음
+139650 ms  ACK q=20 accepted=true pass=0 abort=0 boot=4128868457 session=1
+139650 ms  STOPPING sel=1 target=0 index=1 level=90 fresh=true PWM=92/74 CPS=500/290 released owner=1 boot=4128868457 session=1
+139825 ms  ABORTED sel=1 target=0 index=1 level=90 fresh=true PWM=0/0 CPS=0/0 released owner=1 boot=4128868457 session=1
