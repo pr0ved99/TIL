@@ -1,0 +1,4 @@
+name,right_goal,first_seq,end_file,telemetry,cap_L,cap_R,pass_source
+A,280,207,end.jsonl,030215,0,1,screen
+B,280,823,end_b.jsonl,030310,0,0,board
+C,280,1310,end_c.jsonl,030405,0,0,board
