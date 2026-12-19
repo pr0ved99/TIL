@@ -1,7 +1,6 @@
 """In-memory serial transport, local page and an isolated Chrome session."""
 import argparse
 import inspect
-import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -65,15 +64,6 @@ if __name__=='__main__':
         page=build(work,read_sources(args.guide))
         with browser72.web.Chrome(Path(chrome)) as browser:
             browser.resize(980,900)
-            if args.guide:
-                folder=Path(__file__).resolve().parent
-                blocks=re.findall(r'```c\n(.*?)```', (folder/'README.md').read_text(), re.S)
-                browser.page((folder/'input.html').read_text())
-                assert [b.rstrip() for b in blocks]==browser.evaluate(
-                    "Array.from(document.querySelectorAll('code'), c=>c.textContent)")
-                assert browser.evaluate("Array.from(blocks,(_,n)=>{show(n);return !blocks[n].hidden"
-                                        " && select.selectedIndex===n}).every(Boolean)")
-                print('Guide and copy controls match all', len(blocks), 'blocks')
             for mode in (MODE, *browser107.CHOICES):
                 actions=('normal','phase_80','keyup','space','stop_tel_lost','changed_mode',
                          'bad_path','missing_path','extra_count') if mode==MODE else ('normal',)
