@@ -1,0 +1,37 @@
+test_archive_at_every_millisecond (test_room02_profile.Room02Profile.test_archive_at_every_millisecond) ... ok
+test_bad_feedback_stays_stopped (test_room02_profile.Room02Profile.test_bad_feedback_stays_stopped) ... ok
+test_inconsistent_log (test_room02_profile.Room02Profile.test_inconsistent_log) ... ok
+test_missing_or_invalid_input_is_not_completion (test_room02_profile.Room02Profile.test_missing_or_invalid_input_is_not_completion) ... ok
+test_nominal_example_and_attribution (test_room02_profile.Room02Profile.test_nominal_example_and_attribution) ... ok
+test_phase_coverage (test_room02_profile.Room02Profile.test_phase_coverage) ... ok
+test_release_between_ticks (test_room02_profile.Room02Profile.test_release_between_ticks) ... ok
+test_setup_only_and_end (test_room02_profile.Room02Profile.test_setup_only_and_end) ... ok
+test_short_goal_can_be_absent (test_room02_profile.Room02Profile.test_short_goal_can_be_absent) ... ok
+test_time_over_report_number (test_room02_profile.Room02Profile.test_time_over_report_number) ... ok
+test_against_103 (test_timing.TimingTests.test_against_103) ... ok
+test_independent_millisecond_replay (test_timing.TimingTests.test_independent_millisecond_replay) ... ok
+test_issued_reference (test_timing.TimingTests.test_issued_reference) ... ok
+test_latest_ties_and_stop (test_timing.TimingTests.test_latest_ties_and_stop) ... ok
+test_turn_and_low_point (test_timing.TimingTests.test_turn_and_low_point) ... ok
+test_all_cmd_intervals (test_forward.ForwardTests.test_all_cmd_intervals) ... ok
+test_new_and_existing_anchors (test_forward.ForwardTests.test_new_and_existing_anchors) ... ok
+test_rounding_and_rejections (test_forward.ForwardTests.test_rounding_and_rejections) ... ok
+test_sensitivity_and_no_extrapolation (test_forward.ForwardTests.test_sensitivity_and_no_extrapolation) ... ok
+test_separate_targets_and_integrals (test_forward.ForwardTests.test_separate_targets_and_integrals) ... ok
+test_stop_and_no_restart (test_forward.ForwardTests.test_stop_and_no_restart) ... ok
+test_update_limits (test_forward.ForwardTests.test_update_limits) ... ok
+test_abort_and_bad_input (test_pair_pi.Checks.test_abort_and_bad_input) ... ok
+test_independent_integrals_and_signs (test_pair_pi.Checks.test_independent_integrals_and_signs) ... ok
+test_invalid_side_stops_both (test_pair_pi.Checks.test_invalid_side_stops_both) ... ok
+test_limit_and_unwind (test_pair_pi.Checks.test_limit_and_unwind) ... ok
+test_no_command_or_feedback (test_pair_pi.Checks.test_no_command_or_feedback) ... ok
+test_no_double_integration_and_timeout (test_pair_pi.Checks.test_no_double_integration_and_timeout) ... ok
+test_one_stopped_and_reactivation (test_pair_pi.Checks.test_one_stopped_and_reactivation) ... ok
+test_range_and_zero (test_pair_pi.Checks.test_range_and_zero) ... ok
+test_same_goal_matches_stm_math (test_pair_pi.Checks.test_same_goal_matches_stm_math) ... ok
+test_symmetric_swap_all_goals (test_pair_pi.Checks.test_symmetric_swap_all_goals) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 0.489s
+
+OK

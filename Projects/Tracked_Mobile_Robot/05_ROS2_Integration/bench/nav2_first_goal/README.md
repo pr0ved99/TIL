@@ -6,6 +6,7 @@
 
 ## 지금 확인한 범위
 
+- [113회차 가변 목표 PI 설계](../../../assets/logs/sensor_design/2026-12-20_sensor_link_113/README.md) · [5초 시간표와 확대도](../../../assets/logs/sensor_design/2026-12-20_sensor_link_113/profile.pdf). 준비 후 마지막 2.403초에 143~172번을 원래 시간 간격으로 읽는다. 230 CPS가 계산 시점 사이에 지나갈 수 있어 시험 완료와 저속 응답을 구분한다. 지금까지는 PC 설계만 검증했다.
 - [112회차 연속 목표 비교](../../../assets/logs/sensor_design/2026-12-20_sensor_link_112/README.md)에서 ROOM-02 도착 경로의 이동 명령 172건을 100 ms 간격으로 읽었다. 좌우 목표 변화량을 각자 ±15 CPS로 제한한다고 가정하면 최신 목표를 그대로 쓸 때보다 회전 방향 전환 요청이 200~300 ms 더 늦어진다. [계산 시작 시점 조절](../../../assets/logs/sensor_design/2026-12-20_sensor_link_112/timing.html) · [PDF](../../../assets/logs/sensor_design/2026-12-20_sensor_link_112/timing.pdf)
 - [110·111회차 공중 실측](../../../assets/logs/sensor_design/2026-12-20_sensor_link_111/README.md)에서 107회차 펌웨어로 왼쪽 500 유지와 오른쪽 280·230 CPS 감속을 각각 세 번 완료했다. 감속 후 오른쪽은 평균 276.1·221.7 CPS였다. 109회차에서 한 번 발생한 상태 수신 지연 원인은 미확인이다.
 - [105회차 좌우 독립 PI 실측](../../../assets/logs/sensor_design/2026-12-18_sensor_link_105/README.md)에서 왼쪽은 500 CPS, 오른쪽은 500에서 320 CPS로 낮추도록 설정했다. 공중 전진 5초 중 첫 엔코더 변화 후 2.0~4.5초 평균은 좌 500.8·우 318.4 CPS였다. 보정 47회 중 양쪽 모두 10% 상한에 닿지 않았다. [실측 그래프](../../../assets/logs/sensor_design/2026-12-18_sensor_link_105/speed105.pdf)
@@ -26,7 +27,7 @@
 
 [목표 지점 선정 기준과 기록 양식](goal_selection.md) · 후보마다 필요한 동작과 성공 기준을 미리 정하고 Gazebo에서 실제 발생한 명령을 확인한다. 89회차의 한 경로에서 빠진 왼쪽 저속·후진·제자리 회전 등은 따로 구분한다.
 
-1. **좌우 목표를 연속으로 바꾸는 시험 설계**　[도착 명령 143~172번](../../../assets/logs/sensor_design/2026-12-20_sensor_link_112/commands.csv#L144)으로 좌우 목표가 역전되는 구간과 오른쪽 230 CPS 요청을 함께 다룬다. 최신 목표를 한 쌍으로 읽고, 목표와 실측 속도·PWM의 변화를 같은 시각 기준으로 비교한다. 실물 Nav2 전송은 계속 차단한다.
+1. **좌우 가변 목표 PI 구현**　[113회차 시간표](../../../assets/logs/sensor_design/2026-12-20_sensor_link_113/schedule.csv)를 전용 모드에서 읽고 실제 반영한 시각·번호·두 목표와 엔코더·PWM을 남긴다. 기존 107회차 모드와 정지 조건을 유지한다. 공중에서 더 빠른 쪽의 전환과 저속 응답을 확인한다. 실물 Nav2 전송은 계속 차단한다.
 2. **실물 주행 준비**　PCB 조립·전원·채널과 배선 확인을 병행한다. 실제 제어 경로의 속도 응답과 정지 동작, ROOM-02 위치 추정과 센서 시각, 시뮬레이션 수용 조건을 확인한다. 신발장 단차 5 cm는 높이이고 표시한 가림막과 실제 바닥 경계는 다를 수 있다. 경계를 확인하고 감독하에 제한 구역에서 저속 수동 주행으로 실제 정지 거리를 측정한다.
 3. **첫 실물 도착**　정지 여유가 확보된 평지에서 거울과 단차를 피해 회전이 적은 짧은 경로를 고른다. 출발 전에 도착 허용 오차와 중단 조건을 정한다. Nav2 성공 상태, 실제 차체의 목표 오차, 좌우 출력·속도 0과 실제 정지를 함께 남긴다. 이후 취소·장애물·신호 유실을 포함한 정식 시연으로 확장한다.
 
@@ -39,6 +40,20 @@
 ```bash
 python3 -B 05_ROS2_Integration/bench/nav2_first_goal/check_replay.py
 ```
+
+### 113회차 가변 목표 PI 시험 설계
+
+저장된 경로에서 시간표를 만들고 독립적인 1 ms 단위 대조와 PC 계산 검사를 실행한다. 그래프에는 Matplotlib과 Noto Sans CJK가 필요하다.
+
+```bash
+bench=05_ROS2_Integration/bench/nav2_first_goal
+out=$(mktemp -d)
+python3 -B "$bench/room02_profile.py" "$out"
+python3 -B "$bench/plot_room02_profile.py" "$out"
+(cd "$bench" && python3 -B -m unittest -v test_room02_profile test_timing test_forward test_pair_pi)
+```
+
+[결과 판정과 근거](../../../assets/logs/sensor_design/2026-12-20_sensor_link_113/README.md) · [시간표 계산](room02_profile.py) · [검사](test_room02_profile.py) · [그래프 생성](plot_room02_profile.py)
 
 ### 103회차 좌우 독립 목표와 저속 구간 확인
 

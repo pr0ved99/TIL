@@ -1,0 +1,26 @@
+{
+  "route_ms": 2403,
+  "setup_ms": 2597,
+  "nominal": {
+    "offset_ms": 0,
+    "reports": 47,
+    "selected": 24,
+    "skipped": "147 153 158 163 168 172",
+    "switched_ms": 2900,
+    "selected_169": 1,
+    "selected_172": 0,
+    "minimum_R": 230,
+    "final_window_ms": 100
+  },
+  "nominal_complete_windows": 23,
+  "offsets": {
+    "24": 97,
+    "25": 3
+  },
+  "offsets_selecting_169": 80,
+  "offsets_selecting_172": 67,
+  "switch_range_ms": [
+    2838,
+    2937
+  ]
+}
