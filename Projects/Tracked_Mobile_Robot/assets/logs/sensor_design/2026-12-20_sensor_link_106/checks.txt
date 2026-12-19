@@ -1,0 +1,10 @@
+right < 280 CPS (first, last, duration_ms) [('163', '165', 240), ('167', '170', 323), ('172', '172', 67)]
+minimum CPS, command, duration_ms 229.5639197479688 169 80
+minimum ideal counts in a complete 100 ms window: 23.2192 [13521, 13621) ms
+steady PASS  47 last PWM 0 0
+no_right ABORTED no_start 0 last PWM 0 0
+late_stall ABORTED stopped 40 last PWM 0 0
+RX 5498 J,5,500,39,DRIVE,arm=73,lc=300,rc=320,lp=100,rp=80,rg=320,t_ms=6500
+RX 5598 J,5,500,40,DRIVE,arm=73,lc=300,rc=110,lp=100,rp=100,rg=320,t_ms=6600
+RX 5698 J,5,500,40,DUTY_ABORT,arm=73,seq=111,code=10,sides=2,t_ms=6700
+RX 5704 TEL,t_ms=6700,state=DISARMED,reason=DISARM,command_age_ms=27,last_seq=111,vx_mmps=0,w_mradps=0,left_pwm=0,right_pwm=0,left_cps=300,right_cps=0,encoder_valid=1,encoder_t_ms=6700,left_count=1310,right_count=1344,encoder_arm_valid=1,encoder_arm_seq=73,batt_mv=0,drop=0,err=0
