@@ -1,0 +1,35 @@
+Input: 114 guide on b758f0e4
+Both C tables vs archived goals, 0..5001 ms OK
+steady 64 PASS, 47 DRIVE and CSV rows match PC reference, last [4970, 172, 500, 277, 1]
+tick_boundary 64 PASS, 47 DRIVE and CSV rows match PC reference, last [4970, 172, 500, 277, 1]
+tick_wrap 64 PASS, 47 DRIVE and CSV rows match PC reference, last [4970, 172, 500, 277, 1]
+in_run_wrap 64 PASS, 47 DRIVE and CSV rows match PC reference, last [4970, 172, 500, 277, 1]
+esp_wrap 64 PASS, 47 DRIVE and CSV rows match PC reference, last [4970, 172, 500, 277, 1]
+phase_50 64 PASS, 47 DRIVE and CSV rows match PC reference, last [4920, 171, 500, 289, 1]
+phase_80 64 PASS, 47 DRIVE and CSV rows match PC reference, last [4990, 172, 500, 277, 0]
+steady 9 PASS, 47 DRIVE and CSV rows match PC reference, last [4965, 172, 500, 277, 1]
+release ABORTED released exported 1
+no_right ABORTED no_start exported 0
+late_stall ABORTED stopped exported 40
+reverse ABORTED reverse exported 2
+mode_keep ABORTED stm_rejected exported 0
+mode_start ABORTED stm_rejected exported 0
+mode_drive ABORTED speed_tag exported 0
+no_keep ABORTED ack_timeout exported 3
+stop_tel_lost UNCONFIRMED stop_timeout exported 0
+late_estop UNCONFIRMED stm_rejected exported 0
+drop_report ABORTED bad_tel exported 0
+phase_75 ABORTED rx_start exported 0
+wrong_id ABORTED speed_report exported 9
+wrong_left ABORTED speed_report exported 9
+wrong_right ABORTED speed_report exported 9
+wrong_time ABORTED speed_report exported 9
+duplicate ABORTED speed_tag exported 9
+skip ABORTED speed_tag exported 9
+extra ABORTED speed_tag exported 46
+padded ABORTED speed_tag exported 9
+6 invalid starts rejected, no output
+PI_PAIR 17 regression cases OK
+PI_R280 17 regression cases OK
+PI_R230 17 regression cases OK
+19 equal-target regression cases OK

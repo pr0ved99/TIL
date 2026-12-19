@@ -1,0 +1,13 @@
+Guide and copy controls match all 27 blocks
+PI_ROOM normal 시험 완료 · 정지 확인 47 CSV link True
+PI_ROOM phase_80 시험 완료 · 정지 확인 47 CSV link True
+PI_ROOM keyup 중단 · 정지 확인 40 CSV link True
+PI_ROOM space 중단 · 정지 확인 40 CSV link True
+PI_ROOM stop_tel_lost 정지 미확인 47 CSV link False
+PI_ROOM changed_mode 결과 미확인 40 CSV link False
+PI_ROOM bad_path 결과 미확인 40 CSV link False
+PI_ROOM missing_path 결과 미확인 40 CSV link False
+PI_ROOM extra_count 결과 미확인 40 CSV link False
+PI_PAIR normal 시험 완료 · 정지 확인 47 CSV link False
+PI_R280 normal 시험 완료 · 정지 확인 47 CSV link False
+PI_R230 normal 시험 완료 · 정지 확인 47 CSV link False

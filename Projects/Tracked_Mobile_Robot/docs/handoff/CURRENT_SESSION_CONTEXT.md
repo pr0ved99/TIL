@@ -1,5 +1,13 @@
 # Current Session Context
 
+## 12/20 · SENSOR-LINK-114 · 가변 목표 PI 교체 코드 준비, 사용자 입력 대기
+
+[수정 위치와 코드](../../03_Firmware/tests/room02_pi_114/README.md) · [입력 도우미](../../03_Firmware/tests/room02_pi_114/input.html) · [PC 확인 결과](../../assets/logs/sensor_design/2026-12-20_sensor_link_114/README.md)
+
+기준은 107회차 네 파일이다. 사용자가 직접 입력한다. 교체 코드 PC 검사 104건과 화면 12건 통과. 시작 명령이 75 ms 지연된 모의 조건에서는 출력 전 rx_start 중단이 재현됐다. 정지 조건은 그대로다. 230 미선택과 시험 실패를 구분한다.
+
+다음은 실제 저장본을 다시 읽고 검사하는 단계다. 검사는 안내서 하단 두 명령에서 --guide를 빼고 실행한다. 입력과 사용자 빌드 확인 뒤 두 보드 변경을 함께 커밋한다. 실물 조작은 없었다.
+
 ## 12/20 · SENSOR-LINK-113 · 좌우 가변 목표 PI 공중 시험 설계
 
 [시간표와 판정 기준](../../assets/logs/sensor_design/2026-12-20_sensor_link_113/README.md) · [그래프](../../assets/logs/sensor_design/2026-12-20_sensor_link_113/profile.pdf) · [다양한 목표 지점 선정 기준](../../05_ROS2_Integration/bench/nav2_first_goal/goal_selection.md)
