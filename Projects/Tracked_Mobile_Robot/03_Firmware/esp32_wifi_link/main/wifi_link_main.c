@@ -287,7 +287,7 @@ static const char PAGE[] =
     "#compare{font-weight:700}\n"
     "</style>\n"
     "<main>\n"
-    "<header><span>TMR　/　SENSOR-LINK 104</span><span id=\"source\">모터 구동 · 공중 고정 전용</span></header>\n"
+    "<header><span>TMR　/　SENSOR-LINK 107</span><span id=\"source\">모터 구동 · 공중 고정 전용</span></header>\n"
     "<h1>저속 출력과 속도 보정</h1>\n"
     "<p>궤도를 띄우고 S0에 손이 닿을 때만 사용해. 12% 전진 측정과 속도 제어 시험은 출발 포함 5초야. 9% 방향 시험은 1초, 기존 듀티 시험은 단계당 1초야. 키를 놓으면 시험이 끝나.</p>\n"
     "<section>\n"
@@ -298,7 +298,9 @@ static const char PAGE[] =
     "<option value=\"pair\">양쪽 방향 시험 · 9% · 1초</option>\n"
     "<option value=\"forward12\">양쪽 전진 측정 · 12% · 5초</option>\n"
     "<option value=\"speed\">속도 제어 비교 · 양쪽</option>\n"
-    "<option value=\"split\">좌우 독립 PI · 전진 W · 5초</option></select></label>\n"
+    "<option value=\"split\">좌우 독립 PI · 우 320 CPS · 전진 W · 5초</option>\n"
+    "<option value=\"split280\">좌우 독립 PI · 우 280 CPS · 전진 W · 5초</option>\n"
+    "<option value=\"split230\">좌우 독립 PI · 우 230 CPS · 전진 W · 5초</option></select></label>\n"
     "<label id=\"pairFields\" hidden>양쪽 방향<select id=\"tracks\" autocomplete=\"off\">\n"
     "<option value=\"\">선택</option><option value=\"FF\">전진 · W</option>\n"
     "<option value=\"RR\">후진 · S</option><option value=\"RF\">제자리 좌회전 · A</option>\n"
@@ -340,9 +342,18 @@ static const char PAGE[] =
     "'use strict';\n"
     "const $ = id => document.getElementById(id);\n"
     "const forward12Tag='F5';\n"
+    "function splitPlan(){\n"
+    "  switch($('test').value){\n"
+    "    case 'split':return {ctl:'PI_PAIR',floor:320};\n"
+    "    case 'split280':return {ctl:'PI_R280',floor:280};\n"
+    "    case 'split230':return {ctl:'PI_R230',floor:230};\n"
+    "    default:return null;\n"
+    "  }\n"
+    "}\n"
     "function plan(){\n"
-    "  if($('test').value==='split'){\n"
-    "    return {ctl:'PI_PAIR',goal:500,key:'W',d:'F',value:90,lo:90,hi:90,step:1,\n"
+    "  const split=splitPlan();\n"
+    "  if(split){\n"
+    "    return {...split,goal:500,key:'W',d:'F',value:90,lo:90,hi:90,step:1,\n"
     "            m:'DOWN',target:0,down:true,restart:false,seek:false};\n"
     "  }\n"
     "  if($('test').value==='forward12'){\n"
@@ -489,8 +500,8 @@ static const char PAGE[] =
     "    $('plan').textContent=($('test').value==='pair' || $('test').value==='forward12')?\n"
     "      (p?p.key+' · 왼쪽 '+signed(p.value)+' / 오른쪽 '+signed(p.other)+\n"
     "         (p.tracks===forward12Tag?' · 5초':' · 1초'):'양쪽 방향을 선택해 줘.'):\n"
-    "      $('test').value==='split'?\n"
-    "      'W · 출발 +90‰ · 5초 · 왼쪽 500 CPS 유지 · 오른쪽 500 → 320 CPS (보정마다 15씩 감소)':\n"
+    "      p && p.floor?\n"
+    "      'W · 출발 +90‰ · 5초 · 왼쪽 500 CPS 유지 · 오른쪽 500 → '+p.floor+' CPS (보정마다 최대 15씩 감소)':\n"
     "      $('test').value==='speed'?\n"
     "      (p?p.ctl+' · 양쪽 '+p.goal+' CPS · 출발 '+signed(p.value)+' · 5초':'보정 방식과 목표 속도를 선택해 줘.'):\n"
     "      !$('target').value?'구동할 궤도를 먼저 선택해 줘.':\n"
@@ -639,8 +650,8 @@ static const char PAGE[] =
     "         x.updates<lastUpdate || x.updates>47 ||\n"
     "         (!x.index && x.updates) || (x.phase==='PASS' && !x.updates))\n"
     "        return invalid('보정 방식, 목표 속도 또는 보고 순번이 달라.');\n"
-    "      const split=picked.ctl==='PI_PAIR';\n"
-    "      if(split && (x.goalR!==Math.max(320,500-15*x.updates) || (x.phase==='PASS' && x.updates<12)))\n"
+     "      const split=picked.floor;\n"
+    "      if(split && (x.goalR!==Math.max(split,500-15*x.updates) || (x.phase==='PASS' && x.goalR!==split)))\n"
     "        return invalid('오른쪽 목표와 보정 순번이 맞지 않아.');\n"
     "      if(!split && 'goalR' in x)return invalid('다른 시험의 목표가 수신됐어.');\n"
     "      let counts='';\n"
@@ -719,7 +730,7 @@ static const char PAGE[] =
     "  function configure(){\n"
     "    if(stage!=='idle')return;\n"
     "    const speed=$('test').value==='speed';\n"
-    "    const split=$('test').value==='split';\n"
+    "    const split=!!splitPlan();\n"
     "    $('speedFields').hidden=!speed;\n"
     "    $('comparison').hidden=!(speed || split);\n"
     "    $('ctl').disabled=$('goal').disabled=!speed;\n"
@@ -3787,7 +3798,8 @@ static bool dp_seeking(dp_mode_t mode)
 #include <stddef.h>
 
 /* Explicit tags. An uninitialized transaction cannot fall back to OFF. */
-enum { MODE70_OFF = 'O', MODE70_P = 'P', MODE70_PI = 'I', MODE104_SPLIT = 'J' };
+enum { MODE70_OFF = 'O', MODE70_P = 'P', MODE70_PI = 'I', MODE104_SPLIT = 'J',
+       MODE107_R280 = 'K', MODE107_R230 = 'L' };
 
 static inline const char *name70(char mode)
 {
@@ -3796,8 +3808,30 @@ static inline const char *name70(char mode)
     case MODE70_P: return "P";
     case MODE70_PI: return "PI";
     case MODE104_SPLIT: return "PI_PAIR";
+    case MODE107_R280: return "PI_R280";
+    case MODE107_R230: return "PI_R230";
     default: return NULL;
     }
+}
+
+/* One tag per fixed forward profile. Other modes cannot request a split. */
+static inline int split_floor107(char mode)
+{
+    switch (mode) {
+    case MODE104_SPLIT: return 320;
+    case MODE107_R280: return 280;
+    case MODE107_R230: return 230;
+    default: return 0;
+    }
+}
+
+/* Index zero is the shared start. Advance only on committed DRIVE reports. */
+static inline int right_goal107(char mode, unsigned index)
+{
+    int minimum = split_floor107(mode);
+    if (!minimum || index >= 18U) return minimum;
+    int next = 500 - 15 * (int)index;
+    return next < minimum ? minimum : next;
 }
 
 #endif
@@ -3805,10 +3839,10 @@ static inline const char *name70(char mode)
 #include <stdio.h>
 #include <string.h>
 
-/* A distinct tag binds the fixed forward 500/320 ramp to this whole trial. */
+/* Split ramps always start with both goals at +500 CPS. */
 static bool target69(int cps, char mode)
 {
-    if (mode == MODE104_SPLIT) return cps == 500;
+    if (split_floor107(mode)) return cps == 500;
     if (cps == 500) return mode == MODE70_PI;
     return cps == 280 || cps == 300 || cps == 320 || cps == -280 || cps == -300 || cps == -320;
 }
@@ -4112,7 +4146,8 @@ static void accept_point(const char *line, uint32_t tick, uint64_t now)
         return;
     }
     if (dp.plan.speed_cps && index==2 && (!dp.corrections ||
-        (dp.plan.ctl == MODE104_SPLIT && dp.corrections < 12U) ||
+        (split_floor107(dp.plan.ctl) &&
+         right_goal107(dp.plan.ctl, dp.corrections) != split_floor107(dp.plan.ctl)) ||
         (!dp.witnessed && (tick==dp.corrected_at || tick-dp.corrected_at>50U)))) {
         dp_cancel("no_speed_report");
         return;
@@ -4255,12 +4290,6 @@ static bool output69(const stm_telemetry_t *t)
     return t->left_pwm == dp.left && t->right_pwm == dp.right;
 }
 
-/* J,5,500 is forward PI with a fixed right-side target schedule. */
-static int right_goal104(unsigned index)
-{
-    return index >= 12U ? 320 : 500 - 15 * (int)index;
-}
-
 static bool drive69(const char *line, uint32_t tick)
 {
     int32_t lc, rc, lp, rp;
@@ -4278,11 +4307,11 @@ static bool drive69(const char *line, uint32_t tick)
     /* Check the actual STM target against the next committed report number. */
     char canonical[128];
     int n;
-    if (dp.plan.ctl == MODE104_SPLIT) {
+    if (split_floor107(dp.plan.ctl)) {
         n = snprintf(canonical, sizeof canonical,
             "DRIVE,arm=%" PRIu32 ",lc=%" PRIi32 ",rc=%" PRIi32 ",lp=%" PRIi32
             ",rp=%" PRIi32 ",rg=%d,t_ms=%" PRIu32, dp.base+1U, lc, rc, lp, rp,
-            right_goal104(dp.corrections + 1U), tick);
+            right_goal107(dp.plan.ctl, dp.corrections + 1U), tick);
     } else {
         n = snprintf(canonical, sizeof canonical,
             "DRIVE,arm=%" PRIu32 ",lc=%" PRIi32 ",rc=%" PRIi32 ",lp=%" PRIi32
@@ -4618,6 +4647,8 @@ static bool pv_parse(const uint8_t *data, size_t n, pv_message_t *out)
                              .target=DP_BOTH, .speed_cps=dir*(int)goal};
         if (pv_take(&p,",ctl=OFF")) msg.plan.ctl=MODE70_OFF;
         else if (pv_take(&p,",ctl=PI_PAIR")) msg.plan.ctl=MODE104_SPLIT;
+        else if (pv_take(&p,",ctl=PI_R280")) msg.plan.ctl=MODE107_R280;
+        else if (pv_take(&p,",ctl=PI_R230")) msg.plan.ctl=MODE107_R230;
         else if (pv_take(&p,",ctl=PI")) msg.plan.ctl=MODE70_PI;
         else if (pv_take(&p,",ctl=P")) msg.plan.ctl=MODE70_P;
         else return false;
@@ -4823,9 +4854,9 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
         if (more<=0 || (size_t)more>=size-(size_t)len+1) len=-1;
         else len+=more-1;
     }
-    if (preview_owner.plan.ctl == MODE104_SPLIT && len>0 && (size_t)len<size) {
+    if (split_floor107(preview_owner.plan.ctl) && len>0 && (size_t)len<size) {
         int more=snprintf(dst+len-1,size-(size_t)len+1,
-            ",\"goalR\":%d}", right_goal104(pv_public.corrections));
+            ",\"goalR\":%d}", right_goal107(preview_owner.plan.ctl, pv_public.corrections));
         if (more<=0 || (size_t)more>=size-(size_t)len+1) len=-1;
         else len+=more-1;
     }

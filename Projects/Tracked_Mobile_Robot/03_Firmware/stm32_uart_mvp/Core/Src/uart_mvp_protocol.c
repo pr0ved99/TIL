@@ -1068,33 +1068,14 @@ static duty_input_t preview_input(uint32_t now)
 #ifndef SPEED_WIRE_69_H
 #define SPEED_WIRE_69_H
 #include <stdbool.h>
-#ifndef TMR_TAGS70_H
-#define TMR_TAGS70_H
-#include <stddef.h>
-
-/* Explicit tags. An uninitialized transaction cannot fall back to OFF. */
-enum { MODE70_OFF = 'O', MODE70_P = 'P', MODE70_PI = 'I', MODE104_SPLIT = 'J' };
-
-static inline const char *name70(char mode)
-{
-    switch (mode) {
-    case MODE70_OFF: return "OFF";
-    case MODE70_P: return "P";
-    case MODE70_PI: return "PI";
-    case MODE104_SPLIT: return "PI_PAIR";
-    default: return NULL;
-    }
-}
-
-#endif
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
-/* A distinct tag binds the fixed forward 500/320 ramp to this whole trial. */
+/* Split ramps always start with both goals at +500 CPS. */
 static bool target69(int cps, char mode)
 {
-    if (mode == MODE104_SPLIT) return cps == 500;
+    if (split_floor107(mode)) return cps == 500;
     if (cps == 500) return mode == MODE70_PI;
     return cps == 280 || cps == 300 || cps == 320 || cps == -280 || cps == -300 || cps == -320;
 }
@@ -1161,10 +1142,10 @@ static void report69(uint32_t now)
      * for the next tick. Never delay the control loop or invent a timestamp. */
     const uint32_t defer_ms = (s_last_tel_ms == now) ? 1U : 0U;
     s_last_tel_ms = now - TEL_PERIOD_MS + defer_ms;
-    if (mode70 == MODE104_SPLIT) {
+    if (split_floor107(mode70)) {
         reply69("DRIVE,arm=%lu,lc=%ld,rc=%ld,lp=%d,rp=%d,rg=%d,t_ms=%lu\n",
                 (unsigned long)preview.arm, (long)s_left_cps, (long)s_right_cps,
-                a.left_signed_permille, a.right_signed_permille, right_goal104(reports69),
+                a.left_signed_permille, a.right_signed_permille, right_goal107(mode70, reports69),
                 (unsigned long)speed.loop.window_ms);
         return;
     }
@@ -1309,7 +1290,7 @@ static void predict68(duty_trial_t *t, speed68_t *s, duty_input_t *in, uint32_t 
     /* Independent outputs replace the equal-output startup check. Keep
      * phase_ms anchored to the first PWM write across the handoff. */
     /* Dry KEEP predictions and deferred writes do not consume a ramp step. */
-    p67_result_t out = s->ctl.mode == MODE104_SPLIT
+    p67_result_t out = split_floor107(s->ctl.mode)
         ? update_split104(&s->loop, &s->ctl, reports69, in, clocks68, now)
         : update70(&s->loop, &s->ctl, s->target, in, clocks68, now);
     if (out.status != P67_HOLD && out.status != P67_COMPUTED) {

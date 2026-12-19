@@ -1,0 +1,36 @@
+{
+  "mtime_kst": {
+    "speed_controller.h": "2026-12-20T02:30:34.717+09:00",
+    "speed_controller.c": "2026-12-20T02:36:06.957+09:00",
+    "uart_mvp_protocol.c": "2026-12-20T02:37:48.949+09:00",
+    "wifi_link_main.c": "2026-12-20T02:44:10.770+09:00",
+    "speed_controller.o": "2026-12-20T02:48:16.048+09:00",
+    "uart_mvp_protocol.o": "2026-12-20T02:48:16.136+09:00",
+    "stm32_uart_mvp.elf": "2026-12-20T02:48:16.321+09:00",
+    "wifi_link_main.c.obj": "2026-12-20T02:48:29.441+09:00",
+    "esp32_wifi_link.elf": "2026-12-20T02:48:39.780+09:00",
+    "esp32_wifi_link.bin": "2026-12-20T02:48:39.974+09:00"
+  },
+  "symbols": {
+    "stm32_uart_mvp.elf": {
+      "split_floor107": 2,
+      "right_goal107": 2,
+      "split_base107": 1,
+      "update_split104": 1,
+      "finish_targets": 1,
+      "report69": 1
+    },
+    "esp32_wifi_link.elf": {
+      "right_goal107": 1,
+      "accept_point": 1,
+      "drive69": 1,
+      "PAGE": 1
+    }
+  },
+  "page_bytes": 32769,
+  "page_sha256": "5415db8aab9299afc3845b45cf1a62e3e3070676f6850cb0aa2b08a3d1cb424f",
+  "page_in_bin_and_elf": true,
+  "esp_elf_hash_matches_bin": true,
+  "esp_bin_hash_valid": true,
+  "esp_bin_bytes": 907936
+}

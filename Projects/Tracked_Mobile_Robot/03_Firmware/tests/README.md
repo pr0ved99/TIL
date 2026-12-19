@@ -1,5 +1,11 @@
 # Firmware Safety Contract Tests
 
+## 12/20 · SENSOR-LINK-107 · 좌우 독립 PI 저속 시험
+
+[수정 위치와 저장본 검사](split_pi_107/README.md#saved107) · [제어와 통신](split_pi_107/check107.py) · [격리된 Chrome](split_pi_107/browser107.py)
+
+왼쪽 500 CPS, 오른쪽 500 → 320·280·230 CPS 중 하나를 선택한다. PC 검사 70건과 화면 검사 12건이 통과했다. 실제 회전 유지는 별도 측정한다.
+
 ## 12/18 · SENSOR-LINK-105 · 좌우 독립 PI 전진 완료
 
 [검증 58](../../docs/verification/58_Independent_PI_2026-12-18_ko.md) · [소스 위치와 원본](../../assets/logs/sensor_design/2026-12-18_sensor_link_105/README.md) · [실측 그래프 PDF](../../assets/logs/sensor_design/2026-12-18_sensor_link_105/speed105.pdf)

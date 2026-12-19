@@ -56,20 +56,42 @@ p67_result_t p67_update(p67_loop_t *loop, int32_t target_cps,
 #define TMR_TAGS70_H
 #include <stddef.h>
 
-/* Explicit tags. An uninitialized transaction cannot fall back to OFF. */
-enum { MODE70_OFF = 'O', MODE70_P = 'P', MODE70_PI = 'I', MODE104_SPLIT = 'J' };
+/* Explicit tags. An uninitialized  transaction cannot fall back to OFF. */
+enum { MODE70_OFF = 'O', MODE70_P = 'P', MODE70_PI = 'I', MODE104_SPLIT = 'J',
+       MODE107_R280 = 'K', MODE107_R230 = 'L' };
 
 static inline const char *name70(char mode)
 {
     switch (mode) {
-    case MODE70_OFF: return "OFF";
-    case MODE70_P: return "P";
-    case MODE70_PI: return "PI";
-    case MODE104_SPLIT: return "PI_PAIR";
-    default: return NULL;
+        case MODE70_OFF: return "OFF";
+        case MODE70_P: return "P";
+        case MODE70_PI: return "PI";
+        case MODE104_SPLIT: return "PI_PAIR";
+        case MODE107_R280: return "PI_R280";
+        case MODE107_R230: return "PI_R230";
+        default: return NULL;
     }
 }
 
+/* One tag per fixed forward profile. Other modes cannot request a split. */
+static inline int split_floor107(char mode)
+{
+    switch (mode) {
+        case MODE104_SPLIT: return 320;
+        case MODE107_R280: return 280;
+        case MODE107_R230: return 230;
+        default: return 0;
+    }
+}
+
+/* Index zero is the shared start. Advance only on committed DRIVE reports. */
+static inline int right_goal107(char mode, unsigned index)
+{
+    int minimum = split_floor107(mode);
+    if (!minimum || index >= 18U) return minimum;
+    int next = 500 - 15 * (int)index;
+    return next < minimum ? minimum : next;
+}
 #endif
 
 
@@ -87,12 +109,6 @@ static inline uint16_t gain70(char mode)
  * and copies both objects before running a predictive KEEP check. */
 p67_result_t update70(p67_loop_t *loop, control70_t *ctl, int32_t goal,
                       const duty_input_t *in, p67_clock_t clock, uint32_t now);
-
-/* Index zero is the shared start. Use only committed DRIVE reports as the clock. */
-static inline int right_goal104(unsigned index)
-{
-    return index >= 12U ? 320 : 500 - 15 * (int)index;
-}
 
 p67_result_t update_split104(p67_loop_t *loop, control70_t *ctl, unsigned committed,
                              const duty_input_t *in, p67_clock_t clock, uint32_t now);

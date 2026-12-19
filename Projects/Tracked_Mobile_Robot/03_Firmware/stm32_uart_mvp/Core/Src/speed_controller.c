@@ -173,23 +173,32 @@ static p67_result_t reset70(control70_t *ctl, p67_status_t status)
     return zero(status);
 }
 
+/* Forward split test only. 230 CPS uses the #66 fit from the #103 model.
+ * Ordinary PI still uses the discrete base_milli() targets. */
+static int32_t split_base107(int32_t cps)
+{
+    const int32_t lo = cps >= 320 ? 320 : cps >= 300 ? 300 : cps >= 280 ? 280 : 230;
+    const int32_t hi = cps >= 320 ? 500 : cps >= 300 ? 320 : cps >= 280 ? 300 : 280;
+    const int32_t a = lo == 230 ? 61257 : base_milli(lo);
+    const int32_t b = base_milli(hi);
+    return a + ((b - a) * (cps - lo) + (hi - lo) / 2) / (hi - lo);
+}
+
 static p67_result_t finish_targets(control70_t *ctl, int32_t goal, int32_t right_goal,
                                    int32_t left, int32_t right, uint32_t dt,
                                    uint16_t cap, p67_result_t out)
 {
     if (out.status != P67_COMPUTED) return reset70(ctl, out.status);
     if (dt < WINDOW_MS || dt > WINDOW_MS + FRESH_MS) return reset70(ctl, P67_SAMPLE);
-    if (ctl->mode != MODE70_PI && ctl->mode != MODE104_SPLIT) return out;
+    int minimum = split_floor107(ctl->mode);
+    if (ctl->mode != MODE70_PI && !minimum) return out;
 
-    /* Only the dedicated ramp interpolates the two forward base outputs.
-     * Keep the ordinary discrete target whitelist unchanged. */
     int32_t base = base_milli(goal);
     int32_t right_base = base;
-    if (ctl->mode == MODE104_SPLIT) {
-        if (goal != 500 || right_goal < 320 || right_goal > 500)
+    if (minimum) {
+        if (goal != 500 || right_goal < minimum || right_goal > 500)
             return reset70(ctl, P67_CONFIG);
-        right_base = base_milli(320) +
-            ((base - base_milli(320)) * (right_goal - 320) + 90) / 180;
+        right_base = split_base107(right_goal);
     }
     const int dir = goal > 0 ? 1 : -1;
     const int32_t speed[2] = {left, right};
@@ -228,7 +237,7 @@ p67_result_t update70(p67_loop_t *loop, control70_t *ctl, int32_t goal,
                       const duty_input_t *in, p67_clock_t clock, uint32_t now)
 {
     if (!loop) return reset70(ctl, P67_CONFIG);
-    if (!ctl || !name70(ctl->mode) || ctl->mode == MODE104_SPLIT ||
+    if (!ctl || !name70(ctl->mode) || split_floor107(ctl->mode) ||
         (goal == 500 && ctl->mode != MODE70_PI) ||
         loop->config.kp_milli != gain70(ctl->mode))
         return loop->result = reset70(ctl, P67_CONFIG);
@@ -246,7 +255,7 @@ p67_result_t update_split104(p67_loop_t *loop, control70_t *ctl, unsigned commit
                              const duty_input_t *in, p67_clock_t clock, uint32_t now)
 {
     if (!loop) return reset70(ctl, P67_CONFIG);
-    if (!ctl || ctl->mode != MODE104_SPLIT || loop->config.kp_milli != gain70(ctl->mode)
+    if (!ctl || !split_floor107(ctl->mode) || loop->config.kp_milli != gain70(ctl->mode)
         || loop->config.cap_pm != MAX_PM || loop->direction != 1)
         return loop->result = reset70(ctl, P67_CONFIG);
 
@@ -256,7 +265,7 @@ p67_result_t update_split104(p67_loop_t *loop, control70_t *ctl, unsigned commit
     p67_result_t checked = p67_update(loop, 500, in, clock, now);
     if (checked.status == P67_HOLD) return checked;
     if (checked.status != P67_COMPUTED) return reset70(ctl, checked.status);
-    loop->result = finish_targets(ctl, 500, right_goal104(committed + 1U),
+    loop->result = finish_targets(ctl, 500, right_goal107(ctl->mode, committed + 1U),
                                   in->cps[0], in->cps[1], loop->window_ms - previous,
                                   loop->config.cap_pm, checked);
     return loop->result;
