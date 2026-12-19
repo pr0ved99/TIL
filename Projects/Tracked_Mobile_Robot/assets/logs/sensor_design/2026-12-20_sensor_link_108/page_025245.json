@@ -1,0 +1,11 @@
+{
+  "when": "2026-12-20T02:52:46.954+09:00",
+  "page_bytes": 32769,
+  "page_sha256": "5415db8aab9299afc3845b45cf1a62e3e3070676f6850cb0aa2b08a3d1cb424f",
+  "version": [
+    "107"
+  ],
+  "matches_107_build": true,
+  "split280": true,
+  "split230": true
+}
