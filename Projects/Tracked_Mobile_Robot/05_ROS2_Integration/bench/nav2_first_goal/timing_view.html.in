@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline'">
+<title>ROOM-02의 회전 명령과 100 ms 제어 주기</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f6;color:#152d40;font:15px/1.48 "Noto Sans CJK KR","Noto Sans CJK JP",sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+main{max-width:1100px;margin:auto;padding:25px 36px;background:white}
+header,nav,.key,.bar,section{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header,.bar{justify-content:space-between}header{font-size:12px;color:#40627b;font-weight:700;letter-spacing:1px}
+h1{font-size:29px;letter-spacing:-1.2px;line-height:1.27;margin:13px 0 6px}
+p{margin:4px 0;color:#42596b}nav{margin:16px 0 12px;background:#eef5fa;border-radius:8px;padding:11px 16px;gap:14px}
+input{accent-color:#0a6d88;min-width:140px;flex:1}
+output{min-width:56px;font-weight:bold;color:#00607b}
+button{color:#14465b;border:1px solid #b3cfdb;background:white;border-radius:5px;padding:6px 10px;cursor:pointer;font:inherit;font-size:13px}
+button:hover,button:focus{background:#d4e8f1}
+.key{gap:24px;color:#40596a;font-size:13px}.key i{display:inline-block;width:26px;border-top:3px solid #172f48;vertical-align:middle;margin:0 6px 2px 0}
+.key .b{border-color:#007e89;border-top-style:dashed}.key .c{border-color:#ce5919}
+.bar{margin:10px 0 4px;padding-top:10px;border-top:1px solid #dce5eb;gap:6px}
+h2{font-size:18px;letter-spacing:-.5px;margin:0}.bar strong{color:#ac430c}
+svg{width:100%;display:block;overflow:visible}svg text{font-size:12.5px;fill:#506478}
+.scroll{overflow-x:auto}section{gap:10px;font-size:14px}footer{font-size:12.5px;color:#476173;border-top:1px solid #d5e2e8;margin-top:13px;padding-top:10px}
+aside{display:none}b{color:#132f4a}
+@media screen and (max-width:730px){main{padding:16px}h1{font-size:24px}svg{min-width:740px}.key{gap:10px}nav{gap:10px}.scroll{padding-bottom:3px}}
+@page{size:297mm 240mm;margin:0}
+@media print{body{background:white}main{max-width:1100px;padding:23px 30px}nav{display:none}aside{display:block;font-size:13px;color:#46657b;margin:12px 0 7px}.scroll{overflow:visible}}
+</style>
+<main>
+<header><span>ROOM-02　 /　 SENSOR-LINK 112</span><span>2026. 12. 20　 ·　 PC 명령 분석</span></header>
+<h1>좌우 목표를 15 CPS씩 바꾸면 회전 방향 전환이 늦어진다</h1>
+<p>두 목표의 차이를 100 ms마다 비교했다. 좌우를 각각 ±15 CPS로 제한하면 최신 목표를 바로 쓸 때보다 전환이 <b>200~300 ms</b> 더 늦었다.</p>
+<nav><label for="offset">첫 계산 시점</label><input id="offset" type="range" min="0" max="99" value="0" step="1"><output id="chosen" for="offset"></output>
+<button data-phase="0">기준 0 ms</button><button data-phase="21">230을 건너뛸 때</button><button data-phase="68">한 번에 68 CPS 감소</button></nav>
+<aside>첫 계산 시점 0 ms를 예로 표시했다. 가로축은 첫 이동 명령부터 흐른 시간(초)이다.</aside>
+<div class="key"><span><i></i>경로에서 환산한 목표</span><span><i class="b"></i>100 ms마다 읽은 최신 목표</span><span><i class="c"></i>목표 변화를 각자 ±15 CPS로 제한한 가정</span></div>
+<div class="bar"><h2>1　어느 쪽이 더 빨라야 할까?</h2><strong id="delay"></strong></div>
+<p>왼쪽 목표에서 오른쪽 목표를 뺐다. 0을 넘으면 왼쪽이 더 빨라야 한다. 경로는 11.688초에 바뀐다.</p>
+<div class="scroll"><svg id="turn" role="img" aria-label="좌우 목표 차이와 전환 시각" viewBox="0 0 1000 182"></svg></div>
+<section id="turnText" aria-live="polite"></section>
+<div class="bar"><h2>2　80 ms 동안 유효한 오른쪽 230 CPS 요청</h2><strong id="picked"></strong></div>
+<p>오른쪽 목표는 243 → 230 → 249 CPS로 바뀐다. 음영은 169번 요청이 유효한 13.541~13.621초다.</p>
+<div class="scroll"><svg id="low" role="img" aria-label="최저 속도 주변의 오른쪽 목표와 100 ms 주기" viewBox="0 0 1000 182"></svg></div>
+<section id="lowText" aria-live="polite"></section>
+<footer>가로축은 첫 이동 명령부터 흐른 시간(초), 세로축은 목표 속도 또는 목표 속도 차이(CPS)다. 89회차 Gazebo 도착 기록의 좌우 요청을 최대 500 CPS로 비례 축소했다. 100가지 계산 시작 시점을 비교했으며 실제 모터 응답은 측정하지 않았다. 13.850초의 정지 명령은 별도로 즉시 처리한다고 가정했다.</footer>
+</main>
+<script>
+const source=__SOURCE__, runs=__RUNS__, byId=id=>document.getElementById(id);
+const fmt=t=>(t/1000).toFixed(3);
+function plot(id,ticks,lo,hi,xt,yt,band,mark){
+ const x=t=>64+(t-lo)*912/(hi-lo), y=v=>147-(v-yt[0])*124/(yt.at(-1)-yt[0]);
+ const value=(a,i)=>id==='turn'?a[i]-a[i+1]:a[i+1];
+ const path=(data,i)=>{
+   const start=data.filter(r=>r[0]<=lo).at(-1);
+   let d='M64 '+y(value(start,i));
+   for(const r of data) if(r[0]>lo&&r[0]<hi) d+='H'+x(r[0])+'V'+y(value(r,i));
+   return d+'H976';
+ };
+ let s='<rect y="12" height="142" x="'+x(band[0])+'" width="'+(x(band[1])-x(band[0]))+'" fill="#ffeada"/>';
+ for(const v of yt){
+   s+='<path d="M64 '+y(v)+'H976" stroke="'+(v===0?'#8599ad':'#dae5eb')+'"/><text x="51" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>';
+ }
+ for(const t of xt) s+='<text x="'+x(t)+'" y="174" text-anchor="middle">'+(t/1000).toFixed(1)+'</text>';
+ s+='<path d="M'+x(mark)+' 12V154" stroke="#9c796e" stroke-dasharray="3 3"/>';
+ s+='<path d="'+path(source,1)+'" fill="none" stroke="#172f48" stroke-width="3"/>';
+ s+='<path d="'+path(ticks,1)+'" fill="none" stroke="#007e89" stroke-width="2.8" stroke-dasharray="7 4"/>';
+ s+='<path d="'+path(ticks,3)+'" fill="none" stroke="#ce5919" stroke-width="2.4"/>';
+ for(const r of ticks) if(r[0]>=lo&&r[0]<hi) s+='<circle cx="'+x(r[0])+'" cy="'+y(value(r,1))+'" r="3.6" fill="#007e89" stroke="white"/>';
+ byId(id).innerHTML=s;
+}
+function render(){
+ const phase=Number(byId('offset').value), [t1,t2,ticks]=runs[phase];
+ byId('chosen').textContent=phase+' ms';
+ byId('delay').textContent='제한을 두면 '+(t2-t1)+' ms 더 늦음';
+ plot('turn',ticks,11300,12500,[11300,11500,11700,11900,12100,12300,12500],[-150,-100,-50,0,50,100,150,200],[t1,t2],11688);
+ byId('turnText').textContent='좌우 목표가 역전된 시각　·　최신 목표 '+fmt(t1)+'초　/　±15 제한 '+fmt(t2)+'초　·　음영은 두 시각의 차이';
+ plot('low',ticks,13000,13850,[13000,13100,13200,13300,13400,13500,13600,13700,13800],[220,240,260,280,300,320],[13541,13621],13541);
+ const r=ticks.find(a=>a[0]>=13541&&a[0]<13621);
+ byId('picked').textContent=r?'169번 선택　·　'+fmt(r[0])+'초':'169번을 건너뜀';
+ const tail=ticks.filter(a=>a[0]>=13000);
+ byId('lowText').textContent='이 구간에서 가장 낮은 오른쪽 목표　·　최신 목표 '+Math.min(...tail.map(a=>a[2]))+' CPS　/　±15 제한 '+Math.min(...tail.map(a=>a[4]))+' CPS';
+}
+byId('offset').oninput=render;
+for(const b of document.querySelectorAll('button')) b.onclick=()=>{byId('offset').value=b.dataset.phase;render()};
+render();
+</script>
+</html>

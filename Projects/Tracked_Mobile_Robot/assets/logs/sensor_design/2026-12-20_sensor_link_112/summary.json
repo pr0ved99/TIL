@@ -1,0 +1,104 @@
+{
+  "source_samples_including_zero": 278,
+  "source_interval_median_ms": 50,
+  "moving_commands": 172,
+  "period_ms": 100,
+  "tested_offsets": 100,
+  "start_ms": 11688,
+  "stop_ms": 13850,
+  "low_ms": 630,
+  "stop_rule": "DISARM at stop_ms, excluded from every movement window",
+  "histograms": {
+    "ticks": {
+      "139": 50,
+      "138": 50
+    },
+    "skipped_ids": {
+      "33": 50,
+      "34": 50
+    },
+    "low_ticks": {
+      "7": 8,
+      "6": 69,
+      "5": 8,
+      "8": 15
+    },
+    "min_latest_R": {
+      "230": 80,
+      "243": 20
+    },
+    "min_step15_R": {
+      "236": 23,
+      "249": 58,
+      "232": 19
+    },
+    "step15_R_at_169": {
+      "236": 23,
+      "": 20,
+      "251": 38,
+      "232": 19
+    },
+    "extra_ms": {
+      "300": 39,
+      "200": 61
+    }
+  },
+  "ranges": {
+    "min_change_L": [
+      0,
+      0
+    ],
+    "max_change_L": [
+      7,
+      66
+    ],
+    "min_change_R": [
+      -68,
+      -37
+    ],
+    "max_change_R": [
+      28,
+      59
+    ],
+    "latest_lag_ms": [
+      0,
+      99
+    ],
+    "step15_lag_ms": [
+      239,
+      338
+    ],
+    "latest_mae_L": [
+      0.0,
+      0.58
+    ],
+    "latest_mae_R": [
+      6.6517,
+      10.1804
+    ],
+    "latest_mae_gap": [
+      6.9746,
+      10.4362
+    ],
+    "latest_net_R": [
+      4.336,
+      15.201
+    ],
+    "step15_mae_L": [
+      11.2826,
+      16.1203
+    ],
+    "step15_mae_R": [
+      24.1152,
+      34.5823
+    ],
+    "step15_mae_gap": [
+      38.4075,
+      48.4968
+    ],
+    "step15_net_R": [
+      39.891,
+      66.055
+    ]
+  }
+}
