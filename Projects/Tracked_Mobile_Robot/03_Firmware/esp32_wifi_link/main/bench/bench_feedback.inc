@@ -68,6 +68,13 @@ static bool accept_speed_report(const char *line, uint32_t tick_ms)
  * A missing final DRIVE is detectable even when the next frame is zero. */
 static const char *unwrap_speed_reply(const char *line)
 {
+    if (dp.plan.air.tag[0]) {
+        if (dp.phase==DP_ARM || dp.phase==DP_ZERO || dp.phase==DP_STOP)
+            return !strncmp(line,"ACK,",4) ? line : NULL;
+        if (dp.phase>=DP_STOP || strncmp(line,dp.plan.air.tag,MOTOR_BENCH_TAG_LEN) ||
+            line[MOTOR_BENCH_TAG_LEN]!=',') return NULL;
+        return line + MOTOR_BENCH_TAG_LEN + 1;
+    }
     ground_profile_t received;
     const char *p = ground_prefix(line, &received);
     if (!p) return NULL;
@@ -100,7 +107,7 @@ static void accept_bench_reply(const char *line, uint64_t now)
     if (!bench_trial_active()) return;
     char canonical[WIFI_CONTROL_UART_FRAME_SIZE];
     uint32_t tick;
-    if ((dp.plan.ground.cps || dp.plan.track_pair) && !strncmp(line,"ERR,",4)) {
+    if ((dp.plan.air.tag[0] || dp.plan.ground.cps || dp.plan.track_pair) && !strncmp(line,"ERR,",4)) {
         cancel_bench_trial("stm_rejected");
         return;
     }
@@ -180,6 +187,19 @@ static void accept_bench_reply(const char *line, uint64_t now)
 
 static bool bench_output_matches(const stm_telemetry_t *t, int level)
 {
+    if (dp.plan.air.tag[0]) {
+        const int pm[2]={t->left_pwm,t->right_pwm};
+        const int cps[2]={t->left_cps,t->right_cps};
+        for (unsigned i=0; i<2; ++i) {
+            if (!motor_bench_side(dp.plan.air,i)) {
+                if (pm[i] || cps[i]) return false;
+            } else if (!level || !dp.plan.air.pi) {
+                if (pm[i] != level) return false;
+            } else if (pm[i] < -MOTOR_BENCH_PI_CAP || pm[i] > MOTOR_BENCH_PI_CAP ||
+                       (level>0 ? pm[i]<=0 : pm[i]>=0)) return false;
+        }
+        return true;
+    }
     switch (dp.plan.target) {
     case DP_LEFT: return t->left_pwm==level && !t->right_pwm && !t->right_cps;
     case DP_RIGHT: return t->right_pwm==level && !t->left_pwm && !t->left_cps;
@@ -267,6 +287,22 @@ static void accept_bench_telemetry(const stm_telemetry_t *t, uint64_t now)
                    t->last_seq == dp.base+2U && t->t_ms-dp.last_ack_tick < 200U) {
             dp.sample_ready = true;
         }
+    }
+    if (dp.plan.air.tag[0] && dp.phase==DP_KEEP1 && dp.point_value &&
+        t->t_ms-dp.point_tick < dp.plan.air.run*1000U) {
+        const int sign=dp.point_value>0 ? 1 : -1;
+        const int cps[2]={t->left_cps,t->right_cps};
+        bool moving=true;
+        for (unsigned i=0; i<2; ++i) {
+            if (!motor_bench_side(dp.plan.air,i)) continue;
+            if (cps[i]<=-MOTOR_BENCH_MAX_CPS || cps[i]>=MOTOR_BENCH_MAX_CPS ||
+                sign*cps[i]<0) {
+                cancel_bench_trial("bad_tel");
+                return;
+            }
+            if (!cps[i]) moving=false;
+        }
+        if (moving) dp.air_motion=true;
     }
     if (dp.phase != DP_STOP_TEL) return;
     const uint32_t limit = stop_timeout_ms();

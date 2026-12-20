@@ -58,6 +58,9 @@ static inline uint16_t speed_kp_milli(char mode)
     return mode == SPEED_MODE_OFF ? 0U : 100U;
 }
 
+speed_result_t motor_bench_pi(speed_control_t *ctl, unsigned side, int goal,
+                              int left, int right, uint32_t elapsed_ms);
+
 /* Called after the common startup and speed_loop_attach. The caller owns this state
  * and copies both objects before running a predictive KEEP check. */
 speed_result_t update_speed_control(speed_loop_t *loop, speed_control_t *ctl, int32_t goal_cps,

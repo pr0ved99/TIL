@@ -1,5 +1,10 @@
 # Current Session Context
 
+## SENSOR-LINK-150 · 공중 고정 듀티·속도 유지·방향 전환
+
+- [설정과 검증 근거](../../03_Firmware/tests/motor_bench/README.md). STM32와 ESP32에 한쪽 또는 양쪽의 30초 유지와 전진 10초·정지 5초·후진 10초·정지 5초 두 번 반복을 추가했다. 고정 듀티 50~120‰와 PI 300·400·500 CPS를 분리했다. 지면 출력 상한은 유지했다. PC 판독기로 구간별 속력과 출력을 비교한다.
+- PC에서 합성 엔코더·통신 33건과 Chrome 저장·판독 3건이 예상과 일치했다. 기존 직진·회전과 판독기 검사도 통과했다. 사용자가 두 보드 빌드 성공과 Run·플래시 진행을 알렸다. [빌드 파일과 HTML 대조](../../assets/logs/sensor_design/2026-12-21_sensor_link_150/build.txt)에서 STM32 실행 파일의 새 심벌과 ESP32 화면을 확인했다. 공중 모터 특성 실측은 남아 있다.
+
 ## SENSOR-LINK-149 · 듀티별 모터 특성 실험 조사
 
 - [외부 프로젝트 8건과 우리 기록 비교](../../assets/logs/sensor_design/2026-12-21_sensor_link_149/README.md) · [그래프 포함 PDF](../../assets/logs/sensor_design/2026-12-21_sensor_link_149/motor_tests_ko.pdf). 실측 결과 6건과 보정 코드 2건을 구분했다. 54회차에서 좌우 전진·후진 각각 39단계의 초기 300 ms와 후반 500 ms를 재계산했다. 후반 속력 156개는 65회차와 일치했다.

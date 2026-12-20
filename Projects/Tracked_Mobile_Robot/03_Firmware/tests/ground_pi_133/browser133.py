@@ -95,8 +95,8 @@ def trial(w, browser, page, goal, seconds, limit, action='normal', motion='W'):
         window.Blob=make;
         return JSON.parse(text);
     })()""")
-    expected_ui = 145 if 'SENSOR-LINK 145' in page else 133
-    if expected_ui == 145:
+    expected_ui = 150 if 'SENSOR-LINK 150' in page else 145 if 'SENSOR-LINK 145' in page else 133
+    if expected_ui in (145, 150):
         assert data['motion'] == motion
     assert data['ui'] == expected_ui and data['telemetry'] and not data['overflow']
     assert not any('ticket' in x for _,x in data['states'])

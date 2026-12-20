@@ -964,6 +964,10 @@ static volatile int16_t preview_first_permille;
 
 #include "speed_controller.h"
 #include "../../../shared/ground_pi.h"
+#include "../../../shared/motor_bench.h"
+
+static motor_bench_t air_plan;
+static int16_t air_pwm[2];
 
 typedef struct {
     bool enabled, tracking;
@@ -996,6 +1000,7 @@ static ground_profile_t trial_profile;
 
 static inline int16_t expected_track_pwm(const duty_trial_t *t, const speed_trial_t *s, unsigned side)
 {
+    if (air_plan.tag[0]) return air_pwm[side];
     const int16_t level = s->tracking ? s->loop.result.pm[side] :
                           duty_output(t->plan.target, side, t->request);
     if (s->enabled) return (int16_t)(ground_sign(trial_profile, side) * level);
@@ -1005,6 +1010,7 @@ static void preview_close(void)
 {
     if (preview.phase == PREVIEW_IDLE || preview.phase == PREVIEW_CLOSED) return;
     preview.phase = PREVIEW_CLOSED;
+    air_pwm[0] = air_pwm[1] = 0;
     duty_trial_cancel(&preview.trial);
     speed = (speed_trial_t){0};
     motor_output_stop_all();
@@ -1089,7 +1095,8 @@ static void send_trial_reply(const char *fmt, ...)
         uart_tx_force_safe();
         return;
     }
-    if (preview.track_pair) uart_sendf("B1%s,%s", track_pair_code(preview.track_pair), text);
+    if (air_plan.tag[0]) uart_sendf("%s,%s",air_plan.tag,text);
+    else if (preview.track_pair) uart_sendf("B1%s,%s", track_pair_code(preview.track_pair), text);
     else if (trial_profile.cps) uart_sendf(GROUND_TRIAL_TAG "%u,%s",
             GROUND_TRIAL_ARGS(trial_profile), speed_report_count, text);
     else uart_sendf("%s", text);
@@ -1097,7 +1104,7 @@ static void send_trial_reply(const char *fmt, ...)
 
 static void send_trial_ack(uint32_t seq, const char *type)
 {
-    if ((!trial_profile.cps && !preview.track_pair) || !strcmp(type, "CMD")) send_ack(seq, type);
+    if ((!trial_profile.cps && !preview.track_pair && !air_plan.tag[0]) || !strcmp(type, "CMD")) send_ack(seq, type);
     else send_trial_reply("ACK,seq=%lu,type=%s,t_ms=%lu\n",
                 (unsigned long)seq, type, (unsigned long)HAL_GetTick());
 }
@@ -1406,8 +1413,11 @@ static bool abort_rx_update(uint32_t now, const char *why, unsigned queued, uint
 static const char *check_keep_prefix(unsigned queued)
 {
     if (preview.seq == UINT32_MAX) return "seq_limit";
-    char expected[56];
-    int n = snprintf(expected, sizeof expected, GROUND_TRIAL_TAG "DUTY_KEEP,seq=%lu,arm=%lu\n",
+    char expected[64];
+    int n = air_plan.tag[0] ?
+        snprintf(expected, sizeof expected, "%s,DUTY_KEEP,seq=%lu,arm=%lu\n",
+                 air_plan.tag, (unsigned long)preview.seq + 1UL, (unsigned long)preview.arm) :
+        snprintf(expected, sizeof expected, GROUND_TRIAL_TAG "DUTY_KEEP,seq=%lu,arm=%lu\n",
                      GROUND_TRIAL_ARGS(trial_profile), (unsigned long)preview.seq + 1UL, (unsigned long)preview.arm);
     if (n <= 0 || (size_t)n >= sizeof expected || s_line_len + queued > (size_t)n ||
         memcmp(s_line, expected, s_line_len)) return "prefix";
@@ -1531,7 +1541,10 @@ static bool apply_motor_output(duty_trial_t next, speed_trial_t proposed, uint32
     return true;
 }
 
-static bool preview_message(const duty_msg_t *m, uint32_t now, ground_profile_t profile, unsigned pair)
+#include "motor_bench.inc"
+
+static bool preview_message(const duty_msg_t *m, uint32_t now, ground_profile_t profile,
+                            unsigned pair, motor_bench_t air)
 {
     if (m->type == DUTY_MSG_SELECT) {
         /* 선택만으로 ARM을 실행하지 않는다. seq 순환은 허용하지 않는다. */
@@ -1544,9 +1557,10 @@ static bool preview_message(const duty_msg_t *m, uint32_t now, ground_profile_t 
             !preview_ready() || m->seq > UINT32_MAX - 4U ||
             m->arm_seq != m->seq + 1U) return false;
         preview.track_pair = pair;
+        air_plan = air;
         trial_profile = profile;
         speed_report_count = 0;
-        speed = (speed_trial_t){.enabled=true, .ctl={.mode=SPEED_MODE_PI},
+        speed = (speed_trial_t){.enabled=!air.tag[0], .ctl={.mode=SPEED_MODE_PI},
                                 .target=profile.cps, .arm=m->arm_seq};
         bench_index=0;
         quiet_sent=quiet_echoed=false;
@@ -1563,6 +1577,20 @@ static bool preview_message(const duty_msg_t *m, uint32_t now, ground_profile_t 
     duty_input_t in = preview_input(now);
     if (!in.permitted || !in.valid || m->arm_seq != preview.arm ||
         preview.seq == UINT32_MAX || m->seq != preview.seq + 1U) return false;
+    if (air_plan.tag[0]) {
+        if (m->type == DUTY_MSG_START && preview.phase == PREVIEW_WAIT_START) {
+            if (!motor_bench_begin(m, &in, now)) return false;
+            preview.phase = PREVIEW_WAIT_KEEP;
+            preview_ack(m->seq, bench_start_name(m->plan.target), now);
+            return true;
+        }
+        if (m->type != DUTY_MSG_KEEP || preview.phase != PREVIEW_WAIT_KEEP) return false;
+        unsigned sides = 0;
+        duty_reason_t why = motor_bench_guard(&in, now, &sides);
+        if (why != DUTY_OK) bench_fault(why, sides, now);
+        else preview_ack(m->seq, "DUTY_KEEP", now);
+        return true;
+    }
     if (m->type == DUTY_MSG_START && preview.phase == PREVIEW_WAIT_START) {
         in.last_cmd_ms = now;
         const uint16_t limit = pair ? track_pair_permille(pair) : 100U;
@@ -1635,14 +1663,18 @@ static bool preview_intercept(const char *line, size_t len,
     }
     duty_msg_t m;
 
-    ground_profile_t profile;
-    const char *body = ground_prefix(line, &profile);
+    ground_profile_t profile = {0};
+    motor_bench_t air = {0};
+    const bool motor = len > MOTOR_BENCH_TAG_LEN && line[MOTOR_BENCH_TAG_LEN] == ',' &&
+                       motor_bench_decode(line, &air);
+    const char *body = motor ? line + MOTOR_BENCH_TAG_LEN + 1 : ground_prefix(line, &profile);
     size_t skip = body ? (size_t)(body-line) : len;
-    const bool same = ground_same(profile, trial_profile) && !preview.track_pair;
-    bool decoded = body && skip < len && ground_valid(profile) &&
+    const bool same = ground_same(profile, trial_profile) && !preview.track_pair &&
+                      !strcmp(air.tag, air_plan.tag);
+    bool decoded = body && skip < len && (motor || ground_valid(profile)) &&
         (duty_uart_parse(body, len-skip, &m) || (same && bench_echo(body,len-skip,&m)));
     if (decoded && (m.type == DUTY_MSG_SELECT || same) &&
-        preview_message(&m, now, profile, 0U)) return true;
+        preview_message(&m, now, profile, 0U, air)) return true;
     preview_close();
     const char *type = uart_frame_type_name(f->type);
     if (decoded) {
@@ -1663,6 +1695,10 @@ static void preview_poll(bool *retry_rx)
         return;
     }
     if (preview.phase!=PREVIEW_WAIT_KEEP) return;
+    if (air_plan.tag[0]) {
+        motor_bench_poll(now);
+        return;
+    }
     duty_input_t in=preview_input(now);
     duty_trial_t next=preview.trial;
     const int16_t old=next.request;

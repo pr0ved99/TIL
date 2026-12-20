@@ -30,7 +30,7 @@ static struct {
     bool waiting, calculated, sample_ready;
     int expected;
     uint32_t point_tick, points, keeps, sides, since;
-    bool quiet, echoed;
+    bool quiet, echoed, air_motion;
     int point_value, previous_value;
     uint64_t point_at;
     uint64_t misses; // bit 0 = 40‰, bit 60 = 100‰. Only completed search steps count.
@@ -113,7 +113,7 @@ static bool begin_bench_trial(dp_plan_t plan, const stm_telemetry_t *t,
         (unsigned)plan.target > DP_RIGHT || (unsigned)plan.mode > DP_SEEK_STEP ||
         !bench_plan_valid(plan) || (plan.direction != 1 && plan.direction != -1) ||
         !plan.low || plan.low > plan.high ||
-        plan.high > (plan.track_pair == PAIR_FORWARD_12 ? FORWARD_12_PM : 100) ||
+        plan.high > (plan.air.tag[0] ? MOTOR_BENCH_MAX_PM : plan.track_pair == PAIR_FORWARD_12 ? FORWARD_12_PM : 100) ||
         !plan.step || plan.step > 1000 || (plan.high-plan.low) % plan.step) return false;
     uint32_t base;
     if (!wifi_uart_allocate_seq(&base) || base > UINT32_MAX - 4095U) return false;
@@ -166,7 +166,7 @@ static uint32_t bench_command_sequence(void)
 
 /* Use local receipt times for deadlines. Compare STM ticks only to STM ticks. */
 /* UART reason numbers mirror duty_reason_t on STM32. */
-enum { DUTY_PERMISSION=2, DUTY_OUTPUT=6, DUTY_NOT_STILL=7, DUTY_REVERSE=8,
+enum { DUTY_PERMISSION=2, DUTY_SAMPLE=4, DUTY_POLL_GAP=5, DUTY_OUTPUT=6, DUTY_NOT_STILL=7, DUTY_REVERSE=8,
        DUTY_NO_START=9, DUTY_STOPPED=10, DUTY_UNCONFIRMED=11, DUTY_IDLE_MOVED=12,
        DUTY_RX_START=13, DUTY_RX_ATTACH=14, DUTY_RX_UPDATE=15,
     DUTY_GROUND_DISTANCE = 16, DUTY_GROUND_SKEW = 17, DUTY_GROUND_SPEED = 18 };
@@ -184,14 +184,15 @@ static void accept_abort(const char *line, uint32_t tick)
     if (dp.phase!=DP_KEEP1 || tick-dp.last_ack_tick>INT32_MAX ||
         !stm_parse_u32_field(line,"code=",&code) ||
         !stm_parse_u32_field(line,"sides=",&sides) ||
-        !(((code==DUTY_PERMISSION || code==DUTY_NOT_STILL || code==DUTY_OUTPUT) && sides==0) ||
+        !((dp.plan.air.tag[0] && ((code==DUTY_SAMPLE || code==DUTY_POLL_GAP || code==DUTY_RX_UPDATE) && sides<=3U)) ||
+          ((code==DUTY_PERMISSION || code==DUTY_NOT_STILL || code==DUTY_OUTPUT) && sides==0) ||
           (dp.plan.ground.cps && sides==0 &&
            ((code==DUTY_RX_START && dp.points==0U && !dp.corrections) ||
             (code==DUTY_RX_ATTACH && dp.points==1U && !dp.corrections) ||
             (code==DUTY_RX_UPDATE && dp.points==1U))) ||
           ((code==DUTY_GROUND_SPEED || code==DUTY_GROUND_DISTANCE) &&
-           dp.points==1U && sides>=1 && sides<=3) ||
-          (code==DUTY_GROUND_SKEW && dp.points==1U && (sides==1 || sides==2)) ||
+           (dp.points==1U || dp.plan.air.tag[0]) && sides>=1 && sides<=3) ||
+          (code==DUTY_GROUND_SKEW && (dp.points==1U || dp.plan.air.tag[0]) && (sides==1 || sides==2)) ||
           ((code==DUTY_REVERSE || code==DUTY_NO_START || code==DUTY_STOPPED ||
             code==DUTY_UNCONFIRMED) && sides>=1 && sides<=3) ||
           (code==DUTY_IDLE_MOVED && ((dp.plan.target==DP_LEFT && sides==2U) ||
@@ -235,6 +236,7 @@ static void accept_abort(const char *line, uint32_t tick)
         return;
     }
     dp.sides=sides;
+    if (code==DUTY_SAMPLE || code==DUTY_POLL_GAP) { cancel_bench_trial("sample_timeout"); return; }
     if (code==DUTY_RX_START) { cancel_bench_trial("rx_start"); return; }
     if (code==DUTY_RX_ATTACH) { cancel_bench_trial("rx_attach"); return; }
     if (code==DUTY_RX_UPDATE) { cancel_bench_trial("rx_update"); return; }
@@ -248,11 +250,13 @@ static void accept_abort(const char *line, uint32_t tick)
 
 static unsigned count_points(void)
 {
+    if (dp.plan.air.tag[0]) return motor_bench_points(dp.plan.air);
     return mode_restarts(dp.plan.mode) ? 2U*count_levels() : count_levels()+1U;
 }
 
 static int expected_point(unsigned index)
 {
+    if (dp.plan.air.tag[0]) return motor_bench_level(dp.plan.air,index);
     unsigned i=index-1U;
     if (mode_restarts(dp.plan.mode)) {
         if (i%2U) return 0;
@@ -268,6 +272,10 @@ enum { FORWARD12_RUN_MS = 5000 };
 
 static uint32_t point_interval(void)
 {
+    if (dp.plan.air.tag[0] && dp.points) {
+        if (dp.point_value) return dp.plan.air.run*1000U;
+        if (dp.plan.air.rest) return dp.plan.air.rest*1000U;
+    }
     if (!dp.point_value) return 400U;
     if (dp.plan.track_pair == PAIR_FORWARD_12) return FORWARD12_RUN_MS;
     return dp.plan.ground.cps ? ground_ms(dp.plan.ground) : 1000U;
@@ -277,7 +285,7 @@ static uint32_t point_interval(void)
  * even with PWM off, counts or CPS may still be changing. */
 static uint32_t point_deadline(void)
 {
-    if (dp.points && !dp.point_value) return 2000U;
+    if (dp.points && !dp.point_value && !dp.plan.air.rest) return 2000U;
     return point_interval();
 }
 
@@ -285,8 +293,11 @@ static bool interval_ok(uint32_t tick)
 {
     uint32_t origin=dp.points ? dp.point_tick : dp.start_tick;
     if (dp.points && !dp.point_value) {
-        if (!dp.quiet || tick-dp.point_tick>=2000U) return false;
-        origin=dp.since;
+        if (!dp.quiet || !dp.echoed) return false;
+        if (!dp.plan.air.rest) {
+            if (tick-dp.point_tick>=2000U) return false;
+            origin=dp.since;
+        }
     }
     const uint32_t gap=tick-origin;
     return gap>=point_interval() && gap<=point_interval()+20U;
@@ -369,6 +380,11 @@ static void accept_point(const char *line, uint32_t tick, uint64_t now)
         cancel_bench_trial("no_speed_report");
         return;
     }
+    if (dp.plan.air.tag[0] && !value && !dp.air_motion) {
+        cancel_bench_trial("motion_unknown");
+        return;
+    }
+    dp.air_motion = false;
     if (index == 1U) dp.first_pwm_ms = tick;
     dp.points=index;
     dp.quiet=dp.echoed=false;
@@ -382,10 +398,11 @@ static void accept_point(const char *line, uint32_t tick, uint64_t now)
  * that window, then stop issuing KEEP before the terminal message. */
 static void keep_due(uint64_t now)
 {
-    const uint32_t origin=dp.quiet ? dp.since : dp.point_tick;
+    const uint32_t origin=dp.quiet && !dp.plan.air.rest ? dp.since : dp.point_tick;
+    const uint32_t wait=dp.plan.air.rest ? dp.plan.air.rest*1000U : 400U;
     if (dp.points==count_points() &&
         dp.quiet && dp.echoed &&
-        dp.last_ack_tick-origin<=400U && dp.last_ack_tick-origin>=145U) {
+        dp.last_ack_tick-origin<=wait && dp.last_ack_tick-origin>=wait-255U) {
         dp.phase=DP_RESULT;
         return;
     }
@@ -468,6 +485,12 @@ static void advance_bench_trial(uint64_t now, bool permitted)
         n = snprintf(line, sizeof line, WIFI_CONTROL_UART_CANCEL "DISARM,seq=%" PRIu32 "\n", seq);
         break;
     default: return;
+    }
+    if (dp.plan.air.tag[0] && (dp.phase==DP_SELECT || dp.phase==DP_START ||
+        dp.phase==DP_KEEP1 || dp.phase==DP_KEEP2) && n>0 && (size_t)n<sizeof line) {
+        char body[sizeof line];
+        memcpy(body,line,(size_t)n+1);
+        n = snprintf(line,sizeof line,"%s,%s",dp.plan.air.tag,body);
     }
     if (dp.plan.ground.cps && (dp.phase==DP_SELECT || dp.phase==DP_START ||
         dp.phase==DP_KEEP1 || dp.phase==DP_KEEP2) && n>0 && (size_t)n<sizeof line) {

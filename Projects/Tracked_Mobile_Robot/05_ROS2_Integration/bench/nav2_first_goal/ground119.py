@@ -1,4 +1,4 @@
-"""Read a format-119 ground trial offline (119, 125, 130, 133 and 145 screens). Never sends commands."""
+"""Read a format-119 ground trial offline (119, 125, 130, 133, 145 and 150 screens). Never sends commands."""
 import argparse
 import csv
 import json
@@ -58,19 +58,19 @@ def directions(motion):
 
 def settings(log):
     ui = log.get('ui', 119)
-    require(uint(ui) and ui in (119, 125, 130, 133, 145), 'screen')
-    if ui == 145:
+    require(uint(ui) and ui in (119, 125, 130, 133, 145, 150), 'screen')
+    if ui in (145, 150):
         directions(log.get('motion'))
     else:
         require('motion' not in log, 'legacy motion')
-    if ui in (133, 145):
+    if ui in (133, 145, 150):
         speeds, times = profiles()
         goal, seconds, limit = (log.get(k) for k in ('goal', 'seconds', 'limit'))
         require(uint(goal) and goal in speeds, 'target speed')
         require(uint(seconds) and seconds in times, 'duration')
         fixed, scale = times[seconds]
         require(uint(limit) and 0 < limit <= fixed + scale*goal, 'count limit')
-        if ui == 145 and log['motion'] != 'W':
+        if ui in (145, 150) and log['motion'] != 'W':
             require((goal, seconds) == (400, 5), 'pivot settings')
         return ui, goal, seconds, limit
     # Preserve earlier capture contracts independently of today's firmware menu.
@@ -102,7 +102,7 @@ def recover(log):
             continue
         require((x['owner'], x['sel']) == identity[1:] and x['target'] == 0 and
                 x['ctl'] == 'PI_GROUND' and uint(x['goal']) and x['goal'] == goal, 'other run')
-        if ui == 145:
+        if ui in (145, 150):
             require(x.get('motion') == motion, 'changed motion')
             if x.get('fresh') is True and x['phase'] == 'RUNNING':
                 left_pm, right_pm = x['left'], x['right']
@@ -111,7 +111,7 @@ def recover(log):
                          (0 < ls * left_pm <= 100 and 0 < rs * right_pm <= 100)), 'live PWM')
         else:
             require('motion' not in x, 'legacy state motion')
-        if ui in (133, 145):
+        if ui in (133, 145, 150):
             require(uint(x.get('seconds')) and x['seconds'] == seconds and
                     uint(x.get('limit')) and x['limit'] == limit, 'changed trial settings')
         else:
@@ -162,11 +162,11 @@ def recover(log):
                 terminal=phase, reason=(last or {}).get('reason') or None, window_message=result.get('hint'),
                 sides=(last or {}).get('sides'), telemetry_packets=len(tel), received_rows=len(rows),
                 final_zero_confirmed=phase in ('PASS','ABORTED'), physical_stop='unmeasured')
-    if ui in (130, 133, 145):
+    if ui in (130, 133, 145, 150):
         meta.update(ui=ui, goal=goal)
-    if ui in (133, 145):
+    if ui in (133, 145, 150):
         meta.update(seconds=seconds, limit=limit)
-    if ui == 145:
+    if ui in (145, 150):
         meta.update(motion=motion, goal_L=ls*goal, goal_R=rs*goal)
     return meta, rows
 

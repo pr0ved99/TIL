@@ -145,7 +145,7 @@ def main():
         w = Path(tmp)
         with patch.object(base, 'instrument', inject):
             page = base.build(w)
-        assert 'SENSOR-LINK 145' in page
+        assert any(f'SENSOR-LINK {v}' in page for v in (145,150))
         for turn in 'AD':
             for name in ('match400', 'uneven', 'slow_pair', 'long_read'):
                 run(w, turn, name)

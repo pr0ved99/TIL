@@ -1,0 +1,9 @@
+SENSOR-LINK 150 · 2026-12-21 KST
+사용자가 빌드한 PC 파일과 ESP32에서 HTTP GET으로 받은 HTML의 SHA-256이다. 보드 플래시를 직접 읽지 않았다.
+
+stm32_uart_mvp.elf 2026-12-21T02:33:28+09:00 1519136 bytes 064df4a2a3a7a3c255dcf050862ad780dd11ea5bb1d817c6998639dea6d06a82
+esp32_wifi_link.bin 2026-12-21T02:33:51+09:00 915600 bytes c74bc575ab086d30de025bfeb9e07f03abd18e193831a628bb3cbbb130ca8ef5
+board150.html 2026-12-21T02:35:27+09:00 35719 bytes 34ff8958731eb04b993e42ce9d870dd53fbb0d2bc491684e52e8df00f178db72
+
+STM32 ELF 심벌 motor_bench_begin, motor_bench_poll, motor_bench_rest, motor_bench_drive, motor_bench_pi, motor_bench_guard, motor_bench_decode
+SENSOR-LINK 150 및 airPlan이 포함된 HTML 전체가 ESP32 BIN 내부와 일치했다.

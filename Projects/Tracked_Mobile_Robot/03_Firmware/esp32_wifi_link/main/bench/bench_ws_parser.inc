@@ -57,7 +57,8 @@ static bool parse_bench_ws_message(const uint8_t *data, size_t length, pv_messag
 
     const char *cursor = text;
     pv_message_t msg = {0};
-    if (take_literal(&cursor, "BV,GROUND")) msg.op = PV_SELECT;
+    const bool air = take_literal(&cursor, "BV,AIR");
+    if (air || take_literal(&cursor, "BV,GROUND")) msg.op = PV_SELECT;
     else if (take_literal(&cursor, "BV,HOLD")) msg.op = PV_HOLD;
     else if (take_literal(&cursor, "BV,RELEASE")) msg.op = PV_RELEASE;
     else return false;
@@ -69,7 +70,17 @@ static bool parse_bench_ws_message(const uint8_t *data, size_t length, pv_messag
     if (msg.op != PV_RELEASE &&
         (!take_u32_field(&cursor, ",k=", &msg.ticket) || !msg.ticket)) return false;
     if (msg.op == PV_SELECT) {
-        if (!parse_ground_selection(&cursor, &msg.plan)) return false;
+        if (air) {
+            motor_bench_t p;
+            if (!take_literal(&cursor,",p=") || strlen(cursor)!=MOTOR_BENCH_TAG_LEN ||
+                !motor_bench_decode(cursor,&p)) return false;
+            const int first = motor_bench_level(p,1);
+            const uint16_t level = (uint16_t)(first < 0 ? -first : first);
+            msg.plan = (dp_plan_t){.mode=DP_DOWN, .target=(dp_target_t)p.side,
+                .direction=first<0 ? -1 : 1, .low=level, .high=level, .step=1, .air=p};
+            if (!bench_plan_valid(msg.plan)) return false;
+            cursor += MOTOR_BENCH_TAG_LEN;
+        } else if (!parse_ground_selection(&cursor, &msg.plan)) return false;
     } else if (!take_u32_field(&cursor, ",sel=", &msg.selection) || !msg.selection) {
         return false;
     }

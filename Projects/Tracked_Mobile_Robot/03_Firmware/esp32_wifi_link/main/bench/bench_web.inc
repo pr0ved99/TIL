@@ -4,6 +4,7 @@ static struct {
     dp_phase_t phase;
     int proposed;
     unsigned index, sides, corrections;
+    uint32_t edge;
     unsigned cap_left, cap_right;
     uint64_t misses;
     int level;
@@ -15,6 +16,7 @@ static void pv_publish_locked(void)
 {
     pv_public.phase = dp.phase;
     pv_public.index=dp.points;
+    pv_public.edge=dp.point_tick;
     pv_public.corrections=dp.corrections;
     pv_public.cap_left=dp.cap_left;
     pv_public.cap_right=dp.cap_right;
@@ -135,6 +137,17 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
         pv_public.proposed,pv_public.index,pv_public.level,
         (uint32_t)(pv_public.misses>>32),(uint32_t)pv_public.misses,pv_public.sides,reason,fresh?"true":"false",
         t->left_pwm,t->right_pwm,t->left_cps,t->right_cps);
+    if (preview_owner.plan.air.tag[0] && len>0 && (size_t)len<size) {
+        const motor_bench_t p = preview_owner.plan.air;
+        int more = snprintf(dst+len-1,size-(size_t)len+1,
+            ",\"air\":\"%s\",\"motion\":\"%c\",\"edge\":%" PRIu32
+            ",\"tick\":%" PRIu32 ",\"enc\":%" PRIu32 ",\"arm\":%" PRIu32
+            ",\"counts\":[\"%" PRId64 "\",\"%" PRId64 "\"]}",
+            p.tag, p.pattern=='R' ? 'S' : 'W', pv_public.edge,
+            t->t_ms,t->encoder_t_ms,t->encoder_arm_seq,t->left_count,t->right_count);
+        if (more<=0 || (size_t)more>=size-(size_t)len+1) len=-1;
+        else len+=more-1;
+    }
     if (preview_owner.plan.track_pair && len>0 && (size_t)len<size) {
         int more=snprintf(dst+len-1,size-(size_t)len+1,
             ",\"tracks\":\"%s\"}",track_pair_code(preview_owner.plan.track_pair));

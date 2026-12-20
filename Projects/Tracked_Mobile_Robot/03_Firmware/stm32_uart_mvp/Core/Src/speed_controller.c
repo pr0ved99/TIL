@@ -254,6 +254,26 @@ static speed_result_t apply_common_target(speed_control_t *ctl, int32_t goal_cps
     return apply_pi_targets(ctl, goal_cps, goal_cps, left_cps, right_cps, elapsed_ms, cap_permille, out);
 }
 
+/* The lifted bench validates direction, idle track and encoder windows
+ * before calling this math. Only enabled tracks keep an integrator. */
+speed_result_t motor_bench_pi(speed_control_t *ctl, unsigned side, int goal,
+                              int left, int right, uint32_t elapsed_ms)
+{
+    if (!ctl || ctl->mode != SPEED_MODE_PI || side > 2 || !ground_base_milli(goal))
+        return reset_speed_control(ctl, SPEED_LOOP_CONFIG);
+    if (side == 1) right = goal;
+    if (side == 2) left = goal;
+    speed_result_t result = calculate_proportional_pwm(goal, left, right,
+                                                       speed_kp_milli(ctl->mode), MAX_PERMILLE);
+    result = apply_common_target(ctl, goal, left, right, elapsed_ms, MAX_PERMILLE, result);
+    if (side) {
+        const unsigned idle = side == 1 ? 1U : 0U;
+        result.pm[idle] = 0;
+        ctl->integral[idle] = 0;
+    }
+    return result;
+}
+
 speed_result_t update_speed_control(speed_loop_t *loop, speed_control_t *ctl, int32_t goal_cps,
                       const duty_input_t *in, speed_clock_t clock, uint32_t now_ms)
 {
