@@ -6,7 +6,8 @@
 
 ## 지금 확인한 범위
 
-- [129회차 PI 출력 제한 분석](../../../assets/logs/sensor_design/2026-12-20_sensor_link_129/README.md) · [그래프](../../../assets/logs/sensor_design/2026-12-20_sensor_link_129/response.pdf). 카펫에서 총 102개 중 51개가 10%를 넘게 계산돼 제한됐다. 직진 400 CPS는 후속 비교 후보이며 ROOM-02의 전체 속도 제한은 변경하지 않았다.
+- [132회차 대리석·카펫 400 CPS](../../../assets/logs/sensor_design/2026-12-20_sensor_link_132/README.md) · [그래프](../../../assets/logs/sensor_design/2026-12-20_sensor_link_132/ground132.pdf). 바닥별 3건 모두 정지까지 보고했다. 10% 도달은 없었다. 카펫의 목표 대비 평균 절대 오차는 500 CPS 때 14.6%에서 11.4%로 줄었고, 같은 시점의 좌우 속도 차이는 32.3에서 37.3 CPS로 늘었다.
+- [129회차 PI 출력 제한 분석](../../../assets/logs/sensor_design/2026-12-20_sensor_link_129/README.md) · [그래프](../../../assets/logs/sensor_design/2026-12-20_sensor_link_129/response.pdf). 카펫에서 총 102개 중 51개가 10%를 넘게 계산돼 제한됐다. 후속 비교에서 직진 400 CPS를 측정했다. ROOM-02의 전체 속도 제한은 변경하지 않았다.
 - [128회차 대리석·카펫 비교](../../../assets/logs/sensor_design/2026-12-20_sensor_link_128/README.md) · [그래프](../../../assets/logs/sensor_design/2026-12-20_sensor_link_128/ground128.pdf). 125 설치판에서 바닥별 3건 모두 정지까지 보고했다. 목표 500 CPS에서 10% 상한에 닿은 비율은 대리석 28.4%, 카펫 54.9%였다.
 - [127회차 공중 직진 PI](../../../assets/logs/sensor_design/2026-12-20_sensor_link_127/README.md) · [그래프](../../../assets/logs/sensor_design/2026-12-20_sensor_link_127/air127.pdf). 125 화면에서 저장한 3건이 모두 2초 전진과 정지 확인을 마쳤다. 첫 회는 USB와 사용자 확인만 있다. 지면 중단 원인은 아직 확인하지 못했다.
 - [126회차 두 보드 다운로드와 준비 잠금](../../../assets/logs/sensor_design/2026-12-20_sensor_link_126/README.md). USB 전원에서 125 화면과 비상정지·좌우 0, 준비 잠금을 확인했다. 구동 전원은 분리했다.

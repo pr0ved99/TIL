@@ -1,0 +1,562 @@
+{
+  "summary": {
+    "400": {
+      "marble": {
+        "mean_cps": [
+          383.5417,
+          384.1667
+        ],
+        "mae_cps": 35.5208,
+        "mae_pct": 8.8802,
+        "mean_abs_gap_cps": 21.875,
+        "cap_hits": 0,
+        "outputs": 102,
+        "peak_permille": 94
+      },
+      "carpet": {
+        "mean_cps": [
+          368.75,
+          368.125
+        ],
+        "mae_cps": 45.7292,
+        "mae_pct": 11.4323,
+        "mean_abs_gap_cps": 37.2917,
+        "cap_hits": 0,
+        "outputs": 102,
+        "peak_permille": 97
+      }
+    },
+    "500": {
+      "marble": {
+        "mean_cps": [
+          467.5,
+          460
+        ],
+        "mae_cps": 42.5,
+        "mae_pct": 8.5,
+        "mean_abs_gap_cps": 44.5833,
+        "cap_hits": 29,
+        "outputs": 102,
+        "peak_permille": 100
+      },
+      "carpet": {
+        "mean_cps": [
+          424.5833,
+          431.0417
+        ],
+        "mae_cps": 72.8125,
+        "mae_pct": 14.5625,
+        "mean_abs_gap_cps": 32.2917,
+        "cap_hits": 56,
+        "outputs": 102,
+        "peak_permille": 100
+      }
+    }
+  },
+  "runs": [
+    {
+      "file": "ground119-marble-400cps-2718299692-1-1.json",
+      "surface": "marble",
+      "goal": 400,
+      "session": 1,
+      "arm": 170811810,
+      "result": "PASS",
+      "pairs_checked": 17,
+      "telemetry_packets": 58,
+      "initial_counts": [
+        0,
+        0
+      ],
+      "final_counts": [
+        766,
+        773
+      ],
+      "zero_pwm_ms": 2095,
+      "zero_cps_ms": 2295,
+      "peak_permille": [
+        89,
+        87
+      ],
+      "window_ms": 1600,
+      "mean_cps": [
+        386.25,
+        390.625
+      ],
+      "mae_cps": [
+        25.0,
+        30.625
+      ],
+      "mean_abs_gap_cps": 20.625,
+      "cap_reports": [
+        0,
+        0
+      ],
+      "cap_pct": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "file": "ground119-marble-400cps-2718299692-2-1.json",
+      "surface": "marble",
+      "goal": 400,
+      "session": 2,
+      "arm": 170815906,
+      "result": "PASS",
+      "pairs_checked": 17,
+      "telemetry_packets": 59,
+      "initial_counts": [
+        766,
+        773
+      ],
+      "final_counts": [
+        1543,
+        1536
+      ],
+      "zero_pwm_ms": 2046,
+      "zero_cps_ms": 2246,
+      "peak_permille": [
+        85,
+        94
+      ],
+      "window_ms": 1600,
+      "mean_cps": [
+        385.0,
+        375.625
+      ],
+      "mae_cps": [
+        22.5,
+        41.875
+      ],
+      "mean_abs_gap_cps": 26.875,
+      "cap_reports": [
+        0,
+        0
+      ],
+      "cap_pct": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "file": "ground119-marble-400cps-2718299692-3-1.json",
+      "surface": "marble",
+      "goal": 400,
+      "session": 3,
+      "arm": 170820002,
+      "result": "PASS",
+      "pairs_checked": 17,
+      "telemetry_packets": 58,
+      "initial_counts": [
+        1543,
+        1536
+      ],
+      "final_counts": [
+        2301,
+        2306
+      ],
+      "zero_pwm_ms": 2050,
+      "zero_cps_ms": 2350,
+      "peak_permille": [
+        93,
+        91
+      ],
+      "window_ms": 1600,
+      "mean_cps": [
+        379.375,
+        386.25
+      ],
+      "mae_cps": [
+        46.875,
+        46.25
+      ],
+      "mean_abs_gap_cps": 18.125,
+      "cap_reports": [
+        0,
+        0
+      ],
+      "cap_pct": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "file": "ground119-carpet-400cps-2718299692-4-1.json",
+      "surface": "carpet",
+      "goal": 400,
+      "session": 4,
+      "arm": 170824098,
+      "result": "PASS",
+      "pairs_checked": 17,
+      "telemetry_packets": 58,
+      "initial_counts": [
+        2303,
+        2305
+      ],
+      "final_counts": [
+        3040,
+        3026
+      ],
+      "zero_pwm_ms": 2050,
+      "zero_cps_ms": 2350,
+      "peak_permille": [
+        94,
+        97
+      ],
+      "window_ms": 1600,
+      "mean_cps": [
+        368.75,
+        363.125
+      ],
+      "mae_cps": [
+        35.0,
+        61.875
+      ],
+      "mean_abs_gap_cps": 31.875,
+      "cap_reports": [
+        0,
+        0
+      ],
+      "cap_pct": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "file": "ground119-carpet-400cps-2718299692-5-1.json",
+      "surface": "carpet",
+      "goal": 400,
+      "session": 5,
+      "arm": 170828194,
+      "result": "PASS",
+      "pairs_checked": 17,
+      "telemetry_packets": 59,
+      "initial_counts": [
+        3040,
+        3026
+      ],
+      "final_counts": [
+        3751,
+        3744
+      ],
+      "zero_pwm_ms": 2045,
+      "zero_cps_ms": 2345,
+      "peak_permille": [
+        97,
+        96
+      ],
+      "window_ms": 1600,
+      "mean_cps": [
+        361.875,
+        367.5
+      ],
+      "mae_cps": [
+        40.625,
+        58.75
+      ],
+      "mean_abs_gap_cps": 41.875,
+      "cap_reports": [
+        0,
+        0
+      ],
+      "cap_pct": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "file": "ground119-carpet-400cps-2718299692-6-1.json",
+      "surface": "carpet",
+      "goal": 400,
+      "session": 6,
+      "arm": 170832290,
+      "result": "PASS",
+      "pairs_checked": 17,
+      "telemetry_packets": 58,
+      "initial_counts": [
+        3751,
+        3744
+      ],
+      "final_counts": [
+        4500,
+        4482
+      ],
+      "zero_pwm_ms": 2046,
+      "zero_cps_ms": 2246,
+      "peak_permille": [
+        91,
+        96
+      ],
+      "window_ms": 1600,
+      "mean_cps": [
+        375.625,
+        373.75
+      ],
+      "mae_cps": [
+        28.125,
+        50.0
+      ],
+      "mean_abs_gap_cps": 38.125,
+      "cap_reports": [
+        0,
+        0
+      ],
+      "cap_pct": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "file": "ground119-marble-2795636824-1-1.json",
+      "surface": "marble",
+      "goal": 500,
+      "session": 1,
+      "arm": 2871597271,
+      "result": "PASS",
+      "pairs_checked": 17,
+      "telemetry_packets": 58,
+      "initial_counts": [
+        0,
+        0
+      ],
+      "final_counts": [
+        863,
+        902
+      ],
+      "zero_pwm_ms": 2090,
+      "zero_cps_ms": 2390,
+      "peak_permille": [
+        100,
+        100
+      ],
+      "window_ms": 1600,
+      "mean_cps": [
+        460.0,
+        476.25
+      ],
+      "mae_cps": [
+        43.75,
+        28.75
+      ],
+      "mean_abs_gap_cps": 43.75,
+      "cap_reports": [
+        7,
+        2
+      ],
+      "cap_pct": [
+        41.176,
+        11.765
+      ]
+    },
+    {
+      "file": "ground119-marble-2795636824-2-1.json",
+      "surface": "marble",
+      "goal": 500,
+      "session": 2,
+      "arm": 2871601367,
+      "result": "PASS",
+      "pairs_checked": 17,
+      "telemetry_packets": 59,
+      "initial_counts": [
+        863,
+        902
+      ],
+      "final_counts": [
+        1764,
+        1768
+      ],
+      "zero_pwm_ms": 2046,
+      "zero_cps_ms": 2246,
+      "peak_permille": [
+        100,
+        100
+      ],
+      "window_ms": 1600,
+      "mean_cps": [
+        462.5,
+        450.0
+      ],
+      "mae_cps": [
+        38.75,
+        60.0
+      ],
+      "mean_abs_gap_cps": 50.0,
+      "cap_reports": [
+        6,
+        7
+      ],
+      "cap_pct": [
+        35.294,
+        41.176
+      ]
+    },
+    {
+      "file": "ground119-marble-2795636824-3-1.json",
+      "surface": "marble",
+      "goal": 500,
+      "session": 3,
+      "arm": 2871605463,
+      "result": "PASS",
+      "pairs_checked": 17,
+      "telemetry_packets": 57,
+      "initial_counts": [
+        1764,
+        1768
+      ],
+      "final_counts": [
+        2672,
+        2635
+      ],
+      "zero_pwm_ms": 2050,
+      "zero_cps_ms": 2350,
+      "peak_permille": [
+        100,
+        100
+      ],
+      "window_ms": 1600,
+      "mean_cps": [
+        480.0,
+        453.75
+      ],
+      "mae_cps": [
+        32.5,
+        51.25
+      ],
+      "mean_abs_gap_cps": 40.0,
+      "cap_reports": [
+        2,
+        5
+      ],
+      "cap_pct": [
+        11.765,
+        29.412
+      ]
+    },
+    {
+      "file": "ground119-carpet-2795636824-4-1.json",
+      "surface": "carpet",
+      "goal": 500,
+      "session": 4,
+      "arm": 2871609559,
+      "result": "PASS",
+      "pairs_checked": 17,
+      "telemetry_packets": 57,
+      "initial_counts": [
+        2672,
+        2635
+      ],
+      "final_counts": [
+        3449,
+        3440
+      ],
+      "zero_pwm_ms": 2045,
+      "zero_cps_ms": 2245,
+      "peak_permille": [
+        100,
+        100
+      ],
+      "window_ms": 1600,
+      "mean_cps": [
+        411.875,
+        427.5
+      ],
+      "mae_cps": [
+        88.125,
+        73.75
+      ],
+      "mean_abs_gap_cps": 21.875,
+      "cap_reports": [
+        12,
+        9
+      ],
+      "cap_pct": [
+        70.588,
+        52.941
+      ]
+    },
+    {
+      "file": "ground119-carpet-2795636824-5-1.json",
+      "surface": "carpet",
+      "goal": 500,
+      "session": 5,
+      "arm": 2871613655,
+      "result": "PASS",
+      "pairs_checked": 17,
+      "telemetry_packets": 59,
+      "initial_counts": [
+        3449,
+        3440
+      ],
+      "final_counts": [
+        4284,
+        4275
+      ],
+      "zero_pwm_ms": 2051,
+      "zero_cps_ms": 2251,
+      "peak_permille": [
+        100,
+        100
+      ],
+      "window_ms": 1600,
+      "mean_cps": [
+        439.375,
+        434.375
+      ],
+      "mae_cps": [
+        63.125,
+        65.625
+      ],
+      "mean_abs_gap_cps": 35.0,
+      "cap_reports": [
+        8,
+        9
+      ],
+      "cap_pct": [
+        47.059,
+        52.941
+      ]
+    },
+    {
+      "file": "ground119-carpet-2795636824-6-1.json",
+      "surface": "carpet",
+      "goal": 500,
+      "session": 6,
+      "arm": 2871617751,
+      "result": "PASS",
+      "pairs_checked": 17,
+      "telemetry_packets": 58,
+      "initial_counts": [
+        4284,
+        4275
+      ],
+      "final_counts": [
+        5089,
+        5089
+      ],
+      "zero_pwm_ms": 2040,
+      "zero_cps_ms": 2340,
+      "peak_permille": [
+        100,
+        100
+      ],
+      "window_ms": 1600,
+      "mean_cps": [
+        422.5,
+        431.25
+      ],
+      "mae_cps": [
+        77.5,
+        68.75
+      ],
+      "mean_abs_gap_cps": 40.0,
+      "cap_reports": [
+        10,
+        8
+      ],
+      "cap_pct": [
+        58.824,
+        47.059
+      ]
+    }
+  ]
+}

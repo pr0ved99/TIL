@@ -1,5 +1,13 @@
 # Current Session Context
 
+## 12/20 · SENSOR-LINK-132 · 대리석·카펫 전진 PI 400 CPS 각 3건
+
+[저장 파일과 비교표](../../assets/logs/sensor_design/2026-12-20_sensor_link_132/README.md) · [속도 그래프](../../assets/logs/sensor_design/2026-12-20_sensor_link_132/ground132.pdf)
+
+- 화면 130의 여섯 건 모두 17회·2/2로 완료했다. 종료 보고는 양쪽 출력·속도 0이다. PC 재계산과 PWM 102쌍이 일치했다. 10% 도달은 두 바닥 모두 0회였다.
+- 첫 보정 후 1.6초 평균은 대리석 좌 383.5·우 384.2, 카펫 좌 368.8·우 368.1 CPS다. 이전 500 CPS와 비교하면 카펫의 목표 대비 평균 절대 오차는 14.6%에서 11.4%로 줄었고, 같은 시점의 좌우 차이는 32.3에서 37.3 CPS로 늘었다.
+- 다음은 카펫 오른쪽 출력과 다음 100 ms 속도를 저장 자료로 대조하는 일이다. 실제 이동 경로와 S0 잠금·S1 OFF는 파일에서 확인되지 않는다. 이후 구동 전 전원 구성과 비상정지 입력 대조가 남았다.
+
 ## 12/20 · SENSOR-LINK-131 · 공중 400 CPS 모니터링 3건
 
 [원본과 판독 결과](../../assets/logs/sensor_design/2026-12-20_sensor_link_131/README.md) · [보정 51쌍](../../assets/logs/sensor_design/2026-12-20_sensor_link_131/corrections.csv)
