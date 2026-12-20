@@ -1,5 +1,9 @@
 # Current Session Context
 
+## 12/20 · SENSOR-LINK-136 · 카펫 속도 유지와 PI 누적 보정 한도
+
+[저장 자료 재계산](../../assets/logs/sensor_design/2026-12-20_sensor_link_136/README.md) · 공중·대리석·카펫 완료 8건에서 PWM 376쌍이 일치했다. 카펫의 누적 보정 상한은 복원값 139/282, 최종 PWM 상한은 1/282였다. 부하 증가와 기본 출력·누적 보정 여유 부족이 유력하다. 전원·기계 원인은 미확정이다. 별도 튜닝 시 목표 유지에 필요한 기본 출력을 우선 확인한다. 추가 구동·설정 변경은 없고 PCB 1호 검수와 Nav2 연동 계획을 유지한다.
+
 ## 12/20 · SENSOR-LINK-135 · 지면 400 CPS·5초 저장 자료 6건
 
 [판독 결과와 원본](../../assets/logs/sensor_design/2026-12-20_sensor_link_135/README.md) · [속도 그래프](../../assets/logs/sensor_design/2026-12-20_sensor_link_135/ground135.pdf)

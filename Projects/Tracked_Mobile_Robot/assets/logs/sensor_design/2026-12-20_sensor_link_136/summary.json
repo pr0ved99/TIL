@@ -1,0 +1,32 @@
+{
+  "air": {
+    "side_updates": 282,
+    "at_i_max": 2,
+    "i_clipped": 2,
+    "at_pwm_max": 0,
+    "paired_n": 276,
+    "mean_pwm_pm": 84.036,
+    "mean_next_cps": 393.841,
+    "at_or_above_goal": 142
+  },
+  "marble": {
+    "side_updates": 188,
+    "at_i_max": 11,
+    "i_clipped": 6,
+    "at_pwm_max": 0,
+    "paired_n": 184,
+    "mean_pwm_pm": 87.103,
+    "mean_next_cps": 390.38,
+    "at_or_above_goal": 90
+  },
+  "carpet": {
+    "side_updates": 282,
+    "at_i_max": 139,
+    "i_clipped": 118,
+    "at_pwm_max": 1,
+    "paired_n": 276,
+    "mean_pwm_pm": 90.471,
+    "mean_next_cps": 375.109,
+    "at_or_above_goal": 93
+  }
+}
