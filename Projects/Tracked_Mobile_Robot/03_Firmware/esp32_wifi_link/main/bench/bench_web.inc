@@ -157,8 +157,9 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
     if (preview_owner.plan.ground.cps && len>0 && (size_t)len<size) {
         const ground_profile_t p = preview_owner.plan.ground;
         int more=snprintf(dst+len-1,size-(size_t)len+1,
-            ",\"motion\":\"%c\",\"seconds\":%u,\"goal\":%d,\"limit\":%u,\"updates\":%u,\"ctl\":\"%s\"}",
-            p.turn ? p.turn : 'W', p.seconds, p.cps, p.limit,
+            ",\"motion\":\"%c\",\"launch\":[%d,%d],\"seconds\":%u,\"goal\":%d,\"limit\":%u,\"updates\":%u,\"ctl\":\"%s\"}",
+            ground_motion(p), ground_sign(p,0) * ground_start_pm(p,0), ground_sign(p,1) * ground_start_pm(p,1),
+            p.seconds, p.cps, p.limit,
             pv_public.corrections,bench_mode_label(preview_owner.plan.ctl));
         if (more<=0 || (size_t)more>=size-(size_t)len+1) len=-1;
         else len+=more-1;

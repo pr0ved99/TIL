@@ -1002,7 +1002,7 @@ static inline int16_t expected_track_pwm(const duty_trial_t *t, const speed_tria
 {
     if (air_plan.tag[0]) return air_pwm[side];
     const int16_t level = s->tracking ? s->loop.result.pm[side] :
-                          duty_output(t->plan.target, side, t->request);
+                          duty_trial_output(t, side);
     if (s->enabled) return (int16_t)(ground_sign(trial_profile, side) * level);
     return side == 1U ? right_track_pwm(level) : level;
 }
@@ -1213,7 +1213,7 @@ static bool speed_plan_ok(const duty_msg_t *m)
     const duty_plan_t *p = &m->plan;
     return !speed.enabled || (speed.arm == m->arm_seq && speed_mode_name(speed.ctl.mode) && speed.loop.result.status == SPEED_LOOP_IDLE &&
         p->target == DUTY_BOTH && p->mode == DUTY_DOWN &&
-        p->high == 90U &&
+        p->high == GROUND_START_PM &&
         p->low == p->high && p->step == 1U && speed.ctl.mode == SPEED_MODE_PI &&
         speed.target == trial_profile.cps && ground_valid(trial_profile) &&
         (speed.target > 0 ? 1 : -1) == p->direction);
@@ -1600,6 +1600,12 @@ static bool preview_message(const duty_msg_t *m, uint32_t now, ground_profile_t 
         if (!speed_plan_ok(m)) return false;
         if (!duty_trial_begin(&preview.trial, &m->plan, limit, &in, now)) return false;
         preview.trial.forward12_5s = (pair == PAIR_FORWARD_12);
+        /* The profile was checked at SELECT and matched at START. Bind only
+         * these magnitudes, never arbitrary per-track values from the wire. */
+        if (speed.enabled && trial_profile.turn == GROUND_LIFTED_LEFT) {
+            for (unsigned i = 0; i < 2; ++i)
+                preview.trial.start_pm[i] = ground_start_pm(trial_profile, i);
+        }
 
         preview.phase = PREVIEW_WAIT_KEEP;
         /* 첫 KEEP 전에 어느 궤도와 탐색 방식을 승인했는지 함께 대조한다. */

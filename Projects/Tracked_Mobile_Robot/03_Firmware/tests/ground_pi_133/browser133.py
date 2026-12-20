@@ -14,8 +14,21 @@ def trial(w, browser, page, goal, seconds, limit, action='normal', motion='W'):
     js = browser.evaluate
     assert js("!plan() && $('arm').disabled && !sim.out.length")
     js(f"$('surface').value='carpet';$('goal').value='{goal}';$('seconds').value='{seconds}';")
+    lifted = motion == 'L'
     if motion != 'W':
-        js(f"$('motion').value='{motion}';$('motion').dispatchEvent(new Event('input',{{bubbles:true}}))")
+        if lifted:
+            motion = 'A'
+            assert js("$('liftTurn').disabled")
+            js("$('surface').value='air';$('surface').dispatchEvent(new Event('input',{bubbles:true}))")
+            assert js("!$('liftTurn').disabled")
+            js("$('motion').value='L';$('motion').dispatchEvent(new Event('input',{bubbles:true}))")
+            assert js("!plan() && !$('liftCheck').hidden && $('arm').disabled")
+            assert js("$('lifted').click(); plan().liftedTurn && plan().launch.join()==='-95,90'")
+            for surface in ('carpet', 'marble'):
+                assert js(f"$('surface').value='{surface}'; !plan()")
+            js("$('surface').value='air'")
+        else:
+            js(f"$('motion').value='{motion}';$('motion').dispatchEvent(new Event('input',{{bubbles:true}}))")
         assert js("$('goal').disabled && $('seconds').disabled && plan().goal===400 && plan().seconds===5")
         assert js(f"plan().key==='{motion}'")
         js("$('goal').value='500'")
@@ -28,6 +41,10 @@ def trial(w, browser, page, goal, seconds, limit, action='normal', motion='W'):
     if custom:
         limit = 750
     js(f"$('limit').value='{limit if custom else ''}'; $('form').dispatchEvent(new Event('input'))")
+    if lifted:
+        assert js("!plan() && !$('lifted').checked")
+        js("$('lifted').click()")
+        assert js("$('plan').textContent.includes('−95‰ / +90‰')")
     assert js(f"plan().limit==={limit} && $('plan').textContent.includes('{seconds}초 · {limit}카운트')")
     scenario = {300:'match300',400:'match400',500:'equal'}[goal]
     phase = 'PASS' if action in ('normal', 'one_gap') else 'ABORTED'
@@ -49,6 +66,9 @@ def trial(w, browser, page, goal, seconds, limit, action='normal', motion='W'):
                 t, x = int(t), json.loads(state)
                 events.append(dict(source='STM_UART', boot_id=x['boot'], uptime_ms=t))
                 n = x.get('updates')
+                if n == 4 and not changed and action == 'launch':
+                    x['launch'] = [-90, 90]
+                    changed = True
                 if n == 4 and not changed and action in ('seconds','limit','goal','motion'):
                     x[action] = 'W' if action == 'motion' else x[action]-1
                     changed = True
@@ -82,11 +102,15 @@ def trial(w, browser, page, goal, seconds, limit, action='normal', motion='W'):
             if proc.poll() is None:
                 proc.kill()
     direction, label = {'W':('F','GROUND'),'A':('A','LEFT'),'D':('D','RIGHT')}[motion]
-    assert sent[0].endswith(f',d={direction},cps={goal},sec={seconds},limit={limit},start=90,ctl=PI_{label}')
+    launch = '95/90,ctl=PI_AIR_LEFT' if lifted else '90,ctl=PI_'+label
+    assert sent[0].endswith(f',d={direction},cps={goal},sec={seconds},limit={limit},start={launch}')
     assert sum(frame.startswith('BV,GROUND,') for frame in sent) == 1
     js('sim.lost()')
     marker = '' if motion == 'W' else motion + '-'
-    assert js(f"$('saveTrialLog').download.startsWith('ground119-carpet-{marker}{goal}cps-{seconds}s-{limit}ct-')")
+    site = 'air' if lifted else 'carpet'
+    if lifted:
+        marker += 'lift-'
+    assert js(f"$('saveTrialLog').download.startsWith('ground119-{site}-{marker}{goal}cps-{seconds}s-{limit}ct-')")
     data = js("""(()=>{
         let text;
         const make=window.Blob;
@@ -95,8 +119,8 @@ def trial(w, browser, page, goal, seconds, limit, action='normal', motion='W'):
         window.Blob=make;
         return JSON.parse(text);
     })()""")
-    expected_ui = 150 if 'SENSOR-LINK 150' in page else 145 if 'SENSOR-LINK 145' in page else 133
-    if expected_ui in (145, 150):
+    expected_ui = next(v for v in (159, 150, 145, 133) if f'SENSOR-LINK {v}' in page)
+    if expected_ui in (145, 150, 159):
         assert data['motion'] == motion
     assert data['ui'] == expected_ui and data['telemetry'] and not data['overflow']
     assert not any('ticket' in x for _,x in data['states'])
@@ -104,7 +128,7 @@ def trial(w, browser, page, goal, seconds, limit, action='normal', motion='W'):
         meta, _ = recover(data)
         assert meta['terminal'] == data['result']['phase'] == 'UNCONFIRMED'
         assert not meta['final_zero_confirmed']
-    elif action in ('seconds','limit','goal','motion'):
+    elif action in ('seconds','limit','goal','motion','launch'):
         assert changed and data['result']['phase'] == 'UNCONFIRMED'
         try:
             recover(data)
@@ -120,7 +144,34 @@ def trial(w, browser, page, goal, seconds, limit, action='normal', motion='W'):
             assert len(rows) == seconds*10-3 and metrics(rows, goal, motion)['mae_cps'] == [0,0]
         else:
             assert meta['reason'] == ('ground_distance' if custom else 'released')
-    print('browser', motion, goal, seconds, limit, action, data['result']['phase'])
+        if lifted:
+            assert meta['liftedTurn'] and meta['launch'] == [-95, 90]
+            if phase == 'PASS':
+                assert js("$('value').textContent==='−95‰ / +90‰'")
+                check_launch_log(data)
+    print('browser', 'lifted A' if lifted else motion, goal, seconds, limit, action, data['result']['phase'])
+
+
+def check_launch_log(data):
+    # Replay the actual downloaded JSON. Reject mismatches even if the end says PASS.
+    from copy import deepcopy
+    def reject(log):
+        try:
+            recover(log)
+        except ValueError:
+            return
+        raise AssertionError('accepted inconsistent lifted capture')
+
+    for patch in ({'surface': 'carpet'}, {'launch': [-90, 90]}, {'motion': 'D'},
+                  {'liftedTurn': False}, {'ui': 150}):
+        reject(dict(data, **patch))
+    for patch in ({'launch': [-90, 90]}, {'left': -90}, {'right': 95}):
+        damaged = deepcopy(data)
+        start = next(x for _, x in damaged['states'] if x['phase']=='RUNNING' and
+                     x['fresh'] and not x['updates'] and x['left'])
+        assert (start['left'], start['right']) == (-95, 90)
+        start.update(patch)
+        reject(damaged)
 
 
 def check(w, page):

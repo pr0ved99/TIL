@@ -31,15 +31,22 @@ static bool parse_ground_selection(const char **cursor, dp_plan_t *plan)
     else if (take_literal(cursor, ",d=D")) turn = 'D';
     else if (!take_literal(cursor, ",d=F")) return false;
 
+    uint32_t start, right;
     const char *label = turn == 'A' ? "PI_LEFT" : turn == 'D' ? "PI_RIGHT" : BENCH_PI_LABEL;
     if (!take_u32_field(cursor, ",cps=", &goal_cps) || goal_cps > INT32_MAX ||
         !take_u32_field(cursor, ",sec=", &seconds) ||
         !take_u32_field(cursor, ",limit=", &limit) ||
-        !take_literal(cursor, ",start=90,ctl=") || !take_literal(cursor, label)) return false;
+        !take_u32_field(cursor, ",start=", &start)) return false;
+    if (turn == 'A' && start == GROUND_LIFTED_LEFT_PM) {
+        if (!take_u32_field(cursor, "/", &right) || right != GROUND_START_PM) return false;
+        turn = GROUND_LIFTED_LEFT;
+        label = "PI_AIR_LEFT";
+    } else if (start != GROUND_START_PM) return false;
+    if (!take_literal(cursor, ",ctl=") || !take_literal(cursor, label)) return false;
 
     *plan = (dp_plan_t){
         .mode = DP_DOWN, .target = DP_BOTH, .direction = 1,
-        .low = 90, .high = 90, .step = 1, .ctl = SPEED_MODE_PI,
+        .low = GROUND_START_PM, .high = GROUND_START_PM, .step = 1, .ctl = SPEED_MODE_PI,
         .ground = {.cps = (int)goal_cps, .seconds = seconds, .limit = limit, .turn = turn}
     };
     return bench_plan_valid(*plan);

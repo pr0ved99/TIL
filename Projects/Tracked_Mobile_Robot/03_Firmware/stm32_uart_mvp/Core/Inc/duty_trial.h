@@ -61,6 +61,7 @@ typedef struct {
     duty_reason_t reason;
     unsigned fault_sides;   // 왼쪽 1, 오른쪽 2, 양쪽 3.
     int16_t request;    // 선택한 궤도의 부호 있는 듀티. 나머지 출력은 0.
+    int16_t start_pm[2]; // 승인된 단일 PI 출발 단계만 사용. 0이면 기존 단계 출력을 따른다.
     duty_plan_t plan;
     uint16_t level, limit;
     bool final_rest;
@@ -71,6 +72,13 @@ typedef struct {
     duty_input_t prev;
     duty_side_t side[2];
 } duty_trial_t;
+
+/* Keep zero/rest authoritative. PI uses its own per-track result after handoff. */
+static inline int16_t duty_trial_output(const duty_trial_t *t, unsigned side)
+{
+    if (!t->request || !duty_selected(t->plan.target, side)) return 0;
+    return t->start_pm[side] ? t->start_pm[side] : t->request;
+}
 
 // 새 수동 ARM마다 0으로 초기화한 상태 하나. 종료한 상태를 재사용하지 않는다.
 // limit은 보드 측 회차 상한이다. 네트워크에서 받은 목표값과 구분한다.

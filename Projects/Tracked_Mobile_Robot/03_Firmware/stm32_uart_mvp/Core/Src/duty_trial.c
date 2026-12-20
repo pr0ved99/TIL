@@ -32,8 +32,8 @@ static bool allowed(duty_trial_t *t, const duty_input_t *in, uint32_t now)
         fail(t, DUTY_TIMEOUT, 0);
     else if (!in->valid || now - in->sample_ms > SAMPLE_MS)
         fail(t, DUTY_SAMPLE, 0);
-    else if (in->applied[0] != duty_output(t->plan.target, 0, t->request) ||
-             in->applied[1] != duty_output(t->plan.target, 1, t->request))
+    else if (in->applied[0] != duty_trial_output(t, 0) ||
+             in->applied[1] != duty_trial_output(t, 1))
         fail(t, DUTY_OUTPUT, 0);
     return t->phase != DUTY_ABORT;
 }

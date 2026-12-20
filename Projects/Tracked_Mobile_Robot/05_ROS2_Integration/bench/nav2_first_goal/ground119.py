@@ -1,4 +1,4 @@
-"""Read a format-119 ground trial offline (119, 125, 130, 133, 145 and 150 screens). Never sends commands."""
+"""Read a format-119 ground trial offline (119, 125, 130, 133, 145, 150 and 159 screens). Never sends commands."""
 import argparse
 import csv
 import json
@@ -6,6 +6,10 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
+PIVOT_SCREENS = (145, 150, 159)
+TIMED_SCREENS = (133, *PIVOT_SCREENS)
+SPEED_SCREENS = (130, *TIMED_SCREENS)
+SUPPORTED_SCREENS = (119, 125, *SPEED_SCREENS)
 FIELDS = ('ms', 'applied_ms', 'cps_L', 'cps_R', 'pm_L', 'pm_R')
 
 
@@ -56,21 +60,36 @@ def directions(motion):
     return (-1 if motion == 'A' else 1, -1 if motion == 'D' else 1)
 
 
+def launch_pair(log, ui, motion):
+    """Only the explicit 159 lifted comparison can use unequal launch magnitudes."""
+    if ui != 159:
+        require('launch' not in log and 'liftedTurn' not in log, 'legacy launch')
+        return None
+    lifted = log.get('liftedTurn')
+    require(type(lifted) is bool, 'launch selection')
+    require(not lifted or (motion == 'A' and log['surface'] == 'air'), 'lifted A only')
+    ls, rs = directions(motion)
+    expected = [ls * (95 if lifted else 90), rs * 90]
+    require(log.get('launch') == expected and all(type(v) is int for v in log['launch']),
+            'launch PWM')
+    return expected
+
+
 def settings(log):
     ui = log.get('ui', 119)
-    require(uint(ui) and ui in (119, 125, 130, 133, 145, 150), 'screen')
-    if ui in (145, 150):
+    require(uint(ui) and ui in SUPPORTED_SCREENS, 'screen')
+    if ui in PIVOT_SCREENS:
         directions(log.get('motion'))
     else:
         require('motion' not in log, 'legacy motion')
-    if ui in (133, 145, 150):
+    if ui in TIMED_SCREENS:
         speeds, times = profiles()
         goal, seconds, limit = (log.get(k) for k in ('goal', 'seconds', 'limit'))
         require(uint(goal) and goal in speeds, 'target speed')
         require(uint(seconds) and seconds in times, 'duration')
         fixed, scale = times[seconds]
         require(uint(limit) and 0 < limit <= fixed + scale*goal, 'count limit')
-        if ui in (145, 150) and log['motion'] != 'W':
+        if ui in PIVOT_SCREENS and log['motion'] != 'W':
             require((goal, seconds) == (400, 5), 'pivot settings')
         return ui, goal, seconds, limit
     # Preserve earlier capture contracts independently of today's firmware menu.
@@ -86,6 +105,7 @@ def recover(log):
     ui, goal, seconds, limit = settings(log)
     motion = log.get('motion', 'W')
     ls, rs = directions(motion)
+    launch = launch_pair(log, ui, motion)
     duration_ms = seconds * 1000
     max_rows = (duration_ms - 300) // 100
     identity = tuple(log[k] for k in ('boot', 'session', 'sel'))
@@ -102,16 +122,23 @@ def recover(log):
             continue
         require((x['owner'], x['sel']) == identity[1:] and x['target'] == 0 and
                 x['ctl'] == 'PI_GROUND' and uint(x['goal']) and x['goal'] == goal, 'other run')
-        if ui in (145, 150):
+        if ui in PIVOT_SCREENS:
             require(x.get('motion') == motion, 'changed motion')
+            if launch:
+                require(x.get('launch') == launch and all(type(v) is int for v in x['launch']),
+                        'changed launch')
+            else:
+                require('launch' not in x, 'legacy state launch')
             if x.get('fresh') is True and x['phase'] == 'RUNNING':
                 left_pm, right_pm = x['left'], x['right']
+                if launch and not x['updates'] and (left_pm or right_pm):
+                    require([left_pm, right_pm] == launch, 'applied launch')
                 require(type(left_pm) is int and type(right_pm) is int and
                         ((left_pm == right_pm == 0) or
                          (0 < ls * left_pm <= 100 and 0 < rs * right_pm <= 100)), 'live PWM')
         else:
             require('motion' not in x, 'legacy state motion')
-        if ui in (133, 145, 150):
+        if ui in TIMED_SCREENS:
             require(uint(x.get('seconds')) and x['seconds'] == seconds and
                     uint(x.get('limit')) and x['limit'] == limit, 'changed trial settings')
         else:
@@ -162,12 +189,14 @@ def recover(log):
                 terminal=phase, reason=(last or {}).get('reason') or None, window_message=result.get('hint'),
                 sides=(last or {}).get('sides'), telemetry_packets=len(tel), received_rows=len(rows),
                 final_zero_confirmed=phase in ('PASS','ABORTED'), physical_stop='unmeasured')
-    if ui in (130, 133, 145, 150):
+    if ui in SPEED_SCREENS:
         meta.update(ui=ui, goal=goal)
-    if ui in (133, 145, 150):
+    if ui in TIMED_SCREENS:
         meta.update(seconds=seconds, limit=limit)
-    if ui in (145, 150):
+    if ui in PIVOT_SCREENS:
         meta.update(motion=motion, goal_L=ls*goal, goal_R=rs*goal)
+    if launch:
+        meta.update(launch=launch, liftedTurn=log['liftedTurn'])
     return meta, rows
 
 

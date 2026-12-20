@@ -39,7 +39,7 @@ def recover(log):
     Phase changes can arrive before the first corresponding TEL. Do not
     attribute a queued sample to the following leg or invent a zero point.
     """
-    require(log['version']==log['ui']==150 and log['surface']=='air', 'air format')
+    require(log['version']==150 and log['ui'] in (150,159) and log['surface']=='air', 'air format')
     p = profile(log['air'])
     require(all(log[k]==p[k] for k in ('seconds','goal','limit','motion')), 'metadata')
     require(log['overflow'] is False and 0 < len(log['states']) <= 4096, 'missing states or overflow')

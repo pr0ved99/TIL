@@ -33,8 +33,9 @@ def instrument(w):
     assert(turn && (*turn=='A' || *turn=='D'));
     const int ls=*turn=='A' ? -1 : 1, rs=-ls;
     uint32_t start3=''')
-    src = change(src, 'htim3.counter=(start3-(uint32_t)dir*l)&65535U;', '''if (CASE("long_read")) l=r=age*4U/10U;
+    src = change(src, 'htim3.counter=(start3-(uint32_t)dir*l)&65535U;', '''if (CASE("long_read") || CASE("lift_result")) l=r=age*4U/10U;
             if (CASE("uneven")) { l=age*39U/100U; r=age*40U/100U; }
+            if (CASE("launch_skew")) { l=age/5U; r=age*7U/10U; }
             if (CASE("wrong_left")) l=age*3U/10U;
             if (CASE("wrong_right_track")) r=age*3U/10U;
             if (CASE("slow_pair")) l=r=age/8U;
@@ -42,15 +43,31 @@ def instrument(w):
     src = change(src, 'htim5.counter=start5+(uint32_t)dir*r;',
                  'htim5.counter=start5+(uint32_t)(CASE("wrong_right_track") ? -rs : rs)*r;')
     src = change(src, 'left*dir>0 && right*dir>0', 'left*ls>0 && right*rs>0')
+    src = change(src, 'if (pwm_attempts && edges)', 'if (pwm_attempts && (edges || CASE("lift_applied")))')
+    src = change(src, '    return motor_output_set_signed(left,right);', '''    if (CASE("lift_applied") && pwm_attempts==1U) left=-90;
+    return motor_output_set_signed(left,right);''')
     path.write_text(src)
+    path = w / 'esp.c'
+    path.write_text(change(path.read_text(), '    pv_message_t msg={0};\n    CHECK(parse_bench_ws_message(max,', """
+    pv_message_t msg={0};
+    const uint8_t lift[]="BV,GROUND,b=4294967295,s=4294967295,q=4294967295,k=4294967295,d=A,cps=400,sec=5,limit=2100,start=95/90,ctl=PI_AIR_LEFT";
+    CHECK(parse_bench_ws_message(lift,sizeof lift-1,&msg) && msg.plan.ground.turn==GROUND_LIFTED_LEFT);
+    CHECK(parse_bench_ws_message(max,"""))
     path = w / 'lanes69.inc'
     src = change(path.read_text(), '            assert(!start_sent);', '''            assert(!start_sent);
+            if (CASE("lift_start")) mutate(body,"GLL5,", "GAA5,");
+            if (CASE("lift_bad")) mutate(body,"GLL5,", "GLA5,");
+            if (CASE("old_to_lift")) mutate(body,"GAA5,", "GLL5,");
             if (CASE("turn_start")) mutate(body,"GAA5,", "GDD5,");
             if (CASE("turn_bad")) mutate(body,"GAA5,", "GAD5,");
             if (CASE("turn_plain")) mutate(body,"GAA5,", "G5,");''')
     src = change(src, '            ++keep_count;', '''            ++keep_count;
+            if (step > 2000 && CASE("lift_keep")) mutate(body,"GLL5,", "GAA5,");
             if (step > 2000 && CASE("turn_keep")) mutate(body,"GAA5,", "GDD5,");''')
     src = change(src, '        if (drive && CASE("swap_report"))', '''        if (drive && CASE("turn_report")) mutate(uart,"GAA5,", "GDD5,");
+        if (drive && CASE("lift_report")) mutate(uart,"GLL5,", "GAA5,");
+        if (result && CASE("lift_result")) mutate(uart,"GLL5,", "GAA5,");
+        if (CASE("lift_telemetry") && strstr(uart,"left_pwm=-95,")) mutate(uart,"left_pwm=-95,", "left_pwm=-90,");
         if (drive && CASE("turn_sign")) mutate(uart,",lc=-", ",lc=");
         if (drive && CASE("turn_pwm")) mutate(uart,",lp=-", ",lp=");
         if (drive && CASE("swap_report"))''')
@@ -67,6 +84,20 @@ DENY = {
 }
 
 
+DENY_LIFT = {
+    'wrong_start_L': ('95/90', '94/90'),
+    'wrong_start_R': ('95/90', '95/95'),
+    'reversed_pair': ('95/90', '90/95'),
+    'missing_pair': ('95/90', '90'),
+    'noncanonical': ('95/90', '095/90'),
+    'legacy_label': ('PI_AIR_LEFT', 'PI_LEFT'),
+    'other_key': (',d=A,', ',d=D,'),
+    'other_goal': ('cps=400', 'cps=500'),
+    'other_limit': ('limit=2100', 'limit=2101'),
+    'other_time': ('sec=5', 'sec=4'),
+}
+
+
 class Pivot(base.Ground):
     def message(self, t, x):
         if self.case.name == 'backlog':
@@ -75,10 +106,15 @@ class Pivot(base.Ground):
         msg = super().message(t, x)
         if not msg.startswith('BV,GROUND,'):
             return msg
-        msg = msg.replace(',d=F,', f',d={self.turn},')
-        msg = msg.replace('PI_GROUND', 'PI_LEFT' if self.turn == 'A' else 'PI_RIGHT')
-        if self.case.name in DENY:
-            a, b = DENY[self.case.name]
+        if self.turn == 'L':
+            msg = msg.replace(',d=F,', ',d=A,').replace('start=90,ctl=PI_GROUND', 'start=95/90,ctl=PI_AIR_LEFT')
+            deny = DENY_LIFT
+        else:
+            msg = msg.replace(',d=F,', f',d={self.turn},')
+            msg = msg.replace('PI_GROUND', 'PI_LEFT' if self.turn == 'A' else 'PI_RIGHT')
+            deny = DENY
+        if self.case.name in deny:
+            a, b = deny[self.case.name]
             assert a in msg
             msg = msg.replace(a, b)
         return msg
@@ -87,7 +123,8 @@ class Pivot(base.Ground):
 def run(w, turn, name, phase='PASS', reason=None, limit=2100, chunk=64):
     c = Pivot(test.Case(name, 500, phase=phase, chunk=chunk), test.MODE, 400, 5, limit)
     c.turn = turn
-    with patch.dict(os.environ, TMR_TEST_TURN=turn):
+    motion = 'A' if turn == 'L' else turn
+    with patch.dict(os.environ, TMR_TEST_TURN=motion):
         lines = c.run(w)
     writes = test.base.test.outputs(lines)
     x = c.states[-1][1]
@@ -101,13 +138,19 @@ def run(w, turn, name, phase='PASS', reason=None, limit=2100, chunk=64):
         assert not writes and not next(json.loads(s[4:]) for s in lines if s.startswith('ACK '))['accepted']
         print(turn, name, 'REJECTED before PWM')
         return
-    ls, rs = (-1, 1) if turn == 'A' else (1, -1)
-    assert (x['phase'], x['motion'], x['goal'], x['seconds'], x['limit']) == (phase, turn, 400, 5, limit), x
+    ls, rs = (-1, 1) if motion == 'A' else (1, -1)
+    launch = (-95, 90) if turn == 'L' else (90*ls, 90*rs)
+    assert x['launch'] == list(launch), x
+    assert (x['phase'], x['motion'], x['goal'], x['seconds'], x['limit']) == (phase, motion, 400, 5, limit), x
     assert not reason or x['reason'] == reason, (name, x)
-    if name in ('turn_start', 'turn_bad', 'turn_plain', 'paused'):
+    if name == 'lift_applied':
+        # The readback check must stop output before POINT or a PI update.
+        first_stop = next(int(s.split()[1]) for s in lines if s.startswith('STOP_AT '))
+        assert first_stop <= 5 and not writes and x['updates'] == x['index'] == 0
+    elif name in ('turn_start', 'turn_bad', 'turn_plain', 'paused', 'lift_start', 'lift_bad', 'old_to_lift', 'level'):
         assert not writes
     else:
-        assert writes[0][1:] == (90*ls, 90*rs) and writes[-1][1:] == (0, 0), writes
+        assert writes[0][1:] == launch and writes[-1][1:] == (0, 0), writes
         assert all(0 < ls*a <= 100 and 0 < rs*b <= 100 for _,a,b in writes[:-1])
         assert writes[-1][0]-writes[0][0] <= 5000
     if phase != 'UNCONFIRMED':
@@ -127,8 +170,11 @@ def run(w, turn, name, phase='PASS', reason=None, limit=2100, chunk=64):
             assert all(r[2:] == [ls*400, rs*400, ls*79, rs*79] for r in rows.values())
         if name == 'uneven':
             assert any(ls*r[4] > rs*r[5] for r in rows.values())
+    if name == 'launch_skew':
+        assert x['updates'] == 0 and x['sides'] == 2 and len(writes) == 2, (x, writes)
+        assert writes[1][0] - writes[0][0] <= 210, writes
     if name == 'write_change':
-        assert x['out'][4:] == [ls*90, rs*90], x
+        assert x['out'][4:] == list(launch), x
     print(turn, name, phase, x['reason'], x['updates'], 'chunk', chunk)
 
 
@@ -145,8 +191,8 @@ def main():
         w = Path(tmp)
         with patch.object(base, 'instrument', inject):
             page = base.build(w)
-        assert any(f'SENSOR-LINK {v}' in page for v in (145,150))
-        for turn in 'AD':
+        assert any(f'SENSOR-LINK {v}' in page for v in (145,150,159))
+        for turn in 'ADL':
             for name in ('match400', 'uneven', 'slow_pair', 'long_read'):
                 run(w, turn, name)
             run(w, turn, 'match400', chunk=8)
@@ -164,13 +210,27 @@ def main():
             run(w, 'A', name, 'ABORTED', 'stm_rejected')
         for name in ('turn_report','turn_sign','turn_pwm'):
             run(w, 'A', name, 'ABORTED', 'speed_tag' if name == 'turn_report' else 'speed_report')
+        for name in DENY_LIFT:
+            run(w, 'L', name, 'IDLE')
+        for name in ('lift_start', 'lift_bad', 'lift_keep', 'level'):
+            run(w, 'L', name, 'ABORTED', 'stm_rejected')
+        run(w, 'A', 'old_to_lift', 'ABORTED', 'stm_rejected')
+        for name in ('lift_report', 'lift_result'):
+            run(w, 'L', name, 'ABORTED', 'speed_tag')
+        run(w, 'L', 'lift_telemetry', 'ABORTED', 'bad_tel')
+        run(w, 'L', 'skew_right', 'ABORTED', 'ground_skew')
+        run(w, 'L', 'launch_skew', 'ABORTED', 'ground_skew')
+        run(w, 'L', 'lift_applied', 'ABORTED', 'arm_sample')
         if args.browser:
             from browser133 import web, trial
             with TemporaryDirectory() as temp, web.Chrome(Path(temp)) as browser:
                 browser.resize(980,900)
-                for turn in 'AD':
-                    for action in ('normal', 'shorter', 'keyup', 'motion'):
-                        with patch.dict(os.environ, TMR_TEST_TURN=turn):
+                for turn in 'ADL':
+                    actions = ['normal', 'shorter', 'keyup', 'motion']
+                    if turn == 'L':
+                        actions.append('launch')
+                    for action in actions:
+                        with patch.dict(os.environ, TMR_TEST_TURN='A' if turn == 'L' else turn):
                             trial(w, browser, page, 400, 5, 2100, action, turn)
     print('PASS signed pivot PI (host only)')
 

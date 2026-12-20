@@ -1,5 +1,12 @@
 static bool bench_output_matches(const stm_telemetry_t *, int);
 
+/* A queued TEL may still refer to the signed launch pair after DRIVE arrives. */
+static int launch_pwm(unsigned side, int level)
+{
+    if (!level) return 0;
+    return ground_sign(dp.plan.ground, side) * ground_start_pm(dp.plan.ground, side);
+}
+
 static bool speed_output_matches(const stm_telemetry_t *t)
 {
     if (!dp.corrections) return bench_output_matches(t, dp.point_value);
@@ -48,8 +55,8 @@ static bool accept_speed_report(const char *line, uint32_t tick_ms)
         (uint16_t)(applied_ms-dp.first_pwm_ms),
         (int16_t)(ls * dp.plan.ground.cps), (int16_t)(rs * dp.plan.ground.cps),
         0, (int8_t)left_permille, (int8_t)right_permille};
-    dp.previous_left_permille = dp.corrections ? dp.left_permille : ls * dp.point_value;
-    dp.previous_right_permille = dp.corrections ? dp.right_permille : rs * dp.point_value;
+    dp.previous_left_permille = dp.corrections ? dp.left_permille : launch_pwm(0, dp.point_value);
+    dp.previous_right_permille = dp.corrections ? dp.right_permille : launch_pwm(1, dp.point_value);
     dp.left_cps = left_cps;
     dp.right_cps = right_cps;
     dp.left_permille = left_permille;
@@ -205,8 +212,8 @@ static bool bench_output_matches(const stm_telemetry_t *t, int level)
     case DP_RIGHT: return t->right_pwm==level && !t->left_pwm && !t->left_cps;
     case DP_BOTH:
         if (dp.plan.ground.turn)
-            return t->left_pwm == ground_sign(dp.plan.ground, 0) * level &&
-                   t->right_pwm == ground_sign(dp.plan.ground, 1) * level;
+            return (!level || level == GROUND_START_PM) &&
+                   t->left_pwm == launch_pwm(0, level) && t->right_pwm == launch_pwm(1, level);
         return t->left_pwm == level &&
                t->right_pwm == (tracks_opposed(dp.plan.track_pair) ? -level : level);
     default: return false;

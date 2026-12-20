@@ -8,17 +8,23 @@
 /* Both boards and the page use the same permitted pivot profile. */
 #define GROUND_TURN_CPS 400
 #define GROUND_TURN_SECONDS 5
+#define GROUND_START_PM 90
+/* LL is a distinct, fixed lifted A trial. Never reinterpret an old AA selection. */
+#define GROUND_LIFTED_LEFT 'L'
+#define GROUND_LIFTED_LEFT_PM 95
+_Static_assert(GROUND_START_PM > 0 && GROUND_START_PM <= 100 &&
+               GROUND_LIFTED_LEFT_PM > GROUND_START_PM && GROUND_LIFTED_LEFT_PM <= 100, "pivot start");
 typedef struct {
     unsigned seconds;
     int cps;
     unsigned limit;
-    char turn; /* 0 straight, A counterclockwise, D clockwise */
+    char turn; /* 0 straight, A and lifted L counterclockwise, D clockwise */
 } ground_profile_t;
 
 /* Keep G5,... unchanged. One damaged turn letter must not swap directions. */
 #define GROUND_TRIAL_TAG "G%s%u,%d,%u,"
 #define GROUND_TRIAL_ARGS(p) \
-    ((p).turn == 'A' ? "AA" : (p).turn == 'D' ? "DD" : (p).turn ? "XX" : ""), \
+    ((p).turn == GROUND_LIFTED_LEFT ? "LL" : (p).turn == 'A' ? "AA" : (p).turn == 'D' ? "DD" : (p).turn ? "XX" : ""), \
     (p).seconds, (p).cps, (p).limit
 enum {
     GROUND_FIRST_MS = 300U, GROUND_PERIOD_MS = 100U,
@@ -63,15 +69,26 @@ static inline unsigned ground_count_limit(unsigned seconds, int goal)
 
 static inline bool ground_valid(ground_profile_t p)
 {
-    if (p.turn && ((p.turn != 'A' && p.turn != 'D') ||
+    if (p.turn && ((p.turn != 'A' && p.turn != 'D' && p.turn != GROUND_LIFTED_LEFT) ||
                    p.seconds != GROUND_TURN_SECONDS || p.cps != GROUND_TURN_CPS))
         return false;
     return p.limit > 0 && p.limit <= ground_count_limit(p.seconds, p.cps);
 }
 
+static inline char ground_motion(ground_profile_t p)
+{
+    return p.turn == GROUND_LIFTED_LEFT ? 'A' : p.turn ? p.turn : 'W';
+}
+
+/* Magnitudes before the first PI window. The nominal point remains 90. */
+static inline int16_t ground_start_pm(ground_profile_t p, unsigned side)
+{
+    return p.turn == GROUND_LIFTED_LEFT && side == 0U ? GROUND_LIFTED_LEFT_PM : GROUND_START_PM;
+}
+
 static inline int ground_sign(ground_profile_t p, unsigned side)
 {
-    return (p.turn == 'A' && side == 0U) || (p.turn == 'D' && side == 1U) ? -1 : 1;
+    return (ground_motion(p) == 'A' && side == 0U) || (p.turn == 'D' && side == 1U) ? -1 : 1;
 }
 
 static inline bool ground_same(ground_profile_t a, ground_profile_t b)
@@ -114,7 +131,7 @@ static inline const char *ground_prefix(const char *line, ground_profile_t *out)
     if (*line != 'G') return line;
     ++line;
     char turn = 0;
-    if (*line == 'A' || *line == 'D') {
+    if (*line == 'A' || *line == 'D' || *line == GROUND_LIFTED_LEFT) {
         turn = *line++;
         if (*line++ != turn) return NULL;
     }
