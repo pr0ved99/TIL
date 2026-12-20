@@ -1,5 +1,13 @@
 # Current Session Context
 
+## 12/20 · SENSOR-LINK-122 · 배터리 단독 기동과 구동 준비 잠금 확인
+
+[전원과 조회 근거](../../assets/logs/sensor_design/2026-12-20_sensor_link_122/README.md) · [판독 결과](../../assets/logs/sensor_design/2026-12-20_sensor_link_122/summary.json)
+
+- 무전원과 0 V 확인 후 두 보드 USB를 분리한 조건에서 JP5 E5V·JP1 개방·JP6 장착, XL4015 #1의 보드용 2핀 두 개 연결로 전환했다. 배터리 단독 기동 후 119 화면이 일치했고 두 묶음 10건 모두 READY·ESTOP_ACTIVE·좌우 출력과 속도 0, 누락과 오류 0이었다.
+- 사용자 화면은 상태 대기·실제 0/0·준비 잠금. 모터 구동 없이 S0 잠금·S1 OFF, 평소대로 배터리와 셀 알람 분리·두 보드 소등·양쪽 정지로 마쳤다. JP5 E5V와 두 2핀을 유지하고 USB는 연결하지 않는다.
+- 다음 123회차는 대리석에서 첫 직진 PI 전진을 검토한다. 사용자는 장소 문제 없음을 보고했다. 차체 외곽 여유와 이탈 방호·경로 밖 S0 접근을 구체적으로 확인한다. 500 CPS·최대 2초를 유지하며 지면 구동과 정지 성능은 아직 미확인이다.
+
 ## 12/20 · SENSOR-LINK-121 · 공중 직진 PI 2초와 PC 기록 저장 확인
 
 [실측 근거](../../assets/logs/sensor_design/2026-12-20_sensor_link_121/README.md) · [두 시험의 속도와 출력 그래프](../../assets/logs/sensor_design/2026-12-20_sensor_link_121/air121.pdf)
