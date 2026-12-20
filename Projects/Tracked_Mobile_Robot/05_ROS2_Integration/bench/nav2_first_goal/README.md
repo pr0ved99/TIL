@@ -6,6 +6,8 @@
 
 ## 지금 확인한 범위
 
+- [141회차 지면 직진 거리와 쏠림 측정안](../../../assets/logs/sensor_design/2026-12-20_sensor_link_141/README.md) · [저장 자료 15건](../../../assets/logs/sensor_design/2026-12-20_sensor_link_141/runs.csv). 정상 완료 14건, 중단 1건이다. 엔코더로 궤도 회전량을 확인했다. 차체의 실제 이동량은 고정 영상으로 대조할 예정이다. 정지 거리에는 정지 결정 시각과 영상을 연결할 근거도 필요하다.
+- [140회차 카펫 직진 PI](../../../assets/logs/sensor_design/2026-12-20_sensor_link_140/README.md). 양쪽 목표 400 CPS·5초, 누적 보정 상한 +12‰에서 세 건 모두 완료했다. 속도 개선은 확인되지 않았다.
 - [132회차 대리석·카펫 400 CPS](../../../assets/logs/sensor_design/2026-12-20_sensor_link_132/README.md) · [그래프](../../../assets/logs/sensor_design/2026-12-20_sensor_link_132/ground132.pdf). 바닥별 3건 모두 정지까지 보고했다. 10% 도달은 없었다. 카펫의 목표 대비 평균 절대 오차는 500 CPS 때 14.6%에서 11.4%로 줄었고, 같은 시점의 좌우 속도 차이는 32.3에서 37.3 CPS로 늘었다.
 - [129회차 PI 출력 제한 분석](../../../assets/logs/sensor_design/2026-12-20_sensor_link_129/README.md) · [그래프](../../../assets/logs/sensor_design/2026-12-20_sensor_link_129/response.pdf). 카펫에서 총 102개 중 51개가 10%를 넘게 계산돼 제한됐다. 후속 비교에서 직진 400 CPS를 측정했다. ROOM-02의 전체 속도 제한은 변경하지 않았다.
 - [128회차 대리석·카펫 비교](../../../assets/logs/sensor_design/2026-12-20_sensor_link_128/README.md) · [그래프](../../../assets/logs/sensor_design/2026-12-20_sensor_link_128/ground128.pdf). 125 설치판에서 바닥별 3건 모두 정지까지 보고했다. 목표 500 CPS에서 10% 상한에 닿은 비율은 대리석 28.4%, 카펫 54.9%였다.
@@ -38,13 +40,13 @@
 - [29회차](../../../assets/logs/sensor_design/2026-12-14_sensor_link_29/README.md)에서 가상 로봇은 중앙 목표에 3회 모두 도착했다. 평균 오차 2.85 cm는 가상 차체 중심 기준이다. 실제 출발 위치와 목표는 새로 잡는다.
 - [30회차](../../../assets/logs/sensor_design/2026-12-14_sensor_link_30/README.md)의 도착 1회와 취소 6회를 [31회차 PC 수신기](../../../assets/logs/sensor_design/2026-12-14_sensor_link_31/README.md)로 재생했다. 이동 입력 844개에서 명령 530개가 나왔다. 7회 모두 마지막에 DISARMED와 좌우 출력 0을 확인했다. 변환·수신 CSV 14개가 보관본과 바이트 단위로 일치했다.
 - [도착 주행](../../../assets/logs/sensor_design/2026-12-14_sensor_link_31/results/arrival/conversion.csv)의 명령 169개 모두 좌우 이론 목표 속도가 달랐다. 첫 명령은 왼쪽 33.835, 오른쪽 36.165 mm/s였다. [70회차 빌드](../../../docs/verification/57_Speed_Control_Build_2026-12-17_ko.md)는 공통 목표 하나를 받아 좌우 출력을 따로 보정한다. Nav2가 요청하는 방향 보정을 살리려면 양쪽 목표 속도를 독립적으로 다룰 수 있어야 한다.
-- 125 설치판은 제한된 2초 전진 시험용이다. [ESP32](../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c)의 `preview_command_locked`는 일반 주행 요청에 `PREVIEW_ONLY`를 반환한다. [STM32](../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c)의 `preview_intercept`도 시험 절차 밖의 일반 주행을 차단한다. 위 PC 수신기는 일반 명령 처리 모듈을 분리해 실행한다. 실시간 ROS 명령을 실제 보드로 전송하는 경로는 여전히 닫혀 있다.
+- 현재 133 화면에서 [공통 설정](../../../03_Firmware/shared/ground_pi.def)을 고르는 지면 PI는 양쪽 동일 목표 전진 시험용이다. [ESP32](../../../03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L101)의 `preview_command_locked`는 일반 주행 요청에 `PREVIEW_ONLY`를 반환한다. [STM32](../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c)의 `preview_intercept`도 시험 절차 밖의 일반 주행을 차단한다. 위 PC 수신기는 일반 명령 처리 모듈을 분리해 실행한다. 실시간 ROS 명령을 실제 보드로 전송하는 경로는 여전히 닫혀 있다.
 
 ## 진행 순서
 
 [목표 지점 선정 기준과 기록 양식](goal_selection.md) · 후보마다 필요한 동작과 성공 기준을 미리 정하고 Gazebo에서 실제 발생한 명령을 확인한다. 89회차의 한 경로에서 빠진 왼쪽 저속·후진·제자리 회전 등은 따로 구분한다.
 
-1. **구동 전 비상정지 입력 확인**　128회차에서 종료 후 S0 잠금 신호를 확인했다. 구동 전에는 물리 잠금과 보드 보고를 대조하지 못했다. 모터 전원 미인가 상태에서 먼저 대조하고 불일치가 남으면 구동을 보류한다. [이전의 출력 관련 중단](../../../assets/logs/sensor_design/2026-12-20_sensor_link_123/output/README.md)은 이번 6건에선 재현되지 않았다. 출력과 시간 상한을 유지하고 실물 Nav2 전송은 계속 차단한다.
+1. **구동 전 비상정지 입력 확인**　128회차와 134회차에서 종료 후 S0 잠금 신호를 확인했다. 다음 지면 시험 전 모터 전원 미인가 상태에서 물리 잠금과 새 보드 보고를 대조하고 불일치가 남으면 구동을 보류한다. 출력과 시간 상한을 유지하고 실물 Nav2 전송은 계속 차단한다.
 2. **실물 주행 준비**　PCB 조립·전원·채널과 배선 확인을 병행한다. 실제 제어 경로의 속도 응답과 정지 동작, ROOM-02 위치 추정과 센서 시각, 시뮬레이션 수용 조건을 확인한다. 신발장 단차 5 cm는 높이이고 표시한 가림막과 실제 바닥 경계는 다를 수 있다. 경계를 확인하고 감독하에 제한 구역에서 저속 수동 주행으로 실제 정지 거리를 측정한다.
 3. **첫 실물 도착**　정지 여유가 확보된 평지에서 거울과 단차를 피해 회전이 적은 짧은 경로를 고른다. 출발 전에 도착 허용 오차와 중단 조건을 정한다. Nav2 성공 상태, 실제 차체의 목표 오차, 좌우 출력·속도 0과 실제 정지를 함께 남긴다. 이후 취소·장애물·신호 유실을 포함한 정식 시연으로 확장한다.
 

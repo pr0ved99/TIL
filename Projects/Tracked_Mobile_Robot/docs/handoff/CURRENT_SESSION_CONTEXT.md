@@ -1,5 +1,10 @@
 # Current Session Context
 
+## 12/20 · SENSOR-LINK-141 · 실제 전진량과 쏠림을 재기 위한 준비
+
+- [측정안과 판독기](../../assets/logs/sensor_design/2026-12-20_sensor_link_141/README.md)로 400 CPS·5초 지면 저장본 15건을 대조했다. 정상 완료 14건과 135회차 중단 1건이다. 최근 카펫 3건의 평균 궤도 환산 길이는 156.7 mm다. 실제 차체 변위·정지 거리는 미측정이다.
+- 사용자가 기존 위치 자료는 없고 고정 촬영은 가능하다고 확인했다. 전원을 분리한 상태에서 같은 높이의 차체 앞뒤 기준점과 중심 간격부터 정한다. 다음 구동 전 S0 잠금 보고와 방호를 대조한다. 정지 결정 시각과 영상이 연결되지 않으면 차체 전진량·횡변위·방향 변화까지만 기록한다. 보드 수정과 추가 구동은 없었다.
+
 ## 12/20 · SENSOR-LINK-140 · 카펫 전진 400 CPS 실측과 저장 파일 이동 완료
 
 [실측 비교](../../assets/logs/sensor_design/2026-12-20_sensor_link_140/README.md) · [그래프](../../assets/logs/sensor_design/2026-12-20_sensor_link_140/carpet140.pdf) · [주행 자료 48개](../../assets/logs/sensor_design/2026-12-20_drive_records/README.md)
