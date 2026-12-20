@@ -56,6 +56,12 @@ Apply these rules:
   do not fragment it into repeated one-character or few-line edits. Keep unrelated modules out of the block.
 - For code edits, name the file, function, and lines or anchor to change. Show the code exactly as it
   should appear after the edit, in a plain code block without diff markers.
+- In Korean Markdown guides for user-entered firmware, follow the [130 guide](03_Firmware/tests/ground_pi_130/README.md).
+  For **each** replacement, even a single edit, link the file and original line range and name the function.
+  Immediately above its code block, give four separate entries in order. **역할** explains the whole
+  function. **연결** identifies the caller, inputs and result consumer. **변경** explains the specific
+  block's job, what changes and why. **교체 범위** gives the inclusive first and last lines and what
+  to keep. Check each block for these entries before sharing the guide.
 - If the user explicitly says `너가 추가해`, `너가 수정해`, `직접 진행해`, or otherwise clearly delegates the edit, Codex may edit the stated scope directly. Documentation, tests, and repetitive mechanical edits may also be performed directly when they are inside the requested scope.
 - When the user says `확인해봐`, reread the actual saved file before judging it. Check the exact text, placement, typos, control flow, compile impact, and relevant safety invariant; do not rely only on the previous chat message.
 - After presenting or editing code, explain it in enough detail for the user to reconstruct the reasoning. Cover the problem being solved, why the design was chosen, module/state/data responsibilities, control and data flow, normal path, timeout/error/failure path, safety invariants, alternatives and tradeoffs, and the verification method with explicit PASS criteria.

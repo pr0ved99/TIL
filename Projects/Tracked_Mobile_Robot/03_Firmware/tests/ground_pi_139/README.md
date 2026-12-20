@@ -1,28 +1,15 @@
-# SENSOR-LINK 139 · 400 CPS 직진 PI의 누적 보정 한도
+# SENSOR-LINK 139 · 전진 400 CPS에서 누적 보정 한도 조정
 
-**STM32의 [speed_controller.c](../../stm32_uart_mvp/Core/Src/speed_controller.c#L226) 한 곳만 교체한다.** 양쪽 목표가 모두 전진 400 CPS인 일반 PI에서 느릴 때 더할 수 있는 누적 보정의 최대치를 +10‰에서 +12‰로 늘린다. 최종 PWM은 여전히 100‰(10%) 이하다.
+**STM32 한 곳이야. 이미 입력한 코드가 아래와 같다면 다시 교체할 필요 없어.** [138회차 카펫 실측](../../../assets/logs/sensor_design/2026-12-20_sensor_link_138/README.md)에서 후반 360개 중 232개가 누적 보정 상한에 닿았어. 이번에는 느릴 때 누적해 둘 수 있는 보정량을 조금 늘려 보는 거야.
 
-## 1. 수정할 함수가 하는 일
+## 1. STM32 · [`stm32_uart_mvp/Core/Src/speed_controller.c`](../../stm32_uart_mvp/Core/Src/speed_controller.c)
 
-[주행 판단 함수](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1255)에서 [속도 제어기](../../stm32_uart_mvp/Core/Src/speed_controller.c#L194)로 다음 순서로 넘어간다.
+### [226~229행](../../stm32_uart_mvp/Core/Src/speed_controller.c#L226) 교체 · 1-1 `apply_pi_targets()`
 
-| 함수 | 맡은 일 |
-|---|---|
-| `predict_trial_state()` | 양쪽이 출발했는지 확인하고 속도 제어를 시작한다. 시험 시간과 카운트 한도도 확인한다. |
-| `update_speed_control()` → `speed_loop_update()` | 명령 유효 시간, 실제 출력, 엔코더 방향과 갱신 상태를 검사한다. 새 속도를 계산할 때까지 기존 명령을 유지한다. |
-| `apply_common_target()` | 양쪽에 같은 목표를 전달한다. 실제 속도와 누적값은 좌우가 서로 다를 수 있다. |
-| **`apply_pi_targets()`** | 좌우 각각 기본 출력에 현재 오차 보정(P)과 누적 보정(I)을 더한다. **여기서 I가 커질 수 있는 범위만 바꾼다.** |
-| `apply_motor_output()` | 별도 출력 조건을 확인하고 모터에 적용한다. PI 계산 함수는 PWM을 직접 쓰지 않는다. |
-
-[138회차 카펫 기록](../../../assets/logs/sensor_design/2026-12-20_sensor_link_138/README.md)에서 후반 360개 중 232개가 I 상한에 닿았다. 예를 들어 속도가 400 CPS에 도달하면 P는 0이 된다. 그때 I가 최대라면 기본 79.098‰에 더해 유지할 수 있는 PWM 명령은 반올림 후 89‰에서 91‰로 바뀐다. 실제 출력은 매번 좌우 오차에 따라 달라진다.
-
-## 2. 교체할 위치와 코드
-
-[STM32 · Core/Src/speed_controller.c · 기존 226~229행](../../stm32_uart_mvp/Core/Src/speed_controller.c#L226)에서 `apply_pi_targets()` 함수 안을 찾는다.
-
-- 시작 줄은 `int64_t integral = ctl->integral[i];`이다.
-- 마지막 줄은 `if (candidate_i < -I_LIMIT) candidate_i = -I_LIMIT;`이다.
-- **이 네 줄을 포함해 아래 한 블록으로 교체한다.** 바로 다음의 `/* Freeze outward integration ... */`부터는 유지한다. 173행의 공통 상수 `I_LIMIT`도 그대로 둔다.
+- **역할**　왼쪽과 오른쪽의 목표 속도에서 각 엔코더가 읽은 속도를 빼. 그 차이로 현재 보정량(P)과 누적 보정량(I)을 계산하고, 기본 출력에 둘을 더해 각 궤도의 PWM을 정해.
+- **연결**　[`update_speed_control()`](../../stm32_uart_mvp/Core/Src/speed_controller.c#L257)이 속도 표본을 확인하면 [`apply_common_target()`](../../stm32_uart_mvp/Core/Src/speed_controller.c#L250)이 양쪽 목표와 측정값을 [`apply_pi_targets()`](../../stm32_uart_mvp/Core/Src/speed_controller.c#L194)에 넘겨. 계산한 좌우 PWM은 [`preview_poll()`](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1635)이 [`apply_motor_output()`](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1406)에 전달해.
+- **변경**　이번 오차를 더한 누적값 `candidate_i`가 얼마까지 커질 수 있는지 정하는 부분이야. 일반 PI에서 양쪽 **목표**가 모두 전진 400 CPS일 때만 상한을 +10‰에서 +12‰로 늘려. 공통 상수 `I_LIMIT`를 바꾸면 감속할 때의 하한과 다른 속도까지 바뀌기 때문에 이 블록에서 상한만 따로 정해.
+- **교체 범위**　수정 전 `int64_t integral = ctl->integral[i];`부터 `if (candidate_i < -I_LIMIT) candidate_i = -I_LIMIT;`까지 양 끝을 포함한 네 줄이야. 위의 `if (base_plus_p < SCALE / 2)` 검사와 아래의 `/* Freeze outward integration ... */` 주석부터는 남겨 둬. 교체 후에는 226~233행이 돼.
 
 ```c
         int64_t integral = ctl->integral[i];
@@ -35,21 +22,20 @@
         if (candidate_i < -I_LIMIT) candidate_i = -I_LIMIT;
 ```
 
-## 3. 바뀌는 동작과 유지되는 동작
+**계산 예시**　왼쪽 목표가 400 CPS이고 실제로는 350 CPS라면 50 CPS가 부족해. 지난번에 +10‰를 쌓아 뒀고 이번 계산까지 100 ms가 지났다면 +1‰를 더해 `candidate_i`가 +11‰가 돼. 기존에는 +10‰에서 잘렸고, 이번에는 +11‰가 남아. 이때 왼쪽 PWM은 반올림 후 94‰에서 95‰로 바뀌어. 오른쪽은 자기 측정값으로 따로 계산해.
 
-- `integral`은 이쪽 궤도에 쌓인 값이다. `candidate_i`는 이번 오차와 경과 시간을 반영한 다음 누적값이다. 오차를 쌓는 속도인 Ki는 그대로다.
-- `upper_i_limit`은 **목표**를 검사한다. 실측이 잠깐 400 CPS가 된 경우는 선택 조건에 영향을 주지 않는다. `SCALE`은 1‰를 정수 1,000,000으로 표현하기 위한 단위다.
-- 400 CPS가 아닌 목표, 좌우 독립 제어, ROOM 제어는 기존 범위를 쓴다. 하한은 항상 −10‰다. 173행의 공통 상수만 올리면 이 범위들까지 바뀐다.
-- 장소는 기록용이다. 공중·대리석·카펫에서 양쪽 400 CPS를 선택하면 모두 적용된다. ESP32 화면, 통신 형식, `ground_pi.def`, Kp·Ki와 출발 90‰는 바꾸지 않는다.
-- 기존 포화 방지가 유지된다. 최종 출력이 상한에 닿을 때 그쪽으로 더 쌓지 않고 반대 방향으로는 풀 수 있다. 명령 시간 초과나 한쪽 회전 소실 등으로 제어가 중단되면 누적값을 지우고 양쪽 0을 반환한다. 정상 종료 때도 `enter_final_rest()`가 제어 상태를 초기화한다.
+## 2. 그대로 두는 부분
 
-## 4. 저장한 다음
+- `SCALE`은 1‰를 정수 1,000,000으로 표현하는 단위야. Ki는 오차를 쌓는 속도를 정하고, 이번에 추가한 `upper_i_limit`은 쌓을 수 있는 최대량을 정해. Kp와 Ki, 하한 −10‰는 그대로야.
+- 출발 출력은 90‰, 최종 상한은 100‰(10%)야. 바로 아래의 포화 방지 코드는 출력이 상한에 닿을 때 그 방향으로 더 쌓지 않게 해. 반대로 속도가 너무 빠르면 쌓인 값을 줄일 수 있어.
+- 장소는 기록용이야. 공중·대리석·카펫 모두 같은 조건을 적용해. 다른 목표 속도, 좌우 독립 제어, ROOM 제어는 기존 한도를 써. ESP32와 `ground_pi.def`는 그대로 둬.
+- 명령 시간이 만료되거나 한쪽 회전이 끊기면 `update_speed_control()`에서 `reset_speed_control()`을 통해 양쪽 누적값과 출력을 0으로 돌려. 정상 종료 때는 [`enter_final_rest()`](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1238)가 제어 상태를 초기화해.
 
-우선 이 파일만 저장하고 입력 내용을 대조한다. STM32 빌드·다운로드와 실측은 그다음 단계다. ESP32를 다시 올릴 필요는 없다.
+## 3. 검사 결과
 
 [PC 검사 결과 발췌](results.txt) · [검사 코드](check139.py) · [경계 조건 검사](limits.c)
 
-교체 전 소스는 새 상한 검사에서 예상대로 실패했다. 위 블록을 넣은 임시 사본은 다음 검사를 통과했다.
+교체 전 소스는 새 상한 검사에서 예상대로 실패했어. 위 블록을 넣은 임시 사본과 네가 입력한 저장본은 모두 아래 검사를 통과했어. 저장본의 마지막 두 `if`는 안내보다 한 단계 더 들여 써 있어. 둘 다 `const int32_t upper_i_limit`와 같은 깊이에 두면 돼. 동작은 같아.
 
 | PC에서 확인한 내용 | 결과 |
 |---|---|
@@ -59,8 +45,8 @@
 | 400 CPS·5초·2,100카운트 조건의 정상 진행 | 보정 47회 완료 |
 | 명령 만료·회전 소실·출력 불일치·허가 해제·표본 오류 | 양쪽 0 반환과 누적 초기화 확인 |
 
-결과 파일의 `ABORTED`는 각 중단 조건을 의도적으로 넣은 경우다. 지정한 사유로 중단돼야 해당 검사가 통과한다.
+결과 파일의 `ABORTED`는 각 중단 조건을 의도적으로 넣은 경우야. 예상한 사유로 멈춰야 해당 검사가 통과해.
 
-이 폴더에서 `python3 -B check139.py --guide`는 위 교체 블록을 임시 사본에 적용한다. `python3 -B check139.py`는 실제 저장된 STM32 소스를 검사한다. 두 방식 모두 PC에서 실행한다.
+이 폴더에서 `python3 -B check139.py --guide`는 안내서의 교체 블록을 임시 사본에 적용해. `python3 -B check139.py`는 실제 저장한 소스를 검사해.
 
-통과 기준은 138회차 +12‰ 후보와 PWM이 일치하고, 다른 제어 모드와 목표의 동작 및 정지 조건 검사가 통과하는 것이다. PC에서는 실제 속도 개선을 판정할 수 없다. 이후 실측에서 같은 400 CPS·5초 조건으로 후반 목표 오차, 순간 오차, 목표 초과, 좌우 차이와 정지를 함께 비교한다.
+STM32 빌드·다운로드와 실측은 아직 확인 전이야. 실제 효과는 같은 400 CPS·5초 조건에서 주행 후반의 목표 오차, 순간 오차, 목표 초과, 좌우 차이와 정지를 함께 비교해야 판단할 수 있어.
