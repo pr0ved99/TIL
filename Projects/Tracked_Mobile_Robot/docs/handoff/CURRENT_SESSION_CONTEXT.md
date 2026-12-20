@@ -1,5 +1,13 @@
 # Current Session Context
 
+## 12/20 · SENSOR-LINK-124 · 카펫 직진 PI 3건과 대리석 비교
+
+[실측과 비교](../../assets/logs/sensor_design/2026-12-20_sensor_link_124/README.md) · [카펫 그래프](../../assets/logs/sensor_design/2026-12-20_sensor_link_124/carpet124.pdf)
+
+- 수정 전 119 펌웨어·배터리 단독·양쪽 500 CPS·최대 2초. 카펫 세션 2·3·5 모두 PASS 2/2, 각 17회, 대리석 포함 저장된 102쌍의 PWM이 PC 계산과 일치했다. 저장 공백의 결과와 전체 성공률은 추정하지 않는다.
+- 대리석에서 카펫으로 바뀌며 보정 구간의 평균이 좌/우 475.2/468.5 → 439.0/435.6 CPS, 좌우 속도 차이의 절댓값 평균은 25.8 → 70.0 CPS, 10% 도달률은 19.6 → 51.0%였다. 실제 차체 직진 오차와 정지 시간은 미측정이다.
+- 마지막 조회 5건 DISARMED·좌우 출력과 속도 0. 이후 사용자가 양쪽 정지·S0 잠금·S1 OFF를 확인했다. JP5 E5V·#1 보드용 2핀 연결·USB 분리 구성이다. 다음은 2초 경계 처리와 출력 오류 기록을 보완하는 작업이다. 500 CPS·10%·2초 제한을 유지한다.
+
 ## 12/20 · SENSOR-LINK-123 · 대리석 직진 PI 저장 3건과 별도 중단 보고
 
 [실측과 누락 범위](../../assets/logs/sensor_design/2026-12-20_sensor_link_123/README.md) · [속도·출력 그래프](../../assets/logs/sensor_design/2026-12-20_sensor_link_123/marble123.pdf)

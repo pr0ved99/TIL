@@ -1,0 +1,516 @@
+{
+  "saved_only": {
+    "marble": {
+      "files": 3,
+      "comparable": 3,
+      "mean_cps": [
+        475.2083,
+        468.5417
+      ],
+      "mae_cps": [
+        35.2083,
+        38.125
+      ],
+      "cap_reports": [
+        9,
+        11
+      ],
+      "reports": 51,
+      "cap_percent_both": 19.6078,
+      "mean_abs_gap_cps": 25.8333
+    },
+    "carpet": {
+      "files": 3,
+      "comparable": 3,
+      "mean_cps": [
+        438.9583,
+        435.625
+      ],
+      "mae_cps": [
+        62.7083,
+        66.0417
+      ],
+      "cap_reports": [
+        24,
+        28
+      ],
+      "reports": 51,
+      "cap_percent_both": 50.9804,
+      "mean_abs_gap_cps": 70.0
+    }
+  },
+  "runs": {
+    "marble": [
+      {
+        "version": 119,
+        "surface": "marble",
+        "boot": 1374446214,
+        "session": 4,
+        "selection": 1,
+        "arm": 3565573643,
+        "first_ms": 65385,
+        "terminal": "PASS",
+        "reason": null,
+        "window_message": "이제 키를 놓아도 돼. 이번 회차는 끝났어.",
+        "sides": 0,
+        "telemetry_packets": 59,
+        "received_rows": 17,
+        "final_zero_confirmed": true,
+        "physical_stop": "unmeasured",
+        "file": "ground119-marble-1374446214-4-1.json",
+        "hint": "이제 키를 놓아도 돼. 이번 회차는 끝났어.",
+        "index": 2,
+        "before_after": [
+          [
+            1783,
+            1723
+          ],
+          [
+            2714,
+            2642
+          ]
+        ],
+        "delta": [
+          931,
+          919
+        ],
+        "err_drop": [
+          [
+            1,
+            0
+          ]
+        ],
+        "all_fresh": true,
+        "start_pwm": [
+          90,
+          90
+        ],
+        "last_active": {
+          "stm_t_ms": 67335,
+          "left_pwm": 100,
+          "right_pwm": 99,
+          "left_cps": 420,
+          "right_cps": 470
+        },
+        "zero_pwm_report_ms": 2050,
+        "zero_cps_report_ms": 2350,
+        "last_ms": 1950,
+        "last_apply_ms": 1950,
+        "completed_metrics": {
+          "window_ms": 1600,
+          "mean_cps": [
+            478.75,
+            470.0
+          ],
+          "mae_cps": [
+            35.0,
+            36.25
+          ],
+          "mean_abs_gap_cps": 27.5,
+          "cap_reports": [
+            3,
+            4
+          ],
+          "cap_pct": [
+            17.647,
+            23.529
+          ]
+        }
+      },
+      {
+        "version": 119,
+        "surface": "marble",
+        "boot": 1374446214,
+        "session": 9,
+        "selection": 1,
+        "arm": 3565594123,
+        "first_ms": 117775,
+        "terminal": "PASS",
+        "reason": null,
+        "window_message": "이제 키를 놓아도 돼. 이번 회차는 끝났어.",
+        "sides": 0,
+        "telemetry_packets": 59,
+        "received_rows": 17,
+        "final_zero_confirmed": true,
+        "physical_stop": "unmeasured",
+        "file": "ground119-marble-1374446214-9-1.json",
+        "hint": "이제 키를 놓아도 돼. 이번 회차는 끝났어.",
+        "index": 2,
+        "before_after": [
+          [
+            6359,
+            6299
+          ],
+          [
+            7289,
+            7210
+          ]
+        ],
+        "delta": [
+          930,
+          911
+        ],
+        "err_drop": [
+          [
+            2,
+            0
+          ]
+        ],
+        "all_fresh": true,
+        "start_pwm": [
+          90,
+          90
+        ],
+        "last_active": {
+          "stm_t_ms": 119736,
+          "left_pwm": 99,
+          "right_pwm": 100,
+          "left_cps": 440,
+          "right_cps": 440
+        },
+        "zero_pwm_report_ms": 2061,
+        "zero_cps_report_ms": 2261,
+        "last_ms": 1960,
+        "last_apply_ms": 1960,
+        "completed_metrics": {
+          "window_ms": 1600,
+          "mean_cps": [
+            479.375,
+            468.125
+          ],
+          "mae_cps": [
+            31.875,
+            34.375
+          ],
+          "mean_abs_gap_cps": 26.25,
+          "cap_reports": [
+            1,
+            4
+          ],
+          "cap_pct": [
+            5.882,
+            23.529
+          ]
+        }
+      },
+      {
+        "version": 119,
+        "surface": "marble",
+        "boot": 1374446214,
+        "session": 11,
+        "selection": 1,
+        "arm": 3565602315,
+        "first_ms": 139175,
+        "terminal": "PASS",
+        "reason": null,
+        "window_message": "이제 키를 놓아도 돼. 이번 회차는 끝났어.",
+        "sides": 0,
+        "telemetry_packets": 58,
+        "received_rows": 17,
+        "final_zero_confirmed": true,
+        "physical_stop": "unmeasured",
+        "file": "ground119-marble-1374446214-11-1.json",
+        "hint": "이제 키를 놓아도 돼. 이번 회차는 끝났어.",
+        "index": 2,
+        "before_after": [
+          [
+            8197,
+            8146
+          ],
+          [
+            9101,
+            9048
+          ]
+        ],
+        "delta": [
+          904,
+          902
+        ],
+        "err_drop": [
+          [
+            3,
+            0
+          ]
+        ],
+        "all_fresh": true,
+        "start_pwm": [
+          90,
+          90
+        ],
+        "last_active": {
+          "stm_t_ms": 141136,
+          "left_pwm": 96,
+          "right_pwm": 91,
+          "left_cps": 480,
+          "right_cps": 520
+        },
+        "zero_pwm_report_ms": 2061,
+        "zero_cps_report_ms": 2261,
+        "last_ms": 1960,
+        "last_apply_ms": 1960,
+        "completed_metrics": {
+          "window_ms": 1600,
+          "mean_cps": [
+            467.5,
+            467.5
+          ],
+          "mae_cps": [
+            38.75,
+            43.75
+          ],
+          "mean_abs_gap_cps": 23.75,
+          "cap_reports": [
+            5,
+            3
+          ],
+          "cap_pct": [
+            29.412,
+            17.647
+          ]
+        }
+      }
+    ],
+    "carpet": [
+      {
+        "version": 119,
+        "surface": "carpet",
+        "boot": 2300367215,
+        "session": 2,
+        "selection": 1,
+        "arm": 1332330524,
+        "first_ms": 42876,
+        "terminal": "PASS",
+        "reason": null,
+        "window_message": "이제 키를 놓아도 돼. 이번 회차는 끝났어.",
+        "sides": 0,
+        "telemetry_packets": 59,
+        "received_rows": 17,
+        "final_zero_confirmed": true,
+        "physical_stop": "unmeasured",
+        "file": "ground119-carpet-2300367215-2-1.json",
+        "hint": "이제 키를 놓아도 돼. 이번 회차는 끝났어.",
+        "index": 2,
+        "before_after": [
+          [
+            815,
+            815
+          ],
+          [
+            1634,
+            1630
+          ]
+        ],
+        "delta": [
+          819,
+          815
+        ],
+        "err_drop": [
+          [
+            0,
+            0
+          ]
+        ],
+        "all_fresh": true,
+        "start_pwm": [
+          90,
+          90
+        ],
+        "last_active": {
+          "stm_t_ms": 44837,
+          "left_pwm": 100,
+          "right_pwm": 98,
+          "left_cps": 390,
+          "right_cps": 470
+        },
+        "zero_pwm_report_ms": 2061,
+        "zero_cps_report_ms": 2261,
+        "last_ms": 1960,
+        "last_apply_ms": 1960,
+        "completed_metrics": {
+          "window_ms": 1600,
+          "mean_cps": [
+            428.125,
+            430.625
+          ],
+          "mae_cps": [
+            73.125,
+            70.625
+          ],
+          "mean_abs_gap_cps": 53.75,
+          "cap_reports": [
+            10,
+            10
+          ],
+          "cap_pct": [
+            58.824,
+            58.824
+          ]
+        },
+        "unobserved_delta_before_file": [
+          815,
+          815
+        ]
+      },
+      {
+        "version": 119,
+        "surface": "carpet",
+        "boot": 2300367215,
+        "session": 3,
+        "selection": 1,
+        "arm": 1332334620,
+        "first_ms": 60281,
+        "terminal": "PASS",
+        "reason": null,
+        "window_message": "이제 키를 놓아도 돼. 이번 회차는 끝났어.",
+        "sides": 0,
+        "telemetry_packets": 59,
+        "received_rows": 17,
+        "final_zero_confirmed": true,
+        "physical_stop": "unmeasured",
+        "file": "ground119-carpet-2300367215-3-1.json",
+        "hint": "이제 키를 놓아도 돼. 이번 회차는 끝났어.",
+        "index": 2,
+        "before_after": [
+          [
+            1634,
+            1630
+          ],
+          [
+            2462,
+            2462
+          ]
+        ],
+        "delta": [
+          828,
+          832
+        ],
+        "err_drop": [
+          [
+            0,
+            0
+          ]
+        ],
+        "all_fresh": true,
+        "start_pwm": [
+          90,
+          90
+        ],
+        "last_active": {
+          "stm_t_ms": 62236,
+          "left_pwm": 94,
+          "right_pwm": 100,
+          "left_cps": 490,
+          "right_cps": 430
+        },
+        "zero_pwm_report_ms": 2055,
+        "zero_cps_report_ms": 2355,
+        "last_ms": 1955,
+        "last_apply_ms": 1955,
+        "completed_metrics": {
+          "window_ms": 1600,
+          "mean_cps": [
+            438.75,
+            435.0
+          ],
+          "mae_cps": [
+            63.75,
+            67.5
+          ],
+          "mean_abs_gap_cps": 81.25,
+          "cap_reports": [
+            7,
+            9
+          ],
+          "cap_pct": [
+            41.176,
+            52.941
+          ]
+        },
+        "unobserved_delta_before_file": [
+          0,
+          0
+        ]
+      },
+      {
+        "version": 119,
+        "surface": "carpet",
+        "boot": 2300367215,
+        "session": 5,
+        "selection": 1,
+        "arm": 1332342812,
+        "first_ms": 80981,
+        "terminal": "PASS",
+        "reason": null,
+        "window_message": "마지막 유지 요청은 시험 종료 후 도착했어. 재실행하지 마.",
+        "sides": 0,
+        "telemetry_packets": 58,
+        "received_rows": 17,
+        "final_zero_confirmed": true,
+        "physical_stop": "unmeasured",
+        "file": "ground119-carpet-2300367215-5-1.json",
+        "hint": "마지막 유지 요청은 시험 종료 후 도착했어. 재실행하지 마.",
+        "index": 2,
+        "before_after": [
+          [
+            3283,
+            3292
+          ],
+          [
+            4140,
+            4133
+          ]
+        ],
+        "delta": [
+          857,
+          841
+        ],
+        "err_drop": [
+          [
+            0,
+            0
+          ]
+        ],
+        "all_fresh": true,
+        "start_pwm": [
+          90,
+          90
+        ],
+        "last_active": {
+          "stm_t_ms": 82936,
+          "left_pwm": 93,
+          "right_pwm": 100,
+          "left_cps": 500,
+          "right_cps": 420
+        },
+        "zero_pwm_report_ms": 2055,
+        "zero_cps_report_ms": 2355,
+        "last_ms": 1955,
+        "last_apply_ms": 1955,
+        "completed_metrics": {
+          "window_ms": 1600,
+          "mean_cps": [
+            450.0,
+            441.25
+          ],
+          "mae_cps": [
+            51.25,
+            60.0
+          ],
+          "mean_abs_gap_cps": 75.0,
+          "cap_reports": [
+            7,
+            9
+          ],
+          "cap_pct": [
+            41.176,
+            52.941
+          ]
+        },
+        "unobserved_delta_before_file": [
+          821,
+          830
+        ]
+      }
+    ]
+  }
+}
