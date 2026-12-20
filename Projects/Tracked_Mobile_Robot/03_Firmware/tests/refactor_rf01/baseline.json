@@ -1,0 +1,82 @@
+{
+  "review": "b3eabf21a849a9341fe396a96b3b3bb6e85457e3",
+  "head": "148ac199752e7f4fd37b7745ff2924af16e51277",
+  "source_delta": {
+    "03_Firmware/esp32_wifi_link/main/wifi_link_main.c": {
+      "review_sha256": "506ade54a642907c99884436d651a85f94ee3666e022c9403035c5166fa5a79a",
+      "head_and_worktree_sha256": "9803efec3dfc1e1897ad5dc85437c4dcda69d20e1f4b8af455973ba0be268faf"
+    },
+    "03_Firmware/shared/ground_pi.def": {
+      "review_sha256": null,
+      "head_and_worktree_sha256": "dffb5ae652356cc927e44ed69ba5b7213d19fa99dd001003e1307cb7644ccb41"
+    },
+    "03_Firmware/shared/ground_pi.h": {
+      "review_sha256": null,
+      "head_and_worktree_sha256": "3f3b4ef9bef25cd4e8204d92f96b49977debb7b2939b327ecad92042ce47f5cd"
+    },
+    "03_Firmware/stm32_uart_mvp/Core/Inc/duty_trial.h": {
+      "review_sha256": "609a0bea004fed080aa0594fc65955eae5c9230c1ee8cf49db1fa30eb829f38a",
+      "head_and_worktree_sha256": "c3a16e059adbd0180ef4a3a6b117163b24992044c428659a65206a943af3e081"
+    },
+    "03_Firmware/stm32_uart_mvp/Core/Inc/speed_controller.h": {
+      "review_sha256": "b4f2c8835f3b3e0c45279f5cbd30a925bc335625e6f4c34dec376a501341b1d7",
+      "head_and_worktree_sha256": "87e7b19873a4a60377c9be4f826a7a03c1a7be4e4d3c1418dc4db2abdff9c12d"
+    },
+    "03_Firmware/stm32_uart_mvp/Core/Src/speed_controller.c": {
+      "review_sha256": "25f1ab3af05b5c66a131447e950d3530b486ba4a84828bdbb891152c98603e72",
+      "head_and_worktree_sha256": "98552c06502e75f9989721ae86deecb197d3ca563fb3b7ebcd3f2ec58092005a"
+    },
+    "03_Firmware/stm32_uart_mvp/Core/Src/uart_frame_parser.c": {
+      "review_sha256": "3be94fc2d7235ed69d8ba988094b2764050a7f9ba06d2401750bc8cc7f6df827",
+      "head_and_worktree_sha256": "c580a9b2de861f890778cb1b37c8b1eb070eada2ebd5f1ffcd89cdb720899727"
+    },
+    "03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c": {
+      "review_sha256": "53e4409157f900c2479e9665610b94ee991aa6c8aa835da0eea8618cefef0557",
+      "head_and_worktree_sha256": "48004f149b299a3461f3cc40d19db8d695a09219fbaa0aad45b5e9f1153b363d"
+    }
+  },
+  "before": {
+    "git_status_v1_sha256": "276c594bd77af013c8f179f6f834c3bb6f7675f02622e6f973092d12224b3c85",
+    "status_counts": {
+      " M": 45,
+      "??": 31
+    },
+    "index_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "firmware_diff_sha256": "f827bdd8eac7a85b66306a6304ac953656282038ef43c0227f56275c2f70596d",
+    "tracked_dirty_sha256": {
+      "03_Firmware/esp32_examples/README.md": "09f4890440228cb0ff0868c1b2c087880588d0c001d8bd4268d577a992d872f5",
+      "03_Firmware/stm32_uart_mvp/.mxproject": "3fb6272aa564c7148c61b89034f254f8c6c351fad1bb4158cde087e826a56fb0",
+      "03_Firmware/stm32_uart_mvp/.settings/language.settings.xml": "382f1e76cc4b5f776754bf6e1144d8be2ec419474b49b3e1c7307bf6053102da",
+      "03_Firmware/stm32_uart_mvp/Core/Inc/adc.h": "0ac97025a4065f07b7b65a906bd0c45ea800215434ed43c287c1685507f3f612",
+      "03_Firmware/stm32_uart_mvp/Core/Inc/dma.h": "7cf6f7450a29d26303cbba5a3ca8c6cb24a02635d6a5ba4d05141fdfc75c4c49",
+      "03_Firmware/stm32_uart_mvp/Core/Inc/gpio.h": "e2d62f964a0b7f238384ed6a20a181d09df9647240a268dc547acf5b35099f74",
+      "03_Firmware/stm32_uart_mvp/Core/Inc/stm32f4xx_hal_conf.h": "b071507693f7397e21f0d6316b77fd3d5fb6e38d59438fdc73b92671839a8c09",
+      "03_Firmware/stm32_uart_mvp/Core/Inc/stm32f4xx_it.h": "2562c34240aac8e32a09a61ecab4c8e6187e7a9e0c770b7adada8298b88704c1",
+      "03_Firmware/stm32_uart_mvp/Core/Inc/tim.h": "d8f08409f32416fd4817965cf801dfc3435dd37b241edd6e56c5575a711bc6ca",
+      "03_Firmware/stm32_uart_mvp/Core/Inc/usart.h": "b94a18498203c775285481da3bf51527e63929babb6cd47a2b55dbc788e09707",
+      "03_Firmware/stm32_uart_mvp/Core/Src/adc.c": "4d6a01487281d1f0cfbb8023a1e96f78d9a7f1ac143227ee42a7cd8b9d21b37f",
+      "03_Firmware/stm32_uart_mvp/Core/Src/dma.c": "5e895a4ea44a7ec34db68e97811988c97996c6030cd2c83c1f2d774d9f06beaf",
+      "03_Firmware/stm32_uart_mvp/Core/Src/encoder_speed.c": "06f2223b2e2c09864a783ee7f8fff70e246721c5717933e64e3cc96b4dbff908",
+      "03_Firmware/stm32_uart_mvp/Core/Src/gpio.c": "ef907700f89a76325dd50d9e104127afa6af818086650d98da86fd263130cf60",
+      "03_Firmware/stm32_uart_mvp/Core/Src/motor_output.c": "360cf8aeed68f0419cee2fa6d2ea2a511a56eae71376fe5749f97006f0edca70",
+      "03_Firmware/stm32_uart_mvp/Core/Src/stm32f4xx_hal_msp.c": "61b5f5fc48160d818963bc75268175835832baf21146bc1286904d542c173859",
+      "03_Firmware/stm32_uart_mvp/Core/Src/stm32f4xx_it.c": "b36f59142a3018baefe61fb7b7380120f7e1eec184e922e3e60607c575ba7154",
+      "03_Firmware/stm32_uart_mvp/Core/Src/tim.c": "4ecc22575ec7a33a478c1702952e7bbd665735496f1e206698002c34182dd5fc",
+      "03_Firmware/stm32_uart_mvp/Core/Src/usart.c": "95f3f1373dfd4691eed857c69bbba5039259d1de663cb9f40625840e2e7fd88a",
+      "03_Firmware/stm32_uart_mvp/stm32_uart_mvp Debug.launch": "9ba86d24c5643dcaa59eaff74878b36386471958ff47499c01cef1a8bffa0ac0"
+    }
+  },
+  "previous_build_record": "assets/logs/sensor_design/2026-12-20_sensor_link_133/build.json",
+  "existing_local_artifacts": {
+    "stm32": {
+      "name": "stm32_uart_mvp.elf",
+      "size": 1499984,
+      "sha256": "92443767a522866c96fc8dbaf538fd8bcdc1c850971ed068ca8eb781f10989ee"
+    },
+    "esp32": {
+      "name": "esp32_wifi_link.bin",
+      "size": 905424,
+      "sha256": "b0acea15f40312f3d766274fd48aa362dd219f5a06245eb16fe1aa0ecc22f4e9"
+    }
+  }
+}

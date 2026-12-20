@@ -1,0 +1,23 @@
+RF-0/1 | offline | Python 3.12.3 | cc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0 | Node v24.19.0
+Git review b3eabf21a849a9341fe396a96b3b3bb6e85457e3 frozen local 148ac199752e7f4fd37b7745ff2924af16e51277
+Worktree HEAD 148ac199752e7f4fd37b7745ff2924af16e51277
+PAGE b3eabf21 bench=32356 control=57119 uart1=57235 uart2=57235 uart3=57283 invalid=7 rejected
+PAGE 148ac199 bench=28512 control=57119 uart1=57235 uart2=57235 uart3=57283 invalid=7 rejected
+PAGE worktree bench=28512 control=57119 uart1=57235 uart2=57235 uart3=57283 invalid=7 rejected
+PASS local byte comparison 5/5, control DOM 46/46 on each revision
+PASS PI_PAIR 0..47 review STM/ESP/JS, current STM/ESP, current UI PI_GROUND
+PASS STM right PWM 93/100/83, integral 700000/700000/200000, lost motion reset
+LOCAL PASS STM parser, ESP stop/owner boundaries, raw UART + PWM traces 9
+LOCAL PASS ground host 80/80, browser 13/13 Chrome/159.0.8154.58
+REVIEW KNOWN FAIL 78/80 test_active_fault_state_age test_zero_only_and_old_owner
+REVIEW KNOWN FAIL 22/27 firmware_contract (5 matched assertions)
+REVIEW KNOWN ERROR W5 setUpClass (0 run, host dependencies)
+REVIEW PASS UART grammar 2/2, W5+adapter 43/43
+LOCAL KNOWN FAIL 78/80 test_active_fault_state_age test_zero_only_and_old_owner
+LOCAL KNOWN FAIL 22/27 firmware_contract (5 matched assertions)
+LOCAL KNOWN ERROR W5 setUpClass (0 run, host dependencies)
+LOCAL PASS UART grammar 2/2, W5+adapter 43/43
+TEMP ZERO_ONLY=1 80/80 (copied tests, no source edits)
+LOCAL SAVED CORE: baseline_mode_1_parser=15, baseline_mode_1_state=27, baseline_mode_1_executor=17, mode_1_new_vectors=3, mode_0_new_vectors=14, zero_tx_negative_control_detected=1
+LOCAL PASS ground reader 11/11
+BASELINE MATCH | new failures 0 | existing failures 7, setup errors 1 | no MCU tests
