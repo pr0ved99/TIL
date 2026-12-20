@@ -1,0 +1,73 @@
+/* Parse a candidate using the frame bound and decimal reader in wifi_link_main.c.
+ * Only the owner code can accept a request or renew a lease. */
+typedef enum { PV_SELECT, PV_HOLD, PV_RELEASE } pv_op_t;
+typedef struct {
+    pv_op_t op;
+    uint32_t boot, session, request, ticket, selection;
+    dp_plan_t plan;
+} pv_message_t;
+
+static bool take_literal(const char **cursor, const char *literal)
+{
+    const size_t length = strlen(literal);
+    if (strncmp(*cursor, literal, length)) return false;
+    *cursor += length;
+    return true;
+}
+
+static bool take_u32_field(const char **cursor, const char *name, uint32_t *value)
+{
+    if (!take_literal(cursor, name)) return false;
+    /* Canonical decimal fields have no leading zeroes. */
+    if (**cursor == '0' && (*cursor)[1] >= '0' && (*cursor)[1] <= '9') return false;
+    return wifi_command_parse_u32(cursor, value);
+}
+
+static bool parse_ground_selection(const char **cursor, dp_plan_t *plan)
+{
+    uint32_t goal_cps, seconds, limit;
+    if (!take_u32_field(cursor, ",d=F,cps=", &goal_cps) || goal_cps > INT32_MAX ||
+        !take_u32_field(cursor, ",sec=", &seconds) ||
+        !take_u32_field(cursor, ",limit=", &limit) ||
+        !take_literal(cursor, ",start=90,ctl=" BENCH_PI_LABEL)) return false;
+
+    *plan = (dp_plan_t){
+        .mode = DP_DOWN, .target = DP_BOTH, .direction = 1,
+        .low = 90, .high = 90, .step = 1, .ctl = SPEED_MODE_PI,
+        .ground = {.cps = (int)goal_cps, .seconds = seconds, .limit = limit}
+    };
+    return bench_plan_valid(*plan);
+}
+
+static bool parse_bench_ws_message(const uint8_t *data, size_t length, pv_message_t *out)
+{
+    if (!data || !out || !length || length > WIFI_COMMAND_MAX_FRAME_SIZE) return false;
+    for (size_t i = 0; i < length; ++i) {
+        if (data[i] < 0x21 || data[i] > 0x7e) return false;
+    }
+    char text[WIFI_COMMAND_MAX_FRAME_SIZE + 1];
+    memcpy(text, data, length);
+    text[length] = '\0';
+
+    const char *cursor = text;
+    pv_message_t msg = {0};
+    if (take_literal(&cursor, "BV,GROUND")) msg.op = PV_SELECT;
+    else if (take_literal(&cursor, "BV,HOLD")) msg.op = PV_HOLD;
+    else if (take_literal(&cursor, "BV,RELEASE")) msg.op = PV_RELEASE;
+    else return false;
+
+    if (!take_u32_field(&cursor, ",b=", &msg.boot) ||
+        !take_u32_field(&cursor, ",s=", &msg.session) ||
+        !take_u32_field(&cursor, ",q=", &msg.request) || !msg.request || !msg.session) return false;
+    /* RELEASE identifies the active selection and never needs a fresh ticket. */
+    if (msg.op != PV_RELEASE &&
+        (!take_u32_field(&cursor, ",k=", &msg.ticket) || !msg.ticket)) return false;
+    if (msg.op == PV_SELECT) {
+        if (!parse_ground_selection(&cursor, &msg.plan)) return false;
+    } else if (!take_u32_field(&cursor, ",sel=", &msg.selection) || !msg.selection) {
+        return false;
+    }
+    if (*cursor) return false;
+    *out = msg;
+    return true;
+}

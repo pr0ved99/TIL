@@ -26,23 +26,23 @@ static void sample(unsigned tick, int count, int speed)
         .state = "DISARMED", .reason = "DISARM", .last_seq = 4167,
         .encoder_valid = true, .encoder_t_ms = tick, .left_count = count,
         .right_count = 8, .left_cps = speed};
-    dp_tel(&t, tick);
+    accept_bench_telemetry(&t, tick);
 }
 
 static void stop_tests(void)
 {
     stopping();
-    dp_expire(1299);
+    check_bench_deadlines(1299);
     assert(dp.phase == DP_STOP_TEL);
-    dp_expire(1300);
+    check_bench_deadlines(1300);
     assert(dp.phase == DP_UNCONFIRMED && !strcmp(dp.failure,"stop_timeout"));
 
     stopping();
     sample(1299, 7, 10); /* off, still rolling */
     assert(dp.off_seen && !dp.have_zero);
-    dp_expire(1499);
+    check_bench_deadlines(1499);
     assert(dp.phase == DP_STOP_TEL);
-    dp_expire(1500);
+    check_bench_deadlines(1500);
     assert(dp.phase == DP_UNCONFIRMED);
 
     for (int dt = 99; dt <= 101; ++dt) {

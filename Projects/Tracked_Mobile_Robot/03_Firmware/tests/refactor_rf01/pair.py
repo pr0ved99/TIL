@@ -26,16 +26,16 @@ def check(fw, page, tmp, review=False):
         check_series(subprocess.check_output([node(), '-e', js]))
     else:
         assert b'PI_GROUND' in page and b'PI_PAIR' not in page
-        start = esp.index('#ifndef TMR_SPEED_MODES_H')
-        source = esp[start:esp.index('\n#endif', start)+7]
+        source = '#include "bench/bench_plan.h"'
+        native += ['-I', fw/'esp32_wifi_link/main']
         fn = 'split_right_goal_cps(SPEED_MODE_SPLIT,i)'
         source += '''
 #include <string.h>
 #include <assert.h>
 static void check_names(void) {
-    assert(!strcmp(speed_mode_name(SPEED_MODE_PI), "PI_GROUND"));
-    assert(!strcmp(speed_mode_name(SPEED_MODE_SPLIT), "PI_PAIR"));
-    assert(speed_mode_name(0) == NULL);
+    assert(!strcmp(bench_mode_label(SPEED_MODE_PI), "PI_GROUND"));
+    assert(!strcmp(bench_mode_label(SPEED_MODE_SPLIT), "PI_PAIR"));
+    assert(bench_mode_label(0) == NULL);
 }
 '''
     stub = ('#include <stdio.h>\n#include <stdint.h>\n' + source +

@@ -1,5 +1,11 @@
 # 펌웨어 앱과 검사 안내
 
+## 12/20 · 직진 PI 펌웨어 구조와 수정 위치
+
+[기능별 파일·함수 안내](tests/refactor_rf26/README.md) · [속도·시간·카운트 설정](shared/ground_pi.def) · [PC 비교 결과](tests/refactor_rf26/results.txt)
+
+RF-2~6에서 ESP32 화면과 시험 처리를 나누고, 두 보드의 제어 모드와 목표 표를 공유했다. STM32는 명령별 처리를 분리했다. PC에서 변경 전과 대조한 결과 새 실패가 없었다. 사용자가 두 보드를 빌드했고 [실행 파일과 화면을 확인했다](tests/refactor_rf26/build.json). 수정본 다운로드와 실물 동작은 미확인이다.
+
 ## 12/18 · SENSOR-LINK-105 · 좌우 독립 PI 전진 완료
 
 [검증 58](../docs/verification/58_Independent_PI_2026-12-18_ko.md) · [소스 위치와 원본](../assets/logs/sensor_design/2026-12-18_sensor_link_105/README.md) · [실측 그래프 PDF](../assets/logs/sensor_design/2026-12-18_sensor_link_105/speed105.pdf)

@@ -1,5 +1,13 @@
 # Current Session Context
 
+## 12/20 · RF-2~6 · 두 보드 펌웨어 구조 개선 완료
+
+[수정 위치와 제어 흐름](../../03_Firmware/tests/refactor_rf26/README.md) · [검사 결과](../../03_Firmware/tests/refactor_rf26/results.txt)
+
+- ESP32 화면·요청 해석·제어권·시험 진행·응답 확인·표시를 분리했고, STM32 명령 처리와 오류 응답 시험을 분리했다. 속도 모드와 목표 표는 두 보드가 공유한다. 속도·시간·한도 설정 원본은 기존 `shared/ground_pi.def`다.
+- RF-1 전체 검사 결과는 변경 직전과 단계별로 일치했다. 별도 비교에서 메시지 2,465건, 제어기·경로 목표 14,401건과 UART 16개 구성도 일치했다. 기존 실패 7건과 준비 오류 1건은 유지된다.
+- 사용자가 두 보드 빌드를 완료했다. [산출물](../../03_Firmware/tests/refactor_rf26/build.json)에서 STM32 명령 처리·PI 함수와 ESP32 내장 화면 28,512바이트를 확인했다. 다운로드·실측은 미확인이다. 다음 단계는 사용자 다운로드 후 모터 전원 분리 상태에서 통신과 준비 잠금을 확인하는 것이다. 아래 RF-0/1은 분리 전 기록이다.
+
 ## 12/20 · RF-0 / RF-1 · 리팩토링 전 동작 기준 확보
 
 [검사 안내와 기존 실패](../../03_Firmware/tests/refactor_rf01/README.md) · [통신과 정지 순서](../../03_Firmware/tests/refactor_rf01/CONTRACT.md) · [실행 결과](../../03_Firmware/tests/refactor_rf01/results.txt)

@@ -1728,13 +1728,235 @@ static void preview_poll(bool *retry_rx)
 }
 #endif
 
-static void handle_line(const char *line, size_t line_len){
-    uart_frame_t frame;
-    uart_frame_parse_result_t parse_result;
-#if UART_MVP_DELAY_DISARM_ACK_ONCE_TEST_ENABLED
-    uint8_t delay_disarm_ack;
+static void handle_ping(uint32_t command_seq)
+{
+    s_last_seq = command_seq;
+
+#if UART_MVP_SUPPRESS_PONG_TEST_ENABLED
+    return;
 #endif
 
+#if UART_MVP_STALE_PONG_ONCE_TEST_ENABLED
+    if (s_stale_pong_sent == 0u) {
+        s_stale_pong_sent = 1u;
+        uart_sendf("PONG,seq=%lu,t_ms=%lu\n",
+                (unsigned long)(command_seq - 1u),
+                (unsigned long)HAL_GetTick());
+        return;
+    }
+#endif
+
+    uart_sendf("PONG,seq=%lu,t_ms=%lu\n",
+            (unsigned long)command_seq,
+            (unsigned long)HAL_GetTick());
+}
+
+/* A one-shot fault replaces the normal reply, never the stop operation. */
+static bool try_disarm_test_ack(uint32_t command_seq)
+{
+    (void)command_seq;
+#if UART_MVP_DUPLICATE_DISARM_ACK_SEQ_ONCE_TEST_ENABLED
+    if (s_duplicate_disarm_ack_seq_sent == 0u) {
+        s_duplicate_disarm_ack_seq_sent = 1u;
+        uart_sendf(
+            "ACK,seq=%lu,seq=%lu,type=DISARM,t_ms=%lu\n",
+            (unsigned long)command_seq,
+            (unsigned long)command_seq,
+            (unsigned long)HAL_GetTick()
+        );
+        return true;
+    }
+#endif
+#if UART_MVP_TRAILING_COMMA_DISARM_ACK_ONCE_TEST_ENABLED
+    if (s_trailing_comma_disarm_ack_sent == 0u) {
+        s_trailing_comma_disarm_ack_sent = 1u;
+        uart_sendf(
+            "ACK,seq=%lu,type=DISARM,t_ms=%lu,\n",
+            (unsigned long)command_seq,
+            (unsigned long)HAL_GetTick()
+        );
+        return true;
+    }
+#endif
+#if UART_MVP_OVERFLOW_DISARM_ACK_SEQ_ONCE_TEST_ENABLED
+    if (s_overflow_disarm_ack_seq_sent == 0u) {
+        s_overflow_disarm_ack_seq_sent = 1u;
+        uart_sendf(
+            "ACK,seq=4294967296,type=DISARM,t_ms=%lu\n",
+            (unsigned long)HAL_GetTick()
+        );
+        return true;
+    }
+#endif
+#if UART_MVP_PARTIAL_FRAME_NAME_DISARM_ACK_ONCE_TEST_ENABLED
+    if (s_partial_frame_name_disarm_ack_sent == 0U) {
+        s_partial_frame_name_disarm_ack_sent = 1U;
+        uart_sendf(
+            "AC,seq=%lu,type=DISARM,t_ms=%lu\n",
+            (unsigned long)command_seq,
+            (unsigned long)HAL_GetTick()
+        );
+        return true;
+    }
+#endif
+#if UART_MVP_EMBEDDED_CR_DISARM_ACK_ONCE_TEST_ENABLED
+    if (s_embedded_cr_disarm_ack_sent == 0u) {
+        s_embedded_cr_disarm_ack_sent = 1u;
+        uart_sendf(
+            "ACK,seq=%lu,\rtype=DISARM,t_ms=%lu\n",
+            (unsigned long)command_seq,
+            (unsigned long)HAL_GetTick()
+        );
+        return true;
+    }
+#endif
+#if UART_MVP_CONTROL_BYTE_DISARM_ACK_ONCE_TEST_ENABLED
+    if (s_control_byte_disarm_ack_sent == 0u) {
+        s_control_byte_disarm_ack_sent = 1u;
+        uart_sendf(
+            "ACK,seq=%lu," "\x01" "type=DISARM,t_ms=%lu\n",
+            (unsigned long)command_seq,
+            (unsigned long)HAL_GetTick()
+        );
+        return true;
+    }
+#endif
+#if UART_MVP_OVERLONG_DISARM_ACK_ONCE_TEST_ENABLED
+    if (s_overlong_disarm_ack_sent == 0u) {
+        uint8_t overlong_tail[257u];
+        size_t i;
+
+        s_overlong_disarm_ack_sent = 1u;
+
+        uart_sendf(
+            "ACK,seq=%lu,type=DISARM,t_ms=%lu,",
+            (unsigned long)command_seq,
+            (unsigned long)HAL_GetTick()
+        );
+
+        for (i = 0U; i < 256U; i++) {
+            overlong_tail[i] = (uint8_t)'X';
+        }
+
+        overlong_tail[256U] = (uint8_t)'\n';
+
+        (void)HAL_UART_Transmit(
+            s_uart,
+            overlong_tail,
+            (uint16_t)sizeof(overlong_tail),
+            100
+        );
+        return true;
+    }
+#endif
+#if UART_MVP_STALE_DISARM_ACK_ONCE_TEST_ENABLED
+    if (s_stale_disarm_ack_sent == 0u) {
+        s_stale_disarm_ack_sent = 1u;
+        send_ack(command_seq - 1u, "DISARM");
+        return true;
+    }
+#endif
+#if UART_MVP_WRONG_DISARM_ACK_TYPE_ONCE_TEST_ENABLED
+    if (s_wrong_disarm_ack_type_sent == 0u) {
+        s_wrong_disarm_ack_type_sent = 1u;
+        send_ack(command_seq, "ARM");
+        return true;
+    }
+#endif
+    return false;
+}
+
+static void handle_disarm(uint32_t command_seq)
+{
+#if UART_MVP_DELAY_DISARM_ACK_ONCE_TEST_ENABLED
+    const uint8_t delay_disarm_ack = delayed_disarm_ack_eligible();
+    s_delayed_disarm_ack.zero_cmd_seen = 0U;
+#endif
+    /* Stop and publish the resulting state before any kind of ACK. */
+    distance_move_cancel(&s_distance_move);
+    motor_output_stop_all();
+    s_vx_mmps = 0;
+    s_w_mradps = 0;
+    if (estop_enforce_latch() == 0U) {
+        s_state = ROBOT_DISARMED;
+        s_reason = ROBOT_REASON_DISARM;
+    }
+    s_last_seq = command_seq;
+#if UART_MVP_DELAY_DISARM_ACK_ONCE_TEST_ENABLED
+    if (delay_disarm_ack != 0U && s_state == ROBOT_DISARMED) {
+        delayed_disarm_ack_schedule(command_seq);
+        return;
+    }
+#endif
+
+    if (try_disarm_test_ack(command_seq)) {
+        return;
+    }
+    send_ack(command_seq, "DISARM");
+}
+
+static void handle_arm(uint32_t command_seq)
+{
+#if UART_MVP_DELAY_DISARM_ACK_ONCE_TEST_ENABLED
+    s_delayed_disarm_ack.zero_cmd_seen = 0U;
+#endif
+#if UART_MVP_DROP_CMD_ACK_ONCE_TEST_ENABLED
+    s_cmd_ack_drop_zero_count = 0U;
+#endif
+    if (s_distance_mm != 0U && command_seq == s_encoder_arm_seq) {
+        distance_abort_output();
+        send_err(command_seq, "ARM", "DISTANCE_DUPLICATE_ARM");
+        return;
+    }
+    distance_move_init(&s_distance_move);
+    s_distance_mm = 0U;
+    s_distance_still_since_ms = HAL_GetTick();
+    motor_output_stop_all();
+
+    s_vx_mmps = 0;
+    s_w_mradps = 0;
+    s_cmd_timeout_ms = CMD_TIMEOUT_DEFAULT_MS;
+    s_last_cmd_ms = HAL_GetTick();
+    s_state = ROBOT_ARMED;
+    s_reason = ROBOT_REASON_NONE;
+    s_last_seq = command_seq;
+    /* New measurement interval; wait for a post-ARM sample. */
+    s_encoder_arm_seq = command_seq;
+    s_encoder_arm_valid = true;
+    s_encoder_sample.valid = false;
+    s_encoder_sample.arm_valid = false;
+    s_encoder_sample.arm_seq = 0U;
+    send_ack(command_seq, "ARM");
+}
+
+static void handle_estop_reset(uint32_t command_seq)
+{
+    motor_output_stop_all();
+    s_vx_mmps = 0;
+    s_w_mradps = 0;
+
+    if (estop_input_active() != 0U) {
+        estop_latch_and_force_safe();
+        send_err(
+            command_seq,
+            "ESTOP_RESET",
+            "ESTOP_ACTIVE"
+        );
+        return;
+    }
+
+    s_estop_latched = 0U;
+    s_state = ROBOT_DISARMED;
+    s_reason = ROBOT_REASON_ESTOP_RESET;
+    s_last_seq = command_seq;
+    send_ack(command_seq, "ESTOP_RESET");
+}
+
+/* Parse first. Keep mode interception and safety checks ahead of dispatch. */
+static void handle_line(const char *line, size_t line_len)
+{
+    uart_frame_t frame;
+    uart_frame_parse_result_t parse_result;
 
     parse_result = uart_frame_parse(line, line_len, &frame);
 #if TMR_DUTY_BENCH_ENABLED
@@ -1768,219 +1990,23 @@ static void handle_line(const char *line, size_t line_len){
 #if TMR_SENSOR_LINK_BENCH_ENABLED
     if (frame.type != UART_FRAME_TYPE_PING &&
         frame.type != UART_FRAME_TYPE_DISARM) {
-        send_err(frame.seq, uart_frame_type_name(frame.type), "SENSOR_LINK_ONLY");        return;
+        send_err(frame.seq, uart_frame_type_name(frame.type), "SENSOR_LINK_ONLY");
+        return;
     }
 #endif
-    switch(frame.type){
+    switch (frame.type) {
         case UART_FRAME_TYPE_PING:
-            s_last_seq = frame.seq;
-
-#if UART_MVP_SUPPRESS_PONG_TEST_ENABLED
+            handle_ping(frame.seq);
             return;
-#endif
-
-#if UART_MVP_STALE_PONG_ONCE_TEST_ENABLED
-            if(s_stale_pong_sent == 0u){
-                s_stale_pong_sent = 1u;
-                uart_sendf("PONG,seq=%lu,t_ms=%lu\n",
-                        (unsigned long)(frame.seq - 1u),
-                        (unsigned long)HAL_GetTick());
-                return;
-            }
-#endif
-
-            uart_sendf("PONG,seq=%lu,t_ms=%lu\n",
-                    (unsigned long)frame.seq,
-                    (unsigned long)HAL_GetTick());
-            return;
-
         case UART_FRAME_TYPE_DISARM:
-#if UART_MVP_DELAY_DISARM_ACK_ONCE_TEST_ENABLED
-            delay_disarm_ack = delayed_disarm_ack_eligible();
-            s_delayed_disarm_ack.zero_cmd_seen = 0U;
-#endif
-            distance_move_cancel(&s_distance_move);
-            motor_output_stop_all();
-            s_vx_mmps = 0;
-            s_w_mradps = 0;
-            if (estop_enforce_latch() == 0U) {
-                s_state = ROBOT_DISARMED;
-                s_reason = ROBOT_REASON_DISARM;
-            }
-            s_last_seq = frame.seq;
-#if UART_MVP_DELAY_DISARM_ACK_ONCE_TEST_ENABLED
-            if (delay_disarm_ack != 0U && s_state == ROBOT_DISARMED) {
-                delayed_disarm_ack_schedule(frame.seq);
-                return;
-            }
-#endif
-
-#if UART_MVP_DUPLICATE_DISARM_ACK_SEQ_ONCE_TEST_ENABLED
-            if(s_duplicate_disarm_ack_seq_sent == 0u){
-                s_duplicate_disarm_ack_seq_sent = 1u;
-                uart_sendf(
-                    "ACK,seq=%lu,seq=%lu,type=DISARM,t_ms=%lu\n",
-                    (unsigned long)frame.seq,
-                    (unsigned long)frame.seq,
-                    (unsigned long)HAL_GetTick()
-                );
-                return;
-            }
-#endif
-#if UART_MVP_TRAILING_COMMA_DISARM_ACK_ONCE_TEST_ENABLED
-            if(s_trailing_comma_disarm_ack_sent == 0u){
-                s_trailing_comma_disarm_ack_sent = 1u;
-                uart_sendf(
-                    "ACK,seq=%lu,type=DISARM,t_ms=%lu,\n",
-                    (unsigned long)frame.seq,
-                    (unsigned long)HAL_GetTick()
-                );
-                return;
-            }
-#endif
-#if UART_MVP_OVERFLOW_DISARM_ACK_SEQ_ONCE_TEST_ENABLED
-            if(s_overflow_disarm_ack_seq_sent == 0u){
-                s_overflow_disarm_ack_seq_sent = 1u;
-                uart_sendf(
-                    "ACK,seq=4294967296,type=DISARM,t_ms=%lu\n",
-                    (unsigned long)HAL_GetTick()
-                );
-                return;
-            }
-#endif
-#if UART_MVP_PARTIAL_FRAME_NAME_DISARM_ACK_ONCE_TEST_ENABLED
-            if(s_partial_frame_name_disarm_ack_sent == 0U){
-                s_partial_frame_name_disarm_ack_sent = 1U;
-                uart_sendf(
-                    "AC,seq=%lu,type=DISARM,t_ms=%lu\n",
-                    (unsigned long)frame.seq,
-                    (unsigned long)HAL_GetTick()
-                );
-                return;
-            }
-#endif
-#if UART_MVP_EMBEDDED_CR_DISARM_ACK_ONCE_TEST_ENABLED
-            if(s_embedded_cr_disarm_ack_sent == 0u){
-                s_embedded_cr_disarm_ack_sent = 1u;
-                uart_sendf(
-                    "ACK,seq=%lu,\rtype=DISARM,t_ms=%lu\n",
-                    (unsigned long)frame.seq,
-                    (unsigned long)HAL_GetTick()
-                );
-                return;
-            }
-#endif
-#if UART_MVP_CONTROL_BYTE_DISARM_ACK_ONCE_TEST_ENABLED
-            if(s_control_byte_disarm_ack_sent == 0u){
-                s_control_byte_disarm_ack_sent = 1u;
-                uart_sendf(
-                    "ACK,seq=%lu," "\x01" "type=DISARM,t_ms=%lu\n",
-                    (unsigned long)frame.seq,
-                    (unsigned long)HAL_GetTick()
-                );
-                return;
-            }
-#endif
-#if UART_MVP_OVERLONG_DISARM_ACK_ONCE_TEST_ENABLED
-            if(s_overlong_disarm_ack_sent == 0u){
-                uint8_t overlong_tail[257u];
-                size_t i;
-
-                s_overlong_disarm_ack_sent = 1u;
-
-                uart_sendf(
-                    "ACK,seq=%lu,type=DISARM,t_ms=%lu,",
-                    (unsigned long)frame.seq,
-                    (unsigned long)HAL_GetTick()
-                );
-
-                for(i = 0U; i < 256U; i++){
-                    overlong_tail[i] = (uint8_t)'X';
-                }
-
-                overlong_tail[256U] = (uint8_t)'\n';
-
-                (void)HAL_UART_Transmit(
-                    s_uart,
-                    overlong_tail,
-                    (uint16_t)sizeof(overlong_tail),
-                    100
-                );
-                return;
-            }
-#endif
-#if UART_MVP_STALE_DISARM_ACK_ONCE_TEST_ENABLED
-            if(s_stale_disarm_ack_sent == 0u){
-                s_stale_disarm_ack_sent = 1u;
-                send_ack(frame.seq - 1u, "DISARM");
-                return;
-            }
-#endif
-#if UART_MVP_WRONG_DISARM_ACK_TYPE_ONCE_TEST_ENABLED
-            if(s_wrong_disarm_ack_type_sent == 0u){
-                s_wrong_disarm_ack_type_sent = 1u;
-                send_ack(frame.seq, "ARM");
-                return;
-            }
-#endif
-            send_ack(frame.seq, "DISARM");
+            handle_disarm(frame.seq);
             return;
-
         case UART_FRAME_TYPE_ARM:
-#if UART_MVP_DELAY_DISARM_ACK_ONCE_TEST_ENABLED
-            s_delayed_disarm_ack.zero_cmd_seen = 0U;
-#endif
-#if UART_MVP_DROP_CMD_ACK_ONCE_TEST_ENABLED
-            s_cmd_ack_drop_zero_count = 0U;
-#endif
-            if (s_distance_mm != 0U && frame.seq == s_encoder_arm_seq){
-                distance_abort_output();
-                send_err(frame.seq, "ARM", "DISTANCE_DUPLICATE_ARM");
-                return;
-            }
-            distance_move_init(&s_distance_move);
-            s_distance_mm = 0U;
-            s_distance_still_since_ms = HAL_GetTick();
-            motor_output_stop_all();
-
-            s_vx_mmps = 0;
-            s_w_mradps = 0;
-            s_cmd_timeout_ms = CMD_TIMEOUT_DEFAULT_MS;
-            s_last_cmd_ms = HAL_GetTick();
-            s_state = ROBOT_ARMED;
-            s_reason = ROBOT_REASON_NONE;
-            s_last_seq = frame.seq;
-            /* New measurement interval; wait for a post-ARM sample. */
-            s_encoder_arm_seq = frame.seq;
-            s_encoder_arm_valid = true;
-            s_encoder_sample.valid = false;
-            s_encoder_sample.arm_valid = false;
-            s_encoder_sample.arm_seq = 0U;
-            send_ack(frame.seq, "ARM");
+            handle_arm(frame.seq);
             return;
-
         case UART_FRAME_TYPE_ESTOP_RESET:
-            motor_output_stop_all();
-            s_vx_mmps = 0;
-            s_w_mradps = 0;
-
-            if (estop_input_active() != 0U) {
-                estop_latch_and_force_safe();
-                send_err(
-                    frame.seq,
-                    "ESTOP_RESET",
-                    "ESTOP_ACTIVE"
-                );
-                return;
-            }
-
-            s_estop_latched = 0U;
-            s_state = ROBOT_DISARMED;
-            s_reason = ROBOT_REASON_ESTOP_RESET;
-            s_last_seq = frame.seq;
-            send_ack(frame.seq, "ESTOP_RESET");
+            handle_estop_reset(frame.seq);
             return;
-
         case UART_FRAME_TYPE_CMD:
             handle_cmd(&frame);
             return;

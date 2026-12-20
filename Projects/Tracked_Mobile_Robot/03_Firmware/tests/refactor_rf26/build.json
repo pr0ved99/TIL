@@ -1,0 +1,75 @@
+{
+  "operator_confirmed_both_builds": true,
+  "download_or_runtime_verified": false,
+  "source_comparison": "148ac199752e7f4fd37b7745ff2924af16e51277",
+  "stm32": {
+    "elf": {
+      "name": "stm32_uart_mvp.elf",
+      "mtime": "2026-12-20T22:41:11+09:00",
+      "bytes": 1501196,
+      "sha256": "b020e89db93a58eb1aa646a72cf8dc678a59d13928f5d6bbcabe2098390fceed"
+    },
+    "linked": [
+      "handle_line",
+      "handle_ping",
+      "handle_disarm",
+      "handle_arm",
+      "handle_estop_reset",
+      "try_disarm_test_ack",
+      "encoder_sample_and_publish",
+      "apply_pi_targets"
+    ],
+    "checked_objects": [
+      "main.o",
+      "uart_mvp_protocol.o",
+      "speed_controller.o"
+    ]
+  },
+  "esp32": {
+    "elf": {
+      "name": "esp32_wifi_link.elf",
+      "mtime": "2026-12-20T22:40:37+09:00",
+      "bytes": 9302184,
+      "sha256": "f06518bd55e42c7c2abfc6dfbf180ea2bc19bae5406d0e2457fec9d52fa36c96"
+    },
+    "bin": {
+      "name": "esp32_wifi_link.bin",
+      "mtime": "2026-12-20T22:40:37+09:00",
+      "bytes": 905312,
+      "sha256": "ae3775184d3944bb13170228f5206db4d96048e5faf8359e12ec4e9c2484545d"
+    },
+    "linked": [
+      "parse_bench_ws_message",
+      "parse_ground_selection",
+      "bench_plan_valid",
+      "pv_admit_locked",
+      "advance_bench_trial",
+      "accept_bench_reply",
+      "accept_bench_telemetry",
+      "preview_write"
+    ],
+    "elf_digest_matches_bin": true,
+    "bin_trailing_digest_valid": true,
+    "page": {
+      "bytes": 28512,
+      "sha256": "a354a9c3ead5f3953be64d19db6fb8ef19202312badeaaf6b274928fb216f34e",
+      "matches_reference_and_local_source": true
+    }
+  },
+  "refactored_source_sha256": {
+    "03_Firmware/esp32_wifi_link/main/bench/bench_feedback.inc": "64092c0f3a0bde970ee3bc589cda6cbbf717ab40eb22628a902e1400a54ce2d5",
+    "03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc": "5fa1d66a0d580f50656efdee7b06fa3f0594729f2a0efa273c583310a13eb12a",
+    "03_Firmware/esp32_wifi_link/main/bench/bench_plan.h": "30fb2a885a97ff3b272250ad83f673f9fc5831993248fde428a58a8ea353bd1b",
+    "03_Firmware/esp32_wifi_link/main/bench/bench_trial.inc": "9918dde7115eb09605bdd7e07fc59d4d5ada0b16fed5841ed37e213773f23900",
+    "03_Firmware/esp32_wifi_link/main/bench/bench_web.inc": "917b8fed6cd021a98fa74b58cf04fd034b6aae38096d25046343fa207fc0f66e",
+    "03_Firmware/esp32_wifi_link/main/bench/bench_ws_parser.inc": "acd036f75847224437f15092e1bada940ee90cb4ca11c08daf2f08f8fae4037f",
+    "03_Firmware/esp32_wifi_link/main/ui/control_page.inc": "cebc0022ecf01a040972c18380559075c7be25d46cd0a4606e427a2c41c9984a",
+    "03_Firmware/esp32_wifi_link/main/ui/duty_page.inc": "7b6f55337ad905400dfbf5da98c787a6a8de3bfcb959f471a896f438bfb01bd1",
+    "03_Firmware/esp32_wifi_link/main/wifi_link_main.c": "cb97595baa180e47e53cfe0499bc6de5e48db45db0cd775cbe8362114dc698c6",
+    "03_Firmware/shared/speed_modes.h": "b175d7bf526eff2555e7676743fd51a50102e86950e5d5b627589c9720cc64f6",
+    "03_Firmware/stm32_uart_mvp/Core/Inc/speed_controller.h": "b34027ec2775666d2095d1d08a8cd7dc95fc6221bc7c5321cacd417dc66779f0",
+    "03_Firmware/stm32_uart_mvp/Core/Src/main.c": "206f0d85c85bf78dd409a19a58fd53ef9540a9e72856e8f8508008aefbb90212",
+    "03_Firmware/stm32_uart_mvp/Core/Src/speed_controller.c": "769a49460fdfc11231fce6ab516dadb081333751d41732f615e25cbf21aca55a",
+    "03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c": "989d2bb5bf516b77924c7c408763605a745e3c4b981033971bbe78df0e0df0bc"
+  }
+}

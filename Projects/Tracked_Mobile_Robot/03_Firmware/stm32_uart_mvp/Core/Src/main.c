@@ -257,7 +257,7 @@ static int32_t encoder_cps_to_i32(int64_t cps){
     return (int32_t)cps;
 }
 
-static void encoder_speed_log_process(void){
+static void encoder_sample_and_publish(void){
     uint32_t now_ms = HAL_GetTick();
     uint32_t raw3;
     uint32_t raw5;
@@ -265,7 +265,7 @@ static void encoder_speed_log_process(void){
     int64_t right_count;
     bool valid;
 
-    /* Name retained for the existing loop call; runtime USB logging removed. */
+    /* Publish fresh counts every 5 ms. Speed uses the last complete 100 ms window. */
     if ((uint32_t)(now_ms - s_encoder_last_publish_ms) <
         ENCODER_COUNT_SAMPLE_PERIOD_MS){
         return;
@@ -1211,7 +1211,7 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    encoder_speed_log_process();
+    encoder_sample_and_publish();
     motor_output_pin_test_process();
 #if TMR_LINK_DIAGNOSTICS_ENABLED
     link_measure_gaps();

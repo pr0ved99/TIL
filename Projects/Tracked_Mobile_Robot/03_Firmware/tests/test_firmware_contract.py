@@ -566,15 +566,15 @@ class FirmwareContractTest(unittest.TestCase):
         ):
             self.assertIn(token, compact_main)
 
-        log_process = extract_function(
-            self.source["main_c"], "encoder_speed_log_process"
+        sample_process = extract_function(
+            self.source["main_c"], "encoder_sample_and_publish"
         )
         expected_mapping = (
             "uart_mvp_set_encoder_cps("
             "encoder_cps_to_i32(-s_encoder_tim3.counts_per_second),"
             "encoder_cps_to_i32(s_encoder_tim5.counts_per_second));"
         )
-        self.assertIn(expected_mapping, compact_c(log_process))
+        self.assertIn(expected_mapping, compact_c(sample_process))
 
     def test_motor_output_limits_and_fail_safe_order(self) -> None:
         definitions = parse_defines(self.source["motor_output_c"])
@@ -1079,15 +1079,8 @@ class FirmwareContractTest(unittest.TestCase):
             extract_function(protocol_source, "handle_line")
         )
 
-        disarm_start = handle_line.index(
-            "caseUART_FRAME_TYPE_DISARM:"
-        )
-        disarm_end = handle_line.index(
-            "caseUART_FRAME_TYPE_ARM:",
-            disarm_start,
-        )
-        disarm_case = handle_line[disarm_start:disarm_end]
-
+        self.assertIn("caseUART_FRAME_TYPE_DISARM:handle_disarm(frame.seq);return;", handle_line)
+        disarm_case = compact_c(extract_function(protocol_source, "handle_disarm"))
         self.assertIn(
             compact_c(
                 "if (estop_enforce_latch() == 0U) {"
@@ -1099,19 +1092,12 @@ class FirmwareContractTest(unittest.TestCase):
         )
         self.assertNotIn("s_estop_latched=0U;", disarm_case)
 
-        reset_start = handle_line.index(
-            "caseUART_FRAME_TYPE_ESTOP_RESET:"
-        )
-        reset_end = handle_line.index(
-            "caseUART_FRAME_TYPE_CMD:",
-            reset_start,
-        )
-        reset_case = handle_line[reset_start:reset_end]
-
+        self.assertIn("caseUART_FRAME_TYPE_ESTOP_RESET:handle_estop_reset(frame.seq);return;", handle_line)
+        reset_case = compact_c(extract_function(protocol_source, "handle_estop_reset"))
         active_reject = compact_c(
             "if (estop_input_active() != 0U) {"
             "estop_latch_and_force_safe();"
-            'send_err(frame.seq, "ESTOP_RESET", "ESTOP_ACTIVE");'
+            'send_err(command_seq, "ESTOP_RESET", "ESTOP_ACTIVE");'
             "return;"
             "}"
         )
@@ -1119,9 +1105,8 @@ class FirmwareContractTest(unittest.TestCase):
             "s_estop_latched = 0U;"
             "s_state = ROBOT_DISARMED;"
             "s_reason = ROBOT_REASON_ESTOP_RESET;"
-            "s_last_seq = frame.seq;"
-            'send_ack(frame.seq, "ESTOP_RESET");'
-            "return;"
+            "s_last_seq = command_seq;"
+            'send_ack(command_seq, "ESTOP_RESET");'
         )
 
         self.assertIn(active_reject, reset_case)
@@ -1189,28 +1174,29 @@ class FirmwareContractTest(unittest.TestCase):
             handle_line,
         )
 
-        disarm_case_start = handle_line.index("caseUART_FRAME_TYPE_DISARM:")
-        disarm_case_end = handle_line.index(
-            "caseUART_FRAME_TYPE_ARM:", disarm_case_start
-        )
-        disarm_case = handle_line[disarm_case_start:disarm_case_end]
-
+        protocol_source = self.source["protocol_c"]
+        self.assertIn("caseUART_FRAME_TYPE_DISARM:handle_disarm(frame.seq);return;", handle_line)
         self.assert_tokens_in_order(
-            disarm_case,
-            "case UART_FRAME_TYPE_DISARM:",
+            compact_c(extract_function(protocol_source, "handle_disarm")),
             "motor_output_stop_all();",
             "s_vx_mmps = 0;",
             "s_w_mradps = 0;",
             "s_state = ROBOT_DISARMED;",
-            "s_last_seq = frame.seq;",
+            "s_last_seq = command_seq;",
+            "if (try_disarm_test_ack(command_seq)) { return; }",
+            'send_ack(command_seq, "DISARM");',
+        )
+        self.assert_tokens_in_order(
+            compact_c(extract_function(protocol_source, "try_disarm_test_ack")),
             "if(s_wrong_disarm_ack_type_sent == 0u)",
             "s_wrong_disarm_ack_type_sent = 1u;",
-            'send_ack(frame.seq, "ARM");',
-            "return;",
-            'send_ack(frame.seq, "DISARM");',
-            "return;",
+            'send_ack(command_seq, "ARM");',
+            "return true;",
+            "return false;",
         )
-
+        # The original adjacency check still detects the pre-existing distance guard.
+        self.assertIn("caseUART_FRAME_TYPE_ARM:handle_arm(frame.seq);return;", handle_line)
+        arm_case = "caseUART_FRAME_TYPE_ARM:" + compact_c(extract_function(protocol_source, "handle_arm"))
         self.assertIn(
             "caseUART_FRAME_TYPE_ARM:motor_output_stop_all();"
             "s_vx_mmps=0;s_w_mradps=0;"
@@ -1218,9 +1204,9 @@ class FirmwareContractTest(unittest.TestCase):
             "s_last_cmd_ms=HAL_GetTick();"
             "s_state=ROBOT_ARMED;"
             "s_reason=ROBOT_REASON_NONE;"
-            "s_last_seq=frame.seq;"
-            "send_ack(frame.seq,\"ARM\");return;",
-            handle_line,
+            "s_last_seq=command_seq;"
+            "send_ack(command_seq,\"ARM\");",
+            arm_case,
         )
 
         protocol_source = self.source["protocol_c"]

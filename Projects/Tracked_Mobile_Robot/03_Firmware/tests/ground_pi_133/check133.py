@@ -21,16 +21,20 @@ CORE = FW/'stm32_uart_mvp/Core'
 
 
 def browser_fixture(src):
-    # The historical test extracts each C literal with json.loads. Expand the
-    # configuration macros with the host preprocessor before that step.
-    i = src.index('static const char PAGE[] =\n') + len('static const char PAGE[] =\n')
-    j = src.index('#else\nstatic const char PAGE[] =', i)
+    # Compile the selected initializer with the original include directory. The
+    # archived offline browser adapter accepts a pair of inline PAGE markers.
+    declaration = 'static const char PAGE[] ='
+    include = '#include "ui/duty_page.inc"'
+    if include in src:
+        source = include
+    else:
+        source = src[src.index(declaration):src.index('#else\n'+declaration)]
     text = subprocess.check_output(['cc', '-E', '-P', '-x', 'c', '-'],
-        input=src[i:j], text=True, cwd=ESP.parent)
-    html = ast.literal_eval('('+text.strip().removesuffix(';')+')')
-    expanded = ''.join('    '+json.dumps(line, ensure_ascii=False)+'\n'
-                       for line in html.splitlines(keepends=True))
-    return test.base.c.offline(src[:i]+expanded.rstrip()+';\n'+src[j:])
+        input=source+'\n', text=True, cwd=ESP.parent)
+    html = ast.literal_eval('('+text.split(declaration, 1)[1].strip().removesuffix(';')+')')
+    lines = ''.join('    '+json.dumps(line, ensure_ascii=False)+'\n'
+                    for line in html.splitlines(keepends=True))
+    return test.base.c.offline(declaration+'\n'+lines.rstrip()+';\n#else\n'+declaration)
 
 
 def instrument(w):
@@ -42,6 +46,9 @@ def instrument(w):
         if name == 'esp.c':
             s = change(s, 'max[]="BV,GROUND2,', 'max[]="BV,GROUND,')
             s = change(s, 'cps=500,start=90,ctl=PI_GROUND"', 'cps=500,sec=5,limit=2600,start=90,ctl=PI_GROUND"')
+            # Resolve the archived fixture calls against the installed parser.
+            if (ESP.parent/'bench/bench_ws_parser.inc').is_file():
+                s = s.replace('pv_parse(', 'parse_bench_ws_message(')
             for buf in ('state', 'short_buf', 'view'):
                 s = change(s, f'char {buf}[512]', f'char {buf}[640]')
         if name == 'stm.c':

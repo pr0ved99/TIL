@@ -1,0 +1,236 @@
+/* Publish progress under s_stm_lock. CSV snapshots copy the completed
+ * rows under that same lock before writing the HTTP response. */
+static struct {
+    dp_phase_t phase;
+    int proposed;
+    unsigned index, sides, corrections;
+    unsigned cap_left, cap_right;
+    uint64_t misses;
+    int level;
+    const char *reason;
+} pv_public;
+
+/* Called at the end of a UART decision with s_stm_lock already held. */
+static void pv_publish_locked(void)
+{
+    pv_public.phase = dp.phase;
+    pv_public.index=dp.points;
+    pv_public.corrections=dp.corrections;
+    pv_public.cap_left=dp.cap_left;
+    pv_public.cap_right=dp.cap_right;
+    pv_public.misses=dp.misses;
+    pv_public.sides=dp.sides;
+    pv_public.level=dp.point_value;
+    pv_public.proposed = dp.phase == DP_PASS ? dp.expected : 0;
+    pv_public.reason = dp.failure;
+}
+
+static esp_err_t pv_receive(httpd_req_t *req, wifi_ws_session_t *s, const uint8_t *data, size_t n)
+{
+    pv_message_t m={0};
+    const bool parsed=parse_bench_ws_message(data,n,&m);
+    xSemaphoreTake(s_stm_lock,portMAX_DELAY);
+    /* An in-flight HOLD or RELEASE may reach a finished trial.
+     * Report that ordering separately. Never grant it or refresh the lease. */
+    const bool late=parsed && preview_owner.finished && !preview_owner.live &&
+        (pv_public.phase==DP_PASS || pv_public.phase==DP_ABORTED) &&
+        (m.op==PV_HOLD || m.op==PV_RELEASE) &&
+        m.session==preview_owner.session && m.selection==preview_owner.selection &&
+        m.boot==preview_owner.boot && preview_session_locked(s,m.boot,m.session,m.request) &&
+        m.request==s->last_request_id+1U && (m.op==PV_RELEASE || pv_take_ticket_locked(s,&m));
+    const uint32_t passed=late && pv_public.phase==DP_PASS ? m.selection : 0U;
+    const uint32_t aborted=late && pv_public.phase==DP_ABORTED ? m.selection : 0U;
+    const bool accepted=parsed && !late && pv_admit_locked(s,&m);
+    if (!accepted) preview_closed_locked(s->id);
+    xSemaphoreGive(s_stm_lock);
+    char buf[192];
+    const int len=snprintf(buf,sizeof buf,
+        "{\"kind\":\"pv_ack\",\"boot\":%" PRIu32 ",\"session\":%" PRIu32
+        ",\"q\":%" PRIu32 ",\"accepted\":%s,\"finished_sel\":%" PRIu32
+        ",\"aborted_sel\":%" PRIu32 "}",
+        s_boot_id,s->id,m.request,accepted?"true":"false",passed,aborted);
+    esp_err_t status=ESP_FAIL;
+    if (len>0 && (size_t)len<sizeof buf) {
+        httpd_ws_frame_t frame={.type=HTTPD_WS_TYPE_TEXT,.payload=(uint8_t *)buf,.len=(size_t)len};
+        status=httpd_ws_send_frame(req,&frame);
+    }
+    if (status!=ESP_OK) wifi_control_closed(s->id);
+    return status;
+}
+
+/* SENSOR-LINK 62. Observer only, under s_stm_lock. The existing hook
+ * names are retained. TR_ZERO now means a completed pair in t62. */
+enum {
+    TR_ARM = 1, TR_REPORT = 2, TR_INVALID = 4, TR_SKIPPED = 8,
+    TR_WRITE = 16, TR_ACK = 32, TR_OFF = 64, TR_ZERO = 128,
+    TR_DECIDED = 256, TR_LEFT_SAME = 512, TR_RIGHT_SAME = 1024,
+    TR_PHASE_SHIFT = 12, TR_PHASE_MASK = 0xf000
+};
+_Static_assert(DP_ARM == 2 && DP_ZERO == 3 && DP_START == 4, "t62 phase codes");
+
+typedef struct {
+    uint32_t flags, seq, arm_stm, arm_esp, tel_stm, enc_stm, tel_esp;
+    uint32_t write_esp, ack_stm, ack_esp, off_stm, off_esp;
+    uint32_t pair_stm, zero_esp, end_esp;
+} trial_trace_t;
+static trial_trace_t pv_trace;
+
+static int append_trial_trace(const trial_trace_t *r, char *dst, size_t size, int len)
+{
+    /* 4 flag digits + fourteen 32-bit words. Keep the original JSON on overflow. */
+    enum { EXTRA = 125 };
+    if (!r->seq || !(r->flags & TR_DECIDED) || len <= 0 ||
+        (size_t)len >= size || size - (size_t)len <= EXTRA || dst[len-1] != '}') {
+        return len;
+    }
+    int n = snprintf(dst + len - 1, size - (size_t)len + 1,
+        ",\"t62\":\"%04" PRIx32
+        "%08" PRIx32 "%08" PRIx32 "%08" PRIx32 "%08" PRIx32 "%08" PRIx32
+        "%08" PRIx32 "%08" PRIx32 "%08" PRIx32 "%08" PRIx32 "%08" PRIx32
+        "%08" PRIx32 "%08" PRIx32 "%08" PRIx32 "%08" PRIx32 "\"}",
+        r->flags, r->seq, r->arm_stm, r->arm_esp, r->tel_stm, r->enc_stm, r->tel_esp,
+        r->write_esp, r->ack_stm, r->ack_esp, r->off_stm, r->off_esp,
+        r->pair_stm, r->zero_esp, r->end_esp);
+    if (n == EXTRA + 1) return len + EXTRA;
+    dst[len-1] = '}';
+    dst[len] = 0;
+    return len;
+}
+
+/* A queued selection can be revoked before UART sees it, with no stop sent.
+ * Keep that outcome separate from an acknowledged stop. */
+static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
+{
+    xSemaphoreTake(s_stm_lock,portMAX_DELAY);
+    const uint64_t now=wifi_control_now();
+    const stm_telemetry_t *t=&s_stm_telemetry;
+    const bool fresh=t->valid && now>=t->rx_ms && now-t->rx_ms<WIFI_CONTROL_TEL_MS;
+    const bool ready=fresh && t->encoder_valid && telemetry_is_stopped(t) && !strcmp(t->state,"DISARMED");
+    const char *phase="WAIT";
+    uint32_t ticket=0;
+    if (preview_owner.finished) {
+        phase=pv_public.phase==DP_PASS ? "PASS" :
+              pv_public.phase==DP_ABORTED ? "ABORTED" : "UNCONFIRMED";
+    } else if (preview_owner.used) {
+        phase=pv_public.phase==DP_IDLE && !preview_owner.live &&
+              !preview_owner.stop_requested ? "CANCELLED" :
+              (!preview_owner.live || pv_public.phase>=DP_STOP ? "STOPPING" : "RUNNING");
+    } else if (ready && wifi_control_ready_locked()) phase="READY";
+
+    for (size_t i=0; i<WS_MAX_CLIENTS; ++i) {
+        if (s_sessions[i]!=s || s->id<=preview_owner.invalid_through ||
+            s->id==preview_owner.closed[i]) continue;
+        if (!strcmp(phase,"READY") || (preview_owner.live && preview_owner.session==s->id))
+            ticket=pv_issue_locked(i,s->id,preview_owner.selection,now);
+        break;
+    }
+    const char *reason=pv_public.reason ? pv_public.reason :
+                       preview_owner.loss ? preview_owner.loss : "";
+    int len=snprintf(dst,size,
+        "{\"kind\":\"pv_state\",\"boot\":%" PRIu32 ",\"session\":%" PRIu32
+        ",\"owner\":%" PRIu32 ",\"sel\":%" PRIu32 ",\"ticket\":%" PRIu32
+        ",\"target\":%u,\"phase\":\"%s\",\"proposed\":%d,\"index\":%u,\"level\":%d,\"miss\":\"%08" PRIx32 "%08" PRIx32 "\",\"sides\":%u,\"reason\":\"%s\",\"fresh\":%s,"
+        "\"left\":%" PRIi32 ",\"right\":%" PRIi32 ",\"lc\":%" PRIi32 ",\"rc\":%" PRIi32 "}",
+        s_boot_id,s->id,preview_owner.session,preview_owner.selection,ticket,(unsigned)preview_owner.plan.target,phase,
+        pv_public.proposed,pv_public.index,pv_public.level,
+        (uint32_t)(pv_public.misses>>32),(uint32_t)pv_public.misses,pv_public.sides,reason,fresh?"true":"false",
+        t->left_pwm,t->right_pwm,t->left_cps,t->right_cps);
+    if (preview_owner.plan.track_pair && len>0 && (size_t)len<size) {
+        int more=snprintf(dst+len-1,size-(size_t)len+1,
+            ",\"tracks\":\"%s\"}",track_pair_code(preview_owner.plan.track_pair));
+        if (more<=0 || (size_t)more>=size-(size_t)len+1) len=-1;
+        else len+=more-1;
+    }
+    if (preview_owner.plan.ground.cps && len>0 && (size_t)len<size) {
+        int more=snprintf(dst+len-1,size-(size_t)len+1,
+            ",\"seconds\":%u,\"goal\":%d,\"limit\":%u,\"updates\":%u,\"ctl\":\"%s\"}",
+            GROUND_TRIAL_ARGS(preview_owner.plan.ground),
+            pv_public.corrections,bench_mode_label(preview_owner.plan.ctl));
+        if (more<=0 || (size_t)more>=size-(size_t)len+1) len=-1;
+        else len+=more-1;
+    }
+    if (preview_owner.plan.ctl == SPEED_MODE_PI && s->id == preview_owner.session &&
+        len > 0 && (size_t)len < size) {
+        const unsigned count = pv_public.corrections;
+        if (count > ground_report_limit(preview_owner.plan.ground)) len = -1;
+        else {
+            size_t room = size - (size_t)len + 1U;
+            int more = snprintf(dst + len - 1, room, ",\"g\":[%" PRIu32 ",%" PRIu32 "]}",
+                                count ? dp.base + 1U : 0U, count ? dp.first_pwm_ms : 0U);
+            if (more <= 0 || (size_t)more >= room) len = -1;
+            else len += more - 1;
+            for (unsigned i = count > 2U ? count - 2U : 0U; i < count && len > 1; ++i) {
+                room_row_t r = dp.rows[i];
+                room = size - (size_t)len + 2U;
+                more = snprintf(dst + len - 2, room,
+                    ",[%u,%u,%" PRIi32 ",%" PRIi32 ",%u,%u]]}",
+                    (unsigned)r.ms, (unsigned)r.applied, r.lc, r.rc,
+                    (unsigned)r.lp, (unsigned)r.rp);
+                if (more <= 0 || (size_t)more >= room) len = -1;
+                else len += more - 2;
+            }
+        }
+    }
+    if (preview_owner.plan.ctl == SPEED_MODE_PI && ground_valid(preview_owner.plan.ground) && len>0 && (size_t)len<size) {
+        int more=snprintf(dst+len-1,size-(size_t)len+1,
+            ",\"capL\":%u,\"capR\":%u}",pv_public.cap_left,pv_public.cap_right);
+        if (more<=0 || (size_t)more>=size-(size_t)len+1) len=-1;
+        else len+=more-1;
+    }
+    if (s->id == preview_owner.session && dp.output.site &&
+        !strcmp(reason, "output") && len > 0 && (size_t)len < size) {
+        size_t room = size - (size_t)len + 1U;
+        int more = snprintf(dst + len - 1, room,
+            ",\"out\":[%" PRIu32 ",%" PRIu32 ",%" PRIi32 ",%" PRIi32
+            ",%" PRIi32 ",%" PRIi32 "]}",
+            dp.output.site, dp.output.elapsed, dp.output.ql, dp.output.qr,
+            dp.output.al, dp.output.ar);
+        if (more <= 0 || (size_t)more >= room) len = -1;
+        else len += more - 1;
+    }
+    /* Copy only a completed trial for a non-owner. Format after unlocking. */
+    const bool include = preview_owner.finished && s->id != preview_owner.session &&
+                         (pv_trace.flags & TR_DECIDED);
+    trial_trace_t snapshot;
+    if (include) snapshot = pv_trace;
+    xSemaphoreGive(s_stm_lock);
+    if (include) len = append_trial_trace(&snapshot, dst, size, len);
+    return len>0 && (size_t)len<size ? len : -1;
+}
+
+/* Terminal snapshot only. A CSV read never claims a session or extends a lease. */
+static esp_err_t room_csv_get(httpd_req_t *req)
+{
+    room_row_t rows[GROUND_REPORT_CAPACITY];
+    xSemaphoreTake(s_stm_lock, portMAX_DELAY);
+    const unsigned count = pv_public.corrections;
+    const bool pass = pv_public.phase == DP_PASS;
+    const bool ok = preview_owner.finished && !preview_owner.live &&
+        preview_owner.plan.ctl == SPEED_MODE_ROOM && dp.plan.ctl == SPEED_MODE_ROOM &&
+        (pass || pv_public.phase == DP_ABORTED) && count && count <= GROUND_REPORT_CAPACITY;
+    const uint32_t session = preview_owner.session, sel = preview_owner.selection;
+    const uint32_t arm = dp.base + 1U, first = dp.first_pwm_ms;
+    if (ok) memcpy(rows, dp.rows, count * sizeof rows[0]);
+    xSemaphoreGive(s_stm_lock);
+    if (!ok) return httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, "No stopped ROOM-02 record");
+    if (httpd_resp_set_type(req, "text/csv; charset=utf-8") != ESP_OK ||
+        httpd_resp_set_hdr(req, "Cache-Control", "no-store") != ESP_OK ||
+        httpd_resp_set_hdr(req, "Content-Disposition", "attachment; filename=room02.csv") != ESP_OK)
+        return ESP_FAIL;
+    static const char header[] =
+        "boot,session,sel,arm,phase,first_ms,count,n,ms,applied_ms,source,goal_L,goal_R,cps_L,cps_R,pm_L,pm_R\n";
+    if (httpd_resp_send_chunk(req, header, sizeof header - 1U) != ESP_OK) return ESP_FAIL;
+    for (unsigned i=0; i<count; ++i) {
+        const room_row_t r = rows[i];
+        char line[160];
+        int n = snprintf(line, sizeof line,
+            "%" PRIu32 ",%" PRIu32 ",%" PRIu32 ",%" PRIu32 ",%s,%" PRIu32
+            ",%u,%u,%u,%u,%u,%u,%u,%" PRIi32 ",%" PRIi32 ",%u,%u\n",
+            s_boot_id, session, sel, arm, pass ? "PASS" : "ABORTED", first, count, i+1U,
+            (unsigned)r.ms, (unsigned)r.applied, (unsigned)r.source, (unsigned)r.left,
+            (unsigned)r.right, r.lc, r.rc, (unsigned)r.lp, (unsigned)r.rp);
+        if (n<=0 || (size_t)n>=sizeof line ||
+            httpd_resp_send_chunk(req, line, n) != ESP_OK) return ESP_FAIL;
+    }
+    return httpd_resp_send_chunk(req, NULL, 0);
+}
