@@ -74,6 +74,6 @@ for i, run in enumerate(runs[-3:]):
         ax.stairs([int(p["cps_"+side]) for p in rows[1:]],edges,baseline=None,color=c,lw=1.25)
     label(x,.114,f"10% 출력 도달    {run['pwm_max']} / 94회",10,muted,True)
 label(.048,.061,"하단 가로축은 첫 보정 이후 시간(초)이다. 10% 도달 횟수는 좌우 명령 47쌍을 따로 세었다.",10,muted)
-label(.048,.026,"기존 시험은 대리석 주행 뒤에, 이번 시험은 첫 저장부터 카펫에서 진행했다. 순서가 다르고 전압 기록이 없어 설정 효과를 분리할 수 없다.",10,muted)
+label(.048,.026,"이번 12.1 V는 구동 후 측정값이다. 주행 중 전압 기록이 없고 시험 순서도 달라 설정 효과를 분리할 수 없다.",10,muted)
 fig.savefig(HERE/"carpet140.pdf",metadata={"CreationDate":None})
 fig.savefig(HERE/"carpet140.png",dpi=145)
