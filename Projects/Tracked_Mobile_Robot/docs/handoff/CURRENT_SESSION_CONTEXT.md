@@ -1,5 +1,13 @@
 # Current Session Context
 
+## 12/20 · SENSOR-LINK-118 · 대리석·카펫 지면 PI 시험 조건과 무선 기록 설계
+
+[전원·펌웨어 설계와 PC 확인 범위](../../assets/logs/sensor_design/2026-12-20_sensor_link_118/README.md) · [노면 비교표](../../assets/logs/sensor_design/2026-12-20_sensor_link_118/surfaces.csv)
+
+- 사용자 확인은 기존 USB 구성 유지와 대리석·카펫 두 바닥이다. 동일한 좌우 500 CPS, 출발 9%·상한 10%·최대 2초로 각 한 회차를 제안했다. 촬영은 생략하고 실제 정지는 직접 확인한다. 두 구간의 여유·방호·S0 접근은 미확인이다.
+- 배터리 단독은 S1 OFF 시 ESP32도 꺼진다. 종료 전에 같은 조종 탭으로 보정 두 행씩 보내는 안을 검토했다. PC 예시는 481바이트였고 중간 한 건 누락 16가지 경우를 복원했다. 실제 전송은 미검증이다.
+- 다음은 양쪽 직진 전용 모드와 PC 수신 기록의 교체 코드 및 검사 준비다. 설치된 114회차는 공중 전용이다. 배선·전원·두 보드 소스는 변경하지 않았고 실물 구동과 Nav2 전송은 없었다.
+
 ## 12/20 · SENSOR-LINK-117 · 지면 PI 직진과 정지 시험 설계
 
 [시험안과 근거](../../assets/logs/sensor_design/2026-12-20_sensor_link_117/README.md) · [기록 양식](../../assets/logs/sensor_design/2026-12-20_sensor_link_117/record.csv)

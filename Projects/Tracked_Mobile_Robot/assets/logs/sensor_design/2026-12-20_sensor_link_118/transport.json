@@ -1,0 +1,21 @@
+{
+  "scope": "offline transport design only",
+  "source_rows": 7,
+  "compact_bytes": {
+    "1": 448,
+    "2": 474,
+    "17": 481
+  },
+  "all_17_bytes": 887,
+  "control_capacity_including_NUL": 512,
+  "single_gap_cases": 16,
+  "rejected": [
+    "sequence",
+    "identity",
+    "conflict",
+    "mode or count",
+    "bounds",
+    "timing"
+  ],
+  "missing_tail": "incomplete without terminal evidence"
+}
