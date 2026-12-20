@@ -1,5 +1,12 @@
 # Current Session Context
 
+## 12/20 · SENSOR-LINK-131 · 공중 400 CPS 모니터링 3건
+
+[원본과 판독 결과](../../assets/logs/sensor_design/2026-12-20_sensor_link_131/README.md) · [보정 51쌍](../../assets/logs/sensor_design/2026-12-20_sensor_link_131/corrections.csv)
+
+- 130 화면에서 공중 400 CPS 세 건이 모두 17회·2/2로 완료됐다. 첫 보정 이후 1.6초 평균은 좌 389.4·우 383.1 CPS였다. PWM 51쌍이 PC 계산과 일치했고 10% 도달은 0회였다. 자이로는 reset_tx_fail이었다.
+- 세 건 모두 종료 보고와 후속 조회 5건에서 출력·속도가 0이었다. 20:02:37에 USB 수신이 끝났다. 마지막 상태는 DISARMED로 S0 잠금·S1 OFF는 미확인이다. 이후 구동 전 전원 구성과 비상정지 입력 대조가 남아 있다. 이번에는 모니터링만 했고 실제 펌웨어 수정·빌드·다운로드는 수행하지 않았다.
+
 ## 12/20 · SENSOR-LINK-130 · 직진 PI 400 / 500 CPS 선택 안내서와 PC 판독기
 
 [함수별 교체 코드](../../03_Firmware/tests/ground_pi_130/README.md) · [검사 기록과 한계](../../assets/logs/sensor_design/2026-12-20_sensor_link_130/README.md)

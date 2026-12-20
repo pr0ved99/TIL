@@ -1,0 +1,311 @@
+{
+  "mean_cps": [
+    389.375,
+    383.125
+  ],
+  "reports": 51,
+  "completed": 3,
+  "physical_shutdown_confirmed": null,
+  "runs": [
+    {
+      "version": 119,
+      "surface": "air",
+      "boot": 3815571287,
+      "session": 1,
+      "selection": 1,
+      "arm": 3842526991,
+      "first_ms": 345187,
+      "terminal": "PASS",
+      "reason": null,
+      "window_message": "이제 키를 놓아도 돼. 이번 회차는 끝났어.",
+      "sides": 0,
+      "telemetry_packets": 57,
+      "received_rows": 17,
+      "final_zero_confirmed": true,
+      "physical_stop": "unmeasured",
+      "ui": 130,
+      "goal": 400,
+      "completed_metrics": {
+        "window_ms": 1600,
+        "mean_cps": [
+          391.875,
+          378.75
+        ],
+        "mae_cps": [
+          23.125,
+          28.75
+        ],
+        "mean_abs_gap_cps": 35.625,
+        "cap_reports": [
+          0,
+          0
+        ],
+        "cap_pct": [
+          0.0,
+          0.0
+        ]
+      },
+      "timing_deltas_ms": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "pi_differences": [],
+      "usb": {
+        "samples": 33,
+        "start": [
+          3445,
+          344932,
+          0,
+          0
+        ],
+        "end": [
+          3477,
+          348132,
+          790,
+          760
+        ],
+        "contiguous": true,
+        "change_start": [
+          [
+            3448,
+            345232,
+            8,
+            6
+          ]
+        ],
+        "change_end": [
+          [
+            3468,
+            347232,
+            790,
+            760
+          ]
+        ],
+        "counted": [
+          790,
+          760
+        ]
+      },
+      "file": "ground119-air-400cps-3815571287-1-1.json",
+      "peak_control_pwm_pm": [
+        85,
+        90
+      ]
+    },
+    {
+      "version": 119,
+      "surface": "air",
+      "boot": 3815571287,
+      "session": 2,
+      "selection": 1,
+      "arm": 3842531087,
+      "first_ms": 361587,
+      "terminal": "PASS",
+      "reason": null,
+      "window_message": "이제 키를 놓아도 돼. 이번 회차는 끝났어.",
+      "sides": 0,
+      "telemetry_packets": 58,
+      "received_rows": 17,
+      "final_zero_confirmed": true,
+      "physical_stop": "unmeasured",
+      "ui": 130,
+      "goal": 400,
+      "completed_metrics": {
+        "window_ms": 1600,
+        "mean_cps": [
+          384.375,
+          392.5
+        ],
+        "mae_cps": [
+          25.625,
+          23.75
+        ],
+        "mean_abs_gap_cps": 34.375,
+        "cap_reports": [
+          0,
+          0
+        ],
+        "cap_pct": [
+          0.0,
+          0.0
+        ]
+      },
+      "timing_deltas_ms": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "pi_differences": [],
+      "usb": {
+        "samples": 33,
+        "start": [
+          3609,
+          361332,
+          790,
+          760
+        ],
+        "end": [
+          3641,
+          364532,
+          1569,
+          1549
+        ],
+        "contiguous": true,
+        "change_start": [
+          [
+            3612,
+            361632,
+            798,
+            768
+          ]
+        ],
+        "change_end": [
+          [
+            3633,
+            363732,
+            1569,
+            1549
+          ]
+        ],
+        "counted": [
+          779,
+          789
+        ]
+      },
+      "file": "ground119-air-400cps-3815571287-2-1.json",
+      "peak_control_pwm_pm": [
+        87,
+        85
+      ]
+    },
+    {
+      "version": 119,
+      "surface": "air",
+      "boot": 3815571287,
+      "session": 3,
+      "selection": 1,
+      "arm": 3842535183,
+      "first_ms": 372982,
+      "terminal": "PASS",
+      "reason": null,
+      "window_message": "이제 키를 놓아도 돼. 이번 회차는 끝났어.",
+      "sides": 0,
+      "telemetry_packets": 58,
+      "received_rows": 17,
+      "final_zero_confirmed": true,
+      "physical_stop": "unmeasured",
+      "ui": 130,
+      "goal": 400,
+      "completed_metrics": {
+        "window_ms": 1600,
+        "mean_cps": [
+          391.875,
+          378.125
+        ],
+        "mae_cps": [
+          25.625,
+          33.125
+        ],
+        "mean_abs_gap_cps": 26.25,
+        "cap_reports": [
+          0,
+          0
+        ],
+        "cap_pct": [
+          0.0,
+          0.0
+        ]
+      },
+      "timing_deltas_ms": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "pi_differences": [],
+      "usb": {
+        "samples": 34,
+        "start": [
+          3722,
+          372632,
+          1569,
+          1549
+        ],
+        "end": [
+          3755,
+          375932,
+          2378,
+          2330
+        ],
+        "contiguous": true,
+        "change_start": [
+          [
+            3726,
+            373032,
+            1579,
+            1558
+          ]
+        ],
+        "change_end": [
+          [
+            3747,
+            375132,
+            2378,
+            2330
+          ]
+        ],
+        "counted": [
+          809,
+          781
+        ]
+      },
+      "file": "ground119-air-400cps-3815571287-3-1.json",
+      "peak_control_pwm_pm": [
+        82,
+        90
+      ]
+    }
+  ]
+}
