@@ -7,6 +7,8 @@
 | [STM32](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1640) | 1640 → 1460 → 1336 → 1252 → 1172행 | 정지 시각을 맞추고 실패한 위치와 PWM을 보냄 |
 | [ESP32](../../esp32_wifi_link/main/wifi_link_main.c#L4744) | 4744 → 3901 → 3659 → 587 → 369 → 352 → 290 → 268행 | 보드의 오류를 확인하고 화면과 PC 저장 파일에 남김 |
 
+코드 바로 위의 **역할**은 함수 전체가 맡은 일, **연결**은 누가 호출하고 결과를 어디에 넘기는지, **변경**은 그중 이번에 고칠 동작과 이유야. **교체 범위**에는 원래 파일에서 찾을 시작과 끝을 적었어. `dp`는 구조체이고 `PAGE`는 화면을 담은 문자열이라서, 두 곳은 값을 쓰고 읽는 함수로 연결을 설명했어.
+
 ## 왜 바꾸나
 
 STM32가 1,999 ms에 “계속 돌자”고 계산한 다음, PWM을 쓰기 직전에 시계를 다시 보니 2,000 ms가 됐어. 기존 코드는 이 순간에도 `DUTY_OUTPUT`을 보냈어. PC에서는 양쪽이 정확히 500 CPS여도 이 현상을 재현했어. 대리석에서 중단된 시도는 원본이 없어 원인을 확정할 수 없어.
@@ -20,13 +22,30 @@ STM32가 1,999 ms에 “계속 돌자”고 계산한 다음, PWM을 쓰기 직�
 
 **출력 0과 완료 판정은 별개야.** `preview_poll`이 `predict68`으로 다음 상태를 계산하고 `apply68`이 실제 출력을 결정해. 이후 STM32가 정지 단계와 정지 유지 여부를 보고하고 ESP32가 종료 조건을 확인해야 완료야. 목표 500 CPS, 출발 90‰, 상한 100‰, 최대 2초와 PI 계수는 그대로 둬.
 
+## 실행할 때의 순서
+
+| 상황 | STM32와 ESP32, 브라우저가 하는 일 |
+|---|---|
+| 정상 구동 | STM32의 `preview_poll`이 `predict68`으로 다음 상태를 계산하고 `apply68`으로 확정해. |
+| 2초 도달 | `predict68`이 계산할 때 또는 `apply68`이 출력하기 직전에 2초가 되면 `finish_ground125`로 정지 상태를 만들어. `apply68`이 PWM을 끄고 `preview_poll`이 0 전환을 보고해. |
+| 출력 오류 | STM32의 `output_fault125`가 출력을 끄고 오류 정보를 보내. ESP32의 `accept_abort`가 정보를 검사해 `dp.output`에 담아. |
+| 표시와 저장 | ESP32의 `pv_snapshot`이 상태를 만들고 Chrome의 `collect119`가 기록해. `receive`가 `abortHint`에서 설명을 받아 `end`로 넘겨. |
+
+**입력은 아래 문서 순서대로 해 줘.** `finish_ground125`와 `output_fault125`를 호출하는 부분이 먼저 나와. 두 함수의 정의까지 입력하기 전에는 편집기가 잠시 오류를 표시할 수 있어.
+
 ## 1. STM32에서 구동을 끝내는 시각 맞추기
 
 `03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c`
 
-### [1640~1662행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1640) 교체 · `preview_poll`
+### [1640~1662행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1640) 교체 · `preview_poll` · 구동 결과를 보고하는 부분
 
-주기적으로 시험을 진행하고 출력이 바뀌면 `DUTY_POINT`를 보내는 함수야. `apply68`은 상태 복사본을 받기 때문에 안에서 정지해도 바깥의 `next`는 여전히 구동 중일 수 있어. 따라서 확정된 상태를 다시 읽고, 마지막 0 전환에는 실제로 정지 단계에 들어간 시각을 써. `report69`는 추적을 마친 뒤에는 추가 보정 보고를 보내지 않아. 아래 범위는 함수 시작부터 `report69(now);`까지야.
+**역할**　STM32가 시험을 한 번 진행할 때마다 다음 상태를 계산하고, 실제로 확정된 시험 단계와 보정 결과를 ESP32에 알려 줘.
+
+**연결**　`uart_mvp_process`가 `preview_poll`을 호출해. 여기서 `predict68`으로 계산하고 `apply68`으로 확정한 뒤 `report69`로 보정 결과를 보내. 시험 단계가 바뀌면 같은 함수 아래쪽에서 `reply69`로 `DUTY_POINT`를 보내.
+
+**변경**　`apply68`은 `next`를 복사해서 받아. 그래서 안에서 2초가 되어 정지해도 바깥의 `value`에는 출발 요청 90이 남을 수 있어. 성공 직후 `preview.trial`을 다시 읽어 `value`를 0으로 맞추고 정지 단계에 들어간 시각을 `now`에 넣어. 그래야 ESP32가 두 번째 단계인 0 출력을 제때 알 수 있어.
+
+**교체 범위**　`static void preview_poll(bool *retry_rx)`부터 `report69(now);`까지 교체해. 바로 다음 `if (speed.keep_ready) {`부터는 남겨 둬.
 
 ```c
 static void preview_poll(bool *retry_rx)
@@ -57,9 +76,15 @@ static void preview_poll(bool *retry_rx)
         report69(now);
 ```
 
-### [1460~1497행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1460) 교체 · `apply68`
+### [1460~1497행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1460) 교체 · `apply68` · PWM을 쓰기 직전의 검사
 
-`expected68`이 계산한 좌우 요청을 검사하고 `motor_output_set_signed`로 적용하는 곳이야. 기존 0 출력 경로는 그대로 두고, 0이 아닌 요청에는 허가·표본·거리·속도·좌우 차이·출력 범위와 기존 수신 검사를 먼저 적용해. 마지막 시각을 한 번 더 읽어 1,999 → 2,000 ms의 한 틱만 정상 정지로 넘겨. 여기서 `motor_output_stop_all`을 바로 호출하므로 한 주기 더 돌지 않아. 다른 시간 초과나 쓰기 실패는 아래 `output_fault125`에서 중단해. **바로 다음 줄 `preview.trial = next;`는 남겨 둬.**
+**역할**　계산한 좌우 PWM을 모터에 적용해도 되는지 최종 확인하고, 통과한 상태를 `preview.trial`과 `speed`에 저장해.
+
+**연결**　`preview_poll → apply68`. `expected68`이 좌우 요청을 구하고 `preview_input`, `ground_limit119`, `preview_live`가 구동 조건을 확인해. 계속 구동할 때는 `motor_output_set_signed`, 정지할 때는 `motor_output_stop_all`을 호출해.
+
+**변경**　계산 시각 `now`와 적용 직전 시각 `at`을 구분해. 현재 상태와 다음 상태가 모두 PI 제어 중이고 기존 검사를 통과한 상태에서 **1,999 → 2,000 ms**가 되면 즉시 PWM을 끄고 `finish_ground125`로 넘겨. **1,999 → 2,001 ms**라면 `OUT_TIME125`로 중단해. 출력 범위, 직전 허가, PWM 쓰기 실패도 각각 다른 번호로 `output_fault125`에 알려 줘.
+
+**교체 범위**　`const int16_t left = expected68(&next, &proposed, 0);`부터 `preview.trial = next;` 바로 위 닫는 괄호까지야. 앞쪽의 수신 처리와 뒤쪽 `preview.trial = next;`, `speed = proposed;`는 남겨 둬.
 
 ```c
     const int16_t left = expected68(&next, &proposed, 0);
@@ -117,9 +142,15 @@ static void preview_poll(bool *retry_rx)
     }
 ```
 
-### [1336~1349행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1336) 교체 · `predict68` 끝부분
+### [1336~1349행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1336) 교체 · `predict68` · 계산할 때 이미 2초가 된 경우
 
-`update70`과 `ground_limit119` 검사를 끝낸 뒤 계산 시각이 이미 2초에 도달한 경우야. 기존 정지 상태 설정을 아래 함수로 옮겨 두 경로가 똑같이 처리하게 해. 마지막 함수 닫는 괄호는 그대로 남겨 둬.
+**역할**　엔코더와 시험 상태를 읽어 다음 구동 상태를 계산해. 출발할 때는 양쪽 회전을 확인하고, 회전이 확인되면 PI로 좌우 출력을 따로 계산해.
+
+**연결**　`preview_poll`과 유지 명령을 검사하는 `preview_message`가 각각 `predict68`을 호출해. PI 구간에서 `update70`과 `ground_limit119`를 통과하면 이 마지막 시간 검사를 해.
+
+**변경**　기존에 여기서 직접 지우던 PI 값과 정지 상태 설정을 `finish_ground125` 한 곳으로 옮겨. 계산할 때 이미 2초인 경우와 `apply68`에서 2초를 맞은 경우가 같은 정지 절차를 쓰게 돼. 거리나 좌우 차이가 한도를 넘으면 이 줄에 오기 전에 중단돼.
+
+**교체 범위**　`if (now - t->phase_ms >= GROUND119_MS) {`부터 `t->prev = *in;` 다음의 닫는 괄호 한 개까지야. 그 아래 `predict68` 자체를 끝내는 괄호는 남겨 둬.
 
 ```c
     if (now - t->phase_ms >= GROUND119_MS) {
@@ -127,9 +158,15 @@ static void preview_poll(bool *retry_rx)
     }
 ```
 
-### [1252~1254행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1252) 교체 · `finish_ground125` 추가와 `predict68` 선언
+### [1252~1254행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1252) 교체 · `finish_ground125` 추가 · `predict68` 위에 놓는 공통 정지 처리
 
-`predict68` 위의 주석 두 줄과 함수 선언 한 줄을 함께 교체해. 바로 다음 여는 괄호는 유지해. 새 함수는 PI 누적값과 대기 중인 갱신을 지우고 마지막 정지 대기를 시작해. `predict68`은 유지 명령을 검사할 때도 복사본으로 호출되므로 여기서는 하드웨어를 조작하지 않아.
+**역할**　새 함수 `finish_ground125`는 주행 중에 쌓은 PI 계산값과 보류 중인 갱신을 지우고 정지 확인을 시작할 상태를 만들어.
+
+**연결**　`predict68`과 `apply68`이 각각 `finish_ground125`를 호출해. 이후 `predict68`이 `final_rest`를 확인하면 `bench_update → duty_trial_update`로 정지 상태를 계속 검사해.
+
+**변경**　`request = 0`으로 바꾸고 `DUTY_REST`와 `final_rest`를 설정해. `phase_ms`, `still_ms`, `poll_ms`를 같은 시각으로 맞춰. `preview_message`도 유지 명령 검사 중에 `predict68`을 호출하므로 이 함수는 전달받은 상태만 바꾸고 실제 PWM 제어는 `apply68`에 맡겨.
+
+**교체 범위**　`/* Only modifies the proposed states.`로 시작하는 주석 두 줄과 `static void predict68(...)` 선언 한 줄을 함께 교체해. 기존 `predict68`의 여는 괄호와 본문은 남겨 둬.
 
 ```c
 static void finish_ground125(duty_trial_t *t, speed68_t *s,
@@ -152,9 +189,15 @@ static void finish_ground125(duty_trial_t *t, speed68_t *s,
 static void predict68(duty_trial_t *t, speed68_t *s, duty_input_t *in, uint32_t now)
 ```
 
-### [1172~1178행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1172) 교체 · `output_fault125` 추가와 `bench_fault` 전체
+### [1172~1178행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1172) 교체 · `output_fault125` 추가 · `bench_fault` 전체
 
-`bench_fault`는 여러 검사에서 공통으로 쓰는 중단 함수야. 속도 제어의 출력 오류에는 검사 위치와 좌우 값을 붙여. `ql/qr`은 요청 또는 기대한 값이고 `al/ar`은 검사 때 STM32가 기억하던 적용값이야. 단위는 ‰이고 전압이나 모터 전류를 측정한 값은 아니야. `preview_close`가 모터를 먼저 끈 후 `reply69`가 오류를 보내. 나머지 중단 사유는 기존 형식을 유지해.
+**역할**　`bench_fault`는 시험을 중단하고 사유를 알리는 공통 함수야. 새 `output_fault125`는 출력 오류가 어느 검사에서 발생했는지와 그때의 좌우 PWM을 함께 보내.
+
+**연결**　`preview_message`와 `preview_poll`은 계산 중 오류를 `bench_fault`로 보내. `apply68`은 출력 검사 위치를 알고 있어 `output_fault125`를 직접 호출해. 두 경로 모두 `preview_close`로 출력을 끈 뒤 `reply69`로 `DUTY_ABORT`를 보내고 ESP32의 `accept_abort`가 받아.
+
+**변경**　기존 출력 오류 번호 6을 유지하면서 `site`에 검사 위치를 넣어. `ql/qr`은 좌우 요청값 또는 기대값이고 `al/ar`은 검사 시점에 STM32가 기억한 적용값이야. 단위는 ‰야. 중단 후 양쪽이 0으로 바뀌어도 직전 값을 알 수 있도록 호출 전에 읽어 둔 `before`를 써. 다른 중단 사유의 형식은 유지해.
+
+**교체 범위**　`static void bench_fault(...)`부터 그 함수의 마지막 닫는 괄호까지 교체해. 새 열거형, `output_fault125`, `bench_fault` 세 부분을 함께 넣어. 아래 `bench_update` 주석은 남겨 둬.
 
 ```c
 enum { OUT_CHECK125 = 1, OUT_RANGE125, OUT_TIME125, OUT_LIVE125, OUT_WRITE125 };
@@ -191,9 +234,15 @@ static void bench_fault(duty_reason_t reason, unsigned sides, uint32_t now)
 
 `dp_reply`가 보드 응답을 받으면 `accept_abort`가 이번 시험에서 온 중단 메시지인지 확인해. `pv_snapshot`이 해당 탭에 결과를 보내고 `collect119`는 수신한 상태를 복사해 둬. 따라서 오류 원인을 새로 저장하려고 별도 요청을 보낼 필요가 없어.
 
-### [4744~4749행](../../esp32_wifi_link/main/wifi_link_main.c#L4744) 교체 · `pv_snapshot`
+### [4744~4749행](../../esp32_wifi_link/main/wifi_link_main.c#L4744) 교체 · `pv_snapshot` · 브라우저에 보낼 상태 만들기
 
-`capL`과 `capR`을 붙이는 구간 전체를 교체해. 같은 시험을 시작한 탭의 출력 오류에만 `out`을 붙여. 순서는 [검사 번호, 출발 후 ms, 요청 좌, 요청 우, 직전 적용 좌, 직전 적용 우]야. 공간이 부족할 때 잘린 JSON을 전송하지 않도록 기존 실패 처리를 유지해.
+**역할**　ESP32가 각 브라우저 탭에 보낼 시험 상태, 보정 횟수, 좌우 출력 등을 JSON 한 건으로 만들어.
+
+**연결**　`ws_broadcast → wifi_control_snapshot → pv_snapshot` 순서로 호출해. `accept_abort`가 보관한 `dp.output`을 읽고, 전송된 JSON을 Chrome의 `collect119`가 기록해.
+
+**변경**　기존 `capL`과 `capR`은 그대로 두고 시험을 시작한 탭의 출력 오류에만 `out`을 붙여. 순서는 `[검사 번호, 출발 후 ms, 요청 좌, 요청 우, 직전 적용 좌, 직전 적용 우]`야. 공간이 모자라면 잘린 JSON을 보내지 않도록 실패로 처리해.
+
+**교체 범위**　`if (preview_owner.plan.speed_cps == 500 && len>0 && (size_t)len<size) {`부터 그 조건문의 닫는 괄호까지야. 바로 아래 `/* Copy only a completed trial` 주석은 남겨 둬.
 
 ```c
     if (preview_owner.plan.speed_cps == 500 && len>0 && (size_t)len<size) {
@@ -215,9 +264,15 @@ static void bench_fault(duty_reason_t reason, unsigned sides, uint32_t now)
     }
 ```
 
-### [3901~3942행](../../esp32_wifi_link/main/wifi_link_main.c#L3901) 교체 · `accept_abort` 전체
+### [3901~3942행](../../esp32_wifi_link/main/wifi_link_main.c#L3901) 교체 · `accept_abort` 전체 · STM32의 중단 메시지 검사
 
-기존 시험 번호·순번·시각·중단 사유 검사를 그대로 해. `code=6`에 상세값이 있으면 범위를 검사한 뒤 원문과 동일하게 다시 만들어 대조해. 항목 누락이나 중복, 다른 시험 번호가 있으면 `invalid_abort`로 중단해. 이전 형식의 짧은 오류 메시지도 받아. 최초 PWM이 나가기 전이면 경과 시간은 0으로 두고 화면에서 구분해.
+**역할**　받은 `DUTY_ABORT`가 현재 시험의 응답인지 검사하고, 중단 사유를 ESP32가 사용할 이름으로 바꿔.
+
+**연결**　`preview_reply → dp_reply → accept_abort`. `stm_parse_u32_field`와 `stm_parse_i32_field`로 숫자를 읽고 `dp_cancel`로 정지 절차를 시작해. 이후 `pv_snapshot`이 중단 사유와 저장된 값을 읽어.
+
+**변경**　기존 시험 번호와 시각 검사를 유지해. 출력 오류 `code=6`에 상세값이 오면 검사 번호 1~5와 PWM 네 값을 확인하고 메시지를 다시 만들어 원문과 대조해. 일치하면 첫 출력부터 경과한 시간을 계산해 `dp.output`에 저장해. 누락·중복·다른 시험 번호는 `invalid_abort`로 중단해. 상세값이 없는 기존 형식도 받아.
+
+**교체 범위**　`/* A malformed abort` 주석부터 `accept_abort`의 마지막 닫는 괄호까지야. 다음 함수 `count_points`는 남겨 둬.
 
 ```c
 /* A malformed abort still stops the run, but cannot assign a motor fault. */
@@ -291,9 +346,15 @@ static void accept_abort(const char *line, uint32_t tick)
 }
 ```
 
-### [3659행](../../esp32_wifi_link/main/wifi_link_main.c#L3659) 교체 · 시험 상태 `dp` 안의 `failure`
+### [3659행](../../esp32_wifi_link/main/wifi_link_main.c#L3659) 교체 · 시험 상태 구조체 `dp` · `failure` 옆에 `output` 추가
 
-중단 사유 옆에 상세값을 묶어 둬. `accept_abort`가 쓰고 `pv_snapshot`이 읽는 공간이야. 기존 `memset(&dp,0,sizeof dp)`가 다음 시험에 앞서 이 값까지 지워.
+**역할**　`dp`는 ESP32가 진행 중인 시험 한 건의 단계, 시작 시각, 보정 내역과 중단 사유를 보관하는 구조체야.
+
+**연결**　`dp_cancel`은 `dp.failure`를 설정하고 `accept_abort`는 `dp.output`에 상세값을 넣어. `pv_snapshot`이 읽은 뒤, 종료한 세션의 정리가 허용되면 `preview_step`이 `memset`으로 `dp`를 초기화해.
+
+**변경**　기존 `failure`에는 “출력 오류”만 남았어. 바로 아래에 `site`, `elapsed`, `ql/qr`, `al/ar`을 함께 저장해서 PWM이 0으로 돌아간 뒤에도 이전 값을 표시할 수 있게 해.
+
+**교체 범위**　`const char *failure;` 한 줄을 아래 전체로 바꿔. 첫 줄은 원래 선언이므로 한 번만 남겨. 다음 `bool off_seen, have_zero;`는 그대로 둬.
 
 ```c
     const char *failure;
@@ -307,9 +368,15 @@ static void accept_abort(const char *line, uint32_t tick)
 
 여기부터는 C 문자열 안에 들어 있는 자바스크립트와 HTML이야. **줄 앞뒤의 큰따옴표와 `\n`도 포함**해서 입력해.
 
-### [587~592행](../../esp32_wifi_link/main/wifi_link_main.c#L587) 교체 · `receive` 안의 `UNCONFIRMED` 처리
+### [587~592행](../../esp32_wifi_link/main/wifi_link_main.c#L587) 교체 · `mount` 안의 `receive` · 정지 미확인 처리
 
-정지 확인이 끝나지 않은 경우에도 `abortHint`로 확인된 출력 오류를 함께 보여 줘. 정지 미확인 표시와 재시도 금지 처리는 그대로 유지해.
+**역할**　Chrome에서 수신한 응답의 순서와 상태를 확인하고, 완료·중단·정지 미확인 중 어느 결과를 보여 줄지 결정해.
+
+**연결**　`collect119 → receive → abortHint → end`. `receive`가 중단 이유를 `abortHint`에서 설명으로 받아 `end`에 넘기면 화면과 저장 파일에 남아.
+
+**변경**　`UNCONFIRMED` 상태에서 설명을 붙일 사유 목록에 `output`을 추가해. 원인을 알아도 정지를 확인할 자료가 부족하면 제목은 계속 “정지 미확인”이고 재시도 금지 문구도 유지돼.
+
+**교체 범위**　`if(x.phase==='UNCONFIRMED'){`부터 그 조건문의 닫는 괄호까지 여섯 줄이야. 바로 아래 `const n=x.updates,g=x.g;`는 남겨 둬.
 
 ```c
     "    if(x.phase==='UNCONFIRMED'){\n"
@@ -320,9 +387,15 @@ static void accept_abort(const char *line, uint32_t tick)
     "    }\n"
 ```
 
-### [369행](../../esp32_wifi_link/main/wifi_link_main.c#L369) 교체 · `abortHint` 안의 출력 오류 분기
+### [369행](../../esp32_wifi_link/main/wifi_link_main.c#L369) 교체 · `mount` 안의 `abortHint` · 출력 오류 문구
 
-기존의 한 줄짜리 ‘출력 불일치’ 문구를 교체해. `receive`가 이 설명을 `end`로 넘기면 마지막 화면과 저장 파일의 `result.hint`에 같은 내용이 남아. 출발 전 오류와 주행 도중 오류를 구분하고, 실제 확인이 안 된 숫자는 표시하지 않아.
+**역할**　보드가 보낸 중단 사유와 숫자를 사용자가 읽을 수 있는 한 줄로 바꿔.
+
+**연결**　`pv_snapshot`에서 보낸 `out`을 `receive`가 `abortHint(x)`에 넘겨. 반환한 문구는 `end`가 결과 화면과 저장 파일의 `result.hint`에 넣어.
+
+**변경**　기존에는 출력 오류를 모두 “출력 불일치”로 표시했어. 이제 `out[0]`으로 검사 위치를 찾고, 출발했다면 `out[1]`의 경과 시간과 좌우 PWM을 표시해. 출발 전에는 “첫 출력 전”, 상세값이 없거나 형식이 맞지 않으면 “세부 기록 없음”으로 보여 줘.
+
+**교체 범위**　`if(x.reason==='output')return '출력 불일치';`가 들어 있는 C 문자열 한 줄을 아래 블록 전체로 교체해. 다음 `model_guard` 분기는 그대로 둬.
 
 ```c
     "  if(x.reason==='output'){\n"
@@ -335,25 +408,43 @@ static void accept_abort(const char *line, uint32_t tick)
     "  }\n"
 ```
 
-### [352행](../../esp32_wifi_link/main/wifi_link_main.c#L352) 교체 · 시험 기록 `log` 초기화
+### [352행](../../esp32_wifi_link/main/wifi_link_main.c#L352) 교체 · `mount` · 시험 기록 `log` 초기화
 
-`collect119`가 채울 JSON에 화면 버전 `ui`를 덧붙여. 기존 PC 판독기와 연결되는 형식 번호 `version:119`와 파일 이름 `ground119-…json`은 그대로야.
+**역할**　`mount`는 Chrome에서 시험 화면을 준비하고 수신 처리와 버튼 동작을 연결해. 여기서 만드는 `log`가 한 탭의 시험 기록을 담아.
+
+**연결**　`connectPreview → mount`에서 기록을 만들고 `collect119`가 상태와 센서값을 채워. `end`가 결과를 붙여 두면 “PC 기록 저장”을 누를 때 JSON 파일로 내려받아.
+
+**변경**　`ui:125`를 추가해 파일에서 어느 화면을 사용했는지 알 수 있게 해. 기존 PC 판독기가 읽는 파일 형식 `version:119`와 `ground119-…json` 이름은 유지해.
+
+**교체 범위**　`const rows=[], log=`로 시작하는 C 문자열 한 줄이야. 다음 `let pairId=null;`은 남겨 둬.
 
 ```c
     "  const rows=[], log={version:119,ui:125,states:[],telemetry:[],overflow:false};\n"
 ```
 
-### [290행](../../esp32_wifi_link/main/wifi_link_main.c#L290) 교체 · HTML 화면 상단
+### [290행](../../esp32_wifi_link/main/wifi_link_main.c#L290) 교체 · `PAGE`의 HTML `<header>` · 화면 상단의 버전
 
-시험 탭의 화면 번호야. 새로 받은 페이지를 구별할 때 사용해.
+**역할**　`PAGE`는 ESP32가 Chrome으로 보내는 화면 전체를 담은 C 문자열이야. 이 줄은 사용자가 시험 화면 안에서 보는 버전과 전진 전용 표시를 그려.
+
+**연결**　`page_get → httpd_resp_send`로 `PAGE`를 보내면 Chrome이 `<header>`를 화면 상단에 표시해.
+
+**변경**　화면에서 119와 125를 구분할 수 있게 `SENSOR-LINK 119`를 `SENSOR-LINK 125`로 바꿔. `id="source"`와 “전진 전용” 표시는 그대로 둬.
+
+**교체 범위**　첫 번째 `PAGE` 안에서 `<header><span>TMR`이 들어 있는 C 문자열 한 줄만 교체해.
 
 ```c
     "<header><span>TMR　/　SENSOR-LINK 125</span><span id=\"source\">전진 전용</span></header>\n"
 ```
 
-### [268행](../../esp32_wifi_link/main/wifi_link_main.c#L268) 교체 · HTML 문서 제목
+### [268행](../../esp32_wifi_link/main/wifi_link_main.c#L268) 교체 · `PAGE`의 HTML `<title>` · 브라우저 탭 제목
 
-브라우저 탭 이름도 화면 번호와 맞춰. 이 번호만으로 STM32 다운로드 여부까지 확인할 수는 없어.
+**역할**　`<title>`은 Chrome 탭에 표시되는 문서 이름이야. 화면 안의 상단 문구는 앞에서 교체한 `<header>`가 맡아.
+
+**연결**　`page_get → httpd_resp_send`로 받은 `PAGE`의 `<title>`을 Chrome이 탭 이름으로 사용해.
+
+**변경**　탭 이름을 `TMR 125 · 직진 PI 2초`로 바꿔 상단 버전과 맞춰. 이 번호로 확인할 수 있는 것은 ESP32가 보낸 페이지 버전까지야. STM32 설치 버전은 따로 확인해야 해.
+
+**교체 범위**　첫 번째 `PAGE` 안에서 `<title>TMR 119 · 직진 PI 2초</title>`이 들어 있는 C 문자열 한 줄만 교체해.
 
 ```c
     "<title>TMR 125 · 직진 PI 2초</title>\n"
