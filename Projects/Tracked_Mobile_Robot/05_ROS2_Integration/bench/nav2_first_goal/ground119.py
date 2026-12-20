@@ -1,4 +1,4 @@
-"""Read a format-119 ground trial offline (119, 125, 130 and 133 screens). Never sends commands."""
+"""Read a format-119 ground trial offline (119, 125, 130, 133 and 145 screens). Never sends commands."""
 import argparse
 import csv
 import json
@@ -51,16 +51,27 @@ def profiles():
     return speeds, times
 
 
+def directions(motion):
+    require(motion in ('W', 'A', 'D'), 'unknown motion')
+    return (-1 if motion == 'A' else 1, -1 if motion == 'D' else 1)
+
+
 def settings(log):
     ui = log.get('ui', 119)
-    require(uint(ui) and ui in (119, 125, 130, 133), 'screen')
-    if ui == 133:
+    require(uint(ui) and ui in (119, 125, 130, 133, 145), 'screen')
+    if ui == 145:
+        directions(log.get('motion'))
+    else:
+        require('motion' not in log, 'legacy motion')
+    if ui in (133, 145):
         speeds, times = profiles()
         goal, seconds, limit = (log.get(k) for k in ('goal', 'seconds', 'limit'))
         require(uint(goal) and goal in speeds, 'target speed')
         require(uint(seconds) and seconds in times, 'duration')
         fixed, scale = times[seconds]
         require(uint(limit) and 0 < limit <= fixed + scale*goal, 'count limit')
+        if ui == 145 and log['motion'] != 'W':
+            require((goal, seconds) == (400, 5), 'pivot settings')
         return ui, goal, seconds, limit
     # Preserve earlier capture contracts independently of today's firmware menu.
     require('seconds' not in log and 'limit' not in log, 'legacy duration')
@@ -73,6 +84,8 @@ def recover(log):
     require(log['version'] == 119 and log['surface'] in ('air', 'marble', 'carpet'), 'profile')
     require(log['overflow'] is False, 'capture overflow')
     ui, goal, seconds, limit = settings(log)
+    motion = log.get('motion', 'W')
+    ls, rs = directions(motion)
     duration_ms = seconds * 1000
     max_rows = (duration_ms - 300) // 100
     identity = tuple(log[k] for k in ('boot', 'session', 'sel'))
@@ -89,7 +102,16 @@ def recover(log):
             continue
         require((x['owner'], x['sel']) == identity[1:] and x['target'] == 0 and
                 x['ctl'] == 'PI_GROUND' and uint(x['goal']) and x['goal'] == goal, 'other run')
-        if ui == 133:
+        if ui == 145:
+            require(x.get('motion') == motion, 'changed motion')
+            if x.get('fresh') is True and x['phase'] == 'RUNNING':
+                left_pm, right_pm = x['left'], x['right']
+                require(type(left_pm) is int and type(right_pm) is int and
+                        ((left_pm == right_pm == 0) or
+                         (0 < ls * left_pm <= 100 and 0 < rs * right_pm <= 100)), 'live PWM')
+        else:
+            require('motion' not in x, 'legacy state motion')
+        if ui in (133, 145):
             require(uint(x.get('seconds')) and x['seconds'] == seconds and
                     uint(x.get('limit')) and x['limit'] == limit, 'changed trial settings')
         else:
@@ -107,17 +129,20 @@ def recover(log):
         else:
             require(g == [0, 0], 'early row')
         for i, r in enumerate(g[2:], n-min(n, 2)):
-            require(i <= len(rows) and type(r) is list and len(r) == 6 and all(map(uint, r)), 'missing row')
+            require(i <= len(rows) and type(r) is list and len(r) == 6 and
+                    all(map(uint, r[:2])) and all(type(v) is int for v in r[2:]), 'missing row')
             if i < len(rows):
                 require(rows[i] == r, 'conflicting row')
                 continue
             ms, at, l, right, lp, rp = r
             require(300 <= ms <= at < duration_ms and at-ms <= 20 and
                     (not rows or 100 <= ms-rows[-1][0] <= 120), 'sample timing')
-            require(0 < min(l, right) and max(l, right) < 1000 and
-                    0 < min(lp, rp) and max(lp, rp) <= 100, 'speed or PWM')
+            require(0 < ls*l < 1000 and 0 < rs*right < 1000 and
+                    0 < ls*lp <= 100 and 0 < rs*rp <= 100, 'speed or PWM')
             rows.append(r)
-        require([x['capL'], x['capR']] == [sum(r[i] == 100 for r in rows) for i in (4,5)], 'cap counts')
+        caps = [x['capL'], x['capR']]
+        require(all(map(uint, caps)) and
+                caps == [sum(abs(r[i]) == 100 for r in rows) for i in (4,5)], 'cap counts')
         last = x
     result = log['result']
     require(type(result['verified']) is bool, 'verification')
@@ -137,15 +162,19 @@ def recover(log):
                 terminal=phase, reason=(last or {}).get('reason') or None, window_message=result.get('hint'),
                 sides=(last or {}).get('sides'), telemetry_packets=len(tel), received_rows=len(rows),
                 final_zero_confirmed=phase in ('PASS','ABORTED'), physical_stop='unmeasured')
-    if ui in (130, 133):
+    if ui in (130, 133, 145):
         meta.update(ui=ui, goal=goal)
-    if ui == 133:
+    if ui in (133, 145):
         meta.update(seconds=seconds, limit=limit)
+    if ui == 145:
+        meta.update(motion=motion, goal_L=ls*goal, goal_R=rs*goal)
     return meta, rows
 
 
-def metrics(rows, goal=500):
+def metrics(rows, goal=500, motion='W'):
+    ls, rs = directions(motion)
     require(uint(goal) and (goal in (400, 500) or goal in profiles()[0]), 'target speed')
+    require(all(ls*r[2] > 0 and rs*r[3] > 0 for r in rows), 'metrics motion mismatch')
     # Row i measures (t[i-1], t[i]]. PWM i takes effect after that window.
     windows = [(b[0]-a[0], b[2], b[3]) for a, b in zip(rows, rows[1:])]
     duration = sum(dt for dt, _, _ in windows)
@@ -153,10 +182,10 @@ def metrics(rows, goal=500):
     def mean(fn):
         return round(sum(dt*fn(l, r) for dt, l, r in windows)/duration, 3) if duration else None
 
-    caps = [sum(row[i] == 100 for row in rows) for i in (4,5)]
+    caps = [sum(abs(row[i]) == 100 for row in rows) for i in (4,5)]
     return dict(window_ms=duration, mean_cps=[mean(lambda l,r:l), mean(lambda l,r:r)],
-                mae_cps=[mean(lambda l,r:abs(l-goal)), mean(lambda l,r:abs(r-goal))],
-                mean_abs_gap_cps=mean(lambda l,r:abs(l-r)), cap_reports=caps,
+                mae_cps=[mean(lambda l,r:abs(l-ls*goal)), mean(lambda l,r:abs(r-rs*goal))],
+                mean_abs_gap_cps=mean(lambda l,r:abs(ls*l-rs*r)), cap_reports=caps,
                 cap_pct=[round(100*n/len(rows), 3) if rows else None for n in caps])
 
 
@@ -175,12 +204,14 @@ def main():
                     keys += ('ui', 'goal')
                 if 'seconds' in meta:
                     keys += ('seconds', 'limit')
+                if 'motion' in meta:
+                    keys += ('motion', 'goal_L', 'goal_R')
                 out.writerow([*keys,'n',*FIELDS])
                 for n,row in enumerate(rows,1):
                     out.writerow([*(meta[k] for k in keys),n,*row])
     except (ValueError, KeyError, TypeError, OSError) as error:
         parser.error(f'invalid or inaccessible capture/output: {error}')
-    summary = metrics(rows, meta.get('goal', 500)) if meta['terminal'] == 'PASS' else None
+    summary = metrics(rows, meta.get('goal', 500), meta.get('motion', 'W')) if meta['terminal'] == 'PASS' else None
     print(json.dumps(dict(**meta, completed_metrics=summary), ensure_ascii=False, indent=2))
 
 
