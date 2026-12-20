@@ -40,7 +40,12 @@ def read_sources(guide):
     result = {}
     for name, lines in text.items():
         code = ''.join(lines)
-        assert hashlib.sha256(code.encode()).hexdigest() == expected[name], name
+        raw = code.encode()
+        if hashlib.sha256(raw).hexdigest() != expected[name]:
+            # Allow a missing final LF in a hand-entered file. Test the actual bytes.
+            assert not guide and not raw.endswith(b'\n'), name
+            assert hashlib.sha256(raw + b'\n').hexdigest() == expected[name], name
+            print('Missing final LF:', name, file=sys.stderr)
         result[FW/name] = code
     return result
 

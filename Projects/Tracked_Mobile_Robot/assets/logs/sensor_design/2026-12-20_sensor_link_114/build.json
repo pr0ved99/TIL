@@ -1,0 +1,38 @@
+{
+  "mtime_kst": {
+    "speed_controller.h": "2026-12-20T04:18:02.591+09:00",
+    "speed_controller.c": "2026-12-20T04:18:58.093+09:00",
+    "uart_mvp_protocol.c": "2026-12-20T04:20:11.854+09:00",
+    "wifi_link_main.c": "2026-12-20T04:23:04.016+09:00",
+    "speed_controller.o": "2026-12-20T09:31:18.011+09:00",
+    "uart_mvp_protocol.o": "2026-12-20T09:31:18.105+09:00",
+    "stm32_uart_mvp.elf": "2026-12-20T09:31:18.252+09:00",
+    "wifi_link_main.c.obj": "2026-12-20T09:31:26.804+09:00",
+    "esp32_wifi_link.elf": "2026-12-20T09:31:37.387+09:00",
+    "esp32_wifi_link.bin": "2026-12-20T09:31:37.574+09:00"
+  },
+  "symbols": {
+    "stm32_uart_mvp.elf": {
+      "room114": 1,
+      "update_room114": 1,
+      "finish_targets": 1,
+      "report69": 1,
+      "update_split104": 1
+    },
+    "esp32_wifi_link.elf": {
+      "room114": 1,
+      "room114_get": 1,
+      "drive69": 1,
+      "PAGE": 1
+    }
+  },
+  "room114_goals": 30,
+  "table_sha256": "faf684cc8ed4ed4abaff01b1eea74a097d83ab5352fd3be9e38996a0f98f1225",
+  "table_in_stm_elf_and_esp_bin": true,
+  "page_bytes": 34212,
+  "page_sha256": "7942e14a3bdb8972005842639814a04829268a714b300820ca5e16ce6767afe4",
+  "page_in_bin_and_elf": true,
+  "esp_elf_hash_matches_bin": true,
+  "esp_bin_hash_valid": true,
+  "esp_bin_bytes": 912144
+}

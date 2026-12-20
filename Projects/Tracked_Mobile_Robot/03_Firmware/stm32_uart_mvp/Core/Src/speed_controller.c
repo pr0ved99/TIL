@@ -190,12 +190,18 @@ static p67_result_t finish_targets(control70_t *ctl, int32_t goal, int32_t right
 {
     if (out.status != P67_COMPUTED) return reset70(ctl, out.status);
     if (dt < WINDOW_MS || dt > WINDOW_MS + FRESH_MS) return reset70(ctl, P67_SAMPLE);
+    const bool room = ctl->mode == MODE114_ROOM;
     int minimum = split_floor107(ctl->mode);
-    if (ctl->mode != MODE70_PI && !minimum) return out;
+    if (!room && ctl->mode != MODE70_PI && !minimum) return out;
 
     int32_t base = base_milli(goal);
     int32_t right_base = base;
-    if (minimum) {
+    if (room) {
+        if (goal < 230 || goal > 500 || right_goal < 230 || right_goal > 500)
+            return reset70(ctl, P67_CONFIG);
+        base = split_base107(goal);
+        right_base = split_base107(right_goal);
+    } else if (minimum) {
         if (goal != 500 || right_goal < minimum || right_goal > 500)
             return reset70(ctl, P67_CONFIG);
         right_base = split_base107(right_goal);
@@ -237,7 +243,7 @@ p67_result_t update70(p67_loop_t *loop, control70_t *ctl, int32_t goal,
                       const duty_input_t *in, p67_clock_t clock, uint32_t now)
 {
     if (!loop) return reset70(ctl, P67_CONFIG);
-    if (!ctl || !name70(ctl->mode) || split_floor107(ctl->mode) ||
+    if (!ctl || !name70(ctl->mode) || ctl->mode == MODE114_ROOM || split_floor107(ctl->mode) ||
         (goal == 500 && ctl->mode != MODE70_PI) ||
         loop->config.kp_milli != gain70(ctl->mode))
         return loop->result = reset70(ctl, P67_CONFIG);
@@ -266,6 +272,31 @@ p67_result_t update_split104(p67_loop_t *loop, control70_t *ctl, unsigned commit
     if (checked.status == P67_HOLD) return checked;
     if (checked.status != P67_COMPUTED) return reset70(ctl, checked.status);
     loop->result = finish_targets(ctl, 500, right_goal107(ctl->mode, committed + 1U),
+                                  in->cps[0], in->cps[1], loop->window_ms - previous,
+                                  loop->config.cap_pm, checked);
+    return loop->result;
+}
+
+p67_result_t update_room114(p67_loop_t *loop, control70_t *ctl, uint32_t first_pwm,
+                            const duty_input_t *in, p67_clock_t clock, uint32_t now)
+{
+    if (!loop) return reset70(ctl, P67_CONFIG);
+    if (!ctl || ctl->mode != MODE114_ROOM || loop->direction != 1 ||
+        loop->config.kp_milli != gain70(ctl->mode) || loop->config.cap_pm != MAX_PM)
+        return loop->result = reset70(ctl, P67_CONFIG);
+
+    uint32_t previous = loop->window_ms;
+    p67_result_t checked = p67_update(loop, 500, in, clock, now);
+    if (checked.status == P67_HOLD) return checked;
+    if (checked.status != P67_COMPUTED) return reset70(ctl, checked.status);
+    /* predict68 closes the drive before any write at the 5 s boundary. */
+    if (now - first_pwm >= 5000U)
+        return loop->result = reset70(ctl, P67_HOLD);
+    const uint32_t offset = loop->window_ms - first_pwm;
+    if (offset < 300U || offset >= 5000U)
+        return loop->result = reset70(ctl, P67_SAMPLE);
+    ctl->selected = room114(offset);
+    loop->result = finish_targets(ctl, ctl->selected.left, ctl->selected.right,
                                   in->cps[0], in->cps[1], loop->window_ms - previous,
                                   loop->config.cap_pm, checked);
     return loop->result;

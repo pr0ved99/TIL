@@ -1075,7 +1075,7 @@ static duty_input_t preview_input(uint32_t now)
 /* Split ramps always start with both goals at +500 CPS. */
 static bool target69(int cps, char mode)
 {
-    if (split_floor107(mode)) return cps == 500;
+    if (mode == MODE114_ROOM || split_floor107(mode)) return cps == 500;
     if (cps == 500) return mode == MODE70_PI;
     return cps == 280 || cps == 300 || cps == 320 || cps == -280 || cps == -300 || cps == -320;
 }
@@ -1142,6 +1142,15 @@ static void report69(uint32_t now)
      * for the next tick. Never delay the control loop or invent a timestamp. */
     const uint32_t defer_ms = (s_last_tel_ms == now) ? 1U : 0U;
     s_last_tel_ms = now - TEL_PERIOD_MS + defer_ms;
+    if (mode70 == MODE114_ROOM) {
+        const room_goal_t g = speed.ctl.selected;
+        reply69("DRIVE,arm=%lu,lc=%ld,rc=%ld,lp=%d,rp=%d,id=%u,lg=%u,rg=%u,at=%lu,t_ms=%lu\n",
+                (unsigned long)preview.arm, (long)s_left_cps, (long)s_right_cps,
+                a.left_signed_permille, a.right_signed_permille, (unsigned)g.id,
+                (unsigned)g.left, (unsigned)g.right, (unsigned long)HAL_GetTick(),
+                (unsigned long)speed.loop.window_ms);
+        return;
+    }
     if (split_floor107(mode70)) {
         reply69("DRIVE,arm=%lu,lc=%ld,rc=%ld,lp=%d,rp=%d,rg=%d,t_ms=%lu\n",
                 (unsigned long)preview.arm, (long)s_left_cps, (long)s_right_cps,
@@ -1289,10 +1298,13 @@ static void predict68(duty_trial_t *t, speed68_t *s, duty_input_t *in, uint32_t 
 
     /* Independent outputs replace the equal-output startup check. Keep
      * phase_ms anchored to the first PWM write across the handoff. */
-    /* Dry KEEP predictions and deferred writes do not consume a ramp step. */
-    p67_result_t out = split_floor107(s->ctl.mode)
-        ? update_split104(&s->loop, &s->ctl, reports69, in, clocks68, now)
-        : update70(&s->loop, &s->ctl, s->target, in, clocks68, now);
+    p67_result_t out;
+    if (s->ctl.mode == MODE114_ROOM)
+        out = update_room114(&s->loop, &s->ctl, t->phase_ms, in, clocks68, now);
+    else if (split_floor107(s->ctl.mode))
+        out = update_split104(&s->loop, &s->ctl, reports69, in, clocks68, now);
+    else
+        out = update70(&s->loop, &s->ctl, s->target, in, clocks68, now);
     if (out.status != P67_HOLD && out.status != P67_COMPUTED) {
 
         reject_speed(t, speed_failure(out.status));

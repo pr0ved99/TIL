@@ -287,7 +287,7 @@ static const char PAGE[] =
     "#compare{font-weight:700}\n"
     "</style>\n"
     "<main>\n"
-    "<header><span>TMR　/　SENSOR-LINK 107</span><span id=\"source\">모터 구동 · 공중 고정 전용</span></header>\n"
+    "<header><span>TMR　/　SENSOR-LINK 114</span><span id=\"source\">모터 구동 · 공중 고정 전용</span></header>\n"
     "<h1>저속 출력과 속도 보정</h1>\n"
     "<p>궤도를 띄우고 S0에 손이 닿을 때만 사용해. 12% 전진 측정과 속도 제어 시험은 출발 포함 5초야. 9% 방향 시험은 1초, 기존 듀티 시험은 단계당 1초야. 키를 놓으면 시험이 끝나.</p>\n"
     "<section>\n"
@@ -300,7 +300,8 @@ static const char PAGE[] =
     "<option value=\"speed\">속도 제어 비교 · 양쪽</option>\n"
     "<option value=\"split\">좌우 독립 PI · 우 320 CPS · 전진 W · 5초</option>\n"
     "<option value=\"split280\">좌우 독립 PI · 우 280 CPS · 전진 W · 5초</option>\n"
-    "<option value=\"split230\">좌우 독립 PI · 우 230 CPS · 전진 W · 5초</option></select></label>\n"
+    "<option value=\"split230\">좌우 독립 PI · 우 230 CPS · 전진 W · 5초</option>\n"
+    "<option value=\"room\">ROOM-02 · 좌우 가변 PI · 전진 W · 5초</option></select></label>\n"
     "<label id=\"pairFields\" hidden>양쪽 방향<select id=\"tracks\" autocomplete=\"off\">\n"
     "<option value=\"\">선택</option><option value=\"FF\">전진 · W</option>\n"
     "<option value=\"RR\">후진 · S</option><option value=\"RF\">제자리 좌회전 · A</option>\n"
@@ -347,6 +348,7 @@ static const char PAGE[] =
     "    case 'split':return {ctl:'PI_PAIR',floor:320};\n"
     "    case 'split280':return {ctl:'PI_R280',floor:280};\n"
     "    case 'split230':return {ctl:'PI_R230',floor:230};\n"
+    "    case 'room':return {ctl:'PI_ROOM',room:true};\n"
     "    default:return null;\n"
     "  }\n"
     "}\n"
@@ -500,6 +502,7 @@ static const char PAGE[] =
     "    $('plan').textContent=($('test').value==='pair' || $('test').value==='forward12')?\n"
     "      (p?p.key+' · 왼쪽 '+signed(p.value)+' / 오른쪽 '+signed(p.other)+\n"
     "         (p.tracks===forward12Tag?' · 5초':' · 1초'):'양쪽 방향을 선택해 줘.'):\n"
+    "      p && p.room?'W · 출발 +90‰ · 5초 · ROOM-02 좌우 가변 PI · 143~172번':\n"
     "      p && p.floor?\n"
     "      'W · 출발 +90‰ · 5초 · 왼쪽 500 CPS 유지 · 오른쪽 500 → '+p.floor+' CPS (보정마다 최대 15씩 감소)':\n"
     "      $('test').value==='speed'?\n"
@@ -545,6 +548,13 @@ static const char PAGE[] =
     "    document.querySelector('main').append(box);\n"
     "    $('again').hidden=!(verified && state && ['ABORTED','PASS'].includes(state.phase) &&\n"
     "                         state.fresh && !state.left && !state.right && !state.lc && !state.rc);\n"
+    "    if(!$('again').hidden && picked && picked.room && state.updates){\n"
+    "      const link=document.createElement('a');\n"
+    "      link.href='/api/room02.csv';\n"
+    "      link.download='room02-'+state.boot+'-'+state.session+'-'+state.sel+'.csv';\n"
+    "      link.textContent='목표·속도·출력 CSV 저장 ('+state.updates+'회) · 다음 시험 전에 저장';\n"
+    "      $('again').before(link);\n"
+    "    }\n"
     "  }\n"
     "  function send(op,fields){\n"
     "    const q=++request;\n"
@@ -654,6 +664,15 @@ static const char PAGE[] =
     "      if(split && (x.goalR!==Math.max(split,500-15*x.updates) || (x.phase==='PASS' && x.goalR!==split)))\n"
     "        return invalid('오른쪽 목표와 보정 순번이 맞지 않아.');\n"
     "      if(!split && 'goalR' in x)return invalid('다른 시험의 목표가 수신됐어.');\n"
+    "      if(picked.room){\n"
+    "        if(!Array.isArray(x.path) || x.path.length!==5 || !x.path.every(uint))\n"
+    "          return invalid('경로 기록 누락');\n"
+    "        const [ms,id,l,r,hit]=x.path;\n"
+    "        if(ms>=5000 || hit>1 || (!x.updates && (ms || id || hit || l!==500 || r!==500)) ||\n"
+    "           (x.updates && ms<300) || (ms<2597 ? id!==0 : id<143 || id>172) ||\n"
+    "           l<230 || l>500 || r<230 || r>500 || (id===169 && (r!==230 || !hit)) ||\n"
+    "           (x.phase==='PASS' && ms<4880))return invalid('경로 시각 또는 목표 불일치');\n"
+    "      }else if('path' in x)return invalid('경로 시험 기록이 섞였어.');\n"
     "      let counts='';\n"
     "      if(picked.goal===500){\n"
     "        const valid=(v,old)=>uint(v) && v>=old && v-old<=x.updates-lastUpdate;\n"
@@ -662,9 +681,12 @@ static const char PAGE[] =
     "        counts=' · 10% 출력 좌 '+capL+'회 / 우 '+capR+'회';\n"
     "      }\n"
     "      lastUpdate=x.updates;\n"
-    "      const goals=split?'PI · 목표 좌 '+x.goal+' / 우 '+x.goalR:picked.ctl+'  /  '+picked.goal;\n"
+    "      const goals=picked.room?'PI · '+(x.path[1]?x.path[1]+'번':'준비 구간')+\n"
+    "        ' · 목표 좌 '+x.path[2]+' / 우 '+x.path[3]:\n"
+    "        split?'PI · 목표 좌 '+x.goal+' / 우 '+x.goalR:picked.ctl+'  /  '+picked.goal;\n"
+    "      if(picked.room)counts+=x.path[4]?' · 230 선택':' · 230 미선택';\n"
     "      $('compare').textContent=goals+' CPS  /  보고 '+x.updates+'회'+counts;\n"
-    "    }else if('ctl' in x || 'goal' in x || 'goalR' in x || 'updates' in x)\n"
+    "    }else if('ctl' in x || 'goal' in x || 'goalR' in x || 'updates' in x || 'path' in x)\n"
     "      return invalid('듀티 시험에 속도 시험 기록이 섞였어.');\n"
     "    if(finalAt!==null && (now()-finalAt>=150 || x.phase!==(lateReply==='ABORT'?'ABORTED':'PASS')))\n"
     "      return invalid('완료 응답 지연 또는 상태 변경');\n"
@@ -2450,6 +2472,10 @@ static void server_stop(void)
     }
 }
 
+#if TMR_ESP_DUTY_BENCH_ENABLED
+static esp_err_t room114_get(httpd_req_t *req);
+#endif
+
 static void server_start(uint16_t max_clients)
 {
     xSemaphoreTake(s_server_lock, portMAX_DELAY);
@@ -2489,6 +2515,13 @@ static void server_start(uint16_t max_clients)
     ESP_ERROR_CHECK(httpd_register_uri_handler(s_server, &page_uri));
     ESP_ERROR_CHECK(httpd_register_uri_handler(s_server, &status_uri));
     ESP_ERROR_CHECK(httpd_register_uri_handler(s_server, &ws_uri));
+
+#if TMR_ESP_DUTY_BENCH_ENABLED
+    const httpd_uri_t room_uri = {
+        .uri = "/api/room02.csv", .method = HTTP_GET, .handler = room114_get
+    };
+    ESP_ERROR_CHECK(httpd_register_uri_handler(s_server, &room_uri));
+#endif
     if (WIFI_UART_PARTIAL_TEST_MODE != 0U) {
         const httpd_uri_t test_uri = {
             .uri = "/api/uart-partial-test", .method = HTTP_POST,
@@ -3728,11 +3761,20 @@ static void stm_accept_gyro(const char *line)
 /* 시험 상태와 UART 순번은 수신 태스크 하나가 관리한다. */
 static int preview_write(int port, const char *line, int n);
 
+typedef struct {
+    int32_t lc, rc;
+    uint16_t ms, applied, left, right;
+    uint8_t source, lp, rp;
+} room_row_t;
+
 static struct {
     dp_phase_t phase;
     dp_plan_t plan;
     uint32_t base, arm_tick, start_tick, last_ack_tick, last_tel_tick, drop, err;
     unsigned corrections;
+    room_row_t rows[47];
+    bool saw230;
+    uint32_t first_pwm;
     unsigned cap_left, cap_right;
     uint32_t corrected_at;
     bool witnessed;
@@ -3799,19 +3841,48 @@ static bool dp_seeking(dp_mode_t mode)
 
 /* Explicit tags. An uninitialized transaction cannot fall back to OFF. */
 enum { MODE70_OFF = 'O', MODE70_P = 'P', MODE70_PI = 'I', MODE104_SPLIT = 'J',
-       MODE107_R280 = 'K', MODE107_R230 = 'L' };
+       MODE107_R280 = 'K', MODE107_R230 = 'L', MODE114_ROOM = 'N' };
 
 static inline const char *name70(char mode)
 {
     switch (mode) {
-    case MODE70_OFF: return "OFF";
-    case MODE70_P: return "P";
-    case MODE70_PI: return "PI";
-    case MODE104_SPLIT: return "PI_PAIR";
-    case MODE107_R280: return "PI_R280";
-    case MODE107_R230: return "PI_R230";
-    default: return NULL;
+        case MODE70_OFF: return "OFF";
+        case MODE70_P: return "P";
+        case MODE70_PI: return "PI";
+        case MODE104_SPLIT: return "PI_PAIR";
+        case MODE107_R280: return "PI_R280";
+        case MODE107_R230: return "PI_R230";
+        case MODE114_ROOM: return "PI_ROOM";
+        default: return NULL;
     }
+}
+
+/* Forward-only targets. Epoch = first nonzero DUTY_POINT, not ARM or KEEP. */
+typedef struct { uint16_t id, left, right; } room_goal_t;
+
+static inline room_goal_t room114(uint32_t ms)
+{
+    static const uint16_t path[30][3] = {
+        {2597, 381, 500}, {2677, 434, 500}, {2758, 493, 500},
+        {2838, 500, 463}, {2918, 500, 432}, {2999, 500, 425},
+        {3079, 500, 403}, {3160, 500, 384}, {3240, 500, 376},
+        {3321, 500, 368}, {3402, 500, 356}, {3482, 500, 357},
+        {3562, 500, 345}, {3643, 500, 338}, {3723, 500, 323},
+        {3804, 500, 318}, {3885, 500, 313}, {3967, 500, 305},
+        {4048, 500, 300}, {4128, 500, 286}, {4208, 500, 271},
+        {4288, 500, 278}, {4368, 500, 277}, {4448, 500, 281},
+        {4529, 500, 256}, {4610, 500, 243}, {4691, 500, 230},
+        {4771, 500, 249}, {4852, 500, 289}, {4933, 500, 277},
+    };
+    if (ms >= 5000U) return (room_goal_t){0, 0, 0};
+    if (ms < path[0][0]) {
+        unsigned left = ms < 1000U ? 500U :
+                        ms >= 1700U ? 383U : 500U - 15U * (ms / 100U - 9U);
+        return (room_goal_t){0, (uint16_t)left, 500};
+    }
+    unsigned i = 0;
+    while (i + 1U < 30U && path[i + 1U][0] <= ms) ++i;
+    return (room_goal_t){(uint16_t)(143U + i), path[i][1], path[i][2]};
 }
 
 /* One tag per fixed forward profile. Other modes cannot request a split. */
@@ -3842,7 +3913,7 @@ static inline int right_goal107(char mode, unsigned index)
 /* Split ramps always start with both goals at +500 CPS. */
 static bool target69(int cps, char mode)
 {
-    if (split_floor107(mode)) return cps == 500;
+    if (mode == MODE114_ROOM || split_floor107(mode)) return cps == 500;
     if (cps == 500) return mode == MODE70_PI;
     return cps == 280 || cps == 300 || cps == 320 || cps == -280 || cps == -300 || cps == -320;
 }
@@ -4146,12 +4217,14 @@ static void accept_point(const char *line, uint32_t tick, uint64_t now)
         return;
     }
     if (dp.plan.speed_cps && index==2 && (!dp.corrections ||
+        (dp.plan.ctl == MODE114_ROOM && dp.corrected_at - dp.first_pwm < SPEED_RUN_MS - 120U) ||
         (split_floor107(dp.plan.ctl) &&
          right_goal107(dp.plan.ctl, dp.corrections) != split_floor107(dp.plan.ctl)) ||
         (!dp.witnessed && (tick==dp.corrected_at || tick-dp.corrected_at>50U)))) {
         dp_cancel("no_speed_report");
         return;
     }
+    if (index == 1U) dp.first_pwm = tick;
     dp.points=index;
     dp.quiet=dp.echoed=false;
     dp.point_tick=tick;
@@ -4304,10 +4377,25 @@ static bool drive69(const char *line, uint32_t tick)
         (dir > 0 ? (lc <= 0 || rc <= 0 || lp <= 0 || rp <= 0)
                  : (lc >= 0 || rc >= 0 || lp >= 0 || rp >= 0)) ||
         lp < -100 || lp > 100 || rp < -100 || rp > 100) return false;
-    /* Check the actual STM target against the next committed report number. */
     char canonical[128];
     int n;
-    if (split_floor107(dp.plan.ctl)) {
+    room_row_t row = {0};
+    if (dp.plan.ctl == MODE114_ROOM) {
+        const uint32_t ms = tick - dp.first_pwm;
+        uint32_t applied;
+        if (ms >= SPEED_RUN_MS || dp.corrections >= SPEED_MAX_REPORTS ||
+            dp.corrections >= sizeof dp.rows / sizeof dp.rows[0] ||
+            !stm_parse_u32_field(line, "at=", &applied) ||
+            applied - tick > 20U || applied - dp.first_pwm >= SPEED_RUN_MS) return false;
+        const room_goal_t g = room114(ms);
+        n = snprintf(canonical, sizeof canonical,
+            "DRIVE,arm=%" PRIu32 ",lc=%" PRIi32 ",rc=%" PRIi32 ",lp=%" PRIi32
+            ",rp=%" PRIi32 ",id=%u,lg=%u,rg=%u,at=%" PRIu32 ",t_ms=%" PRIu32,
+            dp.base+1U, lc, rc, lp, rp, (unsigned)g.id, (unsigned)g.left,
+            (unsigned)g.right, applied, tick);
+        row = (room_row_t){lc, rc, (uint16_t)ms, (uint16_t)(applied-dp.first_pwm),
+                           g.left, g.right, (uint8_t)g.id, (uint8_t)lp, (uint8_t)rp};
+    } else if (split_floor107(dp.plan.ctl)) {
         n = snprintf(canonical, sizeof canonical,
             "DRIVE,arm=%" PRIu32 ",lc=%" PRIi32 ",rc=%" PRIi32 ",lp=%" PRIi32
             ",rp=%" PRIi32 ",rg=%d,t_ms=%" PRIu32, dp.base+1U, lc, rc, lp, rp,
@@ -4318,6 +4406,10 @@ static bool drive69(const char *line, uint32_t tick)
             ",rp=%" PRIi32 ",t_ms=%" PRIu32, dp.base+1U, lc, rc, lp, rp, tick);
     }
     if (n <= 0 || (size_t)n >= sizeof canonical || strcmp(line, canonical)) return false;
+    if (dp.plan.ctl == MODE114_ROOM) {
+        dp.rows[dp.corrections] = row;
+        if (row.source == 169U) dp.saw230 = true;
+    }
     dp.previous_left = dp.corrections ? dp.left : dp.point_value;
     dp.previous_right = dp.corrections ? dp.right : dp.point_value;
     dp.lc = lc;
@@ -4649,6 +4741,7 @@ static bool pv_parse(const uint8_t *data, size_t n, pv_message_t *out)
         else if (pv_take(&p,",ctl=PI_PAIR")) msg.plan.ctl=MODE104_SPLIT;
         else if (pv_take(&p,",ctl=PI_R280")) msg.plan.ctl=MODE107_R280;
         else if (pv_take(&p,",ctl=PI_R230")) msg.plan.ctl=MODE107_R230;
+        else if (pv_take(&p,",ctl=PI_ROOM")) msg.plan.ctl=MODE114_ROOM;
         else if (pv_take(&p,",ctl=PI")) msg.plan.ctl=MODE70_PI;
         else if (pv_take(&p,",ctl=P")) msg.plan.ctl=MODE70_P;
         else return false;
@@ -4854,6 +4947,18 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
         if (more<=0 || (size_t)more>=size-(size_t)len+1) len=-1;
         else len+=more-1;
     }
+    if (preview_owner.plan.ctl == MODE114_ROOM && len>0 && (size_t)len<size) {
+        unsigned count = pv_public.corrections;
+        if (count > SPEED_MAX_REPORTS) len = -1;
+        else {
+            room_row_t r = count ? dp.rows[count-1U] : (room_row_t){.left=500, .right=500};
+            int more=snprintf(dst+len-1,size-(size_t)len+1,
+                ",\"path\":[%u,%u,%u,%u,%u]}", (unsigned)r.ms, (unsigned)r.source,
+                (unsigned)r.left, (unsigned)r.right, (unsigned)dp.saw230);
+            if (more<=0 || (size_t)more>=size-(size_t)len+1) len=-1;
+            else len+=more-1;
+        }
+    }
     if (split_floor107(preview_owner.plan.ctl) && len>0 && (size_t)len<size) {
         int more=snprintf(dst+len-1,size-(size_t)len+1,
             ",\"goalR\":%d}", right_goal107(preview_owner.plan.ctl, pv_public.corrections));
@@ -5040,6 +5145,43 @@ static void preview_step(void)
     preview_check_locked();
     preview_finish_locked();
     xSemaphoreGive(s_stm_lock);
+}
+
+/* Terminal snapshot only. A CSV read never claims a session or extends a lease. */
+static esp_err_t room114_get(httpd_req_t *req)
+{
+    room_row_t rows[SPEED_MAX_REPORTS];
+    xSemaphoreTake(s_stm_lock, portMAX_DELAY);
+    const unsigned count = pv_public.corrections;
+    const bool pass = pv_public.phase == DP_PASS;
+    const bool ok = preview_owner.finished && !preview_owner.live &&
+        preview_owner.plan.ctl == MODE114_ROOM && dp.plan.ctl == MODE114_ROOM &&
+        (pass || pv_public.phase == DP_ABORTED) && count && count <= SPEED_MAX_REPORTS;
+    const uint32_t session = preview_owner.session, sel = preview_owner.selection;
+    const uint32_t arm = dp.base + 1U, first = dp.first_pwm;
+    if (ok) memcpy(rows, dp.rows, count * sizeof rows[0]);
+    xSemaphoreGive(s_stm_lock);
+    if (!ok) return httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, "No stopped ROOM-02 record");
+    if (httpd_resp_set_type(req, "text/csv; charset=utf-8") != ESP_OK ||
+        httpd_resp_set_hdr(req, "Cache-Control", "no-store") != ESP_OK ||
+        httpd_resp_set_hdr(req, "Content-Disposition", "attachment; filename=room02.csv") != ESP_OK)
+        return ESP_FAIL;
+    static const char header[] =
+        "boot,session,sel,arm,phase,first_ms,count,n,ms,applied_ms,source,goal_L,goal_R,cps_L,cps_R,pm_L,pm_R\n";
+    if (httpd_resp_send_chunk(req, header, sizeof header - 1U) != ESP_OK) return ESP_FAIL;
+    for (unsigned i=0; i<count; ++i) {
+        const room_row_t r = rows[i];
+        char line[160];
+        int n = snprintf(line, sizeof line,
+            "%" PRIu32 ",%" PRIu32 ",%" PRIu32 ",%" PRIu32 ",%s,%" PRIu32
+            ",%u,%u,%u,%u,%u,%u,%u,%" PRIi32 ",%" PRIi32 ",%u,%u\n",
+            s_boot_id, session, sel, arm, pass ? "PASS" : "ABORTED", first, count, i+1U,
+            (unsigned)r.ms, (unsigned)r.applied, (unsigned)r.source, (unsigned)r.left,
+            (unsigned)r.right, r.lc, r.rc, (unsigned)r.lp, (unsigned)r.rp);
+        if (n<=0 || (size_t)n>=sizeof line ||
+            httpd_resp_send_chunk(req, line, n) != ESP_OK) return ESP_FAIL;
+    }
+    return httpd_resp_send_chunk(req, NULL, 0);
 }
 #endif
 
