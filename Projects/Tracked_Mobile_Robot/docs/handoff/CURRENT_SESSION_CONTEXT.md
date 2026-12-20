@@ -1,5 +1,12 @@
 # Current Session Context
 
+## 12/20 · SENSOR-LINK-138 · 카펫 400 CPS 후반 속도와 보정 여유
+
+[실측과 PC 계산](../../assets/logs/sensor_design/2026-12-20_sensor_link_138/README.md) · [그래프](../../assets/logs/sensor_design/2026-12-20_sensor_link_138/carpet138.pdf)
+
+- 완료 17건의 후반 3초 평균은 공중 398.81·대리석 397.40·카펫 380.25 CPS다. 카펫 6건 모두 목표 미달이다. 후반 좌우 360개 중 누적 보정 상한은 복원값 232개, 최종 출력 상한은 4개다.
+- 기존 PWM 799쌍을 재현했다. 첫 비교 후보는 양쪽 400 CPS 전진 PI의 양의 누적 상한 +10‰ → +12‰다. 기존 기본 출력·Ki·PWM 10% 상한·정지 조건을 유지한다. PC에서만 비교했고 펌웨어 변경·보드 작업은 없었다. 실제 속도 개선과 목표 초과 폭은 미검증이다. 추가 시험 시 같은 전원 조건에서 후보와 기존 설정을 교차 비교한다.
+
 ## 12/20 · SENSOR-LINK-137 · 리팩토링 후 400 CPS 실측 완료
 
 [원본 9건과 비교](../../assets/logs/sensor_design/2026-12-20_sensor_link_137/README.md) · [그래프](../../assets/logs/sensor_design/2026-12-20_sensor_link_137/speed137.pdf)
