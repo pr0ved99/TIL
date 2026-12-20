@@ -1,0 +1,30 @@
+[
+  {
+    "source": "IMG_3801.MOV",
+    "sha256": "f9ec2791c18faca44ec036b6708ef8216d94dd2d6c0d0159019dc29b700643aa",
+    "timescale_hz": 600,
+    "frames": 325,
+    "decode_duration_ticks": {
+      "20": 325
+    },
+    "presentation_gap_ticks": {
+      "20": 324
+    },
+    "duration_s": 10.833333333333334,
+    "average_fps": 30.0
+  },
+  {
+    "source": "IMG_3802.MOV",
+    "sha256": "6986efe47ba43fb5ca249bc398845af216c787dd4d12b8b57d8d8a3f0c5bbe2d",
+    "timescale_hz": 600,
+    "frames": 344,
+    "decode_duration_ticks": {
+      "20": 344
+    },
+    "presentation_gap_ticks": {
+      "20": 343
+    },
+    "duration_s": 11.466666666666667,
+    "average_fps": 30.0
+  }
+]

@@ -1,0 +1,92 @@
+{
+  "capture": "ground119-carpet-400cps-5s-2100ct-2192635019-1-1.json",
+  "encoder": {
+    "surface": "carpet",
+    "boot": 2192635019,
+    "session": 1,
+    "selection": 1,
+    "arm": 46736768,
+    "goal_cps": 400,
+    "seconds": 5,
+    "limit_ct": 2100,
+    "result": "PASS",
+    "reason": null,
+    "left_ct": 1764,
+    "right_ct": 1796,
+    "track_mean_mm": 153.993,
+    "max_report_gap_ms": 101,
+    "last_on_report_rel_end_ms": -14,
+    "first_off_report_rel_end_ms": 86,
+    "first_idle_report_rel_end_ms": 186,
+    "forward_mm": null,
+    "lateral_mm": null,
+    "front_minus_rear_lateral_mm": null,
+    "forward_minus_track_mm": null,
+    "stop_distance_mm": null
+  },
+  "correction_windows": {
+    "window_ms": 4600,
+    "mean_cps": [
+      360.217,
+      366.957
+    ],
+    "mae_cps": [
+      66.304,
+      45.652
+    ],
+    "mean_abs_gap_cps": 65.0,
+    "cap_reports": [
+      4,
+      0
+    ],
+    "cap_pct": [
+      8.511,
+      0.0
+    ]
+  },
+  "nominal_constant_speed_mm": 173.02564102564102,
+  "video": {
+    "source": "IMG_3802.MOV",
+    "fps": 30,
+    "frames": 344,
+    "px_per_mm": 5.370856102362205,
+    "axis_deg": 0.761351,
+    "shift_px": [
+      22.242169,
+      831.1955465
+    ],
+    "forward_mm": 154.80150949663422,
+    "forward_pitch_sensitivity_mm": [
+      153.89955974664892,
+      155.18850504543263
+    ],
+    "lateral_left_mm": 2.0845446927598,
+    "lateral_axis_sensitivity_mm": [
+      1.264519148357144,
+      2.189351137643218
+    ],
+    "left_turn_deg": 1.0330240000000002,
+    "turn_method_range_deg": [
+      0.733096,
+      1.0694910000000002
+    ],
+    "min_inliers": {
+      "pads": 104,
+      "body": 208,
+      "tape": 90
+    },
+    "tape_extent_px": [
+      1.079663,
+      1.738737
+    ],
+    "movement_threshold_mm": 0.3,
+    "first_above_frame": 65,
+    "settled_band_frame": 215,
+    "max_forward_frame": 214,
+    "max_forward_mm": 155.51210744335597,
+    "forward_minus_encoder_mm": 0.8085094966342297
+  },
+  "synchronization": null,
+  "stop_distance_mm": null,
+  "stop_delay_ms": null
+}

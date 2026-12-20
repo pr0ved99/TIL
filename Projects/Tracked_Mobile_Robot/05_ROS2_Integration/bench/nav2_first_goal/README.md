@@ -6,6 +6,7 @@
 
 ## 지금 확인한 범위
 
+- [143회차 카펫 주행 두 건 비교](../../../assets/logs/sensor_design/2026-12-21_sensor_link_143/README.md) · [그래프](../../../assets/logs/sensor_design/2026-12-21_sensor_link_143/distance143.pdf). 400 CPS·5초에서 추가 영상 약 155 mm, 엔코더 환산 154.0 mm다. 두 건 모두 첫 1초에 목표 대비 회전량 부족의 절반가량이 발생했다. 저장 영상은 모두 30 fps다.
 - [142회차 카펫 고정 영상 대조](../../../assets/logs/sensor_design/2026-12-21_sensor_link_142/README.md) · [그래프](../../../assets/logs/sensor_design/2026-12-21_sensor_link_142/distance142.pdf). 양쪽 목표 400 CPS·5초 한 건에서 실제 전진량 추정 약 153 mm, 엔코더 환산 152.7 mm, 로봇 왼쪽으로 약 1~2 mm였다. 정지 거리와 비상정지 성능은 미측정이다.
 - [141회차 지면 직진 거리와 쏠림 측정안](../../../assets/logs/sensor_design/2026-12-20_sensor_link_141/README.md) · [저장 자료 15건](../../../assets/logs/sensor_design/2026-12-20_sensor_link_141/runs.csv). 정상 완료 14건, 중단 1건이다. 엔코더로 궤도 회전량을 확인했다. 고정 영상과 비교할 판독 절차를 정했다. 정지 거리에는 정지 결정 시각과 영상을 연결할 근거도 필요하다.
 - [140회차 카펫 직진 PI](../../../assets/logs/sensor_design/2026-12-20_sensor_link_140/README.md). 양쪽 목표 400 CPS·5초, 누적 보정 상한 +12‰에서 세 건 모두 완료했다. 속도 개선은 확인되지 않았다.
