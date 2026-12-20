@@ -1,5 +1,13 @@
 # Current Session Context
 
+## 12/20 · SENSOR-LINK-119 · 2초 직진 PI 교체 안내와 PC 기록 검사
+
+[함수별 설명과 교체 코드](../../03_Firmware/tests/ground_pi_119/README.md) · [PC 검사 근거](../../assets/logs/sensor_design/2026-12-20_sensor_link_119/README.md) · [PC 판독기](../../05_ROS2_Integration/bench/nav2_first_goal/ground119.py)
+
+- 사용자 직접 입력용 네 파일의 Markdown을 마련했다. 양쪽 전진 500 CPS, 90‰ 출발·100‰ 상한·2초이며, 출발 기준 이동량·좌우 차이·과속을 감시한다. 대리석과 카펫은 같은 제어 조건을 쓴다. 같은 탭이 보정 기록을 메모리에 보관한다.
+- PC에서 두 보드 모형 51건·격리 Chrome 10건·판독기 6개 검사가 예상과 일치했다. 이전 버전과 혼용하면 출력하지 않았다. 종료 상태가 없으면 17건을 받아도 완료로 판정하지 않았다.
+- 다음은 사용자 입력 후 네 파일 대조다. 실제 소스와 설치된 114회차는 그대로다. 보드 빌드·다운로드·잠금 확인, 공중 동작, 단독 전원 무구동 확인과 현장 여유·방호 확인이 남았다. 실물 지면 구동과 Nav2 전송은 없었다.
+
 ## 12/20 · SENSOR-LINK-118 · 대리석·카펫 지면 PI 시험 조건과 무선 기록 설계
 
 [전원·펌웨어 설계와 PC 확인 범위](../../assets/logs/sensor_design/2026-12-20_sensor_link_118/README.md) · [노면 비교표](../../assets/logs/sensor_design/2026-12-20_sensor_link_118/surfaces.csv)

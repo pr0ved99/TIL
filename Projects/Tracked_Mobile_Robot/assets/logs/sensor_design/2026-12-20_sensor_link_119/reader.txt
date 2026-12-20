@@ -1,0 +1,11 @@
+test_abort_before_first_correction (__main__.TestGround119.test_abort_before_first_correction) ... ok
+test_corruption (__main__.TestGround119.test_corruption) ... ok
+test_no_terminal (__main__.TestGround119.test_no_terminal) ... ok
+test_repeated_and_recovered (__main__.TestGround119.test_repeated_and_recovered) ... ok
+test_two_missing (__main__.TestGround119.test_two_missing) ... ok
+test_weighting_excludes_first_partial_window (__main__.TestGround119.test_weighting_excludes_first_partial_window) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.005s
+
+OK
