@@ -1,0 +1,5 @@
+index 36951 acb1578cce9e5a28484cbc27d3a23803f61a868ef96f89bae45e8e0972496f23
+esp32_wifi_link.bin 917168 cf1574b9c68a7ad22ce6be4e9d198a24d6f8a385d943fd25b787d1b90f91e6f5
+stm32_uart_mvp.elf 1520152 bf6123ae0d0992184d8b0197e984f9c40842d159054e1a01962b05ee7dbfbd9b
+ground119-air-A-lift-400cps-5s-2100ct-2736336864-1-1.json 110558 bbe42cfc246d2556a77ae4e1f9ed9eb314219a1d005f65923d90c321fc8df743
+GET / matched ESP32 BIN bytes; STM32 ELF on disk only, no flash readback.
