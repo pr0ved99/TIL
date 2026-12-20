@@ -1,0 +1,6 @@
+received,boot_id,startup_state,stm_connected,stm_stale,stm_age_ms,tel_count,stm_t_ms,state,reason,left_pwm,right_pwm,left_cps,right_cps,encoder_valid,left_count,right_count,drop,err,gyro_rx_ms,gyro_seq
+2026-12-21T01:19:20.533+09:00,1268071659,READY,True,False,50,5952,589200,DISARMED,BOOT,0,0,0,0,True,-1,-2,0,0,589255,70
+2026-12-21T01:19:21.673+09:00,1268071659,READY,True,False,91,5963,590300,FAULT,ESTOP_ACTIVE,0,0,0,0,True,-1,-2,0,0,590356,81
+2026-12-21T01:19:21.960+09:00,1268071659,READY,True,False,69,5966,590600,FAULT,ESTOP_ACTIVE,0,0,0,0,True,-1,-2,0,0,590656,84
+2026-12-21T01:19:22.234+09:00,1268071659,READY,True,False,59,5969,590900,FAULT,ESTOP_ACTIVE,0,0,0,0,True,-1,-2,0,0,590955,87
+2026-12-21T01:19:22.513+09:00,1268071659,READY,True,False,32,5972,591200,FAULT,ESTOP_ACTIVE,0,0,0,0,True,-1,-2,0,0,591256,90
