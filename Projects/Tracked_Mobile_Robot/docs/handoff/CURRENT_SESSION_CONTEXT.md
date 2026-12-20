@@ -1,5 +1,9 @@
 # Current Session Context
 
+## 12/20 · SENSOR-LINK-115 · ROOM-02 다운로드와 준비 잠금 확인
+
+사용자가 114회차 `bc5ad20d`로 두 보드를 업데이트했다. [115회차](../../assets/logs/sensor_design/2026-12-20_sensor_link_115/README.md)에서 USB만으로 새 화면과 준비 잠금을 확인했다. 다음은 공중에서 5초 전진 후 정지 판정을 확인하고 결과 화면을 유지한 채 CSV를 확보하는 단계다.
+
 ## 12/20 · SENSOR-LINK-114 · 가변 목표 PI 저장본 검사와 두 보드 빌드 완료
 
 [수정 위치와 코드](../../03_Firmware/tests/room02_pi_114/README.md) · [PC 확인 결과](../../assets/logs/sensor_design/2026-12-20_sensor_link_114/README.md)

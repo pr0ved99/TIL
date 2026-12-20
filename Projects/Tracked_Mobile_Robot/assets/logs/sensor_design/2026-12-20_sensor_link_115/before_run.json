@@ -1,0 +1,7 @@
+{
+  "when": "2026-12-20T09:34:06.338+09:00",
+  "query": "GET /api/room02.csv",
+  "status": 404,
+  "content_type": "text/html",
+  "body": "No stopped ROOM-02 record"
+}
