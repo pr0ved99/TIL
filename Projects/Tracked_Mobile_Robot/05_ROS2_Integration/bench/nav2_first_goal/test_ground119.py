@@ -1,0 +1,92 @@
+"""Synthetic operator-tab data, independent of the C harness. No network or files."""
+from copy import deepcopy
+import unittest
+
+from ground119 import metrics, recover
+
+
+def capture():
+    log = dict(version=119, surface='carpet', boot=77, session=2, sel=1, overflow=False,
+               states=[], telemetry=[[1, dict(source='STM_UART',boot_id=77)]],
+               result=dict(verified=True, phase='PASS'))
+    rows = []
+    for n in range(18):
+        if n:
+            rows.append([200+100*n,202+100*n,500,490,92,100])
+        frame = dict(kind='pv_state', boot=77, session=2, owner=2, sel=1, target=0, phase='RUNNING',
+                     index=1, level=90, sides=0, reason='', fresh=True, proposed=0,
+                     left=92, right=100, lc=500, rc=490, updates=n, ctl='PI_GROUND',
+                     goal=500, capL=0, capR=n, g=[4,100,*rows[-2:]] if n else [0,0])
+        log['states'].append([300+n*100,frame])
+    log['states'].append([2500,dict(frame,phase='PASS',index=2,level=0,proposed=90,
+                                    left=0,right=0,lc=0,rc=0)])
+    return log
+
+
+class TestGround119(unittest.TestCase):
+    def test_repeated_and_recovered(self):
+        for skip in range(1,18):
+            log = capture()
+            del log['states'][skip]
+            log['states'].insert(1,deepcopy(log['states'][1]))
+            meta, rows = recover(log)
+            self.assertEqual((meta['terminal'],len(rows)),('PASS',17))
+            self.assertEqual(metrics(rows)['cap_pct'],[0,100])
+
+    def test_two_missing(self):
+        log = capture()
+        del log['states'][5:7]
+        with self.assertRaisesRegex(ValueError,'missing row'):
+            recover(log)
+
+    def test_no_terminal(self):
+        log = capture()
+        log['states'].pop()
+        meta, rows = recover(log)
+        self.assertEqual(len(rows),17)
+        self.assertEqual(meta['terminal'],'UNCONFIRMED')
+        self.assertFalse(meta['final_zero_confirmed'])
+
+    def test_abort_before_first_correction(self):
+        log = capture()
+        log['states'] = log['states'][:1]
+        log['states'][0][1].update(phase='ABORTED',reason='no_start',sides=3,
+                                   left=0,right=0,lc=0,rc=0)
+        log['result']['phase'] = 'ABORTED'
+        meta, rows = recover(log)
+        self.assertEqual(meta['terminal'],'ABORTED')
+        self.assertEqual(metrics(rows)['cap_pct'],[None,None])
+
+    def test_corruption(self):
+        for field, value in (('phase','WAIT'),('owner',5),('sel',3),('boot',1),
+                             ('updates',18),('ctl','PI'),('goal',300),('capL',2)):
+            log = capture()
+            log['states'][5][1][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                recover(log)
+        for field, value in ((0,2000),(1,795),(2,0),(3,1000),(4,101),(5,-1)):
+            log = capture()
+            log['states'][5][1]['g'][-1][field] = value
+            with self.subTest(index=field), self.assertRaises(ValueError):
+                recover(log)
+        log = capture()
+        log['states'][-1][1]['left'] = 90
+        with self.assertRaisesRegex(ValueError,'missing final zero'):
+            recover(log)
+        log = capture()
+        log['telemetry'][0][1]['boot_id'] = 99
+        with self.assertRaisesRegex(ValueError,'other telemetry'):
+            recover(log)
+
+    def test_weighting_excludes_first_partial_window(self):
+        stats = metrics([[300,301,100,300,100,92], [400,402,450,450,91,93],
+                         [520,520,550,500,92,100]])
+        self.assertEqual(stats['window_ms'],220)
+        self.assertEqual(stats['mean_cps'],[504.545,477.273])
+        self.assertEqual(stats['mean_abs_gap_cps'],27.273)
+        self.assertEqual(stats['mae_cps'],[50.0,22.727])
+        self.assertEqual(stats['cap_pct'],[33.333,33.333])
+
+
+if __name__ == '__main__':
+    unittest.main()
