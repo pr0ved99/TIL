@@ -1,0 +1,13 @@
+test_archived_air_samples (__main__.ProposedLimits.test_archived_air_samples) ... ok
+test_archived_floor_regime (__main__.ProposedLimits.test_archived_floor_regime) ... ok
+test_bad_sample_or_direction (__main__.ProposedLimits.test_bad_sample_or_direction) ... ok
+test_early_and_late_observations (__main__.ProposedLimits.test_early_and_late_observations) ... ok
+test_equality_is_terminal (__main__.ProposedLimits.test_equality_is_terminal) ... ok
+test_fault_precedes_normal_finish (__main__.ProposedLimits.test_fault_precedes_normal_finish) ... ok
+test_just_below (__main__.ProposedLimits.test_just_below) ... ok
+test_no_replay_beyond_first_stop (__main__.ProposedLimits.test_no_replay_beyond_first_stop) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.175s
+
+OK

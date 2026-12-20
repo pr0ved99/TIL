@@ -1,0 +1,50 @@
+{
+  "mm_per_count": 0.08651282051282051,
+  "candidate_cps": 500,
+  "nominal_mm_s": 43.256410256410255,
+  "time_limit_ms": 2000,
+  "count_limit": 1100,
+  "skew_limit": 100,
+  "cps_limit": 1000,
+  "count_threshold_track_mm": 95.16410256410256,
+  "air102_replay": {
+    "0": {
+      "reason": "time_limit",
+      "ms": 2000,
+      "left": 992,
+      "right": 921
+    },
+    "100": {
+      "reason": "time_limit",
+      "ms": 2000,
+      "left": 1034,
+      "right": 960
+    }
+  },
+  "floor25": {
+    "segments": 1,
+    "forward_samples": 13,
+    "peak_cps_LR": [
+      880,
+      890
+    ],
+    "first_on_ms": 104200,
+    "first_off_ms": 105500,
+    "first_off_counts": [
+      1064,
+      1062
+    ],
+    "stable_counts": [
+      1076,
+      1074
+    ]
+  },
+  "map02": {
+    "segments": 20,
+    "forward_samples": 1496,
+    "peak_cps_LR": [
+      1140,
+      1100
+    ]
+  }
+}

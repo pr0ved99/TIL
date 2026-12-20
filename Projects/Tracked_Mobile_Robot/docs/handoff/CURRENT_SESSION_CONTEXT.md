@@ -1,5 +1,14 @@
 # Current Session Context
 
+## 12/20 · SENSOR-LINK-117 · 지면 PI 직진과 정지 시험 설계
+
+[시험안과 근거](../../assets/logs/sensor_design/2026-12-20_sensor_link_117/README.md) · [기록 양식](../../assets/logs/sensor_design/2026-12-20_sensor_link_117/record.csv)
+
+- 출발 9%·상한 10%에서 양쪽 500 CPS로 최대 2초를 제안했다. 한쪽 1,100카운트, 좌우 차이 100카운트, 한쪽 1,000 CPS 중 하나라도 도달하면 양쪽을 함께 끊는 조건이다.
+- 102회차 공중 첫 2초의 궤도 환산량은 좌 85.8·우 79.7 mm였다. 과거 지면 직진 출력은 14.4%·15%였다. 이번 출력의 지면 출발과 실제 정지 거리는 미확인이다.
+- 과거 기록과 중단 조건 PC 검사 8건 통과. 펌웨어 수정·다운로드·실물 구동은 없었다. 설치된 114회차는 공중 전용이다.
+- 다음은 배터리 단독 전원 구성과 현 배선, 평지 여유·방호, 영상과 정지 결정 시각 연결 방법을 대조한 뒤 지면 전용 모드의 변경 범위를 정하는 작업이다. 실물 Nav2 전송은 계속 차단한다.
+
 ## 12/20 · SENSOR-LINK-116 · ROOM-02 가변 목표 PI 공중 전진 1회 완료
 
 [결과와 원본](../../assets/logs/sensor_design/2026-12-20_sensor_link_116/README.md) · [실측 그래프](../../assets/logs/sensor_design/2026-12-20_sensor_link_116/tracking.pdf)
