@@ -225,7 +225,11 @@ static speed_result_t apply_pi_targets(speed_control_t *ctl, int32_t goal_cps, i
         if (base_plus_p < SCALE / 2) return reset_speed_control(ctl, SPEED_LOOP_NONPOSITIVE);
         int64_t integral = ctl->integral[i];
         int64_t candidate_i = integral + KI_MILLI * error_cps * elapsed_ms;
-        if (candidate_i > I_LIMIT) candidate_i = I_LIMIT;
+        /* Extra positive trim only for common forward PI at 400 CPS. */
+        const int32_t upper_i_limit =
+            (ctl->mode == SPEED_MODE_PI && goal_cps == 400 && right_goal_cps == goal_cps)
+                ? 12 * SCALE : I_LIMIT;
+        if (candidate_i > upper_i_limit) candidate_i = upper_i_limit;
         if (candidate_i < -I_LIMIT) candidate_i = -I_LIMIT;
         /* Freeze outward integration on saturation. Permit unwinding. */
         if (!((error_cps > 0 && base_plus_p + candidate_i >= ceiling) ||

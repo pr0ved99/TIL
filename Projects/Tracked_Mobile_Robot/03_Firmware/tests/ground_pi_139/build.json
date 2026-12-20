@@ -1,0 +1,27 @@
+{
+  "source": {
+    "file": "speed_controller.c",
+    "bytes": 16405,
+    "mtime": "2026-12-20T23:22:47+09:00",
+    "sha256": "c4dc6ec861122a6a197b0a038f9013e86d20ec7e2d8a658ef4e179678e84be16"
+  },
+  "object": {
+    "file": "speed_controller.o",
+    "bytes": 1215764,
+    "mtime": "2026-12-20T23:22:50+09:00",
+    "sha256": "690844e70649d369a93bb45d63e7d97b92181bbf4800adcbe2d9d85ef0699cad"
+  },
+  "elf": {
+    "file": "stm32_uart_mvp.elf",
+    "bytes": 1501264,
+    "mtime": "2026-12-20T23:22:50+09:00",
+    "sha256": "d97762360d13c9cb32f140847df2940c734ae47658833dbf3b98bfabda707cdf"
+  },
+  "operator_confirmed_download": true,
+  "elf_function": "apply_pi_targets",
+  "positive_i_limits": [
+    12000000,
+    10000000
+  ],
+  "device_binary_readback": false
+}
