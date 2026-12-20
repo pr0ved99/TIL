@@ -1,5 +1,13 @@
 # Current Session Context
 
+## 12/20 · SENSOR-LINK-123 · 대리석 직진 PI 저장 3건과 별도 중단 보고
+
+[실측과 누락 범위](../../assets/logs/sensor_design/2026-12-20_sensor_link_123/README.md) · [속도·출력 그래프](../../assets/logs/sensor_design/2026-12-20_sensor_link_123/marble123.pdf)
+
+- 119 빌드 `2ca83f8b`·배터리 단독·양쪽 500 CPS·최대 2초. 세션 4·9·11은 PASS 2/2, 각 17회 보정, PC 계산과 51쌍 일치. 각 1.6초 평균을 합치면 좌 475.2·우 468.5 CPS, 10% 도달은 20/102개였다.
+- 사용자가 나머지 시도에서 서로 다른 시점에 출력 관련 오류가 났다고 보고했다. 실패 파일은 없고 전체 성공률·원인·차체 직진 오차와 정지 시간은 미확인이다. 사용자가 S0 잠금·S1 OFF를 확인했다. 마지막 5건 모두 비상정지·좌우 출력과 속도 0이었다. JP5 E5V·#1 두 2핀 유지, USB 분리 상태다.
+- 카펫과 추가 구동은 보류한다. 다음은 ‘출력 불일치’의 발생 조건을 PC에서 구분하는 작업이다.
+
 ## 12/20 · SENSOR-LINK-122 · 배터리 단독 기동과 구동 준비 잠금 확인
 
 [전원과 조회 근거](../../assets/logs/sensor_design/2026-12-20_sensor_link_122/README.md) · [판독 결과](../../assets/logs/sensor_design/2026-12-20_sensor_link_122/summary.json)

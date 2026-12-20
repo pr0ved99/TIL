@@ -6,12 +6,14 @@
 
 ## 지금 확인한 범위
 
+- [123회차 대리석 직진 PI 실측](../../../assets/logs/sensor_design/2026-12-20_sensor_link_123/README.md) · [그래프](../../../assets/logs/sensor_design/2026-12-20_sensor_link_123/marble123.pdf). 저장 3건은 2초 완료, 평균 좌 475.2·우 468.5 CPS였다. 다른 시도의 출력 관련 중단 원인은 미확인이다.
+
 - [122회차 배터리 단독 연결](../../../assets/logs/sensor_design/2026-12-20_sensor_link_122/README.md). 두 보드 USB를 분리하고 E5V 구성으로 119 화면과 비상정지·준비 잠금을 확인했다. 모터 구동 없이 종료했다.
 - [121회차 공중 전진과 PC 저장](../../../assets/logs/sensor_design/2026-12-20_sensor_link_121/README.md) · [속도와 출력](../../../assets/logs/sensor_design/2026-12-20_sensor_link_121/air121.pdf). 첫 회는 중단됐고 이후 두 번은 양쪽 500 CPS로 최대 2초 전진을 완료했다. 저장한 보정 34쌍이 PC 계산과 일치했다.
 - [120회차 다운로드와 화면 잠금](../../../assets/logs/sensor_design/2026-12-20_sensor_link_120/README.md). 두 보드에 119회차를 올리고 모터 전원 분리 상태에서 공중 확인·500 CPS·2초와 준비 잠금을 확인했다.
-- [119회차 함수별 입력 안내](../../../03_Firmware/tests/ground_pi_119/README.md) · [PC 검사와 기록 판독](../../../assets/logs/sensor_design/2026-12-20_sensor_link_119/README.md). 직진 PI 500 CPS 2초 모드의 저장본과 두 보드 빌드를 확인했다. 지면 주행은 미검증이다.
-- [118회차 대리석·카펫 시험 설계](../../../assets/logs/sensor_design/2026-12-20_sensor_link_118/README.md) · [비교표](../../../assets/logs/sensor_design/2026-12-20_sensor_link_118/surfaces.csv). 각 바닥의 출발과 500 CPS 추종을 같은 조건에서 관찰한다. 배터리 단독 운용 시 종료 전에 PC로 기록을 넘기는 형식을 검토했다. 지면 실측은 아직 없다.
-- [117회차 지면 PI 직진과 정지 시험안](../../../assets/logs/sensor_design/2026-12-20_sensor_link_117/README.md). 좌우 500 CPS로 최대 2초, 출발 9%·각 10% 상한을 제안했다. 정지 결정부터 차체가 실제 멈출 때까지 영상으로 재는 방법과 양쪽 동시 중단 조건을 정했다. PC에서 과거 기록을 대조했고 전용 모드 구현과 지면 시험은 남아 있다.
+- [119회차 함수별 입력 안내](../../../03_Firmware/tests/ground_pi_119/README.md) · [PC 검사와 기록 판독](../../../assets/logs/sensor_design/2026-12-20_sensor_link_119/README.md). 직진 PI 500 CPS 2초 모드의 저장본과 두 보드 빌드를 확인했다. 이때는 지면 주행 전이었다.
+- [118회차 대리석·카펫 시험 설계](../../../assets/logs/sensor_design/2026-12-20_sensor_link_118/README.md) · [비교표](../../../assets/logs/sensor_design/2026-12-20_sensor_link_118/surfaces.csv). 각 바닥의 출발과 500 CPS 추종을 같은 조건에서 관찰한다. 배터리 단독 운용 시 종료 전에 PC로 기록을 넘기는 형식을 검토했다. 첫 대리석 실측은 123회차에 기록했다.
+- [117회차 지면 PI 직진과 정지 시험안](../../../assets/logs/sensor_design/2026-12-20_sensor_link_117/README.md). 좌우 500 CPS로 최대 2초, 출발 9%·각 10% 상한을 제안했다. 정지 결정부터 차체가 실제 멈출 때까지 영상으로 재는 방법과 양쪽 동시 중단 조건을 정했다. PC에서 과거 기록을 대조했고 이후 119회차에 전용 모드를 구현했다.
 - [116회차 가변 목표 PI 공중 실측](../../../assets/logs/sensor_design/2026-12-20_sensor_link_116/README.md) · [실측 그래프](../../../assets/logs/sensor_design/2026-12-20_sensor_link_116/tracking.pdf). 5초 전진 후 정지했다. 좌우 목표가 바뀐 뒤 첫 100 ms 구간에서 더 빠른 쪽이 바뀌었다. 오른쪽 230 CPS를 적용한 한 구간의 평균은 260 CPS였다. 경로 구간 평균 절대 오차는 좌 20.8·우 23.5 CPS다.
 - [113회차 가변 목표 PI 설계](../../../assets/logs/sensor_design/2026-12-20_sensor_link_113/README.md) · [5초 시간표와 확대도](../../../assets/logs/sensor_design/2026-12-20_sensor_link_113/profile.pdf). 준비 후 마지막 2.403초에 143~172번을 원래 시간 간격으로 읽는다. 230 CPS가 계산 시점 사이에 지나갈 수 있어 시험 완료와 저속 응답을 구분한다. 114회차에 구현하고 115회차에 다운로드와 준비 잠금을 확인했다.
 - [112회차 연속 목표 비교](../../../assets/logs/sensor_design/2026-12-20_sensor_link_112/README.md)에서 ROOM-02 도착 경로의 이동 명령 172건을 100 ms 간격으로 읽었다. 좌우 목표 변화량을 각자 ±15 CPS로 제한한다고 가정하면 최신 목표를 그대로 쓸 때보다 회전 방향 전환 요청이 200~300 ms 더 늦어진다. [계산 시작 시점 조절](../../../assets/logs/sensor_design/2026-12-20_sensor_link_112/timing.html) · [PDF](../../../assets/logs/sensor_design/2026-12-20_sensor_link_112/timing.pdf)
@@ -19,7 +21,7 @@
 - [105회차 좌우 독립 PI 실측](../../../assets/logs/sensor_design/2026-12-18_sensor_link_105/README.md)에서 왼쪽은 500 CPS, 오른쪽은 500에서 320 CPS로 낮추도록 설정했다. 공중 전진 5초 중 첫 엔코더 변화 후 2.0~4.5초 평균은 좌 500.8·우 318.4 CPS였다. 보정 47회 중 양쪽 모두 10% 상한에 닿지 않았다. [실측 그래프](../../../assets/logs/sensor_design/2026-12-18_sensor_link_105/speed105.pdf)
 - [103회차 좌우 독립 PI 모의시험](../../../assets/logs/sensor_design/2026-12-18_sensor_link_103/README.md)에서 빠른 쪽을 500 CPS로 제한했을 때 필요한 최저 목표는 오른쪽 229.56 CPS였다. 0.1초에 15 CPS씩 낮춰 좌 500·우 320을 유지하는 계산은 12개 조건 모두 측정 자료 범위에 머물렀다. 우 230으로 낮추는 계산에는 동시 구동의 저속 자료가 부족했다. [경로와 감속 그래프](../../../assets/logs/sensor_design/2026-12-18_sensor_link_103/forward103.pdf)
 - [102회차 전진 PI 500 CPS 실측](../../../assets/logs/sensor_design/2026-12-18_sensor_link_102/README.md)에서 [101회차 소스](../../../assets/logs/sensor_design/2026-12-18_sensor_link_101/README.md)의 5초 시험을 완료했다. 가운데 4초 평균은 좌 507.5·우 500.25 CPS였고 47회 중 10% 도달은 좌 0회·우 1회였다. 공중에서 양쪽 목표가 같은 전진 1회다.
-- [100회차 공중 전진 실측](../../../assets/logs/sensor_design/2026-12-18_sensor_link_100/README.md)에서 [99회차](../../../docs/progress/2026-12-18_progress.md)의 12% 양쪽 전진 5초 요청을 완료했다. 가운데 4초 평균은 좌 856.25·우 698.25 CPS였다. 같은 구간의 100 ms별 최솟값은 좌 810·우 620 CPS였다. 양쪽 모두 후보 속도 500 CPS를 넘었다. 고정 출력에서의 속도를 측정한 회차다. 500 CPS를 목표로 둔 공중 PI 결과는 위의 102회차에서 확인했고, 지면에서 부하가 걸린 상태의 응답은 아직 측정하지 않았다.
+- [100회차 공중 전진 실측](../../../assets/logs/sensor_design/2026-12-18_sensor_link_100/README.md)에서 [99회차](../../../docs/progress/2026-12-18_progress.md)의 12% 양쪽 전진 5초 요청을 완료했다. 가운데 4초 평균은 좌 856.25·우 698.25 CPS였다. 같은 구간의 100 ms별 최솟값은 좌 810·우 620 CPS였다. 양쪽 모두 후보 속도 500 CPS를 넘었다. 고정 출력에서의 속도를 측정한 회차다. 500 CPS를 목표로 둔 공중 PI 결과는 위의 102회차에서 확인했고, 지면 측정은 123회차를 참고한다.
 - [98회차 공중 전진](../../../assets/logs/sensor_design/2026-12-18_sensor_link_98/README.md)에서 양쪽 12%를 1초 요청했다. 후반 0.5초는 좌 870·우 562 CPS였다. [97회차 설치판](../../../assets/logs/sensor_design/2026-12-18_sensor_link_97/README.md)의 12% 메뉴는 양쪽 전진에만 쓴다. 전류와 지면 속도는 미측정이다.
 - [95회차 좌우 독립 PI 계산](../../../assets/logs/sensor_design/2026-12-17_sensor_link_95/README.md)은 저장된 명령을 PC에서 재생했다. 좌우 목표가 다른 172개에서 회전 방향을 유지했다. 첫 99개를 받은 뒤 7.977초에 느린 쪽이 설정한 범위 아래로 내려가 모의 출력을 껐다. [목표와 모의 응답 그래프](../../../assets/logs/sensor_design/2026-12-17_sensor_link_95/pair_pi_95_ko.pdf)
 - [89회차 실시간 연결](../../../assets/logs/sensor_design/2026-12-17_sensor_link_89/README.md)에서 ROOM-02 목표에 도착했고 가상 차체의 위치 오차는 2.82 cm였다. 도중 취소와 PC 중단 조건 5개에서 모의 출력이 0으로 돌아왔다. 별도 파이프로 받은 명령을 모의 수신기가 처리했고 Gazebo는 기존 속도 명령으로 움직였다. [도착 경로와 좌우 속도](../../../assets/logs/sensor_design/2026-12-17_sensor_link_89/nav2_89_ko.pdf)
@@ -28,13 +30,13 @@
 - [29회차](../../../assets/logs/sensor_design/2026-12-14_sensor_link_29/README.md)에서 가상 로봇은 중앙 목표에 3회 모두 도착했다. 평균 오차 2.85 cm는 가상 차체 중심 기준이다. 실제 출발 위치와 목표는 새로 잡는다.
 - [30회차](../../../assets/logs/sensor_design/2026-12-14_sensor_link_30/README.md)의 도착 1회와 취소 6회를 [31회차 PC 수신기](../../../assets/logs/sensor_design/2026-12-14_sensor_link_31/README.md)로 재생했다. 이동 입력 844개에서 명령 530개가 나왔다. 7회 모두 마지막에 DISARMED와 좌우 출력 0을 확인했다. 변환·수신 CSV 14개가 보관본과 바이트 단위로 일치했다.
 - [도착 주행](../../../assets/logs/sensor_design/2026-12-14_sensor_link_31/results/arrival/conversion.csv)의 명령 169개 모두 좌우 이론 목표 속도가 달랐다. 첫 명령은 왼쪽 33.835, 오른쪽 36.165 mm/s였다. [70회차 빌드](../../../docs/verification/57_Speed_Control_Build_2026-12-17_ko.md)는 공통 목표 하나를 받아 좌우 출력을 따로 보정한다. Nav2가 요청하는 방향 보정을 살리려면 양쪽 목표 속도를 독립적으로 다룰 수 있어야 한다.
-- 마지막으로 확인한 설치판은 공중 시험용이다. [ESP32](../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c)의 `preview_command_locked`는 일반 주행 요청에 `PREVIEW_ONLY`를 반환한다. [STM32](../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c)의 `preview_intercept`도 시험 절차 밖의 일반 주행을 차단한다. 위 PC 수신기는 일반 명령 처리 모듈을 분리해 실행한다. 실시간 ROS 명령을 실제 보드로 전송하는 경로는 여전히 닫혀 있다.
+- 119 설치판은 제한된 2초 전진 시험용이다. [ESP32](../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c)의 `preview_command_locked`는 일반 주행 요청에 `PREVIEW_ONLY`를 반환한다. [STM32](../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c)의 `preview_intercept`도 시험 절차 밖의 일반 주행을 차단한다. 위 PC 수신기는 일반 명령 처리 모듈을 분리해 실행한다. 실시간 ROS 명령을 실제 보드로 전송하는 경로는 여전히 닫혀 있다.
 
 ## 진행 순서
 
 [목표 지점 선정 기준과 기록 양식](goal_selection.md) · 후보마다 필요한 동작과 성공 기준을 미리 정하고 Gazebo에서 실제 발생한 명령을 확인한다. 89회차의 한 경로에서 빠진 왼쪽 저속·후진·제자리 회전 등은 따로 구분한다.
 
-1. **지면 시험 전 준비**　배터리 단독 무구동 연결을 확인했다. 다음은 대리석에서 차체 외곽 여유·이탈 방호와 이동 경로 밖 S0 접근을 확인한 후 500 CPS·최대 2초 직진을 검토한다. 카펫은 별도로 확인한다. 이번에는 촬영을 생략한다. 종료 시 양쪽 출력·속도 0과 차체의 실제 정지를 확인한다. 영상 동기화와 실제 정지 시간·거리 측정은 후속 시험으로 미룬다. 실물 Nav2 전송은 계속 차단한다.
+1. **대리석 중단 원인 확인**　저장한 완료 기록과 실패 보고를 구분한다. 같은 오류 문구를 만드는 조건을 PC에서 먼저 확인한다. 카펫 시험과 출력·시간 상한 변경은 보류한다. 영상과 실제 정지 시간·거리 측정은 후속 시험으로 미룬다. 실물 Nav2 전송은 계속 차단한다.
 2. **실물 주행 준비**　PCB 조립·전원·채널과 배선 확인을 병행한다. 실제 제어 경로의 속도 응답과 정지 동작, ROOM-02 위치 추정과 센서 시각, 시뮬레이션 수용 조건을 확인한다. 신발장 단차 5 cm는 높이이고 표시한 가림막과 실제 바닥 경계는 다를 수 있다. 경계를 확인하고 감독하에 제한 구역에서 저속 수동 주행으로 실제 정지 거리를 측정한다.
 3. **첫 실물 도착**　정지 여유가 확보된 평지에서 거울과 단차를 피해 회전이 적은 짧은 경로를 고른다. 출발 전에 도착 허용 오차와 중단 조건을 정한다. Nav2 성공 상태, 실제 차체의 목표 오차, 좌우 출력·속도 0과 실제 정지를 함께 남긴다. 이후 취소·장애물·신호 유실을 포함한 정식 시연으로 확장한다.
 
