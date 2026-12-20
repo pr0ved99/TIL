@@ -5,15 +5,21 @@
 #include <stdint.h>
 #include <stddef.h>
 
-/* The tag is canonical. SELECT, START, KEEP, echo and reports must agree. */
+/* Both boards and the page use the same permitted pivot profile. */
+#define GROUND_TURN_CPS 400
+#define GROUND_TURN_SECONDS 5
 typedef struct {
     unsigned seconds;
     int cps;
     unsigned limit;
+    char turn; /* 0 straight, A counterclockwise, D clockwise */
 } ground_profile_t;
 
-#define GROUND_TRIAL_TAG "G%u,%d,%u,"
-#define GROUND_TRIAL_ARGS(p) (p).seconds, (p).cps, (p).limit
+/* Keep G5,... unchanged. One damaged turn letter must not swap directions. */
+#define GROUND_TRIAL_TAG "G%s%u,%d,%u,"
+#define GROUND_TRIAL_ARGS(p) \
+    ((p).turn == 'A' ? "AA" : (p).turn == 'D' ? "DD" : (p).turn ? "XX" : ""), \
+    (p).seconds, (p).cps, (p).limit
 enum {
     GROUND_FIRST_MS = 300U, GROUND_PERIOD_MS = 100U,
     GROUND_LAST_WINDOW_MS = 120U, GROUND_MAX_SECONDS = 5U,
@@ -57,12 +63,20 @@ static inline unsigned ground_count_limit(unsigned seconds, int goal)
 
 static inline bool ground_valid(ground_profile_t p)
 {
+    if (p.turn && ((p.turn != 'A' && p.turn != 'D') ||
+                   p.seconds != GROUND_TURN_SECONDS || p.cps != GROUND_TURN_CPS))
+        return false;
     return p.limit > 0 && p.limit <= ground_count_limit(p.seconds, p.cps);
+}
+
+static inline int ground_sign(ground_profile_t p, unsigned side)
+{
+    return (p.turn == 'A' && side == 0U) || (p.turn == 'D' && side == 1U) ? -1 : 1;
 }
 
 static inline bool ground_same(ground_profile_t a, ground_profile_t b)
 {
-    return a.seconds == b.seconds && a.cps == b.cps && a.limit == b.limit;
+    return a.turn == b.turn && a.seconds == b.seconds && a.cps == b.cps && a.limit == b.limit;
 }
 
 static inline unsigned ground_ms(ground_profile_t p)
@@ -99,10 +113,15 @@ static inline const char *ground_prefix(const char *line, ground_profile_t *out)
     *out = (ground_profile_t){0};
     if (*line != 'G') return line;
     ++line;
+    char turn = 0;
+    if (*line == 'A' || *line == 'D') {
+        turn = *line++;
+        if (*line++ != turn) return NULL;
+    }
     unsigned seconds, cps, limit;
     if (!ground_field(&line, &seconds) || !ground_field(&line, &cps) ||
         !ground_field(&line, &limit)) return NULL;
-    const ground_profile_t p = {seconds, (int)cps, limit};
+    const ground_profile_t p = {seconds, (int)cps, limit, turn};
     if (!ground_valid(p)) return NULL;
     *out = p;
     return line;

@@ -17,7 +17,8 @@ static bool speed_output_matches(const stm_telemetry_t *t)
 static bool accept_speed_report(const char *line, uint32_t tick_ms)
 {
     int32_t left_cps, right_cps, left_permille, right_permille;
-    int direction = dp.plan.direction;
+    const int ls = ground_sign(dp.plan.ground, 0);
+    const int rs = ground_sign(dp.plan.ground, 1);
     if (dp.corrections && !dp.witnessed) return false;
     if (dp.phase != DP_KEEP1 || dp.points != 1U || dp.failure ||
         tick_ms - dp.point_tick < GROUND_FIRST_MS || tick_ms - dp.point_tick >= ground_ms(dp.plan.ground) ||
@@ -25,14 +26,15 @@ static bool accept_speed_report(const char *line, uint32_t tick_ms)
         (dp.corrections && (tick_ms - dp.correction_ms < 100U || tick_ms - dp.correction_ms > 120U)) ||
         !stm_parse_i32_field(line,"lc=",&left_cps) || !stm_parse_i32_field(line,"rc=",&right_cps) ||
         !stm_parse_i32_field(line,"lp=",&left_permille) || !stm_parse_i32_field(line,"rp=",&right_permille) ||
-        (direction > 0 ? (left_cps <= 0 || right_cps <= 0 || left_permille <= 0 || right_permille <= 0)
-                 : (left_cps >= 0 || right_cps >= 0 || left_permille >= 0 || right_permille >= 0)) ||
-        left_permille < -100 || left_permille > 100 || right_permille < -100 || right_permille > 100) return false;
+        left_cps <= -1000 || left_cps >= 1000 || right_cps <= -1000 || right_cps >= 1000 ||
+        left_permille < -100 || left_permille > 100 || right_permille < -100 || right_permille > 100 ||
+        ls * left_cps <= 0 || rs * right_cps <= 0 ||
+        ls * left_permille <= 0 || rs * right_permille <= 0) return false;
     char canonical[128];
     int n;
     const uint32_t elapsed_ms = tick_ms - dp.first_pwm_ms;
     uint32_t applied_ms;
-    if (dp.plan.ctl != SPEED_MODE_PI || !ground_valid(dp.plan.ground) || left_cps >= 1000 || right_cps >= 1000 ||
+    if (dp.plan.ctl != SPEED_MODE_PI || !ground_valid(dp.plan.ground) ||
         elapsed_ms >= ground_ms(dp.plan.ground) || dp.corrections >= ground_report_limit(dp.plan.ground) ||
         dp.corrections >= sizeof dp.rows / sizeof dp.rows[0] ||
         !stm_parse_u32_field(line, "at=", &applied_ms) ||
@@ -44,9 +46,10 @@ static bool accept_speed_report(const char *line, uint32_t tick_ms)
     if (n <= 0 || (size_t)n >= sizeof canonical || strcmp(line, canonical)) return false;
     dp.rows[dp.corrections] = (room_row_t){left_cps, right_cps, (uint16_t)elapsed_ms,
         (uint16_t)(applied_ms-dp.first_pwm_ms),
-        (uint16_t)dp.plan.ground.cps, (uint16_t)dp.plan.ground.cps, 0, (uint8_t)left_permille, (uint8_t)right_permille};
-    dp.previous_left_permille = dp.corrections ? dp.left_permille : dp.point_value;
-    dp.previous_right_permille = dp.corrections ? dp.right_permille : dp.point_value;
+        (int16_t)(ls * dp.plan.ground.cps), (int16_t)(rs * dp.plan.ground.cps),
+        0, (int8_t)left_permille, (int8_t)right_permille};
+    dp.previous_left_permille = dp.corrections ? dp.left_permille : ls * dp.point_value;
+    dp.previous_right_permille = dp.corrections ? dp.right_permille : rs * dp.point_value;
     dp.left_cps = left_cps;
     dp.right_cps = right_cps;
     dp.left_permille = left_permille;
@@ -54,8 +57,8 @@ static bool accept_speed_report(const char *line, uint32_t tick_ms)
     dp.correction_ms = tick_ms;
     dp.witnessed = false;
     /* Count accepted DRIVE reports once, regardless of browser refresh rate. */
-    if (left_permille == 100) ++dp.cap_left;
-    if (right_permille == 100) ++dp.cap_right;
+    if (ls * left_permille == 100) ++dp.cap_left;
+    if (rs * right_permille == 100) ++dp.cap_right;
     ++dp.corrections;
     return true;
 }
@@ -180,8 +183,12 @@ static bool bench_output_matches(const stm_telemetry_t *t, int level)
     switch (dp.plan.target) {
     case DP_LEFT: return t->left_pwm==level && !t->right_pwm && !t->right_cps;
     case DP_RIGHT: return t->right_pwm==level && !t->left_pwm && !t->left_cps;
-    case DP_BOTH: return t->left_pwm == level &&
-                         t->right_pwm == (tracks_opposed(dp.plan.track_pair) ? -level : level);
+    case DP_BOTH:
+        if (dp.plan.ground.turn)
+            return t->left_pwm == ground_sign(dp.plan.ground, 0) * level &&
+                   t->right_pwm == ground_sign(dp.plan.ground, 1) * level;
+        return t->left_pwm == level &&
+               t->right_pwm == (tracks_opposed(dp.plan.track_pair) ? -level : level);
     default: return false;
     }
 }

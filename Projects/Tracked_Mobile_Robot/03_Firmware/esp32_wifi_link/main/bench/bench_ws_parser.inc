@@ -26,15 +26,21 @@ static bool take_u32_field(const char **cursor, const char *name, uint32_t *valu
 static bool parse_ground_selection(const char **cursor, dp_plan_t *plan)
 {
     uint32_t goal_cps, seconds, limit;
-    if (!take_u32_field(cursor, ",d=F,cps=", &goal_cps) || goal_cps > INT32_MAX ||
+    char turn = 0;
+    if (take_literal(cursor, ",d=A")) turn = 'A';
+    else if (take_literal(cursor, ",d=D")) turn = 'D';
+    else if (!take_literal(cursor, ",d=F")) return false;
+
+    const char *label = turn == 'A' ? "PI_LEFT" : turn == 'D' ? "PI_RIGHT" : BENCH_PI_LABEL;
+    if (!take_u32_field(cursor, ",cps=", &goal_cps) || goal_cps > INT32_MAX ||
         !take_u32_field(cursor, ",sec=", &seconds) ||
         !take_u32_field(cursor, ",limit=", &limit) ||
-        !take_literal(cursor, ",start=90,ctl=" BENCH_PI_LABEL)) return false;
+        !take_literal(cursor, ",start=90,ctl=") || !take_literal(cursor, label)) return false;
 
     *plan = (dp_plan_t){
         .mode = DP_DOWN, .target = DP_BOTH, .direction = 1,
         .low = 90, .high = 90, .step = 1, .ctl = SPEED_MODE_PI,
-        .ground = {.cps = (int)goal_cps, .seconds = seconds, .limit = limit}
+        .ground = {.cps = (int)goal_cps, .seconds = seconds, .limit = limit, .turn = turn}
     };
     return bench_plan_valid(*plan);
 }

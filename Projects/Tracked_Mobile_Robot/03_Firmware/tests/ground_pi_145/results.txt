@@ -1,4 +1,4 @@
-PASS 23 guide blocks, 7 source digests, mode: temporary
+PASS 23 guide blocks, 7 source digests, mode: saved
 match300 300 2 1100 PASS  17
 match400 400 2 1100 PASS  17
 equal 500 2 1100 PASS  17

@@ -991,10 +991,14 @@ void uart_mvp_speed_snapshot(uint32_t sample, uint32_t tim3, uint32_t tim5)
     encoder_clocks = (speed_clock_t){tim3, tim5};
 }
 
+/* Freeze the physical direction at SELECT through the terminal reply. */
+static ground_profile_t trial_profile;
+
 static inline int16_t expected_track_pwm(const duty_trial_t *t, const speed_trial_t *s, unsigned side)
 {
-    if (s->tracking) return s->loop.result.pm[side];
-    int16_t level = duty_output(t->plan.target, side, t->request);
+    const int16_t level = s->tracking ? s->loop.result.pm[side] :
+                          duty_output(t->plan.target, side, t->request);
+    if (s->enabled) return (int16_t)(ground_sign(trial_profile, side) * level);
     return side == 1U ? right_track_pwm(level) : level;
 }
 static void preview_close(void)
@@ -1046,8 +1050,19 @@ static duty_input_t preview_input(uint32_t now)
                  s_encoder_sample.arm_seq == preview.arm,
         .permitted = preview_live(now)
     };
-    /* Keep TEL physical. Only the private comparison sample uses the left axis. */
-    if (tracks_opposed(preview.track_pair)) {
+    /* Only normalize the controller's private sample. Wrong-way motion
+     * remains negative. TEL, DRIVE and the stored encoder sample stay physical. */
+    if (speed.enabled && trial_profile.turn) {
+        const unsigned i = ground_sign(trial_profile, 0) < 0 ? 0U : 1U;
+        if (!ground_valid(trial_profile) || sample.count[i] == INT64_MIN ||
+            sample.cps[i] == INT32_MIN || sample.applied[i] < -100 || sample.applied[i] > 100) {
+            sample.valid = false;
+        } else {
+            sample.count[i] = -sample.count[i];
+            sample.cps[i] = -sample.cps[i];
+            sample.applied[i] = (int16_t)-sample.applied[i];
+        }
+    } else if (tracks_opposed(preview.track_pair)) {
         if (sample.count[1] == INT64_MIN || sample.cps[1] == INT32_MIN ||
             sample.applied[1] < -90 || sample.applied[1] > 90) {
             sample.valid = false;
@@ -1060,9 +1075,7 @@ static duty_input_t preview_input(uint32_t now)
     return sample;
 }
 
-/* A successful SELECT freezes the profile through the terminal reply.
- * preview_close clears the active speed loop before that reply is sent. */
-static ground_profile_t trial_profile;
+/* Keep the report count available after preview_close clears the loop. */
 static unsigned speed_report_count;
 
 static void send_trial_reply(const char *fmt, ...)
@@ -1140,12 +1153,18 @@ enum { OUTPUT_FAULT_CHECK = 1, OUTPUT_FAULT_RANGE, OUTPUT_FAULT_TIME, OUTPUT_FAU
 static void abort_on_output_fault(unsigned site, int16_t left, int16_t right,
                             const duty_input_t *before, uint32_t now)
 {
+    /* The diagnostic uses the physical PWM just before the attempted update. */
+    int applied[2] = {before->applied[0], before->applied[1]};
+    for (unsigned i = 0; i < 2; ++i) {
+        if (applied[i] >= -100 && applied[i] <= 100)
+            applied[i] *= ground_sign(trial_profile, i);
+    }
     preview_close();
     send_trial_reply("DUTY_ABORT,arm=%lu,seq=%lu,code=%u,sides=0,t_ms=%lu,"
             "site=%u,ql=%d,qr=%d,al=%d,ar=%d\n",
             (unsigned long)preview.arm, (unsigned long)preview.seq,
             (unsigned)DUTY_OUTPUT, (unsigned long)now, site,
-            (int)left, (int)right, (int)before->applied[0], (int)before->applied[1]);
+            (int)left, (int)right, applied[0], applied[1]);
 }
 
 static void bench_fault(duty_reason_t reason, unsigned sides, uint32_t now)
@@ -1409,7 +1428,8 @@ static bool apply_motor_output(duty_trial_t next, speed_trial_t proposed, uint32
                   proposed.loop.result.status == SPEED_LOOP_COMPUTED;
     if (update) proposed.window_sample = s_encoder_sample;
     if (speed.waiting_keep && proposed.tracking &&
-        (speed.loop.last.cps[0] != s_left_cps || speed.loop.last.cps[1] != s_right_cps)) {
+        (speed.loop.last.cps[0] != (int64_t)s_left_cps * ground_sign(trial_profile, 0) ||
+         speed.loop.last.cps[1] != (int64_t)s_right_cps * ground_sign(trial_profile, 1))) {
         bench_fault(DUTY_SAMPLE, 0U, now);
         return false;
     }
@@ -1468,8 +1488,10 @@ static bool apply_motor_output(duty_trial_t next, speed_trial_t proposed, uint32
             bench_fault(why, sides, tick);
             return false;
         }
-        if (next.phase != DUTY_RUN || left <= 0 || right <= 0 ||
-            left > 100 || right > 100) {
+        const int along_left = ground_sign(trial_profile, 0) * left;
+        const int along_right = ground_sign(trial_profile, 1) * right;
+        if (next.phase != DUTY_RUN || !ground_valid(trial_profile) ||
+            along_left <= 0 || along_left > 100 || along_right <= 0 || along_right > 100) {
             abort_on_output_fault(OUTPUT_FAULT_RANGE, left, right, &check, tick);
             return false;
         }

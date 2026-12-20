@@ -1,0 +1,11 @@
+SENSOR-LINK-145  2026-12-21 KST
+PC 파일 확인. 아래 해시는 보드의 플래시를 읽어서 계산한 값이 아니다.
+
+STM32  stm32_uart_mvp/Debug/stm32_uart_mvp.elf
+01:06:56  1506516 bytes  SHA256 395558ae23eae5c59d359773669b4740d8e5c3e11e17fc49843aaa1293f0fc09
+ELF에서 ground_sign, GROUND_TURN_CPS 400, GROUND_TURN_SECONDS 5 및 G%s%u,%d,%u,DUTY_KEEP, 확인.
+
+ESP32  esp32_wifi_link/build/esp32_wifi_link.bin
+01:07:14  907168 bytes  SHA256 691a0ffdd65b27a36e88fb452ffdacf69dabed9eff38b4b0b6229fc2420da07a
+서빙된 HTML 전체가 BIN 안에 연속으로 존재한다. SENSOR-LINK 145, PI_LEFT, PI_RIGHT 포함.
+HTML  29678 bytes  SHA256 7d3ad006fd07406355b74001f2ca71f3d56a9b1d8578b0ccc9417851fe8bef34

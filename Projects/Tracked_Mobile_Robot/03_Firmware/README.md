@@ -1,8 +1,8 @@
 # 펌웨어 앱과 검사 안내
 
-## 12/21 · SENSOR-LINK-145 · 제자리 회전 PI 입력 준비
+## 12/21 · SENSOR-LINK-145 · 제자리 회전 PI 반영 · 두 보드 빌드 파일 대조
 
-[7개 파일의 함수별 교체 안내](tests/ground_pi_145/README.md) · [모의 검사와 각도 판독](../assets/logs/sensor_design/2026-12-21_sensor_link_145/README.md). 직진 PI에 좌우 방향을 따로 적용하는 후보를 PC에서 확인했다. 실제 소스 입력과 두 보드 빌드·설치·실측은 남아 있다.
+[7개 파일의 함수별 교체 안내](tests/ground_pi_145/README.md) · [모의 검사와 각도 판독](../assets/logs/sensor_design/2026-12-21_sensor_link_145/README.md). 직진 PI에 좌우 방향을 따로 적용하는 코드를 반영하고 PC에서 저장본을 검사했다. STM32 실행 파일에 회전 코드가 있고 ESP32가 제공한 145 화면이 빌드 파일과 일치했다. STM32 설치판은 화면만으로 구분할 수 없다.
 
 ## 12/20 · 직진 PI 펌웨어 구조와 수정 위치
 
@@ -102,6 +102,6 @@ UART 탈거·보드 탈거나 다음 연결 상태는 추정하지 않는다. �
 
 ## 다음 작업
 
-[현재 인수인계](../docs/handoff/CURRENT_SESSION_CONTEXT.md)에 따라 사용자 입력 후 145회차 파일과 검사 결과를 대조한다. [기능과 검증 실습](../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/README.md)에서 두 UART의 역할을 먼저 확인할 수 있다.
+[현재 인수인계](../docs/handoff/CURRENT_SESSION_CONTEXT.md)에 따라 146회차에서 모터 전원을 분리한 상태의 S0 입력과 준비 잠금을 확인한 뒤 공중에서 한 방향씩 측정한다. [기능과 검증 실습](../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/README.md)에서 두 UART의 역할을 먼저 확인할 수 있다.
 
 코드/배선 변경이나 실패가 없는 완료 시험은 반복하지 않는다.

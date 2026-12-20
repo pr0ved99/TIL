@@ -142,9 +142,10 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
         else len+=more-1;
     }
     if (preview_owner.plan.ground.cps && len>0 && (size_t)len<size) {
+        const ground_profile_t p = preview_owner.plan.ground;
         int more=snprintf(dst+len-1,size-(size_t)len+1,
-            ",\"seconds\":%u,\"goal\":%d,\"limit\":%u,\"updates\":%u,\"ctl\":\"%s\"}",
-            GROUND_TRIAL_ARGS(preview_owner.plan.ground),
+            ",\"motion\":\"%c\",\"seconds\":%u,\"goal\":%d,\"limit\":%u,\"updates\":%u,\"ctl\":\"%s\"}",
+            p.turn ? p.turn : 'W', p.seconds, p.cps, p.limit,
             pv_public.corrections,bench_mode_label(preview_owner.plan.ctl));
         if (more<=0 || (size_t)more>=size-(size_t)len+1) len=-1;
         else len+=more-1;
@@ -163,9 +164,9 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
                 room_row_t r = dp.rows[i];
                 room = size - (size_t)len + 2U;
                 more = snprintf(dst + len - 2, room,
-                    ",[%u,%u,%" PRIi32 ",%" PRIi32 ",%u,%u]]}",
+                    ",[%u,%u,%" PRIi32 ",%" PRIi32 ",%d,%d]]}",
                     (unsigned)r.ms, (unsigned)r.applied, r.lc, r.rc,
-                    (unsigned)r.lp, (unsigned)r.rp);
+                    (int)r.lp, (int)r.rp);
                 if (more <= 0 || (size_t)more >= room) len = -1;
                 else len += more - 2;
             }
@@ -225,10 +226,10 @@ static esp_err_t room_csv_get(httpd_req_t *req)
         char line[160];
         int n = snprintf(line, sizeof line,
             "%" PRIu32 ",%" PRIu32 ",%" PRIu32 ",%" PRIu32 ",%s,%" PRIu32
-            ",%u,%u,%u,%u,%u,%u,%u,%" PRIi32 ",%" PRIi32 ",%u,%u\n",
+            ",%u,%u,%u,%u,%u,%d,%d,%" PRIi32 ",%" PRIi32 ",%d,%d\n",
             s_boot_id, session, sel, arm, pass ? "PASS" : "ABORTED", first, count, i+1U,
-            (unsigned)r.ms, (unsigned)r.applied, (unsigned)r.source, (unsigned)r.left,
-            (unsigned)r.right, r.lc, r.rc, (unsigned)r.lp, (unsigned)r.rp);
+            (unsigned)r.ms, (unsigned)r.applied, (unsigned)r.source, (int)r.left,
+            (int)r.right, r.lc, r.rc, (int)r.lp, (int)r.rp);
         if (n<=0 || (size_t)n>=sizeof line ||
             httpd_resp_send_chunk(req, line, n) != ESP_OK) return ESP_FAIL;
     }

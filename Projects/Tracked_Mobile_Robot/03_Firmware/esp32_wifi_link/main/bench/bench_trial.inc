@@ -6,8 +6,10 @@ typedef enum {
 
 typedef struct {
     int32_t lc, rc;
-    uint16_t ms, applied, left, right;
-    uint8_t source, lp, rp;
+    uint16_t ms, applied;
+    int16_t left, right;
+    uint8_t source;
+    int8_t lp, rp;
 } room_row_t;
 
 static struct {
