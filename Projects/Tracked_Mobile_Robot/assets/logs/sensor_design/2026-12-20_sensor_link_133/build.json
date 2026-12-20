@@ -1,0 +1,38 @@
+{
+  "operator_confirmed_build_and_download": true,
+  "stm32": {
+    "name": "stm32_uart_mvp.elf",
+    "mtime": "2026-12-20T20:29:05+09:00",
+    "size": 1499984,
+    "sha256": "92443767a522866c96fc8dbaf538fd8bcdc1c850971ed068ca8eb781f10989ee",
+    "present": [
+      "G%u,%d,%u,DUTY_KEEP,seq=%lu,arm=%lu",
+      "ground_count_limit",
+      "ground_prefix",
+      "ground_valid"
+    ]
+  },
+  "esp32": {
+    "name": "esp32_wifi_link.bin",
+    "mtime": "2026-12-20T20:29:26+09:00",
+    "size": 905424,
+    "sha256": "b0acea15f40312f3d766274fd48aa362dd219f5a06245eb16fe1aa0ecc22f4e9",
+    "present": [
+      "G%u,%d,%u,%s",
+      "SENSOR-LINK 133",
+      "BV,GROUND",
+      "times.set(2,[1100,0])",
+      "times.set(5,[100,5])"
+    ],
+    "served_page": {
+      "when": "2026-12-20T20:31:47.756+09:00",
+      "page_bytes": 28512,
+      "version": [
+        "133"
+      ],
+      "page_sha256": "a354a9c3ead5f3953be64d19db6fb8ef19202312badeaaf6b274928fb216f34e",
+      "matches_133_build": true,
+      "ground": true
+    }
+  }
+}

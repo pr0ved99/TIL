@@ -1,6 +1,7 @@
 #include "main.h"
 #if TMR_DUTY_BENCH_ENABLED
 #include "speed_controller.h"
+#include "../../../shared/ground_pi.h"
 #include <stddef.h>
 
 /* Times follow the existing duty_trial guard. This is not a startup controller. */
@@ -23,13 +24,11 @@ static int32_t base_milli(int32_t target)
 {
     switch (target) {
     case  280: return 66323;
-    case  300: return 68349;
     case  320: return 70376;
-    case  500: return 90000;
     case -280: return 68228;
     case -300: return 70531;
     case -320: return 72833;
-    default: return 0;
+    default: return ground_base_milli(target);
     }
 }
 
@@ -244,7 +243,7 @@ speed_result_t update_speed_control(speed_loop_t *loop, speed_control_t *ctl, in
 {
     if (!loop) return reset_speed_control(ctl, SPEED_LOOP_CONFIG);
     if (!ctl || !speed_mode_name(ctl->mode) || ctl->mode == SPEED_MODE_ROOM || split_minimum_cps(ctl->mode) ||
-        (goal == 500 && ctl->mode != SPEED_MODE_PI) ||
+        (goal > 320 && ctl->mode != SPEED_MODE_PI) ||
         loop->config.kp_milli != speed_kp_milli(ctl->mode))
         return loop->result = reset_speed_control(ctl, SPEED_LOOP_CONFIG);
 

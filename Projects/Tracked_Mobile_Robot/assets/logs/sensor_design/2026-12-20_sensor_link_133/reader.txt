@@ -1,0 +1,16 @@
+test_abort_before_first_correction (test_ground119.TestGround119.test_abort_before_first_correction) ... ok
+test_corruption (test_ground119.TestGround119.test_corruption) ... ok
+test_goal_identity (test_ground119.TestGround119.test_goal_identity) ... ok
+test_no_terminal (test_ground119.TestGround119.test_no_terminal) ... ok
+test_profile_mismatch (test_ground119.TestGround119.test_profile_mismatch) ... ok
+test_profiles (test_ground119.TestGround119.test_profiles) ... ok
+test_repeated_and_recovered (test_ground119.TestGround119.test_repeated_and_recovered) ... ok
+test_selected_speed (test_ground119.TestGround119.test_selected_speed) ... ok
+test_short_capture_cannot_pass_as_long (test_ground119.TestGround119.test_short_capture_cannot_pass_as_long) ... ok
+test_two_missing (test_ground119.TestGround119.test_two_missing) ... ok
+test_weighting_excludes_first_partial_window (test_ground119.TestGround119.test_weighting_excludes_first_partial_window) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.012s
+
+OK

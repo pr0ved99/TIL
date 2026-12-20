@@ -1,0 +1,10 @@
+// Forward PI settings shared by both boards, the browser and the offline reader.
+// GROUND_SPEED(target CPS, feedforward in 0.001 permille)
+GROUND_SPEED(300, 68349)
+GROUND_SPEED(400, 79098)
+GROUND_SPEED(500, 90000)
+
+// GROUND_TIME(seconds, fixed counts, counts per CPS)
+// Stop both tracks if either reaches fixed counts + target CPS * counts per CPS.
+GROUND_TIME(2, 1100, 0)
+GROUND_TIME(5, 100, 5)

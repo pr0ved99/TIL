@@ -1,5 +1,12 @@
 # Current Session Context
 
+## 12/20 · SENSOR-LINK-133 · 직진 PI 조건 통합과 PC 검사
+
+[설정 방법과 함수 연결](../../03_Firmware/tests/ground_pi_133/README.md) · [화면과 검증 기록](../../assets/logs/sensor_design/2026-12-20_sensor_link_133/README.md)
+
+- 사용자 위임으로 STM32·ESP32와 PC 판독기를 수정했다. 300/400/500 CPS, 2/5초, 궤도별 누적 카운트 한도를 화면에서 선택한다. 2초는 최대 1,100, 5초는 목표 CPS × 5 + 100을 후보 상한으로 정했다. PWM 10% 및 기존 좌우 차이·속도·통신 중단 조건은 유지했다.
+- PC 가상 장치 80건, Chrome 13건, 판독기 11건과 기존 파일 26건을 확인했다. 사용자가 두 보드의 빌드와 다운로드를 확인했다. 새 ELF와 BIN에서 설정 명령 형식을 확인했고 ESP32의 133 화면은 BIN과 일치했다. 130회차의 사용자 입력분을 포함했다. 공중 실측은 134회차에서 별도로 기록한다.
+
 ## 12/20 · SENSOR-LINK-132 · 대리석·카펫 전진 PI 400 CPS 각 3건
 
 [저장 파일과 비교표](../../assets/logs/sensor_design/2026-12-20_sensor_link_132/README.md) · [속도 그래프](../../assets/logs/sensor_design/2026-12-20_sensor_link_132/ground132.pdf)

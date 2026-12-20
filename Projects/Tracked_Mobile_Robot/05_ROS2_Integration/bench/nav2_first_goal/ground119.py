@@ -1,7 +1,9 @@
-"""Read a format-119 ground trial offline (119, 125 and 130 screens). Never sends commands."""
+"""Read a format-119 ground trial offline (119, 125, 130 and 133 screens). Never sends commands."""
 import argparse
 import csv
 import json
+import re
+from functools import lru_cache
 from pathlib import Path
 
 FIELDS = ('ms', 'applied_ms', 'cps_L', 'cps_R', 'pm_L', 'pm_R')
@@ -25,14 +27,54 @@ def stream(items):
         yield x
 
 
+@lru_cache(maxsize=1)
+def profiles():
+    """Read the same small table the firmware includes. No C execution."""
+    source = Path(__file__).resolve().parents[3] / '03_Firmware/shared/ground_pi.def'
+    speeds, times = {}, {}
+    for line in source.read_text(encoding='utf-8').splitlines():
+        line = line.partition('//')[0].strip()
+        if not line:
+            continue
+        match = re.fullmatch(r'GROUND_(SPEED|TIME)\(([0-9]+(?:, *[0-9]+)+)\)', line)
+        require(match, f'invalid ground profile: {line}')
+        key, *args = map(int, match[2].split(','))
+        if match[1] == 'SPEED':
+            require(key not in speeds and 100 <= key <= 500 and len(args) == 1 and
+                    0 < args[0] <= 100000, 'invalid ground speed')
+            speeds[key] = args[0]
+        else:
+            require(key not in times and 1 <= key <= 5 and len(args) == 2 and
+                    args[0] > 0 and args[0] + 500*args[1] <= 2600, 'invalid ground time')
+            times[key] = tuple(args)
+    require(speeds and times, 'empty ground profiles')
+    return speeds, times
+
+
+def settings(log):
+    ui = log.get('ui', 119)
+    require(uint(ui) and ui in (119, 125, 130, 133), 'screen')
+    if ui == 133:
+        speeds, times = profiles()
+        goal, seconds, limit = (log.get(k) for k in ('goal', 'seconds', 'limit'))
+        require(uint(goal) and goal in speeds, 'target speed')
+        require(uint(seconds) and seconds in times, 'duration')
+        fixed, scale = times[seconds]
+        require(uint(limit) and 0 < limit <= fixed + scale*goal, 'count limit')
+        return ui, goal, seconds, limit
+    # Preserve earlier capture contracts independently of today's firmware menu.
+    require('seconds' not in log and 'limit' not in log, 'legacy duration')
+    goal = log.get('goal') if ui == 130 else 500
+    require(uint(goal) and goal in (400, 500) and (ui == 130 or 'goal' not in log), 'target speed')
+    return ui, goal, 2, 1100
+
+
 def recover(log):
     require(log['version'] == 119 and log['surface'] in ('air', 'marble', 'carpet'), 'profile')
     require(log['overflow'] is False, 'capture overflow')
-    # Earlier screens have no top-level goal and only support 500 CPS.
-    ui = log.get('ui', 119)
-    require(uint(ui) and ui in (119, 125, 130), 'screen')
-    goal = log.get('goal') if ui == 130 else 500
-    require(uint(goal) and goal in (400, 500) and (ui == 130 or 'goal' not in log), 'target speed')
+    ui, goal, seconds, limit = settings(log)
+    duration_ms = seconds * 1000
+    max_rows = (duration_ms - 300) // 100
     identity = tuple(log[k] for k in ('boot', 'session', 'sel'))
     require(all(map(uint, identity)) and all(identity[1:]), 'session')
     tel = list(stream(log['telemetry']))
@@ -47,12 +89,17 @@ def recover(log):
             continue
         require((x['owner'], x['sel']) == identity[1:] and x['target'] == 0 and
                 x['ctl'] == 'PI_GROUND' and uint(x['goal']) and x['goal'] == goal, 'other run')
+        if ui == 133:
+            require(uint(x.get('seconds')) and x['seconds'] == seconds and
+                    uint(x.get('limit')) and x['limit'] == limit, 'changed trial settings')
+        else:
+            require('seconds' not in x and 'limit' not in x, 'legacy trial settings')
         require(x['phase'] in ('RUNNING', 'STOPPING', 'CANCELLED', *terminal), 'phase')
         if last and last['phase'] in terminal:
             require(all(x[k] == last[k] for k in ('phase','updates','g','index','reason','sides')),
                     'changed terminal')
         n, g = x['updates'], x['g']
-        require(uint(n) and len(rows) <= n <= 17 and type(g) is list and
+        require(uint(n) and len(rows) <= n <= max_rows and type(g) is list and
                 len(g) == 2 + min(n, 2) and all(map(uint, g[:2])), 'invalid count')
         if n:
             require(g[0] and pair in (None, g[:2]), 'changed ARM or first tick')
@@ -65,7 +112,7 @@ def recover(log):
                 require(rows[i] == r, 'conflicting row')
                 continue
             ms, at, l, right, lp, rp = r
-            require(300 <= ms <= at < 2000 and at-ms <= 20 and
+            require(300 <= ms <= at < duration_ms and at-ms <= 20 and
                     (not rows or 100 <= ms-rows[-1][0] <= 120), 'sample timing')
             require(0 < min(l, right) and max(l, right) < 1000 and
                     0 < min(lp, rp) and max(lp, rp) <= 100, 'speed or PWM')
@@ -81,7 +128,7 @@ def recover(log):
                 for k in ('left','right','lc','rc')), 'missing final zero')
         if phase == 'PASS':
             require(last['index'] == 2 and last['level'] == 0 and last['proposed'] == 90 and
-                    last['sides'] == 0 and not last['reason'] and rows and rows[-1][0] >= 1880,
+                    last['sides'] == 0 and not last['reason'] and rows and rows[-1][0] >= duration_ms-120,
                     'completion mismatch')
         else:
             require(last['reason'] and last['proposed'] == 0, 'abort reason')
@@ -90,13 +137,15 @@ def recover(log):
                 terminal=phase, reason=(last or {}).get('reason') or None, window_message=result.get('hint'),
                 sides=(last or {}).get('sides'), telemetry_packets=len(tel), received_rows=len(rows),
                 final_zero_confirmed=phase in ('PASS','ABORTED'), physical_stop='unmeasured')
-    if ui == 130:
+    if ui in (130, 133):
         meta.update(ui=ui, goal=goal)
+    if ui == 133:
+        meta.update(seconds=seconds, limit=limit)
     return meta, rows
 
 
 def metrics(rows, goal=500):
-    require(uint(goal) and goal in (400, 500), 'target speed')
+    require(uint(goal) and (goal in (400, 500) or goal in profiles()[0]), 'target speed')
     # Row i measures (t[i-1], t[i]]. PWM i takes effect after that window.
     windows = [(b[0]-a[0], b[2], b[3]) for a, b in zip(rows, rows[1:])]
     duration = sum(dt for dt, _, _ in windows)
@@ -124,6 +173,8 @@ def main():
                 keys = ('version','surface','boot','session','selection','arm','first_ms','terminal')
                 if 'goal' in meta:
                     keys += ('ui', 'goal')
+                if 'seconds' in meta:
+                    keys += ('seconds', 'limit')
                 out.writerow([*keys,'n',*FIELDS])
                 for n,row in enumerate(rows,1):
                     out.writerow([*(meta[k] for k in keys),n,*row])

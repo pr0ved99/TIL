@@ -939,13 +939,6 @@ static const char *track_pair_code(unsigned id)
     return id <= PAIR_FORWARD_12 ? allowed[id] : "";
 }
 
-static unsigned parse_track_pair(const char *text)
-{
-    for (unsigned i = 1; i <= PAIR_FORWARD_12; ++i)
-        if (!strncmp(text, track_pair_code(i), 2)) return i;
-    return 0;
-}
-
 static bool tracks_opposed(unsigned id)
 {
     return id == 3U || id == 4U;
@@ -970,6 +963,7 @@ static int16_t right_track_pwm(int16_t level)
 static volatile int16_t preview_first_permille;
 
 #include "speed_controller.h"
+#include "../../../shared/ground_pi.h"
 
 typedef struct {
     bool enabled, tracking;
@@ -1066,38 +1060,9 @@ static duty_input_t preview_input(uint32_t now)
     return sample;
 }
 
-#ifndef TMR_SPEED_WIRE_H
-#define TMR_SPEED_WIRE_H
-#include <stdbool.h>
-#include <stdint.h>
-#include <stdio.h>
-#include <string.h>
-
-#define GROUND_TRIAL_TAG "G,2,500,"
-
-static bool valid_speed_target(int cps, char mode)
-{
-    return mode == SPEED_MODE_PI && cps == 500;
-}
-
-static const char *parse_speed_prefix(const char *line, int *cps, char *mode)
-{
-    *mode = 0;
-    *cps = 0;
-    const size_t n = sizeof GROUND_TRIAL_TAG - 1U;
-    if (strncmp(line, GROUND_TRIAL_TAG, n)) return line;
-    *mode = SPEED_MODE_PI;
-    *cps = 500;
-    return line + n;
-}
-
-enum { GROUND_TRIAL_MS = 2000U };
-#endif
-
-/* Retain the tag long enough to serialize the terminal line after preview_close.
- * A newly accepted SELECT always replaces it, including ordinary duty mode. */
-static int trial_target_cps;
-static char trial_control_mode;
+/* A successful SELECT freezes the profile through the terminal reply.
+ * preview_close clears the active speed loop before that reply is sent. */
+static ground_profile_t trial_profile;
 static unsigned speed_report_count;
 
 static void send_trial_reply(const char *fmt, ...)
@@ -1112,13 +1077,14 @@ static void send_trial_reply(const char *fmt, ...)
         return;
     }
     if (preview.track_pair) uart_sendf("B1%s,%s", track_pair_code(preview.track_pair), text);
-    else if (trial_target_cps) uart_sendf(GROUND_TRIAL_TAG "%u,%s", speed_report_count, text);
+    else if (trial_profile.cps) uart_sendf(GROUND_TRIAL_TAG "%u,%s",
+            GROUND_TRIAL_ARGS(trial_profile), speed_report_count, text);
     else uart_sendf("%s", text);
 }
 
 static void send_trial_ack(uint32_t seq, const char *type)
 {
-    if ((!trial_target_cps && !preview.track_pair) || !strcmp(type, "CMD")) send_ack(seq, type);
+    if ((!trial_profile.cps && !preview.track_pair) || !strcmp(type, "CMD")) send_ack(seq, type);
     else send_trial_reply("ACK,seq=%lu,type=%s,t_ms=%lu\n",
                 (unsigned long)seq, type, (unsigned long)HAL_GetTick());
 }
@@ -1221,8 +1187,9 @@ static bool speed_plan_ok(const duty_msg_t *m)
     const duty_plan_t *p = &m->plan;
     return !speed.enabled || (speed.arm == m->arm_seq && speed_mode_name(speed.ctl.mode) && speed.loop.result.status == SPEED_LOOP_IDLE &&
         p->target == DUTY_BOTH && p->mode == DUTY_DOWN &&
-        p->high == ((speed.target == 300 || speed.target == 320 || speed.target == 500) ? 90U : 70U) &&
-        p->low == p->high && p->step == 1U && valid_speed_target(speed.target, speed.ctl.mode) &&
+        p->high == 90U &&
+        p->low == p->high && p->step == 1U && speed.ctl.mode == SPEED_MODE_PI &&
+        speed.target == trial_profile.cps && ground_valid(trial_profile) &&
         (speed.target > 0 ? 1 : -1) == p->direction);
 }
 
@@ -1255,7 +1222,7 @@ static duty_reason_t check_ground_limits(const speed_trial_t *s, const duty_inpu
         if (in->count[i] < s->origin[i] || in->cps[i] < 0) reverse |= 1U << i;
         if (in->cps[i] >= 1000) fast |= 1U << i;
         delta[i] = (uint64_t)in->count[i] - (uint64_t)s->origin[i];
-        if (delta[i] >= 1100U) far |= 1U << i;
+        if (delta[i] >= trial_profile.limit) far |= 1U << i;
     }
     if ((*sides = reverse)) return DUTY_REVERSE;
     if ((*sides = fast)) return DUTY_GROUND_SPEED;
@@ -1291,8 +1258,8 @@ static void predict_trial_state(duty_trial_t *t, speed_trial_t *s, duty_input_t 
         (void)bench_update(t, in, now);
         return;
     }
-    if (s->arm != in->arm_seq || !valid_speed_target(s->target, s->ctl.mode) || s->target != trial_target_cps ||
-        s->ctl.mode != trial_control_mode || (s->target > 0 ? 1 : -1) != t->plan.direction) {
+    if (s->arm != in->arm_seq || !ground_valid(trial_profile) || s->target != trial_profile.cps ||
+        s->ctl.mode != SPEED_MODE_PI || (s->target > 0 ? 1 : -1) != t->plan.direction) {
         reject_speed(t, DUTY_PERMISSION);
         return;
     }
@@ -1367,7 +1334,7 @@ static void predict_trial_state(duty_trial_t *t, speed_trial_t *s, duty_input_t 
         t->fault_sides = sides;
         return;
     }
-    if (now - t->phase_ms >= GROUND_TRIAL_MS) {
+    if (now - t->phase_ms >= ground_ms(trial_profile)) {
         enter_final_rest(t, s, in, now);
     }
 }
@@ -1422,7 +1389,7 @@ static const char *check_keep_prefix(unsigned queued)
     if (preview.seq == UINT32_MAX) return "seq_limit";
     char expected[56];
     int n = snprintf(expected, sizeof expected, GROUND_TRIAL_TAG "DUTY_KEEP,seq=%lu,arm=%lu\n",
-                     (unsigned long)preview.seq + 1UL, (unsigned long)preview.arm);
+                     GROUND_TRIAL_ARGS(trial_profile), (unsigned long)preview.seq + 1UL, (unsigned long)preview.arm);
     if (n <= 0 || (size_t)n >= sizeof expected || s_line_len + queued > (size_t)n ||
         memcmp(s_line, expected, s_line_len)) return "prefix";
     /* The ISR only appends. Leave all bytes for the normal parser. */
@@ -1520,8 +1487,8 @@ static bool apply_motor_output(duty_trial_t next, speed_trial_t proposed, uint32
             abort_on_output_fault(OUTPUT_FAULT_LIVE, left, right, &check, at);
             return false;
         }
-        if (at - next.phase_ms >= GROUND_TRIAL_MS) {
-            if (at - next.phase_ms != GROUND_TRIAL_MS || at - now != 1U ||
+        if (at - next.phase_ms >= ground_ms(trial_profile)) {
+            if (at - next.phase_ms != ground_ms(trial_profile) || at - now != 1U ||
                 !speed.tracking || !proposed.tracking) {
                 abort_on_output_fault(OUTPUT_FAULT_TIME, left, right, &check, at);
                 return false;
@@ -1542,7 +1509,7 @@ static bool apply_motor_output(duty_trial_t next, speed_trial_t proposed, uint32
     return true;
 }
 
-static bool preview_message(const duty_msg_t *m, uint32_t now, int goal, char mode, unsigned pair)
+static bool preview_message(const duty_msg_t *m, uint32_t now, ground_profile_t profile, unsigned pair)
 {
     if (m->type == DUTY_MSG_SELECT) {
         /* 선택만으로 ARM을 실행하지 않는다. seq 순환은 허용하지 않는다. */
@@ -1555,10 +1522,10 @@ static bool preview_message(const duty_msg_t *m, uint32_t now, int goal, char mo
             !preview_ready() || m->seq > UINT32_MAX - 4U ||
             m->arm_seq != m->seq + 1U) return false;
         preview.track_pair = pair;
-        trial_target_cps = goal;
-        trial_control_mode = mode;
+        trial_profile = profile;
         speed_report_count = 0;
-        speed = (speed_trial_t){.enabled=goal!=0, .ctl={.mode=mode}, .target=goal, .arm=m->arm_seq};
+        speed = (speed_trial_t){.enabled=true, .ctl={.mode=SPEED_MODE_PI},
+                                .target=profile.cps, .arm=m->arm_seq};
         bench_index=0;
         quiet_sent=quiet_echoed=false;
         preview.phase = PREVIEW_WAIT_ARM;
@@ -1646,24 +1613,14 @@ static bool preview_intercept(const char *line, size_t len,
     }
     duty_msg_t m;
 
-    int goal = 0;
-    unsigned pair = 0;
-    char mode = 0;
-    const char *body;
-    if (len >= 2 && !memcmp(line, "B1", 2)) {
-        pair = len > 5 && line[4] == ',' ? parse_track_pair(line + 2) : 0;
-        body = pair ? line + 5 : NULL;
-    } else {
-        body = parse_speed_prefix(line, &goal, &mode);
-    }
+    ground_profile_t profile;
+    const char *body = ground_prefix(line, &profile);
     size_t skip = body ? (size_t)(body-line) : len;
-    bool decoded = !pair && mode == SPEED_MODE_PI && goal == 500 && body && skip < len &&
-        (duty_uart_parse(body, len-skip, &m) ||
-         (pair == preview.track_pair && goal == trial_target_cps && mode == trial_control_mode &&
-          bench_echo(body,len-skip,&m)));
-    if (decoded && (m.type == DUTY_MSG_SELECT ||
-        (pair == preview.track_pair && goal == trial_target_cps && mode == trial_control_mode)) &&
-        preview_message(&m, now, goal, mode, pair)) return true;
+    const bool same = ground_same(profile, trial_profile) && !preview.track_pair;
+    bool decoded = body && skip < len && ground_valid(profile) &&
+        (duty_uart_parse(body, len-skip, &m) || (same && bench_echo(body,len-skip,&m)));
+    if (decoded && (m.type == DUTY_MSG_SELECT || same) &&
+        preview_message(&m, now, profile, 0U)) return true;
     preview_close();
     const char *type = uart_frame_type_name(f->type);
     if (decoded) {

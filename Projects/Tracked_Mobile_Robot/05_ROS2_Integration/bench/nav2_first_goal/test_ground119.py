@@ -5,12 +5,12 @@ import unittest
 from ground119 import metrics, recover
 
 
-def capture():
+def capture(seconds=2):
     log = dict(version=119, surface='carpet', boot=77, session=2, sel=1, overflow=False,
                states=[], telemetry=[[1, dict(source='STM_UART',boot_id=77)]],
                result=dict(verified=True, phase='PASS'))
     rows = []
-    for n in range(18):
+    for n in range(seconds*10-2):
         if n:
             rows.append([200+100*n,202+100*n,500,490,92,100])
         frame = dict(kind='pv_state', boot=77, session=2, owner=2, sel=1, target=0, phase='RUNNING',
@@ -18,7 +18,7 @@ def capture():
                      left=92, right=100, lc=500, rc=490, updates=n, ctl='PI_GROUND',
                      goal=500, capL=0, capR=n, g=[4,100,*rows[-2:]] if n else [0,0])
         log['states'].append([300+n*100,frame])
-    log['states'].append([2500,dict(frame,phase='PASS',index=2,level=0,proposed=90,
+    log['states'].append([1000*seconds+500,dict(frame,phase='PASS',index=2,level=0,proposed=90,
                                     left=0,right=0,lc=0,rc=0)])
     return log
 
@@ -52,6 +52,44 @@ class TestGround119(unittest.TestCase):
             with self.subTest(fields=fields), self.assertRaises(ValueError):
                 recover(dict(capture(), **fields))
         self.assertNotIn('goal', recover(dict(capture(), ui=125))[0])
+
+    @staticmethod
+    def profile(goal=400, seconds=5, limit=2100):
+        config = dict(goal=goal, seconds=seconds, limit=limit)
+        log = dict(capture(seconds), ui=133, **config)
+        for _, state in log['states']:
+            state.update(config)
+        return log
+
+    def test_profiles(self):
+        for seconds in (2, 5):
+            for goal in (300, 400, 500):
+                ceiling = 1100 if seconds == 2 else 100+5*goal
+                for limit in (ceiling, ceiling-1):
+                    meta, rows = recover(self.profile(goal, seconds, limit))
+                    self.assertEqual((meta['seconds'],meta['goal'],meta['limit']), (seconds,goal,limit))
+                    self.assertEqual(len(rows), seconds*10-3)
+                    self.assertEqual(metrics(rows, goal)['window_ms'], seconds*1000-400)
+
+    def test_profile_mismatch(self):
+        for key, value in [('seconds', 2), ('limit', 2000), ('goal', 300),
+                           ('limit', 2100.0), ('seconds', None)]:
+            log = self.profile()
+            log['states'][9][1][key] = value
+            with self.subTest(key=key,value=value), self.assertRaises(ValueError):
+                recover(log)
+        for changes in [dict(limit=0),dict(limit=2101),dict(seconds=3),dict(goal=350),
+                        dict(seconds='5'),dict(ui=130),dict(limit=True),dict(limit=1.5)]:
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                recover(dict(self.profile(), **changes))
+
+    def test_short_capture_cannot_pass_as_long(self):
+        log = self.profile(400, 2, 1100)
+        log['seconds'] = 5
+        for _, state in log['states']:
+            state['seconds'] = 5
+        with self.assertRaisesRegex(ValueError, 'completion mismatch'):
+            recover(log)
 
     def test_two_missing(self):
         log = capture()
