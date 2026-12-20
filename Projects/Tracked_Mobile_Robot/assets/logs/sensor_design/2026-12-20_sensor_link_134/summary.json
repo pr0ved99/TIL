@@ -1,0 +1,447 @@
+{
+  "runs": [
+    {
+      "file": "ground119-air-400cps-5s-2100ct-2081199482-1-1.json",
+      "session": 1,
+      "pairs": 47,
+      "terminal": "PASS",
+      "usb": {
+        "first_change": "2026-12-20T20:34:20.651+09:00",
+        "last_change": "2026-12-20T20:34:25.744+09:00",
+        "number_of_samples": 63,
+        "compared_ticks": 50,
+        "differences": [
+          {
+            "ms": 245332,
+            "usb": [
+              1169,
+              1173
+            ],
+            "telemetry": [
+              [
+                1170,
+                1173
+              ]
+            ]
+          }
+        ],
+        "partial_labels": [
+          2460
+        ],
+        "delta_counts": [
+          1955,
+          1949
+        ]
+      },
+      "start_ms": 242287,
+      "invalid_before_start_ms": [],
+      "first_report_ms": 345,
+      "last_report_ms": 4945,
+      "first_pwm_zero_report_ms": 5045,
+      "first_cps_zero_report_ms": 5345,
+      "peak_correction_pm": [
+        95,
+        94
+      ],
+      "full": {
+        "window_ms": 4600,
+        "mean_cps": [
+          391.957,
+          393.913
+        ],
+        "mae_cps": [
+          23.696,
+          25.652
+        ],
+        "mean_abs_gap_cps": 26.304,
+        "cap_reports": [
+          0,
+          0
+        ],
+        "cap_pct": [
+          0.0,
+          0.0
+        ]
+      },
+      "early": {
+        "window_ms": 1600,
+        "mean_cps": [
+          366.875,
+          384.375
+        ],
+        "mae_cps": [
+          35.625,
+          35.625
+        ],
+        "mean_abs_gap_cps": 38.75,
+        "cap_reports": [
+          0,
+          0
+        ],
+        "cap_pct": [
+          0.0,
+          0.0
+        ]
+      },
+      "late": {
+        "window_ms": 3000,
+        "mean_cps": [
+          405.333,
+          399.0
+        ],
+        "mae_cps": [
+          17.333,
+          20.333
+        ],
+        "mean_abs_gap_cps": 19.667,
+        "cap_reports": [
+          0,
+          0
+        ],
+        "cap_pct": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "file": "ground119-air-400cps-5s-2100ct-2081199482-2-1.json",
+      "session": 2,
+      "pairs": 47,
+      "terminal": "PASS",
+      "usb": {
+        "first_change": "2026-12-20T20:34:50.114+09:00",
+        "last_change": "2026-12-20T20:34:55.209+09:00",
+        "number_of_samples": 64,
+        "compared_ticks": 49,
+        "differences": [
+          {
+            "ms": 273032,
+            "usb": [
+              2411,
+              2436
+            ],
+            "telemetry": [
+              [
+                2411,
+                2437
+              ]
+            ]
+          },
+          {
+            "ms": 273832,
+            "usb": [
+              2736,
+              2754
+            ],
+            "telemetry": [
+              [
+                2737,
+                2754
+              ]
+            ]
+          },
+          {
+            "ms": 274532,
+            "usb": [
+              3018,
+              3022
+            ],
+            "telemetry": [
+              [
+                3019,
+                3022
+              ]
+            ]
+          },
+          {
+            "ms": 275732,
+            "usb": [
+              3486,
+              3486
+            ],
+            "telemetry": [
+              [
+                3486,
+                3487
+              ]
+            ]
+          },
+          {
+            "ms": 276732,
+            "usb": [
+              3873,
+              3902
+            ],
+            "telemetry": [
+              [
+                3874,
+                3902
+              ]
+            ]
+          }
+        ],
+        "partial_labels": [],
+        "delta_counts": [
+          1946,
+          1976
+        ]
+      },
+      "start_ms": 271782,
+      "invalid_before_start_ms": [],
+      "first_report_ms": 350,
+      "last_report_ms": 4950,
+      "first_pwm_zero_report_ms": 5050,
+      "first_cps_zero_report_ms": 5350,
+      "peak_correction_pm": [
+        91,
+        93
+      ],
+      "full": {
+        "window_ms": 4600,
+        "mean_cps": [
+          391.739,
+          395.217
+        ],
+        "mae_cps": [
+          23.913,
+          25.217
+        ],
+        "mean_abs_gap_cps": 21.304,
+        "cap_reports": [
+          0,
+          0
+        ],
+        "cap_pct": [
+          0.0,
+          0.0
+        ]
+      },
+      "early": {
+        "window_ms": 1600,
+        "mean_cps": [
+          388.75,
+          393.125
+        ],
+        "mae_cps": [
+          25.0,
+          26.875
+        ],
+        "mean_abs_gap_cps": 15.625,
+        "cap_reports": [
+          0,
+          0
+        ],
+        "cap_pct": [
+          0.0,
+          0.0
+        ]
+      },
+      "late": {
+        "window_ms": 3000,
+        "mean_cps": [
+          393.333,
+          396.333
+        ],
+        "mae_cps": [
+          23.333,
+          24.333
+        ],
+        "mean_abs_gap_cps": 24.333,
+        "cap_reports": [
+          0,
+          0
+        ],
+        "cap_pct": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "file": "ground119-air-400cps-5s-2100ct-2081199482-3-1.json",
+      "session": 3,
+      "pairs": 47,
+      "terminal": "PASS",
+      "usb": {
+        "first_change": "2026-12-20T20:35:11.290+09:00",
+        "last_change": "2026-12-20T20:35:16.283+09:00",
+        "number_of_samples": 63,
+        "compared_ticks": 51,
+        "differences": [
+          {
+            "ms": 294032,
+            "usb": [
+              4299,
+              4336
+            ],
+            "telemetry": [
+              [
+                4299,
+                4337
+              ]
+            ]
+          },
+          {
+            "ms": 294732,
+            "usb": [
+              4571,
+              4599
+            ],
+            "telemetry": [
+              [
+                4570,
+                4599
+              ]
+            ]
+          },
+          {
+            "ms": 295332,
+            "usb": [
+              4803,
+              4823
+            ],
+            "telemetry": [
+              [
+                4803,
+                4824
+              ]
+            ]
+          },
+          {
+            "ms": 295532,
+            "usb": [
+              4882,
+              4904
+            ],
+            "telemetry": [
+              [
+                4882,
+                4905
+              ]
+            ]
+          },
+          {
+            "ms": 297832,
+            "usb": [
+              5796,
+              5849
+            ],
+            "telemetry": [
+              [
+                5796,
+                5850
+              ]
+            ]
+          }
+        ],
+        "partial_labels": [],
+        "delta_counts": [
+          1968,
+          1993
+        ]
+      },
+      "start_ms": 292987,
+      "invalid_before_start_ms": [
+        -555
+      ],
+      "first_report_ms": 345,
+      "last_report_ms": 4945,
+      "first_pwm_zero_report_ms": 5045,
+      "first_cps_zero_report_ms": 5245,
+      "peak_correction_pm": [
+        91,
+        94
+      ],
+      "full": {
+        "window_ms": 4600,
+        "mean_cps": [
+          393.478,
+          396.739
+        ],
+        "mae_cps": [
+          20.87,
+          24.13
+        ],
+        "mean_abs_gap_cps": 21.087,
+        "cap_reports": [
+          0,
+          0
+        ],
+        "cap_pct": [
+          0.0,
+          0.0
+        ]
+      },
+      "early": {
+        "window_ms": 1600,
+        "mean_cps": [
+          391.25,
+          382.5
+        ],
+        "mae_cps": [
+          22.5,
+          25.0
+        ],
+        "mean_abs_gap_cps": 16.25,
+        "cap_reports": [
+          0,
+          0
+        ],
+        "cap_pct": [
+          0.0,
+          0.0
+        ]
+      },
+      "late": {
+        "window_ms": 3000,
+        "mean_cps": [
+          394.667,
+          404.333
+        ],
+        "mae_cps": [
+          20.0,
+          23.667
+        ],
+        "mean_abs_gap_cps": 23.667,
+        "cap_reports": [
+          0,
+          0
+        ],
+        "cap_pct": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  ],
+  "windows": {
+    "early": {
+      "n": 48,
+      "mean_cps": [
+        382.292,
+        386.667
+      ],
+      "mae_cps": 28.438,
+      "mean_abs_gap_cps": 23.542
+    },
+    "late": {
+      "n": 90,
+      "mean_cps": [
+        397.778,
+        399.889
+      ],
+      "mae_cps": 21.5,
+      "mean_abs_gap_cps": 22.556
+    },
+    "full": {
+      "n": 138,
+      "mean_cps": [
+        392.391,
+        395.29
+      ],
+      "mae_cps": 23.913,
+      "mean_abs_gap_cps": 22.899
+    }
+  }
+}

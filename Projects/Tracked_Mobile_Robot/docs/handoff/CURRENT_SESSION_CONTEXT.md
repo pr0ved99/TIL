@@ -1,5 +1,12 @@
 # Current Session Context
 
+## 12/20 · SENSOR-LINK-134 · 공중 PI 400 CPS·5초 3건
+
+[측정 원본과 비교](../../assets/logs/sensor_design/2026-12-20_sensor_link_134/README.md) · [그래프 PDF](../../assets/logs/sensor_design/2026-12-20_sensor_link_134/air134.pdf)
+
+- 1533ad44의 133 화면에서 자동 2,100카운트로 세 건 모두 47회·2/2·종료 출력과 속도 0이었다. PWM 재계산 141쌍이 일치했고 10% 도달은 없었다. 첫 보정 후 1.6초 평균은 좌 382.3·우 386.7, 이후 3초는 좌 397.8·우 399.9 CPS였다.
+- 사용자가 세 번 직접 구동했고 양쪽 정지·S0 잠금·S1 OFF를 확인했다. 20시 37분 37~38초 ESTOP_ACTIVE와 좌우 0을 5회 확인했다. 감지 시차는 미측정이고 자이로는 reset_tx_fail이었다. 다음 지면 구동 전에 모터 전원 분리 상태에서 S0 입력과 방호·5초 이동 여유를 대조한다. 다른 조합의 실물 검증은 별도다.
+
 ## 12/20 · SENSOR-LINK-133 · 직진 PI 조건 통합과 PC 검사
 
 [설정 방법과 함수 연결](../../03_Firmware/tests/ground_pi_133/README.md) · [화면과 검증 기록](../../assets/logs/sensor_design/2026-12-20_sensor_link_133/README.md)
