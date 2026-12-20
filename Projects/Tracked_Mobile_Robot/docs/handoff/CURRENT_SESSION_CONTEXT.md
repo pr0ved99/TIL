@@ -1,5 +1,13 @@
 # Current Session Context
 
+## 12/20 · SENSOR-LINK-120 · 직진 PI 다운로드와 준비 잠금 확인
+
+[전후 상태와 실제 화면](../../assets/logs/sensor_design/2026-12-20_sensor_link_120/README.md) · [119회차 빌드](../../assets/logs/sensor_design/2026-12-20_sensor_link_119/build.json)
+
+- 사용자가 119회차 두 보드 다운로드를 완료했다. ESP32 화면 25,968바이트가 빌드와 일치했고 새 기동 5건 모두 READY·ESTOP_ACTIVE·좌우 출력과 속도 0이었다. 직전 114 기동의 초기 통신은 FAILED였다. 새 기동 직후 자이로 값은 비어 있었다.
+- 119 화면에서 공중 확인·양쪽 500 CPS·2초, 실제 0/0, 준비 잠금과 실제 정지를 확인했다. 모터 구동은 없었다.
+- 다음 121회차는 공중 고정 상태에서 최대 2초 전진과 조종 탭 기록 저장 확인이다. 기존 전원 상태를 먼저 대조한다. 단독 전원 무구동 연결과 두 노면의 공간·방호 확인은 이후 단계다.
+
 ## 12/20 · SENSOR-LINK-119 · 2초 직진 PI 구현과 두 보드 빌드 확인
 
 [함수별 설명과 교체 코드](../../03_Firmware/tests/ground_pi_119/README.md) · [PC 검사 근거](../../assets/logs/sensor_design/2026-12-20_sensor_link_119/README.md) · [PC 판독기](../../05_ROS2_Integration/bench/nav2_first_goal/ground119.py)
