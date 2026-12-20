@@ -102,6 +102,6 @@ UART 탈거·보드 탈거나 다음 연결 상태는 추정하지 않는다. �
 
 ## 다음 작업
 
-[현재 인수인계](../docs/handoff/CURRENT_SESSION_CONTEXT.md)에 따라 146회차에서 모터 전원을 분리한 상태의 S0 입력과 준비 잠금을 확인한 뒤 공중에서 한 방향씩 측정한다. [기능과 검증 실습](../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/README.md)에서 두 UART의 역할을 먼저 확인할 수 있다.
+[현재 인수인계](../docs/handoff/CURRENT_SESSION_CONTEXT.md)에 따라 [147회차 공중 좌회전 중단](../assets/logs/sensor_design/2026-12-21_sensor_link_147/README.md) 이후의 S0 입력을 모터 전원이 차단된 상태에서 대조한다. 첫 PI 보정 전부터 좌우 진행량 차이가 커진 원인을 확인한다. [기능과 검증 실습](../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/README.md)에서 두 UART의 역할을 먼저 확인할 수 있다.
 
 코드/배선 변경이나 실패가 없는 완료 시험은 반복하지 않는다.

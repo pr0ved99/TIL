@@ -1,5 +1,10 @@
 # Current Session Context
 
+## SENSOR-LINK-147 · 공중 좌회전 400 CPS 중단
+
+- [147회차 원본과 분석](../../assets/logs/sensor_design/2026-12-21_sensor_link_147/README.md) · [앞선 기동의 S0 기록](../../assets/logs/sensor_design/2026-12-21_sensor_link_146/README.md). 145회차 기준 소스 `3f74b300`의 A 방향 부호와 PI 보고를 확인했다. 첫 보정(355 ms)에 좌 −120·우 +410 CPS, 진행량 차이 90이었다. 다음 보고에서 차이가 100에 도달해 중단됐고 최종 양쪽 0을 확인했다. 출력 한도와 중단 조건은 유지했다.
+- 사용자는 양쪽 회전·종료·이상 없음으로 보고했다. 종료 후 Wi-Fi 조회는 DISARMED·DISARM이었다. 다음 구동은 모터 전원 차단 상태에서 S0 잠금과 보드 입력을 대조한 뒤 판단한다. 공중 A의 속도 유지와 D, 지면 회전각은 미확인이다.
+
 ## 12/21 · SENSOR-LINK-145 · 제자리 회전 코드 반영과 두 보드 빌드 파일 대조
 
 - [입력 안내](../../03_Firmware/tests/ground_pi_145/README.md) · [판독과 검증](../../assets/logs/sensor_design/2026-12-21_sensor_link_145/README.md). 사용자가 입력한 5개 블록을 유지하고 위임받은 나머지 18개를 적용했다. 7개 파일의 해시가 검증본과 일치했다. A는 좌 −400·우 +400, D는 좌 +400·우 −400 CPS로 최대 5초다. 기존 직진 W도 유지했다.
