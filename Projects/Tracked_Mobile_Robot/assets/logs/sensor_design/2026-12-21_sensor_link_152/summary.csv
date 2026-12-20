@@ -1,0 +1,5 @@
+leg,direction,track,samples,last_ms,first_motion_ms,mean_after_1s,sd_after_1s,early_cps,late_cps,mean_pm,result,reason,first_enc_ms,end_enc_ms,initial_cps,count_at_end,start_stm_ms,duration_ms,first_zero_report_ms,count_to_rest,min_cps_after_1s,max_cps_after_1s,max_report_gap_ms,max_usb_gap_ms,source
+1,F,L,300,29957,57,419.66,32.25,394.5,415,90,PASS,,55,355,383.33,121,47943,30000,30057,12574,340,490,100,200,motorbench-MXULF090300120-2996784262-3-1.json
+1,R,L,300,29952,52,336.03,49.46,222.5,364,90,PASS,,50,350,200.0,66,276748,30000,30052,-9950,170,430,100,101,motorbench-MXULR090300180-2996784262-4-1.json
+1,F,R,300,29957,57,479.48,33.63,442.5,489,90,PASS,,55,355,393.33,127,322443,30000,30057,14328,380,560,100,101,motorbench-MXURF090300144-2996784262-5-1.json
+1,R,R,3,257,57,,,,,,ABORTED,stopped,55,,,,369943,,357,-27,,,100,101,motorbench-MXURR090300107-2996784262-6-1.json

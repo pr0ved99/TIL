@@ -1,6 +1,6 @@
 # SENSOR-LINK 150 · 공중 모터 특성 시험
 
-STM32와 ESP32 소스, PC 판독기를 함께 수정했다. 사용자가 두 보드 빌드 성공과 Run·플래시 진행을 알렸다. 공중 모터 특성 시험은 아직 실측 전이다.
+STM32와 ESP32 소스, PC 판독기를 함께 수정했다. 사용자가 두 보드 빌드 성공과 Run·플래시 진행을 알렸다. [152회차 공중 9% 실측](../../../assets/logs/sensor_design/2026-12-21_sensor_link_152/README.md)에서 왼쪽 전진·후진과 오른쪽 전진은 각각 30초를 완료했다. 오른쪽 후진은 회전이 멈춰 중단됐다. 이 시험에서 PI 유지와 자동 방향 전환은 사용하지 않았다.
 
 [빌드 파일 대조](../../../assets/logs/sensor_design/2026-12-21_sensor_link_150/build.txt) · [PC 검사 출력](../../../assets/logs/sensor_design/2026-12-21_sensor_link_150/pc-checks.txt)
 
