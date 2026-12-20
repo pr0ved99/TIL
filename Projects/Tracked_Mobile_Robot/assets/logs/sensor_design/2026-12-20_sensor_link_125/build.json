@@ -1,0 +1,50 @@
+{
+  "mtime_kst": {
+    "uart_mvp_protocol.c": "2026-12-20T18:45:55.382+09:00",
+    "wifi_link_main.c": "2026-12-20T18:39:44.074+09:00",
+    "speed_controller.c": "2026-12-20T18:08:28.491+09:00",
+    "speed_controller.h": "2026-12-20T18:08:28.491+09:00",
+    "uart_mvp_protocol.o": "2026-12-20T18:49:34.908+09:00",
+    "speed_controller.o": "2026-12-20T18:49:34.800+09:00",
+    "stm32_uart_mvp.elf": "2026-12-20T18:49:35.009+09:00",
+    "wifi_link_main.c.obj": "2026-12-20T18:49:46.729+09:00",
+    "esp32_wifi_link.elf": "2026-12-20T18:49:55.703+09:00",
+    "esp32_wifi_link.bin": "2026-12-20T18:49:55.861+09:00"
+  },
+  "sha256": {
+    "uart_mvp_protocol.c": "56d6f7aa85555e3390752021188a14d7debf7415a8a7d98414d28cc8dcd910d1",
+    "wifi_link_main.c": "6c34cfa541fc842bb27d50b1bfcbe738b34bb43d7b946c8f01a22c247dd3e2b7",
+    "speed_controller.c": "0b4bc64eee063507f2a961ff6b629473679562c0c3ef6626c2a6382ec359eff6",
+    "speed_controller.h": "87e7b19873a4a60377c9be4f826a7a03c1a7be4e4d3c1418dc4db2abdff9c12d",
+    "stm32_uart_mvp.elf": "4046485573b3b2e9948d59eea9560432eac2347a66bcac0a89f7d00155e06620",
+    "esp32_wifi_link.elf": "4d351bf70c4c7fead839f84e902b5123a92b6ce093abd60029ea3500e98d7680",
+    "esp32_wifi_link.bin": "03a9df0ae8bfe871158b6bef26b61fe6526441781aa892cd0eeea4da4c2ffd2f"
+  },
+  "guide_sources_match": true,
+  "symbols": {
+    "stm32_uart_mvp.elf": {
+      "abort_on_output_fault": 1,
+      "enter_final_rest": 1,
+      "apply_motor_output": 1,
+      "check_ground_limits": 1,
+      "preview_poll": 1,
+      "speed_loop_attach": 1,
+      "speed_loop_update": 1
+    },
+    "esp32_wifi_link.elf": {
+      "PAGE": 1,
+      "accept_abort": 1,
+      "accept_speed_report": 1,
+      "pv_parse": 1,
+      "pv_snapshot": 1
+    }
+  },
+  "stm_output_fault_format": "DUTY_ABORT,arm=%lu,seq=%lu,code=%u,sides=0,t_ms=%lu,site=%u,ql=%d,qr=%d,al=%d,ar=%d",
+  "esp_output_diagnostic_fields": true,
+  "page_bytes": 26449,
+  "page_sha256": "15de646f0f1ae90cb63fd3f7259c86817bdc0697c4afdb653874927e2f7e706d",
+  "page_in_bin_and_elf": true,
+  "esp_elf_hash_matches_bin": true,
+  "esp_bin_hash_valid": true,
+  "esp_bin_bytes": 902544
+}

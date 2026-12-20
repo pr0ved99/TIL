@@ -265,7 +265,7 @@ static const char PAGE[] =
     "<meta charset=\"utf-8\">\n"
     "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
     "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'\">\n"
-    "<title>TMR 119 · 직진 PI 2초</title>\n"
+    "<title>TMR 125 · 직진 PI 2초</title>\n"
     "<style>\n"
     "*{box-sizing:border-box}body{margin:0;background:#eff3f6;color:#172e42;font:16px/1.5 system-ui,sans-serif;word-break:keep-all}\n"
     "main{width:min(94%,860px);margin:5vh auto}header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}\n"
@@ -287,7 +287,7 @@ static const char PAGE[] =
     "#compare{font-weight:700}\n"
     "</style>\n"
     "<main>\n"
-    "<header><span>TMR　/　SENSOR-LINK 119</span><span id=\"source\">전진 전용</span></header>\n"
+    "<header><span>TMR　/　SENSOR-LINK 125</span><span id=\"source\">전진 전용</span></header>\n"
     "<h1>양쪽 직진 PI · 2초</h1>\n"
     "<p>준비한 장소를 선택해. W를 놓으면 중단해. 구동이 끝나면 먼저 안전하게 종료하고 이 탭에서 기록을 저장해.</p>\n"
     "<section><div><fieldset id=\"form\">\n"
@@ -349,9 +349,9 @@ static const char PAGE[] =
     "// The operator tab validates progress independently from the UART parser.\n"
     "let lastUpdate=0,seen=0,lastKey=-Infinity,releaseCause='';\n"
     "  let lateReply='',finalAt=null,releasePending=false;\n"
-    "  const rows=[], log={version:119,states:[],telemetry:[],overflow:false};\n"
+    "  const rows=[], log={version:119,ui:125,states:[],telemetry:[],overflow:false};\n"
     "  let pairId=null;\n"
-    "  function collect119(x){\n"
+    "  function collectTrialData(x){\n"
     "    const tel=x && x.source==='STM_UART';\n"
     "    if(selection && stage!=='done' && (tel || (x && x.kind==='pv_state'))){\n"
     "      const stream=tel?log.telemetry:log.states;\n"
@@ -366,7 +366,14 @@ static const char PAGE[] =
     "function abortHint(x){\n"
     "  if(x.reason==='released' && releaseCause)return releaseCause+' · 출력 0 확인';\n"
     "  if(x.reason==='not_still')return '정지 대기 시간 초과';\n"
-    "  if(x.reason==='output')return '출력 불일치';\n"
+    "  if(x.reason==='output'){\n"
+    "    const d=x.out, sites=['','제어 상태 검사','구동 단계 또는 PWM 범위',\n"
+    "      '출력 적용 시각 초과','출력 직전 허가 상실','PWM 설정 실패'];\n"
+    "    if(!Array.isArray(d) || d.length!==6 || !d.every(Number.isInteger) ||\n"
+    "       d[0]<1 || d[0]>5)return '출력 오류 · 세부 기록 없음';\n"
+    "    return sites[d[0]]+' · '+(x.index?d[1]+' ms':'첫 출력 전')+\n"
+    "      ' · 요청 '+d[2]+'/'+d[3]+'‰ · 직전 적용 '+d[4]+'/'+d[5]+'‰';\n"
+    "  }\n"
     "  if(x.reason==='model_guard')return '구동 허가 조건 불충족';\n"
     "  if(x.reason==='pair_mismatch')return '좌우 방향 응답 불일치';\n"
     "  if(x.reason==='rx_start')return '출발 직전에 처리 중인 수신 데이터가 있어 중단';\n"
@@ -479,7 +486,7 @@ static const char PAGE[] =
     "    if(selection){\n"
     "      log.result={title,hint,verified,phase:verified?state.phase:'UNCONFIRMED'};\n"
     "      const link=document.createElement('a');\n"
-    "      link.id='save119';\n"
+    "      link.id='saveTrialLog';\n"
     "      link.download='ground119-'+log.surface+'-'+log.boot+'-'+log.session+'-'+selection+'.json';\n"
     "      link.href='#';\n"
     "      link.onclick=()=>{\n"
@@ -586,7 +593,7 @@ static const char PAGE[] =
     "    if(x.target!==picked.target)return invalid('구동할 궤도가 선택과 달라.');\n"
     "    if(x.phase==='UNCONFIRMED'){\n"
     "      const why=['stopped','no_start','reverse','motion_unknown','idle_moved',\n"
-    "                 'model_guard','rx_start','rx_attach','rx_update'].includes(x.reason)\n"
+    "                 'output','model_guard','rx_start','rx_attach','rx_update'].includes(x.reason)\n"
     "        ? abortHint(x)+' · ' : '';\n"
     "      return end('정지 미확인',why+'정지 근거 부족 · 재시도 금지');\n"
     "    }\n"
@@ -701,7 +708,7 @@ static const char PAGE[] =
     "  document.addEventListener('visibilitychange',()=>{if(document.hidden)release('창 전환')});\n"
     "  document.addEventListener('freeze',()=>release('화면 일시 중단'));\n"
     "  configure();\n"
-    "  port.bind(collect119,tick,lost);\n"
+    "  port.bind(collectTrialData,tick,lost);\n"
     "}\n"
     "</script>\n"
     "<script>\n"
@@ -1814,7 +1821,7 @@ typedef struct {
     uint16_t low, high, step; /* 1 = 0.1 percentage point */
     int speed_cps;
     char ctl;
-    unsigned pair91;
+    unsigned track_pair;
 } dp_plan_t;
 
 static struct {
@@ -2342,7 +2349,7 @@ static void server_stop(void)
 }
 
 #if TMR_ESP_DUTY_BENCH_ENABLED
-static esp_err_t room114_get(httpd_req_t *req);
+static esp_err_t room_csv_get(httpd_req_t *req);
 #endif
 
 static void server_start(uint16_t max_clients)
@@ -2387,7 +2394,7 @@ static void server_start(uint16_t max_clients)
 
 #if TMR_ESP_DUTY_BENCH_ENABLED
     const httpd_uri_t room_uri = {
-        .uri = "/api/room02.csv", .method = HTTP_GET, .handler = room114_get
+        .uri = "/api/room02.csv", .method = HTTP_GET, .handler = room_csv_get
     };
     ESP_ERROR_CHECK(httpd_register_uri_handler(s_server, &room_uri));
 #endif
@@ -3657,6 +3664,10 @@ static struct {
     uint64_t point_at;
     uint64_t misses; // bit 0 = 40‰, bit 60 = 100‰. Only completed search steps count.
     const char *failure;
+    struct {
+        uint32_t site, elapsed;
+        int32_t ql, qr, al, ar;
+    } output;
     bool off_seen, have_zero;
     uint32_t zero_tick;
     uint64_t zero_at;
@@ -3701,27 +3712,27 @@ static bool dp_seeking(dp_mode_t mode)
 }
 
 /* The search is opt-in. Never grant its no-start exception to general plans. */
-#ifndef SPEED_WIRE_69_H
-#define SPEED_WIRE_69_H
+#ifndef TMR_SPEED_WIRE_H
+#define TMR_SPEED_WIRE_H
 #include <stdbool.h>
-#ifndef TMR_TAGS70_H
-#define TMR_TAGS70_H
+#ifndef TMR_SPEED_MODES_H
+#define TMR_SPEED_MODES_H
 #include <stddef.h>
 
 /* Explicit tags. An uninitialized transaction cannot fall back to OFF. */
-enum { MODE70_OFF = 'O', MODE70_P = 'P', MODE70_PI = 'I', MODE104_SPLIT = 'J',
-       MODE107_R280 = 'K', MODE107_R230 = 'L', MODE114_ROOM = 'N' };
+enum { SPEED_MODE_OFF = 'O', SPEED_MODE_P = 'P', SPEED_MODE_PI = 'I', SPEED_MODE_SPLIT = 'J',
+       SPEED_MODE_RIGHT_280 = 'K', SPEED_MODE_RIGHT_230 = 'L', SPEED_MODE_ROOM = 'N' };
 
-static inline const char *name70(char mode)
+static inline const char *speed_mode_name(char mode)
 {
     switch (mode) {
-        case MODE70_OFF: return "OFF";
-        case MODE70_P: return "P";
-        case MODE70_PI: return "PI_GROUND";
-        case MODE104_SPLIT: return "PI_PAIR";
-        case MODE107_R280: return "PI_R280";
-        case MODE107_R230: return "PI_R230";
-        case MODE114_ROOM: return "PI_ROOM";
+        case SPEED_MODE_OFF: return "OFF";
+        case SPEED_MODE_P: return "P";
+        case SPEED_MODE_PI: return "PI_GROUND";
+        case SPEED_MODE_SPLIT: return "PI_PAIR";
+        case SPEED_MODE_RIGHT_280: return "PI_R280";
+        case SPEED_MODE_RIGHT_230: return "PI_R230";
+        case SPEED_MODE_ROOM: return "PI_ROOM";
         default: return NULL;
     }
 }
@@ -3729,7 +3740,7 @@ static inline const char *name70(char mode)
 /* Forward-only targets. Epoch = first nonzero DUTY_POINT, not ARM or KEEP. */
 typedef struct { uint16_t id, left, right; } room_goal_t;
 
-static inline room_goal_t room114(uint32_t ms)
+static inline room_goal_t room_goal_at_ms(uint32_t ms)
 {
     static const uint16_t path[30][3] = {
         {2597, 381, 500}, {2677, 434, 500}, {2758, 493, 500},
@@ -3755,20 +3766,20 @@ static inline room_goal_t room114(uint32_t ms)
 }
 
 /* One tag per fixed forward profile. Other modes cannot request a split. */
-static inline int split_floor107(char mode)
+static inline int split_minimum_cps(char mode)
 {
     switch (mode) {
-    case MODE104_SPLIT: return 320;
-    case MODE107_R280: return 280;
-    case MODE107_R230: return 230;
+    case SPEED_MODE_SPLIT: return 320;
+    case SPEED_MODE_RIGHT_280: return 280;
+    case SPEED_MODE_RIGHT_230: return 230;
     default: return 0;
     }
 }
 
 /* Index zero is the shared start. Advance only on committed DRIVE reports. */
-static inline int right_goal107(char mode, unsigned index)
+static inline int split_right_goal_cps(char mode, unsigned index)
 {
-    int minimum = split_floor107(mode);
+    int minimum = split_minimum_cps(mode);
     if (!minimum || index >= 18U) return minimum;
     int next = 500 - 15 * (int)index;
     return next < minimum ? minimum : next;
@@ -3779,20 +3790,20 @@ static inline int right_goal107(char mode, unsigned index)
 #include <stdio.h>
 #include <string.h>
 
-#define GROUND119_TAG "G,2,500,"
+#define GROUND_TRIAL_TAG "G,2,500,"
 
-static bool target69(int cps, char mode)
+static bool valid_speed_target(int cps, char mode)
 {
-    return mode == MODE70_PI && cps == 500;
+    return mode == SPEED_MODE_PI && cps == 500;
 }
 
-static const char *prefix69(const char *line, int *cps, char *mode)
+static const char *parse_speed_prefix(const char *line, int *cps, char *mode)
 {
     *mode = 0;
     *cps = 0;
-    const size_t n = sizeof GROUND119_TAG - 1U;
-    if (strncmp(line, GROUND119_TAG, n)) return line;
-    *mode = MODE70_PI;
+    const size_t n = sizeof GROUND_TRIAL_TAG - 1U;
+    if (strncmp(line, GROUND_TRIAL_TAG, n)) return line;
+    *mode = SPEED_MODE_PI;
     *cps = 500;
     return line + n;
 }
@@ -3800,27 +3811,27 @@ static const char *prefix69(const char *line, int *cps, char *mode)
 /* F5 = forward 120 permille for 5 s. Reject the old 1 s tag "12". */
 enum { PAIR_FORWARD_12 = 5, FORWARD_12_PM = 120 };
 
-static const char *tracks91(unsigned id)
+static const char *track_pair_code(unsigned id)
 {
     static const char *const allowed[] = {"", "FF", "RR", "RF", "FR", "F5"};
     return id <= PAIR_FORWARD_12 ? allowed[id] : "";
 }
 
-static unsigned parse91(const char *text)
+static unsigned parse_track_pair(const char *text)
 {
     for (unsigned i = 1; i <= PAIR_FORWARD_12; ++i)
-        if (!strncmp(text, tracks91(i), 2)) return i;
+        if (!strncmp(text, track_pair_code(i), 2)) return i;
     return 0;
 }
 
-static bool opposite91(unsigned id)
+static bool tracks_opposed(unsigned id)
 {
     return id == 3U || id == 4U;
 }
 
 static bool dp_search_valid(dp_plan_t plan)
 {
-    return !plan.pair91 && target69(plan.speed_cps, plan.ctl) &&
+    return !plan.track_pair && valid_speed_target(plan.speed_cps, plan.ctl) &&
            plan.mode == DP_DOWN && plan.target == DP_BOTH && plan.direction == 1 &&
            plan.low == 90U && plan.high == 90U && plan.step == 1U;
 }
@@ -3835,7 +3846,7 @@ static bool dp_begin(dp_plan_t plan, const stm_telemetry_t *t,
         (unsigned)plan.target > DP_RIGHT || (unsigned)plan.mode > DP_SEEK_STEP ||
         !dp_search_valid(plan) || (plan.direction != 1 && plan.direction != -1) ||
         !plan.low || plan.low > plan.high ||
-        plan.high > (plan.pair91 == PAIR_FORWARD_12 ? FORWARD_12_PM : 100) ||
+        plan.high > (plan.track_pair == PAIR_FORWARD_12 ? FORWARD_12_PM : 100) ||
         !plan.step || plan.step > 1000 || (plan.high-plan.low) % plan.step) return false;
     uint32_t base;
     if (!wifi_uart_allocate_seq(&base) || base > UINT32_MAX - 4095U) return false;
@@ -3902,7 +3913,7 @@ static unsigned count_levels(void)
 static void accept_abort(const char *line, uint32_t tick)
 {
     uint32_t code, sides;
-    char expected[112];
+    char expected[160];
     if (dp.phase!=DP_KEEP1 || tick-dp.last_ack_tick>INT32_MAX ||
         !stm_parse_u32_field(line,"code=",&code) ||
         !stm_parse_u32_field(line,"sides=",&sides) ||
@@ -3925,7 +3936,34 @@ static void accept_abort(const char *line, uint32_t tick)
         "DUTY_ABORT,arm=%" PRIu32 ",seq=%" PRIu32 ",code=%" PRIu32
         ",sides=%" PRIu32 ",t_ms=%" PRIu32,
         dp.base+1U,dp.base+3U+dp.keeps,code,sides,tick);
-    if (n<=0 || (size_t)n>=sizeof expected || strcmp(line,expected)) {
+    if (code == DUTY_OUTPUT && n > 0 && (size_t)n < sizeof expected &&
+        strcmp(line, expected)) {
+        uint32_t site;
+        int32_t ql, qr, al, ar;
+        if (!dp.plan.speed_cps ||
+            !stm_parse_u32_field(line, "site=", &site) || site < 1U || site > 5U ||
+            !stm_parse_i32_field(line, "ql=", &ql) || ql < INT16_MIN || ql > INT16_MAX ||
+            !stm_parse_i32_field(line, "qr=", &qr) || qr < INT16_MIN || qr > INT16_MAX ||
+            !stm_parse_i32_field(line, "al=", &al) || al < INT16_MIN || al > INT16_MAX ||
+            !stm_parse_i32_field(line, "ar=", &ar) || ar < INT16_MIN || ar > INT16_MAX) {
+            dp_cancel("invalid_abort");
+            return;
+        }
+        size_t room = sizeof expected - (size_t)n;
+        int more = snprintf(expected + n, room,
+            ",site=%" PRIu32 ",ql=%" PRIi32 ",qr=%" PRIi32 ",al=%" PRIi32 ",ar=%" PRIi32,
+            site, ql, qr, al, ar);
+        if (more <= 0 || (size_t)more >= room || strcmp(line, expected)) {
+            dp_cancel("invalid_abort");
+            return;
+        }
+        dp.output.site = site;
+        dp.output.elapsed = dp.points ? tick - dp.first_pwm : 0U;
+        dp.output.ql = ql;
+        dp.output.qr = qr;
+        dp.output.al = al;
+        dp.output.ar = ar;
+    } else if (n<=0 || (size_t)n>=sizeof expected || strcmp(line,expected)) {
         dp_cancel("invalid_abort");
         return;
     }
@@ -3965,7 +4003,7 @@ enum { FORWARD12_RUN_MS = 5000 };
 static uint32_t point_interval(void)
 {
     if (!dp.point_value) return 400U;
-    if (dp.plan.pair91 == PAIR_FORWARD_12) return FORWARD12_RUN_MS;
+    if (dp.plan.track_pair == PAIR_FORWARD_12) return FORWARD12_RUN_MS;
     return dp.plan.speed_cps ? SPEED_RUN_MS : 1000U;
 }
 
@@ -4169,13 +4207,13 @@ static void dp_step(uint64_t now, bool permitted)
         dp.phase==DP_KEEP1 || dp.phase==DP_KEEP2) && n>0 && (size_t)n<sizeof line) {
         char original[sizeof line];
         memcpy(original,line,(size_t)n+1);
-        n = snprintf(line, sizeof line, GROUND119_TAG "%s", original);
+        n = snprintf(line, sizeof line, GROUND_TRIAL_TAG "%s", original);
     }
-    if (dp.plan.pair91 && (dp.phase==DP_SELECT || dp.phase==DP_START ||
+    if (dp.plan.track_pair && (dp.phase==DP_SELECT || dp.phase==DP_START ||
         dp.phase==DP_KEEP1 || dp.phase==DP_KEEP2) && n>0 && (size_t)n<sizeof line) {
         char body[sizeof line];
         memcpy(body, line, (size_t)n + 1U);
-        n = snprintf(line, sizeof line, "B1%s,%s", tracks91(dp.plan.pair91), body);
+        n = snprintf(line, sizeof line, "B1%s,%s", track_pair_code(dp.plan.track_pair), body);
     }
     dp.sent_at = now;
     dp.waiting = true;
@@ -4190,7 +4228,7 @@ static void dp_step(uint64_t now, bool permitted)
  * can advance the transaction. RESULT also binds the signed first value. */
 static bool dp_output_matches(const stm_telemetry_t *, int);
 /* State belongs to dp. Reset together with the complete transaction. */
-static bool output69(const stm_telemetry_t *t)
+static bool speed_output_matches(const stm_telemetry_t *t)
 {
     if (!dp.corrections) return dp_output_matches(t, dp.point_value);
     /* A response may overtake one queued TEL. Accept only the immediately
@@ -4204,7 +4242,7 @@ static bool output69(const stm_telemetry_t *t)
     return t->left_pwm == dp.left && t->right_pwm == dp.right;
 }
 
-static bool drive69(const char *line, uint32_t tick)
+static bool accept_speed_report(const char *line, uint32_t tick)
 {
     int32_t lc, rc, lp, rp;
     int dir = dp.plan.direction;
@@ -4222,7 +4260,7 @@ static bool drive69(const char *line, uint32_t tick)
     int n;
     const uint32_t ms = tick - dp.first_pwm;
     uint32_t applied;
-    if (!target69(dp.plan.speed_cps, dp.plan.ctl) || lc >= 1000 || rc >= 1000 ||
+    if (!valid_speed_target(dp.plan.speed_cps, dp.plan.ctl) || lc >= 1000 || rc >= 1000 ||
         ms >= SPEED_RUN_MS || dp.corrections >= SPEED_MAX_REPORTS ||
         dp.corrections >= sizeof dp.rows / sizeof dp.rows[0] ||
         !stm_parse_u32_field(line, "at=", &applied) ||
@@ -4254,11 +4292,11 @@ static bool drive69(const char *line, uint32_t tick)
 /* Keep the original ARM, zero CMD and DISARM acknowledgments unwrapped.
  * Other P replies echo the signed goal and the number of committed updates.
  * A missing final DRIVE is detectable even when the next frame is zero. */
-static const char *unwrap69(const char *line)
+static const char *unwrap_speed_reply(const char *line)
 {
     int cps = 0;
     char mode;
-    const char *p = prefix69(line, &cps, &mode);
+    const char *p = parse_speed_prefix(line, &cps, &mode);
     if (!p) return NULL;
     if (!dp.plan.speed_cps) return cps ? NULL : line;
     if (!cps) {
@@ -4286,19 +4324,19 @@ static void dp_reply(const char *line, uint64_t now)
     if (!dp_active()) return;
     char canonical[WIFI_CONTROL_UART_FRAME_SIZE];
     uint32_t tick;
-    if ((dp.plan.speed_cps || dp.plan.pair91) && !strncmp(line,"ERR,",4)) {
+    if ((dp.plan.speed_cps || dp.plan.track_pair) && !strncmp(line,"ERR,",4)) {
         dp_cancel("stm_rejected");
         return;
     }
-    if (dp.plan.pair91 && dp.phase != DP_ARM && dp.phase != DP_ZERO &&
+    if (dp.plan.track_pair && dp.phase != DP_ARM && dp.phase != DP_ZERO &&
         dp.phase < DP_STOP) {
-        if (strncmp(line, "B1", 2) || parse91(line + 2) != dp.plan.pair91 || line[4] != ',') {
+        if (strncmp(line, "B1", 2) || parse_track_pair(line + 2) != dp.plan.track_pair || line[4] != ',') {
             dp_cancel("pair_mismatch");
             return;
         }
         line += 5;
     }
-    line = unwrap69(line);
+    line = unwrap_speed_reply(line);
     if (!line) {
         dp_cancel("speed_tag");
         return;
@@ -4308,7 +4346,7 @@ static void dp_reply(const char *line, uint64_t now)
         return;
     }
     if (dp.plan.speed_cps && !strncmp(line,"DRIVE,",6)) {
-        if (!drive69(line,tick)) dp_cancel("speed_report");
+        if (!accept_speed_report(line,tick)) dp_cancel("speed_report");
         return;
     }
     if (!strncmp(line,"DUTY_ABORT,",11)) {
@@ -4370,7 +4408,7 @@ static bool dp_output_matches(const stm_telemetry_t *t, int level)
     case DP_LEFT: return t->left_pwm==level && !t->right_pwm && !t->right_cps;
     case DP_RIGHT: return t->right_pwm==level && !t->left_pwm && !t->left_cps;
     case DP_BOTH: return t->left_pwm == level &&
-                         t->right_pwm == (opposite91(dp.plan.pair91) ? -level : level);
+                         t->right_pwm == (tracks_opposed(dp.plan.track_pair) ? -level : level);
     default: return false;
     }
 }
@@ -4402,10 +4440,10 @@ static void dp_tel(const stm_telemetry_t *t, uint64_t now)
     }
     bool matches=dp_output_matches(t,expected);
     if (dp.plan.speed_cps && dp.corrections && dp.points==1U && !stopping)
-        matches = output69(t);
+        matches = speed_output_matches(t);
     if (dp.plan.speed_cps && dp.corrections && dp.points==2U &&
         dp.point_tick-t->t_ms<=50U && dp.point_tick!=t->t_ms && !stopping)
-        matches = output69(t);
+        matches = speed_output_matches(t);
     if (stopping && !strcmp(t->state,"ARMED") && dp.phase==DP_STOP)
         matches=matches || dp_output_matches(t,dp.point_value);
     if (!elapsed || elapsed>INT32_MAX || !t->valid || t->vx_mmps || t->w_mradps ||
@@ -4540,7 +4578,7 @@ static bool pv_parse(const uint8_t *data, size_t n, pv_message_t *out)
     if (msg.op == PV_SELECT) {
         if (!pv_take(&p,",d=F,cps=500,start=90,ctl=PI_GROUND")) return false;
         msg.plan = (dp_plan_t){.mode=DP_DOWN, .target=DP_BOTH, .direction=1,
-            .low=90, .high=90, .step=1, .ctl=MODE70_PI, .speed_cps=500};
+            .low=90, .high=90, .step=1, .ctl=SPEED_MODE_PI, .speed_cps=500};
         if (!dp_search_valid(msg.plan)) return false;
     } else if (!pv_number(&p,",sel=",&msg.selection) || !msg.selection) return false;
     if (*p) return false;
@@ -4592,7 +4630,7 @@ static bool pv_admit_locked(wifi_ws_session_t *s, const pv_message_t *m)
         !pv_take_ticket_locked(s,m)) return false;
      if (m->op==PV_SELECT)
         return preview_select_locked(s,m->boot,m->session,m->request,m->plan);
-    if (m->plan.pair91 != preview_owner.plan.pair91) return false;
+    if (m->plan.track_pair != preview_owner.plan.track_pair) return false;
     return preview_hold_locked(s,m->boot,m->session,m->selection,m->request);
 }
 
@@ -4643,10 +4681,10 @@ typedef struct {
     uint32_t flags, seq, arm_stm, arm_esp, tel_stm, enc_stm, tel_esp;
     uint32_t write_esp, ack_stm, ack_esp, off_stm, off_esp;
     uint32_t pair_stm, zero_esp, end_esp;
-} trace58_t;
-static trace58_t pv_trace;
+} trial_trace_t;
+static trial_trace_t pv_trace;
 
-static int trace58_append(const trace58_t *r, char *dst, size_t size, int len)
+static int append_trial_trace(const trial_trace_t *r, char *dst, size_t size, int len)
 {
     /* 4 flag digits + fourteen 32-bit words. Keep the original JSON on overflow. */
     enum { EXTRA = 125 };
@@ -4706,20 +4744,20 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
         pv_public.proposed,pv_public.index,pv_public.level,
         (uint32_t)(pv_public.misses>>32),(uint32_t)pv_public.misses,pv_public.sides,reason,fresh?"true":"false",
         t->left_pwm,t->right_pwm,t->left_cps,t->right_cps);
-    if (preview_owner.plan.pair91 && len>0 && (size_t)len<size) {
+    if (preview_owner.plan.track_pair && len>0 && (size_t)len<size) {
         int more=snprintf(dst+len-1,size-(size_t)len+1,
-            ",\"tracks\":\"%s\"}",tracks91(preview_owner.plan.pair91));
+            ",\"tracks\":\"%s\"}",track_pair_code(preview_owner.plan.track_pair));
         if (more<=0 || (size_t)more>=size-(size_t)len+1) len=-1;
         else len+=more-1;
     }
     if (preview_owner.plan.speed_cps && len>0 && (size_t)len<size) {
         int more=snprintf(dst+len-1,size-(size_t)len+1,
             ",\"goal\":%d,\"updates\":%u,\"ctl\":\"%s\"}",preview_owner.plan.speed_cps,
-            pv_public.corrections,name70(preview_owner.plan.ctl));
+            pv_public.corrections,speed_mode_name(preview_owner.plan.ctl));
         if (more<=0 || (size_t)more>=size-(size_t)len+1) len=-1;
         else len+=more-1;
     }
-    if (preview_owner.plan.ctl == MODE70_PI && s->id == preview_owner.session &&
+    if (preview_owner.plan.ctl == SPEED_MODE_PI && s->id == preview_owner.session &&
         len > 0 && (size_t)len < size) {
         const unsigned count = pv_public.corrections;
         if (count > SPEED_MAX_REPORTS) len = -1;
@@ -4747,13 +4785,24 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
         if (more<=0 || (size_t)more>=size-(size_t)len+1) len=-1;
         else len+=more-1;
     }
+    if (s->id == preview_owner.session && dp.output.site &&
+        !strcmp(reason, "output") && len > 0 && (size_t)len < size) {
+        size_t room = size - (size_t)len + 1U;
+        int more = snprintf(dst + len - 1, room,
+            ",\"out\":[%" PRIu32 ",%" PRIu32 ",%" PRIi32 ",%" PRIi32
+            ",%" PRIi32 ",%" PRIi32 "]}",
+            dp.output.site, dp.output.elapsed, dp.output.ql, dp.output.qr,
+            dp.output.al, dp.output.ar);
+        if (more <= 0 || (size_t)more >= room) len = -1;
+        else len += more - 1;
+    }
     /* Copy only a completed trial for a non-owner. Format after unlocking. */
     const bool include = preview_owner.finished && s->id != preview_owner.session &&
                          (pv_trace.flags & TR_DECIDED);
-    trace58_t snapshot;
+    trial_trace_t snapshot;
     if (include) snapshot = pv_trace;
     xSemaphoreGive(s_stm_lock);
-    if (include) len = trace58_append(&snapshot, dst, size, len);
+    if (include) len = append_trial_trace(&snapshot, dst, size, len);
     return len>0 && (size_t)len<size ? len : -1;
 }
 
@@ -4791,9 +4840,9 @@ static void preview_finish_locked(void)
 
 /* Observe existing decisions, including zero reports received after expiry.
  * Never refresh an input, grant a request or change a previous verdict. */
-static void trace58_after_locked(dp_phase_t before, const stm_telemetry_t *tel, uint64_t now)
+static void update_trial_trace_locked(dp_phase_t before, const stm_telemetry_t *tel, uint64_t now)
 {
-    trace58_t *r = &pv_trace;
+    trial_trace_t *r = &pv_trace;
     if (!r->seq) return;
     if (before == DP_ARM && dp.phase == DP_ZERO) {
         r->flags |= TR_ARM;
@@ -4850,7 +4899,7 @@ static void preview_tel_locked(const stm_telemetry_t *tel)
     const dp_phase_t before = dp.phase;
     const uint64_t now = wifi_control_now();
     dp_tel(tel, now);
-    trace58_after_locked(before, tel, now);
+    update_trial_trace_locked(before, tel, now);
     preview_finish_locked();
 }
 
@@ -4861,7 +4910,7 @@ static void preview_reply(const char *line)
     const dp_phase_t before = dp.phase;
     const uint64_t now = wifi_control_now();
     dp_reply(line, now);
-    trace58_after_locked(before, NULL, now);
+    update_trial_trace_locked(before, NULL, now);
     preview_finish_locked();
     xSemaphoreGive(s_stm_lock);
 }
@@ -4917,21 +4966,21 @@ static void preview_step(void)
     const uint64_t now = wifi_control_now();
     dp_step(now, permitted);
     xSemaphoreTake(s_stm_lock, portMAX_DELAY);
-    trace58_after_locked(before, NULL, now);
+    update_trial_trace_locked(before, NULL, now);
     preview_check_locked();
     preview_finish_locked();
     xSemaphoreGive(s_stm_lock);
 }
 
 /* Terminal snapshot only. A CSV read never claims a session or extends a lease. */
-static esp_err_t room114_get(httpd_req_t *req)
+static esp_err_t room_csv_get(httpd_req_t *req)
 {
     room_row_t rows[SPEED_MAX_REPORTS];
     xSemaphoreTake(s_stm_lock, portMAX_DELAY);
     const unsigned count = pv_public.corrections;
     const bool pass = pv_public.phase == DP_PASS;
     const bool ok = preview_owner.finished && !preview_owner.live &&
-        preview_owner.plan.ctl == MODE114_ROOM && dp.plan.ctl == MODE114_ROOM &&
+        preview_owner.plan.ctl == SPEED_MODE_ROOM && dp.plan.ctl == SPEED_MODE_ROOM &&
         (pass || pv_public.phase == DP_ABORTED) && count && count <= SPEED_MAX_REPORTS;
     const uint32_t session = preview_owner.session, sel = preview_owner.selection;
     const uint32_t arm = dp.base + 1U, first = dp.first_pwm;

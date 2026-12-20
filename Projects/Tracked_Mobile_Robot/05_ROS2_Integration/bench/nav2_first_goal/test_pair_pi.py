@@ -15,14 +15,14 @@ ORACLE = """
 #include "speed_controller.c"
 int reference(char mode, int goal, int left, int right, unsigned dt, int32_t result[4])
 {
-    control70_t ctl = {mode, {result[2], result[3]}};
-    p67_result_t out = p67_calculate(goal, left, right, gain70(mode), 100);
-    out = finish70(&ctl, goal, left, right, dt, 100, out);
+    speed_control_t ctl = {.mode=mode, .integral={result[2], result[3]}};
+    speed_result_t out = calculate_proportional_pwm(goal, left, right, speed_kp_milli(mode), 100);
+    out = finish_common_target(&ctl, goal, left, right, dt, 100, out);
     result[0] = out.pm[0];
     result[1] = out.pm[1];
     result[2] = ctl.integral[0];
     result[3] = ctl.integral[1];
-    return out.status == P67_COMPUTED;
+    return out.status == SPEED_LOOP_COMPUTED;
 }
 """
 

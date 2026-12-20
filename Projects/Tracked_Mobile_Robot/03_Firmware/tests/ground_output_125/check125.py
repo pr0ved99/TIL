@@ -1,4 +1,4 @@
-"""Offline test of the two Markdown edits or the user's saved files. No device I/O."""
+"""Test the guide (default), renamed baseline or saved edits on the host. No device I/O."""
 import argparse
 import hashlib
 import json
@@ -18,19 +18,29 @@ import check119 as test
 import browser119
 
 
-def sources(saved):
+# The reference revision and archived host fixtures predate the naming cleanup.
+# Adapt those in memory, never change the board sources under test.
+NAMES = dict(row.split() for row in (HERE/'identifier_changes.tsv').read_text().splitlines())
+
+
+def rename_reference(text):
+    return re.sub(r'\b[A-Za-z_]\w*\b',lambda m: NAMES.get(m[0],m[0]),text)
+
+
+def sources(saved, baseline=False):
     documents = {}
     expected = {}
     for row in (HERE/'sources.txt').read_text().splitlines():
         before, after, name = row.split()
-        expected[name] = after
-        if saved:
+        expected[name] = before if baseline else after
+        if saved or baseline:
             data = (FW/name).read_bytes()
         else:
-            data = subprocess.check_output(['git','show','79b41256:./'+name],cwd=FW)
+            old = subprocess.check_output(['git','show','63a4bbcd:./'+name],cwd=FW)
+            data = rename_reference(old.decode()).encode()
             assert hashlib.sha256(data).hexdigest() == before, name
         documents[name] = data.decode().splitlines(True)
-    if not saved:
+    if not (saved or baseline):
         last = {k:len(v)+1 for k,v in documents.items()}
         for part in (HERE/'README.md').read_text().split('\n### ')[1:]:
             m = re.match(r'\[(\d+)(?:~(\d+))?행\]\(../../([^#]+)#L(\d+)\) 교체',part)
@@ -56,7 +66,7 @@ def instrument(w):
     hook = diagnose.HOOK.replace('++ms;', 'ms += CASE("too_late") ? 2U : 1U;')
     hook = hook.replace('CASE("last_ms")', 'CASE("too_late") || CASE("last_ms")')
     hook = hook.replace('    return HAL_GetTick();', r"""
-    if (pwm_attempts && !edges && !strcmp(caller,"apply68") &&
+    if (pwm_attempts && !edges && !strcmp(caller,"apply_motor_output") &&
         ms-first_write==1999U && CASE("last_read")) {
         static unsigned reads;
         if (++reads==2U) {
@@ -72,11 +82,11 @@ def instrument(w):
     # The host scheduler and the simulated STM32 clock advance independently.
     # Read the latter at the stop call, including the injected tick.
     hook = hook.replace('#include "uart_mvp_protocol.c"', r"""
-static void track_stop125(void) {
+static void track_motor_stop(void) {
     if (pwm_attempts && edges) printf("STOP_AT %u\n",ms-first_write);
     motor_output_stop_all();
 }
-#define motor_output_stop_all() track_stop125()
+#define motor_output_stop_all() track_motor_stop()
 #include "uart_mvp_protocol.c"
 #undef motor_output_stop_all
 """)
@@ -84,34 +94,41 @@ static void track_stop125(void) {
         diagnose.instrument(w)
     lane = w/'lanes69.inc'
     s = test.base.c.change(lane.read_text(), '        if (drive && CASE("mode_drive"))', r'''
-        char *site125 = strstr(uart,",site=5,");
-        if (site125) {
-            if (CASE("legacy")) strcpy(site125,"\n");
-            if (CASE("bad_site")) site125[6]='0';
+        char *site_field = strstr(uart,",site=5,");
+        if (site_field) {
+            if (CASE("legacy")) strcpy(site_field,"\n");
+            if (CASE("bad_site")) site_field[6]='0';
             if (CASE("bad_arm")) strstr(uart,"arm=")[4]='0';
-            if (CASE("bad_field")) strcpy(site125,",site=5,ql=1,ql=1,qr=1,al=1,ar=1\n");
-            if (CASE("bad_size")) strcpy(site125,",site=5,ql=32768,qr=1,al=1,ar=1\n");
+            if (CASE("bad_field")) strcpy(site_field,",site=5,ql=1,ql=1,qr=1,al=1,ar=1\n");
+            if (CASE("bad_size")) strcpy(site_field,",site=5,ql=32768,qr=1,al=1,ar=1\n");
         }
         if (drive && CASE("mode_drive"))''')
     lane.write_text(s)
 
 
-def build(w, edits):
+def build(w, edits, baseline=False):
     files = test.installed()
     files.update(edits)
     native = subprocess.run
 
     def host(args, *rest, **kwargs):
-        if FW/'stm32_uart_mvp/Core/Src/speed_controller.c' in args:
+        controller = FW/'stm32_uart_mvp/Core/Src/speed_controller.c'
+        if controller in args:
             for path,source in edits.items():
-                if path.name in ('duty_trial.h','uart_frame_parser.c'):
+                if path.name in ('duty_trial.h','uart_frame_parser.c','speed_controller.c','speed_controller.h'):
                     (w/path.name).write_text(source)
-            instrument(w)
+            (test.instrument if baseline else instrument)(w)
+            # These temporary host files still refer to the old symbols.
+            for fname in ('esp.c','stm.c','step.inc','lanes69.inc'):
+                fixture = w/fname
+                fixture.write_text(rename_reference(fixture.read_text()))
+            args = [w/controller.name if p == controller else p for p in args]
         return native(args,*rest,**kwargs)
 
     with patch.object(subprocess,'run',host):
         page = test.base.prev.build(w,files)
-    assert 'SENSOR-LINK 125' in page and "connect-src 'none'" in page and 'WebSocket(' not in page
+    version = 'SENSOR-LINK 119' if baseline else 'SENSOR-LINK 125'
+    assert version in page and "connect-src 'none'" in page and 'WebSocket(' not in page
     for path,source in edits.items():
         if path.name != 'wifi_link_main.c':
             assert (w/path.name).read_text() == source
@@ -200,20 +217,23 @@ def main():
     if not __debug__:
         raise SystemExit('Enable assertions')
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--saved',action='store_true',help='read hand-entered sources')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--saved',action='store_true',help='read hand-entered sources')
+    mode.add_argument('--baseline',action='store_true',help='read renamed sources before guide edits')
     parser.add_argument('--browser',action='store_true',help='also run offline Chrome tests')
     args = parser.parse_args()
     with TemporaryDirectory() as tmp:
         w = Path(tmp)
-        page = build(w,sources(args.saved))
+        page = build(w,sources(args.saved,args.baseline),args.baseline)
         cases = test.check(w)
-        extra = [exercise(w,name) for name in (
+        extra = [] if args.baseline else [exercise(w,name) for name in (
             'early_ms','mid_ms','last_ms','last_equal','last_read','too_late','write_start','write_change',
             'legacy','bad_site','bad_arm','bad_field','bad_size')]
         print(json.dumps(dict(regression=cases,diagnostics=extra),indent=2))
         if args.browser:
             browser119.check(w,page)
-            browser_output(w,page)
+            if not args.baseline:
+                browser_output(w,page)
 
 
 if __name__=='__main__':

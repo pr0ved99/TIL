@@ -86,12 +86,12 @@ def trial(w, browser, page, surface, action):
     if action in ('keyup','blur','identity','conflict','one_gap'):
         assert changed
     js('sim.lost()')
-    assert js("!!$('save119') && $('again').hidden && $('arm').disabled")
+    assert js("!!document.querySelector('a[download]') && $('again').hidden && $('arm').disabled")
     payload = js("""(()=>{
         let content='';
         const make=window.Blob;
         window.Blob=function(parts,opts){content=parts[0];return new make(parts,opts)};
-        $('save119').onclick();
+        document.querySelector('a[download]').onclick();
         window.Blob=make;
         return JSON.parse(content);
     })()""")

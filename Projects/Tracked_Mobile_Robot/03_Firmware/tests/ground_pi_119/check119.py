@@ -99,7 +99,15 @@ def build(work, sources, old_esp=False):
     native_run = subprocess.run
 
     def host(args, *rest, **kwargs):
-        if FW/'stm32_uart_mvp/Core/Src/speed_controller.c' in args:
+        controller = FW/'stm32_uart_mvp/Core/Src/speed_controller.c'
+        if controller in args:
+            # The historical 114/119 guide uses the controller API from its
+            # own base revision. Keep it separate from later renamed sources.
+            for path in (controller, controller.parents[1]/'Inc/speed_controller.h'):
+                data = subprocess.check_output(
+                    ['git','show','4aa589675cd1:./'+str(path.relative_to(FW))],cwd=FW)
+                (work/path.name).write_bytes(data)
+            args = [work/controller.name if p == controller else p for p in args]
             for path, source in sources.items():
                 if path.name in ('uart_frame_parser.c', 'duty_trial.h'):
                     (work/path.name).write_text(source)

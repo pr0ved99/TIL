@@ -1,6 +1,6 @@
 # SENSOR-LINK 125 · 2초에 멈추는 처리와 PWM 오류 기록
 
-**직접 입력할 파일은 STM32 한 개와 ESP32 한 개야.** 기준은 119 펌웨어가 들어 있는 `79b41256`이야. 각 파일 안에서 **보이는 순서대로 큰 행 번호부터** 바꿔 줘. 제목의 시작 행과 끝 행을 모두 포함해 바로 아래 코드로 교체하면 돼. 줄 번호를 유지하려면 입력 중에는 파일 전체 자동 정렬을 잠시 보류해 줘.
+**STM32 5곳과 ESP32 8곳은 이미 반영됐어.** 저장본이 아래 코드와 일치하니 다시 입력할 필요 없어. 아래 행 번호는 회차 번호를 뺀 뒤 기능을 변경하기 전의 파일 기준이야. 당시 교체 순서와 범위를 확인할 때 참고해 줘.
 
 | 파일 | 교체 순서 | 맡은 일 |
 |---|---|---|
@@ -8,6 +8,12 @@
 | [ESP32](../../esp32_wifi_link/main/wifi_link_main.c#L4744) | 4744 → 3901 → 3659 → 587 → 369 → 352 → 290 → 268행 | 보드의 오류를 확인하고 화면과 PC 저장 파일에 남김 |
 
 코드 바로 위의 **역할**은 함수 전체가 맡은 일, **연결**은 누가 호출하고 결과를 어디에 넘기는지, **변경**은 그중 이번에 고칠 동작과 이유야. **교체 범위**에는 원래 파일에서 찾을 시작과 끝을 적었어. `dp`는 구조체이고 `PAGE`는 화면을 담은 문자열이라서, 두 곳은 값을 쓰고 읽는 함수로 연결을 설명했어.
+
+## 함수 이름을 읽는 방법
+
+함수명은 하는 일을 나타내고 시험 회차는 문서와 Git에 남겨. 예를 들어 `predict_trial_state`는 다음 상태를 계산하고 `apply_motor_output`은 실제 출력을 결정해. 이전 문서의 함수명을 찾을 때는 [이름 대조표](identifier_changes.tsv)에서 왼쪽 열의 이름을 검색하면 오른쪽 열에 새 이름이 나와.
+
+`speed_controller.c`와 `speed_controller.h`의 이름 변경도 끝났으니 두 파일은 따로 수정할 필요 없어. STM32에 `enter_final_rest`와 `abort_on_output_fault`가 추가됐어. 화면 버전 125, 기록 형식 119, 출력 오류 번호 6처럼 코드 밖에서 사용하는 숫자는 유지해.
 
 ## 왜 바꾸나
 
@@ -20,18 +26,18 @@ STM32가 1,999 ms에 “계속 돌자”고 계산한 다음, PWM을 쓰기 직�
 | 위 두 시각 사이에 예상보다 큰 지연, 잘못된 PWM, 쓰기 실패 | 즉시 출력을 끄고 원인과 중단 직전 PWM을 기록 |
 | 과속, 거리 한도, 좌우 차이, 키 해제, 통신 이상 | 각 기존 보호 절차 유지 |
 
-**출력 0과 완료 판정은 별개야.** `preview_poll`이 `predict68`으로 다음 상태를 계산하고 `apply68`이 실제 출력을 결정해. 이후 STM32가 정지 단계와 정지 유지 여부를 보고하고 ESP32가 종료 조건을 확인해야 완료야. 목표 500 CPS, 출발 90‰, 상한 100‰, 최대 2초와 PI 계수는 그대로 둬.
+**출력 0과 완료 판정은 별개야.** `preview_poll`이 `predict_trial_state`에서 다음 상태를 계산하고 `apply_motor_output`이 실제 출력을 결정해. 이후 STM32가 정지 단계와 정지 유지 여부를 보고하고 ESP32가 종료 조건을 확인해야 완료야. 목표 500 CPS, 출발 90‰, 상한 100‰, 최대 2초와 PI 계수는 그대로 둬.
 
 ## 실행할 때의 순서
 
 | 상황 | STM32와 ESP32, 브라우저가 하는 일 |
 |---|---|
-| 정상 구동 | STM32의 `preview_poll`이 `predict68`으로 다음 상태를 계산하고 `apply68`으로 확정해. |
-| 2초 도달 | `predict68`이 계산할 때 또는 `apply68`이 출력하기 직전에 2초가 되면 `finish_ground125`로 정지 상태를 만들어. `apply68`이 PWM을 끄고 `preview_poll`이 0 전환을 보고해. |
-| 출력 오류 | STM32의 `output_fault125`가 출력을 끄고 오류 정보를 보내. ESP32의 `accept_abort`가 정보를 검사해 `dp.output`에 담아. |
-| 표시와 저장 | ESP32의 `pv_snapshot`이 상태를 만들고 Chrome의 `collect119`가 기록해. `receive`가 `abortHint`에서 설명을 받아 `end`로 넘겨. |
+| 정상 구동 | STM32의 `preview_poll`이 `predict_trial_state`에서 다음 상태를 계산하고 `apply_motor_output`으로 확정해. |
+| 2초 도달 | `predict_trial_state`가 계산할 때 또는 `apply_motor_output`이 출력하기 직전에 2초가 되면 `enter_final_rest`로 정지 상태를 만들어. `apply_motor_output`이 PWM을 끄고 `preview_poll`이 0 전환을 보고해. |
+| 출력 오류 | STM32의 `abort_on_output_fault`가 출력을 끄고 오류 정보를 보내. ESP32의 `accept_abort`가 정보를 검사해 `dp.output`에 담아. |
+| 표시와 저장 | ESP32의 `pv_snapshot`이 상태를 만들고 Chrome의 `collectTrialData`가 기록해. `receive`가 `abortHint`에서 설명을 받아 `end`로 넘겨. |
 
-**입력은 아래 문서 순서대로 해 줘.** `finish_ground125`와 `output_fault125`를 호출하는 부분이 먼저 나와. 두 함수의 정의까지 입력하기 전에는 편집기가 잠시 오류를 표시할 수 있어.
+**아래는 원래 교체 순서야.** `enter_final_rest`와 `abort_on_output_fault`를 호출하는 부분이 먼저 나와. 두 함수의 정의까지 입력하기 전에는 편집기가 잠시 오류를 표시할 수 있어.
 
 ## 1. STM32에서 구동을 끝내는 시각 맞추기
 
@@ -41,11 +47,11 @@ STM32가 1,999 ms에 “계속 돌자”고 계산한 다음, PWM을 쓰기 직�
 
 **역할**　STM32가 시험을 한 번 진행할 때마다 다음 상태를 계산하고, 실제로 확정된 시험 단계와 보정 결과를 ESP32에 알려 줘.
 
-**연결**　`uart_mvp_process`가 `preview_poll`을 호출해. 여기서 `predict68`으로 계산하고 `apply68`으로 확정한 뒤 `report69`로 보정 결과를 보내. 시험 단계가 바뀌면 같은 함수 아래쪽에서 `reply69`로 `DUTY_POINT`를 보내.
+**연결**　`uart_mvp_process`가 `preview_poll`을 호출해. `predict_trial_state`가 계산한 상태를 `apply_motor_output`으로 확정한 뒤 `send_speed_report`로 보정 결과를 보내. 시험 단계가 바뀌면 같은 함수 아래쪽에서 `send_trial_reply`로 `DUTY_POINT`를 보내.
 
-**변경**　`apply68`은 `next`를 복사해서 받아. 그래서 안에서 2초가 되어 정지해도 바깥의 `value`에는 출발 요청 90이 남을 수 있어. 성공 직후 `preview.trial`을 다시 읽어 `value`를 0으로 맞추고 정지 단계에 들어간 시각을 `now`에 넣어. 그래야 ESP32가 두 번째 단계인 0 출력을 제때 알 수 있어.
+**변경**　`apply_motor_output`은 `next`를 복사해서 받아. 그래서 안에서 2초가 되어 정지해도 바깥의 `value`에는 출발 요청 90이 남을 수 있어. 성공 직후 `preview.trial`을 다시 읽어 `value`를 0으로 맞추고 정지 단계에 들어간 시각을 `now`에 넣어. 그래야 ESP32가 두 번째 단계인 0 출력을 제때 알 수 있어.
 
-**교체 범위**　`static void preview_poll(bool *retry_rx)`부터 `report69(now);`까지 교체해. 바로 다음 `if (speed.keep_ready) {`부터는 남겨 둬.
+**교체 범위**　`static void preview_poll(bool *retry_rx)`부터 `send_speed_report(now);`까지 교체해. 바로 다음 `if (speed.keep_ready) {`부터는 남겨 둬.
 
 ```c
 static void preview_poll(bool *retry_rx)
@@ -61,36 +67,36 @@ static void preview_poll(bool *retry_rx)
     duty_trial_t next=preview.trial;
     const int16_t old=next.request;
 
-    speed68_t proposed = speed;
-    predict68(&next, &proposed, &in, now);
+    speed_trial_t proposed = speed;
+    predict_trial_state(&next, &proposed, &in, now);
     int16_t value = next.request;
     if (next.phase==DUTY_ABORT) {
         bench_fault(next.reason,next.fault_sides,now);
         return;
     }
     if (speed.enabled) {
-        if (!apply68(next, proposed, now, retry_rx)) return;
+        if (!apply_motor_output(next, proposed, now, retry_rx)) return;
         next = preview.trial;
         value = next.request;
         if (old && next.final_rest) now = next.phase_ms;
-        report69(now);
+        send_speed_report(now);
 ```
 
-### [1460~1497행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1460) 교체 · `apply68` · PWM을 쓰기 직전의 검사
+### [1460~1497행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1460) 교체 · `apply_motor_output` · PWM을 쓰기 직전의 검사
 
 **역할**　계산한 좌우 PWM을 모터에 적용해도 되는지 최종 확인하고, 통과한 상태를 `preview.trial`과 `speed`에 저장해.
 
-**연결**　`preview_poll → apply68`. `expected68`이 좌우 요청을 구하고 `preview_input`, `ground_limit119`, `preview_live`가 구동 조건을 확인해. 계속 구동할 때는 `motor_output_set_signed`, 정지할 때는 `motor_output_stop_all`을 호출해.
+**연결**　`preview_poll → apply_motor_output`. `expected_track_pwm`이 좌우 요청을 구하고 `preview_input`, `check_ground_limits`, `preview_live`가 구동 조건을 확인해. 계속 구동할 때는 `motor_output_set_signed`, 정지할 때는 `motor_output_stop_all`을 호출해.
 
-**변경**　계산 시각 `now`와 적용 직전 시각 `at`을 구분해. 현재 상태와 다음 상태가 모두 PI 제어 중이고 기존 검사를 통과한 상태에서 **1,999 → 2,000 ms**가 되면 즉시 PWM을 끄고 `finish_ground125`로 넘겨. **1,999 → 2,001 ms**라면 `OUT_TIME125`로 중단해. 출력 범위, 직전 허가, PWM 쓰기 실패도 각각 다른 번호로 `output_fault125`에 알려 줘.
+**변경**　계산 시각 `now`와 적용 직전 시각 `at`을 구분해. 현재 상태와 다음 상태가 모두 PI 제어 중이고 기존 검사를 통과한 상태에서 **1,999 → 2,000 ms**가 되면 즉시 PWM을 끄고 `enter_final_rest`로 넘겨. **1,999 → 2,001 ms**라면 `OUTPUT_FAULT_TIME`으로 중단해. 출력 범위, 직전 허가, PWM 쓰기 실패도 각각 다른 번호로 `abort_on_output_fault`에 알려 줘.
 
-**교체 범위**　`const int16_t left = expected68(&next, &proposed, 0);`부터 `preview.trial = next;` 바로 위 닫는 괄호까지야. 앞쪽의 수신 처리와 뒤쪽 `preview.trial = next;`, `speed = proposed;`는 남겨 둬.
+**교체 범위**　`const int16_t left = expected_track_pwm(&next, &proposed, 0);`부터 `preview.trial = next;` 바로 위 닫는 괄호까지야. 앞쪽의 수신 처리와 뒤쪽 `preview.trial = next;`, `speed = proposed;`는 남겨 둬.
 
 ```c
-    const int16_t left = expected68(&next, &proposed, 0);
-    const int16_t right = expected68(&next, &proposed, 1);
-    const bool changed = left != expected68(&preview.trial, &speed, 0) ||
-                         right != expected68(&preview.trial, &speed, 1);
+    const int16_t left = expected_track_pwm(&next, &proposed, 0);
+    const int16_t right = expected_track_pwm(&next, &proposed, 1);
+    const bool changed = left != expected_track_pwm(&preview.trial, &speed, 0) ||
+                         right != expected_track_pwm(&preview.trial, &speed, 1);
     if (!left && !right) {
         if (changed) motor_output_stop_all();
         if (next.phase == DUTY_DONE && (s_line_len || ring_buffer_available(&s_rx_rb)))
@@ -103,14 +109,14 @@ static void preview_poll(bool *retry_rx)
             bench_fault(check.permitted ? DUTY_SAMPLE : DUTY_PERMISSION, 0U, tick);
             return false;
         }
-        duty_reason_t why = ground_limit119(&proposed, &check, &sides);
+        duty_reason_t why = check_ground_limits(&proposed, &check, &sides);
         if (why != DUTY_OK) {
             bench_fault(why, sides, tick);
             return false;
         }
         if (next.phase != DUTY_RUN || left <= 0 || right <= 0 ||
             left > 100 || right > 100) {
-            output_fault125(OUT_RANGE125, left, right, &check, tick);
+            abort_on_output_fault(OUTPUT_FAULT_RANGE, left, right, &check, tick);
             return false;
         }
         if ((changed || proposed.tracking != speed.tracking) && !speed.tracking &&
@@ -124,59 +130,59 @@ static void preview_poll(bool *retry_rx)
             return false;
         }
         if (!preview_live(at)) {
-            output_fault125(OUT_LIVE125, left, right, &check, at);
+            abort_on_output_fault(OUTPUT_FAULT_LIVE, left, right, &check, at);
             return false;
         }
-        if (at - next.phase_ms >= GROUND119_MS) {
-            if (at - next.phase_ms != GROUND119_MS || at - now != 1U ||
+        if (at - next.phase_ms >= GROUND_TRIAL_MS) {
+            if (at - next.phase_ms != GROUND_TRIAL_MS || at - now != 1U ||
                 !speed.tracking || !proposed.tracking) {
-                output_fault125(OUT_TIME125, left, right, &check, at);
+                abort_on_output_fault(OUTPUT_FAULT_TIME, left, right, &check, at);
                 return false;
             }
             motor_output_stop_all();
-            finish_ground125(&next, &proposed, &check, at);
+            enter_final_rest(&next, &proposed, &check, at);
         } else if (changed && motor_output_set_signed(left, right) != HAL_OK) {
-            output_fault125(OUT_WRITE125, left, right, &check, at);
+            abort_on_output_fault(OUTPUT_FAULT_WRITE, left, right, &check, at);
             return false;
         }
     }
 ```
 
-### [1336~1349행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1336) 교체 · `predict68` · 계산할 때 이미 2초가 된 경우
+### [1336~1349행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1336) 교체 · `predict_trial_state` · 계산할 때 이미 2초가 된 경우
 
 **역할**　엔코더와 시험 상태를 읽어 다음 구동 상태를 계산해. 출발할 때는 양쪽 회전을 확인하고, 회전이 확인되면 PI로 좌우 출력을 따로 계산해.
 
-**연결**　`preview_poll`과 유지 명령을 검사하는 `preview_message`가 각각 `predict68`을 호출해. PI 구간에서 `update70`과 `ground_limit119`를 통과하면 이 마지막 시간 검사를 해.
+**연결**　`preview_poll`과 유지 명령을 검사하는 `preview_message`가 각각 `predict_trial_state`를 호출해. PI 구간에서 `update_speed_control`과 `check_ground_limits`를 통과하면 이 마지막 시간 검사를 해.
 
-**변경**　기존에 여기서 직접 지우던 PI 값과 정지 상태 설정을 `finish_ground125` 한 곳으로 옮겨. 계산할 때 이미 2초인 경우와 `apply68`에서 2초를 맞은 경우가 같은 정지 절차를 쓰게 돼. 거리나 좌우 차이가 한도를 넘으면 이 줄에 오기 전에 중단돼.
+**변경**　기존에 여기서 직접 지우던 PI 값과 정지 상태 설정을 `enter_final_rest` 한 곳으로 옮겨. 계산할 때 이미 2초인 경우와 `apply_motor_output`에서 2초를 맞은 경우가 같은 정지 절차를 쓰게 돼. 거리나 좌우 차이가 한도를 넘으면 이 줄에 오기 전에 중단돼.
 
-**교체 범위**　`if (now - t->phase_ms >= GROUND119_MS) {`부터 `t->prev = *in;` 다음의 닫는 괄호 한 개까지야. 그 아래 `predict68` 자체를 끝내는 괄호는 남겨 둬.
+**교체 범위**　`if (now - t->phase_ms >= GROUND_TRIAL_MS) {`부터 `t->prev = *in;` 다음의 닫는 괄호 한 개까지야. 그 아래 `predict_trial_state` 자체를 끝내는 괄호는 남겨 둬.
 
 ```c
-    if (now - t->phase_ms >= GROUND119_MS) {
-        finish_ground125(t, s, in, now);
+    if (now - t->phase_ms >= GROUND_TRIAL_MS) {
+        enter_final_rest(t, s, in, now);
     }
 ```
 
-### [1252~1254행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1252) 교체 · `finish_ground125` 추가 · `predict68` 위에 놓는 공통 정지 처리
+### [1252~1254행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1252) 교체 · `enter_final_rest` 추가 · `predict_trial_state` 위에 놓는 공통 정지 처리
 
-**역할**　새 함수 `finish_ground125`는 주행 중에 쌓은 PI 계산값과 보류 중인 갱신을 지우고 정지 확인을 시작할 상태를 만들어.
+**역할**　새 함수 `enter_final_rest`는 주행 중에 쌓은 PI 계산값과 보류 중인 갱신을 지우고 정지 확인을 시작할 상태를 만들어.
 
-**연결**　`predict68`과 `apply68`이 각각 `finish_ground125`를 호출해. 이후 `predict68`이 `final_rest`를 확인하면 `bench_update → duty_trial_update`로 정지 상태를 계속 검사해.
+**연결**　`predict_trial_state`와 `apply_motor_output`이 각각 `enter_final_rest`를 호출해. 이후 `predict_trial_state`가 `final_rest`를 확인하면 `bench_update → duty_trial_update`로 정지 상태를 계속 검사해.
 
-**변경**　`request = 0`으로 바꾸고 `DUTY_REST`와 `final_rest`를 설정해. `phase_ms`, `still_ms`, `poll_ms`를 같은 시각으로 맞춰. `preview_message`도 유지 명령 검사 중에 `predict68`을 호출하므로 이 함수는 전달받은 상태만 바꾸고 실제 PWM 제어는 `apply68`에 맡겨.
+**변경**　`request = 0`으로 바꾸고 `DUTY_REST`와 `final_rest`를 설정해. `phase_ms`, `still_ms`, `poll_ms`를 같은 시각으로 맞춰. `preview_message`도 유지 명령 검사 중에 `predict_trial_state`를 호출하므로 이 함수는 전달받은 상태만 바꾸고 실제 PWM 제어는 `apply_motor_output`에 맡겨.
 
-**교체 범위**　`/* Only modifies the proposed states.`로 시작하는 주석 두 줄과 `static void predict68(...)` 선언 한 줄을 함께 교체해. 기존 `predict68`의 여는 괄호와 본문은 남겨 둬.
+**교체 범위**　`/* Only modifies the proposed states.`로 시작하는 주석 두 줄과 `static void predict_trial_state(...)` 선언 한 줄을 함께 교체해. 기존 `predict_trial_state`의 여는 괄호와 본문은 남겨 둬.
 
 ```c
-static void finish_ground125(duty_trial_t *t, speed68_t *s,
+static void enter_final_rest(duty_trial_t *t, speed_trial_t *s,
                              const duty_input_t *in, uint32_t now)
 {
     s->tracking = false;
     s->waiting_keep = 0U;
     s->held = s->keep_ready = false;
-    s->loop = (p67_loop_t){0};
-    s->ctl = (control70_t){0};
+    s->loop = (speed_loop_t){0};
+    s->ctl = (speed_control_t){0};
     t->request = 0;
     t->phase = DUTY_REST;
     t->final_rest = true;
@@ -186,27 +192,27 @@ static void finish_ground125(duty_trial_t *t, speed68_t *s,
 
 /* Only modifies the proposed states. A KEEP validates copies using the OLD
  * command time. No output, point count or window is committed by the parser. */
-static void predict68(duty_trial_t *t, speed68_t *s, duty_input_t *in, uint32_t now)
+static void predict_trial_state(duty_trial_t *t, speed_trial_t *s, duty_input_t *in, uint32_t now)
 ```
 
-### [1172~1178행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1172) 교체 · `output_fault125` 추가 · `bench_fault` 전체
+### [1172~1178행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1172) 교체 · `abort_on_output_fault` 추가 · `bench_fault` 전체
 
-**역할**　`bench_fault`는 시험을 중단하고 사유를 알리는 공통 함수야. 새 `output_fault125`는 출력 오류가 어느 검사에서 발생했는지와 그때의 좌우 PWM을 함께 보내.
+**역할**　`bench_fault`는 시험을 중단하고 사유를 알리는 공통 함수야. 새 `abort_on_output_fault`는 출력 오류가 어느 검사에서 발생했는지와 그때의 좌우 PWM을 함께 보내.
 
-**연결**　`preview_message`와 `preview_poll`은 계산 중 오류를 `bench_fault`로 보내. `apply68`은 출력 검사 위치를 알고 있어 `output_fault125`를 직접 호출해. 두 경로 모두 `preview_close`로 출력을 끈 뒤 `reply69`로 `DUTY_ABORT`를 보내고 ESP32의 `accept_abort`가 받아.
+**연결**　`preview_message`와 `preview_poll`은 계산 중 오류를 `bench_fault`로 보내. `apply_motor_output`은 출력 검사 위치를 알고 있어 `abort_on_output_fault`를 직접 호출해. 두 경로 모두 `preview_close`로 출력을 끈 뒤 `send_trial_reply`로 `DUTY_ABORT`를 보내고 ESP32의 `accept_abort`가 받아.
 
 **변경**　기존 출력 오류 번호 6을 유지하면서 `site`에 검사 위치를 넣어. `ql/qr`은 좌우 요청값 또는 기대값이고 `al/ar`은 검사 시점에 STM32가 기억한 적용값이야. 단위는 ‰야. 중단 후 양쪽이 0으로 바뀌어도 직전 값을 알 수 있도록 호출 전에 읽어 둔 `before`를 써. 다른 중단 사유의 형식은 유지해.
 
-**교체 범위**　`static void bench_fault(...)`부터 그 함수의 마지막 닫는 괄호까지 교체해. 새 열거형, `output_fault125`, `bench_fault` 세 부분을 함께 넣어. 아래 `bench_update` 주석은 남겨 둬.
+**교체 범위**　`static void bench_fault(...)`부터 그 함수의 마지막 닫는 괄호까지 교체해. 새 열거형, `abort_on_output_fault`, `bench_fault` 세 부분을 함께 넣어. 아래 `bench_update` 주석은 남겨 둬.
 
 ```c
-enum { OUT_CHECK125 = 1, OUT_RANGE125, OUT_TIME125, OUT_LIVE125, OUT_WRITE125 };
+enum { OUTPUT_FAULT_CHECK = 1, OUTPUT_FAULT_RANGE, OUTPUT_FAULT_TIME, OUTPUT_FAULT_LIVE, OUTPUT_FAULT_WRITE };
 
-static void output_fault125(unsigned site, int16_t left, int16_t right,
+static void abort_on_output_fault(unsigned site, int16_t left, int16_t right,
                             const duty_input_t *before, uint32_t now)
 {
     preview_close();
-    reply69("DUTY_ABORT,arm=%lu,seq=%lu,code=%u,sides=0,t_ms=%lu,"
+    send_trial_reply("DUTY_ABORT,arm=%lu,seq=%lu,code=%u,sides=0,t_ms=%lu,"
             "site=%u,ql=%d,qr=%d,al=%d,ar=%d\n",
             (unsigned long)preview.arm, (unsigned long)preview.seq,
             (unsigned)DUTY_OUTPUT, (unsigned long)now, site,
@@ -217,12 +223,12 @@ static void bench_fault(duty_reason_t reason, unsigned sides, uint32_t now)
 {
     if (reason == DUTY_OUTPUT && speed.enabled) {
         const duty_input_t before = preview_input(now);
-        output_fault125(OUT_CHECK125, expected68(&preview.trial, &speed, 0),
-                        expected68(&preview.trial, &speed, 1), &before, now);
+        abort_on_output_fault(OUTPUT_FAULT_CHECK, expected_track_pwm(&preview.trial, &speed, 0),
+                        expected_track_pwm(&preview.trial, &speed, 1), &before, now);
         return;
     }
     preview_close();
-    reply69("DUTY_ABORT,arm=%lu,seq=%lu,code=%u,sides=%u,t_ms=%lu\n",
+    send_trial_reply("DUTY_ABORT,arm=%lu,seq=%lu,code=%u,sides=%u,t_ms=%lu\n",
                (unsigned long)preview.arm,(unsigned long)preview.seq,
                (unsigned)reason,sides,(unsigned long)now);
 }
@@ -232,13 +238,13 @@ static void bench_fault(duty_reason_t reason, unsigned sides, uint32_t now)
 
 `03_Firmware/esp32_wifi_link/main/wifi_link_main.c`
 
-`dp_reply`가 보드 응답을 받으면 `accept_abort`가 이번 시험에서 온 중단 메시지인지 확인해. `pv_snapshot`이 해당 탭에 결과를 보내고 `collect119`는 수신한 상태를 복사해 둬. 따라서 오류 원인을 새로 저장하려고 별도 요청을 보낼 필요가 없어.
+`dp_reply`가 보드 응답을 받으면 `accept_abort`가 이번 시험에서 온 중단 메시지인지 확인해. `pv_snapshot`이 해당 탭에 결과를 보내고 `collectTrialData`는 수신한 상태를 복사해 둬. 따라서 오류 원인을 새로 저장하려고 별도 요청을 보낼 필요가 없어.
 
 ### [4744~4749행](../../esp32_wifi_link/main/wifi_link_main.c#L4744) 교체 · `pv_snapshot` · 브라우저에 보낼 상태 만들기
 
 **역할**　ESP32가 각 브라우저 탭에 보낼 시험 상태, 보정 횟수, 좌우 출력 등을 JSON 한 건으로 만들어.
 
-**연결**　`ws_broadcast → wifi_control_snapshot → pv_snapshot` 순서로 호출해. `accept_abort`가 보관한 `dp.output`을 읽고, 전송된 JSON을 Chrome의 `collect119`가 기록해.
+**연결**　`ws_broadcast → wifi_control_snapshot → pv_snapshot` 순서로 호출해. `accept_abort`가 보관한 `dp.output`을 읽고, 전송된 JSON을 Chrome의 `collectTrialData`가 기록해.
 
 **변경**　기존 `capL`과 `capR`은 그대로 두고 시험을 시작한 탭의 출력 오류에만 `out`을 붙여. 순서는 `[검사 번호, 출발 후 ms, 요청 좌, 요청 우, 직전 적용 좌, 직전 적용 우]`야. 공간이 모자라면 잘린 JSON을 보내지 않도록 실패로 처리해.
 
@@ -372,7 +378,7 @@ static void accept_abort(const char *line, uint32_t tick)
 
 **역할**　Chrome에서 수신한 응답의 순서와 상태를 확인하고, 완료·중단·정지 미확인 중 어느 결과를 보여 줄지 결정해.
 
-**연결**　`collect119 → receive → abortHint → end`. `receive`가 중단 이유를 `abortHint`에서 설명으로 받아 `end`에 넘기면 화면과 저장 파일에 남아.
+**연결**　`collectTrialData → receive → abortHint → end`. `receive`가 중단 이유를 `abortHint`에서 설명으로 받아 `end`에 넘기면 화면과 저장 파일에 남아.
 
 **변경**　`UNCONFIRMED` 상태에서 설명을 붙일 사유 목록에 `output`을 추가해. 원인을 알아도 정지를 확인할 자료가 부족하면 제목은 계속 “정지 미확인”이고 재시도 금지 문구도 유지돼.
 
@@ -412,7 +418,7 @@ static void accept_abort(const char *line, uint32_t tick)
 
 **역할**　`mount`는 Chrome에서 시험 화면을 준비하고 수신 처리와 버튼 동작을 연결해. 여기서 만드는 `log`가 한 탭의 시험 기록을 담아.
 
-**연결**　`connectPreview → mount`에서 기록을 만들고 `collect119`가 상태와 센서값을 채워. `end`가 결과를 붙여 두면 “PC 기록 저장”을 누를 때 JSON 파일로 내려받아.
+**연결**　`connectPreview → mount`에서 기록을 만들고 `collectTrialData`가 상태와 센서값을 채워. `end`가 결과를 붙여 두면 “PC 기록 저장”을 누를 때 JSON 파일로 내려받아.
 
 **변경**　`ui:125`를 추가해 파일에서 어느 화면을 사용했는지 알 수 있게 해. 기존 PC 판독기가 읽는 파일 형식 `version:119`와 `ground119-…json` 이름은 유지해.
 
@@ -452,7 +458,7 @@ static void accept_abort(const char *line, uint32_t tick)
 
 ## 입력 후 확인할 것
 
-두 파일을 저장한 뒤 **“확인해봐”**라고 알려 줘. 저장본의 위치와 내용, 두 보드 사이의 메시지, 정상 종료와 오류 동작을 먼저 확인할게. 이번 단계에서는 전원·배선·보드 상태를 그대로 둬.
+저장본으로 PC 62건과 Chrome 14건을 확인했고, 좌우 PI 비교 10건도 통과했어. [두 프로젝트 빌드](../../../assets/logs/sensor_design/2026-12-20_sensor_link_125/build.json)도 확인했어. 125 화면이 실제 보드에 표시되는지와 준비 버튼 잠금은 다음 단계에서 확인해.
 
 | PC에서 확인하는 경우 | 기대 결과 |
 |---|---|
