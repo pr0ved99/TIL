@@ -1,0 +1,549 @@
+{
+  "summary": {
+    "air": {
+      "before": {
+        "side_updates": 282,
+        "at_i_max": 2,
+        "i_clipped": 2,
+        "at_pwm_max": 0,
+        "paired_n": 276,
+        "mean_pwm_pm": 84.036,
+        "mean_next_cps": 393.841,
+        "at_or_above_goal": 142,
+        "runs": 3,
+        "mean_cps": [
+          392.391,
+          395.29
+        ],
+        "mean_abs_gap_cps": 22.899,
+        "mae_cps": 23.913,
+        "i_max_lr": [
+          2,
+          0
+        ],
+        "pwm_max_lr": [
+          0,
+          0
+        ]
+      },
+      "after": {
+        "side_updates": 282,
+        "at_i_max": 6,
+        "i_clipped": 4,
+        "at_pwm_max": 0,
+        "paired_n": 276,
+        "mean_pwm_pm": 83.696,
+        "mean_next_cps": 393.732,
+        "at_or_above_goal": 132,
+        "runs": 3,
+        "mean_cps": [
+          391.884,
+          395.58
+        ],
+        "mean_abs_gap_cps": 28.043,
+        "mae_cps": 24.891,
+        "i_max_lr": [
+          6,
+          0
+        ],
+        "pwm_max_lr": [
+          0,
+          0
+        ]
+      }
+    },
+    "marble": {
+      "before": {
+        "side_updates": 188,
+        "at_i_max": 11,
+        "i_clipped": 6,
+        "at_pwm_max": 0,
+        "paired_n": 184,
+        "mean_pwm_pm": 87.103,
+        "mean_next_cps": 390.38,
+        "at_or_above_goal": 90,
+        "runs": 2,
+        "mean_cps": [
+          391.304,
+          389.457
+        ],
+        "mean_abs_gap_cps": 35.326,
+        "mae_cps": 33.098,
+        "i_max_lr": [
+          5,
+          6
+        ],
+        "pwm_max_lr": [
+          0,
+          0
+        ]
+      },
+      "after": {
+        "side_updates": 282,
+        "at_i_max": 14,
+        "i_clipped": 12,
+        "at_pwm_max": 0,
+        "paired_n": 276,
+        "mean_pwm_pm": 85.946,
+        "mean_next_cps": 390.761,
+        "at_or_above_goal": 122,
+        "runs": 3,
+        "mean_cps": [
+          388.768,
+          392.754
+        ],
+        "mean_abs_gap_cps": 38.623,
+        "mae_cps": 31.92,
+        "i_max_lr": [
+          14,
+          0
+        ],
+        "pwm_max_lr": [
+          0,
+          0
+        ]
+      }
+    },
+    "carpet": {
+      "before": {
+        "side_updates": 282,
+        "at_i_max": 139,
+        "i_clipped": 118,
+        "at_pwm_max": 1,
+        "paired_n": 276,
+        "mean_pwm_pm": 90.471,
+        "mean_next_cps": 375.109,
+        "at_or_above_goal": 93,
+        "runs": 3,
+        "mean_cps": [
+          372.754,
+          377.464
+        ],
+        "mean_abs_gap_cps": 58.043,
+        "mae_cps": 44.601,
+        "i_max_lr": [
+          72,
+          67
+        ],
+        "pwm_max_lr": [
+          1,
+          0
+        ]
+      },
+      "after": {
+        "side_updates": 282,
+        "at_i_max": 154,
+        "i_clipped": 130,
+        "at_pwm_max": 6,
+        "paired_n": 276,
+        "mean_pwm_pm": 90.884,
+        "mean_next_cps": 372.391,
+        "at_or_above_goal": 83,
+        "runs": 3,
+        "mean_cps": [
+          368.913,
+          375.87
+        ],
+        "mean_abs_gap_cps": 48.116,
+        "mae_cps": 44.13,
+        "i_max_lr": [
+          86,
+          68
+        ],
+        "pwm_max_lr": [
+          6,
+          0
+        ]
+      }
+    }
+  },
+  "runs": [
+    {
+      "file": "ground119-air-400cps-5s-2100ct-1430625582-2-1.json",
+      "surface": "air",
+      "boot": 1430625582,
+      "session": 2,
+      "arm": 1422849487,
+      "result": "PASS",
+      "reports": 47,
+      "telemetry_packets": 109,
+      "initial_counts": [
+        1,
+        0
+      ],
+      "final_counts": [
+        1930,
+        1967
+      ],
+      "delta_counts": [
+        1929,
+        1967
+      ],
+      "first_pwm_zero_report_ms": 5035,
+      "first_cps_zero_report_ms": 5335,
+      "i_max": 6,
+      "window_ms": 4600,
+      "mean_cps": [
+        390.0,
+        396.739
+      ],
+      "mae_cps": [
+        29.565,
+        23.696
+      ],
+      "mean_abs_gap_cps": 29.783,
+      "cap_reports": [
+        0,
+        0
+      ],
+      "cap_pct": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "file": "ground119-air-400cps-5s-2100ct-1430625582-4-1.json",
+      "surface": "air",
+      "boot": 1430625582,
+      "session": 4,
+      "arm": 1422857679,
+      "result": "PASS",
+      "reports": 47,
+      "telemetry_packets": 108,
+      "initial_counts": [
+        4319,
+        4430
+      ],
+      "final_counts": [
+        6289,
+        6406
+      ],
+      "delta_counts": [
+        1970,
+        1976
+      ],
+      "first_pwm_zero_report_ms": 5050,
+      "first_cps_zero_report_ms": 5350,
+      "i_max": 0,
+      "window_ms": 4600,
+      "mean_cps": [
+        394.348,
+        394.565
+      ],
+      "mae_cps": [
+        23.913,
+        26.739
+      ],
+      "mean_abs_gap_cps": 29.348,
+      "cap_reports": [
+        0,
+        0
+      ],
+      "cap_pct": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "file": "ground119-air-400cps-5s-2100ct-1430625582-5-1.json",
+      "surface": "air",
+      "boot": 1430625582,
+      "session": 5,
+      "arm": 1422861775,
+      "result": "PASS",
+      "reports": 47,
+      "telemetry_packets": 108,
+      "initial_counts": [
+        6289,
+        6406
+      ],
+      "final_counts": [
+        8239,
+        8397
+      ],
+      "delta_counts": [
+        1950,
+        1991
+      ],
+      "first_pwm_zero_report_ms": 5050,
+      "first_cps_zero_report_ms": 5250,
+      "i_max": 0,
+      "window_ms": 4600,
+      "mean_cps": [
+        391.304,
+        395.435
+      ],
+      "mae_cps": [
+        21.739,
+        23.696
+      ],
+      "mean_abs_gap_cps": 25.0,
+      "cap_reports": [
+        0,
+        0
+      ],
+      "cap_pct": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "file": "ground119-marble-400cps-5s-2100ct-2410002501-1-1.json",
+      "surface": "marble",
+      "boot": 2410002501,
+      "session": 1,
+      "arm": 4225589469,
+      "result": "PASS",
+      "reports": 47,
+      "telemetry_packets": 107,
+      "initial_counts": [
+        0,
+        0
+      ],
+      "final_counts": [
+        1924,
+        1958
+      ],
+      "delta_counts": [
+        1924,
+        1958
+      ],
+      "first_pwm_zero_report_ms": 5090,
+      "first_cps_zero_report_ms": 5290,
+      "i_max": 5,
+      "window_ms": 4600,
+      "mean_cps": [
+        387.391,
+        391.304
+      ],
+      "mae_cps": [
+        40.0,
+        39.13
+      ],
+      "mean_abs_gap_cps": 53.043,
+      "cap_reports": [
+        0,
+        0
+      ],
+      "cap_pct": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "file": "ground119-marble-400cps-5s-2100ct-2410002501-2-1.json",
+      "surface": "marble",
+      "boot": 2410002501,
+      "session": 2,
+      "arm": 4225593565,
+      "result": "PASS",
+      "reports": 47,
+      "telemetry_packets": 108,
+      "initial_counts": [
+        1924,
+        1958
+      ],
+      "final_counts": [
+        3818,
+        3917
+      ],
+      "delta_counts": [
+        1894,
+        1959
+      ],
+      "first_pwm_zero_report_ms": 5046,
+      "first_cps_zero_report_ms": 5246,
+      "i_max": 7,
+      "window_ms": 4600,
+      "mean_cps": [
+        388.261,
+        395.217
+      ],
+      "mae_cps": [
+        26.522,
+        25.652
+      ],
+      "mean_abs_gap_cps": 34.783,
+      "cap_reports": [
+        0,
+        0
+      ],
+      "cap_pct": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "file": "ground119-marble-400cps-5s-2100ct-2410002501-3-1.json",
+      "surface": "marble",
+      "boot": 2410002501,
+      "session": 3,
+      "arm": 4225597661,
+      "result": "PASS",
+      "reports": 47,
+      "telemetry_packets": 107,
+      "initial_counts": [
+        3818,
+        3917
+      ],
+      "final_counts": [
+        5748,
+        5858
+      ],
+      "delta_counts": [
+        1930,
+        1941
+      ],
+      "first_pwm_zero_report_ms": 5065,
+      "first_cps_zero_report_ms": 5265,
+      "i_max": 2,
+      "window_ms": 4600,
+      "mean_cps": [
+        390.652,
+        391.739
+      ],
+      "mae_cps": [
+        31.087,
+        29.13
+      ],
+      "mean_abs_gap_cps": 28.043,
+      "cap_reports": [
+        0,
+        0
+      ],
+      "cap_pct": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "file": "ground119-carpet-400cps-5s-2100ct-2410002501-4-1.json",
+      "surface": "carpet",
+      "boot": 2410002501,
+      "session": 4,
+      "arm": 4225601757,
+      "result": "PASS",
+      "reports": 47,
+      "telemetry_packets": 109,
+      "initial_counts": [
+        5747,
+        5858
+      ],
+      "final_counts": [
+        7543,
+        7703
+      ],
+      "delta_counts": [
+        1796,
+        1845
+      ],
+      "first_pwm_zero_report_ms": 5051,
+      "first_cps_zero_report_ms": 5251,
+      "i_max": 59,
+      "window_ms": 4600,
+      "mean_cps": [
+        363.478,
+        372.391
+      ],
+      "mae_cps": [
+        52.609,
+        34.13
+      ],
+      "mean_abs_gap_cps": 57.609,
+      "cap_reports": [
+        5,
+        0
+      ],
+      "cap_pct": [
+        10.638,
+        0.0
+      ]
+    },
+    {
+      "file": "ground119-carpet-400cps-5s-2100ct-2410002501-5-1.json",
+      "surface": "carpet",
+      "boot": 2410002501,
+      "session": 5,
+      "arm": 4225605853,
+      "result": "PASS",
+      "reports": 47,
+      "telemetry_packets": 109,
+      "initial_counts": [
+        7543,
+        7703
+      ],
+      "final_counts": [
+        9372,
+        9557
+      ],
+      "delta_counts": [
+        1829,
+        1854
+      ],
+      "first_pwm_zero_report_ms": 5046,
+      "first_cps_zero_report_ms": 5246,
+      "i_max": 57,
+      "window_ms": 4600,
+      "mean_cps": [
+        370.87,
+        375.217
+      ],
+      "mae_cps": [
+        32.174,
+        56.522
+      ],
+      "mean_abs_gap_cps": 63.478,
+      "cap_reports": [
+        0,
+        0
+      ],
+      "cap_pct": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "file": "ground119-carpet-400cps-5s-2100ct-2410002501-6-1.json",
+      "surface": "carpet",
+      "boot": 2410002501,
+      "session": 6,
+      "arm": 4225609949,
+      "result": "PASS",
+      "reports": 47,
+      "telemetry_packets": 109,
+      "initial_counts": [
+        9372,
+        9557
+      ],
+      "final_counts": [
+        11196,
+        11428
+      ],
+      "delta_counts": [
+        1824,
+        1871
+      ],
+      "first_pwm_zero_report_ms": 5055,
+      "first_cps_zero_report_ms": 5355,
+      "i_max": 38,
+      "window_ms": 4600,
+      "mean_cps": [
+        372.391,
+        380.0
+      ],
+      "mae_cps": [
+        44.13,
+        45.217
+      ],
+      "mean_abs_gap_cps": 23.261,
+      "cap_reports": [
+        1,
+        0
+      ],
+      "cap_pct": [
+        2.128,
+        0.0
+      ]
+    }
+  ]
+}

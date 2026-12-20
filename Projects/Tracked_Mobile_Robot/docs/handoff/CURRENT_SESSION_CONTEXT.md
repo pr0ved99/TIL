@@ -1,5 +1,12 @@
 # Current Session Context
 
+## 12/20 · SENSOR-LINK-137 · 리팩토링 후 400 CPS 실측 완료
+
+[원본 9건과 비교](../../assets/logs/sensor_design/2026-12-20_sensor_link_137/README.md) · [그래프](../../assets/logs/sensor_design/2026-12-20_sensor_link_137/speed137.pdf)
+
+- 사용자가 두 보드 새 빌드 다운로드와 최종 양쪽 정지·S0 잠금·S1 OFF를 확인했다. 공중·대리석·카펫 각 3건 모두 5초 완료, 47회·2/2, PC 계산과 PWM 423쌍 일치다. 저장하지 않은 공중 수동 시험은 제외했다.
+- 목표 400 CPS에서 장소별 평균은 393.7·390.8·372.4 CPS다. 카펫 누적 상한은 복원값 154/282, PWM 상한은 6/282였다. 이 조건의 리팩토링 비교는 끝냈다. 카펫 속도 보정 검토는 별도 작업이다.
+
 ## 12/20 · RF-2~6 · 두 보드 펌웨어 구조 개선 완료
 
 [수정 위치와 제어 흐름](../../03_Firmware/tests/refactor_rf26/README.md) · [검사 결과](../../03_Firmware/tests/refactor_rf26/results.txt)

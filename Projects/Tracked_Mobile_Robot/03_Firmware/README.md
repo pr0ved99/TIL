@@ -4,7 +4,7 @@
 
 [기능별 파일·함수 안내](tests/refactor_rf26/README.md) · [속도·시간·카운트 설정](shared/ground_pi.def) · [PC 비교 결과](tests/refactor_rf26/results.txt)
 
-RF-2~6에서 ESP32 화면과 시험 처리를 나누고, 두 보드의 제어 모드와 목표 표를 공유했다. STM32는 명령별 처리를 분리했다. PC에서 변경 전과 대조한 결과 새 실패가 없었다. 사용자가 두 보드를 빌드했고 [실행 파일과 화면을 확인했다](tests/refactor_rf26/build.json). 수정본 다운로드와 실물 동작은 미확인이다.
+RF-2~6에서 ESP32 화면과 시험 처리를 나누고, 두 보드의 제어 모드와 목표 표를 공유했다. STM32는 명령별 처리를 분리했다. PC에서 변경 전과 대조한 결과 새 실패가 없었다. 사용자가 두 보드를 빌드했고 [실행 파일과 화면을 확인했다](tests/refactor_rf26/build.json). 두 보드에 설치한 뒤 [공중·대리석·카펫 9건](../assets/logs/sensor_design/2026-12-20_sensor_link_137/README.md)에서 PWM 423쌍이 PC 계산과 일치했다.
 
 ## 12/18 · SENSOR-LINK-105 · 좌우 독립 PI 전진 완료
 
