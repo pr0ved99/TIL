@@ -1,6 +1,12 @@
 # Hardware Validation
 
-## 12/18 · SENSOR-LINK-105 · 좌우 독립 PI 전진 완료
+## 12/21 · 지면 직진과 공중 회전의 측정 범위
+
+카펫 직진 두 건에서 영상 변위는 약 153·155 mm였다. 159 화면의 공중 좌회전은 10회 모두 종료했고 정지 후 양쪽 출력과 속도가 0이었다. 실제 지면의 회전각과 제동 거리는 별도 측정이 필요하다.
+
+[직진 영상 분석](../assets/logs/sensor_design/2026-12-21_sensor_link_143/README.md) · [실측 10건](../assets/logs/sensor_design/2026-12-21_sensor_link_161/README.md) · [검증 59](../docs/verification/59_Pivot_PI_2026-12-21_ko.md)
+
+## 12/18 당시 · SENSOR-LINK-105 · 좌우 독립 PI 전진 완료
 
 [검증 58](../docs/verification/58_Independent_PI_2026-12-18_ko.md) · [소스 위치와 원본](../assets/logs/sensor_design/2026-12-18_sensor_link_105/README.md) · [실측 그래프 PDF](../assets/logs/sensor_design/2026-12-18_sensor_link_105/speed105.pdf)
 

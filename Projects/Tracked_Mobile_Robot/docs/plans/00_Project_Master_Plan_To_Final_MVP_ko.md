@@ -1,6 +1,12 @@
 # 최종 MVP까지의 전체 실행 계획
 
-**12/12 현재 진행.** C1의 차체 가배치·ESP 배선·Wi-Fi 스캔과 RViz 방향 검증을 마쳤다. 다음 실물 벤치는 BNO085 냉기동과 쉴드용 제한전원 확인이다. 12/18 PCB 수령을 목표로 실제 입고에 맞춰 1호 보드 시험을 진행한다. [측정 근거](../progress/2026-12-12_progress.md) · [일자별 계획](2026-11-27_TMR_Daily_Plan_ko.md)
+## 12/21 · 실물 목표 주행 전 진행 상태
+
+ROOM-02의 가변 목표 재생과 카펫 직진 변위 대조, 공중 좌회전 출발 확인을 마쳤다. 다음은 유지 속력 차이 검토다. 지면 회전, 정지 거리, 오도메트리와 실물 목표 도착 검증을 이어간다. 1호 PCB 검수도 남아 있다.
+
+[검증 59](../verification/59_Pivot_PI_2026-12-21_ko.md) · [실물 Nav2 계획](../../05_ROS2_Integration/bench/nav2_first_goal/README.md) · [일자별 계획](2026-11-27_TMR_Daily_Plan_ko.md)
+
+**12/12 당시 진행.** C1의 차체 가배치·ESP 배선·Wi-Fi 스캔과 RViz 방향 검증을 마쳤다. 다음 실물 벤치는 BNO085 냉기동과 쉴드용 제한전원 확인이다. 12/18 PCB 수령을 목표로 실제 입고에 맞춰 1호 보드 시험을 진행한다. [측정 근거](../progress/2026-12-12_progress.md) · [일자별 계획](2026-11-27_TMR_Daily_Plan_ko.md)
 
 **11/27 재개점.** Gazebo GATE-02와 SIM-06 세 채널 재생을 마쳤다. 외부 입력 여섯 핀과 VREFINT의 7채널 DMA 출력을 확인했다. 집에서는 상태 B의 60초 연속 수신과 TIM2 중단·재시작을 확인한다. [7채널 벤치 실측](../verification/50_ADC_DMA_7_Channel_Bench_2026-11-27_ko.md) [현재 인수인계](../handoff/CURRENT_SESSION_CONTEXT.md) [11/24 실측과 재개점](../progress/2026-11-24_progress.md)
 

@@ -1,6 +1,12 @@
 # TMR ROS 2 시뮬레이션 인터페이스
 
-## 12/18 · [ROOM-02 실물 Nav2 첫 도착 계획](bench/nav2_first_goal/README.md)
+## 12/21 · ROOM-02 기록 재생과 실물 진행 범위
+
+주행 기록에서 양쪽 목표를 뽑아 공중에서 재생했다. 지면에서는 직진 변위를 대조했고 공중에서는 좌회전 출발을 확인했다. 일반 ROS 주행 요청은 차단돼 있다. 지면 회전각·정지 거리와 오도메트리를 확인한 뒤 실물 목표 도착을 검증한다.
+
+[실물 Nav2 계획](bench/nav2_first_goal/README.md) · [가변 목표 재생](../assets/logs/sensor_design/2026-12-20_sensor_link_116/README.md) · [검증 59](../docs/verification/59_Pivot_PI_2026-12-21_ko.md)
+
+## 12/18 당시 · [ROOM-02 실물 Nav2 첫 도착 계획](bench/nav2_first_goal/README.md)
 
 [89회차](../assets/logs/sensor_design/2026-12-17_sensor_link_89/README.md)에서 실시간 Nav2 명령을 PC 모의 수신기에 연결했다. ROOM-02 가상 도착 오차는 2.82 cm였다. 취소 및 중단 상황에서 모의 출력이 0으로 돌아왔다. [105회차 공중 실측](../assets/logs/sensor_design/2026-12-18_sensor_link_105/README.md)에서 좌 500·우 320 CPS 감속 후 평균은 500.8·318.4 CPS였다. 12/21에는 우 280 미만인 8개 요청의 지속 시간을 검토한다. 실물 목표 전송은 닫아 두었다. [경로와 좌우 목표 속도 그래프](../assets/logs/sensor_design/2026-12-17_sensor_link_89/nav2_89_ko.pdf)
 

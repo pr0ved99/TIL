@@ -2,11 +2,12 @@
 
 2026-12-21 기준. 첫 목표는 사용자가 RViz에서 방 안쪽의 가까운 한 점을 지정하고, 실제 로봇이 스스로 이동해 그 지점에 멈추는 것이다. PCB 1장 검증은 병행한다. P 제어 전용 조종 화면과 추가 게인 비교는 뒤로 옮겼다.
 
-[12/21 재개 일정](../../../docs/plans/2026-11-27_TMR_Daily_Plan_ko.md) · 12/18~20에 추가 작업을 배정하지 않는다.
+[검증 59](../../../docs/verification/59_Pivot_PI_2026-12-21_ko.md) · [일자별 계획](../../../docs/plans/2026-11-27_TMR_Daily_Plan_ko.md)
 
 ## 지금 확인한 범위
 
-- [144회차 제자리 회전 측정안](../../../assets/logs/sensor_design/2026-12-21_sensor_link_144/README.md). 18·25회차의 엔코더·EKF·라이다 각도는 서로 달랐다. 다음에는 고정 영상으로 좌우 회전각과 중심 이동을 따로 측정한다. 회전 전용 PI는 아직 미구현이다.
+- [실측 10건](../../../assets/logs/sensor_design/2026-12-21_sensor_link_161/README.md)에서 공중 좌회전 출발을 확인했다. 오른쪽이 속도 유지 구간에서 평균 31.4카운트 더 돌았다. 다음에는 왼쪽 후진의 기본 듀티만 따로 검토한다.
+- [144회차 제자리 회전 측정안](../../../assets/logs/sensor_design/2026-12-21_sensor_link_144/README.md). 18·25회차의 엔코더·EKF·라이다 각도는 서로 달랐다. 좌우 지면 회전각과 중심 이동의 고정 영상 측정은 남아 있다.
 - [143회차 카펫 주행 두 건 비교](../../../assets/logs/sensor_design/2026-12-21_sensor_link_143/README.md) · [그래프](../../../assets/logs/sensor_design/2026-12-21_sensor_link_143/distance143.pdf). 400 CPS·5초에서 추가 영상 약 155 mm, 엔코더 환산 154.0 mm다. 두 건 모두 첫 1초에 목표 대비 회전량 부족의 절반가량이 발생했다. 저장 영상은 모두 30 fps다.
 - [142회차 카펫 고정 영상 대조](../../../assets/logs/sensor_design/2026-12-21_sensor_link_142/README.md) · [그래프](../../../assets/logs/sensor_design/2026-12-21_sensor_link_142/distance142.pdf). 양쪽 목표 400 CPS·5초 한 건에서 실제 전진량 추정 약 153 mm, 엔코더 환산 152.7 mm, 로봇 왼쪽으로 약 1~2 mm였다. 정지 거리와 비상정지 성능은 미측정이다.
 - [141회차 지면 직진 거리와 쏠림 측정안](../../../assets/logs/sensor_design/2026-12-20_sensor_link_141/README.md) · [저장 자료 15건](../../../assets/logs/sensor_design/2026-12-20_sensor_link_141/runs.csv). 정상 완료 14건, 중단 1건이다. 엔코더로 궤도 회전량을 확인했다. 고정 영상과 비교할 판독 절차를 정했다. 정지 거리에는 정지 결정 시각과 영상을 연결할 근거도 필요하다.
@@ -43,7 +44,7 @@
 - [29회차](../../../assets/logs/sensor_design/2026-12-14_sensor_link_29/README.md)에서 가상 로봇은 중앙 목표에 3회 모두 도착했다. 평균 오차 2.85 cm는 가상 차체 중심 기준이다. 실제 출발 위치와 목표는 새로 잡는다.
 - [30회차](../../../assets/logs/sensor_design/2026-12-14_sensor_link_30/README.md)의 도착 1회와 취소 6회를 [31회차 PC 수신기](../../../assets/logs/sensor_design/2026-12-14_sensor_link_31/README.md)로 재생했다. 이동 입력 844개에서 명령 530개가 나왔다. 7회 모두 마지막에 DISARMED와 좌우 출력 0을 확인했다. 변환·수신 CSV 14개가 보관본과 바이트 단위로 일치했다.
 - [도착 주행](../../../assets/logs/sensor_design/2026-12-14_sensor_link_31/results/arrival/conversion.csv)의 명령 169개 모두 좌우 이론 목표 속도가 달랐다. 첫 명령은 왼쪽 33.835, 오른쪽 36.165 mm/s였다. [70회차 빌드](../../../docs/verification/57_Speed_Control_Build_2026-12-17_ko.md)는 공통 목표 하나를 받아 좌우 출력을 따로 보정한다. Nav2가 요청하는 방향 보정을 살리려면 양쪽 목표 속도를 독립적으로 다룰 수 있어야 한다.
-- 현재 133 화면에서 [공통 설정](../../../03_Firmware/shared/ground_pi.def)을 고르는 지면 PI는 양쪽 동일 목표 전진 시험용이다. [ESP32](../../../03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L101)의 `preview_command_locked`는 일반 주행 요청에 `PREVIEW_ONLY`를 반환한다. [STM32](../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c)의 `preview_intercept`도 시험 절차 밖의 일반 주행을 차단한다. 위 PC 수신기는 일반 명령 처리 모듈을 분리해 실행한다. 실시간 ROS 명령을 실제 보드로 전송하는 경로는 여전히 닫혀 있다.
+- 현재 159 화면은 [공통 설정](../../../03_Firmware/shared/ground_pi.def)을 사용한다. 공중 좌회전 출발 보정 GLL5와 지면 직진은 별도 시험이다. [ESP32](../../../03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L101)의 `preview_command_locked`는 일반 주행 요청에 `PREVIEW_ONLY`를 반환한다. [STM32](../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c)의 `preview_intercept`도 시험 절차 밖의 일반 주행을 차단한다. 위 PC 수신기는 일반 명령 처리 모듈을 분리해 실행한다. 실시간 ROS 명령을 실제 보드로 전송하는 경로는 여전히 닫혀 있다.
 
 ## 진행 순서
 

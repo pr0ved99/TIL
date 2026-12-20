@@ -1,6 +1,14 @@
 # Tracked Mobile Robot Project Memory
 
-## 12/18 · SENSOR-LINK-105 · 좌우 독립 PI 전진 완료
+## 12/21 · SENSOR-LINK 161 마감
+
+설치 기준은 159 화면과 공중 좌회전 GLL5다. 출발은 좌 −95·우 +90‰, 이후 양쪽 목표 속력은 400 CPS다. 10건 모두 완료했고 첫 PI부터 마지막까지 왼쪽 후진 평균 387.35, 오른쪽 전진 평균 394.17 CPS였다. 양쪽 정지·S0 잠금·S1 OFF를 확인했다.
+
+출발 설정을 유지하고 왼쪽 후진의 기본 듀티만 PC에서 비교한다. +4‰는 검토 후보로 남겼다. 일반 ROS 주행은 차단 상태다. PCB 1호 접점 검수와 지면 회전·오도메트리·실물 Nav2 검증이 남아 있다.
+
+[검증 59](docs/verification/59_Pivot_PI_2026-12-21_ko.md) · [다음 세션](docs/handoff/NEXT_SESSION_START_PROMPT.md) · [1호 검수표](docs/verification/51_RevA3_First_Board_Inspection_ko.md)
+
+## 12/18 당시 · SENSOR-LINK-105 · 좌우 독립 PI 전진 완료
 
 104회차 펌웨어를 두 보드에 적용했다. 105회차 공중 전진 5초에서 좌 500·우 320 CPS로 목표를 나눴고 감속 후 2.5초 평균은 좌 500.8·우 318.4 CPS였다. 지면 정지 거리와 실물 Nav2 도착은 미확인이다.
 

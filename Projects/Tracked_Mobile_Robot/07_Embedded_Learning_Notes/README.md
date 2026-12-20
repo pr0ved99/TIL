@@ -1,6 +1,12 @@
 # Embedded Learning Notes
 
-## 12/18 · SENSOR-LINK-105 · 좌우 독립 PI 전진 완료
+## 12/21 · 출발 듀티와 PI 기본 듀티 구분하기
+
+출발 설정은 첫 속도 보정 전까지 영향을 준다. 이후에는 기본 듀티에 현재 오차와 누적 오차 보정이 더해진다. 두 구간의 진행량을 따로 비교한 실측을 먼저 읽는다.
+
+[검증 59](../docs/verification/59_Pivot_PI_2026-12-21_ko.md) · [실측 10건](../assets/logs/sensor_design/2026-12-21_sensor_link_161/README.md) · [PI 계산식](../assets/logs/sensor_design/2026-12-21_sensor_link_158/model.py)
+
+## 12/18 당시 · SENSOR-LINK-105 · 좌우 독립 PI 전진 완료
 
 [검증 58](../docs/verification/58_Independent_PI_2026-12-18_ko.md) · [소스 위치와 원본](../assets/logs/sensor_design/2026-12-18_sensor_link_105/README.md) · [실측 그래프 PDF](../assets/logs/sensor_design/2026-12-18_sensor_link_105/speed105.pdf)
 

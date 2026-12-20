@@ -1,6 +1,12 @@
 # Verification Documentation
 
-## 12/18 · SENSOR-LINK-105 · 좌우 독립 PI 전진 완료
+## 12/21 · 검증 59 · 공중 좌회전의 출발과 속도 유지
+
+지면 직진 영상과 공중 좌회전 10건을 구분했다. 좌회전은 첫 보정 시점의 차이가 최대 17카운트였고 이후 오른쪽이 평균 31.4카운트 더 돌았다.
+
+[검증 59](59_Pivot_PI_2026-12-21_ko.md) · [실측 10건](../../assets/logs/sensor_design/2026-12-21_sensor_link_161/README.md) · [직진 영상 분석](../../assets/logs/sensor_design/2026-12-21_sensor_link_143/README.md)
+
+## 12/18 당시 · SENSOR-LINK-105 · 좌우 독립 PI 전진 완료
 
 [검증 58](../../docs/verification/58_Independent_PI_2026-12-18_ko.md) · [실측 그래프 PDF](../../assets/logs/sensor_design/2026-12-18_sensor_link_105/speed105.pdf) · [일자별 계획](../../docs/plans/2026-11-27_TMR_Daily_Plan_ko.md) · [간트 차트](../../docs/plans/2026-11-27_TMR_Project_Gantt_ko.md)
 

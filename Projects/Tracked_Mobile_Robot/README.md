@@ -1,6 +1,12 @@
 # Tracked Mobile Robot
 
-## 12/18 · SENSOR-LINK-105 · 좌우 독립 PI 전진 완료
+## 12/21 · 공중 좌회전 10회 완료
+
+카펫 직진은 고정 영상과 엔코더를 대조했다. 공중 좌회전은 왼쪽 후진을 9.5%, 오른쪽 전진을 9%로 출발시켜 10회 모두 5초를 채웠다. 속도 유지 중 오른쪽이 매번 더 돌았다. 다음은 왼쪽 후진 기본 듀티 검토다. 지면 회전각과 실물 Nav2 목표 도착은 아직 확인하지 않았다.
+
+[검증 59](docs/verification/59_Pivot_PI_2026-12-21_ko.md) · [실측 10건](assets/logs/sensor_design/2026-12-21_sensor_link_161/README.md) · [다음 세션](docs/handoff/NEXT_SESSION_START_PROMPT.md) · [일자별 계획](docs/plans/2026-11-27_TMR_Daily_Plan_ko.md)
+
+## 12/18 당시 · SENSOR-LINK-105 · 좌우 독립 PI 전진 완료
 
 [검증 58](docs/verification/58_Independent_PI_2026-12-18_ko.md) · [실측 그래프 PDF](assets/logs/sensor_design/2026-12-18_sensor_link_105/speed105.pdf) · [일자별 계획](docs/plans/2026-11-27_TMR_Daily_Plan_ko.md) · [간트 차트](docs/plans/2026-11-27_TMR_Project_Gantt_ko.md)
 

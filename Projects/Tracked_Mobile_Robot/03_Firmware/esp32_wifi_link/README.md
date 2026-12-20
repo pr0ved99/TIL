@@ -1,6 +1,12 @@
 # ESP32 Wi-Fi · STM UART 상태와 방향 제어
 
-## 12/18 · SENSOR-LINK-105 · 좌우 독립 PI 전진 완료
+## 12/21 · 159 화면에서 구분하는 두 좌회전
+
+공중 확인의 제자리 회전 PI에서 기존 A는 GAA5, 출발 보정 A는 GLL5다. GLL5는 공중 고정 확인이 필요하고 −95/+90‰로 출발한다. 저장 파일에서 명령과 장소를 구분한다. 보드의 실제 높이는 측정하지 않는다.
+
+[159 구현](../../assets/logs/sensor_design/2026-12-21_sensor_link_159/README.md) · [실측 10건](../../assets/logs/sensor_design/2026-12-21_sensor_link_161/README.md) · [검증 59](../../docs/verification/59_Pivot_PI_2026-12-21_ko.md)
+
+## 12/18 당시 · SENSOR-LINK-105 · 좌우 독립 PI 전진 완료
 
 [검증 58](../../docs/verification/58_Independent_PI_2026-12-18_ko.md) · [소스 위치와 원본](../../assets/logs/sensor_design/2026-12-18_sensor_link_105/README.md) · [실측 그래프 PDF](../../assets/logs/sensor_design/2026-12-18_sensor_link_105/speed105.pdf)
 

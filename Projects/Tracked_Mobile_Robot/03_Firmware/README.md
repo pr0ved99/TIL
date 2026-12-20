@@ -1,6 +1,12 @@
 # 펌웨어 앱과 검사 안내
 
-## 12/21 · SENSOR-LINK-145 · 제자리 회전 PI 반영 · 두 보드 빌드 파일 대조
+## 12/21 · 159 화면과 공중 좌회전 출발 보정
+
+두 보드에 적용한 소스는 f8d9ad9c다. 공중 전용 GLL5는 왼쪽 후진만 9.5%로 출발한다. 기존 좌회전 GAA5는 양쪽 9%로 출발한다. 첫 PI 이후에는 같은 목표 속력 400 CPS와 출력 상한 10%를 쓴다. 저장된 GLL5 열 건에서 470쌍의 PWM을 재현했다.
+
+[159 구현](../assets/logs/sensor_design/2026-12-21_sensor_link_159/README.md) · [공통 설정](shared/ground_pi.def) · [실측 10건](../assets/logs/sensor_design/2026-12-21_sensor_link_161/README.md) · [검증 59](../docs/verification/59_Pivot_PI_2026-12-21_ko.md)
+
+## 12/21 당시 · SENSOR-LINK-145 · 제자리 회전 PI 반영 · 두 보드 빌드 파일 대조
 
 [7개 파일의 함수별 교체 안내](tests/ground_pi_145/README.md) · [모의 검사와 각도 판독](../assets/logs/sensor_design/2026-12-21_sensor_link_145/README.md). 직진 PI에 좌우 방향을 따로 적용하는 코드를 반영하고 PC에서 저장본을 검사했다. STM32 실행 파일에 회전 코드가 있고 ESP32가 제공한 145 화면이 빌드 파일과 일치했다. STM32 설치판은 화면만으로 구분할 수 없다.
 
@@ -10,7 +16,7 @@
 
 RF-2~6에서 ESP32 화면과 시험 처리를 나누고, 두 보드의 제어 모드와 목표 표를 공유했다. STM32는 명령별 처리를 분리했다. PC에서 변경 전과 대조한 결과 새 실패가 없었다. 사용자가 두 보드를 빌드했고 [실행 파일과 화면을 확인했다](tests/refactor_rf26/build.json). 두 보드에 설치한 뒤 [공중·대리석·카펫 9건](../assets/logs/sensor_design/2026-12-20_sensor_link_137/README.md)에서 PWM 423쌍이 PC 계산과 일치했다.
 
-## 12/18 · SENSOR-LINK-105 · 좌우 독립 PI 전진 완료
+## 12/18 당시 · SENSOR-LINK-105 · 좌우 독립 PI 전진 완료
 
 [검증 58](../docs/verification/58_Independent_PI_2026-12-18_ko.md) · [소스 위치와 원본](../assets/logs/sensor_design/2026-12-18_sensor_link_105/README.md) · [실측 그래프 PDF](../assets/logs/sensor_design/2026-12-18_sensor_link_105/speed105.pdf)
 

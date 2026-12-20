@@ -1,6 +1,12 @@
 # STM32·ESP32 로봇 펌웨어 교과서
 
-## 12/18 · SENSOR-LINK-105 · 좌우 독립 PI 전진 완료
+## 12/21 · 현재 코드로 따라가는 좌회전 한 건
+
+159 화면에서 고른 출발 보정 A가 STM32의 첫 PI 계산으로 이어지는 경로와 종료 후 저장 파일을 대조한다. 아래의 회차별 교재와 PDF는 해당 버전을 설명한다.
+
+[159 구현](../../assets/logs/sensor_design/2026-12-21_sensor_link_159/README.md) · [판독 코드](../../assets/logs/sensor_design/2026-12-21_sensor_link_161/analyze.py) · [실측 10건](../../assets/logs/sensor_design/2026-12-21_sensor_link_161/README.md)
+
+## 12/18 당시 · SENSOR-LINK-105 · 좌우 독립 PI 전진 완료
 
 [검증 58](../../docs/verification/58_Independent_PI_2026-12-18_ko.md) · [소스 위치와 원본](../../assets/logs/sensor_design/2026-12-18_sensor_link_105/README.md) · [실측 그래프 PDF](../../assets/logs/sensor_design/2026-12-18_sensor_link_105/speed105.pdf)
 

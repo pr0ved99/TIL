@@ -1,6 +1,12 @@
 # 분야별 문서 색인
 
-## 12/18 · SENSOR-LINK-105 · 좌우 독립 PI 전진 완료
+## 12/21 · SENSOR-LINK 106~161 길잡이
+
+ROOM-02의 저속 목표와 실제 카펫 직진량, 공중 좌회전 편차를 검증 59에 모았다. 다음 분석과 PCB 1호 검수는 별도로 추적한다.
+
+[검증 59](verification/59_Pivot_PI_2026-12-21_ko.md) · [12/20 기록](progress/2026-12-20_progress.md) · [12/21 기록](progress/2026-12-21_progress.md) · [다음 세션](handoff/NEXT_SESSION_START_PROMPT.md) · [간트](plans/2026-11-27_TMR_Project_Gantt_ko.md)
+
+## 12/18 당시 · SENSOR-LINK-105 · 좌우 독립 PI 전진 완료
 
 [검증 58](../docs/verification/58_Independent_PI_2026-12-18_ko.md) · [실측 그래프 PDF](../assets/logs/sensor_design/2026-12-18_sensor_link_105/speed105.pdf) · [일자별 계획](../docs/plans/2026-11-27_TMR_Daily_Plan_ko.md) · [간트 차트](../docs/plans/2026-11-27_TMR_Project_Gantt_ko.md)
 

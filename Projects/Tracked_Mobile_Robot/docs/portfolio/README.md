@@ -1,5 +1,11 @@
 # Portfolio Notes
 
+## 12/21 · 실측 자료
+
+공중 회전의 좌우 속력과 카펫 직진 변위를 비교할 수 있다. 지면 회전각이나 실물 자율주행 성공으로 해석하지 않는다.
+
+[검증 59](../verification/59_Pivot_PI_2026-12-21_ko.md) · [실측 10건](../../assets/logs/sensor_design/2026-12-21_sensor_link_161/README.md) · [직진 영상 분석](../../assets/logs/sensor_design/2026-12-21_sensor_link_143/README.md)
+
 이 폴더는 Tracked Mobile Robot 프로젝트를 포트폴리오 관점에서 정리하는 공간이다.
 
 목적은 단순히 구현 목록을 나열하는 것이 아니라, 로봇 시스템 통합 엔지니어 관점에서 어떤 역량을 보여줄 수 있는지, 현재 프로젝트가 어떤 강점을 갖고 있는지, 앞으로 어떤 증거를 더 쌓아야 하는지를 추적하는 것이다.

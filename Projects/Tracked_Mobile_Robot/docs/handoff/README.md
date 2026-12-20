@@ -1,6 +1,12 @@
 # Handoff Notes
 
-## 12/18 · SENSOR-LINK-105 · 좌우 독립 PI 전진 완료
+## 12/21 · 다음 시작점
+
+공중 좌회전 10회 실측이 끝났다. 저장된 기록으로 왼쪽 후진 기본 듀티를 비교하는 것부터 이어간다.
+
+[현재 상태](CURRENT_SESSION_CONTEXT.md) · [다음 세션](NEXT_SESSION_START_PROMPT.md) · [검증 59](../verification/59_Pivot_PI_2026-12-21_ko.md) · [1호 검수표](../verification/51_RevA3_First_Board_Inspection_ko.md)
+
+## 12/18 당시 · SENSOR-LINK-105 · 좌우 독립 PI 전진 완료
 
 [검증 58](../../docs/verification/58_Independent_PI_2026-12-18_ko.md) · [실측 그래프 PDF](../../assets/logs/sensor_design/2026-12-18_sensor_link_105/speed105.pdf) · [일자별 계획](../../docs/plans/2026-11-27_TMR_Daily_Plan_ko.md) · [간트 차트](../../docs/plans/2026-11-27_TMR_Project_Gantt_ko.md)
 

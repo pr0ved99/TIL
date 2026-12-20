@@ -1,12 +1,18 @@
 # Firmware Safety Contract Tests
 
+## 12/21 · 공중 모터 단독 시험과 좌회전 비교
+
+고정 듀티 시험과 좌회전 PI를 분리해 확인한다. 159회차 PC 검사는 새 명령의 정상 완료와 첫 보정 전 차이 중단을 포함한다. 실제 보드의 10개 저장 파일은 161회차 판독 코드로 재계산한다.
+
+[모터별 특성](motor_bench/README.md) · [159 구현](../../assets/logs/sensor_design/2026-12-21_sensor_link_159/README.md) · [판독 코드](../../assets/logs/sensor_design/2026-12-21_sensor_link_161/analyze.py) · [실측 10건](../../assets/logs/sensor_design/2026-12-21_sensor_link_161/README.md)
+
 ## 12/20 · SENSOR-LINK-107 · 좌우 독립 PI 저속 시험
 
 [수정 위치와 저장본 검사](split_pi_107/README.md#saved107) · [제어와 통신](split_pi_107/check107.py) · [격리된 Chrome](split_pi_107/browser107.py)
 
 왼쪽 500 CPS, 오른쪽 500 → 320·280·230 CPS 중 하나를 선택한다. PC 검사 70건과 화면 검사 12건이 통과했다. 실제 회전 유지는 별도 측정한다.
 
-## 12/18 · SENSOR-LINK-105 · 좌우 독립 PI 전진 완료
+## 12/18 당시 · SENSOR-LINK-105 · 좌우 독립 PI 전진 완료
 
 [검증 58](../../docs/verification/58_Independent_PI_2026-12-18_ko.md) · [소스 위치와 원본](../../assets/logs/sensor_design/2026-12-18_sensor_link_105/README.md) · [실측 그래프 PDF](../../assets/logs/sensor_design/2026-12-18_sensor_link_105/speed105.pdf)
 

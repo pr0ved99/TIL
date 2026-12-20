@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1248 1560" width="1248" height="1560" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1248 1620" width="1248" height="1620" role="img" aria-labelledby="title desc">
 <title id="title">TMR 전체 간트 차트</title>
-<desc id="desc">위 패널은 저장소 기록으로 확인한 작업 구간, 아래 패널은 12월 21일 재개부터 실물 주행·인수와 예비 기간까지의 계획이다. 각 행에서 날짜를 확인할 수 있다.</desc>
+<desc id="desc">위 패널은 저장소 기록으로 확인한 작업 구간, 아래 패널은 12월 21일 남은 작업부터 실물 주행·인수와 예비 기간까지의 계획이다. 각 행에서 날짜를 확인할 수 있다.</desc>
 <rect width="100%" height="100%" fill="#ffffff"/>
 <g font-family="Noto Sans CJK KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif">
 <defs><pattern id="stripe-조건부" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#fff"/><path d="M-2 2l4 -4 M0 7l7 -7 M5 9l4 -4" stroke="#995315" opacity=".35" stroke-width="1.3"/></pattern></defs>
 <defs><pattern id="stripe-예비" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#fff"/><path d="M-2 2l4 -4 M0 7l7 -7 M5 9l4 -4" stroke="#64748b" opacity=".35" stroke-width="1.3"/></pattern></defs>
 <text x="35.0" y="57.0" text-anchor="start" font-size="34" font-weight="700" fill="#132f40">궤도형 모바일 로봇 개발 일정</text>
-<text x="35.0" y="90.0" text-anchor="start" font-size="16" font-weight="400" fill="#42606e">프로젝트 첫 기록부터 실물 자율주행·최종 인수까지   ·   기준일 2026.12.18</text>
+<text x="35.0" y="90.0" text-anchor="start" font-size="16" font-weight="400" fill="#42606e">프로젝트 첫 기록부터 실물 자율주행·최종 인수까지   ·   기준일 2026.12.21</text>
 <rect x="35" y="115" width="23" height="10" rx="3" fill="#137465" stroke="#137465"/>
 <text x="68.0" y="126.0" text-anchor="start" font-size="14" font-weight="500" fill="#38505c">기록으로 확인</text>
 <rect x="215" y="115" width="23" height="10" rx="3" fill="#315bbc" stroke="#315bbc"/>
@@ -18,271 +18,283 @@
 <text x="1206.0" y="126.0" text-anchor="end" font-size="14" font-weight="500" fill="#526775">◆ 하루짜리 기록·목표</text>
 <rect x="35" y="159" width="4" height="23" rx="2" fill="#137465"/>
 <text x="53.0" y="178.0" text-anchor="start" font-size="22" font-weight="700" fill="#182f41">프로젝트 시작부터 현재까지</text>
-<text x="1206.0" y="178.0" text-anchor="end" font-size="16" font-weight="500" fill="#43586b">2026.05.24 – 2026.12.18</text>
+<text x="1206.0" y="178.0" text-anchor="end" font-size="16" font-weight="500" fill="#43586b">2026.05.24 – 2026.12.21</text>
 <text x="38.0" y="219.0" text-anchor="start" font-size="13" font-weight="600" fill="#546a79">작업</text>
 <text x="1206.0" y="219.0" text-anchor="end" font-size="13" font-weight="600" fill="#546a79">기록일 / 계획일</text>
-<rect x="309.00" y="202" width="27.90" height="898" fill="#f8fafb"/>
-<text x="323.0" y="219.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">5월</text>
-<rect x="336.90" y="202" width="104.64" height="898" fill="#f0f4f7"/>
-<text x="389.2" y="219.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">6월</text>
-<rect x="441.55" y="202" width="108.13" height="898" fill="#f8fafb"/>
-<text x="495.6" y="219.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">7월</text>
-<rect x="549.67" y="202" width="108.13" height="898" fill="#f0f4f7"/>
-<text x="603.7" y="219.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">8월</text>
-<rect x="657.80" y="202" width="104.64" height="898" fill="#f8fafb"/>
-<text x="710.1" y="219.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">9월</text>
-<rect x="762.44" y="202" width="108.13" height="898" fill="#f0f4f7"/>
-<text x="816.5" y="219.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">10월</text>
-<rect x="870.57" y="202" width="104.64" height="898" fill="#f8fafb"/>
-<text x="922.9" y="219.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">11월</text>
-<rect x="975.22" y="202" width="62.78" height="898" fill="#f0f4f7"/>
-<text x="1006.6" y="219.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">12월</text>
+<rect x="309.00" y="202" width="27.51" height="958" fill="#f8fafb"/>
+<text x="322.8" y="219.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">5월</text>
+<rect x="336.51" y="202" width="103.16" height="958" fill="#f0f4f7"/>
+<text x="388.1" y="219.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">6월</text>
+<rect x="439.67" y="202" width="106.60" height="958" fill="#f8fafb"/>
+<text x="493.0" y="219.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">7월</text>
+<rect x="546.27" y="202" width="106.60" height="958" fill="#f0f4f7"/>
+<text x="599.6" y="219.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">8월</text>
+<rect x="652.87" y="202" width="103.16" height="958" fill="#f8fafb"/>
+<text x="704.4" y="219.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">9월</text>
+<rect x="756.03" y="202" width="106.60" height="958" fill="#f0f4f7"/>
+<text x="809.3" y="219.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">10월</text>
+<rect x="862.63" y="202" width="103.16" height="958" fill="#f8fafb"/>
+<text x="914.2" y="219.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">11월</text>
+<rect x="965.79" y="202" width="72.21" height="958" fill="#f0f4f7"/>
+<text x="1001.9" y="219.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">12월</text>
 <g><title>목표·범위와 구동 구조 · 05/24 – 06/08 · 실적. STM32 하위 제어기와 궤도 플랫폼을 목표로 잡고 MDD10A를 첫 모터 드라이버로 정했다.</title>
 <path d="M 35 230 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="250.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">목표·범위와 구동 구조</text>
 <text x="1206.0" y="250.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">05/24 – 06/08</text>
-<rect x="309.00" y="239.0" width="55.81" height="12" rx="3" fill="#137465"/>
+<rect x="309.00" y="239.0" width="55.02" height="12" rx="3" fill="#137465"/>
 </g>
 <g><title>PC·STM32·ESP32 UART · 06/21 – 07/20 · 실적. PC 도구와 STM32 펌웨어에서 시작해 두 보드 간 명령·응답과 명령 중단 후 출력을 확인했다.</title>
 <path d="M 35 260 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="280.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">PC·STM32·ESP32 UART</text>
 <text x="1206.0" y="280.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">06/21 – 07/20</text>
-<rect x="406.67" y="269.0" width="104.64" height="12" rx="3" fill="#137465"/>
+<rect x="405.28" y="269.0" width="103.16" height="12" rx="3" fill="#137465"/>
 </g>
 <g><title>무부하 전원 경로와 5 V 조정 · 07/10 · 실적. 배터리·퓨즈·주전원 경로를 무부하에서 확인하고 XL4015 두 개의 출력을 조정했다.</title>
 <path d="M 35 290 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="310.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">무부하 전원 경로와 5 V 조정</text>
 <text x="1206.0" y="310.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">07/10</text>
-<path d="M 474.68 298.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
+<path d="M 472.34 298.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
 </g>
 <g><title>차체 플레이트·전장 배치 · 07/23 – 08/26 · 실적. Onshape 배치, RevA 도면과 RevB 후보를 만들었다. 8/26에 플레이트 도착을 확인했고 도면과 도착품의 동일성은 미확인이다.</title>
 <path d="M 35 320 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="340.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">차체 플레이트·전장 배치</text>
 <text x="1206.0" y="340.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">07/23 – 08/26</text>
-<rect x="518.28" y="329.0" width="122.08" height="12" rx="3" fill="#137465"/>
+<rect x="515.32" y="329.0" width="120.35" height="12" rx="3" fill="#137465"/>
 </g>
 <g><title>엔코더 보정·단일 모터 구동 · 07/30 – 09/30 · 실적. 수동 회전 환산, 영구 입력 배선, 좌우 방향 보정에서 단일 모터의 명령·정지·엔코더 대조까지 진행했다.</title>
 <path d="M 35 350 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="370.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">엔코더 보정·단일 모터 구동</text>
 <text x="1206.0" y="370.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">07/30 – 09/30</text>
-<rect x="542.70" y="359.0" width="219.75" height="12" rx="3" fill="#137465"/>
+<rect x="539.39" y="359.0" width="216.64" height="12" rx="3" fill="#137465"/>
 </g>
 <g><title>PWM 출력·명령 유실 정지 · 08/03 – 08/28 · 실적. PWM·DIR 파형을 계측하고, 능동 DISARM과 500 ms 명령 유실 시의 정지·복구를 각각 보드에서 시험했다.</title>
 <path d="M 35 380 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="400.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">PWM 출력·명령 유실 정지</text>
 <text x="1206.0" y="400.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">08/03 – 08/28</text>
-<rect x="556.65" y="389.0" width="90.69" height="12" rx="3" fill="#137465"/>
+<rect x="553.15" y="389.0" width="89.41" height="12" rx="3" fill="#137465"/>
 </g>
 <g><title>물리 비상정지·전원 차단 · 08/13 – 09/23 · 실적. 회로 배치부터 릴레이·래치·복구까지 시험했다. 9/23 전원 경로 시험은 모터를 분리한 조건이다.</title>
 <path d="M 35 410 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="430.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">물리 비상정지·전원 차단</text>
 <text x="1206.0" y="430.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">08/13 – 09/23</text>
-<rect x="591.53" y="419.0" width="146.50" height="12" rx="3" fill="#137465"/>
+<rect x="587.53" y="419.0" width="144.42" height="12" rx="3" fill="#137465"/>
 </g>
 <g><title>Wi-Fi 지상 주행·시연 · 10/01 – 10/24 · 실적. ESP32 접속과 웹 명령을 연결해 지상 주행, 통신 유실 정지, 1 m 거리 비교, 카펫 시연 영상을 남겼다.</title>
 <path d="M 35 440 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="460.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">Wi-Fi 지상 주행·시연</text>
 <text x="1206.0" y="460.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">10/01 – 10/24</text>
-<rect x="762.44" y="449.0" width="83.71" height="12" rx="3" fill="#137465"/>
+<rect x="756.03" y="449.0" width="82.53" height="12" rx="3" fill="#137465"/>
 </g>
 <g><title>계측 쉴드 설계·배선 · 10/22 – 11/28 · 실적. 40부품 풋프린트·배치, 전류·온도·전압 양면 배선 및 필터 재배치. DRC·미배선·회로도 대조 오류 0건.</title>
 <path d="M 35 470 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="490.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">계측 쉴드 설계·배선</text>
 <text x="1206.0" y="490.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">10/22 – 11/28</text>
-<rect x="835.69" y="479.0" width="132.55" height="12" rx="3" fill="#137465"/>
+<rect x="828.24" y="479.0" width="130.67" height="12" rx="3" fill="#137465"/>
 </g>
 <g><title>기존 MVP 인수 근거 검토 · 11/19 – 11/20 · 실적. 상위 필수 요구 9개 통과·4개 부분 검증. 채택한 조건에서의 전원 차단과 남은 정량 정지 시험을 구분했다.</title>
 <path d="M 35 500 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="520.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">기존 MVP 인수 근거 검토</text>
 <text x="1206.0" y="520.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">11/19 – 11/20</text>
-<rect x="933.36" y="509.0" width="6.98" height="12" rx="3" fill="#137465"/>
+<rect x="924.52" y="509.0" width="6.88" height="12" rx="3" fill="#137465"/>
 </g>
 <g><title>Gazebo·LiDAR·Nav2 · 11/20 – 11/24 · 실적. TMR 모델, 가상 LiDAR와 위치 추정을 연결했다. 벽 뒤 목표에서 Nav2는 오차 4.30 cm와 접촉 0회를 기록했다.</title>
 <path d="M 35 530 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="550.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">Gazebo·LiDAR·Nav2</text>
 <text x="1206.0" y="550.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">11/20 – 11/24</text>
-<rect x="936.85" y="539.0" width="17.44" height="12" rx="3" fill="#137465"/>
+<rect x="927.96" y="539.0" width="17.19" height="12" rx="3" fill="#137465"/>
 </g>
 <g><title>NUCLEO ADC·7채널 DMA · 11/24 – 11/27 · 실적. PA4 기준 입력에서 출발해 외부 여섯 핀과 내부 기준전압의 필드를 대조했다. 연속 수집·복구 결과는 12/08 실적에 기록했다.</title>
 <path d="M 35 560 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="580.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">NUCLEO ADC·7채널 DMA</text>
 <text x="1206.0" y="580.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">11/24 – 11/27</text>
-<rect x="950.80" y="569.0" width="13.95" height="12" rx="3" fill="#137465"/>
+<rect x="941.72" y="569.0" width="13.75" height="12" rx="3" fill="#137465"/>
 </g>
 <g><title>K1 보호·장착·RevA.3 제조 검토 · 12/01 · 실적. K1과 CAN 종단 확인, J9·J10·C9 배선, Gerber·드릴 대조와 한 세트 구매 수량 정리.</title>
 <path d="M 35 590 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="610.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">K1 보호·장착·RevA.3 제조 검토</text>
 <text x="1206.0" y="610.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/01</text>
-<path d="M 976.96 598.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
+<path d="M 967.51 598.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
 </g>
 <g><title>RevA.3 제조 미리보기·구매 대조 · 12/02 – 12/03 · 실적. 홀 중심 147개와 장바구니 17종 대조, 배송 포함 견적 확인.</title>
 <path d="M 35 620 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="640.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">RevA.3 제조 미리보기·구매 대조</text>
 <text x="1206.0" y="640.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/02 – 12/03</text>
-<rect x="978.70" y="629.0" width="6.98" height="12" rx="3" fill="#137465"/>
+<rect x="969.23" y="629.0" width="6.88" height="12" rx="3" fill="#137465"/>
 </g>
 <g><title>RevA.3 미실장 PCB 5장 주문 확인 · 12/08 · 실적. JLCPCB 주문 완료를 사용자가 확인했다.</title>
 <path d="M 35 650 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="670.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">RevA.3 미실장 PCB 5장 주문 확인</text>
 <text x="1206.0" y="670.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/08</text>
-<path d="M 1001.38 658.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
+<path d="M 991.58 658.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
 </g>
 <g><title>NUCLEO·센서·K1 벤치 · 12/08 · 실적. 연속 수집 60.2초, 중단·복구와 온도 평균, 전류·온도 센서 기준값, K1 개방 조건의 전후단 전압을 확인했다.</title>
 <path d="M 35 680 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="700.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">NUCLEO·센서·K1 벤치</text>
 <text x="1206.0" y="700.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/08</text>
-<path d="M 1001.38 688.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
+<path d="M 991.58 688.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
 </g>
 <g><title>6채널 PC 환산·입고 시험표 작성 · 12/09 · 실적. 기존 측정 대조표·환산·무효 처리와 첫 보드 검사 양식을 완료했다.</title>
 <path d="M 35 710 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="730.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">6채널 PC 환산·입고 시험표 작성</text>
 <text x="1206.0" y="730.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/09</text>
-<path d="M 1004.86 718.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
+<path d="M 995.02 718.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
 </g>
 <g><title>IMU 회전·재기동 비교와 C1 주문 · 12/09 · 실적. B2 리셋 3/3회, USB 재연결 0/3회 첫 자이로 수신. 정지·양방향 회전을 확인했고 RPLIDAR C1은 주문 완료했다.</title>
 <path d="M 35 740 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="760.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">IMU 회전·재기동 비교와 C1 주문</text>
 <text x="1206.0" y="760.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/09</text>
-<path d="M 1004.86 748.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
+<path d="M 995.02 748.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
 </g>
 <g><title>실물 C1 USB 첫 스캔 · 12/11 · 실적. 실물 상자 거리·가로 이동 확인.</title>
 <path d="M 35 770 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="790.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">실물 C1 USB 첫 스캔</text>
 <text x="1206.0" y="790.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/11</text>
-<path d="M 1011.84 778.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
+<path d="M 1001.89 778.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
 </g>
 <g><title>C1 무선 스캔·차체 좌표 · 12/12 · 실적. RViz 거리 변화, 차체 왼쪽 +Y와 5 Hz 수신 확인.</title>
 <path d="M 35 800 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="820.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">C1 무선 스캔·차체 좌표</text>
 <text x="1206.0" y="820.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/12</text>
-<path d="M 1015.33 808.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
+<path d="M 1005.33 808.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
 </g>
 <g><title>IMU 기동·EKF·부분 지도 · 12/12 · 실적. 기동 후 첫 표본 두 회차와 손회전 부분 지도 5,332셀 복원 확인.</title>
 <path d="M 35 830 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="850.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">IMU 기동·EKF·부분 지도</text>
 <text x="1206.0" y="850.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/12</text>
-<path d="M 1015.33 838.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
+<path d="M 1005.33 838.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
 </g>
 <g><title>무구동 센서 전달 대조 · 12/13 · 실적. 정지 USB·Wi-Fi 자이로 352쌍 일치.</title>
 <path d="M 35 860 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="880.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">무구동 센서 전달 대조</text>
 <text x="1206.0" y="880.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/13</text>
-<path d="M 1018.82 868.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
+<path d="M 1008.77 868.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
 </g>
 <g><title>무선 주행 지도·AMCL 재생 · 12/13 – 12/14 · 실적. 9,512칸 복원. 두 상태 연결 중 한쪽 지연을 PC에서 완화했다.</title>
 <path d="M 35 890 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="910.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">무선 주행 지도·AMCL 재생</text>
 <text x="1206.0" y="910.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/13 – 12/14</text>
-<rect x="1017.07" y="899.0" width="6.98" height="12" rx="3" fill="#137465"/>
+<rect x="1007.05" y="899.0" width="6.88" height="12" rx="3" fill="#137465"/>
 </g>
 <g><title>PCB 5장 수령·외관 확인 · 12/14 · 실적. 1호 무전원 검수 기록은 보완 중이다.</title>
 <path d="M 35 920 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="940.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">PCB 5장 수령·외관 확인</text>
 <text x="1206.0" y="940.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/14</text>
-<path d="M 1022.30 928.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
+<path d="M 1012.21 928.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
 </g>
 <g><title>실물 AMCL·ROOM-02 재매핑 · 12/14 · 실적. 기존 지도 위치 추적, 새 지도 13,340칸 복원.</title>
 <path d="M 35 950 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="970.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">실물 AMCL·ROOM-02 재매핑</text>
 <text x="1206.0" y="970.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/14</text>
-<path d="M 1022.30 958.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
+<path d="M 1012.21 958.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
 </g>
 <g><title>저속 화면 PC 검사·빌드 · 12/14 – 12/15 · 실적. 정상 24조합과 중단 45건, ESP-IDF 빌드 확인. 당시 플래시 전.</title>
 <path d="M 35 980 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="1000.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">저속 화면 PC 검사·빌드</text>
 <text x="1206.0" y="1000.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/14 – 12/15</text>
-<rect x="1020.56" y="989.0" width="6.98" height="12" rx="3" fill="#137465"/>
+<rect x="1010.49" y="989.0" width="6.88" height="12" rx="3" fill="#137465"/>
 </g>
 <g><title>공중 감속·정지 확인 · 12/15 – 12/16 · 실적. 방향별 감속 8회와 두 보고로 정지 확인.</title>
 <path d="M 35 1010 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="1030.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">공중 감속·정지 확인</text>
 <text x="1206.0" y="1030.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/15 – 12/16</text>
-<rect x="1024.05" y="1019.0" width="6.98" height="12" rx="3" fill="#137465"/>
+<rect x="1013.93" y="1019.0" width="6.88" height="12" rx="3" fill="#137465"/>
 </g>
 <g><title>320 CPS 비교·가상 목표 도착 · 12/17 · 실적. 공중 OFF·P·PI 세 시험과 가상 ROOM-02 도착.</title>
 <path d="M 35 1040 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="1060.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">320 CPS 비교·가상 목표 도착</text>
 <text x="1206.0" y="1060.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/17</text>
-<path d="M 1032.77 1048.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
+<path d="M 1022.53 1048.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
 </g>
 <g><title>공중 좌우 독립 PI · 12/18 · 실적. 새벽 마감 실측 좌 500.8·우 318.4 CPS.</title>
 <path d="M 35 1070 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="1090.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">공중 좌우 독립 PI</text>
 <text x="1206.0" y="1090.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/18</text>
-<path d="M 1036.26 1078.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
+<path d="M 1025.96 1078.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
 </g>
-<path d="M 35 1100 H 1206" stroke="#cdd9df"/>
-<rect x="35" y="1137" width="4" height="23" rx="2" fill="#315bbc"/>
-<text x="53.0" y="1156.0" text-anchor="start" font-size="22" font-weight="700" fill="#182f41">12월 21일 재개부터 최종 인수까지</text>
-<text x="1206.0" y="1156.0" text-anchor="end" font-size="16" font-weight="500" fill="#43586b">2026.12.21 – 2027.02.26</text>
-<text x="38.0" y="1197.0" text-anchor="start" font-size="13" font-weight="600" fill="#546a79">작업</text>
-<text x="1206.0" y="1197.0" text-anchor="end" font-size="13" font-weight="600" fill="#546a79">기록일 / 계획일</text>
-<rect x="309.00" y="1180" width="117.93" height="328" fill="#f0f4f7"/>
-<text x="368.0" y="1197.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">12월</text>
-<rect x="426.93" y="1180" width="332.34" height="328" fill="#f8fafb"/>
-<text x="593.1" y="1197.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">1월</text>
-<rect x="759.26" y="1180" width="278.74" height="328" fill="#f0f4f7"/>
-<text x="898.6" y="1197.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">2월</text>
-<g><title>저속 요청 8건·1호 PCB 검수 · 12/21 · 계획. 저속 목표 검토와 1호 접점별 검사, 부품·하네스·제한전원 확인.</title>
-<path d="M 35 1208 H 1206" stroke="#dce4e9" stroke-width=".8"/>
-<text x="38.0" y="1228.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">저속 요청 8건·1호 PCB 검수</text>
-<text x="1206.0" y="1228.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/21</text>
-<path d="M 314.36 1216.0 l 7 7 -7 7 -7 -7 z" fill="#315bbc"/>
+<g><title>저속 목표·지면 직진 PI · 12/20 · 실적. 저속 요청 8건 검토와 공중·대리석·카펫 직진 비교.</title>
+<path d="M 35 1100 H 1206" stroke="#dce4e9" stroke-width=".8"/>
+<text x="38.0" y="1120.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">저속 목표·지면 직진 PI</text>
+<text x="1206.0" y="1120.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/20</text>
+<path d="M 1032.84 1108.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
+</g>
+<g><title>직진 영상·공중 좌회전 10회 · 12/21 · 실적. 카펫 직진량과 공중 좌회전 출발·유지 속력 대조.</title>
+<path d="M 35 1130 H 1206" stroke="#dce4e9" stroke-width=".8"/>
+<text x="38.0" y="1150.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">직진 영상·공중 좌회전 10회</text>
+<text x="1206.0" y="1150.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/21</text>
+<path d="M 1036.28 1138.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
+</g>
+<path d="M 35 1160 H 1206" stroke="#cdd9df"/>
+<rect x="35" y="1197" width="4" height="23" rx="2" fill="#315bbc"/>
+<text x="53.0" y="1216.0" text-anchor="start" font-size="22" font-weight="700" fill="#182f41">12월 21일 남은 작업부터 최종 인수까지</text>
+<text x="1206.0" y="1216.0" text-anchor="end" font-size="16" font-weight="500" fill="#43586b">2026.12.21 – 2027.02.26</text>
+<text x="38.0" y="1257.0" text-anchor="start" font-size="13" font-weight="600" fill="#546a79">작업</text>
+<text x="1206.0" y="1257.0" text-anchor="end" font-size="13" font-weight="600" fill="#546a79">기록일 / 계획일</text>
+<rect x="309.00" y="1240" width="117.93" height="328" fill="#f0f4f7"/>
+<text x="368.0" y="1257.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">12월</text>
+<rect x="426.93" y="1240" width="332.34" height="328" fill="#f8fafb"/>
+<text x="593.1" y="1257.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">1월</text>
+<rect x="759.26" y="1240" width="278.74" height="328" fill="#f0f4f7"/>
+<text x="898.6" y="1257.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">2월</text>
+<g><title>유지 속력 분석·1호 PCB 검수 · 12/21 · 계획. 왼쪽 후진 기본 듀티 비교와 1호 접점별 검사, 부품·하네스·제한전원 확인.</title>
+<path d="M 35 1268 H 1206" stroke="#dce4e9" stroke-width=".8"/>
+<text x="38.0" y="1288.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">유지 속력 분석·1호 PCB 검수</text>
+<text x="1206.0" y="1288.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/21</text>
+<path d="M 314.36 1276.0 l 7 7 -7 7 -7 -7 z" fill="#315bbc"/>
 </g>
 <g><title>조립·무전원 검사 · 12/22 · 조건부. 검수한 범위에서 조립하고 통전 가능 여부를 기록한다.</title>
-<path d="M 35 1238 H 1206" stroke="#dce4e9" stroke-width=".8"/>
-<text x="38.0" y="1258.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">조립·무전원 검사</text>
-<text x="1206.0" y="1258.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/22</text>
-<path d="M 325.08 1246.0 l 7 7 -7 7 -7 -7 z" fill="#995315"/>
+<path d="M 35 1298 H 1206" stroke="#dce4e9" stroke-width=".8"/>
+<text x="38.0" y="1318.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">조립·무전원 검사</text>
+<text x="1206.0" y="1318.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/22</text>
+<path d="M 325.08 1306.0 l 7 7 -7 7 -7 -7 z" fill="#995315"/>
 </g>
 <g><title>첫 통전·기준 입력 판정 · 12/23 – 12/24 · 조건부. 23일 레일 점검 후 24일 기준 입력·PC 로그를 대조한다.</title>
-<path d="M 35 1268 H 1206" stroke="#dce4e9" stroke-width=".8"/>
-<text x="38.0" y="1288.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">첫 통전·기준 입력 판정</text>
-<text x="1206.0" y="1288.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/23 – 12/24</text>
-<rect x="330.44" y="1277.0" width="21.44" height="12" rx="3" fill="url(#stripe-조건부)" stroke="#995315" stroke-width="1.5" stroke-dasharray="5 3"/>
+<path d="M 35 1328 H 1206" stroke="#dce4e9" stroke-width=".8"/>
+<text x="38.0" y="1348.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">첫 통전·기준 입력 판정</text>
+<text x="1206.0" y="1348.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/23 – 12/24</text>
+<rect x="330.44" y="1337.0" width="21.44" height="12" rx="3" fill="url(#stripe-조건부)" stroke="#995315" stroke-width="1.5" stroke-dasharray="5 3"/>
 </g>
 <g><title>제작 보드 실물 6채널 계측 · 12/24 – 01/08 · 계획. 전압·전류·온도 각 두 채널을 기준 입력과 비교하고 오차·이상 입력·복구를 확인한다.</title>
-<path d="M 35 1298 H 1206" stroke="#dce4e9" stroke-width=".8"/>
-<text x="38.0" y="1318.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">제작 보드 실물 6채널 계측</text>
-<text x="1206.0" y="1318.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/24 – 01/08</text>
-<rect x="341.16" y="1307.0" width="171.53" height="12" rx="3" fill="#315bbc"/>
+<path d="M 35 1358 H 1206" stroke="#dce4e9" stroke-width=".8"/>
+<text x="38.0" y="1378.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">제작 보드 실물 6채널 계측</text>
+<text x="1206.0" y="1378.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/24 – 01/08</text>
+<rect x="341.16" y="1367.0" width="171.53" height="12" rx="3" fill="#315bbc"/>
 </g>
 <g><title>실물 IMU·속도 제어·정지 · 01/11 – 01/15 · 계획. 12/09 벤치 기록을 기반으로 최종 장착 축·엔코더 방향·저속 명령 응답과 정지를 검증한다.</title>
-<path d="M 35 1328 H 1206" stroke="#dce4e9" stroke-width=".8"/>
-<text x="38.0" y="1348.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">실물 IMU·속도 제어·정지</text>
-<text x="1206.0" y="1348.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">01/11 – 01/15</text>
-<rect x="534.13" y="1337.0" width="53.60" height="12" rx="3" fill="#315bbc"/>
+<path d="M 35 1388 H 1206" stroke="#dce4e9" stroke-width=".8"/>
+<text x="38.0" y="1408.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">실물 IMU·속도 제어·정지</text>
+<text x="1206.0" y="1408.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">01/11 – 01/15</text>
+<rect x="534.13" y="1397.0" width="53.60" height="12" rx="3" fill="#315bbc"/>
 </g>
 <g><title>FreeRTOS·CAN·선택 LL 전환 · 01/18 – 01/29 · 계획. 기존 펌웨어와 주기·부하·오류 복구를 비교한다.</title>
-<path d="M 35 1358 H 1206" stroke="#dce4e9" stroke-width=".8"/>
-<text x="38.0" y="1378.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">FreeRTOS·CAN·선택 LL 전환</text>
-<text x="1206.0" y="1378.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">01/18 – 01/29</text>
-<rect x="609.18" y="1367.0" width="128.65" height="12" rx="3" fill="#315bbc"/>
+<path d="M 35 1418 H 1206" stroke="#dce4e9" stroke-width=".8"/>
+<text x="38.0" y="1438.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">FreeRTOS·CAN·선택 LL 전환</text>
+<text x="1206.0" y="1438.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">01/18 – 01/29</text>
+<rect x="609.18" y="1427.0" width="128.65" height="12" rx="3" fill="#315bbc"/>
 </g>
 <g><title>실물 ROS 2 센서·명령 통합 · 02/01 – 02/05 · 계획. 실제 LiDAR·IMU·odom·TF와 명령 유실 정지를 확인한 뒤 Nav2 시험 진입을 판단한다.</title>
-<path d="M 35 1388 H 1206" stroke="#dce4e9" stroke-width=".8"/>
-<text x="38.0" y="1408.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">실물 ROS 2 센서·명령 통합</text>
-<text x="1206.0" y="1408.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">02/01 – 02/05</text>
-<rect x="759.26" y="1397.0" width="53.60" height="12" rx="3" fill="#315bbc"/>
+<path d="M 35 1448 H 1206" stroke="#dce4e9" stroke-width=".8"/>
+<text x="38.0" y="1468.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">실물 ROS 2 센서·명령 통합</text>
+<text x="1206.0" y="1468.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">02/01 – 02/05</text>
+<rect x="759.26" y="1457.0" width="53.60" height="12" rx="3" fill="#315bbc"/>
 </g>
 <g><title>실물 Nav2 주행·시연 · 02/09 – 02/12 · 계획. 실제 지도에서 목표 이동·취소·장애물을 시험하고 2/12 대표 회차 영상과 ROS bag을 남긴다.</title>
-<path d="M 35 1418 H 1206" stroke="#dce4e9" stroke-width=".8"/>
-<text x="38.0" y="1438.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">실물 Nav2 주행·시연</text>
-<text x="1206.0" y="1438.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">02/09 – 02/12</text>
-<rect x="845.03" y="1427.0" width="42.88" height="12" rx="3" fill="#315bbc"/>
+<path d="M 35 1478 H 1206" stroke="#dce4e9" stroke-width=".8"/>
+<text x="38.0" y="1498.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">실물 Nav2 주행·시연</text>
+<text x="1206.0" y="1498.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">02/09 – 02/12</text>
+<rect x="845.03" y="1487.0" width="42.88" height="12" rx="3" fill="#315bbc"/>
 </g>
 <g><title>통합 시험·최종 인수 · 02/15 – 02/19 · 계획. 동시 부하와 필수 시험의 결과를 대조하고 2/19 전체 인수·공개 여부를 판단한다.</title>
-<path d="M 35 1448 H 1206" stroke="#dce4e9" stroke-width=".8"/>
-<text x="38.0" y="1468.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">통합 시험·최종 인수</text>
-<text x="1206.0" y="1468.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">02/15 – 02/19</text>
-<rect x="909.35" y="1457.0" width="53.60" height="12" rx="3" fill="#315bbc"/>
+<path d="M 35 1508 H 1206" stroke="#dce4e9" stroke-width=".8"/>
+<text x="38.0" y="1528.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">통합 시험·최종 인수</text>
+<text x="1206.0" y="1528.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">02/15 – 02/19</text>
+<rect x="909.35" y="1517.0" width="53.60" height="12" rx="3" fill="#315bbc"/>
 </g>
 <g><title>수정·재시험 예비 기간 · 02/22 – 02/26 · 예비. 미결 항목이 있을 때 사용하는 평일 5일이다.</title>
-<path d="M 35 1478 H 1206" stroke="#dce4e9" stroke-width=".8"/>
-<text x="38.0" y="1498.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">수정·재시험 예비 기간</text>
-<text x="1206.0" y="1498.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">02/22 – 02/26</text>
-<rect x="984.40" y="1487.0" width="53.60" height="12" rx="3" fill="url(#stripe-예비)" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 3"/>
+<path d="M 35 1538 H 1206" stroke="#dce4e9" stroke-width=".8"/>
+<text x="38.0" y="1558.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">수정·재시험 예비 기간</text>
+<text x="1206.0" y="1558.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">02/22 – 02/26</text>
+<rect x="984.40" y="1547.0" width="53.60" height="12" rx="3" fill="url(#stripe-예비)" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 3"/>
 </g>
-<path d="M 35 1508 H 1206" stroke="#cdd9df"/>
-<text x="35.0" y="1537.0" text-anchor="start" font-size="14" font-weight="400" fill="#475d6c">두 패널은 월 눈금 간격이 다릅니다. 실적 구간의 양 끝은 대표 기록일이며, 계획 구간은 달력상의 목표입니다.</text>
+<path d="M 35 1568 H 1206" stroke="#cdd9df"/>
+<text x="35.0" y="1597.0" text-anchor="start" font-size="14" font-weight="400" fill="#475d6c">두 패널은 월 눈금 간격이 다릅니다. 실적 구간의 양 끝은 대표 기록일이며, 계획 구간은 달력상의 목표입니다.</text>
 </g></svg>
