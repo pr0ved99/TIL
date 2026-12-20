@@ -6,6 +6,7 @@
 
 ## 지금 확인한 범위
 
+- [126회차 두 보드 다운로드와 준비 잠금](../../../assets/logs/sensor_design/2026-12-20_sensor_link_126/README.md). USB 전원에서 125 화면과 비상정지·좌우 0, 준비 잠금을 확인했다. 구동 전원은 분리했다.
 - [125회차 함수별 교체 코드](../../../03_Firmware/tests/ground_output_125/README.md) · [PC 검사](../../../assets/logs/sensor_design/2026-12-20_sensor_link_125/README.md). 2초 경계에서 정상 정지와 출력 오류를 구분했다. 저장본 PC·Chrome 76건과 좌우 PI 비교 10건이 통과했다.
 - [124회차 카펫과 대리석 비교](../../../assets/logs/sensor_design/2026-12-20_sensor_link_124/README.md) · [카펫 그래프](../../../assets/logs/sensor_design/2026-12-20_sensor_link_124/carpet124.pdf). 두 바닥에서 저장한 각 3건은 2초 구동 후 정지까지 확인했다. 카펫은 평균 좌 439.0·우 435.6 CPS, 상한 도달률 51.0%였다.
 
@@ -33,13 +34,13 @@
 - [29회차](../../../assets/logs/sensor_design/2026-12-14_sensor_link_29/README.md)에서 가상 로봇은 중앙 목표에 3회 모두 도착했다. 평균 오차 2.85 cm는 가상 차체 중심 기준이다. 실제 출발 위치와 목표는 새로 잡는다.
 - [30회차](../../../assets/logs/sensor_design/2026-12-14_sensor_link_30/README.md)의 도착 1회와 취소 6회를 [31회차 PC 수신기](../../../assets/logs/sensor_design/2026-12-14_sensor_link_31/README.md)로 재생했다. 이동 입력 844개에서 명령 530개가 나왔다. 7회 모두 마지막에 DISARMED와 좌우 출력 0을 확인했다. 변환·수신 CSV 14개가 보관본과 바이트 단위로 일치했다.
 - [도착 주행](../../../assets/logs/sensor_design/2026-12-14_sensor_link_31/results/arrival/conversion.csv)의 명령 169개 모두 좌우 이론 목표 속도가 달랐다. 첫 명령은 왼쪽 33.835, 오른쪽 36.165 mm/s였다. [70회차 빌드](../../../docs/verification/57_Speed_Control_Build_2026-12-17_ko.md)는 공통 목표 하나를 받아 좌우 출력을 따로 보정한다. Nav2가 요청하는 방향 보정을 살리려면 양쪽 목표 속도를 독립적으로 다룰 수 있어야 한다.
-- 119 설치판은 제한된 2초 전진 시험용이다. [ESP32](../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c)의 `preview_command_locked`는 일반 주행 요청에 `PREVIEW_ONLY`를 반환한다. [STM32](../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c)의 `preview_intercept`도 시험 절차 밖의 일반 주행을 차단한다. 위 PC 수신기는 일반 명령 처리 모듈을 분리해 실행한다. 실시간 ROS 명령을 실제 보드로 전송하는 경로는 여전히 닫혀 있다.
+- 125 설치판은 제한된 2초 전진 시험용이다. [ESP32](../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c)의 `preview_command_locked`는 일반 주행 요청에 `PREVIEW_ONLY`를 반환한다. [STM32](../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c)의 `preview_intercept`도 시험 절차 밖의 일반 주행을 차단한다. 위 PC 수신기는 일반 명령 처리 모듈을 분리해 실행한다. 실시간 ROS 명령을 실제 보드로 전송하는 경로는 여전히 닫혀 있다.
 
 ## 진행 순서
 
 [목표 지점 선정 기준과 기록 양식](goal_selection.md) · 후보마다 필요한 동작과 성공 기준을 미리 정하고 Gazebo에서 실제 발생한 명령을 확인한다. 89회차의 한 경로에서 빠진 왼쪽 저속·후진·제자리 회전 등은 따로 구분한다.
 
-1. **대리석 중단 원인 확인**　저장한 완료 기록과 실패 보고를 구분한다. [PC에서 2초 종료 경계와 모의 PWM 설정 실패가 같은 문구를 냈다](../../../assets/logs/sensor_design/2026-12-20_sensor_link_123/output/README.md). 대리석·카펫에서 각각 세 건을 확보했다. [두 보드 빌드](../../../assets/logs/sensor_design/2026-12-20_sensor_link_125/build.json)를 확인했다. 다음은 구동 전원을 분리한 상태에서 125 펌웨어 다운로드와 준비 잠금을 확인하는 작업이다. 출력과 시간 상한은 유지한다. 영상과 실제 정지 시간·거리 측정은 후속 시험으로 미룬다. 실물 Nav2 전송은 계속 차단한다.
+1. **대리석 중단 원인 확인**　저장한 완료 기록과 실패 보고를 구분한다. [PC에서 2초 종료 경계와 모의 PWM 설정 실패가 같은 문구를 냈다](../../../assets/logs/sensor_design/2026-12-20_sensor_link_123/output/README.md). 대리석·카펫에서 각각 세 건을 확보했다. [두 보드 빌드](../../../assets/logs/sensor_design/2026-12-20_sensor_link_125/build.json)를 확인했다. 다음은 125 설치판으로 공중 전진을 최대 2초 한 번 확인하고 성공·중단 모두 PC 기록을 저장하는 작업이다. 출력과 시간 상한은 유지한다. 영상과 실제 정지 시간·거리 측정은 후속 시험으로 미룬다. 실물 Nav2 전송은 계속 차단한다.
 2. **실물 주행 준비**　PCB 조립·전원·채널과 배선 확인을 병행한다. 실제 제어 경로의 속도 응답과 정지 동작, ROOM-02 위치 추정과 센서 시각, 시뮬레이션 수용 조건을 확인한다. 신발장 단차 5 cm는 높이이고 표시한 가림막과 실제 바닥 경계는 다를 수 있다. 경계를 확인하고 감독하에 제한 구역에서 저속 수동 주행으로 실제 정지 거리를 측정한다.
 3. **첫 실물 도착**　정지 여유가 확보된 평지에서 거울과 단차를 피해 회전이 적은 짧은 경로를 고른다. 출발 전에 도착 허용 오차와 중단 조건을 정한다. Nav2 성공 상태, 실제 차체의 목표 오차, 좌우 출력·속도 0과 실제 정지를 함께 남긴다. 이후 취소·장애물·신호 유실을 포함한 정식 시연으로 확장한다.
 

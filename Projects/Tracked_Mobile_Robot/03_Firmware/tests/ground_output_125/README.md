@@ -458,7 +458,7 @@ static void accept_abort(const char *line, uint32_t tick)
 
 ## 입력 후 확인할 것
 
-저장본으로 PC 62건과 Chrome 14건을 확인했고, 좌우 PI 비교 10건도 통과했어. [두 프로젝트 빌드](../../../assets/logs/sensor_design/2026-12-20_sensor_link_125/build.json)도 확인했어. 125 화면이 실제 보드에 표시되는지와 준비 버튼 잠금은 다음 단계에서 확인해.
+저장본으로 PC 62건과 Chrome 14건을 확인했고, 좌우 PI 비교 10건도 통과했어. [두 프로젝트 빌드](../../../assets/logs/sensor_design/2026-12-20_sensor_link_125/build.json)도 확인했어. [126회차](../../../assets/logs/sensor_design/2026-12-20_sensor_link_126/README.md)에서 실제 125 화면과 준비 버튼 잠금까지 확인했어.
 
 | PC에서 확인하는 경우 | 기대 결과 |
 |---|---|
