@@ -1,5 +1,12 @@
 # Current Session Context
 
+## 12/20 · SENSOR-LINK-125 · 2초 종료와 출력 오류 구분 안내
+
+[함수별 교체 코드](../../03_Firmware/tests/ground_output_125/README.md) · [PC 검사 결과](../../assets/logs/sensor_design/2026-12-20_sensor_link_125/README.md)
+
+- 1,999 → 2,000 ms의 정상 경계에서 구동을 끄고 기존 정지 절차로 넘기도록 설계했다. 실제 출력 오류에는 검사 번호, 경과 시간, 요청·직전 적용 PWM을 남긴다. PC 49+13건과 오프라인 Chrome 14건이 예상대로였다. 대리석에서 발생한 개별 중단 원인은 미확정이다.
+- 양쪽 정지·S0 잠금·S1 OFF, JP5 E5V·#1 두 2핀 연결·USB 분리 상태다. 기존 119 소스와 보드는 유지했다. 다음은 사용자가 STM32와 ESP32 두 파일을 입력하면 저장본을 확인하는 단계다. 보드 빌드·다운로드·실측은 미진행이다.
+
 ## 12/20 · SENSOR-LINK-124 · 카펫 직진 PI 3건과 대리석 비교
 
 [실측과 비교](../../assets/logs/sensor_design/2026-12-20_sensor_link_124/README.md) · [카펫 그래프](../../assets/logs/sensor_design/2026-12-20_sensor_link_124/carpet124.pdf)

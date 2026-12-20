@@ -1,0 +1,647 @@
+{
+  "regression": [
+    {
+      "test": "equal",
+      "chunk": 64,
+      "phase": "PASS",
+      "reason": "",
+      "sides": 0,
+      "updates": 17,
+      "pwm_writes": 2,
+      "largest_owner_bytes": 361
+    },
+    {
+      "test": "steady",
+      "chunk": 64,
+      "phase": "PASS",
+      "reason": "",
+      "sides": 0,
+      "updates": 17,
+      "pwm_writes": 3,
+      "largest_owner_bytes": 369
+    },
+    {
+      "test": "phase_13",
+      "chunk": 64,
+      "phase": "PASS",
+      "reason": "",
+      "sides": 0,
+      "updates": 17,
+      "pwm_writes": 3,
+      "largest_owner_bytes": 369
+    },
+    {
+      "test": "phase_40",
+      "chunk": 64,
+      "phase": "PASS",
+      "reason": "",
+      "sides": 0,
+      "updates": 17,
+      "pwm_writes": 3,
+      "largest_owner_bytes": 369
+    },
+    {
+      "test": "phase_80",
+      "chunk": 64,
+      "phase": "PASS",
+      "reason": "",
+      "sides": 0,
+      "updates": 17,
+      "pwm_writes": 3,
+      "largest_owner_bytes": 369
+    },
+    {
+      "test": "tick_boundary",
+      "chunk": 64,
+      "phase": "PASS",
+      "reason": "",
+      "sides": 0,
+      "updates": 17,
+      "pwm_writes": 3,
+      "largest_owner_bytes": 369
+    },
+    {
+      "test": "tick_wrap",
+      "chunk": 64,
+      "phase": "PASS",
+      "reason": "",
+      "sides": 0,
+      "updates": 17,
+      "pwm_writes": 3,
+      "largest_owner_bytes": 368
+    },
+    {
+      "test": "in_run_wrap",
+      "chunk": 64,
+      "phase": "PASS",
+      "reason": "",
+      "sides": 0,
+      "updates": 17,
+      "pwm_writes": 3,
+      "largest_owner_bytes": 375
+    },
+    {
+      "test": "fast",
+      "chunk": 64,
+      "phase": "ABORTED",
+      "reason": "ground_speed",
+      "sides": 3,
+      "updates": 0,
+      "pwm_writes": 2,
+      "largest_owner_bytes": 317
+    },
+    {
+      "test": "far",
+      "chunk": 64,
+      "phase": "ABORTED",
+      "reason": "ground_distance",
+      "sides": 3,
+      "updates": 15,
+      "pwm_writes": 7,
+      "largest_owner_bytes": 377
+    },
+    {
+      "test": "far_end",
+      "chunk": 64,
+      "phase": "ABORTED",
+      "reason": "ground_distance",
+      "sides": 3,
+      "updates": 17,
+      "pwm_writes": 12,
+      "largest_owner_bytes": 377
+    },
+    {
+      "test": "skew_end",
+      "chunk": 64,
+      "phase": "ABORTED",
+      "reason": "ground_skew",
+      "sides": 1,
+      "updates": 17,
+      "pwm_writes": 6,
+      "largest_owner_bytes": 373
+    },
+    {
+      "test": "skew",
+      "chunk": 64,
+      "phase": "ABORTED",
+      "reason": "ground_skew",
+      "sides": 1,
+      "updates": 1,
+      "pwm_writes": 3,
+      "largest_owner_bytes": 346
+    },
+    {
+      "test": "skew_right",
+      "chunk": 64,
+      "phase": "ABORTED",
+      "reason": "ground_skew",
+      "sides": 2,
+      "updates": 1,
+      "pwm_writes": 3,
+      "largest_owner_bytes": 346
+    },
+    {
+      "test": "no_right",
+      "chunk": 64,
+      "phase": "ABORTED",
+      "reason": "no_start",
+      "sides": 2,
+      "updates": 0,
+      "pwm_writes": 2,
+      "largest_owner_bytes": 311
+    },
+    {
+      "test": "stall",
+      "chunk": 64,
+      "phase": "ABORTED",
+      "reason": "stopped",
+      "sides": 2,
+      "updates": 3,
+      "pwm_writes": 3,
+      "largest_owner_bytes": 364
+    },
+    {
+      "test": "reverse",
+      "chunk": 64,
+      "phase": "ABORTED",
+      "reason": "reverse",
+      "sides": 2,
+      "updates": 2,
+      "pwm_writes": 3,
+      "largest_owner_bytes": 370
+    },
+    {
+      "test": "release",
+      "chunk": 64,
+      "phase": "ABORTED",
+      "reason": "released",
+      "sides": 0,
+      "updates": 1,
+      "pwm_writes": 3,
+      "largest_owner_bytes": 344
+    },
+    {
+      "test": "no_keep",
+      "chunk": 64,
+      "phase": "ABORTED",
+      "reason": "ack_timeout",
+      "sides": 0,
+      "updates": 3,
+      "pwm_writes": 3,
+      "largest_owner_bytes": 374
+    },
+    {
+      "test": "paused",
+      "chunk": 64,
+      "phase": "ABORTED",
+      "reason": "hold_timeout",
+      "sides": 0,
+      "updates": 0,
+      "pwm_writes": 0,
+      "largest_owner_bytes": 309
+    },
+    {
+      "test": "repeat_q",
+      "chunk": 64,
+      "phase": "ABORTED",
+      "reason": "owner_closed",
+      "sides": 0,
+      "updates": 2,
+      "pwm_writes": 3,
+      "largest_owner_bytes": 374
+    },
+    {
+      "test": "stale_selection",
+      "chunk": 64,
+      "phase": "ABORTED",
+      "reason": "owner_closed",
+      "sides": 0,
+      "updates": 2,
+      "pwm_writes": 3,
+      "largest_owner_bytes": 374
+    },
+    {
+      "test": "drop_report",
+      "chunk": 64,
+      "phase": "ABORTED",
+      "reason": "bad_tel",
+      "sides": 0,
+      "updates": 0,
+      "pwm_writes": 3,
+      "largest_owner_bytes": 314
+    },
+    {
+      "test": "wrong_time",
+      "chunk": 64,
+      "phase": "ABORTED",
+      "reason": "speed_report",
+      "sides": 0,
+      "updates": 9,
+      "pwm_writes": 3,
+      "largest_owner_bytes": 379
+    },
+    {
+      "test": "wrong_duration",
+      "chunk": 64,
+      "phase": "ABORTED",
+      "reason": "speed_tag",
+      "sides": 0,
+      "updates": 9,
+      "pwm_writes": 3,
+      "largest_owner_bytes": 376
+    },
+    {
+      "test": "skip",
+      "chunk": 64,
+      "phase": "ABORTED",
+      "reason": "speed_tag",
+      "sides": 0,
+      "updates": 9,
+      "pwm_writes": 3,
+      "largest_owner_bytes": 376
+    },
+    {
+      "test": "duplicate",
+      "chunk": 64,
+      "phase": "ABORTED",
+      "reason": "speed_tag",
+      "sides": 0,
+      "updates": 9,
+      "pwm_writes": 3,
+      "largest_owner_bytes": 376
+    },
+    {
+      "test": "drop_last",
+      "chunk": 64,
+      "phase": "ABORTED",
+      "reason": "speed_tag",
+      "sides": 0,
+      "updates": 16,
+      "pwm_writes": 3,
+      "largest_owner_bytes": 379
+    },
+    {
+      "test": "old_request",
+      "chunk": 64,
+      "phase": "ABORTED",
+      "reason": "stm_rejected",
+      "sides": 0,
+      "updates": 0,
+      "pwm_writes": 0,
+      "largest_owner_bytes": 309
+    },
+    {
+      "test": "select_goal",
+      "chunk": 64,
+      "phase": "ABORTED",
+      "reason": "stm_rejected",
+      "sides": 0,
+      "updates": 0,
+      "pwm_writes": 0,
+      "largest_owner_bytes": 309
+    },
+    {
+      "test": "strip_select",
+      "chunk": 64,
+      "phase": "ABORTED",
+      "reason": "stm_rejected",
+      "sides": 0,
+      "updates": 0,
+      "pwm_writes": 0,
+      "largest_owner_bytes": 309
+    },
+    {
+      "test": "different_start",
+      "chunk": 64,
+      "phase": "ABORTED",
+      "reason": "stm_rejected",
+      "sides": 0,
+      "updates": 0,
+      "pwm_writes": 0,
+      "largest_owner_bytes": 309
+    },
+    {
+      "test": "plain_start",
+      "chunk": 64,
+      "phase": "ABORTED",
+      "reason": "stm_rejected",
+      "sides": 0,
+      "updates": 0,
+      "pwm_writes": 0,
+      "largest_owner_bytes": 309
+    },
+    {
+      "test": "level",
+      "chunk": 64,
+      "phase": "ABORTED",
+      "reason": "stm_rejected",
+      "sides": 0,
+      "updates": 0,
+      "pwm_writes": 0,
+      "largest_owner_bytes": 309
+    },
+    {
+      "test": "plain_keep",
+      "chunk": 64,
+      "phase": "ABORTED",
+      "reason": "stm_rejected",
+      "sides": 0,
+      "updates": 2,
+      "pwm_writes": 3,
+      "largest_owner_bytes": 375
+    },
+    {
+      "test": "uart_run",
+      "chunk": 64,
+      "phase": "ABORTED",
+      "reason": "stm_rejected",
+      "sides": 0,
+      "updates": 11,
+      "pwm_writes": 3,
+      "largest_owner_bytes": 382
+    },
+    {
+      "test": "estop_run",
+      "chunk": 64,
+      "phase": "UNCONFIRMED",
+      "reason": "stm_rejected",
+      "sides": 0,
+      "updates": 11,
+      "pwm_writes": 3,
+      "largest_owner_bytes": 382
+    },
+    {
+      "test": "estop_p",
+      "chunk": 64,
+      "phase": "UNCONFIRMED",
+      "reason": "stm_rejected",
+      "sides": 0,
+      "updates": 2,
+      "pwm_writes": 3,
+      "largest_owner_bytes": 375
+    },
+    {
+      "test": "stop_ack_lost",
+      "chunk": 64,
+      "phase": "UNCONFIRMED",
+      "reason": "stop_timeout",
+      "sides": 0,
+      "updates": 17,
+      "pwm_writes": 3,
+      "largest_owner_bytes": 375
+    },
+    {
+      "test": "stop_tel_lost",
+      "chunk": 64,
+      "phase": "UNCONFIRMED",
+      "reason": "stop_timeout",
+      "sides": 0,
+      "updates": 17,
+      "pwm_writes": 3,
+      "largest_owner_bytes": 376
+    },
+    {
+      "test": "select_lost",
+      "chunk": 64,
+      "phase": "ABORTED",
+      "reason": "ack_timeout",
+      "sides": 0,
+      "updates": 0,
+      "pwm_writes": 0,
+      "largest_owner_bytes": 308
+    },
+    {
+      "test": "cached",
+      "chunk": 64,
+      "phase": "IDLE",
+      "reason": "",
+      "sides": 0,
+      "updates": 0,
+      "pwm_writes": 0,
+      "largest_owner_bytes": 225
+    },
+    {
+      "test": "old_duty",
+      "chunk": 64,
+      "phase": "IDLE",
+      "reason": "",
+      "sides": 0,
+      "updates": 0,
+      "pwm_writes": 0,
+      "largest_owner_bytes": 225
+    },
+    {
+      "test": "old_pair",
+      "chunk": 64,
+      "phase": "IDLE",
+      "reason": "",
+      "sides": 0,
+      "updates": 0,
+      "pwm_writes": 0,
+      "largest_owner_bytes": 225
+    },
+    {
+      "test": "other_ctl",
+      "chunk": 64,
+      "phase": "IDLE",
+      "reason": "",
+      "sides": 0,
+      "updates": 0,
+      "pwm_writes": 0,
+      "largest_owner_bytes": 225
+    },
+    {
+      "test": "other_cps",
+      "chunk": 64,
+      "phase": "IDLE",
+      "reason": "",
+      "sides": 0,
+      "updates": 0,
+      "pwm_writes": 0,
+      "largest_owner_bytes": 225
+    },
+    {
+      "test": "other_pwm",
+      "chunk": 64,
+      "phase": "IDLE",
+      "reason": "",
+      "sides": 0,
+      "updates": 0,
+      "pwm_writes": 0,
+      "largest_owner_bytes": 225
+    },
+    {
+      "test": "backward",
+      "chunk": 64,
+      "phase": "IDLE",
+      "reason": "",
+      "sides": 0,
+      "updates": 0,
+      "pwm_writes": 0,
+      "largest_owner_bytes": 225
+    },
+    {
+      "test": "extra_field",
+      "chunk": 64,
+      "phase": "IDLE",
+      "reason": "",
+      "sides": 0,
+      "updates": 0,
+      "pwm_writes": 0,
+      "largest_owner_bytes": 225
+    }
+  ],
+  "diagnostics": [
+    {
+      "test": "early_ms",
+      "phase": "PASS",
+      "reason": "",
+      "details": null,
+      "injection": "EDGE 1998",
+      "stop_ms": 2000,
+      "reports": 17,
+      "final_zero": true
+    },
+    {
+      "test": "mid_ms",
+      "phase": "PASS",
+      "reason": "",
+      "details": null,
+      "injection": "EDGE 850",
+      "stop_ms": 2000,
+      "reports": 17,
+      "final_zero": true
+    },
+    {
+      "test": "last_ms",
+      "phase": "PASS",
+      "reason": "",
+      "details": null,
+      "injection": "EDGE 1999",
+      "stop_ms": 2000,
+      "reports": 17,
+      "final_zero": true
+    },
+    {
+      "test": "last_equal",
+      "phase": "PASS",
+      "reason": "",
+      "details": null,
+      "injection": "EDGE 1999",
+      "stop_ms": 2000,
+      "reports": 17,
+      "final_zero": true
+    },
+    {
+      "test": "last_read",
+      "phase": "PASS",
+      "reason": "",
+      "details": null,
+      "injection": "EDGE 1999",
+      "stop_ms": 2000,
+      "reports": 17,
+      "final_zero": true
+    },
+    {
+      "test": "too_late",
+      "phase": "ABORTED",
+      "reason": "output",
+      "details": [
+        3,
+        2001,
+        100,
+        100,
+        100,
+        100
+      ],
+      "injection": "EDGE 1999",
+      "stop_ms": 2001,
+      "reports": 17,
+      "final_zero": true
+    },
+    {
+      "test": "write_start",
+      "phase": "ABORTED",
+      "reason": "output",
+      "details": [
+        5,
+        0,
+        90,
+        90,
+        0,
+        0
+      ],
+      "injection": "REFUSED 0 90 90",
+      "stop_ms": null,
+      "reports": 0,
+      "final_zero": true
+    },
+    {
+      "test": "write_change",
+      "phase": "ABORTED",
+      "reason": "output",
+      "details": [
+        5,
+        370,
+        100,
+        100,
+        90,
+        90
+      ],
+      "injection": "REFUSED 370 100 100",
+      "stop_ms": null,
+      "reports": 0,
+      "final_zero": true
+    },
+    {
+      "test": "legacy",
+      "phase": "ABORTED",
+      "reason": "output",
+      "details": null,
+      "injection": "REFUSED 370 100 100",
+      "stop_ms": null,
+      "reports": 0,
+      "final_zero": true
+    },
+    {
+      "test": "bad_site",
+      "phase": "ABORTED",
+      "reason": "invalid_abort",
+      "details": null,
+      "injection": "REFUSED 370 100 100",
+      "stop_ms": null,
+      "reports": 0,
+      "final_zero": true
+    },
+    {
+      "test": "bad_arm",
+      "phase": "ABORTED",
+      "reason": "invalid_abort",
+      "details": null,
+      "injection": "REFUSED 370 100 100",
+      "stop_ms": null,
+      "reports": 0,
+      "final_zero": true
+    },
+    {
+      "test": "bad_field",
+      "phase": "ABORTED",
+      "reason": "invalid_abort",
+      "details": null,
+      "injection": "REFUSED 370 100 100",
+      "stop_ms": null,
+      "reports": 0,
+      "final_zero": true
+    },
+    {
+      "test": "bad_size",
+      "phase": "ABORTED",
+      "reason": "invalid_abort",
+      "details": null,
+      "injection": "REFUSED 370 100 100",
+      "stop_ms": null,
+      "reports": 0,
+      "final_zero": true
+    }
+  ]
+}
