@@ -1,0 +1,3 @@
+run,left_ct,right_ct,encoder_deg,ekf_deg,lidar_deg,encoder_minus_lidar_deg,ekf_minus_lidar_deg,external_video_deg
+18,-1544,1080,55.823,50.692,53.613,2.21,-2.921,
+25,-1055,796,39.378,36.016,37.79,1.588,-1.774,
