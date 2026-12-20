@@ -1,0 +1,5 @@
+session,pm,phase,start_ms,duration_ms,count_to_rest,initial_from_ms,initial_to_ms,initial_cps,counts_at_initial_end,mean_after_1s,sd_after_1s,peak_cps,tel_reports,indexed_reports,indexed_mean_after_1s,max_usb_gap_ms,source
+9,100,PASS,35156,5000,-2350,40,340,313.33,98,494,29.65,540,50,50,494,100,motorbench-MXURR100050170-2996784262-9-1.json
+10,110,PASS,58951,5000,-3024,45,345,510.0,162,618.25,18.83,650,50,49,618.21,100,motorbench-MXURR110050177-2996784262-10-1.json
+11,120,PASS,80651,5000,-3589,45,345,670.0,214,727,18.47,760,50,49,727.44,100,motorbench-MXURR120050184-2996784262-11-1.json
+12,90,PASS,101456,5000,-2269,40,340,420.0,133,460.25,20.55,500,50,49,460.26,100,motorbench-MXURR090050130-2996784262-12-1.json
