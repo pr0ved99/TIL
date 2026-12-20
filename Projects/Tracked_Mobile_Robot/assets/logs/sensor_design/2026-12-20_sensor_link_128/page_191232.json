@@ -1,0 +1,10 @@
+{
+  "when": "2026-12-20T19:12:32.585+09:00",
+  "page_bytes": 26449,
+  "version": [
+    "125"
+  ],
+  "page_sha256": "15de646f0f1ae90cb63fd3f7259c86817bdc0697c4afdb653874927e2f7e706d",
+  "matches_125_build": true,
+  "ground": true
+}
