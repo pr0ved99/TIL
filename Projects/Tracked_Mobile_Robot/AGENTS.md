@@ -76,8 +76,10 @@ Apply these rules:
 
 ## Bench Workflow
 
-- At the start of a bench gate, state the final purpose, the current Test ID/gate, and why the next action is needed.
-- Give one physical action or one logically inseparable measurement group at a time. Wait for the user's result before advancing.
+- For routine tests, default to **one brief and one result per agreed group**. In one short message give the Test ID, purpose, setup, settings, order and count, expected result, stop conditions and what to save. Group agreed repetitions on the same setup. Wait for the result before advancing beyond that scope. If a later action depends on a measurement, check it before proceeding.
+- Check available read-only telemetry, build outputs and saved files first. Reuse confirmed facts while the setup is unchanged. Skip questions about individual switches, resets, screen text and report counts already covered. Ask once for any missing facts that change the decision. If a check is optional, record the gap and continue.
+- For the usual drive setup, `구동 준비 완료` covers the user's normal sequence through B2 and S2. A screen label of `준비 가능` alone reports UI state. `시험 완료` ends the run. `종료` or `S0 잠금·S1 OFF` means the usual shutdown including LiPo and BX100 removal unless the user reports an exception. Treat shorthand as user reports. Record installation, test location and actual interlock signals separately when relevant.
+- For `모니터링만`, confirm once what is being received, then report exceptions and the final result. On a fault, unexpected motion, loss of necessary monitoring or conflicting safety evidence, pause the group and flag the specific issue immediately. Never infer a successful test from silence or request a rerun just to replace a missing file.
 - Treat `통과 다음`, `전부 통과 다음`, and equivalent wording as an instruction to record that bounded result and move on. Do not repeat a completed test unless wiring/code changed, a result failed, or the user asks to repeat it.
 - Before naming probe points, verify that both endpoints exist in the current physical topology. Do not ask for continuity to an unconnected module.
 - Keep observed values, units, meter mode, probe endpoints, and the interpretation separate. Never assign a value to an unreported endpoint.
