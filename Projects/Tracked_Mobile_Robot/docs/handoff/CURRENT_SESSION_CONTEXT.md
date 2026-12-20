@@ -1,5 +1,13 @@
 # Current Session Context
 
+## 12/20 · SENSOR-LINK-121 · 공중 직진 PI 2초와 PC 기록 저장 확인
+
+[실측 근거](../../assets/logs/sensor_design/2026-12-20_sensor_link_121/README.md) · [두 시험의 속도와 출력 그래프](../../assets/logs/sensor_design/2026-12-20_sensor_link_121/air121.pdf)
+
+- 양쪽 500 CPS 공중 전진 첫 회 중단, 이후 두 번 PASS·2/2. 각 17개씩 PC에 저장했고 측정 속도로 다시 계산한 PWM 34쌍이 일치했다. 보정 1.6초 평균은 좌/우 481.88/482.50, 478.75/481.25 CPS였다.
+- 첫 시도는 USB 좌 +68·우 +83, 중단 사유 미확인. 누적 오류가 2회차 전에 0에서 1로 늘었다. 자이로가 다시 갱신됐다. 사용자가 양쪽 정지·S0 잠금·S1 OFF를 확인했고 이후 5회 모두 ESTOP_ACTIVE·양쪽 출력과 속도 0이었다.
+- 다음 122회차는 배터리 단독 전원 구성을 대조한 뒤 무구동 연결과 잠금을 확인한다. 지면 구동 전 대리석·카펫의 여유·방호와 S0 접근 확인이 남았다.
+
 ## 12/20 · SENSOR-LINK-120 · 직진 PI 다운로드와 준비 잠금 확인
 
 [전후 상태와 실제 화면](../../assets/logs/sensor_design/2026-12-20_sensor_link_120/README.md) · [119회차 빌드](../../assets/logs/sensor_design/2026-12-20_sensor_link_119/build.json)

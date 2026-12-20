@@ -1,0 +1,164 @@
+[
+  {
+    "terminal": null,
+    "operator_report": "aborted",
+    "reason": null,
+    "usb": {
+      "first_change": "2026-12-20T17:01:51.005+09:00",
+      "last_change": "2026-12-20T17:01:51.305+09:00",
+      "first_seq": 4216,
+      "last_seq": 4255,
+      "base": [
+        0,
+        0
+      ],
+      "final": [
+        68,
+        83
+      ],
+      "delta": [
+        68,
+        83
+      ],
+      "max_abs_count_gap": 15
+    }
+  },
+  {
+    "version": 119,
+    "surface": "air",
+    "boot": 3865201080,
+    "session": 2,
+    "selection": 1,
+    "arm": 3046879128,
+    "first_ms": 433443,
+    "terminal": "PASS",
+    "reason": null,
+    "window_message": "이제 키를 놓아도 돼. 이번 회차는 끝났어.",
+    "sides": 0,
+    "telemetry_packets": 58,
+    "received_rows": 17,
+    "final_zero_confirmed": true,
+    "physical_stop": "unmeasured",
+    "usb": {
+      "first_change": "2026-12-20T17:02:01.100+09:00",
+      "last_change": "2026-12-20T17:02:03.199+09:00",
+      "first_seq": 4326,
+      "last_seq": 4365,
+      "base": [
+        68,
+        83
+      ],
+      "final": [
+        985,
+        1013
+      ],
+      "delta": [
+        917,
+        930
+      ],
+      "max_abs_count_gap": 30
+    },
+    "completed_metrics": {
+      "window_ms": 1600,
+      "mean_cps": [
+        481.875,
+        482.5
+      ],
+      "mae_cps": [
+        25.625,
+        21.25
+      ],
+      "mean_abs_gap_cps": 23.125,
+      "cap_reports": [
+        2,
+        1
+      ],
+      "cap_pct": [
+        11.765,
+        5.882
+      ]
+    },
+    "pi_pairs_checked": 17,
+    "first_sample_ms": 345,
+    "last_sample_ms": 1945,
+    "max_apply_delay_ms": 0,
+    "first_zero_pwm_report_ms": 2045,
+    "first_zero_cps_after_pwm_ms": 2245,
+    "unique_tel": 40,
+    "uart_drop_err": [
+      [
+        0,
+        1
+      ]
+    ]
+  },
+  {
+    "version": 119,
+    "surface": "air",
+    "boot": 3865201080,
+    "session": 3,
+    "selection": 1,
+    "arm": 3046883224,
+    "first_ms": 449433,
+    "terminal": "PASS",
+    "reason": null,
+    "window_message": "이제 키를 놓아도 돼. 이번 회차는 끝났어.",
+    "sides": 0,
+    "telemetry_packets": 58,
+    "received_rows": 17,
+    "final_zero_confirmed": true,
+    "physical_stop": "unmeasured",
+    "usb": {
+      "first_change": "2026-12-20T17:02:17.092+09:00",
+      "last_change": "2026-12-20T17:02:19.091+09:00",
+      "first_seq": 4481,
+      "last_seq": 4515,
+      "base": [
+        985,
+        1013
+      ],
+      "final": [
+        1922,
+        1942
+      ],
+      "delta": [
+        937,
+        929
+      ],
+      "max_abs_count_gap": 26
+    },
+    "completed_metrics": {
+      "window_ms": 1600,
+      "mean_cps": [
+        478.75,
+        481.25
+      ],
+      "mae_cps": [
+        25.0,
+        23.75
+      ],
+      "mean_abs_gap_cps": 30.0,
+      "cap_reports": [
+        0,
+        2
+      ],
+      "cap_pct": [
+        0.0,
+        11.765
+      ]
+    },
+    "pi_pairs_checked": 17,
+    "first_sample_ms": 355,
+    "last_sample_ms": 1955,
+    "max_apply_delay_ms": 0,
+    "first_zero_pwm_report_ms": 2056,
+    "first_zero_cps_after_pwm_ms": 2256,
+    "unique_tel": 39,
+    "uart_drop_err": [
+      [
+        0,
+        1
+      ]
+    ]
+  }
+]
