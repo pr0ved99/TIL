@@ -1,5 +1,12 @@
 # Current Session Context
 
+## 12/20 · SENSOR-LINK-139 · STM32 직진 PI 교체 안내와 PC 검사 완료
+
+[교체할 네 줄과 함수 설명](../../03_Firmware/tests/ground_pi_139/README.md) · [PC 결과](../../03_Firmware/tests/ground_pi_139/results.txt)
+
+- 사용자가 직접 입력한다. 실제 STM32 소스는 아직 기존 상태다. 양쪽 전진 400 CPS 일반 PI에서 양의 누적 상한만 +12‰로 늘린다. 하한 −10‰, 최종 PWM 100‰, 정지 조건과 ESP32는 유지한다.
+- 임시 사본에서 138회차 후보와 PWM 799쌍이 일치했다. 사용자가 저장하면 `speed_controller.c`의 실제 변경 범위를 대조하고 `python3 -B 03_Firmware/tests/ground_pi_139/check139.py`를 옵션 없이 실행한다. STM32 빌드·다운로드 및 실측은 이후 사용자 단계다.
+
 ## 12/20 · SENSOR-LINK-138 · 카펫 400 CPS 후반 속도와 보정 여유
 
 [실측과 PC 계산](../../assets/logs/sensor_design/2026-12-20_sensor_link_138/README.md) · [그래프](../../assets/logs/sensor_design/2026-12-20_sensor_link_138/carpet138.pdf)

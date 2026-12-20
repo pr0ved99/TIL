@@ -1,0 +1,15 @@
+Input: Markdown guide
+Source SHA-256: c4dc6ec861122a6a197b0a038f9013e86d20ec7e2d8a658ef4e179678e84be16
+PASS +12/-10, independent tracks, 91/69, saturation and unwind, defaults, fault resets
+PASS 8460 other control samples + 5001 ROOM goals unchanged
+PASS 17 recorded inputs, 799 PWM pairs match the 138 i+2 candidate
+match400 400 5 2100 PASS  47
+Prior ground regression cases: 56 (invalid requests: 15)
+late_limit 400 5 1250 ABORTED ground_distance 28
+fast 400 5 2100 ABORTED ground_speed 0
+skew 400 5 2100 ABORTED ground_skew 1
+release 400 5 2100 ABORTED released 1
+no_keep 400 5 2100 ABORTED ack_timeout 3
+stall 400 5 2100 ABORTED stopped 3
+paused 400 5 2100 ABORTED hold_timeout 0
+PASS ground_pi_133 regression
