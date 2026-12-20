@@ -1,0 +1,92 @@
+{
+  "capture": "ground119-carpet-400cps-5s-2100ct-681757189-1-1.json",
+  "encoder": {
+    "surface": "carpet",
+    "boot": 681757189,
+    "session": 1,
+    "selection": 1,
+    "arm": 97214309,
+    "goal_cps": 400,
+    "seconds": 5,
+    "limit_ct": 2100,
+    "result": "PASS",
+    "reason": null,
+    "left_ct": 1756,
+    "right_ct": 1775,
+    "track_mean_mm": 152.738,
+    "max_report_gap_ms": 101,
+    "last_on_report_rel_end_ms": -9,
+    "first_off_report_rel_end_ms": 91,
+    "first_idle_report_rel_end_ms": 191,
+    "forward_mm": null,
+    "lateral_mm": null,
+    "front_minus_rear_lateral_mm": null,
+    "forward_minus_track_mm": null,
+    "stop_distance_mm": null
+  },
+  "correction_windows": {
+    "window_ms": 4600,
+    "mean_cps": [
+      358.478,
+      364.783
+    ],
+    "mae_cps": [
+      61.957,
+      41.304
+    ],
+    "mean_abs_gap_cps": 51.522,
+    "cap_reports": [
+      10,
+      5
+    ],
+    "cap_pct": [
+      21.277,
+      10.638
+    ]
+  },
+  "nominal_constant_speed_mm": 173.02564102564102,
+  "video": {
+    "source": "IMG_3801.MOV",
+    "fps": 30,
+    "frames": 325,
+    "px_per_mm": 2.7113891732283464,
+    "axis_deg": 0.872302,
+    "shift_px": [
+      10.772482,
+      414.651347
+    ],
+    "forward_mm": 152.97211899760563,
+    "forward_pitch_sensitivity_mm": [
+      152.77936781259618,
+      153.80819479237718
+    ],
+    "lateral_left_mm": 1.644600951923812,
+    "lateral_axis_sensitivity_mm": [
+      0.9853907439099614,
+      2.2208462722665514
+    ],
+    "left_turn_deg": 0.46643499999999993,
+    "turn_method_range_deg": [
+      0.4381400000000002,
+      0.8849119999999999
+    ],
+    "min_inliers": {
+      "pads": 97,
+      "body": 171,
+      "tape": 60
+    },
+    "tape_extent_px": [
+      0.612528,
+      0.868466
+    ],
+    "movement_threshold_mm": 0.3,
+    "first_above_frame": 80,
+    "settled_band_frame": 230,
+    "max_forward_frame": 229,
+    "max_forward_mm": 153.72701571315025,
+    "forward_minus_encoder_mm": 0.23411899760563415
+  },
+  "synchronization": null,
+  "stop_distance_mm": null,
+  "stop_delay_ms": null
+}
