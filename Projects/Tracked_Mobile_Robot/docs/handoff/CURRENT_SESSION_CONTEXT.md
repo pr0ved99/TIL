@@ -1,5 +1,12 @@
 # Current Session Context
 
+## 12/20 · SENSOR-LINK-135 · 지면 400 CPS·5초 저장 자료 6건
+
+[판독 결과와 원본](../../assets/logs/sensor_design/2026-12-20_sensor_link_135/README.md) · [속도 그래프](../../assets/logs/sensor_design/2026-12-20_sensor_link_135/ground135.pdf)
+
+- 화면 133의 대리석 2건·카펫 3건이 완료됐다. 대리석 3회차는 좌우 출력·속도 0 이후 released가 기록돼 중단 판정이다. 여섯 건 모두 47회·전환 2/2였고 PWM 282쌍이 재계산과 일치했다. 완료 건의 평균 절대 좌우 속도 차이는 대리석 35.3·카펫 58.0 CPS다.
+- PC 저장 파일만 검사했다. 실제 경로·전원 종료는 미확인이다. 다음은 대리석 3회차의 해제와 종료 판정 순서 분석이다. 사용자는 이후 시험과 설명에서 5초를 기준으로 하고 이전의 짧은 시험 시간은 언급하지 않도록 요청했다.
+
 ## 12/20 · SENSOR-LINK-134 · 공중 PI 400 CPS·5초 3건
 
 [측정 원본과 비교](../../assets/logs/sensor_design/2026-12-20_sensor_link_134/README.md) · [그래프 PDF](../../assets/logs/sensor_design/2026-12-20_sensor_link_134/air134.pdf)

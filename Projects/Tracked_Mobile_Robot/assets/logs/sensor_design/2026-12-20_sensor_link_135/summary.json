@@ -1,0 +1,367 @@
+{
+  "summary": {
+    "marble": {
+      "pass_count": 2,
+      "pass_only": {
+        "mean_cps": [
+          391.3043,
+          389.4565
+        ],
+        "mae_cps": 33.0978,
+        "mae_pct": 8.2745,
+        "mean_abs_gap_cps": 35.3261,
+        "cap_hits": 0,
+        "outputs": 188,
+        "peak_permille": 98
+      },
+      "all_recorded": {
+        "mean_cps": [
+          390.1449,
+          390.6522
+        ],
+        "mae_cps": 33.8043,
+        "mae_pct": 8.4511,
+        "mean_abs_gap_cps": 32.971,
+        "cap_hits": 0,
+        "outputs": 282,
+        "peak_permille": 98
+      }
+    },
+    "carpet": {
+      "pass_count": 3,
+      "pass_only": {
+        "mean_cps": [
+          372.7536,
+          377.4638
+        ],
+        "mae_cps": 44.6014,
+        "mae_pct": 11.1504,
+        "mean_abs_gap_cps": 58.0435,
+        "cap_hits": 1,
+        "outputs": 282,
+        "peak_permille": 100
+      },
+      "all_recorded": {
+        "mean_cps": [
+          372.7536,
+          377.4638
+        ],
+        "mae_cps": 44.6014,
+        "mae_pct": 11.1504,
+        "mean_abs_gap_cps": 58.0435,
+        "cap_hits": 1,
+        "outputs": 282,
+        "peak_permille": 100
+      }
+    }
+  },
+  "runs": [
+    {
+      "file": "ground119-marble-400cps-5s-2100ct-1684723744-1-1.json",
+      "surface": "marble",
+      "goal": 400,
+      "session": 1,
+      "arm": 3551528373,
+      "result": "PASS",
+      "reason": null,
+      "title": "시험 완료 · 정지 확인",
+      "first_ms": 20645,
+      "last_correction_ms": 4990,
+      "delta_counts": [
+        1932,
+        1917
+      ],
+      "pairs_checked": 47,
+      "telemetry_packets": 107,
+      "initial_counts": [
+        0,
+        0
+      ],
+      "final_counts": [
+        1932,
+        1917
+      ],
+      "zero_pwm_ms": 5090,
+      "zero_cps_ms": 5290,
+      "peak_permille": [
+        95,
+        98
+      ],
+      "window_ms": 4600,
+      "mean_cps": [
+        392.174,
+        387.826
+      ],
+      "mae_cps": [
+        33.913,
+        33.913
+      ],
+      "mean_abs_gap_cps": 44.783,
+      "cap_reports": [
+        0,
+        0
+      ],
+      "cap_pct": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "file": "ground119-marble-400cps-5s-2100ct-1684723744-2-1.json",
+      "surface": "marble",
+      "goal": 400,
+      "session": 2,
+      "arm": 3551532469,
+      "result": "PASS",
+      "reason": null,
+      "title": "보드 완료 · 정지 확인",
+      "first_ms": 40675,
+      "last_correction_ms": 4960,
+      "delta_counts": [
+        1940,
+        1932
+      ],
+      "pairs_checked": 47,
+      "telemetry_packets": 111,
+      "initial_counts": [
+        1932,
+        1917
+      ],
+      "final_counts": [
+        3872,
+        3849
+      ],
+      "zero_pwm_ms": 5061,
+      "zero_cps_ms": 5361,
+      "peak_permille": [
+        97,
+        97
+      ],
+      "window_ms": 4600,
+      "mean_cps": [
+        390.435,
+        391.087
+      ],
+      "mae_cps": [
+        32.609,
+        31.957
+      ],
+      "mean_abs_gap_cps": 25.87,
+      "cap_reports": [
+        0,
+        0
+      ],
+      "cap_pct": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "file": "ground119-marble-400cps-5s-2100ct-1684723744-3-1.json",
+      "surface": "marble",
+      "goal": 400,
+      "session": 3,
+      "arm": 3551536565,
+      "result": "ABORTED",
+      "reason": "released",
+      "title": "중단 · 정지 확인",
+      "first_ms": 58880,
+      "last_correction_ms": 4955,
+      "delta_counts": [
+        1924,
+        1950
+      ],
+      "pairs_checked": 47,
+      "telemetry_packets": 107,
+      "initial_counts": [
+        3872,
+        3849
+      ],
+      "final_counts": [
+        5796,
+        5799
+      ],
+      "zero_pwm_ms": 5056,
+      "zero_cps_ms": 5156,
+      "peak_permille": [
+        96,
+        94
+      ],
+      "window_ms": 4600,
+      "mean_cps": [
+        387.826,
+        393.043
+      ],
+      "mae_cps": [
+        32.609,
+        37.826
+      ],
+      "mean_abs_gap_cps": 28.261,
+      "cap_reports": [
+        0,
+        0
+      ],
+      "cap_pct": [
+        0.0,
+        0.0
+      ],
+      "browser_ms": {
+        "zero_pwm": 11936,
+        "zero_cps": 12065,
+        "stopping": 12416,
+        "released": 12546,
+        "aborted": 12665
+      }
+    },
+    {
+      "file": "ground119-carpet-400cps-5s-2100ct-1684723744-4-1.json",
+      "surface": "carpet",
+      "goal": 400,
+      "session": 4,
+      "arm": 3551540661,
+      "result": "PASS",
+      "reason": null,
+      "title": "시험 완료 · 정지 확인",
+      "first_ms": 82685,
+      "last_correction_ms": 4950,
+      "delta_counts": [
+        1814,
+        1840
+      ],
+      "pairs_checked": 47,
+      "telemetry_packets": 109,
+      "initial_counts": [
+        5796,
+        5797
+      ],
+      "final_counts": [
+        7610,
+        7637
+      ],
+      "zero_pwm_ms": 5051,
+      "zero_cps_ms": 5251,
+      "peak_permille": [
+        99,
+        98
+      ],
+      "window_ms": 4600,
+      "mean_cps": [
+        366.957,
+        371.739
+      ],
+      "mae_cps": [
+        63.913,
+        34.348
+      ],
+      "mean_abs_gap_cps": 52.174,
+      "cap_reports": [
+        0,
+        0
+      ],
+      "cap_pct": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "file": "ground119-carpet-400cps-5s-2100ct-1684723744-5-1.json",
+      "surface": "carpet",
+      "goal": 400,
+      "session": 5,
+      "arm": 3551544757,
+      "result": "PASS",
+      "reason": null,
+      "title": "시험 완료 · 정지 확인",
+      "first_ms": 101490,
+      "last_correction_ms": 4945,
+      "delta_counts": [
+        1860,
+        1879
+      ],
+      "pairs_checked": 47,
+      "telemetry_packets": 109,
+      "initial_counts": [
+        7610,
+        7637
+      ],
+      "final_counts": [
+        9470,
+        9516
+      ],
+      "zero_pwm_ms": 5046,
+      "zero_cps_ms": 5246,
+      "peak_permille": [
+        100,
+        99
+      ],
+      "window_ms": 4600,
+      "mean_cps": [
+        375.217,
+        378.043
+      ],
+      "mae_cps": [
+        43.043,
+        42.391
+      ],
+      "mean_abs_gap_cps": 69.348,
+      "cap_reports": [
+        1,
+        0
+      ],
+      "cap_pct": [
+        2.128,
+        0.0
+      ]
+    },
+    {
+      "file": "ground119-carpet-400cps-5s-2100ct-1684723744-6-1.json",
+      "surface": "carpet",
+      "goal": 400,
+      "session": 6,
+      "arm": 3551548853,
+      "result": "PASS",
+      "reason": null,
+      "title": "시험 완료 · 정지 확인",
+      "first_ms": 118585,
+      "last_correction_ms": 4950,
+      "delta_counts": [
+        1857,
+        1872
+      ],
+      "pairs_checked": 47,
+      "telemetry_packets": 108,
+      "initial_counts": [
+        9470,
+        9516
+      ],
+      "final_counts": [
+        11327,
+        11388
+      ],
+      "zero_pwm_ms": 5050,
+      "zero_cps_ms": 5350,
+      "peak_permille": [
+        97,
+        98
+      ],
+      "window_ms": 4600,
+      "mean_cps": [
+        376.087,
+        382.609
+      ],
+      "mae_cps": [
+        33.043,
+        50.87
+      ],
+      "mean_abs_gap_cps": 52.609,
+      "cap_reports": [
+        0,
+        0
+      ],
+      "cap_pct": [
+        0.0,
+        0.0
+      ]
+    }
+  ]
+}
