@@ -1,0 +1,199 @@
+[
+  {
+    "case": "steady",
+    "injected": [],
+    "phase": "PASS",
+    "reason": "",
+    "reports": 17,
+    "pwm_changes": [
+      [
+        1330,
+        90,
+        90
+      ],
+      [
+        1698,
+        100,
+        100
+      ],
+      [
+        3328,
+        0,
+        0
+      ]
+    ],
+    "abort": [],
+    "final_zero": true
+  },
+  {
+    "case": "mid_ms",
+    "injected": [
+      "EDGE 850"
+    ],
+    "phase": "PASS",
+    "reason": "",
+    "reports": 17,
+    "pwm_changes": [
+      [
+        1330,
+        90,
+        90
+      ],
+      [
+        1698,
+        100,
+        100
+      ],
+      [
+        3327,
+        0,
+        0
+      ]
+    ],
+    "abort": [],
+    "final_zero": true
+  },
+  {
+    "case": "early_ms",
+    "injected": [
+      "EDGE 1998"
+    ],
+    "phase": "PASS",
+    "reason": "",
+    "reports": 17,
+    "pwm_changes": [
+      [
+        1330,
+        90,
+        90
+      ],
+      [
+        1698,
+        100,
+        100
+      ],
+      [
+        3327,
+        0,
+        0
+      ]
+    ],
+    "abort": [],
+    "final_zero": true
+  },
+  {
+    "case": "last_ms",
+    "injected": [
+      "EDGE 1999"
+    ],
+    "phase": "ABORTED",
+    "reason": "output",
+    "reports": 17,
+    "pwm_changes": [
+      [
+        1330,
+        90,
+        90
+      ],
+      [
+        1698,
+        100,
+        100
+      ],
+      [
+        3327,
+        0,
+        0
+      ]
+    ],
+    "abort": [
+      "RX 3329 G,2,500,17,DUTY_ABORT,arm=73,seq=93,code=6,sides=0,t_ms=4330"
+    ],
+    "final_zero": true
+  },
+  {
+    "case": "equal",
+    "injected": [],
+    "phase": "PASS",
+    "reason": "",
+    "reports": 17,
+    "pwm_changes": [
+      [
+        1330,
+        90,
+        90
+      ],
+      [
+        3328,
+        0,
+        0
+      ]
+    ],
+    "abort": [],
+    "final_zero": true
+  },
+  {
+    "case": "last_equal",
+    "injected": [
+      "EDGE 1999"
+    ],
+    "phase": "ABORTED",
+    "reason": "output",
+    "reports": 17,
+    "pwm_changes": [
+      [
+        1330,
+        90,
+        90
+      ],
+      [
+        3327,
+        0,
+        0
+      ]
+    ],
+    "abort": [
+      "RX 3328 G,2,500,17,DUTY_ABORT,arm=73,seq=93,code=6,sides=0,t_ms=4330"
+    ],
+    "final_zero": true
+  },
+  {
+    "case": "write_start",
+    "injected": [
+      "REFUSED 0 90 90"
+    ],
+    "phase": "ABORTED",
+    "reason": "output",
+    "reports": 0,
+    "pwm_changes": [],
+    "abort": [
+      "RX 1330 G,2,500,0,DUTY_ABORT,arm=73,seq=78,code=6,sides=0,t_ms=2330"
+    ],
+    "final_zero": true
+  },
+  {
+    "case": "write_change",
+    "injected": [
+      "REFUSED 370 100 100"
+    ],
+    "phase": "ABORTED",
+    "reason": "output",
+    "reports": 0,
+    "pwm_changes": [
+      [
+        1330,
+        90,
+        90
+      ],
+      [
+        1698,
+        0,
+        0
+      ]
+    ],
+    "abort": [
+      "RX 1698 G,2,500,0,DUTY_ABORT,arm=73,seq=81,code=6,sides=0,t_ms=2700"
+    ],
+    "final_zero": true
+  }
+]

@@ -41,4 +41,4 @@
 
 이 폴더에서 `python3 -B measure.py`와 `python3 -B plot.py`를 실행한다. [판독기](../../../../05_ROS2_Integration/bench/nav2_first_goal/ground119.py), [전진 PI](../../../../05_ROS2_Integration/bench/nav2_first_goal/forward_pair.py), [공중 비교값](../2026-12-20_sensor_link_121/summary.json)을 사용한다. 원본과 보고서의 해시는 `sha256sum -c ARTIFACTS.sha256`으로 확인한다.
 
-사용자가 기억한 ‘출력이 안 맞다’에 대응하는 [화면 문구](../../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L369)는 ‘출력 불일치’다. 실패 원본이 없어 정확한 문구와 원인 코드는 미확인이다. 다음은 같은 문구를 만드는 조건을 PC에서 분리하는 작업이다. 현재 탭은 [중단 결과도 저장](../../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L479)할 수 있지만 새로고침이나 다음 회차로 넘어가기 전에 직접 저장해야 한다.
+사용자가 기억한 ‘출력이 안 맞다’에 대응하는 [화면 문구](../../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L369)는 ‘출력 불일치’다. 실패 원본이 없어 정확한 문구와 원인 코드는 미확인이다. [PC에서 2초 종료 경계와 출력 설정 오류가 같은 문구를 내는 것을 확인했다](output/README.md). 현재 탭은 [중단 결과도 저장](../../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L479)할 수 있지만 새로고침이나 다음 회차로 넘어가기 전에 직접 저장해야 한다.
