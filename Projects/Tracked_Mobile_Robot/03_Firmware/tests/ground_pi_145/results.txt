@@ -1,0 +1,98 @@
+PASS 23 guide blocks, 7 source digests, mode: temporary
+match300 300 2 1100 PASS  17
+match400 400 2 1100 PASS  17
+equal 500 2 1100 PASS  17
+match300 300 5 1600 PASS  47
+match400 400 5 2100 PASS  47
+equal 500 5 2600 PASS  47
+2 s regression 56 including invalid requests 15 peak snapshot bytes 420
+last_read 500 2 1100 PASS  17
+long_read 500 5 2600 PASS  47
+swap_goal 500 2 1100 ABORTED stm_rejected 2
+swap_keep 500 2 1100 ABORTED stm_rejected 2
+swap_limit 500 2 1100 ABORTED stm_rejected 2
+old_start 500 2 1100 ABORTED stm_rejected 0
+extra_zero 500 2 1100 ABORTED stm_rejected 0
+swap_report 500 2 1100 ABORTED speed_tag 0
+late_limit 300 2 350 ABORTED ground_distance 6
+late_limit 400 5 1250 ABORTED ground_distance 28
+late_limit 500 5 1900 ABORTED ground_distance 44
+fast 400 5 2100 ABORTED ground_speed 0
+skew 400 5 2100 ABORTED ground_skew 1
+release 400 5 2100 ABORTED released 1
+no_keep 400 5 2100 ABORTED ack_timeout 3
+stall 400 5 2100 ABORTED stopped 3
+paused 400 5 2100 ABORTED hold_timeout 0
+estop_run 300 5 1600 UNCONFIRMED stm_rejected 11
+browser W 300 2 1100 normal PASS
+browser W 300 5 1600 normal PASS
+browser W 400 2 1100 normal PASS
+browser W 400 5 2100 normal PASS
+browser W 500 2 1100 normal PASS
+browser W 500 5 2600 normal PASS
+browser W 400 5 750 shorter ABORTED
+browser W 400 5 2100 one_gap PASS
+browser W 400 5 2100 keyup ABORTED
+browser W 400 5 2100 seconds UNCONFIRMED
+browser W 400 5 2100 limit UNCONFIRMED
+browser W 400 5 2100 goal UNCONFIRMED
+browser W 400 5 2100 burst UNCONFIRMED
+Chrome/159.0.8154.58
+A match400 PASS  47 chunk 64
+A uneven PASS  47 chunk 64
+A slow_pair PASS  47 chunk 64
+A long_read PASS  47 chunk 64
+A match400 PASS  47 chunk 8
+A backlog WAIT at selection, no ticket or PWM
+A wrong_left ABORTED reverse 0 chunk 64
+A wrong_right_track ABORTED reverse 0 chunk 64
+A fast ABORTED ground_speed 0 chunk 64
+A skew ABORTED ground_skew 1 chunk 64
+A no_right ABORTED no_start 0 chunk 64
+A release ABORTED released 1 chunk 64
+A no_keep ABORTED ack_timeout 3 chunk 64
+A write_change ABORTED output 0 chunk 64
+A stall ABORTED stopped 3 chunk 64
+A paused ABORTED hold_timeout 0 chunk 64
+A late_limit ABORTED ground_distance 18 chunk 64
+A estop_run UNCONFIRMED stm_rejected 11 chunk 64
+D match400 PASS  47 chunk 64
+D uneven PASS  47 chunk 64
+D slow_pair PASS  47 chunk 64
+D long_read PASS  47 chunk 64
+D match400 PASS  47 chunk 8
+D backlog WAIT at selection, no ticket or PWM
+D wrong_left ABORTED reverse 0 chunk 64
+D wrong_right_track ABORTED reverse 0 chunk 64
+D fast ABORTED ground_speed 0 chunk 64
+D skew ABORTED ground_skew 1 chunk 64
+D no_right ABORTED no_start 0 chunk 64
+D release ABORTED released 1 chunk 64
+D no_keep ABORTED ack_timeout 3 chunk 64
+D write_change ABORTED output 0 chunk 64
+D stall ABORTED stopped 3 chunk 64
+D paused ABORTED hold_timeout 0 chunk 64
+D late_limit ABORTED ground_distance 18 chunk 64
+D estop_run UNCONFIRMED stm_rejected 11 chunk 64
+A wrong_label REJECTED before PWM
+A no_pivot REJECTED before PWM
+A wrong_key REJECTED before PWM
+A wrong_cps REJECTED before PWM
+A wrong_duration_pivot REJECTED before PWM
+A wrong_limit REJECTED before PWM
+A turn_start ABORTED stm_rejected 0 chunk 64
+A turn_bad ABORTED stm_rejected 0 chunk 64
+A turn_plain ABORTED stm_rejected 0 chunk 64
+A turn_keep ABORTED stm_rejected 4 chunk 64
+A turn_report ABORTED speed_tag 0 chunk 64
+A turn_sign ABORTED speed_report 0 chunk 64
+A turn_pwm ABORTED speed_report 0 chunk 64
+browser A 400 5 2100 normal PASS
+browser A 400 5 750 shorter ABORTED
+browser A 400 5 2100 keyup ABORTED
+browser A 400 5 2100 motion UNCONFIRMED
+browser D 400 5 2100 normal PASS
+browser D 400 5 750 shorter ABORTED
+browser D 400 5 2100 keyup ABORTED
+browser D 400 5 2100 motion UNCONFIRMED
+PASS signed pivot PI (host only)

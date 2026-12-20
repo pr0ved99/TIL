@@ -1,5 +1,9 @@
 # 펌웨어 앱과 검사 안내
 
+## 12/21 · SENSOR-LINK-145 · 제자리 회전 PI 입력 준비
+
+[7개 파일의 함수별 교체 안내](tests/ground_pi_145/README.md) · [모의 검사와 각도 판독](../assets/logs/sensor_design/2026-12-21_sensor_link_145/README.md). 직진 PI에 좌우 방향을 따로 적용하는 후보를 PC에서 확인했다. 실제 소스 입력과 두 보드 빌드·설치·실측은 남아 있다.
+
 ## 12/20 · 직진 PI 펌웨어 구조와 수정 위치
 
 [기능별 파일·함수 안내](tests/refactor_rf26/README.md) · [속도·시간·카운트 설정](shared/ground_pi.def) · [PC 비교 결과](tests/refactor_rf26/results.txt)
@@ -98,6 +102,6 @@ UART 탈거·보드 탈거나 다음 연결 상태는 추정하지 않는다. �
 
 ## 다음 작업
 
-[현재 인수인계](../docs/handoff/CURRENT_SESSION_CONTEXT.md)에 따라 SENSOR-LINK-03 원문에서 중복·기동·도착 지연을 처리한다. [기능과 검증 실습](../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/README.md)에서 두 UART의 역할을 먼저 확인할 수 있다.
+[현재 인수인계](../docs/handoff/CURRENT_SESSION_CONTEXT.md)에 따라 사용자 입력 후 145회차 파일과 검사 결과를 대조한다. [기능과 검증 실습](../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/README.md)에서 두 UART의 역할을 먼저 확인할 수 있다.
 
 코드/배선 변경이나 실패가 없는 완료 시험은 반복하지 않는다.

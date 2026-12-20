@@ -9,11 +9,18 @@ from browser72 import web
 from ground119 import metrics, recover
 
 
-def trial(w, browser, page, goal, seconds, limit, action='normal'):
+def trial(w, browser, page, goal, seconds, limit, action='normal', motion='W'):
     browser.page(page)
     js = browser.evaluate
     assert js("!plan() && $('arm').disabled && !sim.out.length")
     js(f"$('surface').value='carpet';$('goal').value='{goal}';$('seconds').value='{seconds}';")
+    if motion != 'W':
+        js(f"$('motion').value='{motion}';$('motion').dispatchEvent(new Event('input',{{bubbles:true}}))")
+        assert js("$('goal').disabled && $('seconds').disabled && plan().goal===400 && plan().seconds===5")
+        assert js(f"plan().key==='{motion}'")
+        js("$('goal').value='500'")
+        assert js("!plan()")
+        js("$('goal').value='400'")
     assert js('plan().limit') == limit
     for invalid in ('0', '-1', '1.5', '0100', '1e2', str(limit+1)):
         assert js(f"$('limit').value='{invalid}'; !plan()")
@@ -42,8 +49,8 @@ def trial(w, browser, page, goal, seconds, limit, action='normal'):
                 t, x = int(t), json.loads(state)
                 events.append(dict(source='STM_UART', boot_id=x['boot'], uptime_ms=t))
                 n = x.get('updates')
-                if n == 4 and not changed and action in ('seconds','limit','goal'):
-                    x[action] -= 1
+                if n == 4 and not changed and action in ('seconds','limit','goal','motion'):
+                    x[action] = 'W' if action == 'motion' else x[action]-1
                     changed = True
                 if action == 'one_gap' and n == 20 and not changed:
                     # Omit only one state frame. A 100 ms burst also loses multiple tickets.
@@ -58,12 +65,12 @@ def trial(w, browser, page, goal, seconds, limit, action='normal'):
                     assert js("['goal','seconds','limit'].every(id=>$(id).matches(':disabled'))")
                     # Even a programmatic edit after arming cannot change this selection.
                     js("$('seconds').value=''; $('goal').value=''; $('limit').value='10'")
-                    browser.key('KeyW')
+                    browser.key('Key'+motion)
                 elif t > 860 and (t-860)%360 == 0 and not up:
-                    browser.key('KeyW', repeat=True)
+                    browser.key('Key'+motion, repeat=True)
                 if not up and ((n == 22 and action == 'keyup') or
                                x['phase'] in ('PASS','ABORTED','UNCONFIRMED')):
-                    browser.key('KeyW', False)
+                    browser.key('Key'+motion, False)
                     up = True
                 frames = js('sim.out.splice(0)')
                 sent.extend(frames)
@@ -74,10 +81,12 @@ def trial(w, browser, page, goal, seconds, limit, action='normal'):
             timer.cancel()
             if proc.poll() is None:
                 proc.kill()
-    assert sent[0].endswith(f',d=F,cps={goal},sec={seconds},limit={limit},start=90,ctl=PI_GROUND')
+    direction, label = {'W':('F','GROUND'),'A':('A','LEFT'),'D':('D','RIGHT')}[motion]
+    assert sent[0].endswith(f',d={direction},cps={goal},sec={seconds},limit={limit},start=90,ctl=PI_{label}')
     assert sum(frame.startswith('BV,GROUND,') for frame in sent) == 1
     js('sim.lost()')
-    assert js(f"$('saveTrialLog').download.startsWith('ground119-carpet-{goal}cps-{seconds}s-{limit}ct-')")
+    marker = '' if motion == 'W' else motion + '-'
+    assert js(f"$('saveTrialLog').download.startsWith('ground119-carpet-{marker}{goal}cps-{seconds}s-{limit}ct-')")
     data = js("""(()=>{
         let text;
         const make=window.Blob;
@@ -86,13 +95,16 @@ def trial(w, browser, page, goal, seconds, limit, action='normal'):
         window.Blob=make;
         return JSON.parse(text);
     })()""")
-    assert data['ui'] == 133 and data['telemetry'] and not data['overflow']
+    expected_ui = 145 if 'SENSOR-LINK 145' in page else 133
+    if expected_ui == 145:
+        assert data['motion'] == motion
+    assert data['ui'] == expected_ui and data['telemetry'] and not data['overflow']
     assert not any('ticket' in x for _,x in data['states'])
     if action == 'burst':
         meta, _ = recover(data)
         assert meta['terminal'] == data['result']['phase'] == 'UNCONFIRMED'
         assert not meta['final_zero_confirmed']
-    elif action in ('seconds','limit','goal'):
+    elif action in ('seconds','limit','goal','motion'):
         assert changed and data['result']['phase'] == 'UNCONFIRMED'
         try:
             recover(data)
@@ -105,10 +117,10 @@ def trial(w, browser, page, goal, seconds, limit, action='normal'):
         assert (meta['goal'],meta['seconds'],meta['limit']) == (goal,seconds,limit)
         assert meta['terminal'] == phase and meta['final_zero_confirmed']
         if phase == 'PASS':
-            assert len(rows) == seconds*10-3 and metrics(rows, goal)['mae_cps'] == [0,0]
+            assert len(rows) == seconds*10-3 and metrics(rows, goal, motion)['mae_cps'] == [0,0]
         else:
             assert meta['reason'] == ('ground_distance' if custom else 'released')
-    print('browser', goal, seconds, limit, action, data['result']['phase'])
+    print('browser', motion, goal, seconds, limit, action, data['result']['phase'])
 
 
 def check(w, page):
