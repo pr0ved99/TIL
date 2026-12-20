@@ -1,0 +1,54 @@
+500 regression 49
+500 diagnostics 13
+match400 64 PASS  17
+low400 64 PASS  17
+equal 64 PASS  17
+steady 64 PASS  17
+last_equal 64 PASS  17
+tick_wrap 64 PASS  17
+in_run_wrap 64 PASS  17
+fast 64 ABORTED ground_speed 0
+far 64 ABORTED ground_distance 15
+skew 64 ABORTED ground_skew 1
+no_right 64 ABORTED no_start 0
+stall 64 ABORTED stopped 3
+reverse 64 ABORTED reverse 2
+release 64 ABORTED released 1
+no_keep 64 ABORTED ack_timeout 3
+paused 64 ABORTED hold_timeout 0
+too_late 64 ABORTED output 17
+write_start 64 ABORTED output 0
+estop_run 64 UNCONFIRMED stm_rejected 11
+swap_start 64 ABORTED stm_rejected 0
+swap_keep 64 ABORTED stm_rejected 2
+swap_report 64 ABORTED speed_tag 0
+rejected 399
+rejected 401
+rejected 450
+rejected 0400
+rejected 4000
+rejected -400
+rejected 400,cps=500
+browser 400 normal PASS
+browser 400 fast ABORTED
+browser 400 skew ABORTED
+browser 400 far ABORTED
+browser 400 keyup ABORTED
+browser 400 blur ABORTED
+browser 400 stop_tel_lost UNCONFIRMED
+browser 400 identity UNCONFIRMED
+browser 400 conflict UNCONFIRMED
+browser 400 wrong_goal UNCONFIRMED
+browser 400 one_gap PASS
+browser 500 normal PASS
+browser 500 fast ABORTED
+browser 500 skew ABORTED
+browser 500 far ABORTED
+browser 500 keyup ABORTED
+browser 500 blur ABORTED
+browser 500 stop_tel_lost UNCONFIRMED
+browser 500 identity UNCONFIRMED
+browser 500 conflict UNCONFIRMED
+browser 500 wrong_goal UNCONFIRMED
+browser 500 one_gap PASS
+Chrome/159.0.8154.58

@@ -33,6 +33,26 @@ class TestGround119(unittest.TestCase):
             self.assertEqual((meta['terminal'],len(rows)),('PASS',17))
             self.assertEqual(metrics(rows)['cap_pct'],[0,100])
 
+    def test_selected_speed(self):
+        for goal in (400, 500):
+            log = dict(capture(), ui=130, goal=goal)
+            for _, state in log['states']:
+                state['goal'] = goal
+            meta, rows = recover(log)
+            self.assertEqual((meta['ui'], meta['goal']), (130, goal))
+            self.assertEqual(metrics(rows, meta['goal'])['mae_cps'],
+                             [100, 90] if goal == 400 else [0, 10])
+            log['states'][5][1]['goal'] = 900-goal
+            with self.assertRaisesRegex(ValueError, 'other run'):
+                recover(log)
+
+    def test_goal_identity(self):
+        for fields in [dict(ui=130), dict(ui=130, goal=450), dict(ui=125, goal=400),
+                       dict(ui=130, goal='400'), dict(ui=130, goal=500.0), dict(ui=131)]:
+            with self.subTest(fields=fields), self.assertRaises(ValueError):
+                recover(dict(capture(), **fields))
+        self.assertNotIn('goal', recover(dict(capture(), ui=125))[0])
+
     def test_two_missing(self):
         log = capture()
         del log['states'][5:7]

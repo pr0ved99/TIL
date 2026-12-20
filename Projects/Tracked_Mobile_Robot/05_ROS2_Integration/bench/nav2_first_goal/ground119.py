@@ -1,4 +1,4 @@
-"""Read one SENSOR-LINK 119 operator-tab export offline. Never sends commands."""
+"""Read a format-119 ground trial offline (119, 125 and 130 screens). Never sends commands."""
 import argparse
 import csv
 import json
@@ -28,6 +28,11 @@ def stream(items):
 def recover(log):
     require(log['version'] == 119 and log['surface'] in ('air', 'marble', 'carpet'), 'profile')
     require(log['overflow'] is False, 'capture overflow')
+    # Earlier screens have no top-level goal and only support 500 CPS.
+    ui = log.get('ui', 119)
+    require(uint(ui) and ui in (119, 125, 130), 'screen')
+    goal = log.get('goal') if ui == 130 else 500
+    require(uint(goal) and goal in (400, 500) and (ui == 130 or 'goal' not in log), 'target speed')
     identity = tuple(log[k] for k in ('boot', 'session', 'sel'))
     require(all(map(uint, identity)) and all(identity[1:]), 'session')
     tel = list(stream(log['telemetry']))
@@ -41,7 +46,7 @@ def recover(log):
         if last is None and x['phase'] == 'READY' and x['owner'] == x['sel'] == 0:
             continue
         require((x['owner'], x['sel']) == identity[1:] and x['target'] == 0 and
-                x['ctl'] == 'PI_GROUND' and x['goal'] == 500, 'other run')
+                x['ctl'] == 'PI_GROUND' and uint(x['goal']) and x['goal'] == goal, 'other run')
         require(x['phase'] in ('RUNNING', 'STOPPING', 'CANCELLED', *terminal), 'phase')
         if last and last['phase'] in terminal:
             require(all(x[k] == last[k] for k in ('phase','updates','g','index','reason','sides')),
@@ -85,10 +90,13 @@ def recover(log):
                 terminal=phase, reason=(last or {}).get('reason') or None, window_message=result.get('hint'),
                 sides=(last or {}).get('sides'), telemetry_packets=len(tel), received_rows=len(rows),
                 final_zero_confirmed=phase in ('PASS','ABORTED'), physical_stop='unmeasured')
+    if ui == 130:
+        meta.update(ui=ui, goal=goal)
     return meta, rows
 
 
-def metrics(rows):
+def metrics(rows, goal=500):
+    require(uint(goal) and goal in (400, 500), 'target speed')
     # Row i measures (t[i-1], t[i]]. PWM i takes effect after that window.
     windows = [(b[0]-a[0], b[2], b[3]) for a, b in zip(rows, rows[1:])]
     duration = sum(dt for dt, _, _ in windows)
@@ -98,7 +106,7 @@ def metrics(rows):
 
     caps = [sum(row[i] == 100 for row in rows) for i in (4,5)]
     return dict(window_ms=duration, mean_cps=[mean(lambda l,r:l), mean(lambda l,r:r)],
-                mae_cps=[mean(lambda l,r:abs(l-500)), mean(lambda l,r:abs(r-500))],
+                mae_cps=[mean(lambda l,r:abs(l-goal)), mean(lambda l,r:abs(r-goal))],
                 mean_abs_gap_cps=mean(lambda l,r:abs(l-r)), cap_reports=caps,
                 cap_pct=[round(100*n/len(rows), 3) if rows else None for n in caps])
 
@@ -114,12 +122,14 @@ def main():
             with args.csv.open('x', newline='', encoding='utf-8') as f:
                 out = csv.writer(f)
                 keys = ('version','surface','boot','session','selection','arm','first_ms','terminal')
+                if 'goal' in meta:
+                    keys += ('ui', 'goal')
                 out.writerow([*keys,'n',*FIELDS])
                 for n,row in enumerate(rows,1):
                     out.writerow([*(meta[k] for k in keys),n,*row])
     except (ValueError, KeyError, TypeError, OSError) as error:
         parser.error(f'invalid or inaccessible capture/output: {error}')
-    summary = metrics(rows) if meta['terminal'] == 'PASS' else None
+    summary = metrics(rows, meta.get('goal', 500)) if meta['terminal'] == 'PASS' else None
     print(json.dumps(dict(**meta, completed_metrics=summary), ensure_ascii=False, indent=2))
 
 

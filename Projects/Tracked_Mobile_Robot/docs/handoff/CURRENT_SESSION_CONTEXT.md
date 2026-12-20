@@ -1,5 +1,13 @@
 # Current Session Context
 
+## 12/20 · SENSOR-LINK-130 · 직진 PI 400 / 500 CPS 선택 안내서와 PC 판독기
+
+[함수별 교체 코드](../../03_Firmware/tests/ground_pi_130/README.md) · [검사 기록과 한계](../../assets/logs/sensor_design/2026-12-20_sensor_link_130/README.md)
+
+- 사용자 직접 입력용으로 STM32 두 파일 7곳과 ESP32 한 파일 15곳을 안내했다. 기존 500 CPS를 남기고 400 CPS를 추가하는 안이다. 출발 90‰·최대 100‰·2초는 유지한다. 400 CPS의 PI 기본값 79.098‰는 보간값이다.
+- 마크다운 코드로 PC에서 기존 500 경로 62건, 400 경로 22건, 잘못된 입력 7건과 Chrome 22건을 확인했다. 판독기 검사 8건과 과거 파일 17건도 통과했다.
+- 다음은 사용자가 입력한 세 파일 대조다. 실제 소스 반영과 두 보드 빌드·다운로드·실측은 미확인이다. 구동 전 S0 잠금 신호 대조는 남아 있다.
+
 ## 12/20 · SENSOR-LINK-129 · 전진 PI의 10% 출력 제한과 다음 속도 분석
 
 [판독 근거와 다음 비교안](../../assets/logs/sensor_design/2026-12-20_sensor_link_129/README.md) · [출력과 다음 속도](../../assets/logs/sensor_design/2026-12-20_sensor_link_129/response.pdf) · [ROOM-02 목표 재계산](../../assets/logs/sensor_design/2026-12-20_sensor_link_129/room02.csv)
