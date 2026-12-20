@@ -343,7 +343,7 @@ bool duty_uart_parse(const char *line, size_t len, duty_msg_t *out)
         msg.type = DUTY_MSG_START;
         msg.plan.target = DUTY_RIGHT;
     } else if (consume_literal(&c, "DUTY_KEEP")) msg.type = DUTY_MSG_KEEP;
-    else if (consume_literal(&c, "DUTY_LIFTED")) msg.type = DUTY_MSG_SELECT;
+    else if (consume_literal(&c, "DUTY_GROUND")) msg.type = DUTY_MSG_SELECT;
     else return false;
 
     if (!duty_field(&c, ",seq=", &msg.seq) ||

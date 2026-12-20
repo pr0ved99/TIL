@@ -1,0 +1,45 @@
+{
+  "mtime_kst": {
+    "duty_trial.h": "2026-12-20T14:48:59.346+09:00",
+    "uart_frame_parser.c": "2026-12-20T14:51:01.186+09:00",
+    "uart_mvp_protocol.c": "2026-12-20T16:22:53.496+09:00",
+    "wifi_link_main.c": "2026-12-20T16:22:53.497+09:00",
+    "uart_mvp_protocol.o": "2026-12-20T16:50:11.016+09:00",
+    "uart_frame_parser.o": "2026-12-20T16:50:10.745+09:00",
+    "duty_trial.o": "2026-12-20T16:50:10.745+09:00",
+    "stm32_uart_mvp.elf": "2026-12-20T16:50:11.232+09:00",
+    "wifi_link_main.c.obj": "2026-12-20T16:50:21.405+09:00",
+    "esp32_wifi_link.elf": "2026-12-20T16:50:30.589+09:00",
+    "esp32_wifi_link.bin": "2026-12-20T16:50:30.748+09:00"
+  },
+  "symbols": {
+    "stm32_uart_mvp.elf": {
+      "ground_limit119": 1,
+      "predict68": 1,
+      "report69": 1,
+      "apply68": 1,
+      "duty_uart_parse": 1,
+      "update70": 1
+    },
+    "esp32_wifi_link.elf": {
+      "accept_abort": 1,
+      "drive69": 1,
+      "pv_parse": 1,
+      "pv_snapshot": 1,
+      "PAGE": 1
+    }
+  },
+  "guide_sources_match": true,
+  "protocol_tags": [
+    "DUTY_GROUND",
+    "G,2,500,"
+  ],
+  "old_select_absent": true,
+  "stm_lp_rp_at": true,
+  "page_bytes": 25968,
+  "page_sha256": "ff72f1a25d80aae0cc3903eea1400dee45015346b90f1dee712bc31c01b55c96",
+  "page_in_bin_and_elf": true,
+  "esp_elf_hash_matches_bin": true,
+  "esp_bin_hash_valid": true,
+  "esp_bin_bytes": 901408
+}

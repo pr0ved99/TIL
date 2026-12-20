@@ -982,6 +982,7 @@ typedef struct {
     p67_result_t pending_output;
     control70_t pending_ctl;
     encoder_sample_t window_sample;
+    int64_t origin[2];
 } speed68_t;
 
 static speed68_t speed;
@@ -1072,33 +1073,25 @@ static duty_input_t preview_input(uint32_t now)
 #include <stdio.h>
 #include <string.h>
 
-/* Split ramps always start with both goals at +500 CPS. */
+#define GROUND119_TAG "G,2,500,"
+
 static bool target69(int cps, char mode)
 {
-    if (mode == MODE114_ROOM || split_floor107(mode)) return cps == 500;
-    if (cps == 500) return mode == MODE70_PI;
-    return cps == 280 || cps == 300 || cps == 320 || cps == -280 || cps == -300 || cps == -320;
+    return mode == MODE70_PI && cps == 500;
 }
 
 static const char *prefix69(const char *line, int *cps, char *mode)
 {
     *mode = 0;
-    if (!name70(line[0]) || line[1] != ',') return line;
-    /* Only the five-second speed protocol has a literal duration field. */
-    if (line[2] != '5' || line[3] != ',') return NULL;
-    *mode = line[0];
-    const char *p = line + 4;
-    int sign = *p == '-' ? -1 : 1;
-    if (sign < 0) ++p;
-    int n = 0;
-    for (unsigned i = 0; i < 3; ++i) {
-        if (*p < '0' || *p > '9') return NULL;
-        n = 10*n + (*p++ - '0');
-    }
-    if (*p != ',' || !target69(sign*n, *mode)) return NULL;
-    *cps = sign*n;
-    return p+1;
+    *cps = 0;
+    const size_t n = sizeof GROUND119_TAG - 1U;
+    if (strncmp(line, GROUND119_TAG, n)) return line;
+    *mode = MODE70_PI;
+    *cps = 500;
+    return line + n;
 }
+
+enum { GROUND119_MS = 2000U };
 #endif
 
 /* Retain the tag long enough to serialize the terminal line after preview_close.
@@ -1119,7 +1112,7 @@ static void reply69(const char *fmt, ...)
         return;
     }
     if (preview.pair91) uart_sendf("B1%s,%s", tracks91(preview.pair91), text);
-    else if (tag69) uart_sendf("%c,5,%d,%u,%s", mode70, tag69, reports69, text);
+    else if (tag69) uart_sendf(GROUND119_TAG "%u,%s", reports69, text);
     else uart_sendf("%s", text);
 }
 
@@ -1142,25 +1135,10 @@ static void report69(uint32_t now)
      * for the next tick. Never delay the control loop or invent a timestamp. */
     const uint32_t defer_ms = (s_last_tel_ms == now) ? 1U : 0U;
     s_last_tel_ms = now - TEL_PERIOD_MS + defer_ms;
-    if (mode70 == MODE114_ROOM) {
-        const room_goal_t g = speed.ctl.selected;
-        reply69("DRIVE,arm=%lu,lc=%ld,rc=%ld,lp=%d,rp=%d,id=%u,lg=%u,rg=%u,at=%lu,t_ms=%lu\n",
-                (unsigned long)preview.arm, (long)s_left_cps, (long)s_right_cps,
-                a.left_signed_permille, a.right_signed_permille, (unsigned)g.id,
-                (unsigned)g.left, (unsigned)g.right, (unsigned long)HAL_GetTick(),
-                (unsigned long)speed.loop.window_ms);
-        return;
-    }
-    if (split_floor107(mode70)) {
-        reply69("DRIVE,arm=%lu,lc=%ld,rc=%ld,lp=%d,rp=%d,rg=%d,t_ms=%lu\n",
-                (unsigned long)preview.arm, (long)s_left_cps, (long)s_right_cps,
-                a.left_signed_permille, a.right_signed_permille, right_goal107(mode70, reports69),
-                (unsigned long)speed.loop.window_ms);
-        return;
-    }
-    reply69("DRIVE,arm=%lu,lc=%ld,rc=%ld,lp=%d,rp=%d,t_ms=%lu\n",
+    reply69("DRIVE,arm=%lu,lc=%ld,rc=%ld,lp=%d,rp=%d,at=%lu,t_ms=%lu\n",
             (unsigned long)preview.arm, (long)s_left_cps, (long)s_right_cps,
-            a.left_signed_permille, a.right_signed_permille, (unsigned long)speed.loop.window_ms);
+            a.left_signed_permille, a.right_signed_permille,
+            (unsigned long)HAL_GetTick(), (unsigned long)speed.loop.window_ms);
 }
 static void preview_ack(uint32_t seq, const char *type, uint32_t now)
 {
@@ -1249,6 +1227,28 @@ static void reject_speed(duty_trial_t *t, duty_reason_t reason)
     t->reason = reason;
 }
 
+static duty_reason_t ground_limit119(const speed68_t *s, const duty_input_t *in,
+                                     unsigned *sides)
+{
+    unsigned reverse = 0, fast = 0, far = 0;
+    uint64_t delta[2];
+    for (unsigned i = 0; i < 2; ++i) {
+        if (in->count[i] < s->origin[i] || in->cps[i] < 0) reverse |= 1U << i;
+        if (in->cps[i] >= 1000) fast |= 1U << i;
+        delta[i] = (uint64_t)in->count[i] - (uint64_t)s->origin[i];
+        if (delta[i] >= 1100U) far |= 1U << i;
+    }
+    if ((*sides = reverse)) return DUTY_REVERSE;
+    if ((*sides = fast)) return DUTY_GROUND_SPEED;
+    if ((*sides = far)) return DUTY_GROUND_DISTANCE;
+    unsigned lead = delta[0] > delta[1] ? 0U : 1U;
+    if (delta[lead] - delta[1U - lead] >= 100U) {
+        *sides = 1U << lead;
+        return DUTY_GROUND_SKEW;
+    }
+    return DUTY_OK;
+}
+
 /* Only modifies the proposed states. A KEEP validates copies using the OLD
  * command time. No output, point count or window is committed by the parser. */
 static void predict68(duty_trial_t *t, speed68_t *s, duty_input_t *in, uint32_t now)
@@ -1269,9 +1269,22 @@ static void predict68(duty_trial_t *t, speed68_t *s, duty_input_t *in, uint32_t 
     }
 
     if (!s->tracking) {
-        /* Original quiet check, fixed drive and 500 ms startup supervision. */
+        const bool starting = t->phase == DUTY_REST;
         (void)bench_update(t, in, now);
         if (t->phase == DUTY_ABORT) return;
+        if (t->phase == DUTY_RUN) {
+            if (starting) {
+                s->origin[0] = in->count[0];
+                s->origin[1] = in->count[1];
+            }
+            unsigned sides;
+            duty_reason_t why = ground_limit119(s, in, &sides);
+            if (why != DUTY_OK) {
+                reject_speed(t, why);
+                t->fault_sides = sides;
+                return;
+            }
+        }
         if (t->final_rest) {
             reject_speed(t, DUTY_UNCONFIRMED);
             return;
@@ -1298,13 +1311,7 @@ static void predict68(duty_trial_t *t, speed68_t *s, duty_input_t *in, uint32_t 
 
     /* Independent outputs replace the equal-output startup check. Keep
      * phase_ms anchored to the first PWM write across the handoff. */
-    p67_result_t out;
-    if (s->ctl.mode == MODE114_ROOM)
-        out = update_room114(&s->loop, &s->ctl, t->phase_ms, in, clocks68, now);
-    else if (split_floor107(s->ctl.mode))
-        out = update_split104(&s->loop, &s->ctl, reports69, in, clocks68, now);
-    else
-        out = update70(&s->loop, &s->ctl, s->target, in, clocks68, now);
+    p67_result_t out = update70(&s->loop, &s->ctl, s->target, in, clocks68, now);
     if (out.status != P67_HOLD && out.status != P67_COMPUTED) {
 
         reject_speed(t, speed_failure(out.status));
@@ -1319,8 +1326,14 @@ static void predict68(duty_trial_t *t, speed68_t *s, duty_input_t *in, uint32_t 
         }
         return;
     }
-    /* Five seconds from first PWM, including startup. No extension on KEEP. */
-    if (now - t->phase_ms >= 5000U) {
+    unsigned sides;
+    duty_reason_t why = ground_limit119(s, in, &sides);
+    if (why != DUTY_OK) {
+        reject_speed(t, why);
+        t->fault_sides = sides;
+        return;
+    }
+    if (now - t->phase_ms >= GROUND119_MS) {
         /* Close the only drive step even on a duplicate snapshot. Let the
          * existing final REST, quiet echo and DONE checks own the rest. */
         s->tracking = false;
@@ -1385,9 +1398,8 @@ static const char *keep_prefix87(unsigned queued)
 {
     if (preview.seq == UINT32_MAX) return "seq_limit";
     char expected[56];
-    int n = snprintf(expected, sizeof expected, "%c,5,%d,DUTY_KEEP,seq=%lu,arm=%lu\n",
-                     mode70, tag69, (unsigned long)preview.seq + 1UL,
-                     (unsigned long)preview.arm);
+    int n = snprintf(expected, sizeof expected, GROUND119_TAG "DUTY_KEEP,seq=%lu,arm=%lu\n",
+                     (unsigned long)preview.seq + 1UL, (unsigned long)preview.arm);
     if (n <= 0 || (size_t)n >= sizeof expected || s_line_len + queued > (size_t)n ||
         memcmp(s_line, expected, s_line_len)) return "prefix";
     /* The ISR only appends. Leave all bytes for the normal parser. */
@@ -1447,6 +1459,25 @@ static bool apply68(duty_trial_t next, speed68_t proposed, uint32_t now, bool *r
 
     const int16_t left = expected68(&next, &proposed, 0);
     const int16_t right = expected68(&next, &proposed, 1);
+    if (left || right) {
+        const uint32_t tick = HAL_GetTick();
+        const duty_input_t check = preview_input(tick);
+        unsigned sides;
+        if (!check.permitted || !check.valid || tick - check.sample_ms > 20U) {
+            bench_fault(check.permitted ? DUTY_SAMPLE : DUTY_PERMISSION, 0U, tick);
+            return false;
+        }
+        duty_reason_t why = ground_limit119(&proposed, &check, &sides);
+        if (why != DUTY_OK) {
+            bench_fault(why, sides, tick);
+            return false;
+        }
+        if (tick - next.phase_ms >= GROUND119_MS || next.phase != DUTY_RUN ||
+            left <= 0 || right <= 0 || left > 100 || right > 100) {
+            bench_fault(DUTY_OUTPUT, 0U, tick);
+            return false;
+        }
+    }
     const bool changed = left != expected68(&preview.trial, &speed, 0) ||
                          right != expected68(&preview.trial, &speed, 1);
     if (!left && !right) {
@@ -1498,7 +1529,7 @@ static bool preview_message(const duty_msg_t *m, uint32_t now, int goal, char mo
         preview.selected_ms = now;
         preview.errors = s_error_count;
         preview.drops = ring_buffer_dropped(&s_rx_rb);
-        ack69(m->seq, "DUTY_LIFTED");
+        ack69(m->seq, "DUTY_GROUND");
         return true;
     }
 
@@ -1588,7 +1619,7 @@ static bool preview_intercept(const char *line, size_t len,
         body = prefix69(line, &goal, &mode);
     }
     size_t skip = body ? (size_t)(body-line) : len;
-    bool decoded = body && skip < len &&
+    bool decoded = !pair && mode == MODE70_PI && goal == 500 && body && skip < len &&
         (duty_uart_parse(body, len-skip, &m) ||
          (pair == preview.pair91 && goal == tag69 && mode == mode70 &&
           bench_echo(body,len-skip,&m)));
@@ -1598,7 +1629,7 @@ static bool preview_intercept(const char *line, size_t len,
     preview_close();
     const char *type = uart_frame_type_name(f->type);
     if (decoded) {
-        if (m.type == DUTY_MSG_SELECT) type = "DUTY_LIFTED";
+        if (m.type == DUTY_MSG_SELECT) type = "DUTY_GROUND";
         else if (m.type == DUTY_MSG_START) type = bench_start_name(m.plan.target);
         else type = "DUTY_KEEP";
     }

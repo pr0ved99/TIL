@@ -265,7 +265,7 @@ static const char PAGE[] =
     "<meta charset=\"utf-8\">\n"
     "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
     "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'\">\n"
-    "<title>TMR · 저속 출력과 속도 보정</title>\n"
+    "<title>TMR 119 · 직진 PI 2초</title>\n"
     "<style>\n"
     "*{box-sizing:border-box}body{margin:0;background:#eff3f6;color:#172e42;font:16px/1.5 system-ui,sans-serif;word-break:keep-all}\n"
     "main{width:min(94%,860px);margin:5vh auto}header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}\n"
@@ -287,110 +287,36 @@ static const char PAGE[] =
     "#compare{font-weight:700}\n"
     "</style>\n"
     "<main>\n"
-    "<header><span>TMR　/　SENSOR-LINK 114</span><span id=\"source\">모터 구동 · 공중 고정 전용</span></header>\n"
-    "<h1>저속 출력과 속도 보정</h1>\n"
-    "<p>궤도를 띄우고 S0에 손이 닿을 때만 사용해. 12% 전진 측정과 속도 제어 시험은 출발 포함 5초야. 9% 방향 시험은 1초, 기존 듀티 시험은 단계당 1초야. 키를 놓으면 시험이 끝나.</p>\n"
-    "<section>\n"
-    "<div>\n"
-    "<fieldset id=\"form\">\n"
-    "<label>시험 종류<select id=\"test\" autocomplete=\"off\">\n"
-    "<option value=\"duty\">기존 듀티 시험</option>\n"
-    "<option value=\"pair\">양쪽 방향 시험 · 9% · 1초</option>\n"
-    "<option value=\"forward12\">양쪽 전진 측정 · 12% · 5초</option>\n"
-    "<option value=\"speed\">속도 제어 비교 · 양쪽</option>\n"
-    "<option value=\"split\">좌우 독립 PI · 우 320 CPS · 전진 W · 5초</option>\n"
-    "<option value=\"split280\">좌우 독립 PI · 우 280 CPS · 전진 W · 5초</option>\n"
-    "<option value=\"split230\">좌우 독립 PI · 우 230 CPS · 전진 W · 5초</option>\n"
-    "<option value=\"room\">ROOM-02 · 좌우 가변 PI · 전진 W · 5초</option></select></label>\n"
-    "<label id=\"pairFields\" hidden>양쪽 방향<select id=\"tracks\" autocomplete=\"off\">\n"
-    "<option value=\"\">선택</option><option value=\"FF\">전진 · W</option>\n"
-    "<option value=\"RR\">후진 · S</option><option value=\"RF\">제자리 좌회전 · A</option>\n"
-    "<option value=\"FR\">제자리 우회전 · D</option></select></label>\n"
-    "<div id=\"speedFields\" hidden>\n"
-    "<label>속도 보정<select id=\"ctl\" autocomplete=\"off\">\n"
-    "<option value=\"\">선택</option><option value=\"OFF\">OFF · 기본 출력</option>\n"
-    "<option value=\"P\">P · 현재 오차</option><option value=\"PI\">PI · 현재 오차와 누적 오차</option>\n"
-    "</select></label>\n"
-    "<label>양쪽 목표 속도 (CPS)<select id=\"goal\" autocomplete=\"off\">\n"
-    "<option value=\"\">선택</option><option>280</option><option>300</option><option>320</option>\n"
-    "<option value=\"500\" disabled>500 · 전진 PI 전용</option>\n"
-    "</select></label>\n"
-    "</div>\n"
-    "<label>구동할 궤도<select id=\"target\" autocomplete=\"off\"><option value=\"\">선택</option><option value=\"1\">왼쪽만</option><option value=\"2\">오른쪽만</option><option value=\"0\">양쪽</option></select></label>\n"
-    "<label>시험 방식<select id=\"mode\"><option value=\"UP\">연속 · 1초마다 증가</option><option value=\"DOWN\">연속 · 1초마다 감소</option><option value=\"RESTART\">단계별 · 1초 구동 후 정지하고 증가</option><option value=\"RDOWN\">단계별 · 1초 구동 후 정지하고 감소</option><option value=\"SEEK\">후진 탐색 · 연속 증가 40 → 100‰</option><option value=\"SSTEP\">후진 탐색 · 정지 후 증가 40 → 100‰</option></select></label>\n"
-    "<label>방향<select id=\"dir\"><option value=\"F\">전진 · W</option><option value=\"R\">후진 · S</option></select></label>\n"
-    "<div class=\"row\">\n"
-    "<label>최솟값 ‰<input id=\"lo\" type=\"number\" min=\"1\" max=\"100\" value=\"1\"></label>\n"
-    "<label>최댓값 ‰<input id=\"hi\" type=\"number\" min=\"1\" max=\"100\" value=\"100\"></label>\n"
-    "<label>간격 ‰<input id=\"step\" type=\"number\" min=\"1\" max=\"1000\" value=\"1\"></label>\n"
-    "</div>\n"
-    "<div id=\"plan\"></div>\n"
-    "<small id=\"seekNote\" hidden>한쪽만 · 후진 S · 1초에 1‰ 증가. 출발하지 않아도 다음 단계로 넘어가. 걸림이나 이상이 보이면 즉시 키를 놓아 줘.</small>\n"
+    "<header><span>TMR　/　SENSOR-LINK 119</span><span id=\"source\">전진 전용</span></header>\n"
+    "<h1>양쪽 직진 PI · 2초</h1>\n"
+    "<p>준비한 장소를 선택해. W를 놓으면 중단해. 구동이 끝나면 먼저 안전하게 종료하고 이 탭에서 기록을 저장해.</p>\n"
+    "<section><div><fieldset id=\"form\">\n"
+    "<legend>측정 장소</legend>\n"
+    "<label>장소<select id=\"surface\" autocomplete=\"off\">\n"
+    "<option value=\"\">선택해 줘</option><option value=\"air\">공중 확인</option>\n"
+    "<option value=\"marble\">대리석</option><option value=\"carpet\">카펫</option>\n"
+    "</select></label><div id=\"plan\"></div>\n"
     "</fieldset>\n"
     "<div class=\"row\" style=\"margin-top:12px\"><button id=\"arm\" disabled>구동 시험 준비</button><button id=\"stop\" disabled>해제 · Space</button></div>\n"
     "</div>\n"
     "<article aria-live=\"polite\">\n"
     "<div id=\"phase\">상태 대기</div><div id=\"hint\">새 상태를 기다리고 있어.</div>\n"
-    "<div id=\"comparison\" hidden><small>보정 / 목표 속도 / 수신 기록</small>\n"
+    "<div id=\"comparison\"><small>보정 / 목표 속도 / 수신 기록</small>\n"
     "<div id=\"compare\">보고 대기</div></div><small>전환 순번</small><div id=\"counter\">0</div><small id=\"stepTitle\">요청 듀티</small><div id=\"next\">—</div><small id=\"valueTitle\">완료한 첫 단계</small><output id=\"value\">—</output>\n"
     "<div id=\"seekLog\" hidden><small id=\"seekCount\"></small><div id=\"missList\"></div></div>\n"
     "<div class=\"row\"><small>좌 / 우 CPS</small><span id=\"speed\">— / —</span></div><div class=\"row\"><small>좌 / 우 PWM</small><span id=\"pwm\">— / —</span></div>\n"
     "<button id=\"again\" type=\"button\" hidden>다음 시험 준비 화면</button></article>\n"
     "</section>\n"
-    "<footer><span>1‰ = 0.1%　·　100‰ = 10%　·　후진은 음수로 표시해.</span></footer>\n"
+    "<footer>기록은 이 탭의 메모리에만 남아. 저장 전 새로고침이나 탭 닫기를 피해야 해.</footer>\n"
     "</main>\n"
     "<script>\n"
     "'use strict';\n"
     "const $ = id => document.getElementById(id);\n"
-    "const forward12Tag='F5';\n"
-    "function splitPlan(){\n"
-    "  switch($('test').value){\n"
-    "    case 'split':return {ctl:'PI_PAIR',floor:320};\n"
-    "    case 'split280':return {ctl:'PI_R280',floor:280};\n"
-    "    case 'split230':return {ctl:'PI_R230',floor:230};\n"
-    "    case 'room':return {ctl:'PI_ROOM',room:true};\n"
-    "    default:return null;\n"
-    "  }\n"
-    "}\n"
     "function plan(){\n"
-    "  const split=splitPlan();\n"
-    "  if(split){\n"
-    "    return {...split,goal:500,key:'W',d:'F',value:90,lo:90,hi:90,step:1,\n"
-    "            m:'DOWN',target:0,down:true,restart:false,seek:false};\n"
-    "  }\n"
-    "  if($('test').value==='forward12'){\n"
-    "    return {tracks:forward12Tag,key:'W',d:'F',value:120,other:120,lo:120,hi:120,step:1,\n"
-    "            m:'DOWN',target:0,down:true,restart:false,seek:false};\n"
-    "  }\n"
-    "  if($('test').value==='pair'){\n"
-    "    const tracks=$('tracks').value;\n"
-    "    if(!['FF','RR','RF','FR'].includes(tracks))return null;\n"
-    "    const duty=ch=>ch==='F'?90:-90;\n"
-    "    return {tracks,key:({FF:'W',RR:'S',RF:'A',FR:'D'})[tracks],d:tracks[0],\n"
-    "            value:duty(tracks[0]),other:duty(tracks[1]),lo:90,hi:90,step:1,\n"
-    "            m:'DOWN',target:0,down:true,restart:false,seek:false};\n"
-    "  }\n"
-    "  if($('test').value==='speed'){\n"
-    "    const ctl=$('ctl').value, goal=$('goal').value, d=$('dir').value;\n"
-    "    const pi500=goal==='500' && ctl==='PI' && d==='F';\n"
-    "    if(!['OFF','P','PI'].includes(ctl) || (!pi500 && !['280','300','320'].includes(goal)) ||\n"
-    "       !['F','R'].includes(d))return null;\n"
-    "    const sign=d==='F'?1:-1;\n"
-    "    const start=d==='F' && (goal==='300' || goal==='320' || pi500) ? 90 : 70;\n"
-    "    return {ctl,goal:sign*Number(goal),d,lo:start,hi:start,step:1,m:'DOWN',\n"
-    "            target:0,down:true,restart:false,seek:false,key:d==='F'?'W':'S',value:sign*start};\n"
-    "  }\n"
-    "  if($('test').value!=='duty')return null;\n"
-    "  const [lo,hi,step]=['lo','hi','step'].map(id=>/^[1-9]\\d{0,3}$/.test($(id).value)?Number($(id).value):0);\n"
-    "  const m=$('mode').value, d=$('dir').value, side=$('target').value;\n"
-    "  if(!['0','1','2'].includes(side))return null;\n"
-    "  const down=m==='DOWN' || m==='RDOWN';\n"
-    "  const seek=m==='SEEK' || m==='SSTEP';\n"
-    "  const restart=m==='RESTART' || m==='RDOWN' || m==='SSTEP';\n"
-    "  if(seek && (side==='0' || d!=='R' || lo!==40 || hi!==100 || step!==1))return null;\n"
-    "  if(!lo || !step || lo>hi || hi>100 || step>1000 || (hi-lo)%step ||\n"
-    "     !['UP','DOWN','RESTART','RDOWN','SEEK','SSTEP'].includes(m) || !['F','R'].includes(d)) return null;\n"
-    "  return {lo,hi,step,m,d,target:Number(side),down,restart,seek,key:d==='F'?'W':'S',value:(d==='F'?1:-1)*(down?hi:lo)};\n"
+    "  const surface=$('surface').value;\n"
+    "  if(!['air','marble','carpet'].includes(surface))return null;\n"
+    "  return {surface,ctl:'PI_GROUND',goal:500,key:'W',d:'F',value:90,\n"
+    "    lo:90,hi:90,step:1,target:0,down:true,restart:false,seek:false};\n"
     "}\n"
     "function signed(n){return (n>0?'+':'−')+Math.abs(n)+'‰'}\n"
     "function mount(port) {\n"
@@ -399,8 +325,7 @@ static const char PAGE[] =
     "  let request=0, selection=0, lastTicket=0, pending=0, confirmed=false, released=false;\n"
     "  const uint=n=>Number.isInteger(n)&&n>=0&&n<=4294967295;\n"
     "  const fresh=()=>state && now()-last>=0 && now()-last<150 && state.fresh &&\n"
-    "    ((Math.abs(state.left)<=100 && Math.abs(state.right)<=100) ||\n"
-    "     (selection && picked && picked.tracks===forward12Tag && state.left===120 && state.right===120)) &&\n"
+    "    Math.abs(state.left)<=100 && Math.abs(state.right)<=100 &&\n"
     "    (selection && (state.phase==='RUNNING' || state.phase==='STOPPING')\n"
     "      ? outputMatches(state) : !state.left && !state.right && !state.lc && !state.rc);\n"
     "  function outputMatches(x){\n"
@@ -423,9 +348,21 @@ static const char PAGE[] =
     "  }\n"
     "// The operator tab validates progress independently from the UART parser.\n"
     "let lastUpdate=0,seen=0,lastKey=-Infinity,releaseCause='';\n"
-    "let capL=0,capR=0;\n"
     "  let lateReply='',finalAt=null,releasePending=false;\n"
-    "  $('again').onclick=()=>location.reload();\n"
+    "  const rows=[], log={version:119,states:[],telemetry:[],overflow:false};\n"
+    "  let pairId=null;\n"
+    "  function collect119(x){\n"
+    "    const tel=x && x.source==='STM_UART';\n"
+    "    if(selection && stage!=='done' && (tel || (x && x.kind==='pv_state'))){\n"
+    "      const stream=tel?log.telemetry:log.states;\n"
+    "      if(stream.length<512){\n"
+    "        const copy={...x};\n"
+    "        delete copy.ticket;\n"
+    "        stream.push([Math.floor(now()),copy]);\n"
+    "      }else log.overflow=true;\n"
+    "    }\n"
+    "    if(!tel)receive(x);\n"
+    "  }\n"
     "function abortHint(x){\n"
     "  if(x.reason==='released' && releaseCause)return releaseCause+' · 출력 0 확인';\n"
     "  if(x.reason==='not_still')return '정지 대기 시간 초과';\n"
@@ -436,6 +373,9 @@ static const char PAGE[] =
     "  if(x.reason==='rx_attach')return '속도 제어로 전환할 때 처리 중인 수신 데이터가 있어 중단';\n"
     "  if(x.reason==='rx_update')return '출력을 바꾸기 직전에 처리 중인 수신 데이터가 있어 중단';\n"
     "  const side=['','왼쪽','오른쪽','양쪽'][x.sides];\n"
+    "  if(x.reason==='ground_distance')return side+' 1,100카운트 도달';\n"
+    "  if(x.reason==='ground_skew')return side+' 선행 · 좌우 차이 100카운트 도달';\n"
+    "  if(x.reason==='ground_speed')return side+' 1,000 CPS 도달';\n"
     "  const issue={idle_moved:'비구동 궤도 움직임',no_start:'출발 실패',stopped:'회전 멈춤',reverse:'역방향',motion_unknown:'회전 미확인'}[x.reason];\n"
     "  return side && issue ? side+' '+issue+' · 엔코더' : (x.reason||'해제')+' · 출력 0 확인';\n"
     "}\n"
@@ -445,7 +385,7 @@ static const char PAGE[] =
     "}\n"
     "function deadline(){\n"
     "  const n=1+(picked.hi-picked.lo)/picked.step;\n"
-    "  const stepMs=(picked.ctl || picked.tracks===forward12Tag)?5020:1020;\n"
+    "  const stepMs=2020;\n"
     "  return 2000+stepMs*n+2000*(picked.restart?n:1);\n"
     "}\n"
     "let previousMiss=0n;\n"
@@ -499,17 +439,7 @@ static const char PAGE[] =
     "\n"
     "  function controls(){\n"
     "    const p=plan();\n"
-    "    $('plan').textContent=($('test').value==='pair' || $('test').value==='forward12')?\n"
-    "      (p?p.key+' · 왼쪽 '+signed(p.value)+' / 오른쪽 '+signed(p.other)+\n"
-    "         (p.tracks===forward12Tag?' · 5초':' · 1초'):'양쪽 방향을 선택해 줘.'):\n"
-    "      p && p.room?'W · 출발 +90‰ · 5초 · ROOM-02 좌우 가변 PI · 143~172번':\n"
-    "      p && p.floor?\n"
-    "      'W · 출발 +90‰ · 5초 · 왼쪽 500 CPS 유지 · 오른쪽 500 → '+p.floor+' CPS (보정마다 최대 15씩 감소)':\n"
-    "      $('test').value==='speed'?\n"
-    "      (p?p.ctl+' · 양쪽 '+p.goal+' CPS · 출발 '+signed(p.value)+' · 5초':'보정 방식과 목표 속도를 선택해 줘.'):\n"
-    "      !$('target').value?'구동할 궤도를 먼저 선택해 줘.':\n"
-    "      p?['양쪽','왼쪽만','오른쪽만'][p.target]+' · 첫 요청 '+signed(p.value)+'　·　'+(Math.abs(p.value)/10).toFixed(1)+'%':\n"
-    "      '1~100‰ 사이에서 양 끝을 간격에 맞춰 줘.';\n"
+    "    $('plan').textContent=p?'W · 양쪽 500 CPS · 출발 +90/+90‰ · 2초':'장소를 선택해 줘.';\n"
     "    $('form').disabled=stage!=='idle';\n"
     "    $('arm').disabled=!(stage==='idle' && p && fresh() && state.phase==='READY' && state.ticket>0);\n"
     "    $('stop').disabled=!['primed','running'].includes(stage);\n"
@@ -546,13 +476,18 @@ static const char PAGE[] =
     "    label.style.cssText='cursor:pointer;color:#006e62;font-weight:700';\n"
     "    box.append(label,logView);\n"
     "    document.querySelector('main').append(box);\n"
-    "    $('again').hidden=!(verified && state && ['ABORTED','PASS'].includes(state.phase) &&\n"
-    "                         state.fresh && !state.left && !state.right && !state.lc && !state.rc);\n"
-    "    if(!$('again').hidden && picked && picked.room && state.updates){\n"
+    "    if(selection){\n"
+    "      log.result={title,hint,verified,phase:verified?state.phase:'UNCONFIRMED'};\n"
     "      const link=document.createElement('a');\n"
-    "      link.href='/api/room02.csv';\n"
-    "      link.download='room02-'+state.boot+'-'+state.session+'-'+state.sel+'.csv';\n"
-    "      link.textContent='목표·속도·출력 CSV 저장 ('+state.updates+'회) · 다음 시험 전에 저장';\n"
+    "      link.id='save119';\n"
+    "      link.download='ground119-'+log.surface+'-'+log.boot+'-'+log.session+'-'+selection+'.json';\n"
+    "      link.href='#';\n"
+    "      link.onclick=()=>{\n"
+    "        if(link.href.startsWith('blob:'))URL.revokeObjectURL(link.href);\n"
+    "        link.href=URL.createObjectURL(new Blob([JSON.stringify(log)],{type:'application/json'}));\n"
+    "      };\n"
+    "      link.textContent='PC 기록 저장 · '+rows.length+'회'+(verified?'':' · 결과 미확인')+\n"
+    "        (log.overflow?' · 기록 초과':'');\n"
     "      $('again').before(link);\n"
     "    }\n"
     "  }\n"
@@ -655,39 +590,32 @@ static const char PAGE[] =
     "        ? abortHint(x)+' · ' : '';\n"
     "      return end('정지 미확인',why+'정지 근거 부족 · 재시도 금지');\n"
     "    }\n"
-    "    if(picked.ctl){\n"
-    "      if(x.ctl!==picked.ctl || x.goal!==picked.goal || !uint(x.updates) ||\n"
-    "         x.updates<lastUpdate || x.updates>47 ||\n"
-    "         (!x.index && x.updates) || (x.phase==='PASS' && !x.updates))\n"
-    "        return invalid('보정 방식, 목표 속도 또는 보고 순번이 달라.');\n"
-     "      const split=picked.floor;\n"
-    "      if(split && (x.goalR!==Math.max(split,500-15*x.updates) || (x.phase==='PASS' && x.goalR!==split)))\n"
-    "        return invalid('오른쪽 목표와 보정 순번이 맞지 않아.');\n"
-    "      if(!split && 'goalR' in x)return invalid('다른 시험의 목표가 수신됐어.');\n"
-    "      if(picked.room){\n"
-    "        if(!Array.isArray(x.path) || x.path.length!==5 || !x.path.every(uint))\n"
-    "          return invalid('경로 기록 누락');\n"
-    "        const [ms,id,l,r,hit]=x.path;\n"
-    "        if(ms>=5000 || hit>1 || (!x.updates && (ms || id || hit || l!==500 || r!==500)) ||\n"
-    "           (x.updates && ms<300) || (ms<2597 ? id!==0 : id<143 || id>172) ||\n"
-    "           l<230 || l>500 || r<230 || r>500 || (id===169 && (r!==230 || !hit)) ||\n"
-    "           (x.phase==='PASS' && ms<4880))return invalid('경로 시각 또는 목표 불일치');\n"
-    "      }else if('path' in x)return invalid('경로 시험 기록이 섞였어.');\n"
-    "      let counts='';\n"
-    "      if(picked.goal===500){\n"
-    "        const valid=(v,old)=>uint(v) && v>=old && v-old<=x.updates-lastUpdate;\n"
-    "        if(!valid(x.capL,capL) || !valid(x.capR,capR))return invalid('10% 출력 횟수가 보고와 맞지 않아.');\n"
-    "        capL=x.capL; capR=x.capR;\n"
-    "        counts=' · 10% 출력 좌 '+capL+'회 / 우 '+capR+'회';\n"
-    "      }\n"
-    "      lastUpdate=x.updates;\n"
-    "      const goals=picked.room?'PI · '+(x.path[1]?x.path[1]+'번':'준비 구간')+\n"
-    "        ' · 목표 좌 '+x.path[2]+' / 우 '+x.path[3]:\n"
-    "        split?'PI · 목표 좌 '+x.goal+' / 우 '+x.goalR:picked.ctl+'  /  '+picked.goal;\n"
-    "      if(picked.room)counts+=x.path[4]?' · 230 선택':' · 230 미선택';\n"
-    "      $('compare').textContent=goals+' CPS  /  보고 '+x.updates+'회'+counts;\n"
-    "    }else if('ctl' in x || 'goal' in x || 'goalR' in x || 'updates' in x || 'path' in x)\n"
-    "      return invalid('듀티 시험에 속도 시험 기록이 섞였어.');\n"
+    "    const n=x.updates,g=x.g;\n"
+    "    if(x.ctl!==picked.ctl || x.goal!==500 || 'path' in x || 'goalR' in x ||\n"
+    "       !uint(n) || n<lastUpdate || n>17 || !Array.isArray(g) ||\n"
+    "       g.length!==2+Math.min(n,2) || !uint(g[0]) || !uint(g[1]) ||\n"
+    "       (!n && (g[0] || g[1])) || (n && !g[0]))return invalid('시험 정보 불일치');\n"
+    "    if(n){\n"
+    "      const id=g[0]+'/'+g[1];\n"
+    "      if(pairId && pairId!==id)return invalid('출발 정보 변경');\n"
+    "      pairId=id;\n"
+    "    }\n"
+    "    for(let k=2;k<g.length;k++){\n"
+    "      const i=n-g.length+k,r=g[k];\n"
+    "      if(i>rows.length || !Array.isArray(r) || r.length!==6 || !r.every(uint))\n"
+    "        return invalid('보정 기록 누락');\n"
+    "      const [ms,at,l,rgt,lp,rp]=r;\n"
+    "      if(ms<300 || at<ms || at-ms>20 || at>=2000 || !l || !rgt || l>=1000 || rgt>=1000 ||\n"
+    "         !lp || !rp || lp>100 || rp>100 ||\n"
+    "         (i && (ms-rows[i-1][0]<100 || ms-rows[i-1][0]>120)) ||\n"
+    "         (rows[i] && r.some((v,j)=>v!==rows[i][j])))return invalid('보정 기록 불일치');\n"
+    "      rows[i]=r;\n"
+    "    }\n"
+    "    if(x.capL!==rows.filter(r=>r[4]===100).length ||\n"
+    "       x.capR!==rows.filter(r=>r[5]===100).length ||\n"
+    "       (x.phase==='PASS' && (!n || rows[n-1][0]<1880)))return invalid('종료 기록 불일치');\n"
+    "    lastUpdate=n;\n"
+    "    $('compare').textContent='PI · 양쪽 500 CPS · 보고 '+n+'회 · 10% 출력 좌 '+x.capL+'회 / 우 '+x.capR+'회';\n"
     "    if(finalAt!==null && (now()-finalAt>=150 || x.phase!==(lateReply==='ABORT'?'ABORTED':'PASS')))\n"
     "      return invalid('완료 응답 지연 또는 상태 변경');\n"
     "    if(x.phase==='CANCELLED')return end('시작 취소','시험 명령이 나가기 전에 취소됐어.');\n"
@@ -748,58 +676,7 @@ static const char PAGE[] =
     "    picked=plan(); stage='primed'; controls(); $('arm').blur();\n"
     "    show('키 입력 대기',picked.key+' 키만 누르고 있어 줘. 놓으면 즉시 해제를 요청해.');\n"
     "  };\n"
-    "  let saved=null;\n"
-    "  function configure(){\n"
-    "    if(stage!=='idle')return;\n"
-    "    const speed=$('test').value==='speed';\n"
-    "    const split=!!splitPlan();\n"
-    "    $('speedFields').hidden=!speed;\n"
-    "    $('comparison').hidden=!(speed || split);\n"
-    "    $('ctl').disabled=$('goal').disabled=!speed;\n"
-    "    const allow500=speed && $('ctl').value==='PI' && $('dir').value==='F';\n"
-    "    $('goal').querySelector('[value=\"500\"]').disabled=!allow500;\n"
-    "    if(!allow500 && $('goal').value==='500')$('goal').value='';\n"
-    "    const pair=$('test').value==='pair';\n"
-    "    const fixed=pair || $('test').value==='forward12';\n"
-    "    $('pairFields').hidden=$('tracks').disabled=!pair;\n"
-    "    if(!pair)$('tracks').value='';\n"
-    "    $('dir').parentElement.hidden=fixed || split;\n"
-    "    $('target').parentElement.hidden=$('mode').parentElement.hidden=speed || split || fixed;\n"
-    "    $('lo').closest('.row').hidden=speed || split || fixed;\n"
-    "    if(fixed){\n"
-    "      $('seekNote').hidden=$('seekLog').hidden=true;\n"
-    "      $('stepTitle').textContent='왼쪽 / 오른쪽 요청';\n"
-    "      $('valueTitle').textContent='완료한 좌우 듀티';\n"
-    "      controls();\n"
-    "      return;\n"
-    "    }\n"
-    "    if(speed || split){\n"
-    "      $('dir').disabled=split;\n"
-    "      $('seekNote').hidden=$('seekLog').hidden=true;\n"
-    "      $('valueTitle').textContent='완료한 출발 듀티';\n"
-    "      $('stepTitle').textContent='출발 단계 요청';\n"
-    "      $('compare').textContent='보고 대기';\n"
-    "      controls();\n"
-    "      return;\n"
-    "    }\n"
-    "    $('dir').disabled=false;\n"
-    "    $('stepTitle').textContent='요청 듀티';\n"
-    "    $('goal').value=$('ctl').value='';\n"
-    "    const seek=['SEEK','SSTEP'].includes($('mode').value);\n"
-    "    const ids=['dir','lo','hi','step'];\n"
-    "    if(seek && !saved)saved=ids.map(id=>$(id).value);\n"
-    "    if(saved){\n"
-    "      const values=seek?['R',40,100,1]:saved;\n"
-    "      ids.forEach((id,i)=>{$(id).value=values[i];$(id).disabled=seek});\n"
-    "      if(!seek)saved=null;\n"
-    "    }\n"
-    "    if(seek && $('target').value==='0')$('target').value='';\n"
-    "    $('target').querySelector('[value=\"0\"]').disabled=seek;\n"
-    "    $('seekNote').hidden=$('seekLog').hidden=!seek;\n"
-    "    $('valueTitle').textContent=seek?'처음 회전을 확인한 단계':'완료한 첫 단계';\n"
-    "    $('seekCount').textContent='판정 0 / 61';\n"
-    "    controls();\n"
-    "  }\n"
+    "  function configure(){if(stage==='idle')controls()}\n"
     "  $('form').oninput=configure;\n"
     "  $('stop').onclick=release;\n"
     "  addEventListener('keydown',e=>{\n"
@@ -816,23 +693,15 @@ static const char PAGE[] =
     "    stage='running'; start=lastHold=now(); lastTicket=state.ticket;\n"
     "    selection=request+1;\n"
     "    show('구동 시험 중',picked.key+' 키를 유지해 줘.');controls();\n"
-    "    const p=picked;\n"
-    "    if(p.tracks){\n"
-    "      send('PAIR1',',k='+state.ticket+',tracks='+p.tracks);\n"
-    "      return;\n"
-    "    }\n"
-    "    if(p.ctl){\n"
-    "      send('SPEED5',',k='+state.ticket+',d='+p.d+',cps='+Math.abs(p.goal)+',start='+p.lo+',ctl='+p.ctl);\n"
-    "      return;\n"
-    "    }\n"
-    "    send(['SELECT','LEFT','RIGHT'][p.target],',k='+state.ticket+',m='+p.m+',d='+p.d+',lo='+p.lo+',hi='+p.hi+',step='+p.step);\n"
+    "    Object.assign(log,{surface:picked.surface,boot:state.boot,session:state.session,sel:selection});\n"
+    "    send('GROUND2',',k='+state.ticket+',d=F,cps=500,start=90,ctl=PI_GROUND');\n"
     "  });\n"
     "  addEventListener('keyup',e=>{if(stage==='running' && e.code==='Key'+picked.key)release(picked.key+' 키 해제')});\n"
     "  for(const name of ['blur','pagehide'])addEventListener(name,()=>release('창 전환'));\n"
     "  document.addEventListener('visibilitychange',()=>{if(document.hidden)release('창 전환')});\n"
     "  document.addEventListener('freeze',()=>release('화면 일시 중단'));\n"
     "  configure();\n"
-    "  port.bind(receive,tick,lost);\n"
+    "  port.bind(collect119,tick,lost);\n"
     "}\n"
     "</script>\n"
     "<script>\n"
@@ -866,7 +735,7 @@ static const char PAGE[] =
     "        if(!x || typeof x!=='object'){disconnect();return}\n"
     "        // Legacy telemetry is still published for observers.\n"
     "        if(x.kind==='pv_state')lastState=performance.now();\n"
-    "        else if(x.kind!=='pv_ack')return;\n"
+    "        else if(x.kind!=='pv_ack' && x.source!=='STM_UART')return;\n"
     "        receive(x);\n"
     "      };\n"
     "      ws.onclose=ws.onerror=disconnect;\n"
@@ -3848,7 +3717,7 @@ static inline const char *name70(char mode)
     switch (mode) {
         case MODE70_OFF: return "OFF";
         case MODE70_P: return "P";
-        case MODE70_PI: return "PI";
+        case MODE70_PI: return "PI_GROUND";
         case MODE104_SPLIT: return "PI_PAIR";
         case MODE107_R280: return "PI_R280";
         case MODE107_R230: return "PI_R230";
@@ -3910,32 +3779,22 @@ static inline int right_goal107(char mode, unsigned index)
 #include <stdio.h>
 #include <string.h>
 
-/* Split ramps always start with both goals at +500 CPS. */
+#define GROUND119_TAG "G,2,500,"
+
 static bool target69(int cps, char mode)
 {
-    if (mode == MODE114_ROOM || split_floor107(mode)) return cps == 500;
-    if (cps == 500) return mode == MODE70_PI;
-    return cps == 280 || cps == 300 || cps == 320 || cps == -280 || cps == -300 || cps == -320;
+    return mode == MODE70_PI && cps == 500;
 }
 
 static const char *prefix69(const char *line, int *cps, char *mode)
 {
     *mode = 0;
-    if (!name70(line[0]) || line[1] != ',') return line;
-    /* Only the five-second speed protocol has a literal duration field. */
-    if (line[2] != '5' || line[3] != ',') return NULL;
-    *mode = line[0];
-    const char *p = line + 4;
-    int sign = *p == '-' ? -1 : 1;
-    if (sign < 0) ++p;
-    int n = 0;
-    for (unsigned i = 0; i < 3; ++i) {
-        if (*p < '0' || *p > '9') return NULL;
-        n = 10*n + (*p++ - '0');
-    }
-    if (*p != ',' || !target69(sign*n, *mode)) return NULL;
-    *cps = sign*n;
-    return p+1;
+    *cps = 0;
+    const size_t n = sizeof GROUND119_TAG - 1U;
+    if (strncmp(line, GROUND119_TAG, n)) return line;
+    *mode = MODE70_PI;
+    *cps = 500;
+    return line + n;
 }
 #endif
 /* F5 = forward 120 permille for 5 s. Reject the old 1 s tag "12". */
@@ -3959,33 +3818,11 @@ static bool opposite91(unsigned id)
     return id == 3U || id == 4U;
 }
 
-static int left91(unsigned id)
-{
-    return id == 1U || id == 4U || id == PAIR_FORWARD_12 ? 1 : -1;
-}
-
-static uint16_t pair_level96(unsigned id)
-{
-    if (id == PAIR_FORWARD_12) return FORWARD_12_PM;
-    return id >= 1U && id <= 4U ? 90U : 0U;
-}
-
 static bool dp_search_valid(dp_plan_t plan)
 {
-    if (plan.pair91) {
-        const uint16_t level = pair_level96(plan.pair91);
-        return level && !plan.speed_cps && !plan.ctl && plan.mode == DP_DOWN &&
-               plan.target == DP_BOTH && plan.direction == left91(plan.pair91) &&
-               plan.low == level && plan.high == level && plan.step == 1U;
-    }
-    if (plan.speed_cps)
-        return name70(plan.ctl) && target69(plan.speed_cps, plan.ctl) && plan.mode==DP_DOWN && plan.target==DP_BOTH &&
-            plan.direction==(plan.speed_cps>0 ? 1 : -1) &&
-            plan.low==((plan.speed_cps==300 || plan.speed_cps==320 || plan.speed_cps==500) ? 90U : 70U) &&
-            plan.high==plan.low && plan.step==1;
-    return !dp_seeking(plan.mode) ||
-           ((plan.target==DP_LEFT || plan.target==DP_RIGHT) && plan.direction==-1 &&
-            plan.low==40U && plan.high==100U && plan.step==1U);
+    return !plan.pair91 && target69(plan.speed_cps, plan.ctl) &&
+           plan.mode == DP_DOWN && plan.target == DP_BOTH && plan.direction == 1 &&
+           plan.low == 90U && plan.high == 90U && plan.step == 1U;
 }
 
 /* Exclusive control of the UART also reserves all the sequence numbers for this trial. */
@@ -4020,7 +3857,7 @@ static bool dp_begin(dp_plan_t plan, const stm_telemetry_t *t,
 static const char *dp_type(void)
 {
     switch (dp.phase) {
-    case DP_SELECT: return "DUTY_LIFTED";
+    case DP_SELECT: return "DUTY_GROUND";
     case DP_ARM: return "ARM";
     case DP_ZERO: return "CMD";
     case DP_START:
@@ -4053,7 +3890,8 @@ static uint32_t dp_seq(void)
 /* UART reason numbers mirror duty_reason_t on STM32. */
 enum { DUTY_PERMISSION=2, DUTY_OUTPUT=6, DUTY_NOT_STILL=7, DUTY_REVERSE=8,
        DUTY_NO_START=9, DUTY_STOPPED=10, DUTY_UNCONFIRMED=11, DUTY_IDLE_MOVED=12,
-       DUTY_RX_START=13, DUTY_RX_ATTACH=14, DUTY_RX_UPDATE=15 };
+       DUTY_RX_START=13, DUTY_RX_ATTACH=14, DUTY_RX_UPDATE=15,
+    DUTY_GROUND_DISTANCE = 16, DUTY_GROUND_SKEW = 17, DUTY_GROUND_SPEED = 18 };
 
 static unsigned count_levels(void)
 {
@@ -4073,6 +3911,9 @@ static void accept_abort(const char *line, uint32_t tick)
            ((code==DUTY_RX_START && dp.points==0U && !dp.corrections) ||
             (code==DUTY_RX_ATTACH && dp.points==1U && !dp.corrections) ||
             (code==DUTY_RX_UPDATE && dp.points==1U))) ||
+          ((code==DUTY_GROUND_SPEED || code==DUTY_GROUND_DISTANCE) &&
+           dp.points==1U && sides>=1 && sides<=3) ||
+          (code==DUTY_GROUND_SKEW && dp.points==1U && (sides==1 || sides==2)) ||
           ((code==DUTY_REVERSE || code==DUTY_NO_START || code==DUTY_STOPPED ||
             code==DUTY_UNCONFIRMED) && sides>=1 && sides<=3) ||
           (code==DUTY_IDLE_MOVED && ((dp.plan.target==DP_LEFT && sides==2U) ||
@@ -4092,6 +3933,9 @@ static void accept_abort(const char *line, uint32_t tick)
     if (code==DUTY_RX_START) { dp_cancel("rx_start"); return; }
     if (code==DUTY_RX_ATTACH) { dp_cancel("rx_attach"); return; }
     if (code==DUTY_RX_UPDATE) { dp_cancel("rx_update"); return; }
+    if (code==DUTY_GROUND_DISTANCE) { dp_cancel("ground_distance"); return; }
+    if (code==DUTY_GROUND_SKEW) { dp_cancel("ground_skew"); return; }
+    if (code==DUTY_GROUND_SPEED) { dp_cancel("ground_speed"); return; }
     dp_cancel(code==DUTY_OUTPUT ? "output" : code==DUTY_NOT_STILL ? "not_still" : code==DUTY_PERMISSION ? "model_guard" :
               code==DUTY_NO_START ? "no_start" : code==DUTY_STOPPED ? "stopped" :
               code==DUTY_REVERSE ? "reverse" : code==DUTY_IDLE_MOVED ? "idle_moved" : "motion_unknown");
@@ -4115,8 +3959,7 @@ static int expected_point(unsigned index)
     return dp.plan.direction*level;
 }
 
-/* First report at 300 ms or later, then at least 100 ms apart, before 5 s. */
-enum { SPEED_RUN_MS = 5000, SPEED_MAX_REPORTS = (SPEED_RUN_MS - 300 + 99) / 100 };
+enum { SPEED_RUN_MS = 2000, SPEED_MAX_REPORTS = (SPEED_RUN_MS - 300 + 99) / 100 };
 enum { FORWARD12_RUN_MS = 5000 };
 
 static uint32_t point_interval(void)
@@ -4217,9 +4060,7 @@ static void accept_point(const char *line, uint32_t tick, uint64_t now)
         return;
     }
     if (dp.plan.speed_cps && index==2 && (!dp.corrections ||
-        (dp.plan.ctl == MODE114_ROOM && dp.corrected_at - dp.first_pwm < SPEED_RUN_MS - 120U) ||
-        (split_floor107(dp.plan.ctl) &&
-         right_goal107(dp.plan.ctl, dp.corrections) != split_floor107(dp.plan.ctl)) ||
+        dp.corrected_at - dp.first_pwm < SPEED_RUN_MS - 120U ||
         (!dp.witnessed && (tick==dp.corrected_at || tick-dp.corrected_at>50U)))) {
         dp_cancel("no_speed_report");
         return;
@@ -4328,7 +4169,7 @@ static void dp_step(uint64_t now, bool permitted)
         dp.phase==DP_KEEP1 || dp.phase==DP_KEEP2) && n>0 && (size_t)n<sizeof line) {
         char original[sizeof line];
         memcpy(original,line,(size_t)n+1);
-        n = snprintf(line,sizeof line,"%c,5,%d,%s",dp.plan.ctl,dp.plan.speed_cps,original);
+        n = snprintf(line, sizeof line, GROUND119_TAG "%s", original);
     }
     if (dp.plan.pair91 && (dp.phase==DP_SELECT || dp.phase==DP_START ||
         dp.phase==DP_KEEP1 || dp.phase==DP_KEEP2) && n>0 && (size_t)n<sizeof line) {
@@ -4379,37 +4220,20 @@ static bool drive69(const char *line, uint32_t tick)
         lp < -100 || lp > 100 || rp < -100 || rp > 100) return false;
     char canonical[128];
     int n;
-    room_row_t row = {0};
-    if (dp.plan.ctl == MODE114_ROOM) {
-        const uint32_t ms = tick - dp.first_pwm;
-        uint32_t applied;
-        if (ms >= SPEED_RUN_MS || dp.corrections >= SPEED_MAX_REPORTS ||
-            dp.corrections >= sizeof dp.rows / sizeof dp.rows[0] ||
-            !stm_parse_u32_field(line, "at=", &applied) ||
-            applied - tick > 20U || applied - dp.first_pwm >= SPEED_RUN_MS) return false;
-        const room_goal_t g = room114(ms);
-        n = snprintf(canonical, sizeof canonical,
-            "DRIVE,arm=%" PRIu32 ",lc=%" PRIi32 ",rc=%" PRIi32 ",lp=%" PRIi32
-            ",rp=%" PRIi32 ",id=%u,lg=%u,rg=%u,at=%" PRIu32 ",t_ms=%" PRIu32,
-            dp.base+1U, lc, rc, lp, rp, (unsigned)g.id, (unsigned)g.left,
-            (unsigned)g.right, applied, tick);
-        row = (room_row_t){lc, rc, (uint16_t)ms, (uint16_t)(applied-dp.first_pwm),
-                           g.left, g.right, (uint8_t)g.id, (uint8_t)lp, (uint8_t)rp};
-    } else if (split_floor107(dp.plan.ctl)) {
-        n = snprintf(canonical, sizeof canonical,
-            "DRIVE,arm=%" PRIu32 ",lc=%" PRIi32 ",rc=%" PRIi32 ",lp=%" PRIi32
-            ",rp=%" PRIi32 ",rg=%d,t_ms=%" PRIu32, dp.base+1U, lc, rc, lp, rp,
-            right_goal107(dp.plan.ctl, dp.corrections + 1U), tick);
-    } else {
-        n = snprintf(canonical, sizeof canonical,
-            "DRIVE,arm=%" PRIu32 ",lc=%" PRIi32 ",rc=%" PRIi32 ",lp=%" PRIi32
-            ",rp=%" PRIi32 ",t_ms=%" PRIu32, dp.base+1U, lc, rc, lp, rp, tick);
-    }
+    const uint32_t ms = tick - dp.first_pwm;
+    uint32_t applied;
+    if (!target69(dp.plan.speed_cps, dp.plan.ctl) || lc >= 1000 || rc >= 1000 ||
+        ms >= SPEED_RUN_MS || dp.corrections >= SPEED_MAX_REPORTS ||
+        dp.corrections >= sizeof dp.rows / sizeof dp.rows[0] ||
+        !stm_parse_u32_field(line, "at=", &applied) ||
+        applied - tick > 20U || applied - dp.first_pwm >= SPEED_RUN_MS) return false;
+    n = snprintf(canonical, sizeof canonical,
+        "DRIVE,arm=%" PRIu32 ",lc=%" PRIi32 ",rc=%" PRIi32 ",lp=%" PRIi32
+        ",rp=%" PRIi32 ",at=%" PRIu32 ",t_ms=%" PRIu32,
+        dp.base+1U, lc, rc, lp, rp, applied, tick);
     if (n <= 0 || (size_t)n >= sizeof canonical || strcmp(line, canonical)) return false;
-    if (dp.plan.ctl == MODE114_ROOM) {
-        dp.rows[dp.corrections] = row;
-        if (row.source == 169U) dp.saw230 = true;
-    }
+    dp.rows[dp.corrections] = (room_row_t){lc, rc, (uint16_t)ms,
+        (uint16_t)(applied-dp.first_pwm), 500, 500, 0, (uint8_t)lp, (uint8_t)rp};
     dp.previous_left = dp.corrections ? dp.left : dp.point_value;
     dp.previous_right = dp.corrections ? dp.right : dp.point_value;
     dp.lc = lc;
@@ -4706,71 +4530,19 @@ static bool pv_parse(const uint8_t *data, size_t n, pv_message_t *out)
     text[n]=0;
     const char *p=text;
     pv_message_t msg={0};
-    /* A cached one-second page must not start a five-second run. */
-    bool speed = pv_take(&p,"BV,SPEED5");
-    bool pair = !speed && pv_take(&p,"BV,PAIR1");
-    if (pair || speed || pv_take(&p,"BV,SELECT")) msg.op=PV_SELECT;
-    else if (pv_take(&p,"BV,LEFT")) {msg.op=PV_SELECT; msg.plan.target=DP_LEFT;}
-    else if (pv_take(&p,"BV,RIGHT")) {msg.op=PV_SELECT; msg.plan.target=DP_RIGHT;}
+    if (pv_take(&p,"BV,GROUND2")) msg.op=PV_SELECT;
     else if (pv_take(&p,"BV,HOLD")) msg.op=PV_HOLD;
     else if (pv_take(&p,"BV,RELEASE")) msg.op=PV_RELEASE;
     else return false;
     if (!pv_number(&p,",b=",&msg.boot) || !pv_number(&p,",s=",&msg.session) ||
         !pv_number(&p,",q=",&msg.request) || !msg.request || !msg.session) return false;
     if (msg.op != PV_RELEASE && (!pv_number(&p,",k=",&msg.ticket) || !msg.ticket)) return false;
-    if (pair) {
-        if (!pv_take(&p,",tracks=")) return false;
-        unsigned id = parse91(p);
-        if (!id) return false;
-        p += 2;
-        const uint16_t level = pair_level96(id);
-        msg.plan = (dp_plan_t){.mode=DP_DOWN, .direction=left91(id), .pair91=id,
-                              .target=DP_BOTH, .low=level, .high=level, .step=1U};
-    } else if (speed) {
-        int dir;
-        uint32_t goal, start;
-        if (pv_take(&p,",d=F")) dir=1;
-        else if (pv_take(&p,",d=R")) dir=-1;
-        else return false;
-        if (!pv_number(&p,",cps=",&goal) || (goal>320U && goal!=500U)) return false;
-        if (!pv_number(&p,",start=",&start) || start>100U) return false;
-        msg.plan=(dp_plan_t){.mode=DP_DOWN, .direction=dir,
-                             .low=(uint16_t)start, .high=(uint16_t)start, .step=1,
-                             .target=DP_BOTH, .speed_cps=dir*(int)goal};
-        if (pv_take(&p,",ctl=OFF")) msg.plan.ctl=MODE70_OFF;
-        else if (pv_take(&p,",ctl=PI_PAIR")) msg.plan.ctl=MODE104_SPLIT;
-        else if (pv_take(&p,",ctl=PI_R280")) msg.plan.ctl=MODE107_R280;
-        else if (pv_take(&p,",ctl=PI_R230")) msg.plan.ctl=MODE107_R230;
-        else if (pv_take(&p,",ctl=PI_ROOM")) msg.plan.ctl=MODE114_ROOM;
-        else if (pv_take(&p,",ctl=PI")) msg.plan.ctl=MODE70_PI;
-        else if (pv_take(&p,",ctl=P")) msg.plan.ctl=MODE70_P;
-        else return false;
-        if (!goal || !dp_search_valid(msg.plan)) return false;
-    } else if (msg.op == PV_SELECT) {
-        if (pv_take(&p,",m=UP")) msg.plan.mode=DP_UP;
-        else if (pv_take(&p,",m=DOWN")) msg.plan.mode=DP_DOWN;
-        else if (pv_take(&p,",m=RDOWN")) msg.plan.mode=DP_RESTART_DOWN;
-        else if (pv_take(&p,",m=RESTART")) msg.plan.mode=DP_RESTART;
-        else if (pv_take(&p,",m=SEEK")) msg.plan.mode=DP_SEEK;
-        else if (pv_take(&p,",m=SSTEP")) msg.plan.mode=DP_SEEK_STEP;
-        else return false;
-        if (pv_take(&p,",d=F")) msg.plan.direction=1;
-        else if (pv_take(&p,",d=R")) msg.plan.direction=-1;
-        else return false;
-        uint32_t lo,hi,step;
-        if (!pv_number(&p,",lo=",&lo) || !pv_number(&p,",hi=",&hi) ||
-            !pv_number(&p,",step=",&step) || !lo || lo>hi || hi>100 ||
-            !step || step>1000 || (hi-lo)%step) return false;
-        msg.plan.low=(uint16_t)lo;
-        msg.plan.high=(uint16_t)hi;
-        msg.plan.step=(uint16_t)step;
+    if (msg.op == PV_SELECT) {
+        if (!pv_take(&p,",d=F,cps=500,start=90,ctl=PI_GROUND")) return false;
+        msg.plan = (dp_plan_t){.mode=DP_DOWN, .target=DP_BOTH, .direction=1,
+            .low=90, .high=90, .step=1, .ctl=MODE70_PI, .speed_cps=500};
         if (!dp_search_valid(msg.plan)) return false;
     } else if (!pv_number(&p,",sel=",&msg.selection) || !msg.selection) return false;
-    if (msg.op == PV_HOLD && pv_take(&p,",tracks=")) {
-        msg.plan.pair91 = parse91(p);
-        if (!msg.plan.pair91) return false;
-        p += 2;
-    }
     if (*p) return false;
     *out=msg;
     return true;
@@ -4947,23 +4719,27 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
         if (more<=0 || (size_t)more>=size-(size_t)len+1) len=-1;
         else len+=more-1;
     }
-    if (preview_owner.plan.ctl == MODE114_ROOM && len>0 && (size_t)len<size) {
-        unsigned count = pv_public.corrections;
+    if (preview_owner.plan.ctl == MODE70_PI && s->id == preview_owner.session &&
+        len > 0 && (size_t)len < size) {
+        const unsigned count = pv_public.corrections;
         if (count > SPEED_MAX_REPORTS) len = -1;
         else {
-            room_row_t r = count ? dp.rows[count-1U] : (room_row_t){.left=500, .right=500};
-            int more=snprintf(dst+len-1,size-(size_t)len+1,
-                ",\"path\":[%u,%u,%u,%u,%u]}", (unsigned)r.ms, (unsigned)r.source,
-                (unsigned)r.left, (unsigned)r.right, (unsigned)dp.saw230);
-            if (more<=0 || (size_t)more>=size-(size_t)len+1) len=-1;
-            else len+=more-1;
+            size_t room = size - (size_t)len + 1U;
+            int more = snprintf(dst + len - 1, room, ",\"g\":[%" PRIu32 ",%" PRIu32 "]}",
+                                count ? dp.base + 1U : 0U, count ? dp.first_pwm : 0U);
+            if (more <= 0 || (size_t)more >= room) len = -1;
+            else len += more - 1;
+            for (unsigned i = count > 2U ? count - 2U : 0U; i < count && len > 1; ++i) {
+                room_row_t r = dp.rows[i];
+                room = size - (size_t)len + 2U;
+                more = snprintf(dst + len - 2, room,
+                    ",[%u,%u,%" PRIi32 ",%" PRIi32 ",%u,%u]]}",
+                    (unsigned)r.ms, (unsigned)r.applied, r.lc, r.rc,
+                    (unsigned)r.lp, (unsigned)r.rp);
+                if (more <= 0 || (size_t)more >= room) len = -1;
+                else len += more - 2;
+            }
         }
-    }
-    if (split_floor107(preview_owner.plan.ctl) && len>0 && (size_t)len<size) {
-        int more=snprintf(dst+len-1,size-(size_t)len+1,
-            ",\"goalR\":%d}", right_goal107(preview_owner.plan.ctl, pv_public.corrections));
-        if (more<=0 || (size_t)more>=size-(size_t)len+1) len=-1;
-        else len+=more-1;
     }
     if (preview_owner.plan.speed_cps == 500 && len>0 && (size_t)len<size) {
         int more=snprintf(dst+len-1,size-(size_t)len+1,
