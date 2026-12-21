@@ -12,6 +12,7 @@
 
 ## 지금 확인한 범위
 
+- [카펫 우회전 중단 사유 PC 대조](../../../assets/logs/sensor_design/2026-12-21_sensor_link_168/README.md)에서 PI 연결 직전 출발 실패 시 어느 쪽인지 누락되는 경로를 재현했다. 첫 실측의 정확한 사유는 미확정이다. 임시 수정은 PC에서만 검증했다.
 - [카펫 우회전 두 시도](../../../assets/logs/sensor_design/2026-12-21_sensor_link_167/README.md) 모두 PI 보정 보고 0회로 끝났다. 첫 건은 중단 사유 검증 실패, 두 번째는 양쪽 출발 실패다. 지면 회전각 측정에 앞서 출발 단계와 중단 기록을 확인한다.
 - [복구 후 공중 우회전 1건](../../../assets/logs/sensor_design/2026-12-21_sensor_link_166/README.md)은 5초를 완료했다. 누적 차이는 최대 30카운트, 정지 후 7카운트였다.
 - [공중 우회전 후속 5건](../../../assets/logs/sensor_design/2026-12-21_sensor_link_164/README.md) 모두 편차 중단을 임시 해제한 상태에서 완주했다. 첫 시도는 294카운트 차이가 남았다. [165회차](../../../assets/logs/sensor_design/2026-12-21_sensor_link_165/README.md)에서 D 예외를 삭제하고 원래 빌드와 일치함을 확인했다. 실제 지면 회전각은 미확인이다.

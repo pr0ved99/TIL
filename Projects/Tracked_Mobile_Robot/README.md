@@ -2,7 +2,7 @@
 
 ## 12/21 · 공중 회전 확인 후 카펫 우회전 두 번 중단
 
-[카펫 우회전 2건](assets/logs/sensor_design/2026-12-21_sensor_link_167/README.md)에서 차체가 돌지 못했다. 첫 번째는 ESP32가 중단 사유를 검증하지 못했고 두 번째는 양쪽 출발 실패였다. 두 건 모두 PI 보정 보고가 없었다. 지면 회전각은 미측정이다.
+[카펫 우회전 2건](assets/logs/sensor_design/2026-12-21_sensor_link_167/README.md)에서 차체가 돌지 못했다. 첫 번째는 ESP32가 중단 사유를 검증하지 못했고 두 번째는 양쪽 출발 실패였다. 두 건 모두 PI 보정 보고가 없었다. 지면 회전각은 미측정이다. [PC 분석](assets/logs/sensor_design/2026-12-21_sensor_link_168/README.md)에서 출발 실패 시 궤도 정보가 빠지는 경우를 재현했다. 실제 첫 시도의 원인은 미확정이다.
 
 카펫 직진은 고정 영상과 엔코더를 대조했다. 공중 좌회전은 왼쪽 후진을 9.5%, 오른쪽 전진을 9%로 출발시켜 10회 모두 5초를 채웠다. 속도 유지 중 오른쪽이 매번 더 돌았다. 왼쪽 후진 기본값 후보는 PC 비교까지 마쳤다. [공중 우회전 세 건](assets/logs/sensor_design/2026-12-21_sensor_link_163/README.md)은 모두 왼쪽이 100카운트 이상 앞서 중단됐다. [편차 중단을 해제한 후속 5건](assets/logs/sensor_design/2026-12-21_sensor_link_164/README.md)은 모두 완주했지만 최대 294카운트 차이가 났다. [165회차에서 우회전 100카운트 중단 조건을 복구했다](assets/logs/sensor_design/2026-12-21_sensor_link_165/README.md). [복구 후 우회전 1회](assets/logs/sensor_design/2026-12-21_sensor_link_166/README.md)는 최대 30카운트 차이로 완주했다. 정밀 보정은 실물 Nav2 첫 도착 이후에 진행한다. 지면 회전각과 실물 Nav2 목표 도착은 아직 확인하지 않았다.
 
