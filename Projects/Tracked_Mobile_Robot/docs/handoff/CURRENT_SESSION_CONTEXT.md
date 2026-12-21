@@ -1,8 +1,14 @@
 # Current Session Context
 
+## SENSOR-LINK 166 · 중단 기준 복구 후 공중 우회전 1회 완료
+
+[저장 12번과 판독 결과](../../assets/logs/sensor_design/2026-12-21_sensor_link_166/README.md) · 우회전 D, 양쪽 속력 400 CPS·5초, 47회·2/2 PASS. 저장된 누적 차이는 최대 30카운트, 정지 후 7카운트였다. 사용자가 실제 방향과 정지·S1 OFF·이상 없음을 확인했다. 별도 조회 5건 모두 ESTOP_ACTIVE·좌우 0이었다.
+
+다음은 [카펫에서 지면 회전각과 중심 이동을 측정할 준비](../../assets/logs/sensor_design/2026-12-21_sensor_link_144/README.md)다. 고정 영상과 엔코더·자이로 기록을 비교한다. 실제 지면 회전과 정지 거리는 아직 확인하지 않았다.
+
 ## SENSOR-LINK 165 · 우회전 100카운트 중단 조건 복구
 
-사용자가 STM32의 임시 D 예외를 삭제하고 빌드 성공과 Run을 확인했다. [소스와 실행 파일 대조](../../assets/logs/sensor_design/2026-12-21_sensor_link_165/README.md) 결과 변경 전과 일치했다. 재기동 후 5건 모두 ESTOP_ACTIVE·양쪽 PWM과 속도 0이었다. 복구 후 구동은 없었다. 164회차의 다섯 건은 예외 적용 때의 결과로 구분한다.
+사용자가 STM32의 임시 D 예외를 삭제하고 빌드 성공과 Run을 확인했다. [소스와 실행 파일 대조](../../assets/logs/sensor_design/2026-12-21_sensor_link_165/README.md) 결과 변경 전과 일치했다. 재기동 후 5건 모두 ESTOP_ACTIVE·양쪽 PWM과 속도 0이었다. 165회차에는 구동하지 않았다. 164회차의 다섯 건은 예외 적용 때의 결과로 구분한다.
 
 ## SENSOR-LINK 164 · 임시 D 예외로 공중 우회전 5회 완료
 
