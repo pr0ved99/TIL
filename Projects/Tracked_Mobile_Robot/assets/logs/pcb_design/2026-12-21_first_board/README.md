@@ -40,3 +40,11 @@ kicad-cli pcb drc --schematic-parity --severity-all --format json -o drc_now.jso
 - C7~C9와 R7~R16의 값·크기·제조사 품번을 PCB와 부품표에 대조하고 입고표에서 상품번호와 한 장분 수량을 확인했다. 26개 패드의 연결과 좌표는 회로도·기판·발주 ZIP의 앞면 구리층과 마스크에서 일치했다. Chrome에서 6개 행과 13개 위치의 선택·전체 보기, 한 쪽 인쇄를 확인했다.
 - C7은 C224(220 nF), C8·C9는 C104(100 nF)다. 봉투가 섞이지 않도록 한 종류씩 끝낸다. R9·R14는 4.7 kΩ(1206), R11·R16은 47 kΩ(0805)이다. R10·R15는 1 kΩ(2512)이며 R10은 세로, R15는 가로로 놓는다.
 - 각 부품의 두 금속 끝이 각각 패드에 닿고 들뜸·납 연결이 없는지 확대해 확인한다. 품번이나 위치가 불명확하면 해당 번호에서 멈춘다. 기판에 전원·NUCLEO·하네스를 연결하지 않는다.
+
+## 관통형 저항·커패시터 12개
+
+[앞뒷면 위치도](../../../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_THT.html) · [A4 인쇄본](../../../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_THT.pdf) · [전류 입력 필터 검토](../../../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/README.md) 10/24 전류 입력 검토 절
+
+큰 홈을 위로 유지하고 좌우로 뒤집으면 아래쪽 나사 구멍은 오른쪽에서 왼쪽으로 옮겨간다. 색 띠 양끝이 한 부품의 구멍이다. 먼저 낮은 축형 저항 R1~R6을 값별로 구분하고, 그 다음 세라믹 커패시터 C1~C6을 끼운다. R5와 R6은 나란히 있지만 값이 각각 10 kΩ과 1 kΩ이다. R1·R2는 기존 12 kΩ 후보를 1호 전류 필터 시험값으로 제안한다. 측정 정확도와 양산값은 미확정이다.
+
+이 폴더에서 `/usr/bin/python3 -B make_tht_view.py`로 생성한다. 발주 당시 기판과 부품표에서 12개 위치의 값·패키지, 구멍 사이 간격(저항 7.62 mm, 커패시터 5 mm)을 확인했다. 회로도·PCB·제조 ZIP의 앞면 구리층과 마스크, 도금 홀 가공 파일에서 24개 핀의 연결과 위치 및 구멍 지름 0.80 mm를 대조했다. Chrome에서 네 품목 및 양면 위치 24개를 각각 선택하고, 대칭 좌표와 전체 보기 복귀를 검사했다. 인쇄본은 Chrome A4 가로 한 쪽이다. 실장 결과는 [1호 시험표](../../../../docs/verification/51_RevA3_First_Board_Inspection_ko.md)에 별도로 기록한다.
