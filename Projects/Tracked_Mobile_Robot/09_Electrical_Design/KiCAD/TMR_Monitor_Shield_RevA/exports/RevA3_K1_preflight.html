@@ -45,8 +45,16 @@ section p{margin:4px 0}
 footer{margin-top:14px;border-top:1px solid #d1dde4;padding-top:12px;font-size:14px}
 a{color:#00625c;text-underline-offset:3px}
 footer a{display:inline-block;margin:4px 15px 0 0}
-#mount,#mount:target + #wiring{display:none}
-#mount:target{display:block}
+#check,#mount,#check:target ~ #wiring,#mount:target ~ #wiring{display:none}
+#mount:target,#check:target{display:block}
+#check table{border-collapse:collapse;width:100%;margin:12px 0;text-align:left}
+#check th,#check td{padding:7px 10px;border:1px solid #cad8df}
+#check thead{background:#163246;color:white}
+#check tbody th{color:#04557f;background:#e4f4fc;width:4em}
+#check tbody:last-child th{color:#853772;background:#faedf7}
+#check tr:nth-child(even) td{background:#f5f8fa}
+#check table small{letter-spacing:0}
+@media(max-width:600px){#check table{font-size:13px}#check th,#check td{padding:6px 4px}}
 #mount img{display:block;width:100%;height:auto;border-radius:6px}
 #mount figure{align-self:start}
 #mount .site{display:block;position:relative;margin-bottom:8px}
@@ -78,13 +86,49 @@ footer a{display:inline-block;margin:4px 15px 0 0}
 }
 </style>
 <main>
+<div id="check">
+<header>
+<div><small>REV A.3　/　1호　/　C-9j　/　UT210E</small>
+<h1>K1 전단과 후단 · 연결 후 무전원 검사</h1></div>
+<a class="switch" href="#mount">차체 배선 위치도 →</a>
+</header>
+<aside><b>S0 잠금 · S1 OFF · S2 미조작</b>　LiPo·알람·USB·외부 전원을 모두 분리하고 소등을 확인해. B1–H1 임시선, 와고에 섞인 접지선, 빠진 가닥이나 노출된 절단선이 있으면 중단해. 배선은 그대로 두고 손이 닿지 않는 곳은 생략해.</aside>
+<h2 class="a">차체 메인 만능기판에 STM32나 쉴드를 새로 꽂지 않아도 돼.</h2>
+<p>J7·J8 플러그가 쉴드에서 빠져 있으면 TP2 전압과 1번은 생략해. 보호저항 기판의 B1·H1은 그대로 써.</p>
+<p><b>DC V</b>에서 검정 COM은 음극 바에 두고 빨강 VΩ을 양극 바 → MDD10A B+ → 쉴드가 연결돼 있으면 TP2에 차례로 대. 모두 0 V일 때만 프로브를 떼고 Ω으로 전환해. 전압이 남으면 단자를 단락시키지 말고 멈춰.</p>
+<div class="bench">
+<h2>Ω 모드 · 프로브끼리 맞댄 값부터 확인</h2>
+<p>1~3번은 맞댄 값에 가까워야 해. 4~6번은 연결된 회로에 따라 표시가 바뀔 수 있어. 안정된 값과 단위(Ω, kΩ, MΩ) 또는 OL을 기록해.</p>
+</div>
+<table aria-label="C-9j 저항 측정 여섯 쌍">
+<thead><tr><th>순서</th><th>검정 COM</th><th>빨강 VΩ</th><th>확인할 내용</th></tr></thead>
+<tbody>
+<tr><th scope="row">1</th><td>음극 바</td><td>쉴드 TP2</td><td>공통 접지 · J7·J8이 꽂혀 있을 때만</td></tr>
+<tr><th scope="row">2</th><td>양극 바</td><td>보호기판 B1</td><td>전단 선 · 저항 앞 납땜부</td></tr>
+<tr><th scope="row">3</th><td>MDD10A B+</td><td>보호기판 H1</td><td>후단 선 · 저항 앞 납땜부</td></tr>
+</tbody>
+<tbody>
+<tr><th scope="row">4</th><td>음극 바</td><td>양극 바</td><td>전단 양극과 음극 사이</td></tr>
+<tr><th scope="row">5</th><td>음극 바</td><td>MDD10A B+</td><td>후단 양극과 음극 사이</td></tr>
+<tr><th scope="row">6</th><td>양극 바</td><td>MDD10A B+</td><td>K1 전단과 후단 사이</td></tr>
+</tbody>
+</table>
+<p><strong>4~6번에서 0 Ω 부근이 지속되거나 어느 단계든 예상과 다르면 그 번호에서 중단해. 검사 후에도 전원은 분리해 둬.</strong></p>
+<footer>
+<p>TP2는 쉴드 GND야. B1·H1은 보호기판의 각 저항 앞쪽이야. 1번만으로 접지선 두 가닥을 개별 판정할 수 없어. 3번은 와고에서 K1 87번까지의 선과 압착부를 포함하지 않아.</p>
+<a href="https://www.fluke.com/en-us/learn/blog/digital-multimeters/how-to-measure-resistance">Fluke · 회로 내 저항 측정</a>
+<a href="RevA3_probe_map.html">쉴드 TP2와 J7·J8 위치</a>
+<a href="#wiring">B1·H1 납땜부 위치</a>
+</footer>
+</div>
 <div id="mount">
 <header>
 <div><small>REV A.3　/　1호　/　C-9f ~ C-9i　/　WAGO 221-413</small>
 <h1>보호기판 위치와 K1 후단 와고 배선 계획</h1></div>
-<a class="switch" href="#wiring">C-9e · 양면 납땜 위치도 →</a>
+<a class="switch" href="#wiring">양면 납땜 위치도</a>
+<a class="switch" href="#check">C-9j · 무전원 검사 →</a>
 </header>
-<aside><b>12/22 기구 배치 완료 · 배선 진행 중</b>　S0 잠금 · S1 OFF · 배터리와 알람, USB, 외부 전원 분리 · 소등과 잔류 0 V 확인. J7·J8 플러그는 분리하고 미접속 선 끝은 각각 절연해.</aside>
+<aside><b>12/22 사용자 연결 완료 보고</b>　S0 잠금 · S1 OFF · 배터리와 알람, USB, 외부 전원 분리 · 소등과 잔류 0 V 확인. 검사 중에는 플러그와 배선을 그대로 둬.</aside>
 <article>
 <figure>
 <a class="site" href="../../../../assets/photos/power_bringup/2026-12-01_s1_sense_protection_mockup.jpg">
@@ -101,7 +145,7 @@ footer a{display:inline-block;margin:4px 15px 0 0}
 </section>
 <section>
 <h2 class="b">② 오른쪽 모터 바로 아래 · 와고 3칸</h2>
-<p>87번 선은 위칸에 연결했다고 보고했어. 가운데와 아래는 배선 계획이야.</p>
+<p>87번 선은 위칸에 연결했다고 보고했어. 가운데와 아래는 기존 배선 계획을 기준으로 표시했어.</p>
 <table class="branch" aria-label="C-9i 후단 양극 배선 · 장착 방향 기준">
 <tbody>
 <tr><th scope="row">위</th><td>K1 87번</td><td>새 12 AWG</td></tr>
@@ -120,7 +164,7 @@ footer a{display:inline-block;margin:4px 15px 0 0}
 </div>
 </article>
 <footer>
-<p><strong>통전 전 미확인 사항</strong>　기존 B+선의 아래칸 연결과 87번 단자 압착은 아직 확인되지 않았어. 87번에 잘린 선을 연결한 채 남기지 마. 감지선의 저항 앞 단락에는 2.2 kΩ이 전류를 제한하지 못해.</p>
+<p><strong>통전 전 미확인 사항</strong>　87번 단자의 압착과 감지선의 단락 보호는 별도 확인이 필요해. 87번에 잘린 선을 연결한 채 남기지 마. 감지선의 저항 앞 단락에는 2.2 kΩ이 전류를 제한하지 못해.</p>
 <a href="https://www.sparkfun.com/protoboard-square-1-single-sided.html">SparkFun · 고정홀 사양</a>
 <a href="https://www.wago.com/us/221-handling-instructions">WAGO · 레버 동작</a>
 <a href="https://www.fluke.com/en-us/learn/blog/digital-multimeters/how-to-measure-resistance">무전원 저항 측정</a>
