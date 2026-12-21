@@ -27,16 +27,32 @@ section p{margin:4px 0}
 .a,.b{color:#04557f;font-weight:bold}.b{color:#853772}
 .path{background:#e4f4fc;color:#074e75;font-weight:700;padding:6px 10px;border-radius:6px;margin:6px 0}
 .path.b{background:#faedf7;color:#792e67}
+.junction{margin-top:12px;padding:12px 15px;background:#faf4f9;border:1px solid #dec9dc;border-radius:10px;break-inside:avoid}
+.ports{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.ports div{flex:1 1 210px;text-align:center;padding:6px 4px;background:white;border:1px solid #d9bdd7;border-bottom:4px solid #853772;border-radius:5px}
+.junction p{font-size:14px}
 footer{margin-top:14px;border-top:1px solid #d1dde4;padding-top:12px;font-size:14px}
 a{color:#00625c;text-underline-offset:3px}
 footer a{display:inline-block;margin:4px 15px 0 0}
 @media(max-width:780px){article{grid-template-columns:1fr;gap:14px}main{margin:0;padding:14px}body{font-size:15px}h1{font-size:22px}}
 @page{size:A4 landscape;margin:9mm}
-@media print{*{print-color-adjust:exact}body,main{margin:0;padding:0;background:white;font-size:14px}article{grid-template-columns:38% 1fr}svg{max-height:62mm}button[aria-pressed=false]{display:none}footer a{display:none}aside{margin:8px 0}}
+@media print{
+  *{print-color-adjust:exact}
+  body,main{margin:0;padding:0;background:white;font-size:14px;line-height:1.35}
+  article{grid-template-columns:38% 1fr}
+  figure{padding:6px}
+  svg{max-height:59mm}
+  nav{margin:2px}
+  button[aria-pressed=false],footer a{display:none}
+  aside,.junction,footer{margin:6px 0;padding:6px 10px}
+  section{padding:6px 0}
+  .ports{margin:5px 0}
+  .ports div{padding:3px}
+}
 </style>
 <main>
 <header>
-<div><small>REV A.3　/　1호　/　C-9a · C-9b　/　PRT-08808</small>
+<div><small>REV A.3　/　1호　/　C-9a ~ C-9c　/　PRT-08808</small>
 <h1>K1 앞뒤의 전압을 따로 읽는 두 감지선</h1></div>
 <strong>무전원 가배치 전용</strong>
 </header>
@@ -54,12 +70,12 @@ footer a{display:inline-block;margin:4px 15px 0 0}
 <div>
 <section>
 <h2 class="a">전단　J7 · S1을 지난 양극 버스바</h2>
-<p>+버스바의 빈 체결점에서 B1까지 <b>22 AWG용 링 1개</b>를 쓰는 안이야. 수량은 충분해. 나사와 압착 규격은 확인 전이야.</p>
+<p>+버스바의 빈 체결점에서 B1까지 <b>22 AWG용 링 1개</b>를 쓰는 안이야. 링 압착과 버스바 나사 크기는 맞는다고 확인했어.</p>
 <div class="path">B1　→　2.2 kΩ　→　B9　→　J7 2번　→　PA4</div>
 </section>
 <section>
 <h2 class="b">후단　J8 · K1 87번에서 MDD10A B+로 가는 선</h2>
-<p>H1 쪽 22 AWG는 <b>WAGO 221-413</b>에 분기하는 안이야. 링은 필요 없어. 세 자리가 모두 이어져 있어. <strong>B1이나 접지선은 넣지 마.</strong> 기존 12 AWG 직결선은 그대로 둬.</p>
+<p>H1 쪽 22 AWG는 아래 와고 분기안에서 링이 필요 없어. 기존 12 AWG 직결선은 그대로 둬.</p>
 <div class="path b">H1　→　2.2 kΩ　→　H9　→　J8 2번　→　PB0</div>
 </section>
 <section>
@@ -68,8 +84,17 @@ footer a{display:inline-block;margin:4px 15px 0 0}
 </section>
 </div>
 </article>
+<div class="junction">
+<h2 class="b">후단 교체 하네스 검토안　·　WAGO 221-413</h2>
+<div class="ports" aria-label="같은 후단 양극에 연결되는 세 자리의 배정 예시">
+<div>K1 87번에서<br><b>새 12 AWG</b></div>
+<div>MDD10A B+로<br><b>새 12 AWG</b></div>
+<div>보호기판 H1으로<br><b>22 AWG</b></div>
+</div>
+<p><strong>세 자리는 전기적으로 한 점이야. B1과 접지선은 넣지 마.</strong> 기존 직결선을 자르지 않고 별도 하네스를 만드는 안이야. 지금은 소켓을 분해하거나 연결하지 마.</p>
+</div>
 <footer>
-<p><b>12/22 무전원 확인</b>　<strong>22 AWG 구리 연선이 B1과 H1에 각각 잘 들어갔어.</strong> 전단과 후단에는 별도 선을 쓰고, B9·H9의 26 AWG 하네스는 유지해. 와고에서 접지선은 분리했어. 단자 규격과 저항 앞쪽의 단락 보호·고정을 확인하기 전까지 절단·압착·납땜·통전은 보류해.</p>
+<p><b>12/22 가배치 통과</b>　S1 위 보호기판과 87번 선 옆 와고를 따로 고정할 공간이 있고 간섭은 없었어. B1 약 15 cm, H1 약 3 cm는 예전 경로 참고값이야. <strong>저항 앞쪽에서 단락되면 2.2 kΩ이 전류를 제한하지 못해.</strong> 절단·추가 압착·납땜·통전은 보류해.</p>
 <a href="../../../../assets/photos/power_bringup/2026-12-01_s1_sense_protection_mockup.jpg">S1 위 종이 가배치 사진</a>
 <a href="../../../../assets/photos/power_bringup/2026-11-27_k1_power_wire_routes.jpg">기존 전력선 사진</a>
 <a href="RevA3_PRT08808_harness.html">기존 하네스 위치도</a>
