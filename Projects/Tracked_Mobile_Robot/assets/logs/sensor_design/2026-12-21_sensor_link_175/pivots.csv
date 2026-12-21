@@ -1,0 +1,15 @@
+run,block,first_tel,last_tel,surface,turn,duty_pm,initial_L,initial_R,late_L,late_R,peak_abs_cps,first_ge_1000_ms,ge_1000_in_first_500ms
+G5,1,637,653,early,A,150,1,1,continuous,continuous,600,,0
+G5,2,667,688,early,D,150,1,1,continuous,continuous,580,,0
+floor15,2,11426,11466,floor,A,150,1,1,continuous,interrupted,570,,0
+floor15,3,11494,11532,floor,D,150,1,1,continuous,interrupted,770,,0
+turn20,1,597,630,floor,A,200,1,1,continuous,continuous,930,,0
+turn20,2,640,673,floor,D,200,1,1,continuous,continuous,1100,200,1
+combined,2,1645,1663,floor,A,200,1,1,continuous,continuous,920,,0
+combined,4,1764,1784,floor,D,200,1,1,continuous,continuous,930,,0
+18A,1,2004,2020,floor,A,200,1,1,continuous,continuous,1030,1400,0
+19,9,2274,2285,floor,A,200,1,1,continuous,continuous,1480,200,1
+19,14,2596,2606,floor,D,200,1,1,continuous,continuous,1510,100,1
+19,26,3267,3278,floor,A,200,1,1,continuous,continuous,1000,900,0
+25,2,2153,2164,floor,A,200,1,1,continuous,continuous,960,,0
+ROOM-02,2,2401,2419,floor,A,200,1,1,continuous,continuous,1500,200,1
