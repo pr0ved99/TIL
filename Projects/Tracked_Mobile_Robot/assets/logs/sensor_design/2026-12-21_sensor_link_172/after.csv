@@ -1,0 +1,6 @@
+boot_id,uptime_ms,tel_count,stm_t_ms,startup_state,state,reason,stm_stale,encoder_valid,left_pwm,right_pwm,left_cps,right_cps,left_count,right_count,err,drop
+2951757546,176934,1762,172400,READY,DISARMED,DISARM,False,True,0,0,0,0,4,-16,0,0
+2951757546,177153,1764,172600,READY,DISARMED,DISARM,False,True,0,0,0,0,4,-16,0,0
+2951757546,177363,1766,172800,READY,DISARMED,DISARM,False,True,0,0,0,0,4,-16,0,0
+2951757546,177575,1768,173000,READY,DISARMED,DISARM,False,True,0,0,0,0,4,-16,0,0
+2951757546,177795,1770,173200,READY,DISARMED,DISARM,False,True,0,0,0,0,4,-16,0,0

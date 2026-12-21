@@ -1,0 +1,3 @@
+session,reason,sides,reports,unique,powered_samples,start_L,start_R,peak_L,peak_R,max_abs_gap,final_L,final_R,first_pwm_ms,first_zero_pwm_ms,file
+1,no_start,1,0,16,5,0,1,5,20,15,4,17,71400,71900,ground119-carpet-D-400cps-5s-2100ct-2951757546-1-1.json
+2,no_start,3,0,16,5,4,-16,1,3,2,0,0,93200,93700,ground119-carpet-D-400cps-5s-2100ct-2951757546-2-1.json
