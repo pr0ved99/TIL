@@ -651,6 +651,16 @@ python3 -B assets/logs/pcb_design/2026-12-22_first_board/compare_voltage.py
 
 CSV의 `comparison_window`가 1인 행이 비교 구간이다. `up_minus_down_mv`는 같은 블록의 전단과 후단 차이다. 보드 경과 시간은 `board_ms`, PC 수신 시각은 `pc_received_iso8601`에 보존했다.
 
+### C-5 · 공통 입력 약 4 V에서 두 채널 비교
+
+**목적**　[H05의 4 V 제안점](../plans/2026-11-18_Detailed_Design_to_Final_Completion_Plan_ko.md)에서 전단과 후단을 함께 읽어 C-4와 비교한다. 전압계 표시와의 차이, 두 채널 사이의 차이를 각각 확인한다. C-4에서 쓴 공장 기준값 1508과 분압 계수 7.27208은 그대로 유지한다.
+
+**준비 기준**　C-4 종료 후 시험선과 임시선을 제거했다. LTC3780은 쉴드와 분리한 상태로 [Handson Technology MDU1145 자료(개정 미표기), 인쇄·PDF 2쪽 Functional Diagram의 Output Voltage Adjustment(CV)](https://handsontec.com/dataspecs/module/Power%20Supply/LTC3780%20Module.pdf#page=2)를 따라 4.26 V 부근으로 맞춘다. 모듈 OUT 양단의 방전용 1 kΩ과 B1에 직렬로 들어가는 998 Ω은 별개다. 전원을 모두 분리하고 OUT 양단 DC 0 V를 확인한 후에만 [C-4와 동일한 무전원 배선](../../assets/logs/pcb_design/2026-12-22_first_board/RevA3_C4.svg)을 복원한다. 모듈에 두 시험선을 연결하기 전 TP2 기준으로 J7 1번 GND 자유단, H1, 998 Ω 선 끝의 저항을 확인한다. C-4 실측값은 순서대로 0 Ω, 15.46 kΩ, 16.46 kΩ이다. B1–H1 임시 연결은 차체에서 분리된 벤치 전용이다.
+
+**예상값**　U2가 켜진 상태의 입력 저항 두 개(각 30.48 kΩ)와 전압계(약 10 MΩ)의 병렬 합성 저항은 약 15.22 kΩ이다. 모듈 OUT이 4.26 V라면 998 Ω 직렬 저항 뒤 공통점은 약 3.998 V다. 각 ADC 핀은 약 0.550 V이고 VDDA 3.316 V 기준 약 679카운트다. 실제 비교에는 TP2 기준 B1에서 읽은 계기 표시를 사용한다.
+
+**사전 비교 기준**　두 채널이 동시에 625카운트 이상인 구간이 한 번이고, 양 끝 10건씩을 뺀 비교 구간이 10건 이상이어야 한다. 구간 선택 기준은 목표 입력이 절반이므로 C-4의 1,250카운트를 절반으로 정했다. ADC 블록의 유효성·순번·100 ms 간격을 확인한다. [UT210E 설명서 2018년 5월 Rev.2, PDF 2쪽 IX.1의 DC 20.00 V 행](../../assets/datasheets/UNI-T_UT210E_User_Manual.pdf#page=2)을 적용하면 4.00 V 표시에서 사양은 ±58 mV다. 계기 대조와 H05의 전체 범위 정확도 판정을 구분한다.
+
 ## 작업 전 실물 준비 기록
 
 | 품목 | 대조할 내용 | 현물 확인일·수량 / 미도착품·대체 가능 단계 |
