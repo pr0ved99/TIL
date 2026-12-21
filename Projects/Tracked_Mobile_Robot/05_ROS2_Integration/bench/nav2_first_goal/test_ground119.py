@@ -61,6 +61,29 @@ class TestGround119(unittest.TestCase):
             state.update(config)
         return log
 
+    def test_launch_setting(self):
+        log = self.profile()
+        log.update(ui=169, motion='W', liftedTurn=False, startPm=90, launch=[90, 90])
+        for _, state in log['states']:
+            state.update(motion='W', launch=[90, 90])
+        log['states'][0][1].update(left=90, right=90)
+        self.assertEqual(recover(log)[0]['startPm'], 90)
+        for value in (0, 101, True, 90.0, None, 91):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                recover(dict(log, startPm=value))
+        for i, changes in ((0, dict(level=89)), (0, dict(left=89)),
+                           (2, dict(launch=[90, 91])), (-1, dict(proposed=89))):
+            altered = deepcopy(log)
+            altered['states'][i][1].update(changes)
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                recover(altered)
+        with self.assertRaises(ValueError):
+            recover(dict(log, ui=159))
+        del log['startPm']
+        with self.assertRaises(ValueError):
+            recover(log)
+        self.assertNotIn('startPm', recover(dict(log, ui=159))[0])
+
     def test_profiles(self):
         for seconds in (2, 5):
             for goal in (300, 400, 500):

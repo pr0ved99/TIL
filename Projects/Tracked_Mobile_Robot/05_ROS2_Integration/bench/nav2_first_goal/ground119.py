@@ -1,4 +1,4 @@
-"""Read a format-119 ground trial offline (119, 125, 130, 133, 145, 150 and 159 screens). Never sends commands."""
+"""Read a format-119 ground trial offline (119, 125, 130, 133, 145, 150, 159 and 169 screens). Never sends commands."""
 import argparse
 import csv
 import json
@@ -6,7 +6,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
-PIVOT_SCREENS = (145, 150, 159)
+PIVOT_SCREENS = (145, 150, 159, 169)
 TIMED_SCREENS = (133, *PIVOT_SCREENS)
 SPEED_SCREENS = (130, *TIMED_SCREENS)
 SUPPORTED_SCREENS = (119, 125, *SPEED_SCREENS)
@@ -61,15 +61,19 @@ def directions(motion):
 
 
 def launch_pair(log, ui, motion):
-    """Only the explicit 159 lifted comparison can use unequal launch magnitudes."""
-    if ui != 159:
+    """The signed pair must match the launch setting saved at selection time."""
+    if ui != 169:
+        require('startPm' not in log, 'legacy start')
+    if ui not in (159, 169):
         require('launch' not in log and 'liftedTurn' not in log, 'legacy launch')
         return None
     lifted = log.get('liftedTurn')
     require(type(lifted) is bool, 'launch selection')
     require(not lifted or (motion == 'A' and log['surface'] == 'air'), 'lifted A only')
     ls, rs = directions(motion)
-    expected = [ls * (95 if lifted else 90), rs * 90]
+    start = log.get('startPm') if ui == 169 else 90
+    require(uint(start) and 0 < start <= 100 and (not lifted or start == 90), 'launch level')
+    expected = [ls * (95 if lifted else start), rs * start]
     require(log.get('launch') == expected and all(type(v) is int for v in log['launch']),
             'launch PWM')
     return expected
@@ -106,6 +110,7 @@ def recover(log):
     motion = log.get('motion', 'W')
     ls, rs = directions(motion)
     launch = launch_pair(log, ui, motion)
+    start = log.get('startPm', 90)
     duration_ms = seconds * 1000
     max_rows = (duration_ms - 300) // 100
     identity = tuple(log[k] for k in ('boot', 'session', 'sel'))
@@ -124,6 +129,8 @@ def recover(log):
                 x['ctl'] == 'PI_GROUND' and uint(x['goal']) and x['goal'] == goal, 'other run')
         if ui in PIVOT_SCREENS:
             require(x.get('motion') == motion, 'changed motion')
+            if ui == 169 and x['index'] == 1:
+                require(uint(x.get('level')) and x['level'] == start, 'changed launch level')
             if launch:
                 require(x.get('launch') == launch and all(type(v) is int for v in x['launch']),
                         'changed launch')
@@ -179,7 +186,7 @@ def recover(log):
         require(last['fresh'] is True and all(type(last[k]) is int and last[k] == 0
                 for k in ('left','right','lc','rc')), 'missing final zero')
         if phase == 'PASS':
-            require(last['index'] == 2 and last['level'] == 0 and last['proposed'] == 90 and
+            require(last['index'] == 2 and last['level'] == 0 and uint(last['proposed']) and last['proposed'] == start and
                     last['sides'] == 0 and not last['reason'] and rows and rows[-1][0] >= duration_ms-120,
                     'completion mismatch')
         else:
@@ -197,6 +204,8 @@ def recover(log):
         meta.update(motion=motion, goal_L=ls*goal, goal_R=rs*goal)
     if launch:
         meta.update(launch=launch, liftedTurn=log['liftedTurn'])
+    if ui == 169:
+        meta['startPm'] = start
     return meta, rows
 
 
@@ -235,6 +244,8 @@ def main():
                     keys += ('seconds', 'limit')
                 if 'motion' in meta:
                     keys += ('motion', 'goal_L', 'goal_R')
+                if 'startPm' in meta:
+                    keys += ('startPm', 'liftedTurn')
                 out.writerow([*keys,'n',*FIELDS])
                 for n,row in enumerate(rows,1):
                     out.writerow([*(meta[k] for k in keys),n,*row])
