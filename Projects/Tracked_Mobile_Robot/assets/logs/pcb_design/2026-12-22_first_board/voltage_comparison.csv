@@ -1,0 +1,3 @@
+channel,point,source,seq_start,seq_end,n,meter_v,meter_spec_mv,vrefint_cal_counts,vdda_v,fixed_3v31_v,fixed_minus_meter_mv,vref_based_v,vref_minus_meter_mv,vref_window_sd_mv,vref_within_meter_spec
+J7,B1,adc_j7_12v_023754.log,967,1052,86,11.62,111.34,1508,3.316101,11.622739,2.739,11.644163,24.163,1.684,True
+J8,H1,adc_j8_12v_021348.log,792,971,180,11.62,111.34,1508,3.316309,11.619371,-0.629,11.641517,21.517,0.907,True
