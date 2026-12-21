@@ -41,7 +41,7 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-#define TMR_ADC_BENCH_ENABLED               0U
+#define TMR_ADC_BENCH_ENABLED               1U
 /* Output-shaft count, calibrated with STM32 quadrature x4 decoding. */
 #define ENCODER_COUNTS_PER_OUTPUT_REV       1560U
 #define MOTOR_OUTPUT_PIN_TEST_ENABLED       0U
