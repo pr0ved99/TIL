@@ -2,7 +2,7 @@
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RevA.3 1호 · K1 전단과 후단 구분</title>
+<title>RevA.3 1호 · K1 감지선과 보호기판 고정</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#eef3f5;color:#163246;font:16px/1.55 "Noto Sans CJK KR",sans-serif;letter-spacing:-.02em;word-break:keep-all}
@@ -39,6 +39,11 @@ section p{margin:4px 0}
 footer{margin-top:14px;border-top:1px solid #d1dde4;padding-top:12px;font-size:14px}
 a{color:#00625c;text-underline-offset:3px}
 footer a{display:inline-block;margin:4px 15px 0 0}
+#mount,#mount:target + #wiring{display:none}
+#mount:target{display:block}
+#mount img{display:block;width:100%;height:auto;margin-bottom:8px;border-radius:6px}
+#mount figure{align-self:start}
+.switch{font-weight:700;text-decoration:none;padding:4px 0}
 @media(max-width:780px){article{grid-template-columns:1fr;gap:14px}main{margin:0;padding:14px}body{font-size:15px}h1{font-size:22px}}
 @page{size:A4 landscape;margin:9mm}
 @media print{
@@ -52,7 +57,7 @@ footer a{display:inline-block;margin:4px 15px 0 0}
   button{padding:2px 6px}
   h1{font-size:21px}h2{font-size:16px}
   .path{padding:4px 7px;margin:4px 0}
-  button[aria-pressed=false],footer a{display:none}
+  button[aria-pressed=false],footer a,.switch{display:none}
   aside,.junction,.bench,footer{margin:5px 0;padding:5px 10px}
   .bench p,.junction p,footer{font-size:13px}
   section{padding:4px 0}
@@ -61,9 +66,46 @@ footer a{display:inline-block;margin:4px 15px 0 0}
 }
 </style>
 <main>
+<div id="mount">
+<header>
+<div><small>REV A.3　/　1호　/　C-9f　/　PRT-08808</small>
+<h1>S1 위 보호기판과 두 감지선의 고정 위치</h1></div>
+<a class="switch" href="#wiring">C-9e · 양면 납땜 위치도 →</a>
+</header>
+<aside><b>무전원 가조립</b>　S0 잠금 · S1 OFF · 배터리와 알람, USB, 외부 전원 분리 · 소등과 잔류 0 V 확인. J7·J8 플러그를 쉴드에서 빼 두고 선 끝은 한 가닥씩 따로 절연해.</aside>
+<article>
+<figure>
+<a href="../../../../assets/photos/power_bringup/2026-12-01_s1_sense_protection_mockup.jpg"><img src="../../../../assets/photos/power_bringup/2026-12-01_s1_sense_protection_mockup.jpg" alt="두 모터 아래, 빨간 S1 손잡이 위 차체 판에 흰 종이를 놓은 12월 1일 사진"></a>
+<figcaption>12/01 종이 가배치 · 사진을 누르면 원본이 열려.<br>흰 종이는 자리만 표시해. 절연재로 쓰지 마.</figcaption>
+</figure>
+<div>
+<section>
+<h2>① 차체 구멍과 기판 아래쪽 확인</h2>
+<p>저항과 납땜 면이 보이게 놓아. 큰 고정홀은 하나야. 차체 빈 구멍과 맞고 아래쪽에 간섭이 없을 때만 10 mm 나일론 스페이서를 대 봐. 기판에 나사가 걸리면 힘을 주지 마.</p>
+</section>
+<section>
+<h2>② 따로 절연한 선 끝을 예정 위치 옆에 대 보기</h2>
+<div class="path">B1 · J7 전단　→　S1 뒤 양극 버스바 자리</div>
+<div class="path b">H1 · J8 후단　→　K1 87번 옆 빈 와고 자리</div>
+<p>각 선이 납땜부를 당기지 않고 금속 모서리, 커버, 스프링과 모터에 닿지 않는지 봐. S1을 조작할 공간을 남겨.</p>
+</section>
+<section>
+<h2>③ 고정 상태 확인</h2>
+<p>전선이 기판을 잡아 주지 않아도 기판이 돌거나 기울지 않아야 해. 선이 눌리거나 닿는 곳이 있으면 멈춰. 구멍이 맞지 않으면 절연 받침 위에서 경로만 확인해.</p>
+</section>
+</div>
+</article>
+<footer>
+<p><strong>기존 주전선 절단, 새 구멍 가공, 버스바·와고 연결과 통전은 보류.</strong> 저항 앞쪽에서 단락되면 2.2 kΩ이 전류를 제한하지 못해. 기판의 전선 고정과 와고 몸체 고정은 별도로 확인해.</p>
+<a href="https://www.sparkfun.com/protoboard-square-1-single-sided.html">SparkFun · 고정홀 사양</a>
+<a href="https://nepp.nasa.gov/files/27631/nstd87394a.pdf#page=24">배선 지지와 마찰 방지 참고 · 24쪽</a>
+</footer>
+</div>
+<div id="wiring">
 <header>
 <div><small>REV A.3　/　1호　/　C-9e　/　PRT-08808</small>
 <h1>보호기판 위쪽 두 곳에 22 AWG 감지선 연결</h1></div>
+<a class="switch" href="#mount">C-9f · 차체 고정 위치 →</a>
 <strong>무전원 · 차체와 쉴드에서 분리</strong>
 </header>
 <aside><b>B1과 H1은 각각 독립된 선을 써.</b> 두 점을 이으면 K1을 우회할 수 있어. 전원과 USB는 모두 분리하고 J7·J8 플러그는 쉴드에서 빼 둬. 차체와 LTC3780(마지막 설정 17.91 V)은 연결하지 마. 기존 12 AWG 선과 B9·H9는 그대로 둬.</aside>
@@ -125,6 +167,7 @@ footer a{display:inline-block;margin:4px 15px 0 0}
 <a href="https://www.te.com/en/product-280756-4.html">K1 단자 · TE 280756-4</a>
 <a href="https://www.sparkfun.com/protoboard-square-1-single-sided.html">SparkFun 기판 설명</a>
 </footer>
+</div>
 </main>
 <script>
 const board = document.getElementById("map");
