@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 465" width="1024" height="465" role="img" aria-labelledby="title summary" lang="ko">
+<title id="title">C-2 전단 입력 시험 시 ADC 기록</title>
+<desc id="summary">전단은 546카운트 부근에서 약 6초간 0 부근으로 내려갔다가 여러 차례 변동 후 복귀했다. 후단은 1.45~1.94카운트였다.</desc>
+<style>text{font-family:"Noto Sans CJK KR","Malgun Gothic",sans-serif;fill:#18334c;font-size:15px}.axis{font-size:13px;fill:#486477}.hd{font-size:23px;font-weight:bold}.label{font-size:16px;font-weight:bold}</style>
+<rect width="1024" height="465" fill="#fff"/>
+<text x="35" y="40" class="hd">전단에만 신호를 넣었을 때의 ADC 기록</text>
+<text x="36" y="69">STM32 시각 기준  ·  100 ms 간격  ·  유효한 103개 구간 평균  ·  순번 36~138</text>
+<path stroke="#1263ac" stroke-width="4" d="M668 39h24"/><text x="701" y="44">전단 PA4</text>
+<path stroke="#c95a18" stroke-width="4" stroke-dasharray="6 3" d="M819 39h24"/><text x="852" y="44">후단 PB0</text>
+<text x="34" y="106" class="axis">카운트</text>
+<rect x="271.25" y="116" width="504" height="242" fill="#e9f3fd"/>
+<path d="M82 358.0H964" stroke="#dbe3eb"/><text class="axis" text-anchor="end" x="69" y="362.0">0</text>
+<path d="M82 319.0H964" stroke="#dbe3eb"/><text class="axis" text-anchor="end" x="69" y="323.0">100</text>
+<path d="M82 280.0H964" stroke="#dbe3eb"/><text class="axis" text-anchor="end" x="69" y="284.0">200</text>
+<path d="M82 241.0H964" stroke="#dbe3eb"/><text class="axis" text-anchor="end" x="69" y="245.0">300</text>
+<path d="M82 202.0H964" stroke="#dbe3eb"/><text class="axis" text-anchor="end" x="69" y="206.0">400</text>
+<path d="M82 163.0H964" stroke="#dbe3eb"/><text class="axis" text-anchor="end" x="69" y="167.0">500</text>
+<path d="M82 124.0H964" stroke="#dbe3eb"/><text class="axis" text-anchor="end" x="69" y="128.0">600</text>
+<path stroke="#afbdcc" d="M82 358v7"/><text class="axis" x="82" y="384" text-anchor="middle">4</text>
+<path stroke="#afbdcc" d="M166 358v7"/><text class="axis" x="166" y="384" text-anchor="middle">5</text>
+<path stroke="#afbdcc" d="M250 358v7"/><text class="axis" x="250" y="384" text-anchor="middle">6</text>
+<path stroke="#afbdcc" d="M334 358v7"/><text class="axis" x="334" y="384" text-anchor="middle">7</text>
+<path stroke="#afbdcc" d="M418 358v7"/><text class="axis" x="418" y="384" text-anchor="middle">8</text>
+<path stroke="#afbdcc" d="M502 358v7"/><text class="axis" x="502" y="384" text-anchor="middle">9</text>
+<path stroke="#afbdcc" d="M586 358v7"/><text class="axis" x="586" y="384" text-anchor="middle">10</text>
+<path stroke="#afbdcc" d="M670 358v7"/><text class="axis" x="670" y="384" text-anchor="middle">11</text>
+<path stroke="#afbdcc" d="M754 358v7"/><text class="axis" x="754" y="384" text-anchor="middle">12</text>
+<path stroke="#afbdcc" d="M838 358v7"/><text class="axis" x="838" y="384" text-anchor="middle">13</text>
+<path stroke="#afbdcc" d="M922 358v7"/><text class="axis" x="922" y="384" text-anchor="middle">14</text>
+<text class="axis" x="968" y="384">초</text>
+<polyline points="90.65,145.21 99.05,145.32 107.45,145.23 115.85,145.17 124.25,145.09 132.65,144.97 141.05,145.24 149.45,145.18 157.85,145.10 166.25,144.92 174.65,145.17 183.05,145.16 191.45,145.25 199.85,145.16 208.25,144.96 216.65,145.25 225.05,145.15 233.45,145.06 241.85,145.16 250.25,145.13 258.65,145.14 267.05,191.11 275.45,357.06 283.85,357.20 292.25,357.06 300.65,357.13 309.05,357.08 317.45,357.04 325.85,357.16 334.25,357.06 342.65,357.13 351.05,357.15 359.45,357.07 367.85,357.11 376.25,357.06 384.65,357.11 393.05,357.20 401.45,356.94 409.85,356.99 418.25,357.04 426.65,357.12 435.05,357.11 443.45,357.06 451.85,357.14 460.25,356.98 468.65,357.09 477.05,357.16 485.45,357.04 493.85,357.03 502.25,357.05 510.65,357.08 519.05,357.01 527.45,357.09 535.85,357.00 544.25,357.09 552.65,357.09 561.05,357.03 569.45,357.02 577.85,357.11 586.25,357.14 594.65,357.04 603.05,357.06 611.45,357.02 619.85,357.17 628.25,357.00 636.65,357.02 645.05,357.09 653.45,357.01 661.85,356.98 670.25,357.11 678.65,357.20 687.05,357.23 695.45,357.02 703.85,357.10 712.25,356.90 720.65,357.15 729.05,357.04 737.45,357.11 745.85,357.10 754.25,357.03 762.65,357.11 771.05,357.10 779.45,197.12 787.85,325.21 796.25,357.08 804.65,357.03 813.05,357.07 821.45,357.12 829.85,339.14 838.25,245.15 846.65,357.01 855.05,272.96 863.45,339.67 871.85,356.93 880.25,346.90 888.65,212.15 897.05,243.64 905.45,160.25 913.85,162.66 922.25,145.04 930.65,145.36 939.05,145.20 947.45,145.30" fill="none" stroke="#1263ac" stroke-width="2.5" />
+<circle cx="90.65" cy="145.21" r="2.35" fill="#1263ac"><title>36 · 4103 ms · PA4 545.61 · PB0 1.80</title></circle>
+<circle cx="99.05" cy="145.32" r="2.35" fill="#1263ac"><title>37 · 4203 ms · PA4 545.33 · PB0 1.64</title></circle>
+<circle cx="107.45" cy="145.23" r="2.35" fill="#1263ac"><title>38 · 4303 ms · PA4 545.56 · PB0 1.63</title></circle>
+<circle cx="115.85" cy="145.17" r="2.35" fill="#1263ac"><title>39 · 4403 ms · PA4 545.72 · PB0 1.73</title></circle>
+<circle cx="124.25" cy="145.09" r="2.35" fill="#1263ac"><title>40 · 4503 ms · PA4 545.93 · PB0 1.65</title></circle>
+<circle cx="132.65" cy="144.97" r="2.35" fill="#1263ac"><title>41 · 4603 ms · PA4 546.22 · PB0 1.63</title></circle>
+<circle cx="141.05" cy="145.24" r="2.35" fill="#1263ac"><title>42 · 4703 ms · PA4 545.55 · PB0 1.68</title></circle>
+<circle cx="149.45" cy="145.18" r="2.35" fill="#1263ac"><title>43 · 4803 ms · PA4 545.69 · PB0 1.74</title></circle>
+<circle cx="157.85" cy="145.10" r="2.35" fill="#1263ac"><title>44 · 4903 ms · PA4 545.90 · PB0 1.94</title></circle>
+<circle cx="166.25" cy="144.92" r="2.35" fill="#1263ac"><title>45 · 5003 ms · PA4 546.35 · PB0 1.80</title></circle>
+<circle cx="174.65" cy="145.17" r="2.35" fill="#1263ac"><title>46 · 5103 ms · PA4 545.71 · PB0 1.86</title></circle>
+<circle cx="183.05" cy="145.16" r="2.35" fill="#1263ac"><title>47 · 5203 ms · PA4 545.74 · PB0 1.65</title></circle>
+<circle cx="191.45" cy="145.25" r="2.35" fill="#1263ac"><title>48 · 5303 ms · PA4 545.52 · PB0 1.72</title></circle>
+<circle cx="199.85" cy="145.16" r="2.35" fill="#1263ac"><title>49 · 5403 ms · PA4 545.75 · PB0 1.83</title></circle>
+<circle cx="208.25" cy="144.96" r="2.35" fill="#1263ac"><title>50 · 5503 ms · PA4 546.25 · PB0 1.72</title></circle>
+<circle cx="216.65" cy="145.25" r="2.35" fill="#1263ac"><title>51 · 5603 ms · PA4 545.52 · PB0 1.74</title></circle>
+<circle cx="225.05" cy="145.15" r="2.35" fill="#1263ac"><title>52 · 5703 ms · PA4 545.76 · PB0 1.78</title></circle>
+<circle cx="233.45" cy="145.06" r="2.35" fill="#1263ac"><title>53 · 5803 ms · PA4 545.99 · PB0 1.71</title></circle>
+<circle cx="241.85" cy="145.16" r="2.35" fill="#1263ac"><title>54 · 5903 ms · PA4 545.75 · PB0 1.75</title></circle>
+<circle cx="250.25" cy="145.13" r="2.35" fill="#1263ac"><title>55 · 6003 ms · PA4 545.81 · PB0 1.61</title></circle>
+<circle cx="258.65" cy="145.14" r="2.35" fill="#1263ac"><title>56 · 6103 ms · PA4 545.79 · PB0 1.62</title></circle>
+<circle cx="267.05" cy="191.11" r="2.35" fill="#1263ac"><title>57 · 6203 ms · PA4 427.93 · PB0 1.66</title></circle>
+<circle cx="275.45" cy="357.06" r="2.35" fill="#1263ac"><title>58 · 6303 ms · PA4 2.42 · PB0 1.61</title></circle>
+<circle cx="283.85" cy="357.20" r="2.35" fill="#1263ac"><title>59 · 6403 ms · PA4 2.05 · PB0 1.59</title></circle>
+<circle cx="292.25" cy="357.06" r="2.35" fill="#1263ac"><title>60 · 6503 ms · PA4 2.42 · PB0 1.64</title></circle>
+<circle cx="300.65" cy="357.13" r="2.35" fill="#1263ac"><title>61 · 6603 ms · PA4 2.24 · PB0 1.75</title></circle>
+<circle cx="309.05" cy="357.08" r="2.35" fill="#1263ac"><title>62 · 6703 ms · PA4 2.36 · PB0 1.78</title></circle>
+<circle cx="317.45" cy="357.04" r="2.35" fill="#1263ac"><title>63 · 6803 ms · PA4 2.47 · PB0 1.70</title></circle>
+<circle cx="325.85" cy="357.16" r="2.35" fill="#1263ac"><title>64 · 6903 ms · PA4 2.16 · PB0 1.53</title></circle>
+<circle cx="334.25" cy="357.06" r="2.35" fill="#1263ac"><title>65 · 7003 ms · PA4 2.41 · PB0 1.69</title></circle>
+<circle cx="342.65" cy="357.13" r="2.35" fill="#1263ac"><title>66 · 7103 ms · PA4 2.24 · PB0 1.61</title></circle>
+<circle cx="351.05" cy="357.15" r="2.35" fill="#1263ac"><title>67 · 7203 ms · PA4 2.18 · PB0 1.69</title></circle>
+<circle cx="359.45" cy="357.07" r="2.35" fill="#1263ac"><title>68 · 7303 ms · PA4 2.39 · PB0 1.62</title></circle>
+<circle cx="367.85" cy="357.11" r="2.35" fill="#1263ac"><title>69 · 7403 ms · PA4 2.29 · PB0 1.45</title></circle>
+<circle cx="376.25" cy="357.06" r="2.35" fill="#1263ac"><title>70 · 7503 ms · PA4 2.40 · PB0 1.71</title></circle>
+<circle cx="384.65" cy="357.11" r="2.35" fill="#1263ac"><title>71 · 7603 ms · PA4 2.27 · PB0 1.50</title></circle>
+<circle cx="393.05" cy="357.20" r="2.35" fill="#1263ac"><title>72 · 7703 ms · PA4 2.06 · PB0 1.59</title></circle>
+<circle cx="401.45" cy="356.94" r="2.35" fill="#1263ac"><title>73 · 7803 ms · PA4 2.72 · PB0 1.77</title></circle>
+<circle cx="409.85" cy="356.99" r="2.35" fill="#1263ac"><title>74 · 7903 ms · PA4 2.59 · PB0 1.46</title></circle>
+<circle cx="418.25" cy="357.04" r="2.35" fill="#1263ac"><title>75 · 8003 ms · PA4 2.47 · PB0 1.64</title></circle>
+<circle cx="426.65" cy="357.12" r="2.35" fill="#1263ac"><title>76 · 8103 ms · PA4 2.26 · PB0 1.74</title></circle>
+<circle cx="435.05" cy="357.11" r="2.35" fill="#1263ac"><title>77 · 8203 ms · PA4 2.28 · PB0 1.53</title></circle>
+<circle cx="443.45" cy="357.06" r="2.35" fill="#1263ac"><title>78 · 8303 ms · PA4 2.40 · PB0 1.54</title></circle>
+<circle cx="451.85" cy="357.14" r="2.35" fill="#1263ac"><title>79 · 8403 ms · PA4 2.21 · PB0 1.80</title></circle>
+<circle cx="460.25" cy="356.98" r="2.35" fill="#1263ac"><title>80 · 8503 ms · PA4 2.61 · PB0 1.82</title></circle>
+<circle cx="468.65" cy="357.09" r="2.35" fill="#1263ac"><title>81 · 8603 ms · PA4 2.34 · PB0 1.61</title></circle>
+<circle cx="477.05" cy="357.16" r="2.35" fill="#1263ac"><title>82 · 8703 ms · PA4 2.16 · PB0 1.65</title></circle>
+<circle cx="485.45" cy="357.04" r="2.35" fill="#1263ac"><title>83 · 8803 ms · PA4 2.46 · PB0 1.83</title></circle>
+<circle cx="493.85" cy="357.03" r="2.35" fill="#1263ac"><title>84 · 8903 ms · PA4 2.48 · PB0 1.46</title></circle>
+<circle cx="502.25" cy="357.05" r="2.35" fill="#1263ac"><title>85 · 9003 ms · PA4 2.43 · PB0 1.76</title></circle>
+<circle cx="510.65" cy="357.08" r="2.35" fill="#1263ac"><title>86 · 9103 ms · PA4 2.36 · PB0 1.57</title></circle>
+<circle cx="519.05" cy="357.01" r="2.35" fill="#1263ac"><title>87 · 9203 ms · PA4 2.55 · PB0 1.68</title></circle>
+<circle cx="527.45" cy="357.09" r="2.35" fill="#1263ac"><title>88 · 9303 ms · PA4 2.33 · PB0 1.61</title></circle>
+<circle cx="535.85" cy="357.00" r="2.35" fill="#1263ac"><title>89 · 9403 ms · PA4 2.56 · PB0 1.69</title></circle>
+<circle cx="544.25" cy="357.09" r="2.35" fill="#1263ac"><title>90 · 9503 ms · PA4 2.34 · PB0 1.63</title></circle>
+<circle cx="552.65" cy="357.09" r="2.35" fill="#1263ac"><title>91 · 9603 ms · PA4 2.33 · PB0 1.58</title></circle>
+<circle cx="561.05" cy="357.03" r="2.35" fill="#1263ac"><title>92 · 9703 ms · PA4 2.49 · PB0 1.56</title></circle>
+<circle cx="569.45" cy="357.02" r="2.35" fill="#1263ac"><title>93 · 9803 ms · PA4 2.50 · PB0 1.68</title></circle>
+<circle cx="577.85" cy="357.11" r="2.35" fill="#1263ac"><title>94 · 9903 ms · PA4 2.28 · PB0 1.61</title></circle>
+<circle cx="586.25" cy="357.14" r="2.35" fill="#1263ac"><title>95 · 10003 ms · PA4 2.20 · PB0 1.67</title></circle>
+<circle cx="594.65" cy="357.04" r="2.35" fill="#1263ac"><title>96 · 10103 ms · PA4 2.45 · PB0 1.56</title></circle>
+<circle cx="603.05" cy="357.06" r="2.35" fill="#1263ac"><title>97 · 10203 ms · PA4 2.41 · PB0 1.54</title></circle>
+<circle cx="611.45" cy="357.02" r="2.35" fill="#1263ac"><title>98 · 10303 ms · PA4 2.52 · PB0 1.61</title></circle>
+<circle cx="619.85" cy="357.17" r="2.35" fill="#1263ac"><title>99 · 10403 ms · PA4 2.13 · PB0 1.86</title></circle>
+<circle cx="628.25" cy="357.00" r="2.35" fill="#1263ac"><title>100 · 10503 ms · PA4 2.57 · PB0 1.65</title></circle>
+<circle cx="636.65" cy="357.02" r="2.35" fill="#1263ac"><title>101 · 10603 ms · PA4 2.51 · PB0 1.67</title></circle>
+<circle cx="645.05" cy="357.09" r="2.35" fill="#1263ac"><title>102 · 10703 ms · PA4 2.34 · PB0 1.61</title></circle>
+<circle cx="653.45" cy="357.01" r="2.35" fill="#1263ac"><title>103 · 10803 ms · PA4 2.55 · PB0 1.58</title></circle>
+<circle cx="661.85" cy="356.98" r="2.35" fill="#1263ac"><title>104 · 10903 ms · PA4 2.62 · PB0 1.77</title></circle>
+<circle cx="670.25" cy="357.11" r="2.35" fill="#1263ac"><title>105 · 11003 ms · PA4 2.28 · PB0 1.61</title></circle>
+<circle cx="678.65" cy="357.20" r="2.35" fill="#1263ac"><title>106 · 11103 ms · PA4 2.05 · PB0 1.72</title></circle>
+<circle cx="687.05" cy="357.23" r="2.35" fill="#1263ac"><title>107 · 11203 ms · PA4 1.97 · PB0 1.61</title></circle>
+<circle cx="695.45" cy="357.02" r="2.35" fill="#1263ac"><title>108 · 11303 ms · PA4 2.51 · PB0 1.58</title></circle>
+<circle cx="703.85" cy="357.10" r="2.35" fill="#1263ac"><title>109 · 11403 ms · PA4 2.30 · PB0 1.64</title></circle>
+<circle cx="712.25" cy="356.90" r="2.35" fill="#1263ac"><title>110 · 11503 ms · PA4 2.81 · PB0 1.74</title></circle>
+<circle cx="720.65" cy="357.15" r="2.35" fill="#1263ac"><title>111 · 11603 ms · PA4 2.17 · PB0 1.67</title></circle>
+<circle cx="729.05" cy="357.04" r="2.35" fill="#1263ac"><title>112 · 11703 ms · PA4 2.46 · PB0 1.70</title></circle>
+<circle cx="737.45" cy="357.11" r="2.35" fill="#1263ac"><title>113 · 11803 ms · PA4 2.28 · PB0 1.57</title></circle>
+<circle cx="745.85" cy="357.10" r="2.35" fill="#1263ac"><title>114 · 11903 ms · PA4 2.32 · PB0 1.78</title></circle>
+<circle cx="754.25" cy="357.03" r="2.35" fill="#1263ac"><title>115 · 12003 ms · PA4 2.49 · PB0 1.46</title></circle>
+<circle cx="762.65" cy="357.11" r="2.35" fill="#1263ac"><title>116 · 12103 ms · PA4 2.28 · PB0 1.70</title></circle>
+<circle cx="771.05" cy="357.10" r="2.35" fill="#1263ac"><title>117 · 12203 ms · PA4 2.31 · PB0 1.72</title></circle>
+<circle cx="779.45" cy="197.12" r="2.35" fill="#1263ac"><title>118 · 12303 ms · PA4 412.51 · PB0 1.74</title></circle>
+<circle cx="787.85" cy="325.21" r="2.35" fill="#1263ac"><title>119 · 12403 ms · PA4 84.08 · PB0 1.78</title></circle>
+<circle cx="796.25" cy="357.08" r="2.35" fill="#1263ac"><title>120 · 12503 ms · PA4 2.35 · PB0 1.62</title></circle>
+<circle cx="804.65" cy="357.03" r="2.35" fill="#1263ac"><title>121 · 12603 ms · PA4 2.49 · PB0 1.62</title></circle>
+<circle cx="813.05" cy="357.07" r="2.35" fill="#1263ac"><title>122 · 12703 ms · PA4 2.38 · PB0 1.65</title></circle>
+<circle cx="821.45" cy="357.12" r="2.35" fill="#1263ac"><title>123 · 12803 ms · PA4 2.26 · PB0 1.74</title></circle>
+<circle cx="829.85" cy="339.14" r="2.35" fill="#1263ac"><title>124 · 12903 ms · PA4 48.37 · PB0 1.84</title></circle>
+<circle cx="838.25" cy="245.15" r="2.35" fill="#1263ac"><title>125 · 13003 ms · PA4 289.36 · PB0 1.81</title></circle>
+<circle cx="846.65" cy="357.01" r="2.35" fill="#1263ac"><title>126 · 13103 ms · PA4 2.53 · PB0 1.70</title></circle>
+<circle cx="855.05" cy="272.96" r="2.35" fill="#1263ac"><title>127 · 13203 ms · PA4 218.05 · PB0 1.82</title></circle>
+<circle cx="863.45" cy="339.67" r="2.35" fill="#1263ac"><title>128 · 13303 ms · PA4 47.01 · PB0 1.67</title></circle>
+<circle cx="871.85" cy="356.93" r="2.35" fill="#1263ac"><title>129 · 13403 ms · PA4 2.74 · PB0 1.73</title></circle>
+<circle cx="880.25" cy="346.90" r="2.35" fill="#1263ac"><title>130 · 13503 ms · PA4 28.45 · PB0 1.56</title></circle>
+<circle cx="888.65" cy="212.15" r="2.35" fill="#1263ac"><title>131 · 13603 ms · PA4 373.98 · PB0 1.72</title></circle>
+<circle cx="897.05" cy="243.64" r="2.35" fill="#1263ac"><title>132 · 13703 ms · PA4 293.24 · PB0 1.72</title></circle>
+<circle cx="905.45" cy="160.25" r="2.35" fill="#1263ac"><title>133 · 13803 ms · PA4 507.04 · PB0 1.80</title></circle>
+<circle cx="913.85" cy="162.66" r="2.35" fill="#1263ac"><title>134 · 13903 ms · PA4 500.88 · PB0 1.66</title></circle>
+<circle cx="922.25" cy="145.04" r="2.35" fill="#1263ac"><title>135 · 14003 ms · PA4 546.05 · PB0 1.75</title></circle>
+<circle cx="930.65" cy="145.36" r="2.35" fill="#1263ac"><title>136 · 14103 ms · PA4 545.23 · PB0 1.60</title></circle>
+<circle cx="939.05" cy="145.20" r="2.35" fill="#1263ac"><title>137 · 14203 ms · PA4 545.65 · PB0 1.84</title></circle>
+<circle cx="947.45" cy="145.30" r="2.35" fill="#1263ac"><title>138 · 14303 ms · PA4 545.39 · PB0 1.54</title></circle>
+<polyline points="90.65,357.30 99.05,357.36 107.45,357.36 115.85,357.33 124.25,357.36 132.65,357.36 141.05,357.34 149.45,357.32 157.85,357.24 166.25,357.30 174.65,357.27 183.05,357.36 191.45,357.33 199.85,357.29 208.25,357.33 216.65,357.32 225.05,357.31 233.45,357.33 241.85,357.32 250.25,357.37 258.65,357.37 267.05,357.35 275.45,357.37 283.85,357.38 292.25,357.36 300.65,357.32 309.05,357.31 317.45,357.34 325.85,357.40 334.25,357.34 342.65,357.37 351.05,357.34 359.45,357.37 367.85,357.43 376.25,357.33 384.65,357.42 393.05,357.38 401.45,357.31 409.85,357.43 418.25,357.36 426.65,357.32 435.05,357.40 443.45,357.40 451.85,357.30 460.25,357.29 468.65,357.37 477.05,357.36 485.45,357.29 493.85,357.43 502.25,357.31 510.65,357.39 519.05,357.34 527.45,357.37 535.85,357.34 544.25,357.36 552.65,357.38 561.05,357.39 569.45,357.34 577.85,357.37 586.25,357.35 594.65,357.39 603.05,357.40 611.45,357.37 619.85,357.27 628.25,357.36 636.65,357.35 645.05,357.37 653.45,357.38 661.85,357.31 670.25,357.37 678.65,357.33 687.05,357.37 695.45,357.38 703.85,357.36 712.25,357.32 720.65,357.35 729.05,357.34 737.45,357.39 745.85,357.31 754.25,357.43 762.65,357.34 771.05,357.33 779.45,357.32 787.85,357.31 796.25,357.37 804.65,357.37 813.05,357.36 821.45,357.32 829.85,357.28 838.25,357.29 846.65,357.34 855.05,357.29 863.45,357.35 871.85,357.33 880.25,357.39 888.65,357.33 897.05,357.33 905.45,357.30 913.85,357.35 922.25,357.32 930.65,357.38 939.05,357.28 947.45,357.40" fill="none" stroke="#c95a18" stroke-width="2.5" stroke-dasharray="5 5"/>
+<text x="98" y="198" class="label">평균 545.78</text>
+<text x="522" y="228" class="label" text-anchor="middle">전단이 영점 부근에 머문 60개 구간</text>
+<text x="522" y="256" text-anchor="middle">평균 2.37카운트  ·  약 6초</text>
+<text x="964" y="104" text-anchor="end" class="label">끝 4건 평균 545.58</text>
+<text x="38" y="432" class="axis">B1 전압계 표시 3.2 V의 측정 시각은 미기록이다. 그래프는 STM32가 보낸 ADC 값만 나타낸다.</text>
+</svg>
