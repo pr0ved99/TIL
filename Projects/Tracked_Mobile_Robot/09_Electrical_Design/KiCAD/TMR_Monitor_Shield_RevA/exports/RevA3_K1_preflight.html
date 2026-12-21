@@ -36,6 +36,12 @@ section p{margin:4px 0}
 .ports{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .ports div{flex:1 1 210px;text-align:center;padding:6px 4px;background:white;border:1px solid #d9bdd7;border-bottom:4px solid #853772;border-radius:5px}
 .junction p{font-size:14px}
+.branch{border-collapse:collapse;width:100%;margin:9px 0;font-size:15px;text-align:left}
+.branch th,.branch td{border:1px solid #cdd9e2;padding:7px 9px}
+.branch th{background:#163246;color:white;text-align:center;width:5.1em}
+.branch tr:nth-child(2) th{background:#853772}
+.branch tr:nth-child(2) td{background:#faf1f8}
+.branch td:last-child{font-weight:700}
 footer{margin-top:14px;border-top:1px solid #d1dde4;padding-top:12px;font-size:14px}
 a{color:#00625c;text-underline-offset:3px}
 footer a{display:inline-block;margin:4px 15px 0 0}
@@ -62,6 +68,7 @@ footer a{display:inline-block;margin:4px 15px 0 0}
   button{padding:2px 6px}
   h1{font-size:21px}h2{font-size:16px}
   .path{padding:4px 7px;margin:4px 0}
+  .branch{font-size:14px}.branch th,.branch td{padding:5px}
   button[aria-pressed=false],footer a,.switch{display:none}
   aside,.junction,.bench,footer{margin:5px 0;padding:5px 10px}
   .bench p,.junction p,footer{font-size:13px}
@@ -73,11 +80,11 @@ footer a{display:inline-block;margin:4px 15px 0 0}
 <main>
 <div id="mount">
 <header>
-<div><small>REV A.3　/　1호　/　C-9f · C-9g　/　PRT-08808</small>
-<h1>모터 사이 보호기판과 오른쪽 모터 아래 와고</h1></div>
+<div><small>REV A.3　/　1호　/　C-9f ~ C-9h　/　WAGO 221-413</small>
+<h1>보호기판 위치와 K1 후단 와고 배선 계획</h1></div>
 <a class="switch" href="#wiring">C-9e · 양면 납땜 위치도 →</a>
 </header>
-<aside><b>12/22 배치 완료 · 무전원 검사</b>　S0 잠금 · S1 OFF · 배터리와 알람, USB, 외부 전원 분리 · 소등과 잔류 0 V 확인. J7·J8 플러그를 쉴드에서 빼 두고 선 끝은 한 가닥씩 따로 절연해.</aside>
+<aside><b>12/22 기구 배치 완료 · 배선은 계획 단계</b>　S0 잠금 · S1 OFF · 배터리와 알람, USB, 외부 전원 분리 · 소등과 잔류 0 V 확인. J7·J8 플러그와 선 끝은 분리·절연 상태로 유지해.</aside>
 <article>
 <figure>
 <a class="site" href="../../../../assets/photos/power_bringup/2026-12-01_s1_sense_protection_mockup.jpg">
@@ -90,28 +97,30 @@ footer a{display:inline-block;margin:4px 15px 0 0}
 <div>
 <section>
 <h2 class="a">① 보호저항 기판 · 세 구멍 중 중앙</h2>
-<p>두 모터 사이 중앙에 배치했어. 고정·간섭 이상 없음으로 확인했어. 배선할 때 납땜부를 당기지 않도록 하고 S1을 조작할 공간을 유지해.</p>
+<p>두 모터 사이 중앙에 배치했어. 전단 B1과 후단 H1은 각각 별도의 2.2 kΩ 보호저항을 거쳐 쉴드로 이어져.</p>
 </section>
 <section>
-<h2 class="b">② WAGO 221-413 · 사진 오른쪽 모터 바로 아래</h2>
-<p>와고도 배치 후 고정·간섭 이상이 없었어. 두 감지선은 아래 연결 예정 위치까지 길이 여유가 있어.</p>
-<div class="path">B1 · J7 전단　→　S1 뒤 양극 버스바 자리</div>
-<div class="path b">H1 · J8 후단　→　② 와고 자리 · K1 87번 쪽</div>
-<p><strong>와고 세 자리는 같은 후단 양극이야. J7 전단과 접지선은 넣지 마.</strong></p>
+<h2 class="b">② 오른쪽 모터 바로 아래 · 와고 3칸</h2>
+<p>실제 장착 방향 기준이야. MDD10A B+ 단자에 물린 기존 선은 그대로 두고 와고 쪽에서 길이를 줄이는 계획이야.</p>
+<table class="branch" aria-label="C-9h 후단 양극 배선 계획 · 장착 방향 기준">
+<tbody>
+<tr><th scope="row">위</th><td>MDD10A B+</td><td>기존 B+선 유지</td></tr>
+<tr><th scope="row">가운데</th><td>H1 · J8 후단 감지</td><td>22 AWG</td></tr>
+<tr><th scope="row">아래</th><td>K1 87번</td><td>새 12 AWG</td></tr>
+</tbody>
+</table>
+<p>모터 전원은 아래칸에서 위칸으로 이어지고, 가운데 선은 같은 지점의 전압을 읽어.</p>
+<div class="path">별도 경로　B1 · J7 전단 ↔ S1 뒤 양극 버스바</div>
+<p><strong>와고 세 칸은 내부에서 연결돼 있어. B1이나 접지선을 넣지 마.</strong></p>
 </section>
 <section>
-<h2>C-9g · 12/22 무전원 검사 통과</h2>
-<p>같은 차체 판의 노출 금속 두 곳이 서로 도통했어. 그 판과 각 입력 사이의 UT210E 표시는 다음과 같아.</p>
-<div class="ports">
-<div>차체 판 ↔ B1 전단<br><b>OL</b></div>
-<div>차체 판 ↔ H1 후단<br><b>OL</b></div>
-</div>
-<p>현재 배치에서 두 입력 모두 판과의 도통이 검출되지 않았어. 차체 판과 배터리 음극의 연결 여부는 확인하지 않았어.</p>
+<h2>분기 전 기록 · C-9f / C-9g</h2>
+<p>고정·간섭과 감지선 길이 이상 없음. 차체 판 두 곳은 도통, 판과 B1 사이는 OL, 판과 H1 사이도 OL이었어. 새 배선은 아직 검사하지 않았어.</p>
 </section>
 </div>
 </article>
 <footer>
-<p><strong>기존 주전선 절단, 새 구멍 가공, 버스바·와고 연결과 통전은 보류.</strong> 저항 앞쪽에서 단락되면 2.2 kΩ이 전류를 제한하지 못해. 기판의 전선 고정과 와고 몸체 고정은 별도로 확인해.</p>
+<p><strong>절단·접속·통전 전 확인</strong>　기존 B+선이 위칸까지 당김 없이 닿는지 먼저 봐. 87번의 기존 선과 단자를 새 선으로 교체할 방법과 압착 조건은 미확정이야. 87번에 잘린 선을 연결한 채 남기지 마. 감지선의 저항 앞 단락에는 2.2 kΩ이 전류를 제한하지 못해.</p>
 <a href="https://www.sparkfun.com/protoboard-square-1-single-sided.html">SparkFun · 고정홀 사양</a>
 <a href="https://www.wago.com/us/221-handling-instructions">WAGO · 레버 동작</a>
 <a href="https://www.fluke.com/en-us/learn/blog/digital-multimeters/how-to-measure-resistance">무전원 저항 측정</a>
@@ -122,10 +131,10 @@ footer a{display:inline-block;margin:4px 15px 0 0}
 <header>
 <div><small>REV A.3　/　1호　/　C-9e　/　PRT-08808</small>
 <h1>보호기판 위쪽 두 곳에 22 AWG 감지선 연결</h1></div>
-<a class="switch" href="#mount">C-9f · 차체 고정 위치 →</a>
+<a class="switch" href="#mount">차체 위치와 와고 배선 계획 →</a>
 <strong>무전원 · 차체와 쉴드에서 분리</strong>
 </header>
-<aside><b>B1과 H1은 각각 독립된 선을 써.</b> 두 점을 이으면 K1을 우회할 수 있어. 전원과 USB는 모두 분리하고 J7·J8 플러그는 쉴드에서 빼 둬. 차체와 LTC3780(마지막 설정 17.91 V)은 연결하지 마. 기존 12 AWG 선과 B9·H9는 그대로 둬.</aside>
+<aside><b>B1과 H1은 각각 독립된 선을 써.</b> 두 점을 이으면 K1을 우회할 수 있어. 전원과 USB는 모두 분리하고 J7·J8 플러그는 쉴드에서 빼 둬. 차체와 LTC3780(마지막 설정 17.91 V)은 연결하지 마. 이 단계에서는 기존 주전선과 B9·H9를 그대로 둬.</aside>
 <article>
 <figure>
 <h2>큰 고정 구멍을 위로</h2>
@@ -164,13 +173,8 @@ footer a{display:inline-block;margin:4px 15px 0 0}
 <p>예상과 다르면 그 자리에서 멈춰. 확인한 끝은 각각 다시 절연해. J7·J8의 1번 접지선 두 가닥은 따로 절연한 상태를 유지해.</p>
 </div>
 <div class="junction">
-<h2 class="b">나중에 검토할 후단 분기　·　WAGO 221-413　·　여분 선 3가닥 삽입 통과</h2>
-<div class="ports" aria-label="같은 후단 양극에 연결되는 세 자리의 배정 예시">
-<div>K1 87번에서<br><b>새 12 AWG</b></div>
-<div>보호기판 H1으로<br><b>22 AWG</b></div>
-<div>MDD10A B+로<br><b>새 12 AWG</b></div>
-</div>
-<p><strong>세 자리는 전기적으로 한 점이야. B1과 접지선은 넣지 마.</strong> 여분 12 AWG의 외경 4.5 mm는 K1 단자 피복 허용 범위에 들어가. 새 양끝의 연결 방법은 검토 중이야.</p>
+<h2 class="b"><a href="#mount">C-9h · 와고의 위·가운데·아래 배선 계획 보기 →</a></h2>
+<p>가운데 칸은 H1 후단 감지선 전용이야. 새 12 AWG는 K1 87번과 와고 아래칸 사이에만 쓰고 위칸에는 기존 MDD10A B+선을 쓸 계획이야. <strong>세 자리가 내부에서 이어지므로 B1과 접지선은 넣지 마.</strong></p>
 </div>
 <footer>
 <p><b>12/22 가배치 통과</b>　B1 약 15 cm, H1 약 3 cm는 예전 경로 참고값이야. 실제 경로와 양끝 작업 여유를 반영해. <strong>저항 앞쪽의 단락에는 2.2 kΩ이 전류를 제한하지 못해.</strong> 주전선 절단·추가 압착·차체 연결·통전은 보류해.</p>
