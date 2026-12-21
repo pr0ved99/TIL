@@ -28,14 +28,14 @@ footer{font-size:14px;margin-top:8px}a{color:#08645c}
 <aside><b>전원·USB·차체·쉴드는 분리해 둬.</b>　저항 장착 후 B1–B9와 H1–H9가 각각 약 2.19 kΩ이고 B1–H1과 B9–H9가 모두 OL일 때만 진행해. 이미 확인한 항목은 생략해.</aside>
 <article>
 <figure>
-<h2>① 저항 몸체가 보이는 면에서 선 넣기</h2>
-<svg id="front" viewBox="0 0 450 472" role="img" aria-label="부품면 맨 아래 왼쪽에서 두 번째 H9가 J8, 오른쪽에서 두 번째 B9가 J7"></svg>
+<h2>① 금속 링이 없는 면에서 선 넣기</h2>
+<svg id="front" viewBox="0 0 450 472" role="img" aria-label="금속 링이 없는 면 맨 아래 왼쪽에서 두 번째 H9가 J8, 오른쪽에서 두 번째 B9가 J7"></svg>
 <figcaption>큰 구멍이 위야. 맨 아래 줄에서 양 끝에서 두 번째 구멍을 써.<br>왼쪽 H9에 J8 후단, 오른쪽 B9에 J7 전단 감지선을 넣어.</figcaption>
 </figure>
 <figure>
-<h2>② 큰 구멍을 위에 두고 좌우로 뒤집어 납땜</h2>
+<h2>② 좌우로 뒤집어 금속 링이 있는 면에 납땜</h2>
 <svg id="back" viewBox="0 0 450 472" role="img" aria-label="금속 링이 있는 면 왼쪽 B9에 J7, 오른쪽 H9에 J8 감지선 납땜"></svg>
-<figcaption>금속 링이 보이는 면의 왼쪽 B9, 오른쪽 H9만 납땜해.<br>위쪽 B1과 H1은 비워 두고 두 GND선은 각각 따로 둬.</figcaption>
+<figcaption>큰 구멍은 계속 위야. 왼쪽 B9, 오른쪽 H9만 납땜해.<br>위쪽 B1과 H1은 비워 두고 두 GND선은 각각 따로 둬.</figcaption>
 </figure>
 </article>
 <section><h2>③ 식은 뒤 금속 링이 보이는 면에서 무전원 검사</h2><b>저항 모드 Ω　·　검정 COM　·　빨강 VΩ</b></section>
@@ -44,7 +44,7 @@ footer{font-size:14px;margin-top:8px}a{color:#08645c}
 <tr><td>측정 위치</td><td>B1 ↔ B9</td><td>H1 ↔ H9</td><td>B1 ↔ H1</td><td>B9 ↔ H9</td></tr>
 <tr><td>예상</td><td>약 2.19 kΩ</td><td>약 2.19 kΩ</td><td>OL</td><td>OL</td></tr>
 </table>
-<footer>기존 저항은 위치를 바꾸지 마. 그림은 전선 자리만 강조했어. 선 구분이 불명확하거나 납이 이어지거나 측정값이 다르면 멈춰 줘.　<a href="RevA3_PRT08808_mount.html">저항 장착도</a></footer>
+<footer>1호는 저항 몸체도 금속 링 쪽에 있어. 저항 다리가 다른 패드에 닿거나 배선이 불확실하거나 측정값이 다르면 멈춰 줘.　<a href="RevA3_PRT08808_mount.html">최초 장착안</a></footer>
 </main>
 <script>
 function draw(side) {
@@ -66,7 +66,7 @@ function draw(side) {
       const ch=col==='B'?'J7':'J8';
       add('path',{d:'M'+cx+' 368v64',stroke:'#af3929','stroke-width':10,'data-harness':ch});
       text(cx,451,ch+' pin 2','#9e271d');
-      if(front){
+      if(!front){
         add('rect',{x:cx-21,y:174,width:42,height:100,rx:10,fill:'#dfeffa'});
         add('text',{x:cx,y:224,transform:'rotate(-90 '+cx+' 224)',fill:'#184165'},'2.2 kΩ');
       }
@@ -78,7 +78,7 @@ function draw(side) {
       if(channel && (row===1||row===9)){
         add('circle',{cx,cy,r:16,fill:row===9?'#ffda6b':'white','data-pad':name});
         text(cx,cy,name);
-      }else if(!(channel && row>=2 && row<=8)){
+      }else if(front || !(channel && row>=2 && row<=8)){
         if(!front)add('circle',{cx,cy,r:10,fill:'#8eb2a6'});
         add('circle',{cx,cy,r:5,fill:'#103b2e'});
       }
