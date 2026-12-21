@@ -1,0 +1,2 @@
+source,first_seq,last_seq,blocks,first_board_ms,last_board_ms,j7_min_v,j7_mean_v,j7_max_v,j8_min_v,j8_mean_v,j8_max_v,j7_minus_j8_min_mv,j7_minus_j8_mean_mv,j7_minus_j8_max_mv
+adc_k1_off_075320.log,1,295,295,603,30003,0.009657,0.013110,0.016724,0.008008,0.009572,0.010954,-0.589,3.538,7.479
