@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C-1c · PRT-08808 감지선 두 가닥 연결</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef2f5;color:#173142;font:16px/1.5 "Noto Sans CJK KR",sans-serif;letter-spacing:-.025em}
+main{max-width:1050px;background:white;border-radius:18px;margin:14px auto;padding:18px 26px}
+small{font-weight:700;color:#116961;letter-spacing:.03em}
+h1,h2,p,figure{margin:0}h1{font-size:24px}h2{font-size:18px}
+aside{background:#fff4e3;color:#763a08;border-left:4px solid #c76209;padding:9px 13px;margin:10px 0}
+article{display:grid;grid-template-columns:1fr 1fr;gap:18px;text-align:center}
+figure{border:1px solid #d8e2e6;padding:10px;border-radius:10px}
+svg{width:100%;max-height:355px;display:block}
+text{font-family:monospace;font-size:19px;font-weight:bold;text-anchor:middle;dominant-baseline:central}
+figcaption{font-size:15px}section{margin:12px 0 7px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+table{width:100%;border-collapse:collapse;text-align:center;font-weight:bold}
+td,th{border:1px solid #d8e2e6;padding:5px}th{background:#e6f5f2}
+footer{font-size:14px;margin-top:8px}a{color:#08645c}
+@media(max-width:700px){main{margin:0;padding:12px}article{grid-template-columns:1fr}body{font-size:14px}h1{font-size:21px}td,th{padding:4px 1px}}
+@page{size:A4 landscape;margin:9mm}
+@media print{*{print-color-adjust:exact}body,main{margin:0;padding:0;background:white;font-size:14px}article{grid-template-columns:1fr 1fr}svg{max-height:80mm}figure{padding:5px}aside,section{margin:6px 0}td,th{padding:3px}}
+</style>
+<main>
+<small>REV A3　/　C-1c　/　PRT-08808　·　감지선 연결</small>
+<h1>J7의 2번 감지선은 B9에, J8의 2번 감지선은 H9에</h1>
+<aside><b>전원·USB·차체·쉴드는 분리해 둬.</b>　저항 장착 후 B1–B9와 H1–H9가 각각 약 2.19 kΩ이고 B1–H1과 B9–H9가 모두 OL일 때만 진행해. 이미 확인한 항목은 생략해.</aside>
+<article>
+<figure>
+<h2>① 저항 몸체가 보이는 면에서 선 넣기</h2>
+<svg id="front" viewBox="0 0 450 472" role="img" aria-label="부품면 맨 아래 왼쪽에서 두 번째 H9가 J8, 오른쪽에서 두 번째 B9가 J7"></svg>
+<figcaption>큰 구멍이 위야. 맨 아래 줄에서 양 끝에서 두 번째 구멍을 써.<br>왼쪽 H9에 J8 후단, 오른쪽 B9에 J7 전단 감지선을 넣어.</figcaption>
+</figure>
+<figure>
+<h2>② 큰 구멍을 위에 두고 좌우로 뒤집어 납땜</h2>
+<svg id="back" viewBox="0 0 450 472" role="img" aria-label="금속 링이 있는 면 왼쪽 B9에 J7, 오른쪽 H9에 J8 감지선 납땜"></svg>
+<figcaption>금속 링이 보이는 면의 왼쪽 B9, 오른쪽 H9만 납땜해.<br>위쪽 B1과 H1은 비워 두고 두 GND선은 각각 따로 둬.</figcaption>
+</figure>
+</article>
+<section><h2>③ 식은 뒤 금속 링이 보이는 면에서 무전원 검사</h2><b>저항 모드 Ω　·　검정 COM　·　빨강 VΩ</b></section>
+<table>
+<tr><th>순서</th><th>01　J7 전단</th><th>02　J8 후단</th><th>03　위쪽</th><th>04　아래쪽</th></tr>
+<tr><td>측정 위치</td><td>B1 ↔ B9</td><td>H1 ↔ H9</td><td>B1 ↔ H1</td><td>B9 ↔ H9</td></tr>
+<tr><td>예상</td><td>약 2.19 kΩ</td><td>약 2.19 kΩ</td><td>OL</td><td>OL</td></tr>
+</table>
+<footer>기존 저항은 위치를 바꾸지 마. 그림은 전선 자리만 강조했어. 선 구분이 불명확하거나 납이 이어지거나 측정값이 다르면 멈춰 줘.　<a href="RevA3_PRT08808_mount.html">저항 장착도</a></footer>
+</main>
+<script>
+function draw(side) {
+  const svg=document.getElementById(side), front=side==='front';
+  function add(tag,attrs,txt=''){
+    const item=document.createElementNS(svg.namespaceURI,tag);
+    for(const [k,v] of Object.entries(attrs))item.setAttribute(k,v);
+    item.textContent=txt;
+    svg.append(item);
+  }
+  const text=(x,y,s,fill='#1c3648')=>add('text',{x,y,fill},s);
+  add('rect',{x:45,y:44,width:360,height:360,rx:26,fill:front?'#34755c':'#104e40'});
+  add('circle',{cx:225,cy:84,r:22,fill:'white'});
+  for(let i=0;i<9;i++){
+    const col=(front?'IHGFEDCBA':'ABCDEFGHI')[i],cx=81+i*36;
+    const channel='BH'.includes(col);
+    text(cx,22,col,channel?'#006650':'#607380');
+    if(channel){
+      const ch=col==='B'?'J7':'J8';
+      add('path',{d:'M'+cx+' 368v64',stroke:'#af3929','stroke-width':10,'data-harness':ch});
+      text(cx,451,ch+' pin 2','#9e271d');
+      if(front){
+        add('rect',{x:cx-21,y:174,width:42,height:100,rx:10,fill:'#dfeffa'});
+        add('text',{x:cx,y:224,transform:'rotate(-90 '+cx+' 224)',fill:'#184165'},'2.2 kΩ');
+      }
+    }
+    for(let row=1;row<=9;row++){
+      const cy=44+row*36,name=col+row;
+      if(i===0)for(const x of [21,429])text(x,cy,row);
+      if(['D1','E1','F1','E2'].includes(name))continue;
+      if(channel && (row===1||row===9)){
+        add('circle',{cx,cy,r:16,fill:row===9?'#ffda6b':'white','data-pad':name});
+        text(cx,cy,name);
+      }else if(!(channel && row>=2 && row<=8)){
+        if(!front)add('circle',{cx,cy,r:10,fill:'#8eb2a6'});
+        add('circle',{cx,cy,r:5,fill:'#103b2e'});
+      }
+    }
+  }
+}
+draw('front');
+draw('back');
+</script>
+</html>
