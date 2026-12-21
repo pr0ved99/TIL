@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="612" viewBox="0 0 1024 612" role="img" aria-labelledby="title desc">
+<title id="title">C-4 · 공통 입력 무전원 검사</title>
+<desc id="desc">보호기판 금속 링 면에서 B1과 H1을 임시 연결한다. 모듈에서 분리한 998Ω 선의 반대쪽은 B1에 둔다. J8 접지 끝은 따로 절연한다.</desc>
+<style>text{font:17px 'Noto Sans CJK KR',sans-serif;fill:#182f47} .title{font-size:27px;font-weight:bold}.accent{font-size:19px;font-weight:bold;fill:#086458}.bold{font-weight:bold}.pad{font-weight:bold;text-anchor:middle;dominant-baseline:central}.small{font-size:15px;fill:#384e66}</style>
+<rect width="1024" height="612" fill="white"/>
+<text x="36" y="47" class="title">C-4　전단과 후단에 같은 전압을 넣기 전</text>
+<text x="36" y="84" class="bold" style="fill:#9d2724">차체·LiPo·USB와 모듈 출력선 분리　/　잔류 전압 0 V 확인 후에만 배선</text>
+<rect x="36" y="109" width="414" height="462" rx="14" fill="#eef5f4"/>
+<text x="243" y="143" class="accent" text-anchor="middle">금속 링이 보이는 면 · 큰 구멍 위</text>
+<rect x="67" y="164" width="352" height="350" rx="22" fill="#18574b"/>
+<circle cx="243" cy="200" r="20" fill="#eef5f4"/>
+<circle cx="103" cy="199" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="103" cy="234" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="103" cy="269" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="103" cy="304" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="103" cy="339" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="103" cy="374" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="103" cy="409" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="103" cy="444" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="103" cy="479" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<path d="M138 199V479" stroke="#c5d7e2" stroke-width="5"/><rect x="121" y="286" width="34" height="106" rx="8" fill="#e5f5ff"/><text x="138" y="339" class="pad" transform="rotate(-90 138 339)">2.2 kΩ</text>
+<circle cx="138" cy="199" r="19" fill="#ffde86"/><text x="138" y="199" class="pad">B1</text>
+<circle cx="138" cy="479" r="19" fill="#eef5f4"/><text x="138" y="479" class="pad">B9</text>
+<circle cx="173" cy="199" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="173" cy="234" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="173" cy="269" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="173" cy="304" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="173" cy="339" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="173" cy="374" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="173" cy="409" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="173" cy="444" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="173" cy="479" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="208" cy="234" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="208" cy="269" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="208" cy="304" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="208" cy="339" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="208" cy="374" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="208" cy="409" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="208" cy="444" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="208" cy="479" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="243" cy="269" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="243" cy="304" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="243" cy="339" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="243" cy="374" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="243" cy="409" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="243" cy="444" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="243" cy="479" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="278" cy="234" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="278" cy="269" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="278" cy="304" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="278" cy="339" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="278" cy="374" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="278" cy="409" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="278" cy="444" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="278" cy="479" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="313" cy="199" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="313" cy="234" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="313" cy="269" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="313" cy="304" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="313" cy="339" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="313" cy="374" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="313" cy="409" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="313" cy="444" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="313" cy="479" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<path d="M348 199V479" stroke="#c5d7e2" stroke-width="5"/><rect x="331" y="286" width="34" height="106" rx="8" fill="#e5f5ff"/><text x="348" y="339" class="pad" transform="rotate(-90 348 339)">2.2 kΩ</text>
+<circle cx="348" cy="199" r="19" fill="#ffde86"/><text x="348" y="199" class="pad">H1</text>
+<circle cx="348" cy="479" r="19" fill="#eef5f4"/><text x="348" y="479" class="pad">H9</text>
+<circle cx="383" cy="199" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="383" cy="234" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="383" cy="269" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="383" cy="304" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="383" cy="339" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="383" cy="374" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="383" cy="409" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="383" cy="444" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<circle cx="383" cy="479" r="6" stroke="#aac9bd" stroke-width="2" fill="#103e36"/>
+<path d="M122 187L138 165H348L364 187" stroke="#f8bc30" fill="none" stroke-width="6" stroke-linejoin="round"/>
+<path d="M138 499V530M348 499V530" stroke="#ae4b35" stroke-width="4"/>
+<text x="138" y="546" class="pad">J7 2번</text><text x="348" y="546" class="pad">J8 2번</text>
+<text x="489" y="143" class="accent">임시 연결은 B1과 H1 사이 한 곳</text>
+<text x="489" y="180">H1에서 J8 접지선을 빼고 끝을 따로 절연해.</text>
+<text x="489" y="211">B1에 998 Ω 시험선을 유지하고 B1과 H1을 이어 줘.</text>
+<text x="489" y="242">B9와 H9는 그대로 둬. J9는 비워 둬.</text>
+<text x="489" y="296" class="accent">저항 측정　·　검정 COM은 쉴드 TP2</text>
+<path stroke="#b3c8cb" d="M489 313H984 M489 358H984 M489 403H984 M489 448H984"/>
+<text x="494" y="342">①　J7 1번 GND 자유단</text><text x="970" y="342" text-anchor="end" class="bold">약 0 Ω</text>
+<text x="494" y="387">②　H1</text><text x="970" y="387" text-anchor="end" class="bold">약 15.45 kΩ</text>
+<text x="494" y="432">③　998 Ω 시험선 자유단</text><text x="970" y="432" text-anchor="end" class="bold">약 16.45 kΩ</text>
+<text x="489" y="489" class="small">B1과 H1은 각각 TP2까지 30.9 kΩ으로 측정됐어.</text>
+<text x="489" y="516" class="small">두 경로가 병렬이면 약 15.45 kΩ이 예상돼.</text>
+<text x="489" y="557" class="bold" style="fill:#9d2724">벤치용 임시선은 차체 연결 전에 반드시 제거해.</text>
+</svg>
