@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RevA.3 1호 · K1 전단과 후단 구분</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef3f5;color:#163246;font:16px/1.55 "Noto Sans CJK KR",sans-serif;letter-spacing:-.02em;word-break:keep-all}
+main{max-width:1070px;margin:16px auto;padding:22px 28px;background:white;border-radius:18px}
+header,nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1,h2,p,figure{margin:0}h1{font-size:25px;letter-spacing:-.05em}h2{font-size:18px}
+small{color:#176a64;font-weight:700;letter-spacing:.07em}
+strong{color:#873713}header strong{padding:4px 10px;border:1px solid #edc69d;border-radius:5px}
+aside{padding:10px 14px;margin:14px 0;background:#fff5e7;border-left:4px solid #c65e10;color:#753408}
+article{display:grid;grid-template-columns:39% 1fr;gap:24px}
+figure{background:#f3f7f9;padding:12px;border-radius:12px;text-align:center}
+nav{justify-content:center;gap:4px;margin:8px 0}
+button{cursor:pointer;border:1px solid #bacdd4;border-radius:7px;background:white;padding:5px 12px;font:inherit;font-size:15px;color:inherit}
+button[aria-pressed=true]{background:#143648;color:white;border-color:#143648}
+svg{display:block;margin:auto;width:100%;max-height:273px}
+svg text{font:700 16px monospace;text-anchor:middle;dominant-baseline:central}
+figcaption{font-size:15px}
+section{padding:10px 0 12px;border-bottom:1px solid #d4dfe4}
+section:first-child{padding-top:0}
+section:last-child{border:0;padding-bottom:0}
+section p{margin:4px 0}
+.a,.b{color:#04557f;font-weight:bold}.b{color:#853772}
+.path{background:#e4f4fc;color:#074e75;font-weight:700;padding:6px 10px;border-radius:6px;margin:6px 0}
+.path.b{background:#faedf7;color:#792e67}
+footer{margin-top:14px;border-top:1px solid #d1dde4;padding-top:12px;font-size:14px}
+a{color:#00625c;text-underline-offset:3px}
+footer a{display:inline-block;margin:4px 15px 0 0}
+@media(max-width:780px){article{grid-template-columns:1fr;gap:14px}main{margin:0;padding:14px}body{font-size:15px}h1{font-size:22px}}
+@page{size:A4 landscape;margin:9mm}
+@media print{*{print-color-adjust:exact}body,main{margin:0;padding:0;background:white;font-size:14px}article{grid-template-columns:38% 1fr}svg{max-height:62mm}button[aria-pressed=false]{display:none}footer a{display:none}aside{margin:8px 0}}
+</style>
+<main>
+<header>
+<div><small>REV A.3　/　1호　/　C-9a　/　PRT-08808</small>
+<h1>K1 앞뒤의 전압을 따로 읽는 두 감지선</h1></div>
+<strong>무전원 가배치 전용</strong>
+</header>
+<aside><b>B1과 H1은 따로 둬.</b> 실차에서 두 점을 이으면 전류가 K1을 우회할 수 있어. 배터리·USB·외부 전원을 모두 분리하고 기존 주전선은 그대로 둬. 벤치용 LTC3780은 마지막 설정이 17.91 V였어. 실차에 연결하지 마.</aside>
+<article>
+<figure>
+<h2>큰 고정 구멍을 위로</h2>
+<nav aria-label="기판을 보는 면">
+<button type="button" aria-pressed="true" id="pads">금속 링이 있는 면</button>
+<button type="button" aria-pressed="false" id="plain">반대쪽 면</button>
+</nav>
+<svg id="map" viewBox="0 0 350 301" role="img" aria-label="보호기판 입력과 출력의 위치"></svg>
+<figcaption aria-live="polite"><b id="placement"></b><br>위쪽이 차체 쪽 입력, 아래쪽이 쉴드 쪽이야.<br>위치도는 저항 다리의 실제 행을 생략했어.</figcaption>
+</figure>
+<div>
+<section>
+<h2 class="a">전단　J7 · S1을 지난 양극 버스바</h2>
+<p>기존 K1 30번 공급측과 같은 전원선이야. 버스바의 빈 체결점이 후보야.</p>
+<div class="path">B1　→　2.2 kΩ　→　B9　→　J7 2번　→　PA4</div>
+</section>
+<section>
+<h2 class="b">후단　J8 · K1 87번에서 MDD10A B+로 가는 선</h2>
+<p>기존 12 AWG 직결선은 유지해. WAGO 221-413은 <b>세 자리가 모두 연결</b>돼 있어. 후단 양극 분기 전용 후보야. <strong>B1이나 접지선은 넣지 마.</strong></p>
+<div class="path b">H1　→　2.2 kΩ　→　H9　→　J8 2번　→　PB0</div>
+</section>
+<section>
+<h2>기준 전압　J7 1번 · J8 1번</h2>
+<p>두 핀은 쉴드에서 같은 GND야. 26 AWG 접지선은 221-413에 체결하지 말고 두 끝을 각각 절연해 둬. <strong>접지와 후단 양극을 한 단자에 넣으면 단락돼.</strong></p>
+</section>
+</div>
+</article>
+<footer>
+<p><b>가배치 범위</b>　18 AWG 구리 연선은 분기 후보야. 구멍에 걸리면 가닥을 줄이거나 구멍을 넓히지 마. 2.2 kΩ 앞쪽 전선의 단락 보호, 단자 규격과 고정은 별도로 확인해야 해. 절단·압착·납땜·통전은 보류해.</p>
+<a href="../../../../assets/photos/power_bringup/2026-12-01_s1_sense_protection_mockup.jpg">S1 위 종이 가배치 사진</a>
+<a href="../../../../assets/photos/power_bringup/2026-11-27_k1_power_wire_routes.jpg">기존 전력선 사진</a>
+<a href="RevA3_PRT08808_harness.html">기존 하네스 위치도</a>
+<a href="https://s3.us-east-2.amazonaws.com/buildingcontrolsgroup.media/downloads_1/221-413Datasheet.pdf#page=2">WAGO 221-413 · 2쪽</a>
+<a href="https://www.wago.com/us/221-handling-instructions">WAGO 레버 사용법</a>
+<a href="https://www.sparkfun.com/protoboard-square-1-single-sided.html">SparkFun 기판 설명</a>
+</footer>
+</main>
+<script>
+const board = document.getElementById("map");
+const pads = document.getElementById("pads");
+const plain = document.getElementById("plain");
+function draw(rings) {
+  pads.setAttribute("aria-pressed", String(rings));
+  plain.setAttribute("aria-pressed", String(!rings));
+  const order = rings ? "ABCDEFGHI" : "IHGFEDCBA";
+  const legend = "맨 위 양 끝에서 두 번째　왼쪽 " + order[1] + "1 · 오른쪽 " + order[7] + "1";
+  document.getElementById("placement").textContent = legend;
+  board.setAttribute("aria-label", legend);
+  board.replaceChildren();
+  function add(tag, attrs, text="") {
+    const element = document.createElementNS(board.namespaceURI, tag);
+    for (const [key,value] of Object.entries(attrs)) element.setAttribute(key,value);
+    element.textContent = text;
+    board.append(element);
+  }
+  add("rect",{x:35,y:24,width:280,height:276,rx:18,fill:rings?"#0c4538":"#497458"});
+  add("circle",{cx:175,cy:43,r:17,fill:"#f3f7f9"});
+  for (let i=0;i<9;i++) {
+    const col = order[i], x = 55 + i*30;
+    const selected = col==="B" || col==="H";
+    const ink = col==="B"?"#074e75":"#792e67";
+    const paper = col==="B"?"#bceaff":"#ffd2f4";
+    add("text",{x,y:11,fill:selected?ink:"#617881"},col);
+    if (selected) {
+      add("path",{d:"M"+x+" 58v208",stroke:paper,"stroke-width":2,"stroke-dasharray":"3 5"});
+      add("rect",{x:x-13,y:115,width:26,height:94,rx:5,fill:paper});
+      add("text",{x,y:162,fill:ink,transform:"rotate(-90 "+x+" 162)"},"2.2 kΩ");
+    }
+    for(let j=1;j<=9;j++) {
+      const y = 42 + (j-1)*30, name = col+j;
+      if(!i) add("text",{x:16,y,fill:"#445e73"},j);
+      if(["D1","E1","F1","E2"].includes(name)) continue;
+      if(selected && (j===1 || j===9)) {
+        add("circle",{cx:x,cy:y,r:16,fill:paper,stroke:"white","stroke-width":1.5});
+        add("text",{x,y,fill:ink,"data-pad":name},name);
+      } else if(!selected) {
+        add("circle",{cx:x,cy:y,r:5,fill:"#123b34",stroke:rings?"#afd0be":"#345645","stroke-width":rings?4:1});
+      }
+    }
+  }
+}
+pads.onclick = () => draw(true);
+plain.onclick = () => draw(false);
+draw(true);
+</script>
+</html>
