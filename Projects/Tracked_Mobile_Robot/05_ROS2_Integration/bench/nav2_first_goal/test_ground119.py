@@ -61,6 +61,66 @@ class TestGround119(unittest.TestCase):
             state.update(config)
         return log
 
+    def pivot(self):
+        log = self.profile()
+        log.update(ui=176, motion='D', liftedTurn=False, startPm=137,
+                   launch=[137, -137], powerAttempt='first')
+        for _, x in log['states']:
+            x.update(motion='D', launch=[137, -137], level=137 if x['index'] == 1 else 0,
+                     proposed=137 if x['phase'] == 'PASS' else 0)
+            x['right'] = -x['right']
+            x['rc'] = -x['rc']
+            x['g'] = x['g'][:2] + [[ms, at, l, -r, lp, -rp] for ms, at, l, r, lp, rp in x['g'][2:]]
+        log['states'][0][1].update(left=137, right=-137, lc=120, rc=-30, launchSampleMs=100)
+        return log
+
+    def test_pivot_early_stop(self):
+        log = self.pivot()
+        stopped = dict(log['states'][0][1], phase='ABORTED', left=0, right=0, lc=0, rc=0,
+                       reason='ground_skew', sides=1)
+        del stopped['launchSampleMs']
+        log['states'] = [log['states'][0], deepcopy(log['states'][0]), [600, stopped]]
+        log['result']['phase'] = 'ABORTED'
+        meta, rows = recover(log)
+        self.assertFalse(rows or meta['piReported'])
+        self.assertEqual(meta['launchSamples'], [dict(ms=100, cps=[120, -30])])
+        self.assertIsNone(meta['firstPIAppliedMs'])
+        self.assertEqual(meta['reason'], 'ground_skew')
+
+    def test_pivot_pi_handoff(self):
+        log = self.pivot()
+        # A queued TEL can predate the first correction.
+        log['states'][1][1].update(left=137, right=-137, launchSampleMs=250)
+        for attempt in ('first', 'repeat', 'unknown'):
+            meta, rows = recover(dict(log, powerAttempt=attempt))
+            self.assertEqual((meta['powerAttempt'], meta['firstPIAppliedMs'], len(rows)), (attempt, 302, 47))
+            self.assertEqual(meta['firstPICps'], [500, -490])
+        for i, patch in ((0, dict(left=136)), (1, dict(launchSampleMs=300)),
+                         (1, dict(launchSampleMs=100)), (2, dict(right=-137)),
+                         (2, dict(launchSampleMs=250))):
+            altered = deepcopy(log)
+            altered['states'][i][1].update(patch)
+            with self.subTest(patch=patch), self.assertRaises(ValueError):
+                recover(altered)
+        for patch in (dict(ui=169), dict(powerAttempt='yes'), dict(powerAttempt=None),
+                      dict(launch=[137,137]), dict(startPm=0), dict(startPm=201)):
+            with self.subTest(patch=patch), self.assertRaises(ValueError):
+                recover(dict(log, **patch))
+        with self.assertRaises(ValueError):
+            recover(dict(log, startPm=201, launch=[201, -201], states=[]))
+        with self.assertRaises(ValueError):
+            recover(dict(log, ui=169, states=[], powerAttempt='first'))
+
+    def test_pivot_late_handoff(self):
+        log = self.pivot()
+        for _, state in log['states']:
+            for row in state['g'][2:]:
+                row[0] += 200
+                row[1] += 200
+        log['states'] = log['states'][:2]
+        with self.assertRaisesRegex(ValueError, 'late PI handoff'):
+            recover(log)
+
     def test_launch_setting(self):
         log = self.profile()
         log.update(ui=169, motion='W', liftedTurn=False, startPm=90, launch=[90, 90])
