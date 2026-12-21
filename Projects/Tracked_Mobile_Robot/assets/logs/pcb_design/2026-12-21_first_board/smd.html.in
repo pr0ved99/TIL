@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RevA.3 · 1호 기판 표면실장 부품 13개</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef3f5;font:16px/1.5 "Noto Sans CJK KR",sans-serif;color:#122e40;word-break:keep-all}
+main{max-width:1240px;background:white;margin:auto;padding:20px 28px}
+header,.bar,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{border-bottom:2px solid #183144;padding-bottom:12px}
+h1{font-size:27px;letter-spacing:-1px;margin:0}
+header b{color:#116a60;font-size:14px;letter-spacing:1px}
+.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:22px;margin:15px 0}
+.bar{height:34px;font-size:15px}
+.bar b{font-size:17px}
+svg{width:100%;display:block;margin:6px 0}
+.ordinary,.target{fill:#89a7a9}
+g[data-ref]{--color:#ffe087;cursor:pointer;fill:var(--color)}
+g[data-group="1"],g[data-group="2"]{--color:#84eee7}
+g path,.outline{fill:none;stroke:var(--color);stroke-width:.15}
+.outline{fill:#123f41}
+g text{font:700 1.64px "DejaVu Sans Mono",monospace;text-anchor:middle;fill:#132936}
+button{font:inherit;color:inherit;background:white;border:none;cursor:pointer;border-radius:4px}
+#all{font-size:14px;border:1px solid #beced6;padding:3px 10px}
+#parts button{border-bottom:1px solid #d3dfe4;width:100%;text-align:left;padding:9px 4px;display:grid;grid-template-columns:28px 1fr 30%;align-items:center;gap:6px}
+button span{font:600 14px monospace;color:#607986}
+strong{font-size:16px;text-align:right;word-break:keep-all}
+small{display:block;font:14px/1.75 "DejaVu Sans Mono",monospace;color:#425b6b}
+#parts button b{font-size:19px}
+.tip{background:#edf6f4;padding:11px 14px;border-radius:6px;font-size:15px}
+.note,footer{font-size:14px;color:#3d5567}
+.note{margin:10px 0}
+footer{padding-top:10px;border-top:2px solid #183144}
+@media screen{
+ button:hover{background:#f1f6fa}
+ button[aria-pressed=true]{outline:2px solid #167468;outline-offset:-2px;background:#e6f8f3}
+ svg.focus g[data-ref]:not(.chosen){opacity:.10}
+ svg.focus g.chosen{--color:#ffe15d}
+ svg.focus .chosen .outline{stroke:white;stroke-width:.25}
+ svg.focus g.chosen text{font-size:1.8px}
+}
+@media screen and (max-width:950px){
+ .grid{grid-template-columns:1fr;gap:8px}
+ main{padding:10px}header,footer{display:block}h1{font-size:21px}
+ svg{max-height:54vh}
+ .bar,.bar b{font-size:14px}
+ small{font-size:12px}
+}
+@page{size:A4 landscape;margin:8mm}
+@media print{
+ body{background:white} *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ main{padding:0}.grid{grid-template-columns:1.29fr 1fr;margin:9px 0}#all,.interactive{display:none}
+ #parts button{padding:8px 2px}header{padding-bottom:6px}header b{font-size:12px}h1{font-size:24px}footer{font-size:13px}
+}
+</style>
+<main>
+<header><h1>1호 기판　|　표면실장 부품 위치</h1><b>TMR MONITOR SHIELD　 /　REV A.3</b></header>
+<div class="grid">
+<section>
+<div class="bar"><b>부품면 · 큰 홈이 위쪽</b><span id="current" aria-live="polite">커패시터 3개 · 저항 10개</span><button id="all">전체 보기</button></div>
+<svg viewBox="-1 -0.45 72 58.5" role="img" aria-label="부품면의 C7부터 C9, R7부터 R16까지의 패드 위치">
+<!--BOARD-->
+</svg>
+<div class="tip"><b>C7은 224, C8과 C9는 104</b>　봉투 품번에서 0805 다음의 C224와 C104를 구분한다. 같은 크기이므로 한 종류를 끝낸 뒤 다음 봉투를 연다.</div>
+</section>
+<section>
+<div class="bar"><b>봉투 품번과 기판 번호</b><span class="interactive">행을 눌러 위치 확인</span></div>
+<div id="parts"><!--ROWS--></div>
+<p class="note">작은 글씨는 제조사 품번과 디바이스마트 상품번호다. 수량은 1호 기판 한 장 기준이다.</p>
+<div class="tip"><b>4.7 kΩ과 47 kΩ 구별</b>　R9·R14는 큰 1206, R11·R16은 작은 0805다. 1 kΩ R10은 세로, R15는 가로다.</div>
+</section>
+</div>
+<footer><b>전원 · NUCLEO · 하네스 분리 상태</b><span>한 테두리 안의 패드 두 개가 한 부품 자리다. 위치나 값이 불분명하면 그 자리에서 멈춘다.</span></footer>
+</main>
+<script>
+const board = document.querySelector("svg");
+const rows = [...document.querySelectorAll("#parts button")];
+const pads = [...board.querySelectorAll("[data-ref]")];
+const current = document.querySelector("#current");
+const summary = current.textContent;
+function show(id) {
+  board.classList.toggle("focus", !!id);
+  for (const p of pads) p.classList.toggle("chosen", p.dataset.group === id);
+  for (const b of rows) b.setAttribute("aria-pressed", b.dataset.group === id);
+  const row = rows.find(b => b.dataset.group === id);
+  current.textContent = row ? row.querySelector("b").textContent + "　" + row.querySelector("strong").textContent : summary;
+}
+for (const b of [...rows,...pads]) b.onclick = () => show(b.dataset.group);
+document.querySelector("#all").onclick = () => show(null);
+window.addEventListener("beforeprint", () => show(null));
+</script>
+</html>

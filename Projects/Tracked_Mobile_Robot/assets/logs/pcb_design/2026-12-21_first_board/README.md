@@ -30,3 +30,13 @@ kicad-cli pcb drc --schematic-parity --severity-all --format json -o drc_now.jso
 - U1은 5핀 TPS3840PL30DBVR로, 3개 패드가 있는 왼쪽 열의 맨 위가 1번이다. C7은 220 nF다.
 - U2는 14핀 TMUX1511PWR로, 오른쪽 열의 맨 아래가 1번이다. C8은 100 nF다. [입고 품명 대조표](../2026-12-15_parts_receipt/README.md)
 - 설계상 U1.1과 U2.1·4는 같은 신호선이며 U2.7~13은 모두 GND다. 조립 후 이 핀들의 도통만으로 납이 이어졌는지 판별할 수 없다.
+
+## 표면실장 저항·커패시터 13개
+
+[품번별 위치 선택](../../../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_SMD.html) · [A4 인쇄본](../../../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_SMD.pdf) · [부품 입고표](../2026-12-15_parts_receipt/README.md)
+
+이 폴더에서 `make_map.py`를 실행한 뒤 `/usr/bin/python3 -B make_smd_view.py`로 위치도를 생성한다. 부품면의 큰 홈을 위쪽에 둔 방향이다. 행이나 기판 번호를 누르면 그 봉투에서 꺼낼 부품의 위치가 함께 강조된다. 선택은 실장 완료로 기록되지 않는다. PDF는 Chrome에서 머리글·바닥글 없이 A4 가로로 인쇄한다.
+
+- C7~C9와 R7~R16의 값·크기·제조사 품번을 PCB와 부품표에 대조하고 입고표에서 상품번호와 한 장분 수량을 확인했다. 26개 패드의 연결과 좌표는 회로도·기판·발주 ZIP의 앞면 구리층과 마스크에서 일치했다. Chrome에서 6개 행과 13개 위치의 선택·전체 보기, 한 쪽 인쇄를 확인했다.
+- C7은 C224(220 nF), C8·C9는 C104(100 nF)다. 봉투가 섞이지 않도록 한 종류씩 끝낸다. R9·R14는 4.7 kΩ(1206), R11·R16은 47 kΩ(0805)이다. R10·R15는 1 kΩ(2512)이며 R10은 세로, R15는 가로로 놓는다.
+- 각 부품의 두 금속 끝이 각각 패드에 닿고 들뜸·납 연결이 없는지 확대해 확인한다. 품번이나 위치가 불명확하면 해당 번호에서 멈춘다. 기판에 전원·NUCLEO·하네스를 연결하지 않는다.
