@@ -1,0 +1,218 @@
+SENSOR-LINK 169 / 8dda09e7 / PC only
+4 exact guide matches, 2 reviewed differences in ground_pi.h and bench_feedback.inc.
+The exact guide check would fail. Each of those two matched after preprocessing and folding whitespace.
+12 test_ground119 unit tests passed. 34 browser scenarios met expectations across the three configurations.
+The first host runs used saved sources. 95 and 100 were tested only in scratch copies.
+No MCU builds, uploads or physical trials.
+
+b96cc4ad7ab2a19c4ef901511c5507354043bf60cad41c4e34fd991be0a46b62  03_Firmware/shared/ground_pi.h
+b575924d88ab1ec1090f8faffce1fef2af84dfde822989ec7d37b285aaa8e7e6  03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c
+8e44dc17a8289c1c61a45deacdb8aaf8760c7fd52b7a4e1d7bbba2a9fc3af535  03_Firmware/esp32_wifi_link/main/bench/bench_plan.h
+41dbc43f6156dbd17fe56963ee40e73ce04364b1ec5e3002c405f187f730756a  03_Firmware/esp32_wifi_link/main/bench/bench_ws_parser.inc
+7d038375836979da496c18cbca16955a258151657ff860bd01b39e8cd43e4c3a  03_Firmware/esp32_wifi_link/main/bench/bench_feedback.inc
+817d1bc21b44339ea9e6186a3c7b64729b6ad081981f869ba7f19aa9554fcf3e  03_Firmware/esp32_wifi_link/main/ui/duty_page.inc
+
+match300 300 2 1100 PASS  17
+match400 400 2 1100 PASS  17
+equal 500 2 1100 PASS  17
+match300 300 5 1600 PASS  47
+match400 400 5 2100 PASS  47
+equal 500 5 2600 PASS  47
+2 s regression 56 including invalid requests 15 peak snapshot bytes 437
+last_read 500 2 1100 PASS  17
+long_read 500 5 2600 PASS  47
+swap_goal 500 2 1100 ABORTED stm_rejected 2
+swap_keep 500 2 1100 ABORTED stm_rejected 2
+swap_limit 500 2 1100 ABORTED stm_rejected 2
+old_start 500 2 1100 ABORTED stm_rejected 0
+extra_zero 500 2 1100 ABORTED stm_rejected 0
+swap_report 500 2 1100 ABORTED speed_tag 0
+late_limit 300 2 350 ABORTED ground_distance 6
+late_limit 400 5 1250 ABORTED ground_distance 28
+late_limit 500 5 1900 ABORTED ground_distance 44
+fast 400 5 2100 ABORTED ground_speed 0
+skew 400 5 2100 ABORTED ground_skew 1
+release 400 5 2100 ABORTED released 1
+no_keep 400 5 2100 ABORTED ack_timeout 3
+stall 400 5 2100 ABORTED stopped 3
+paused 400 5 2100 ABORTED hold_timeout 0
+estop_run 300 5 1600 UNCONFIRMED stm_rejected 11
+browser W 300 2 1100 normal PASS
+browser W 300 5 1600 normal PASS
+browser W 400 2 1100 normal PASS
+browser W 400 5 2100 normal PASS
+browser W 500 2 1100 normal PASS
+browser W 500 5 2600 normal PASS
+browser W 400 5 750 shorter ABORTED
+browser W 400 5 2100 one_gap PASS
+browser W 400 5 2100 keyup ABORTED
+browser W 400 5 2100 seconds UNCONFIRMED
+browser W 400 5 2100 limit UNCONFIRMED
+browser W 400 5 2100 goal UNCONFIRMED
+browser W 400 5 2100 burst UNCONFIRMED
+Chrome/159.0.8154.58
+A match400 PASS  47 chunk 64
+A uneven PASS  47 chunk 64
+A slow_pair PASS  47 chunk 64
+A long_read PASS  47 chunk 64
+A match400 PASS  47 chunk 8
+A backlog WAIT at selection, no ticket or PWM
+A wrong_left ABORTED reverse 0 chunk 64
+A wrong_right_track ABORTED reverse 0 chunk 64
+A fast ABORTED ground_speed 0 chunk 64
+A skew ABORTED ground_skew 1 chunk 64
+A no_right ABORTED no_start 0 chunk 64
+A release ABORTED released 1 chunk 64
+A no_keep ABORTED ack_timeout 3 chunk 64
+A write_change ABORTED output 0 chunk 64
+A stall ABORTED stopped 3 chunk 64
+A paused ABORTED hold_timeout 0 chunk 64
+A late_limit ABORTED ground_distance 18 chunk 64
+A estop_run UNCONFIRMED stm_rejected 11 chunk 64
+D match400 PASS  47 chunk 64
+D uneven PASS  47 chunk 64
+D slow_pair PASS  47 chunk 64
+D long_read PASS  47 chunk 64
+D match400 PASS  47 chunk 8
+D backlog WAIT at selection, no ticket or PWM
+D wrong_left ABORTED reverse 0 chunk 64
+D wrong_right_track ABORTED reverse 0 chunk 64
+D fast ABORTED ground_speed 0 chunk 64
+D skew ABORTED ground_skew 1 chunk 64
+D no_right ABORTED no_start 0 chunk 64
+D release ABORTED released 1 chunk 64
+D no_keep ABORTED ack_timeout 3 chunk 64
+D write_change ABORTED output 0 chunk 64
+D stall ABORTED stopped 3 chunk 64
+D paused ABORTED hold_timeout 0 chunk 64
+D late_limit ABORTED ground_distance 18 chunk 64
+D estop_run UNCONFIRMED stm_rejected 11 chunk 64
+L match400 PASS  47 chunk 64
+L uneven PASS  47 chunk 64
+L slow_pair PASS  47 chunk 64
+L long_read PASS  47 chunk 64
+L match400 PASS  47 chunk 8
+L backlog WAIT at selection, no ticket or PWM
+L wrong_left ABORTED reverse 0 chunk 64
+L wrong_right_track ABORTED reverse 0 chunk 64
+L fast ABORTED ground_speed 0 chunk 64
+L skew ABORTED ground_skew 1 chunk 64
+L no_right ABORTED no_start 0 chunk 64
+L release ABORTED released 1 chunk 64
+L no_keep ABORTED ack_timeout 3 chunk 64
+L write_change ABORTED output 0 chunk 64
+L stall ABORTED stopped 3 chunk 64
+L paused ABORTED hold_timeout 0 chunk 64
+L late_limit ABORTED ground_distance 18 chunk 64
+L estop_run UNCONFIRMED stm_rejected 11 chunk 64
+A wrong_label REJECTED before PWM
+A no_pivot REJECTED before PWM
+A wrong_key REJECTED before PWM
+A wrong_cps REJECTED before PWM
+A wrong_duration_pivot REJECTED before PWM
+A wrong_limit REJECTED before PWM
+A turn_start ABORTED stm_rejected 0 chunk 64
+A turn_bad ABORTED stm_rejected 0 chunk 64
+A turn_plain ABORTED stm_rejected 0 chunk 64
+A turn_keep ABORTED stm_rejected 4 chunk 64
+A turn_report ABORTED speed_tag 0 chunk 64
+A turn_sign ABORTED speed_report 0 chunk 64
+A turn_pwm ABORTED speed_report 0 chunk 64
+L wrong_start_L REJECTED before PWM
+L wrong_start_R REJECTED before PWM
+L reversed_pair REJECTED before PWM
+L missing_pair REJECTED before PWM
+L noncanonical REJECTED before PWM
+L legacy_label REJECTED before PWM
+L other_key REJECTED before PWM
+L other_goal REJECTED before PWM
+L other_limit REJECTED before PWM
+L other_time REJECTED before PWM
+L lift_start ABORTED stm_rejected 0 chunk 64
+L lift_bad ABORTED stm_rejected 0 chunk 64
+L lift_keep ABORTED stm_rejected 4 chunk 64
+L level ABORTED stm_rejected 0 chunk 64
+A old_to_lift ABORTED stm_rejected 0 chunk 64
+L lift_report ABORTED speed_tag 0 chunk 64
+L lift_result ABORTED speed_tag 47 chunk 64
+L lift_telemetry ABORTED bad_tel 0 chunk 64
+L skew_right ABORTED ground_skew 1 chunk 64
+L launch_skew ABORTED ground_skew 0 chunk 64
+L lift_applied ABORTED arm_sample 0 chunk 64
+browser A 400 5 2100 normal PASS
+browser A 400 5 750 shorter ABORTED
+browser A 400 5 2100 keyup ABORTED
+browser A 400 5 2100 motion UNCONFIRMED
+browser D 400 5 2100 normal PASS
+browser D 400 5 750 shorter ABORTED
+browser D 400 5 2100 keyup ABORTED
+browser D 400 5 2100 motion UNCONFIRMED
+browser lifted A 400 5 2100 normal PASS
+browser lifted A 400 5 750 shorter ABORTED
+browser lifted A 400 5 2100 keyup ABORTED
+browser lifted A 400 5 2100 motion UNCONFIRMED
+browser lifted A 400 5 2100 launch UNCONFIRMED
+PASS signed pivot PI (host only)
+normal MXULF0903001 PASS  [1330] [31328]
+normal MXURR1206001 PASS  [1330] [61330]
+normal MXUBC0901052 PASS  [1330, 16328, 31326, 46324] [11328, 26326, 41324, 56322]
+normal MXPLC4001052 PASS  [1330, 16328, 31326, 46324] [11328, 26326, 41324, 56322]
+normal MXPBR4003001 PASS  [1330] [31328]
+stuck MXULC0901052 ABORTED no_start [1330] [1828]
+reverse MXULC0901052 ABORTED reverse [1330] [1333]
+stall MXULC0901052 ABORTED stopped [1330] [3198]
+idle MXULC0901052 ABORTED idle_moved [1330] [2503]
+fast MXULC0901052 ABORTED ground_speed [1330] [1498]
+no_keep MXULC0901052 ABORTED ack_timeout [1330] [2034]
+release MXULC0901052 ABORTED released [1330] [1341]
+release_rest MXULC0901052 ABORTED released [1330] [11328]
+skew MXUBF0903001 ABORTED ground_skew [1330] [1583]
+rest_move MXUBC0901052 ABORTED not_still [1330] [11328]
+far MXPBF4000501 ABORTED ground_distance [1330] [5533]
+estop_run MXUBF0903001 UNCONFIRMED bad_tel [1330] [2750]
+in_run_wrap MXURC0500533 PASS  [1335, 9333, 17333, 25331, 33331, 41329] [6333, 14333, 22331, 30331, 38329, 46329]
+slow MXPBF3000501 PASS  [1330] [6328]
+far MXPRC5001052 PASS  [1330, 16328, 31328, 46326] [11328, 26328, 41326, 56326]
+under_target MXPRC5001052 PASS  [1330, 16328, 31328, 46326] [11328, 26328, 41326, 56326]
+invalid MXULF0493001 REJECTED
+invalid MXULF1213001 REJECTED
+invalid MXULF0906101 REJECTED
+invalid MXULF0903002 REJECTED
+invalid MXULC0901022 REJECTED
+invalid MXULC0901053 REJECTED
+invalid MXPLR4013001 REJECTED
+invalid MXULF0900401 REJECTED
+bad_check MXULF0903001 REJECTED
+wrong_start MXULF0903001 ABORTED stm_rejected [] []
+bad_keep MXULF0903001 ABORTED stm_rejected [1330] [2487]
+bare_start MXULF0903001 ABORTED stm_rejected [] []
+match400 400 5 2100 PASS  47
+browser W 400 5 2100 normal PASS
+A stale_start REJECTED before PWM
+A stale_uart ABORTED stm_rejected 0 chunk 64
+A match400 PASS  47 chunk 64
+A skew ABORTED ground_skew 1 chunk 64
+D stale_start REJECTED before PWM
+D stale_uart ABORTED stm_rejected 0 chunk 64
+D match400 PASS  47 chunk 64
+D skew ABORTED ground_skew 1 chunk 64
+L match400 PASS  47 chunk 64
+browser A 400 5 2100 normal PASS
+browser D 400 5 2100 normal PASS
+browser lifted A 400 5 2100 normal PASS
+PASS turn 95, straight 90, lifted 95/90 (host only)
+match400 400 5 2100 PASS  47
+browser W 400 5 2100 normal PASS
+A stale_start REJECTED before PWM
+A stale_uart ABORTED stm_rejected 0 chunk 64
+A match400 PASS  47 chunk 64
+A skew ABORTED ground_skew 1 chunk 64
+D stale_start REJECTED before PWM
+D stale_uart ABORTED stm_rejected 0 chunk 64
+D match400 PASS  47 chunk 64
+D skew ABORTED ground_skew 1 chunk 64
+L match400 PASS  47 chunk 64
+browser A 400 5 2100 normal PASS
+browser D 400 5 2100 normal PASS
+browser lifted A 400 5 2100 normal PASS
+PASS turn 100, straight 90, lifted 95/90 (host only)
