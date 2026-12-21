@@ -89,12 +89,12 @@ footer a{display:inline-block;margin:4px 15px 0 0}
 <div id="check">
 <header>
 <div><small>REV A.3　/　1호　/　C-9j　/　UT210E　/　12월 22일 차체 5항목 통과 보고</small>
-<h1>K1 전단과 후단 · 연결 후 무전원 검사</h1></div>
+<h1>K1 전단과 후단 · B+ 연결 당시 검사 기록</h1></div>
 <a class="switch" href="#mount">차체 배선 위치도 →</a>
 </header>
 <aside><b>S0 잠금 · S1 OFF · S2 미조작</b>　LiPo·알람·USB·외부 전원을 모두 분리하고 소등을 확인해. B1–H1 임시선, 와고에 섞인 접지선, 빠진 가닥이나 노출된 절단선이 있으면 중단해. 배선은 그대로 두고 손이 닿지 않는 곳은 생략해.</aside>
 <h2 class="a">차체 메인 만능기판에 STM32나 쉴드를 새로 꽂지 않아도 돼.</h2>
-<p>이번 검사는 TP2를 제외한 아래 표 2~6번을 현장 1~5번으로 진행했어. 접지선별 도통과 K1 87번 경로는 별도 검사야.</p>
+<p><strong>C-12에서는 B+선을 빼서 3번이 무도통이야.</strong> 아래 표는 분리 전 검사야. 이 표에 맞추려고 선을 다시 연결하지 마.</p>
 <p><b>DC V</b>에서 검정 COM은 음극 바에 두고 빨강 VΩ을 양극 바 → MDD10A B+ → 쉴드가 연결돼 있으면 TP2에 차례로 대. 모두 0 V일 때만 프로브를 떼고 Ω으로 전환해. 전압이 남으면 단자를 단락시키지 말고 멈춰.</p>
 <div class="bench">
 <h2>Ω 모드 · 프로브끼리 맞댄 값부터 확인</h2>
@@ -123,12 +123,12 @@ footer a{display:inline-block;margin:4px 15px 0 0}
 </div>
 <div id="mount">
 <header>
-<div><small>REV A.3　/　1호　/　C-9f ~ C-9k　/　WAGO 221-413</small>
+<div><small>REV A.3　/　1호　/　C-12　/　WAGO 221-413</small>
 <h1>보호기판 위치와 K1 후단 와고 배선</h1></div>
 <a class="switch" href="#wiring">양면 납땜 위치도</a>
 <a class="switch" href="#check">C-9j · 무전원 검사 →</a>
 </header>
-<aside><b>12/22 사용자 연결 완료 보고</b>　S0 잠금 · S1 OFF · 배터리와 알람, USB, 외부 전원 분리 · 소등과 잔류 0 V 확인. 검사 중에는 플러그와 배선을 그대로 둬.</aside>
+<aside><b>C-12 · 정지 시험 배선</b>　MDD10A B+선을 와고에서 빼고 절연했어. 임시 F1은 1 A야. 구동하지 마. 배선 변경은 모든 전원 분리·소등·잔류 0 V 확인 후에만 해.</aside>
 <article>
 <figure>
 <a class="site" href="../../../../assets/photos/power_bringup/2026-12-01_s1_sense_protection_mockup.jpg">
@@ -144,16 +144,16 @@ footer a{display:inline-block;margin:4px 15px 0 0}
 <p>두 모터 사이 중앙에 배치했어. 전단 B1과 후단 H1은 각각 별도의 2.2 kΩ 보호저항을 거쳐 쉴드로 이어져.</p>
 </section>
 <section>
-<h2 class="b">② 오른쪽 모터 바로 아래 · 와고 3칸</h2>
-<p>와고 위칸은 K1 87번 선이야. 87번 전선 쪽 접점과 MDD10A B+ 사이에서 0 Ω을 확인했어.</p>
-<table class="branch" aria-label="C-9i 후단 양극 배선 · 장착 방향 기준">
+<h2 class="b">② 와고 3칸 · 로봇 뒤쪽을 위로 본 기준</h2>
+<p>위·아래는 사진 방향과 다를 수 있어. 선을 따라 양쪽 연결점을 확인해.</p>
+<table class="branch" aria-label="C-12 후단 양극 배선 · 로봇 뒤쪽이 위">
 <tbody>
-<tr><th scope="row">위</th><td>K1 87번</td><td>새 12 AWG</td></tr>
+<tr><th scope="row">위</th><td>빈칸</td><td>B+선 분리·절연</td></tr>
 <tr><th scope="row">가운데</th><td>H1 · J8 후단 감지</td><td>22 AWG</td></tr>
-<tr><th scope="row">아래</th><td>MDD10A B+</td><td>기존 B+선 유지</td></tr>
+<tr><th scope="row">아래</th><td>K1 87번</td><td>12 AWG</td></tr>
 </tbody>
 </table>
-<p>모터 전원은 위칸에서 아래칸으로 이어지고, 가운데 선은 같은 지점의 전압을 읽어.</p>
+<p>K1 87번과 H1은 연결돼 있어. B+를 뺀 뒤에는 J8이 와고 쪽 전압만 읽어.</p>
 <div class="path">별도 경로　B1 · J7 전단 ↔ S1 뒤 양극 버스바</div>
 <p><strong>와고 세 칸은 내부에서 연결돼 있어. B1이나 접지선을 넣지 마.</strong></p>
 </section>
@@ -217,8 +217,8 @@ footer a{display:inline-block;margin:4px 15px 0 0}
 <p>예상과 다르면 그 자리에서 멈춰. 확인한 끝은 각각 다시 절연해. J7·J8의 1번 접지선 두 가닥은 따로 절연한 상태를 유지해.</p>
 </div>
 <div class="junction">
-<h2 class="b"><a href="#mount">C-9i · 와고와 음극 버스바 배선 보기 →</a></h2>
-<p>가운데 칸은 H1 후단 감지선 전용이야. 위칸은 K1 87번 선, 아래칸은 기존 MDD10A B+선 자리야. <strong>세 자리가 내부에서 이어지므로 B1과 접지선은 넣지 마.</strong></p>
+<h2 class="b"><a href="#mount">C-12 · 와고와 음극 버스바 배선 보기 →</a></h2>
+<p>로봇 뒤쪽을 위로 보면 위칸의 MDD10A B+선을 분리·절연한 상태야. 가운데는 H1, 아래는 K1 87번이야. <strong>세 자리가 내부에서 이어지므로 B1과 접지선은 넣지 마.</strong></p>
 </div>
 <footer>
 <p><b>12/22 가배치 통과</b>　B1 약 15 cm, H1 약 3 cm는 예전 경로 참고값이야. 실제 경로와 양끝 작업 여유를 반영해. <strong>저항 앞쪽의 단락에는 2.2 kΩ이 전류를 제한하지 못해.</strong> 주전선 절단·추가 압착·차체 연결·통전은 보류해.</p>
