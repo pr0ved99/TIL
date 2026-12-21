@@ -1,5 +1,7 @@
 # TMR Monitor Shield RevA — 노트북 설계 시작점
 
+**1호 기판 검사**　[접점 선택 화면](exports/RevA3_probe_map.html) · [인쇄용 PDF](exports/RevA3_probe_map.pdf) · [회로도·PCB·발주 파일 대조](../../../assets/logs/pcb_design/2026-12-21_first_board/README.md) · [측정 기록](../../../docs/verification/51_RevA3_First_Board_Inspection_ko.md)
+
 **12/14 수령**　RevA.3 미실장 PCB 5장. 외관 이상 없음, 외곽 약 70 × 57 mm 관측. 1호 식별과 접점별 검사 결과는 [입고 시험표](../../../docs/verification/51_RevA3_First_Board_Inspection_ko.md)에서 관리한다. 설계·제조 검토와 실물 합격 판정은 구분한다.
 
 **12/01 정식 RevA.3.** JP6 장착 조건으로 STM32용 MCU-230 소켓 J9와 CAN 하네스 J10을 회로도·PCB·BOM에 반영했다. J10을 위로 분리할 공간을 사용자가 1:1 대조에서 확인했다. J9의 3.3 V·GND에는 C9(100 nF)를 넣었으며 각 배선은 윗면 3.13 mm다. KiCad에서 활성 26개 네트의 107개 패드가 연결됐다. JLCPCB 일반 절삭을 기준으로 외곽 이격을 0.50 mm로 설정하고 GND 면을 다시 채웠다. [제조 파일 검토 PDF](exports/TMR_Monitor_Shield_RevA_fabrication_review.pdf) · [제조용 ZIP](exports/TMR_Monitor_Shield_RevA3_routed_0p50_2026-12-01.zip) · [CAM 대조 결과](reports/fabrication_cam.json) [CAN 배선 확대도](exports/TMR_Monitor_Shield_RevA_can_routing.pdf) · [정식 회로도](exports/TMR_Monitor_Shield_RevA_schematic.pdf) · [장착 대조 1:1](exports/TMR_Monitor_Shield_RevA_fit_1to1.pdf) · [쉴드 BOM](bom_candidates.csv) · [차체 부자재](bom_chassis_candidates.csv) · [12/01 검증 기록](../../../docs/progress/2026-12-01_progress.md)

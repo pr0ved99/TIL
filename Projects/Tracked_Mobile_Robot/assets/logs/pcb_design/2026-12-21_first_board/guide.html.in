@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RevA.3 · 1호 기판 무전원 검사</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f6;color:#13283b;font:16px/1.5 "Noto Sans CJK KR",sans-serif;word-break:keep-all}
+main{max-width:1130px;padding:24px 28px;margin:auto;background:white}
+header,footer,.flex{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:2px solid #233e51;padding-bottom:12px}
+.kicker{font:bold 13px/1.6 sans-serif;letter-spacing:1.6px;color:#147365}
+h1{font-size:28px;margin:0;letter-spacing:-.7px} h2{font-size:17px;margin:0}
+.note{font-size:14px;color:#405460}
+.content{display:grid;grid-template-columns:1.48fr 1fr;gap:26px;margin:14px 0}
+svg{width:100%;display:block;margin:3px auto}
+.ordinary{fill:#729398}.target{fill:#ffce60}
+svg g{font:bold 1.57px "DejaVu Sans Mono",monospace;text-anchor:middle;--ink:#ffdf8d;--text:#172c37}
+g path,g circle{stroke:var(--ink);stroke-width:.18;fill:none}
+g circle{fill:#ffce60;stroke-width:.22;fill-opacity:.19}
+g rect{fill:var(--ink)}g[data-pad] text{fill:var(--text)}
+.legend{font-size:14px;background:#edf5f3;padding:10px 14px;border-radius:6px}
+.panel{font-variant-numeric:tabular-nums}
+button,.head{display:grid;grid-template-columns:14% 29% 29% 28%;align-items:center;text-align:center;width:100%;padding:0}
+.head{color:#485e70;background:#eef2f4;font-size:14px;height:34px;margin-top:9px}
+button{background:white;cursor:pointer;border:0;border-bottom:1px solid #dae1e4;border-radius:0;min-height:42px;color:inherit;font:inherit}
+button span{font-size:14px;color:#4c6171}
+button b{font:600 17px "DejaVu Sans Mono",monospace}
+strong{border-radius:4px;font-size:15px;justify-self:center;padding:2px 11px}
+.yes{color:#006455;background:#e3f5ef}.no{color:#844d0f;background:#fff1d9}
+button:nth-child(7){border-top:2px solid #546e7a}
+.guide{font-size:14px;margin:10px 0 0;color:#405460}
+footer{font-size:14px;padding-top:10px;border-top:2px solid #233e51}
+@media screen{
+ button:hover{background:#f1f6fb}
+ button[aria-pressed=true]{background:#e3f0ff;outline:2px solid #316db3;outline-offset:-2px}
+ button[aria-pressed=true] b:nth-child(3){color:#b32527}
+ svg:has(.black) g[data-pad]:not(.black,.red){opacity:.39}
+ svg g.black{--ink:#101922;--text:white}
+ svg g.red{--ink:#c42728;--text:white}
+ g:is(.red,.black) rect{stroke:#fff;stroke-width:.16}
+ g:is(.red,.black) circle{r:1.38px;stroke:#fff;stroke-width:.23;fill:var(--ink);fill-opacity:.35}
+ g:is(.red,.black) path{stroke:#fff;stroke-width:.23}
+}
+@media screen and (max-width:810px){main{padding:14px}.content{grid-template-columns:1fr}header,footer{display:block}h1{font-size:23px}}
+@page{size:A4 landscape;margin:8mm}
+@media print{
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body{background:#fff}main{padding:0}header>div:first-child{display:flex;align-items:center;gap:22px;flex-direction:row-reverse}.kicker{letter-spacing:.6px;font-size:11px}h1{font-size:25px}header .note{font-size:13px}.interactive{display:none}
+ .content{grid-template-columns:1.25fr 1fr;gap:21px;margin:8px 0}header{padding-bottom:8px}button{min-height:37px}.legend{font-size:13px;padding:7px 9px}footer{padding-top:6px;font-size:13px}
+}
+</style>
+<main>
+<header><div><div class="kicker">TMR MONITOR SHIELD　 /　REV A.3　 /　01</div>
+<h1>1호 기판 무전원 검사</h1></div>
+<div class="note"><b>부품을 납땜하기 전의 빈 기판만 사용</b><br>NUCLEO · 하네스 · 전원은 모두 분리해 둔다.</div></header>
+<div class="content">
+<section>
+<div class="flex"><h2>부품면에서 본 위치</h2><span class="note">큰 홈이 위쪽 · J7과 J8이 아래쪽</span></div>
+<svg viewBox="-0.6 -0.45 71.2 63.8" role="img" aria-label="부품면 측정 패드 확대도">
+<path fill="#133f41" d="M0 1.5 Q0 0 1.5 0 H20.5 Q21.5 0 21.5 1 V6.5 Q21.5 7.5 22.5 7.5 H47.5 Q48.5 7.5 48.5 6.5 V1 Q48.5 0 49.5 0 H68.5 Q70 0 70 1.5 V54 Q70 55.5 68.5 55.5 H48.5 L46.5 57.5 H13.5 L11.5 55.5 H1.5 Q0 55.5 0 54Z"/>
+<g style="font:bold 1.56px sans-serif;letter-spacing:.08px" fill="#c3d8d6">
+<text x="4.52" y="4.4" fill="inherit">J1</text><text x="65.48" y="4.4" fill="inherit">J2</text>
+<text x="35" y="4.2" fill="#42616a">상단 홈</text>
+</g>
+<!--PADS-->
+</svg>
+<div class="legend"><b>J7 · J8</b>　각각 왼쪽 원형이 2번, 오른쪽 사각형이 1번이다.<br>
+<b>R7 · R12 · C8</b>　세로로 나란한 두 패드 중 아래쪽이 1번이다.<br>
+<b>J1.16</b>　위에서 8번째 줄 오른쪽　　 <b>J2.7</b>　위에서 4번째 줄 왼쪽</div>
+</section>
+<section class="panel">
+<div class="flex"><h2>검사 순서</h2><span class="note">도통 6곳 · 개방 5곳</span></div>
+<div class="head"><span>번호</span><span>검은 프로브</span><span>빨간 프로브</span><span>기대 결과</span></div>
+<div id="rows"><!--ROWS--></div>
+<p class="guide"><b>01 ~ 06</b>　검은 프로브를 TP2에 고정한다.<br>
+<b>도통</b>　프로브끼리 맞댄 값에 가깝고 소리가 난다.<br>
+<b>개방</b>　프로브를 뗀 표시와 같고 소리가 나지 않는다.</p>
+<p class="interactive guide">행을 누르면 두 위치가 표시된다. 다시 누르면 전체가 보인다. 실측 결과는 저장되지 않는다.</p>
+</section>
+</div>
+<footer><span><b>멀티미터 도통 모드</b>　검정 COM · 빨강 VΩ　|　패드의 금속 부분에 접촉한다.</span><b>예상과 다르거나 불확실하면 그 번호에서 멈춘다.</b></footer>
+</main>
+<script>
+const buttons = document.querySelectorAll('#rows button');
+const pads = document.querySelectorAll('g[data-pad]');
+for (const row of buttons) {
+  row.setAttribute('aria-pressed', 'false');
+  row.onclick = () => {
+    const select = row.getAttribute('aria-pressed') === 'false';
+    for (const button of buttons) button.setAttribute('aria-pressed', select && button === row);
+    for (const pad of pads) {
+      pad.classList.toggle('black', select && pad.dataset.pad === row.dataset.a);
+      pad.classList.toggle('red', select && pad.dataset.pad === row.dataset.b);
+    }
+  };
+}
+</script>
+</html>
