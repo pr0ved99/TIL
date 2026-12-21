@@ -12,7 +12,8 @@
 
 ## 지금 확인한 범위
 
-- [복구 후 공중 우회전 1건](../../../assets/logs/sensor_design/2026-12-21_sensor_link_166/README.md)은 5초를 완료했다. 누적 차이는 최대 30카운트, 정지 후 7카운트였다. 다음은 카펫 지면 회전각·중심 이동 측정 준비다.
+- [카펫 우회전 두 시도](../../../assets/logs/sensor_design/2026-12-21_sensor_link_167/README.md) 모두 PI 보정 보고 0회로 끝났다. 첫 건은 중단 사유 검증 실패, 두 번째는 양쪽 출발 실패다. 지면 회전각 측정에 앞서 출발 단계와 중단 기록을 확인한다.
+- [복구 후 공중 우회전 1건](../../../assets/logs/sensor_design/2026-12-21_sensor_link_166/README.md)은 5초를 완료했다. 누적 차이는 최대 30카운트, 정지 후 7카운트였다.
 - [공중 우회전 후속 5건](../../../assets/logs/sensor_design/2026-12-21_sensor_link_164/README.md) 모두 편차 중단을 임시 해제한 상태에서 완주했다. 첫 시도는 294카운트 차이가 남았다. [165회차](../../../assets/logs/sensor_design/2026-12-21_sensor_link_165/README.md)에서 D 예외를 삭제하고 원래 빌드와 일치함을 확인했다. 실제 지면 회전각은 미확인이다.
 - [공중 우회전 3건](../../../assets/logs/sensor_design/2026-12-21_sensor_link_163/README.md) 모두 왼쪽 선행으로 중단했다. 한 건은 오른쪽이 후진 2카운트에서 멎었고 두 건은 PI 보정 중에도 좌우 차이가 커졌다. 당시에는 지면 회전을 보류했다.
 - [실측 10건](../../../assets/logs/sensor_design/2026-12-21_sensor_link_161/README.md)에서 공중 좌회전 출발을 확인했다. 오른쪽이 속도 유지 구간에서 평균 31.4카운트 더 돌았다. [왼쪽 후진 기본 듀티 +4‰](../../../assets/logs/sensor_design/2026-12-21_sensor_link_162/README.md)는 PC에서만 비교했다.
