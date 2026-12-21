@@ -1,0 +1,6 @@
+session,arm,start_ms,result,reports,first_pi_ms,first_L,first_R,first_gap,mean_cps_L,mean_cps_R,start_of_pi_to_last_ms,early_cps_L,early_cps_R,late_cps_L,late_cps_R,first_100_ms,peak_L_lead_ms,last_pi_gap,zero_pwm_ms,pi_gap_change,last_second_change,post_pi_change,max_abs_gap,final_L,final_R,final_gap,cap_L,cap_R,model_I_limit_L,model_I_limit_R,file
+7,1710840321,17651,PASS,47,385,131,83,48,390.87,338.043,4600,362,266,405,380,985,5085,291,5085,243,25,3,294,1942,1648,294,0,5,5,31,ground119-air-D-400cps-5s-2100ct-2109258755-7-1.json
+8,1710844417,36681,PASS,47,355,113,106,7,389.348,381.304,4600,356,347,384,388,,3655,44,5055,37,-4,6,50,1931,1881,50,0,1,0,11,ground119-air-D-400cps-5s-2100ct-2109258755-8-1.json
+9,1710848513,57486,PASS,47,350,112,108,4,390.87,376.522,4600,384,344,388,387,,4050,70,5050,66,1,3,75,1943,1870,73,0,1,0,21,ground119-air-D-400cps-5s-2100ct-2109258755-9-1.json
+10,1710852609,73986,PASS,47,350,126,118,8,392.826,391.087,4600,382,366,419,407,,1445,16,5045,8,12,0,29,1959,1943,16,0,0,0,0,ground119-air-D-400cps-5s-2100ct-2109258755-10-1.json
+11,1710856705,89886,PASS,47,350,135,128,7,393.261,392.391,4600,374,375,398,403,,3850,11,5050,4,-5,-1,21,1969,1959,10,0,0,0,0,ground119-air-D-400cps-5s-2100ct-2109258755-11-1.json

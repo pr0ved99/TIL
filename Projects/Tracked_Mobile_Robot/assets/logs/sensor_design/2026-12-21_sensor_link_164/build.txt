@@ -1,0 +1,45 @@
+Local working file and build. No hardware readback.
+0e02230347a66476b6e99d6bd2c68d4559a667d29fd516c86f0ab6bc7e64257d  03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c
+1ed425f5a6a9511660d0a33eaef7fcf3396164f86e4d7e507e7542cfb2eef944  03_Firmware/stm32_uart_mvp/Core/../Debug/stm32_uart_mvp.elf
+Local source difference against 664f8cf6
+diff --git a/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c b/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c
+index 2128651d..56eff5ea 100644
+--- a/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c
++++ b/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c
+@@ -1256,3 +1256,3 @@ static duty_reason_t check_ground_limits(const speed_trial_t *s, const duty_inpu
+     unsigned lead = delta[0] > delta[1] ? 0U : 1U;
+-    if (delta[lead] - delta[1U - lead] >= 100U) {
++    if (trial_profile.turn != 'D' && delta[lead] - delta[1U - lead] >= 100U) {
+         *sides = 1U << lead;
+Disassembly of check_ground_limits near the D comparison and return
+ 8008d48:	4b14      	ldr	r3, [pc, #80]	@ (8008d9c <check_ground_limits+0x18c>)
+ 8008d4a:	7b1b      	ldrb	r3, [r3, #12]
+ 8008d4c:	2b44      	cmp	r3, #68	@ 0x44
+ 8008d4e:	d01d      	beq.n	8008d8c <check_ground_limits+0x17c>
+ 8008d50:	6a7b      	ldr	r3, [r7, #36]	@ 0x24
+ 8008d52:	00db      	lsls	r3, r3, #3
+ 8008d54:	3338      	adds	r3, #56	@ 0x38
+ 8008d56:	443b      	add	r3, r7
+ 8008d58:	3b28      	subs	r3, #40	@ 0x28
+ 8008d5a:	e9d3 0100 	ldrd	r0, r1, [r3]
+ 8008d5e:	6a7b      	ldr	r3, [r7, #36]	@ 0x24
+ 8008d60:	f1c3 0301 	rsb	r3, r3, #1
+ 8008d64:	00db      	lsls	r3, r3, #3
+ 8008d66:	3338      	adds	r3, #56	@ 0x38
+ 8008d68:	443b      	add	r3, r7
+ 8008d6a:	3b28      	subs	r3, #40	@ 0x28
+ 8008d6c:	e9d3 2300 	ldrd	r2, r3, [r3]
+ 8008d70:	1a84      	subs	r4, r0, r2
+ 8008d72:	eb61 0503 	sbc.w	r5, r1, r3
+ 8008d76:	2c64      	cmp	r4, #100	@ 0x64
+ 8008d78:	f175 0300 	sbcs.w	r3, r5, #0
+ 8008d7c:	d306      	bcc.n	8008d8c <check_ground_limits+0x17c>
+ 8008d7e:	2201      	movs	r2, #1
+ 8008d80:	6a7b      	ldr	r3, [r7, #36]	@ 0x24
+ 8008d82:	409a      	lsls	r2, r3
+ 8008d84:	687b      	ldr	r3, [r7, #4]
+ 8008d86:	601a      	str	r2, [r3, #0]
+ 8008d88:	2311      	movs	r3, #17
+ 8008d8a:	e000      	b.n	8008d8e <check_ground_limits+0x17e>
+ 8008d8c:	2300      	movs	r3, #0
+ 8008d8e:	4618      	mov	r0, r3
