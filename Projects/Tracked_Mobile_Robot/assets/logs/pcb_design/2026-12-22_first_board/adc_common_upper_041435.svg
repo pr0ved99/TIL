@@ -1,0 +1,599 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="820.8pt" height="460.8pt" viewBox="0 0 820.8 460.8" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.6.3, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 460.8
+L 820.8 460.8
+L 820.8 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 77.976 227.344494
+L 796.176 227.344494
+L 796.176 100.9152
+L 77.976 100.9152
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 110.327351 227.344494
+L 110.327351 100.9152
+L 391.784108 100.9152
+L 391.784108 227.344494
+z
+" clip-path="url(#p2791c67556)" style="fill: #e2f2ec"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1"/>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2"/>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3"/>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4"/>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5"/>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_6"/>
+    </g>
+    <g id="xtick_7">
+     <g id="line2d_7"/>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_8"/>
+    </g>
+    <g id="xtick_9">
+     <g id="line2d_9"/>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_10">
+      <path d="M 77.976 223.832569
+L 796.176 223.832569
+" clip-path="url(#p2791c67556)" style="fill: none; stroke: #cee1e2; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_11"/>
+     <g id="text_1">
+      <text style="fill: #465d6a; font: 11px 'Noto Sans CJK JP'; text-anchor: end" x="70.976" y="228.210226" transform="rotate(-0 70.976 228.210226)">0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_12">
+      <path d="M 77.976 195.737171
+L 796.176 195.737171
+" clip-path="url(#p2791c67556)" style="fill: none; stroke: #cee1e2; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_13"/>
+     <g id="text_2">
+      <text style="fill: #465d6a; font: 11px 'Noto Sans CJK JP'; text-anchor: end" x="70.976" y="200.114827" transform="rotate(-0 70.976 200.114827)">4</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_14">
+      <path d="M 77.976 167.641772
+L 796.176 167.641772
+" clip-path="url(#p2791c67556)" style="fill: none; stroke: #cee1e2; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_15"/>
+     <g id="text_3">
+      <text style="fill: #465d6a; font: 11px 'Noto Sans CJK JP'; text-anchor: end" x="70.976" y="172.019428" transform="rotate(-0 70.976 172.019428)">8</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_16">
+      <path d="M 77.976 139.546373
+L 796.176 139.546373
+" clip-path="url(#p2791c67556)" style="fill: none; stroke: #cee1e2; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_17"/>
+     <g id="text_4">
+      <text style="fill: #465d6a; font: 11px 'Noto Sans CJK JP'; text-anchor: end" x="70.976" y="143.924029" transform="rotate(-0 70.976 143.924029)">12</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_18">
+      <path d="M 77.976 111.450975
+L 796.176 111.450975
+" clip-path="url(#p2791c67556)" style="fill: none; stroke: #cee1e2; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_19"/>
+     <g id="text_5">
+      <text style="fill: #465d6a; font: 11px 'Noto Sans CJK JP'; text-anchor: end" x="70.976" y="115.828631" transform="rotate(-0 70.976 115.828631)">16</text>
+     </g>
+    </g>
+   </g>
+   <g id="line2d_20">
+    <path d="M 76.358432 223.709729
+L 89.298973 223.705592
+L 90.916541 221.76786
+L 92.534108 149.387039
+L 94.151676 112.426039
+L 103.857081 112.354319
+L 165.324649 112.353911
+L 170.177351 112.36857
+L 183.117892 112.369048
+L 260.761135 112.375931
+L 265.613838 112.363843
+L 291.494919 112.359966
+L 403.107081 112.335404
+L 404.724649 112.486255
+L 406.342216 115.281564
+L 409.577351 122.726712
+L 412.812486 129.565104
+L 416.047622 135.85822
+L 419.282757 141.718253
+L 422.517892 147.116819
+L 425.753027 152.138864
+L 428.988162 156.756357
+L 432.223297 161.111277
+L 437.076 167.041219
+L 441.928703 172.353981
+L 446.781405 177.126933
+L 451.634108 181.381679
+L 454.869243 183.99309
+L 459.721946 187.569831
+L 464.574649 190.767362
+L 471.044919 194.563394
+L 477.515189 197.822397
+L 485.603027 201.31266
+L 492.073297 203.721525
+L 496.926 205.305508
+L 505.013838 207.611677
+L 513.101676 209.540096
+L 521.189514 211.199817
+L 534.130054 213.414866
+L 543.835459 214.802378
+L 550.30573 215.61987
+L 564.863838 217.182747
+L 572.951676 217.929108
+L 595.597622 219.507493
+L 619.861135 220.729819
+L 636.036811 221.3043
+L 648.977351 221.697565
+L 713.680054 222.825792
+L 718.532757 222.856858
+L 726.620595 222.921323
+L 741.178703 223.061955
+L 755.736811 223.15259
+L 797.793568 223.322561
+L 797.793568 223.322561
+" clip-path="url(#p2791c67556)" style="fill: none; stroke: #1464a8; stroke-width: 2.3; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_21">
+    <path d="M 76.358432 223.73413
+L 89.298973 223.738267
+L 90.916541 221.77324
+L 92.534108 149.323755
+L 94.151676 112.413221
+L 100.621946 112.347126
+L 110.327351 112.34962
+L 149.148973 112.333163
+L 157.236811 112.339288
+L 187.970595 112.348306
+L 197.676 112.365325
+L 252.673297 112.364496
+L 289.877351 112.350624
+L 320.611135 112.350793
+L 403.107081 112.332917
+L 404.724649 112.482947
+L 406.342216 115.268331
+L 409.577351 122.727126
+L 412.812486 129.57172
+L 416.047622 135.856148
+L 419.282757 141.720325
+L 422.517892 147.115583
+L 425.753027 152.136385
+L 428.988162 156.763802
+L 432.223297 161.100938
+L 435.458432 165.121896
+L 438.693568 168.860094
+L 441.928703 172.352324
+L 446.781405 177.121967
+L 450.016541 180.004878
+L 453.251676 182.719435
+L 458.104378 186.415532
+L 462.957081 189.730978
+L 467.809784 192.730015
+L 472.662486 195.405238
+L 477.515189 197.821983
+L 482.367892 199.994038
+L 488.838162 202.546856
+L 493.690865 204.275468
+L 500.161135 206.271042
+L 506.631405 208.018561
+L 513.101676 209.5525
+L 522.807081 211.49949
+L 532.512486 213.154232
+L 540.600324 214.372603
+L 550.30573 215.634346
+L 566.481405 217.351249
+L 579.421946 218.439018
+L 605.303027 220.061949
+L 626.331405 220.979159
+L 673.240865 222.239019
+L 713.680054 222.814624
+L 765.442216 223.20057
+L 797.793568 223.337866
+L 797.793568 223.337866
+" clip-path="url(#p2791c67556)" style="fill: none; stroke-dasharray: 8.51,3.68; stroke-dashoffset: 0; stroke: #da5b26; stroke-width: 2.3"/>
+   </g>
+   <g id="text_6">
+    <text style="fill: #193647; font: 700 13px 'Noto Sans CJK JP'; text-anchor: start" x="77.976" y="89.9152" transform="rotate(-0 77.976 89.9152)">환산 전압 (V)</text>
+   </g>
+   <g id="legend_1">
+    <g id="line2d_22">
+     <path d="M 509.333812 79.056017
+L 520.333813 79.056017
+L 531.333813 79.056017
+" style="fill: none; stroke: #1464a8; stroke-width: 2.3; stroke-linecap: square"/>
+    </g>
+    <g id="text_7">
+     <text style="fill: #183748; font: 11px 'Noto Sans CJK JP'; text-anchor: start" x="540.133812" y="82.906017" transform="rotate(-0 540.133812 82.906017)">전단 J7   15.87177 V</text>
+    </g>
+    <g id="line2d_23">
+     <path d="M 658.804906 79.056017
+L 669.804906 79.056017
+L 680.804906 79.056017
+" style="fill: none; stroke-dasharray: 8.51,3.68; stroke-dashoffset: 0; stroke: #da5b26; stroke-width: 2.3"/>
+    </g>
+    <g id="text_8">
+     <text style="fill: #183748; font: 11px 'Noto Sans CJK JP'; text-anchor: start" x="689.604906" y="82.906017" transform="rotate(-0 689.604906 82.906017)">후단 J8   15.87193 V</text>
+    </g>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_4">
+    <path d="M 77.976 391.68
+L 796.176 391.68
+L 796.176 278.796702
+L 77.976 278.796702
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 110.327351 391.68
+L 110.327351 278.796702
+L 391.784108 278.796702
+L 391.784108 391.68
+z
+" clip-path="url(#pce6ee5f1d2)" style="fill: #e2f2ec"/>
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="xtick_10">
+     <g id="line2d_24"/>
+     <g id="text_9">
+      <text style="fill: #465d6a; font: 11px 'Noto Sans CJK JP'; text-anchor: middle" x="110.327351" y="407.435312" transform="rotate(-0 110.327351 407.435312)">0</text>
+     </g>
+    </g>
+    <g id="xtick_11">
+     <g id="line2d_25"/>
+     <g id="text_10">
+      <text style="fill: #465d6a; font: 11px 'Noto Sans CJK JP'; text-anchor: middle" x="191.20573" y="407.435312" transform="rotate(-0 191.20573 407.435312)">5</text>
+     </g>
+    </g>
+    <g id="xtick_12">
+     <g id="line2d_26"/>
+     <g id="text_11">
+      <text style="fill: #465d6a; font: 11px 'Noto Sans CJK JP'; text-anchor: middle" x="272.084108" y="407.435312" transform="rotate(-0 272.084108 407.435312)">10</text>
+     </g>
+    </g>
+    <g id="xtick_13">
+     <g id="line2d_27"/>
+     <g id="text_12">
+      <text style="fill: #465d6a; font: 11px 'Noto Sans CJK JP'; text-anchor: middle" x="352.962486" y="407.435312" transform="rotate(-0 352.962486 407.435312)">15</text>
+     </g>
+    </g>
+    <g id="xtick_14">
+     <g id="line2d_28"/>
+     <g id="text_13">
+      <text style="fill: #465d6a; font: 11px 'Noto Sans CJK JP'; text-anchor: middle" x="433.840865" y="407.435312" transform="rotate(-0 433.840865 407.435312)">20</text>
+     </g>
+    </g>
+    <g id="xtick_15">
+     <g id="line2d_29"/>
+     <g id="text_14">
+      <text style="fill: #465d6a; font: 11px 'Noto Sans CJK JP'; text-anchor: middle" x="514.719243" y="407.435312" transform="rotate(-0 514.719243 407.435312)">25</text>
+     </g>
+    </g>
+    <g id="xtick_16">
+     <g id="line2d_30"/>
+     <g id="text_15">
+      <text style="fill: #465d6a; font: 11px 'Noto Sans CJK JP'; text-anchor: middle" x="595.597622" y="407.435312" transform="rotate(-0 595.597622 407.435312)">30</text>
+     </g>
+    </g>
+    <g id="xtick_17">
+     <g id="line2d_31"/>
+     <g id="text_16">
+      <text style="fill: #465d6a; font: 11px 'Noto Sans CJK JP'; text-anchor: middle" x="676.476" y="407.435312" transform="rotate(-0 676.476 407.435312)">35</text>
+     </g>
+    </g>
+    <g id="xtick_18">
+     <g id="line2d_32"/>
+     <g id="text_17">
+      <text style="fill: #465d6a; font: 11px 'Noto Sans CJK JP'; text-anchor: middle" x="757.354378" y="407.435312" transform="rotate(-0 757.354378 407.435312)">40</text>
+     </g>
+    </g>
+    <g id="text_18">
+     <text style="fill: #24445a; font: 11px 'Noto Sans CJK JP'; text-anchor: middle" x="437.076" y="430.710312" transform="rotate(-0 437.076 430.710312)">비교 구간 시작 기준 시간 (초)</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_4">
+    <g id="ytick_6">
+     <g id="line2d_33">
+      <path d="M 77.976 385.67777
+L 796.176 385.67777
+" clip-path="url(#pce6ee5f1d2)" style="fill: none; stroke: #cee1e2; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_34"/>
+     <g id="text_19">
+      <text style="fill: #465d6a; font: 11px 'Noto Sans CJK JP'; text-anchor: end" x="70.976" y="390.055427" transform="rotate(-0 70.976 390.055427)">−4</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_35">
+      <path d="M 77.976 358.453687
+L 796.176 358.453687
+" clip-path="url(#pce6ee5f1d2)" style="fill: none; stroke: #cee1e2; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_36"/>
+     <g id="text_20">
+      <text style="fill: #465d6a; font: 11px 'Noto Sans CJK JP'; text-anchor: end" x="70.976" y="362.831344" transform="rotate(-0 70.976 362.831344)">−2</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_37">
+      <path d="M 77.976 331.229605
+L 796.176 331.229605
+" clip-path="url(#pce6ee5f1d2)" style="fill: none; stroke: #cee1e2; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_38"/>
+     <g id="text_21">
+      <text style="fill: #465d6a; font: 11px 'Noto Sans CJK JP'; text-anchor: end" x="70.976" y="335.607261" transform="rotate(-0 70.976 335.607261)">0</text>
+     </g>
+    </g>
+    <g id="ytick_9">
+     <g id="line2d_39">
+      <path d="M 77.976 304.005522
+L 796.176 304.005522
+" clip-path="url(#pce6ee5f1d2)" style="fill: none; stroke: #cee1e2; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_40"/>
+     <g id="text_22">
+      <text style="fill: #465d6a; font: 11px 'Noto Sans CJK JP'; text-anchor: end" x="70.976" y="308.383178" transform="rotate(-0 70.976 308.383178)">2</text>
+     </g>
+    </g>
+   </g>
+   <g id="line2d_41">
+    <path d="M 77.976 331.229605
+L 796.176 331.229605
+" clip-path="url(#pce6ee5f1d2)" style="fill: none; stroke: #7896a2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_42">
+    <path d="M 110.327351 348.054088
+L 111.944919 306.374017
+L 113.562486 320.802781
+L 115.180054 326.424554
+L 116.797622 336.851378
+L 118.415189 336.034655
+L 120.032757 359.284022
+L 121.650324 299.173247
+L 123.267892 337.640876
+L 124.885459 347.264589
+L 126.503027 328.820273
+L 128.120595 318.407062
+L 129.738162 291.155755
+L 131.35573 319.210172
+L 132.973297 342.445927
+L 134.590865 348.054088
+L 136.208432 316.800841
+L 137.826 347.264589
+L 139.443568 344.052148
+L 141.061135 360.890243
+L 142.678703 356.085192
+L 144.29627 361.693353
+L 145.913838 315.19462
+L 147.531405 343.249037
+L 149.148973 325.621444
+L 150.766541 319.210172
+L 152.384108 309.586459
+L 154.001676 368.104625
+L 155.619243 351.280142
+L 157.236811 358.480912
+L 158.854378 326.410942
+L 160.471946 340.036595
+L 162.089514 333.625324
+L 163.707081 334.428434
+L 165.324649 334.428434
+L 166.942216 372.909675
+L 168.559784 336.034655
+L 170.177351 350.477031
+L 171.794919 332.822213
+L 173.412486 331.229605
+L 175.030054 313.588399
+L 176.647622 326.424554
+L 178.265189 292.748363
+L 179.882757 331.229605
+L 181.500324 320.816393
+L 183.117892 332.835825
+L 184.735459 354.478971
+L 186.353027 321.605891
+L 187.970595 343.262649
+L 189.588162 328.030775
+L 191.20573 328.820273
+L 192.823297 357.677801
+L 196.058432 324.015223
+L 197.676 350.463419
+L 199.293568 322.409002
+L 200.911135 332.822213
+L 202.528703 336.034655
+L 204.14627 302.372077
+L 205.763838 285.533982
+L 207.381405 357.677801
+L 208.998973 336.837766
+L 210.616541 323.212112
+L 212.234108 351.26653
+L 213.851676 344.855258
+L 215.469243 324.818333
+L 217.086811 313.602011
+L 218.704378 283.927761
+L 220.321946 335.231545
+L 221.939514 342.445927
+L 223.557081 337.640876
+L 225.174649 292.748363
+L 226.792216 354.478971
+L 228.409784 340.839706
+L 230.027351 328.820273
+L 231.644919 336.034655
+L 233.262486 346.461479
+L 234.880054 351.26653
+L 236.497622 307.980238
+L 238.115189 346.461479
+L 239.732757 320.816393
+L 241.350324 320.013282
+L 242.967892 331.229605
+L 244.585459 322.422614
+L 246.203027 320.013282
+L 247.820595 335.245157
+L 249.438162 305.570907
+L 251.05573 324.015223
+L 252.673297 284.744483
+L 254.290865 319.99967
+L 255.908432 340.050207
+L 257.526 308.79696
+L 259.143568 321.619503
+L 260.761135 372.120177
+L 262.378703 323.212112
+L 263.99627 332.032715
+L 265.613838 340.050207
+L 267.231405 328.017163
+L 268.848973 331.229605
+L 270.466541 344.855258
+L 272.084108 311.19268
+L 273.701676 357.691413
+L 275.319243 384.929108
+L 276.936811 344.855258
+L 278.554378 328.833885
+L 280.171946 353.675861
+L 281.789514 324.015223
+L 283.407081 309.586459
+L 285.024649 319.210172
+L 286.642216 324.818333
+L 288.259784 331.229605
+L 289.877351 332.822213
+L 291.494919 338.443987
+L 293.112486 323.212112
+L 294.730054 300.765856
+L 296.347622 328.017163
+L 297.965189 316.011342
+L 299.582757 317.603951
+L 301.200324 317.603951
+L 302.817892 330.426494
+L 304.435459 340.839706
+L 306.053027 322.422614
+L 307.670595 352.87275
+L 309.288162 344.855258
+L 310.90573 332.032715
+L 312.523297 367.301514
+L 314.140865 360.087132
+L 315.758432 328.820273
+L 317.376 312.785288
+L 318.993568 336.034655
+L 320.611135 331.229605
+L 322.228703 344.052148
+L 323.84627 321.619503
+L 325.463838 330.426494
+L 327.081405 345.671981
+L 328.698973 347.264589
+L 330.316541 318.407062
+L 331.934108 324.818333
+L 333.551676 352.87275
+L 335.169243 300.765856
+L 336.786811 332.032715
+L 338.404378 349.673921
+L 340.021946 314.405121
+L 341.639514 336.837766
+L 343.257081 326.424554
+L 344.874649 332.822213
+L 346.492216 333.638936
+L 348.109784 358.480912
+L 349.727351 344.855258
+L 351.344919 328.820273
+L 352.962486 360.087132
+L 354.580054 315.99773
+L 356.197622 339.247097
+L 357.815189 357.691413
+L 359.432757 334.428434
+L 361.050324 335.231545
+L 362.667892 376.925228
+L 364.285459 386.548941
+L 365.903027 356.085192
+L 367.520595 309.586459
+L 369.138162 336.048267
+L 370.75573 344.855258
+L 372.373297 300.779468
+L 373.990865 319.19656
+L 375.608432 335.245157
+L 377.226 348.857198
+L 378.843568 343.249037
+L 380.461135 365.708906
+L 382.078703 300.765856
+L 383.69627 319.99967
+L 385.313838 344.855258
+L 386.931405 345.658369
+L 388.548973 339.247097
+L 390.166541 334.428434
+L 391.784108 371.303455
+L 391.784108 371.303455
+" clip-path="url(#pce6ee5f1d2)" style="fill: none; stroke: #0b7267; stroke-width: 1.7; stroke-linecap: square"/>
+   </g>
+   <g id="text_23">
+    <text style="fill: #193647; font: 700 13px 'Noto Sans CJK JP'; text-anchor: start" x="77.976" y="267.796702" transform="rotate(-0 77.976 267.796702)">전단 − 후단 (mV)</text>
+   </g>
+   <g id="text_24">
+    <text style="fill: #105d5b; font: 11px 'Noto Sans CJK JP'; text-anchor: end" x="796.176" y="267.796702" transform="rotate(-0 796.176 267.796702)">평균 -0.164 mV   /   최소 -4.064 mV   /   최대 +3.475 mV</text>
+   </g>
+  </g>
+  <g id="text_25">
+   <text style="fill: #183748; font: 700 19px 'Noto Sans CJK JP'; text-anchor: start" x="36.936" y="35.9424" transform="rotate(-0 36.936 35.9424)">C-7   16 V 상한 부근에서 두 채널의 반응</text>
+  </g>
+  <g id="text_26">
+   <text style="fill: #405a6b; font: 11px 'Noto Sans CJK JP'; text-anchor: start" x="36.936" y="62.6688" transform="rotate(-0 36.936 62.6688)">내부 기준 적용   /   연녹색 구간의 동시 측정 175건 비교   /   순번 226~400</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p2791c67556">
+   <rect x="77.976" y="100.9152" width="718.2" height="126.429294"/>
+  </clipPath>
+  <clipPath id="pce6ee5f1d2">
+   <rect x="77.976" y="278.796702" width="718.2" height="112.883298"/>
+  </clipPath>
+ </defs>
+</svg>
