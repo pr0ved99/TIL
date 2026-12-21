@@ -9,9 +9,9 @@
 #define GROUND_TURN_CPS 400
 #define GROUND_TURN_SECONDS 5
 #define GROUND_STRAIGHT_START_PM 90
-#define GROUND_TURN_START_PM 90
+#define GROUND_TURN_START_PM 100
 
-/* The existing LL comparison staus independent of W, A and D.*/
+/* The existing LL comparison stays independent of W, A and D.*/
 #define GROUND_LIFTED_LEFT 'L'
 #define GROUND_LIFTED_LEFT_PM 95
 #define GROUND_LIFTED_RIGHT_PM 90

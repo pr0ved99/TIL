@@ -98,8 +98,20 @@ DENY_LIFT = {
 }
 
 
+def configured_turn_pm():
+    # Older revisions shared a single start setting with straight travel.
+    definitions = {}
+    for line in (base.FW/'shared/ground_pi.h').read_text().splitlines():
+        fields = line.split()
+        if len(fields) == 3 and fields[0] == '#define' and fields[1] in ('GROUND_TURN_START_PM', 'GROUND_START_PM'):
+            definitions[fields[1]] = int(fields[2])
+    pm = definitions.get('GROUND_TURN_START_PM', definitions.get('GROUND_START_PM'))
+    assert pm is not None and 0 < pm <= 100, definitions
+    return pm
+
+
 class Pivot(base.Ground):
-    turn_pm = 90
+    turn_pm = configured_turn_pm()
 
     def message(self, t, x):
         if self.case.name == 'backlog':
@@ -123,7 +135,7 @@ class Pivot(base.Ground):
         return msg
 
 
-def run(w, turn, name, phase='PASS', reason=None, limit=2100, chunk=64, turn_pm=90):
+def run(w, turn, name, phase='PASS', reason=None, limit=2100, chunk=64, turn_pm=Pivot.turn_pm):
     c = Pivot(test.Case(name, 500, phase=phase, chunk=chunk), test.MODE, 400, 5, limit)
     c.turn = turn
     c.turn_pm = turn_pm
@@ -235,7 +247,7 @@ def main():
                         actions.append('launch')
                     for action in actions:
                         with patch.dict(os.environ, TMR_TEST_TURN='A' if turn == 'L' else turn):
-                            trial(w, browser, page, 400, 5, 2100, action, turn)
+                            trial(w, browser, page, 400, 5, 2100, action, turn, turn_pm=Pivot.turn_pm)
     print('PASS signed pivot PI (host only)')
 
 

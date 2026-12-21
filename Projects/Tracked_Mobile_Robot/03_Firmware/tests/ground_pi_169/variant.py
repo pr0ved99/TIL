@@ -41,7 +41,7 @@ def check(pm, browser):
             assert base.build(w) == page
         for turn in 'AD':
             # A stale page still requests the old nominal 90.
-            pivot.run(w, turn, 'stale_start', 'IDLE')
+            pivot.run(w, turn, 'stale_start', 'IDLE', turn_pm=90)
             pivot.run(w, turn, 'stale_uart', 'ABORTED', 'stm_rejected', turn_pm=pm)
             pivot.run(w, turn, 'match400', turn_pm=pm)
             pivot.run(w, turn, 'skew', 'ABORTED', 'ground_skew', turn_pm=pm)
