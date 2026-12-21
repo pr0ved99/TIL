@@ -22,3 +22,11 @@
 kicad-cli sch erc --severity-all --format json -o erc_now.json TMR_Monitor_Shield_RevA.kicad_sch
 kicad-cli pcb drc --schematic-parity --severity-all --format json -o drc_now.json TMR_Monitor_Shield_RevA.kicad_pcb
 ```
+
+## 다음 조립 전 위치 대조
+
+[U1·U2를 같은 방향으로 확대한 그림](../../../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_IC_orientation.svg)은 위치도 생성 후 이 폴더에서 `/usr/bin/python3 make_ic_view.py`로 만든다. 부품면을 위에서 본 시점으로 고정했다. U1·U2·C7·C8의 23개 패드 중심과 연결을 회로도·PCB·발주 ZIP의 구리층과 대조하고 앞면 마스크 개구도 확인했다. 부품의 실제 표식과 배치는 사용자가 대조하기 전이다.
+
+- U1은 5핀 TPS3840PL30DBVR로, 3개 패드가 있는 왼쪽 열의 맨 위가 1번이다. C7은 220 nF다.
+- U2는 14핀 TMUX1511PWR로, 오른쪽 열의 맨 아래가 1번이다. C8은 100 nF다. [입고 품명 대조표](../2026-12-15_parts_receipt/README.md)
+- 설계상 U1.1과 U2.1·4는 같은 신호선이며 U2.7~13은 모두 GND다. 조립 후 이 핀들의 도통만으로 납이 이어졌는지 판별할 수 없다.

@@ -66,9 +66,19 @@ def order_data():
         require('%FSLAX46Y46*%' in layer and '%MOMM*%' in layer, 'Gerber units')
     # KiCad 10 X2 data for this specific order, nanometres. Gerber Y is positive upwards.
     flash = r'X(-?\d+)Y(-?\d+)D03\*'
-    targets = r'%TO\.P,(\w+),(\d+)[^\n]*\n%TO\.N,([^*]+)\*%\n' + flash
-    pads = {pad_name(ref, pin): (net, int(x), -int(y))
-            for ref, pin, net, x, y in re.findall(targets, copper)}
+    # X2 object attributes persist across flashes until superseded or cleared.
+    pads = {}
+    key = net = None
+    for line in copper.splitlines():
+        if line == '%TD*%':
+            key = net = None
+        elif line.startswith('%TO.P,'):
+            ref, pin = line[6:-2].split(',')[:2]
+            key = pad_name(ref, pin)
+        elif line.startswith('%TO.N,'):
+            net = line[6:-2]
+        elif key and net and (match := re.fullmatch(flash, line)):
+            pads[key] = (net, int(match[1]), -int(match[2]))
     openings = {(int(x), -int(y)) for x, y in re.findall(flash, mask)}
     return pads, openings
 

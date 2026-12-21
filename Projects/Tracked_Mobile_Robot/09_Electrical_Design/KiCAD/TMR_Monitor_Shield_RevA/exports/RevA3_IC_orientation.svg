@@ -1,0 +1,393 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 835" width="1200" height="835">
+<title>RevA.3 1호 기판 부품면에서 본 U1과 U2의 1번 방향</title>
+<style>text{font-family:'Noto Sans CJK KR',sans-serif;fill:#173145;font-size:18px}
+.title{font-size:31px;font-weight:bold}.bold{font-weight:bold}.big{font-size:22px;font-weight:bold}
+.ordinary,.target{fill:#81a4a4}.accent{fill:#097468;font-weight:bold}
+</style>
+<rect width="1200" height="835" fill="white"/>
+<text x="30" y="48" class="title">1호 기판　|　U1 · U2 방향 대조</text>
+<text x="1166" y="47" class="accent" text-anchor="end">TMR MONITOR SHIELD　 /　REV A.3</text>
+<path d="M30 68 H1170" stroke="#173145" stroke-width="2"/>
+<text x="30" y="106" class="big">부품면　·　큰 홈을 위로</text>
+<g transform="translate(30 128) scale(6.6)">
+<path fill="#133f41" d="M0 1.5 Q0 0 1.5 0 H20.5 Q21.5 0 21.5 1 V6.5 Q21.5 7.5 22.5 7.5 H47.5 Q48.5 7.5 48.5 6.5 V1 Q48.5 0 49.5 0 H68.5 Q70 0 70 1.5 V54 Q70 55.5 68.5 55.5 H48.5 L46.5 57.5 H13.5 L11.5 55.5 H1.5 Q0 55.5 0 54Z" />
+<rect class="ordinary" x="17.425" y="15.65" width="1.45" height="1" rx="0.2" />
+<rect class="ordinary" x="17.425" y="17.55" width="1.45" height="1" rx="0.2" />
+<rect class="ordinary" x="57.53" y="2.6" width="3.2" height="3.2" rx="1.6" />
+<circle cx="59.13" cy="4.2" r="1.6" fill="#fff" />
+<rect class="ordinary" x="52.65" y="40.5" width="1.7" height="2" rx="0.2" />
+<circle cx="53.5" cy="41.5" r="0.5" fill="#fff" />
+<rect class="ordinary" x="55.15" y="40.5" width="1.7" height="2" rx="0" />
+<circle cx="56.0" cy="41.5" r="0.5" fill="#fff" />
+<rect class="ordinary" x="15.7" y="46.2" width="1.6" height="1.6" rx="0.8" />
+<circle cx="16.5" cy="47.0" r="0.4" fill="#fff" />
+<rect class="ordinary" x="15.7" y="41.2" width="1.6" height="1.6" rx="0.8" />
+<circle cx="16.5" cy="42.0" r="0.4" fill="#fff" />
+<rect class="ordinary" x="25.3" y="40.9" width="1.4" height="1.025" rx="0.2" />
+<rect class="ordinary" x="25.3" y="39.075" width="1.4" height="1.025" rx="0.2" />
+<rect class="ordinary" x="52.65" y="49.5" width="1.7" height="2" rx="0.2" />
+<circle cx="53.5" cy="50.5" r="0.5" fill="#fff" />
+<rect class="ordinary" x="55.15" y="49.5" width="1.7" height="2" rx="0" />
+<circle cx="56.0" cy="50.5" r="0.5" fill="#fff" />
+<rect class="ordinary" x="23.25" y="50.75" width="1.5" height="1.5" rx="0.75" />
+<circle cx="24.0" cy="51.5" r="0.35" fill="#fff" />
+<rect class="ordinary" x="8.3" y="43.15" width="1.4" height="1.025" rx="0.2" />
+<rect class="ordinary" x="8.3" y="41.325" width="1.4" height="1.025" rx="0.2" />
+<rect class="ordinary" x="32.25" y="40.25" width="1.5" height="1.5" rx="0.75" />
+<circle cx="33.0" cy="41.0" r="0.35" fill="#fff" />
+<rect class="ordinary" x="28.7" y="35.7" width="1.6" height="1.6" rx="0.8" />
+<circle cx="29.5" cy="36.5" r="0.4" fill="#fff" />
+<rect class="ordinary" x="33.7" y="35.7" width="1.6" height="1.6" rx="0.8" />
+<circle cx="34.5" cy="36.5" r="0.4" fill="#fff" />
+<rect class="ordinary" x="9.2" y="50.2" width="1.6" height="1.6" rx="0.8" />
+<circle cx="10.0" cy="51.0" r="0.4" fill="#fff" />
+<rect class="ordinary" x="9.2" y="45.2" width="1.6" height="1.6" rx="0.8" />
+<circle cx="10.0" cy="46.0" r="0.4" fill="#fff" />
+<rect class="ordinary" x="15.125" y="28.25" width="1.475" height="0.4" rx="0.2" />
+<rect class="ordinary" x="15.125" y="27.6" width="1.475" height="0.4" rx="0.2" />
+<rect class="ordinary" x="15.125" y="26.95" width="1.475" height="0.4" rx="0.2" />
+<rect class="ordinary" x="15.125" y="26.3" width="1.475" height="0.4" rx="0.2" />
+<rect class="ordinary" x="15.125" y="25.65" width="1.475" height="0.4" rx="0.2" />
+<rect class="ordinary" x="15.125" y="25" width="1.475" height="0.4" rx="0.2" />
+<rect class="ordinary" x="15.125" y="24.35" width="1.475" height="0.4" rx="0.2" />
+<rect class="ordinary" x="9.4" y="24.35" width="1.475" height="0.4" rx="0.2" />
+<rect class="ordinary" x="9.4" y="25" width="1.475" height="0.4" rx="0.2" />
+<rect class="ordinary" x="9.4" y="25.65" width="1.475" height="0.4" rx="0.2" />
+<rect class="ordinary" x="9.4" y="26.3" width="1.475" height="0.4" rx="0.2" />
+<rect class="ordinary" x="9.4" y="26.95" width="1.475" height="0.4" rx="0.2" />
+<rect class="ordinary" x="9.4" y="27.6" width="1.475" height="0.4" rx="0.2" />
+<rect class="ordinary" x="9.4" y="28.25" width="1.475" height="0.4" rx="0.2" />
+<rect class="ordinary" x="19.7" y="35.7" width="1.6" height="1.6" rx="0.8" />
+<circle cx="20.5" cy="36.5" r="0.4" fill="#fff" />
+<rect class="ordinary" x="24.7" y="35.7" width="1.6" height="1.6" rx="0.8" />
+<circle cx="25.5" cy="36.5" r="0.4" fill="#fff" />
+<rect class="ordinary" x="47.2" y="47.2" width="1.6" height="1.6" rx="0.8" />
+<circle cx="48.0" cy="48.0" r="0.4" fill="#fff" />
+<rect class="ordinary" x="39.58" y="47.2" width="1.6" height="1.6" rx="0.8" />
+<circle cx="40.38" cy="48.0" r="0.4" fill="#fff" />
+<rect class="target" x="26.75" y="11.75" width="1.5" height="1.5" rx="0.75" />
+<circle cx="27.5" cy="12.5" r="0.35" fill="#fff" />
+<rect class="ordinary" x="23.85" y="24.325" width="1.225" height="3.35" rx="0.2" />
+<rect class="ordinary" x="17.925" y="24.325" width="1.225" height="3.35" rx="0.2" />
+<rect class="ordinary" x="47.7" y="40.2" width="1.6" height="1.6" rx="0.8" />
+<circle cx="48.5" cy="41.0" r="0.4" fill="#fff" />
+<rect class="ordinary" x="40.08" y="40.2" width="1.6" height="1.6" rx="0.8" />
+<circle cx="40.88" cy="41.0" r="0.4" fill="#fff" />
+<rect class="ordinary" x="24.875" y="32.65" width="1.75" height="1.125" rx="0.2" />
+<rect class="ordinary" x="24.875" y="29.725" width="1.75" height="1.125" rx="0.2" />
+<rect class="target" x="25.3" y="45.15" width="1.4" height="1.025" rx="0.2" />
+<rect class="ordinary" x="25.3" y="43.325" width="1.4" height="1.025" rx="0.2" />
+<rect class="ordinary" x="8.325" y="38.55" width="1.025" height="1.4" rx="0.2" />
+<rect class="ordinary" x="10.15" y="38.55" width="1.025" height="1.4" rx="0.2" />
+<rect class="target" x="12.8" y="50.65" width="1.4" height="1.025" rx="0.2" />
+<rect class="ordinary" x="12.8" y="48.825" width="1.4" height="1.025" rx="0.2" />
+<rect class="ordinary" x="28.25" y="27.75" width="1.5" height="1.5" rx="0.75" />
+<circle cx="29.0" cy="28.5" r="0.35" fill="#fff" />
+<rect class="ordinary" x="19.7" y="39.2" width="1.6" height="1.6" rx="0.8" />
+<circle cx="20.5" cy="40.0" r="0.4" fill="#fff" />
+<rect class="ordinary" x="19.7" y="46.82" width="1.6" height="1.6" rx="0.8" />
+<circle cx="20.5" cy="47.62" r="0.4" fill="#fff" />
+<rect class="ordinary" x="27.7" y="31.2" width="1.6" height="1.6" rx="0.8" />
+<circle cx="28.5" cy="32.0" r="0.4" fill="#fff" />
+<rect class="ordinary" x="32.7" y="31.2" width="1.6" height="1.6" rx="0.8" />
+<circle cx="33.5" cy="32.0" r="0.4" fill="#fff" />
+<rect class="ordinary" x="35.425" y="50.425" width="1.15" height="1.15" rx="0.575" />
+<circle cx="36.0" cy="51.0" r="0.575" fill="#fff" />
+<rect class="target" x="33.8" y="52" width="1.4" height="1.4" rx="0.2" />
+<circle cx="34.5" cy="52.7" r="0.375" fill="#fff" />
+<rect class="target" x="31.8" y="52" width="1.4" height="1.4" rx="0.7" />
+<circle cx="32.5" cy="52.7" r="0.375" fill="#fff" />
+<rect class="ordinary" x="50.65" y="30.525" width="1.7" height="1.95" rx="0.2" />
+<circle cx="51.5" cy="31.5" r="0.475" fill="#fff" />
+<rect class="ordinary" x="53.15" y="30.525" width="1.7" height="1.95" rx="0" />
+<circle cx="54.0" cy="31.5" r="0.475" fill="#fff" />
+<rect class="ordinary" x="55.65" y="30.525" width="1.7" height="1.95" rx="0" />
+<circle cx="56.5" cy="31.5" r="0.475" fill="#fff" />
+<rect class="ordinary" x="57.925" y="10.225" width="1.15" height="1.15" rx="0.575" />
+<circle cx="58.5" cy="10.8" r="0.575" fill="#fff" />
+<rect class="ordinary" x="56.3" y="11.8" width="1.4" height="1.4" rx="0.2" />
+<circle cx="57.0" cy="12.5" r="0.375" fill="#fff" />
+<rect class="ordinary" x="54.3" y="11.8" width="1.4" height="1.4" rx="0.7" />
+<circle cx="55.0" cy="12.5" r="0.375" fill="#fff" />
+<rect class="ordinary" x="52.3" y="11.8" width="1.4" height="1.4" rx="0.7" />
+<circle cx="53.0" cy="12.5" r="0.375" fill="#fff" />
+<rect class="ordinary" x="20.425" y="50.425" width="1.15" height="1.15" rx="0.575" />
+<circle cx="21.0" cy="51.0" r="0.575" fill="#fff" />
+<rect class="target" x="18.8" y="52" width="1.4" height="1.4" rx="0.2" />
+<circle cx="19.5" cy="52.7" r="0.375" fill="#fff" />
+<rect class="target" x="16.8" y="52" width="1.4" height="1.4" rx="0.7" />
+<circle cx="17.5" cy="52.7" r="0.375" fill="#fff" />
+<rect class="ordinary" x="23.25" y="47.75" width="1.5" height="1.5" rx="0.75" />
+<circle cx="24.0" cy="48.5" r="0.35" fill="#fff" />
+<rect class="ordinary" x="39.7" y="43.7" width="1.6" height="1.6" rx="0.8" />
+<circle cx="40.5" cy="44.5" r="0.4" fill="#fff" />
+<rect class="ordinary" x="32.08" y="43.7" width="1.6" height="1.6" rx="0.8" />
+<circle cx="32.88" cy="44.5" r="0.4" fill="#fff" />
+<rect class="ordinary" x="44.65" y="9.7" width="1.7" height="1.7" rx="0" />
+<circle cx="45.5" cy="10.55" r="0.5" fill="#fff" />
+<rect class="ordinary" x="44.65" y="12.24" width="1.7" height="1.7" rx="0.85" />
+<circle cx="45.5" cy="13.09" r="0.5" fill="#fff" />
+<rect class="ordinary" x="44.65" y="14.78" width="1.7" height="1.7" rx="0.85" />
+<circle cx="45.5" cy="15.63" r="0.5" fill="#fff" />
+<rect class="ordinary" x="44.65" y="17.32" width="1.7" height="1.7" rx="0.85" />
+<circle cx="45.5" cy="18.17" r="0.5" fill="#fff" />
+<rect class="ordinary" x="44.65" y="19.86" width="1.7" height="1.7" rx="0.85" />
+<circle cx="45.5" cy="20.71" r="0.5" fill="#fff" />
+<rect class="ordinary" x="44.65" y="22.4" width="1.7" height="1.7" rx="0.85" />
+<circle cx="45.5" cy="23.25" r="0.5" fill="#fff" />
+<rect class="ordinary" x="16.875" y="36.65" width="1.75" height="1.125" rx="0.2" />
+<rect class="ordinary" x="16.875" y="33.725" width="1.75" height="1.125" rx="0.2" />
+<rect class="ordinary" x="42.29" y="53.3" width="3.2" height="3.2" rx="1.6" />
+<circle cx="43.89" cy="54.9" r="1.6" fill="#fff" />
+<rect class="ordinary" x="10.325" y="36.35" width="3.35" height="1.225" rx="0.2" />
+<rect class="ordinary" x="10.325" y="30.425" width="3.35" height="1.225" rx="0.2" />
+<rect class="ordinary" x="41.775" y="22.43" width="1.45" height="1" rx="0.2" />
+<rect class="ordinary" x="41.775" y="20.53" width="1.45" height="1" rx="0.2" />
+<rect class="ordinary" x="9.27" y="1.33" width="3.2" height="3.2" rx="1.6" />
+<circle cx="10.87" cy="2.93" r="1.6" fill="#fff" />
+<rect class="ordinary" x="12.3" y="43.15" width="1.4" height="1.025" rx="0.2" />
+<rect class="ordinary" x="12.3" y="41.325" width="1.4" height="1.025" rx="0.2" />
+<rect class="ordinary" x="19.7" y="15.35" width="1.325" height="0.6" rx="0.2" />
+<rect class="ordinary" x="19.7" y="16.3" width="1.325" height="0.6" rx="0.2" />
+<rect class="ordinary" x="19.7" y="17.25" width="1.325" height="0.6" rx="0.2" />
+<rect class="ordinary" x="21.975" y="17.25" width="1.325" height="0.6" rx="0.2" />
+<rect class="ordinary" x="21.975" y="15.35" width="1.325" height="0.6" rx="0.2" />
+<rect class="ordinary" x="36.7" y="47.2" width="1.6" height="1.6" rx="0.8" />
+<circle cx="37.5" cy="48.0" r="0.4" fill="#fff" />
+<rect class="ordinary" x="29.08" y="47.2" width="1.6" height="1.6" rx="0.8" />
+<circle cx="29.88" cy="48.0" r="0.4" fill="#fff" />
+<rect class="ordinary" x="28.7" y="44.2" width="1.6" height="1.6" rx="0.8" />
+<circle cx="29.5" cy="45.0" r="0.4" fill="#fff" />
+<rect class="ordinary" x="28.7" y="39.2" width="1.6" height="1.6" rx="0.8" />
+<circle cx="29.5" cy="40.0" r="0.4" fill="#fff" />
+<rect class="ordinary" x="38.7" y="27.2" width="1.6" height="1.6" rx="0.8" />
+<circle cx="39.5" cy="28.0" r="0.4" fill="#fff" />
+<rect class="ordinary" x="31.08" y="27.2" width="1.6" height="1.6" rx="0.8" />
+<circle cx="31.88" cy="28.0" r="0.4" fill="#fff" />
+<rect class="target" x="14.75" y="11.75" width="1.5" height="1.5" rx="0.75" />
+<circle cx="15.5" cy="12.5" r="0.35" fill="#fff" />
+<rect class="ordinary" x="50.65" y="20.525" width="1.7" height="1.95" rx="0.2" />
+<circle cx="51.5" cy="21.5" r="0.475" fill="#fff" />
+<rect class="ordinary" x="53.15" y="20.525" width="1.7" height="1.95" rx="0" />
+<circle cx="54.0" cy="21.5" r="0.475" fill="#fff" />
+<rect class="ordinary" x="55.65" y="20.525" width="1.7" height="1.95" rx="0" />
+<circle cx="56.5" cy="21.5" r="0.475" fill="#fff" />
+<rect class="target" x="7.325" y="27.95" width="1.45" height="1" rx="0.2" />
+<rect class="ordinary" x="7.325" y="26.05" width="1.45" height="1" rx="0.2" />
+<rect class="ordinary" x="63.36" y="5.89" width="1.7" height="1.7" rx="0" />
+<circle cx="64.21" cy="6.74" r="0.5" fill="#fff" />
+<rect class="ordinary" x="65.9" y="5.89" width="1.7" height="1.7" rx="0.85" />
+<circle cx="66.75" cy="6.74" r="0.5" fill="#fff" />
+<rect class="ordinary" x="63.36" y="8.43" width="1.7" height="1.7" rx="0.85" />
+<circle cx="64.21" cy="9.28" r="0.5" fill="#fff" />
+<rect class="ordinary" x="65.9" y="8.43" width="1.7" height="1.7" rx="0.85" />
+<circle cx="66.75" cy="9.28" r="0.5" fill="#fff" />
+<rect class="ordinary" x="63.36" y="10.97" width="1.7" height="1.7" rx="0.85" />
+<circle cx="64.21" cy="11.82" r="0.5" fill="#fff" />
+<rect class="ordinary" x="65.9" y="10.97" width="1.7" height="1.7" rx="0.85" />
+<circle cx="66.75" cy="11.82" r="0.5" fill="#fff" />
+<rect class="target" x="63.36" y="13.51" width="1.7" height="1.7" rx="0.85" />
+<circle cx="64.21" cy="14.36" r="0.5" fill="#fff" />
+<rect class="ordinary" x="65.9" y="13.51" width="1.7" height="1.7" rx="0.85" />
+<circle cx="66.75" cy="14.36" r="0.5" fill="#fff" />
+<rect class="ordinary" x="63.36" y="16.05" width="1.7" height="1.7" rx="0.85" />
+<circle cx="64.21" cy="16.9" r="0.5" fill="#fff" />
+<rect class="ordinary" x="65.9" y="16.05" width="1.7" height="1.7" rx="0.85" />
+<circle cx="66.75" cy="16.9" r="0.5" fill="#fff" />
+<rect class="ordinary" x="63.36" y="18.59" width="1.7" height="1.7" rx="0.85" />
+<circle cx="64.21" cy="19.44" r="0.5" fill="#fff" />
+<rect class="ordinary" x="65.9" y="18.59" width="1.7" height="1.7" rx="0.85" />
+<circle cx="66.75" cy="19.44" r="0.5" fill="#fff" />
+<rect class="ordinary" x="63.36" y="21.13" width="1.7" height="1.7" rx="0.85" />
+<circle cx="64.21" cy="21.98" r="0.5" fill="#fff" />
+<rect class="ordinary" x="65.9" y="21.13" width="1.7" height="1.7" rx="0.85" />
+<circle cx="66.75" cy="21.98" r="0.5" fill="#fff" />
+<rect class="ordinary" x="63.36" y="23.67" width="1.7" height="1.7" rx="0.85" />
+<circle cx="64.21" cy="24.52" r="0.5" fill="#fff" />
+<rect class="ordinary" x="65.9" y="23.67" width="1.7" height="1.7" rx="0.85" />
+<circle cx="66.75" cy="24.52" r="0.5" fill="#fff" />
+<rect class="ordinary" x="63.36" y="26.21" width="1.7" height="1.7" rx="0.85" />
+<circle cx="64.21" cy="27.06" r="0.5" fill="#fff" />
+<rect class="ordinary" x="65.9" y="26.21" width="1.7" height="1.7" rx="0.85" />
+<circle cx="66.75" cy="27.06" r="0.5" fill="#fff" />
+<rect class="ordinary" x="63.36" y="28.75" width="1.7" height="1.7" rx="0.85" />
+<circle cx="64.21" cy="29.6" r="0.5" fill="#fff" />
+<rect class="ordinary" x="65.9" y="28.75" width="1.7" height="1.7" rx="0.85" />
+<circle cx="66.75" cy="29.6" r="0.5" fill="#fff" />
+<rect class="ordinary" x="63.36" y="31.29" width="1.7" height="1.7" rx="0.85" />
+<circle cx="64.21" cy="32.14" r="0.5" fill="#fff" />
+<rect class="ordinary" x="65.9" y="31.29" width="1.7" height="1.7" rx="0.85" />
+<circle cx="66.75" cy="32.14" r="0.5" fill="#fff" />
+<rect class="ordinary" x="63.36" y="33.83" width="1.7" height="1.7" rx="0.85" />
+<circle cx="64.21" cy="34.68" r="0.5" fill="#fff" />
+<rect class="ordinary" x="65.9" y="33.83" width="1.7" height="1.7" rx="0.85" />
+<circle cx="66.75" cy="34.68" r="0.5" fill="#fff" />
+<rect class="ordinary" x="63.36" y="36.37" width="1.7" height="1.7" rx="0.85" />
+<circle cx="64.21" cy="37.22" r="0.5" fill="#fff" />
+<rect class="ordinary" x="65.9" y="36.37" width="1.7" height="1.7" rx="0.85" />
+<circle cx="66.75" cy="37.22" r="0.5" fill="#fff" />
+<rect class="ordinary" x="63.36" y="38.91" width="1.7" height="1.7" rx="0.85" />
+<circle cx="64.21" cy="39.76" r="0.5" fill="#fff" />
+<rect class="ordinary" x="65.9" y="38.91" width="1.7" height="1.7" rx="0.85" />
+<circle cx="66.75" cy="39.76" r="0.5" fill="#fff" />
+<rect class="ordinary" x="63.36" y="41.45" width="1.7" height="1.7" rx="0.85" />
+<circle cx="64.21" cy="42.3" r="0.5" fill="#fff" />
+<rect class="ordinary" x="65.9" y="41.45" width="1.7" height="1.7" rx="0.85" />
+<circle cx="66.75" cy="42.3" r="0.5" fill="#fff" />
+<rect class="ordinary" x="63.36" y="43.99" width="1.7" height="1.7" rx="0.85" />
+<circle cx="64.21" cy="44.84" r="0.5" fill="#fff" />
+<rect class="ordinary" x="65.9" y="43.99" width="1.7" height="1.7" rx="0.85" />
+<circle cx="66.75" cy="44.84" r="0.5" fill="#fff" />
+<rect class="ordinary" x="63.36" y="46.53" width="1.7" height="1.7" rx="0.85" />
+<circle cx="64.21" cy="47.38" r="0.5" fill="#fff" />
+<rect class="ordinary" x="65.9" y="46.53" width="1.7" height="1.7" rx="0.85" />
+<circle cx="66.75" cy="47.38" r="0.5" fill="#fff" />
+<rect class="ordinary" x="63.36" y="49.07" width="1.7" height="1.7" rx="0.85" />
+<circle cx="64.21" cy="49.92" r="0.5" fill="#fff" />
+<rect class="ordinary" x="65.9" y="49.07" width="1.7" height="1.7" rx="0.85" />
+<circle cx="66.75" cy="49.92" r="0.5" fill="#fff" />
+<rect class="ordinary" x="63.36" y="51.61" width="1.7" height="1.7" rx="0.85" />
+<circle cx="64.21" cy="52.46" r="0.5" fill="#fff" />
+<rect class="ordinary" x="65.9" y="51.61" width="1.7" height="1.7" rx="0.85" />
+<circle cx="66.75" cy="52.46" r="0.5" fill="#fff" />
+<rect class="ordinary" x="2.4" y="5.89" width="1.7" height="1.7" rx="0" />
+<circle cx="3.25" cy="6.74" r="0.5" fill="#fff" />
+<rect class="ordinary" x="4.94" y="5.89" width="1.7" height="1.7" rx="0.85" />
+<circle cx="5.79" cy="6.74" r="0.5" fill="#fff" />
+<rect class="ordinary" x="2.4" y="8.43" width="1.7" height="1.7" rx="0.85" />
+<circle cx="3.25" cy="9.28" r="0.5" fill="#fff" />
+<rect class="ordinary" x="4.94" y="8.43" width="1.7" height="1.7" rx="0.85" />
+<circle cx="5.79" cy="9.28" r="0.5" fill="#fff" />
+<rect class="ordinary" x="2.4" y="10.97" width="1.7" height="1.7" rx="0.85" />
+<circle cx="3.25" cy="11.82" r="0.5" fill="#fff" />
+<rect class="ordinary" x="4.94" y="10.97" width="1.7" height="1.7" rx="0.85" />
+<circle cx="5.79" cy="11.82" r="0.5" fill="#fff" />
+<rect class="ordinary" x="2.4" y="13.51" width="1.7" height="1.7" rx="0.85" />
+<circle cx="3.25" cy="14.36" r="0.5" fill="#fff" />
+<rect class="ordinary" x="4.94" y="13.51" width="1.7" height="1.7" rx="0.85" />
+<circle cx="5.79" cy="14.36" r="0.5" fill="#fff" />
+<rect class="ordinary" x="2.4" y="16.05" width="1.7" height="1.7" rx="0.85" />
+<circle cx="3.25" cy="16.9" r="0.5" fill="#fff" />
+<rect class="ordinary" x="4.94" y="16.05" width="1.7" height="1.7" rx="0.85" />
+<circle cx="5.79" cy="16.9" r="0.5" fill="#fff" />
+<rect class="ordinary" x="2.4" y="18.59" width="1.7" height="1.7" rx="0.85" />
+<circle cx="3.25" cy="19.44" r="0.5" fill="#fff" />
+<rect class="ordinary" x="4.94" y="18.59" width="1.7" height="1.7" rx="0.85" />
+<circle cx="5.79" cy="19.44" r="0.5" fill="#fff" />
+<rect class="ordinary" x="2.4" y="21.13" width="1.7" height="1.7" rx="0.85" />
+<circle cx="3.25" cy="21.98" r="0.5" fill="#fff" />
+<rect class="ordinary" x="4.94" y="21.13" width="1.7" height="1.7" rx="0.85" />
+<circle cx="5.79" cy="21.98" r="0.5" fill="#fff" />
+<rect class="ordinary" x="2.4" y="23.67" width="1.7" height="1.7" rx="0.85" />
+<circle cx="3.25" cy="24.52" r="0.5" fill="#fff" />
+<rect class="target" x="4.94" y="23.67" width="1.7" height="1.7" rx="0.85" />
+<circle cx="5.79" cy="24.52" r="0.5" fill="#fff" />
+<rect class="ordinary" x="2.4" y="26.21" width="1.7" height="1.7" rx="0.85" />
+<circle cx="3.25" cy="27.06" r="0.5" fill="#fff" />
+<rect class="ordinary" x="4.94" y="26.21" width="1.7" height="1.7" rx="0.85" />
+<circle cx="5.79" cy="27.06" r="0.5" fill="#fff" />
+<rect class="ordinary" x="2.4" y="28.75" width="1.7" height="1.7" rx="0.85" />
+<circle cx="3.25" cy="29.6" r="0.5" fill="#fff" />
+<rect class="ordinary" x="4.94" y="28.75" width="1.7" height="1.7" rx="0.85" />
+<circle cx="5.79" cy="29.6" r="0.5" fill="#fff" />
+<rect class="ordinary" x="2.4" y="31.29" width="1.7" height="1.7" rx="0.85" />
+<circle cx="3.25" cy="32.14" r="0.5" fill="#fff" />
+<rect class="ordinary" x="4.94" y="31.29" width="1.7" height="1.7" rx="0.85" />
+<circle cx="5.79" cy="32.14" r="0.5" fill="#fff" />
+<rect class="ordinary" x="2.4" y="33.83" width="1.7" height="1.7" rx="0.85" />
+<circle cx="3.25" cy="34.68" r="0.5" fill="#fff" />
+<rect class="ordinary" x="4.94" y="33.83" width="1.7" height="1.7" rx="0.85" />
+<circle cx="5.79" cy="34.68" r="0.5" fill="#fff" />
+<rect class="ordinary" x="2.4" y="36.37" width="1.7" height="1.7" rx="0.85" />
+<circle cx="3.25" cy="37.22" r="0.5" fill="#fff" />
+<rect class="ordinary" x="4.94" y="36.37" width="1.7" height="1.7" rx="0.85" />
+<circle cx="5.79" cy="37.22" r="0.5" fill="#fff" />
+<rect class="ordinary" x="2.4" y="38.91" width="1.7" height="1.7" rx="0.85" />
+<circle cx="3.25" cy="39.76" r="0.5" fill="#fff" />
+<rect class="ordinary" x="4.94" y="38.91" width="1.7" height="1.7" rx="0.85" />
+<circle cx="5.79" cy="39.76" r="0.5" fill="#fff" />
+<rect class="ordinary" x="2.4" y="41.45" width="1.7" height="1.7" rx="0.85" />
+<circle cx="3.25" cy="42.3" r="0.5" fill="#fff" />
+<rect class="ordinary" x="4.94" y="41.45" width="1.7" height="1.7" rx="0.85" />
+<circle cx="5.79" cy="42.3" r="0.5" fill="#fff" />
+<rect class="ordinary" x="2.4" y="43.99" width="1.7" height="1.7" rx="0.85" />
+<circle cx="3.25" cy="44.84" r="0.5" fill="#fff" />
+<rect class="ordinary" x="4.94" y="43.99" width="1.7" height="1.7" rx="0.85" />
+<circle cx="5.79" cy="44.84" r="0.5" fill="#fff" />
+<rect class="ordinary" x="2.4" y="46.53" width="1.7" height="1.7" rx="0.85" />
+<circle cx="3.25" cy="47.38" r="0.5" fill="#fff" />
+<rect class="ordinary" x="4.94" y="46.53" width="1.7" height="1.7" rx="0.85" />
+<circle cx="5.79" cy="47.38" r="0.5" fill="#fff" />
+<rect class="ordinary" x="2.4" y="49.07" width="1.7" height="1.7" rx="0.85" />
+<circle cx="3.25" cy="49.92" r="0.5" fill="#fff" />
+<rect class="ordinary" x="4.94" y="49.07" width="1.7" height="1.7" rx="0.85" />
+<circle cx="5.79" cy="49.92" r="0.5" fill="#fff" />
+<rect class="ordinary" x="2.4" y="51.61" width="1.7" height="1.7" rx="0.85" />
+<circle cx="3.25" cy="52.46" r="0.5" fill="#fff" />
+<rect class="ordinary" x="4.94" y="51.61" width="1.7" height="1.7" rx="0.85" />
+<circle cx="5.79" cy="52.46" r="0.5" fill="#fff" />
+
+<circle cx="20.3625" cy="15.65" r="1.3" fill="#ffb447" stroke="#fff" stroke-width=".3"/>
+<text x="25" y="16" style="fill:#fff;font-size:3.2px;font-weight:bold">U1</text>
+<circle cx="15.8625" cy="28.45" r="1.3" fill="#ffb447" stroke="#fff" stroke-width=".3"/>
+<text x="18.5" y="30.9" style="fill:#fff;font-size:3.2px;font-weight:bold">U2</text>
+</g>
+<text x="30" y="557" class="big">부품 봉투와 대조</text>
+<text x="30" y="595">U1　TPS3840PL30DBVR　·　5핀</text>
+<text x="30" y="629">U2　TMUX1511PWR　·　14핀</text>
+<text x="30" y="663">C7　220 nF　　 C8　100 nF　　 모두 0805</text>
+<text x="30" y="707" class="accent">J1 · J2 긴 소켓 두 개는 기판 뒷면에 놓인다.</text>
+<rect x="522" y="90" width="648" height="300" rx="12" fill="#edf5f3"/>
+<text x="550" y="127" class="big">U1　·　1번은 왼쪽 위</text>
+<rect x="702.34" y="202.40" width="62.35" height="43.00" rx="3" fill="#83949d"/>
+<text x="733.52" y="158" text-anchor="middle" class="bold">C7</text>
+<rect x="702.34" y="284.10" width="62.35" height="43.00" rx="3" fill="#83949d"/>
+<rect x="800.17" y="189.50" width="56.98" height="25.80" rx="3" fill="#ffb447"/>
+<text x="828.66" y="208.40" text-anchor="middle" style="fill:#173145;font-weight:bold">1</text>
+<rect x="800.17" y="230.35" width="56.98" height="25.80" rx="3" fill="#316861"/>
+<text x="828.66" y="249.25" text-anchor="middle" style="fill:white;font-weight:bold">2</text>
+<rect x="800.17" y="271.20" width="56.98" height="25.80" rx="3" fill="#316861"/>
+<text x="828.66" y="290.10" text-anchor="middle" style="fill:white;font-weight:bold">3</text>
+<rect x="897.99" y="271.20" width="56.98" height="25.80" rx="3" fill="#316861"/>
+<text x="926.48" y="290.10" text-anchor="middle" style="fill:white;font-weight:bold">4</text>
+<rect x="897.99" y="189.50" width="56.98" height="25.80" rx="3" fill="#316861"/>
+<text x="926.48" y="208.40" text-anchor="middle" style="fill:white;font-weight:bold">5</text>
+<text x="550" y="367">같은 열의 핀 간격 0.95 mm　·　주황색이 1번 패드</text>
+<rect x="522" y="400" width="648" height="333" rx="12" fill="#edf5f3"/>
+<text x="550" y="437" class="big">U2　·　1번은 오른쪽 아래</text>
+<rect x="953.58" y="632.25" width="57.53" height="15.60" rx="3" fill="#ffb447"/>
+<text x="933.58" y="646.05" text-anchor="middle" style="fill:#173145;font-weight:bold">1</text>
+<rect x="953.58" y="606.90" width="57.53" height="15.60" rx="3" fill="#316861"/>
+<text x="933.58" y="620.70" text-anchor="middle" style="fill:#173145;font-weight:bold">2</text>
+<rect x="953.58" y="581.55" width="57.53" height="15.60" rx="3" fill="#316861"/>
+<text x="933.58" y="595.35" text-anchor="middle" style="fill:#173145;font-weight:bold">3</text>
+<rect x="953.58" y="556.20" width="57.53" height="15.60" rx="3" fill="#316861"/>
+<text x="933.58" y="570.00" text-anchor="middle" style="fill:#173145;font-weight:bold">4</text>
+<rect x="953.58" y="530.85" width="57.53" height="15.60" rx="3" fill="#316861"/>
+<text x="933.58" y="544.65" text-anchor="middle" style="fill:#173145;font-weight:bold">5</text>
+<rect x="953.58" y="505.50" width="57.53" height="15.60" rx="3" fill="#316861"/>
+<text x="933.58" y="519.30" text-anchor="middle" style="fill:#173145;font-weight:bold">6</text>
+<rect x="953.58" y="480.15" width="57.53" height="15.60" rx="3" fill="#316861"/>
+<text x="933.58" y="493.95" text-anchor="middle" style="fill:#173145;font-weight:bold">7</text>
+<rect x="730.31" y="480.15" width="57.53" height="15.60" rx="3" fill="#316861"/>
+<text x="807.83" y="493.95" text-anchor="middle" style="fill:#173145;font-weight:bold">8</text>
+<rect x="730.31" y="505.50" width="57.53" height="15.60" rx="3" fill="#316861"/>
+<text x="807.83" y="519.30" text-anchor="middle" style="fill:#173145;font-weight:bold">9</text>
+<rect x="730.31" y="530.85" width="57.53" height="15.60" rx="3" fill="#316861"/>
+<text x="807.83" y="544.65" text-anchor="middle" style="fill:#173145;font-weight:bold">10</text>
+<rect x="730.31" y="556.20" width="57.53" height="15.60" rx="3" fill="#316861"/>
+<text x="807.83" y="570.00" text-anchor="middle" style="fill:#173145;font-weight:bold">11</text>
+<rect x="730.31" y="581.55" width="57.53" height="15.60" rx="3" fill="#316861"/>
+<text x="807.83" y="595.35" text-anchor="middle" style="fill:#173145;font-weight:bold">12</text>
+<rect x="730.31" y="606.90" width="57.53" height="15.60" rx="3" fill="#316861"/>
+<text x="807.83" y="620.70" text-anchor="middle" style="fill:#173145;font-weight:bold">13</text>
+<rect x="730.31" y="632.25" width="57.53" height="15.60" rx="3" fill="#316861"/>
+<text x="807.83" y="646.05" text-anchor="middle" style="fill:#173145;font-weight:bold">14</text>
+<rect x="649.38" y="620.55" width="56.55" height="39.00" rx="3" fill="#83949d"/>
+<text x="677.66" y="468" text-anchor="middle" class="bold">C8</text>
+<rect x="649.38" y="546.45" width="56.55" height="39.00" rx="3" fill="#83949d"/>
+<text x="550" y="710">같은 열의 핀 간격 0.65 mm　·　주황색이 1번 패드</text>
+<path d="M30 754 H1170" stroke="#9aafbc"/>
+<text x="30" y="787" class="bold">기판과 확대도의 방향은 같다. 칩의 1번 표시를 확인할 수 없으면 납땜을 보류한다.</text>
+<text x="30" y="816">U2의 7~13번은 설계상 모두 GND에 연결된다. 납이 핀 사이를 잇는지는 확대해서 따로 확인한다.</text>
+</svg>
