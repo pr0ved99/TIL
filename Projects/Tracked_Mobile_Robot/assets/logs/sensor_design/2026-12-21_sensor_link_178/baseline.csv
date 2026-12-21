@@ -1,0 +1,8 @@
+trial,ui,floor,turn,pm_L,pm_R,power_attempt,pi_reports,first_pi_ms,first_pi_pm_L,first_pi_pm_R,result,reason,sides,source
+167,159,carpet,D,90,-90,unknown,0,,,,ABORTED,invalid_abort,0,../2026-12-21_sensor_link_167/ground119-carpet-D-400cps-5s-2100ct-2535932130-1-1.json
+167,159,carpet,D,90,-90,unknown,0,,,,ABORTED,no_start,3,../2026-12-21_sensor_link_167/ground119-carpet-D-400cps-5s-2100ct-2535932130-2-1.json
+172,169,carpet,D,100,-100,unknown,0,,,,ABORTED,no_start,1,../2026-12-21_sensor_link_172/ground119-carpet-D-400cps-5s-2100ct-2951757546-1-1.json
+172,169,carpet,D,100,-100,unknown,0,,,,ABORTED,no_start,3,../2026-12-21_sensor_link_172/ground119-carpet-D-400cps-5s-2100ct-2951757546-2-1.json
+173,169,marble,D,100,-100,unknown,0,,,,ABORTED,ground_skew,1,../2026-12-21_sensor_link_173/ground119-marble-D-400cps-5s-2100ct-3969458758-1-1.json
+173,169,marble,D,100,-100,unknown,0,,,,ABORTED,no_start,1,../2026-12-21_sensor_link_173/ground119-marble-D-400cps-5s-2100ct-3969458758-2-1.json
+177,176,carpet,D,200,-200,unknown,2,340,43,-78,UNCONFIRMED,stopped,3,../2026-12-21_sensor_link_177/ground119-carpet-D-400cps-5s-2100ct-200pm-unknown-777296575-3-1.json
