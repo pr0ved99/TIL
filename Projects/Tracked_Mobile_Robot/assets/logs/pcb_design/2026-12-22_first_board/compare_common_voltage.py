@@ -17,6 +17,7 @@ TRIALS = (
     ("C-5", "adc_common_4v_033941", "3.99", 625),
     ("C-4", "adc_common_8v_031938", "7.98", 1250),
     ("C-6", "adc_common_12v6_035514", "12.58", 1970),
+    ("C-7", "adc_common_upper_041435", "15.84", 2500),
 )
 UP, DOWN = "k1_upstream_nominal_v", "k1_downstream_nominal_v"
 CHECK_FIELDS = ("seq", "board_ms", "valid", "pa4_counts", "pb0_counts",

@@ -765,21 +765,24 @@ H1의 30.9 kΩ은 앞서 따로 측정한 한 채널의 저항과 일치한다. 
 
 [USB 원본](../../assets/logs/pcb_design/2026-12-22_first_board/adc_common_upper_041435.bin) · [ADC 블록](../../assets/logs/pcb_design/2026-12-22_first_board/adc_common_upper_041435.log) · [전압 환산 CSV](../../assets/logs/pcb_design/2026-12-22_first_board/adc_common_upper_041435.csv) · [그래프](../../assets/logs/pcb_design/2026-12-22_first_board/adc_common_upper_041435.svg)
 
-#### 공통 입력 세 조건의 비교
+### 공통 입력 네 조건의 비교
 
-**세 조건 모두 전단과 후단의 평균 차이가 0.3 mV 이내였다.** 각 블록의 차이는 수 mV까지 변했다. 아래에서 계기 대비 차이는 환산 평균에서 B1 표시값을 뺀 값이다.
+**네 조건 모두 전단과 후단의 평균 차이가 0.3 mV 이내였다.** 같은 블록에서 두 환산값의 차이는 최대 4.829 mV까지 벌어졌다. 아래에서 계기 대비 차이는 환산 평균에서 B1 표시값을 뺀 값이다.
 
 | 조건 | B1 표시 | 비교 블록 | 전단 평균 | 후단 평균 | 전단 − 계기 | 후단 − 계기 | 전단 − 후단 평균 |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | C-5 | 3.99 V | 223 | 3.99572 V | 3.99566 V | +5.72 mV | +5.66 mV | +0.062 mV |
 | C-4 | 7.98 V | 282 | 7.99920 V | 7.99914 V | +19.20 mV | +19.14 mV | +0.058 mV |
 | C-6 | 12.58 V | 237 | 12.60458 V | 12.60429 V | +24.58 mV | +24.29 mV | +0.293 mV |
+| C-7 | 15.84 V | 175 | 15.87177 V | 15.87193 V | +31.77 mV | +31.93 mV | −0.164 mV |
 
 계기보다 높게 읽힌 폭은 두 채널에서 유사했다. 두 채널이 같은 기준 전압과 환산 계수를 사용하므로 채널끼리 일치해도 둘에 공통으로 작용하는 오차는 남을 수 있다. 각 전압에서 계기 표시는 한 번씩 확인했고 ADC 블록과 시각을 동기화하지 않았다. 이 자료만으로 계기 오차와 회로 오차를 구분할 수 없어 보정 계수는 유지했다. 1호에 사용한 하네스와 저항을 포함한 동일 입력 비교에 한정한다.
 
-[세 조건 비교 CSV](../../assets/logs/pcb_design/2026-12-22_first_board/common_voltage_comparison.csv) · [재계산 스크립트](../../assets/logs/pcb_design/2026-12-22_first_board/compare_common_voltage.py)
+**다음 판단**　두 채널의 비교 구간은 총 917블록이다. 3.99~15.84 V에서 두 채널이 함께 응답하는 것을 확인했다. [H05](../plans/2026-11-18_Detailed_Design_to_Final_Completion_Plan_ko.md)의 ±100 mV 판정에는 [기준 계기 불확도와 독립점 계획](../../09_Electrical_Design/26_Voltage_ADC_Component_Conditions_and_Control_Draft_2026-10-31_ko.md)이 더 필요하다. 11.62 V 단독 입력이나 15.84 V 공통 입력을 정확히 12.00 V 또는 16.00 V로 간주하지 않는다. 실제 K1 전압 강하는 임시선을 제거한 별도 구성에서 확인해야 한다.
 
-프로젝트 루트에서 아래 명령을 실행하면 각 ADC 로그에서 비교 구간을 다시 선정하고 저장 CSV의 순번·시각·유효성·카운트·환산값·채널 차이·구간 표시를 대조한 뒤 세 행을 출력한다. 채널 차이는 CSV에 보존한 1 µV 단위 환산값을 사용했다. 표의 표시 자릿수가 측정 정확도를 의미하지 않는다.
+[네 조건 비교 CSV](../../assets/logs/pcb_design/2026-12-22_first_board/common_voltage_comparison.csv) · [재계산 스크립트](../../assets/logs/pcb_design/2026-12-22_first_board/compare_common_voltage.py)
+
+프로젝트 루트에서 아래 명령을 실행하면 각 ADC 로그에서 비교 구간을 다시 선정하고 저장 CSV의 순번·보드 시각·유효성·카운트·환산값·채널 차이·구간 표시를 대조한 뒤 네 행을 출력한다. 채널 차이는 CSV에 보존한 1 µV 단위 환산값을 사용했다. 표의 표시 자릿수가 측정 정확도를 의미하지 않는다.
 
 ```bash
 python3 -B assets/logs/pcb_design/2026-12-22_first_board/compare_common_voltage.py
