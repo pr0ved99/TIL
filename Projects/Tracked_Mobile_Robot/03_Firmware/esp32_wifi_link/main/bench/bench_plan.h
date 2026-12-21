@@ -41,7 +41,7 @@ static inline bool bench_plan_valid(dp_plan_t plan)
     }
     return !plan.track_pair && plan.ctl == SPEED_MODE_PI && ground_valid(plan.ground) &&
            plan.mode == DP_DOWN && plan.target == DP_BOTH && plan.direction == 1 &&
-           plan.low == GROUND_START_PM && plan.high == plan.low && plan.step == 1U;
+           plan.low == ground_level_pm(plan.ground.turn) && plan.high == plan.low && plan.step == 1U;
 }
 
 #endif

@@ -8,12 +8,17 @@
 /* Both boards and the page use the same permitted pivot profile. */
 #define GROUND_TURN_CPS 400
 #define GROUND_TURN_SECONDS 5
-#define GROUND_START_PM 90
-/* LL is a distinct, fixed lifted A trial. Never reinterpret an old AA selection. */
+#define GROUND_STRAIGHT_START_PM 90
+#define GROUND_TURN_START_PM 90
+
+/* The existing LL comparison staus independent of W, A and D.*/
 #define GROUND_LIFTED_LEFT 'L'
 #define GROUND_LIFTED_LEFT_PM 95
-_Static_assert(GROUND_START_PM > 0 && GROUND_START_PM <= 100 &&
-               GROUND_LIFTED_LEFT_PM > GROUND_START_PM && GROUND_LIFTED_LEFT_PM <= 100, "pivot start");
+#define GROUND_LIFTED_RIGHT_PM 90
+_Static_assert(GROUND_STRAIGHT_START_PM > 0 && GROUND_STRAIGHT_START_PM <= 100, "straight start");
+_Static_assert(GROUND_TURN_START_PM > 0 &&  GROUND_TURN_START_PM <= 100, "turn start");
+_Static_assert(GROUND_LIFTED_LEFT_PM == 95 && GROUND_LIFTED_RIGHT_PM == 90, "fixed lifted comparison");
+
 typedef struct {
     unsigned seconds;
     int cps;
@@ -80,10 +85,22 @@ static inline char ground_motion(ground_profile_t p)
     return p.turn == GROUND_LIFTED_LEFT ? 'A' : p.turn ? p.turn : 'W';
 }
 
-/* Magnitudes before the first PI window. The nominal point remains 90. */
-static inline int16_t ground_start_pm(ground_profile_t p, unsigned side)
+/* The command carries one magnitude. LL alone has left override. */
+static inline uint16_t ground_level_pm(char turn)
 {
-    return p.turn == GROUND_LIFTED_LEFT && side == 0U ? GROUND_LIFTED_LEFT_PM : GROUND_START_PM;
+    switch (turn) {
+        case 0: return GROUND_STRAIGHT_START_PM;
+        case 'A':
+        case 'D': return GROUND_TURN_START_PM;
+        case GROUND_LIFTED_LEFT: return GROUND_LIFTED_RIGHT_PM;
+        default: return 0;
+    }
+}
+
+static inline uint16_t ground_start_pm(ground_profile_t p, unsigned side)
+{
+    if (p.turn == GROUND_LIFTED_LEFT && side == 0U) return GROUND_LIFTED_LEFT_PM;
+    return ground_level_pm(p.turn);
 }
 
 static inline int ground_sign(ground_profile_t p, unsigned side)

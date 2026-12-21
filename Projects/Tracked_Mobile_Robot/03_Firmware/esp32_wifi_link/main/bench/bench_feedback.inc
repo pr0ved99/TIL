@@ -212,8 +212,8 @@ static bool bench_output_matches(const stm_telemetry_t *t, int level)
     case DP_RIGHT: return t->right_pwm==level && !t->left_pwm && !t->left_cps;
     case DP_BOTH:
         if (dp.plan.ground.turn)
-            return (!level || level == GROUND_START_PM) &&
-                   t->left_pwm == launch_pwm(0, level) && t->right_pwm == launch_pwm(1, level);
+            return (!level || level == ground_level_pm(dp.plan.ground.turn)) &&
+                    t->left_pwm == launch_pwm(0, level) && t->right_pwm == launch_pwm(1, level);
         return t->left_pwm == level &&
                t->right_pwm == (tracks_opposed(dp.plan.track_pair) ? -level : level);
     default: return false;

@@ -1213,7 +1213,7 @@ static bool speed_plan_ok(const duty_msg_t *m)
     const duty_plan_t *p = &m->plan;
     return !speed.enabled || (speed.arm == m->arm_seq && speed_mode_name(speed.ctl.mode) && speed.loop.result.status == SPEED_LOOP_IDLE &&
         p->target == DUTY_BOTH && p->mode == DUTY_DOWN &&
-        p->high == GROUND_START_PM &&
+        p->high == ground_level_pm(trial_profile.turn) &&
         p->low == p->high && p->step == 1U && speed.ctl.mode == SPEED_MODE_PI &&
         speed.target == trial_profile.cps && ground_valid(trial_profile) &&
         (speed.target > 0 ? 1 : -1) == p->direction);
