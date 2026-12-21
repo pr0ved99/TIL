@@ -1,0 +1,4 @@
+session,reason,pi,cap_L,cap_R,first_pi_lead,last_pi_lead,first_pwm_sample_ms,first_zero_pwm_ms,first_zero_both_ms,zero_L_fwd,zero_R_rev,zero_lead,stop_L_fwd,stop_R_rev,err_start,err_zero
+1,ground_skew,14,1,3,24,95,97596,99336,99436,550,448,102,550,448,0,0
+2,ground_skew,0,0,0,,,118936,119336,119536,109,1,108,111,-1,0,0
+5,ground_skew,4,0,2,57,96,231336,232036,232136,251,145,106,251,145,0,1

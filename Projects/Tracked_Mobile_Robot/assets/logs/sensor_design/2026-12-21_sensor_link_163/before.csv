@@ -1,0 +1,6 @@
+boot_id,uptime_ms,tel_count,stm_t_ms,startup_state,state,reason,stm_stale,encoder_valid,left_pwm,right_pwm,left_cps,right_cps,left_count,right_count,err,drop
+3467573598,747678,7479,753883,READY,FAULT,ESTOP_ACTIVE,False,True,0,0,0,0,0,0,0,0
+3467573598,747879,7481,754083,READY,FAULT,ESTOP_ACTIVE,False,True,0,0,0,0,0,0,0,0
+3467573598,748092,7484,754383,READY,FAULT,ESTOP_ACTIVE,False,True,0,0,0,0,0,0,0,0
+3467573598,748318,7486,754583,READY,FAULT,ESTOP_ACTIVE,False,True,0,0,0,0,0,0,0,0
+3467573598,748538,7488,754783,READY,FAULT,ESTOP_ACTIVE,False,True,0,0,0,0,0,0,0,0

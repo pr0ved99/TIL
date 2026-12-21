@@ -12,6 +12,7 @@
 
 ## 지금 확인한 범위
 
+- [공중 우회전 3건](../../../assets/logs/sensor_design/2026-12-21_sensor_link_163/README.md) 모두 왼쪽 선행으로 중단했다. 한 건은 오른쪽이 후진 2카운트에서 멎었고 두 건은 PI 보정 중에도 좌우 차이가 커졌다. 우회전 동작을 확인할 때까지 지면 회전은 보류한다.
 - [실측 10건](../../../assets/logs/sensor_design/2026-12-21_sensor_link_161/README.md)에서 공중 좌회전 출발을 확인했다. 오른쪽이 속도 유지 구간에서 평균 31.4카운트 더 돌았다. [왼쪽 후진 기본 듀티 +4‰](../../../assets/logs/sensor_design/2026-12-21_sensor_link_162/README.md)는 PC에서만 비교했다.
 - [144회차 제자리 회전 측정안](../../../assets/logs/sensor_design/2026-12-21_sensor_link_144/README.md). 18·25회차의 엔코더·EKF·라이다 각도는 서로 달랐다. 좌우 지면 회전각과 중심 이동의 고정 영상 측정은 남아 있다.
 - [143회차 카펫 주행 두 건 비교](../../../assets/logs/sensor_design/2026-12-21_sensor_link_143/README.md) · [그래프](../../../assets/logs/sensor_design/2026-12-21_sensor_link_143/distance143.pdf). 400 CPS·5초에서 추가 영상 약 155 mm, 엔코더 환산 154.0 mm다. 두 건 모두 첫 1초에 목표 대비 회전량 부족의 절반가량이 발생했다. 저장 영상은 모두 30 fps다.
