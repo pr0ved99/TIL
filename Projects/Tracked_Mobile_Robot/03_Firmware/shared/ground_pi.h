@@ -4,33 +4,54 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stddef.h>
+#include "motor_limits.h"
 
 /* Both boards and the page use the same permitted pivot profile. */
 #define GROUND_TURN_CPS 400
 #define GROUND_TURN_SECONDS 5
 #define GROUND_STRAIGHT_START_PM 90
 #define GROUND_TURN_START_PM 100
+#define GROUND_PI_MAX_PM 100
+#define GROUND_BOOST_MS 500
 
 /* The existing LL comparison stays independent of W, A and D.*/
 #define GROUND_LIFTED_LEFT 'L'
 #define GROUND_LIFTED_LEFT_PM 95
 #define GROUND_LIFTED_RIGHT_PM 90
 _Static_assert(GROUND_STRAIGHT_START_PM > 0 && GROUND_STRAIGHT_START_PM <= 100, "straight start");
-_Static_assert(GROUND_TURN_START_PM > 0 &&  GROUND_TURN_START_PM <= 100, "turn start");
+_Static_assert(GROUND_TURN_START_PM > 0 && GROUND_TURN_START_PM <= GROUND_PI_MAX_PM, "turn default");
+_Static_assert(GROUND_PI_MAX_PM == 100 && MOTOR_OUTPUT_MAX_DUTY_PERMILLE >= GROUND_PI_MAX_PM &&
+               MOTOR_OUTPUT_MAX_DUTY_PERMILLE <= 999, "PI and Pnnn launch fields");
 _Static_assert(GROUND_LIFTED_LEFT_PM == 95 && GROUND_LIFTED_RIGHT_PM == 90, "fixed lifted comparison");
 
 typedef struct {
     unsigned seconds;
     int cps;
     unsigned limit;
+    unsigned start_pm; /* Only A/D carry a selectable launch. */
     char turn; /* 0 straight, A and lifted L counterclockwise, D clockwise */
 } ground_profile_t;
 
 /* Keep G5,... unchanged. One damaged turn letter must not swap directions. */
-#define GROUND_TRIAL_TAG "G%s%u,%d,%u,"
+/* Pnnn, binds launch to SELECT, START, KEEP and all replies. W/LL
+ * omit this field. A pre-selector A/D frame is never a default request. */
+static inline const char *ground_start_tag(unsigned pm, char tag[6])
+{
+    if (!pm) return "";
+    if (pm > MOTOR_OUTPUT_MAX_DUTY_PERMILLE) return "P!,";
+    char *p = tag;
+    *p++ = 'P';
+    if (pm >= 100U) *p++ = (char)('0' + pm / 100U);
+    if (pm >= 10U) *p++ = (char)('0' + pm / 10U % 10U);
+    *p++ = (char)('0' + pm % 10U);
+    *p++ = ',';
+    *p = 0;
+    return tag;
+}
+#define GROUND_TRIAL_TAG "G%s%u,%d,%u,%s"
 #define GROUND_TRIAL_ARGS(p) \
     ((p).turn == GROUND_LIFTED_LEFT ? "LL" : (p).turn == 'A' ? "AA" : (p).turn == 'D' ? "DD" : (p).turn ? "XX" : ""), \
-    (p).seconds, (p).cps, (p).limit
+    (p).seconds, (p).cps, (p).limit, ground_start_tag((p).start_pm, (char[6]){0})
 enum {
     GROUND_FIRST_MS = 300U, GROUND_PERIOD_MS = 100U,
     GROUND_LAST_WINDOW_MS = 120U, GROUND_MAX_SECONDS = 5U,
@@ -77,6 +98,9 @@ static inline bool ground_valid(ground_profile_t p)
     if (p.turn && ((p.turn != 'A' && p.turn != 'D' && p.turn != GROUND_LIFTED_LEFT) ||
                    p.seconds != GROUND_TURN_SECONDS || p.cps != GROUND_TURN_CPS))
         return false;
+    if (p.turn == 'A' || p.turn == 'D') {
+        if (!p.start_pm || p.start_pm > MOTOR_OUTPUT_MAX_DUTY_PERMILLE) return false;
+    } else if (p.start_pm) return false;
     return p.limit > 0 && p.limit <= ground_count_limit(p.seconds, p.cps);
 }
 
@@ -86,12 +110,12 @@ static inline char ground_motion(ground_profile_t p)
 }
 
 /* The command carries one magnitude. LL alone has left override. */
-static inline uint16_t ground_level_pm(char turn)
+static inline uint16_t ground_level_pm(ground_profile_t p)
 {
-    switch (turn) {
+    switch (p.turn) {
         case 0: return GROUND_STRAIGHT_START_PM;
         case 'A':
-        case 'D': return GROUND_TURN_START_PM;
+        case 'D': return (uint16_t)p.start_pm;
         case GROUND_LIFTED_LEFT: return GROUND_LIFTED_RIGHT_PM;
         default: return 0;
     }
@@ -100,7 +124,7 @@ static inline uint16_t ground_level_pm(char turn)
 static inline uint16_t ground_start_pm(ground_profile_t p, unsigned side)
 {
     if (p.turn == GROUND_LIFTED_LEFT && side == 0U) return GROUND_LIFTED_LEFT_PM;
-    return ground_level_pm(p.turn);
+    return ground_level_pm(p);
 }
 
 static inline int ground_sign(ground_profile_t p, unsigned side)
@@ -110,7 +134,8 @@ static inline int ground_sign(ground_profile_t p, unsigned side)
 
 static inline bool ground_same(ground_profile_t a, ground_profile_t b)
 {
-    return a.turn == b.turn && a.seconds == b.seconds && a.cps == b.cps && a.limit == b.limit;
+    return a.turn == b.turn && a.start_pm == b.start_pm &&
+           a.seconds == b.seconds && a.cps == b.cps && a.limit == b.limit;
 }
 
 static inline unsigned ground_ms(ground_profile_t p)
@@ -155,7 +180,9 @@ static inline const char *ground_prefix(const char *line, ground_profile_t *out)
     unsigned seconds, cps, limit;
     if (!ground_field(&line, &seconds) || !ground_field(&line, &cps) ||
         !ground_field(&line, &limit)) return NULL;
-    const ground_profile_t p = {seconds, (int)cps, limit, turn};
+    ground_profile_t p = {.seconds=seconds, .cps=(int)cps, .limit=limit, .turn=turn};
+    if ((turn == 'A' || turn == 'D') &&
+        (*line++ != 'P' || !ground_field(&line, &p.start_pm))) return NULL;
     if (!ground_valid(p)) return NULL;
     *out = p;
     return line;

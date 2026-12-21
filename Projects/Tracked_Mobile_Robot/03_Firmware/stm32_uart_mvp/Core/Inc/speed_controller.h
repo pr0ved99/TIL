@@ -44,6 +44,10 @@ speed_result_t calculate_proportional_pwm(int32_t target_cps, int32_t left_cps, 
  * confirmed BOTH tracks rolling. */
 speed_result_t speed_loop_attach(speed_loop_t *loop, speed_loop_config_t config, int32_t target_cps,
                         bool both_rolling, const duty_input_t *in, speed_clock_t speed, uint32_t now_ms);
+/* Only after both sides roll. The normalized prior pair must match the
+ * selected launch exactly. The PI configuration keeps its ordinary cap. */
+speed_result_t speed_loop_attach_pivot(speed_loop_t *loop, speed_loop_config_t config, unsigned start_pm,
+                        const duty_input_t *in, speed_clock_t speed, uint32_t now_ms);
 speed_result_t speed_loop_update(speed_loop_t *loop, int32_t target_cps,
                         const duty_input_t *in, speed_clock_t speed, uint32_t now_ms);
 

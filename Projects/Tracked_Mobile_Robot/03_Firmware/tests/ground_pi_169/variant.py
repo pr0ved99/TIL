@@ -27,7 +27,7 @@ def check(pm, browser):
     with TemporaryDirectory() as tmp:
         w = Path(tmp)
         page = base.build(w)
-        assert 'SENSOR-LINK 169' in page
+        assert 'SENSOR-LINK 169' in page or 'SENSOR-LINK 176' in page
         base.exercise(w, 'match400', 400, 5, 2100)
         if browser:
             from browser133 import web, trial

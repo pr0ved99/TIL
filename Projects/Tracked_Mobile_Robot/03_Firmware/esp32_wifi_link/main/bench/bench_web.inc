@@ -164,6 +164,19 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
         if (more<=0 || (size_t)more>=size-(size_t)len+1) len=-1;
         else len+=more-1;
     }
+    /* Tag only actual launch TEL samples. A first DRIVE may arrive before
+     * its corresponding TEL. Keep both clocks in STM time, including wrap. */
+    if (preview_owner.plan.ground.start_pm && pv_public.index == 1U &&
+        pv_public.corrections <= 1U && fresh && t->encoder_valid &&
+        t->left_pwm && t->right_pwm && len > 0 && (size_t)len < size) {
+        const uint32_t ms = t->t_ms - pv_public.edge;
+        if (ms < 1000U && (!pv_public.corrections || ms < dp.rows[0].ms)) {
+            const size_t room = size - (size_t)len + 1U;
+            int more = snprintf(dst + len - 1, room, ",\"launchSampleMs\":%" PRIu32 "}", ms);
+            if (more <= 0 || (size_t)more >= room) len = -1;
+            else len += more - 1;
+        }
+    }
     if (preview_owner.plan.ctl == SPEED_MODE_PI && s->id == preview_owner.session &&
         len > 0 && (size_t)len < size) {
         const unsigned count = pv_public.corrections;

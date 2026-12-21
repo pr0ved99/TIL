@@ -111,6 +111,7 @@ def configured_turn_pm():
 
 
 class Pivot(base.Ground):
+    manual = 'PI_RIGHT_START' in (base.ESP.parent/'bench/bench_ws_parser.inc').read_text()
     turn_pm = configured_turn_pm()
 
     def message(self, t, x):
@@ -126,6 +127,8 @@ class Pivot(base.Ground):
         else:
             msg = msg.replace(',d=F,', f',d={self.turn},')
             msg = msg.replace('PI_GROUND', 'PI_LEFT' if self.turn == 'A' else 'PI_RIGHT')
+            if self.manual and self.case.name != 'stale_start':
+                msg += '_START'
             msg = msg.replace('start=90,', f'start={self.turn_pm},')
             deny = DENY
         if self.case.name in deny:
@@ -163,11 +166,14 @@ def run(w, turn, name, phase='PASS', reason=None, limit=2100, chunk=64, turn_pm=
         # The readback check must stop output before POINT or a PI update.
         first_stop = next(int(s.split()[1]) for s in lines if s.startswith('STOP_AT '))
         assert first_stop <= 5 and not writes and x['updates'] == x['index'] == 0
-    elif name in ('stale_uart', 'turn_start', 'turn_bad', 'turn_plain', 'paused', 'lift_start', 'lift_bad', 'old_to_lift', 'level'):
+    elif name in ('stale_uart', 'pm_header', 'pm_legacy', 'pm_zeros', 'turn_start', 'turn_bad', 'turn_plain', 'paused', 'lift_start', 'lift_bad', 'old_to_lift', 'level'):
         assert not writes
     else:
         assert writes[0][1:] == launch and writes[-1][1:] == (0, 0), writes
-        assert all(0 < ls*a <= 100 and 0 < rs*b <= 100 for _,a,b in writes[:-1])
+        # Only the selected launch can exceed the ordinary PI envelope.
+        assert all(0 < ls*a <= 100 and 0 < rs*b <= 100 for _,a,b in writes[1:-1]), writes
+        if turn != 'L' and turn_pm > 100:
+            assert writes[1][0] - writes[0][0] <= 500, writes
         assert writes[-1][0]-writes[0][0] <= 5000
     if phase != 'UNCONFIRMED':
         assert x['fresh'] and not any(x[k] for k in ('left','right','lc','rc'))
@@ -207,7 +213,7 @@ def main():
         w = Path(tmp)
         with patch.object(base, 'instrument', inject):
             page = base.build(w)
-        assert any(f'SENSOR-LINK {v}' in page for v in (145,150,159,169))
+        assert any(f'SENSOR-LINK {v}' in page for v in (145,150,159,169,176))
         for turn in 'ADL':
             for name in ('match400', 'uneven', 'slow_pair', 'long_read'):
                 run(w, turn, name)

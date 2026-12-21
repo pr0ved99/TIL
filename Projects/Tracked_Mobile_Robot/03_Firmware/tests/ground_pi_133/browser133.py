@@ -29,6 +29,11 @@ def trial(w, browser, page, goal, seconds, limit, action='normal', motion='W', t
             js("$('surface').value='air'")
         else:
             js(f"$('motion').value='{motion}';$('motion').dispatchEvent(new Event('input',{{bubbles:true}}))")
+            if 'SENSOR-LINK 176' in page:
+                assert js("!$('pivotForm').hidden && plan().value===turnPm")
+                for invalid in ('', '0', '201', '-1', '1.5', '0110', '1e2', '1000'):
+                    assert js(f"$('pivotPm').value='{invalid}'; !plan()")
+                js(f"$('pivotPm').value='{turn_pm}';$('powerAttempt').value='first'")
         assert js("$('goal').disabled && $('seconds').disabled && plan().goal===400 && plan().seconds===5")
         assert js(f"plan().key==='{motion}'")
         js("$('goal').value='500'")
@@ -47,6 +52,8 @@ def trial(w, browser, page, goal, seconds, limit, action='normal', motion='W', t
         assert js("$('plan').textContent.includes('−95‰ / +90‰')")
     assert js(f"plan().limit==={limit} && $('plan').textContent.includes('{seconds}초 · {limit}카운트')")
     scenario = {300:'match300',400:'match400',500:'equal'}[goal]
+    if action in ('late_pair', 'no_right'):
+        scenario = action
     phase = 'PASS' if action in ('normal', 'one_gap') else 'ABORTED'
     args = [w/'pair', scenario, 1, 1, 70, 70, 1, 860, 64, phase, 4600, 0]
     events, sent = [], []
@@ -83,6 +90,9 @@ def trial(w, browser, page, goal, seconds, limit, action='normal', motion='W', t
                     assert js("!$('arm').disabled && !sim.out.length")
                     js("$('arm').click()")
                     assert js("['goal','seconds','limit'].every(id=>$(id).matches(':disabled'))")
+                    if 'SENSOR-LINK 176' in page and motion != 'W' and not lifted:
+                        assert js("$('pivotPm').matches(':disabled') && $('powerAttempt').matches(':disabled')")
+                        js("$('pivotPm').value='12';$('powerAttempt').value='repeat'")
                     # Even a programmatic edit after arming cannot change this selection.
                     js("$('seconds').value=''; $('goal').value=''; $('limit').value='10'")
                     browser.key('Key'+motion)
@@ -104,6 +114,8 @@ def trial(w, browser, page, goal, seconds, limit, action='normal', motion='W', t
     direction, label = {'W':('F','GROUND'),'A':('A','LEFT'),'D':('D','RIGHT')}[motion]
     initial = 90 if motion == 'W' or lifted else turn_pm
     launch = '95/90,ctl=PI_AIR_LEFT' if lifted else f'{initial},ctl=PI_{label}'
+    if not lifted and motion != 'W' and 'SENSOR-LINK 176' in page:
+        launch += '_START'
     assert sent[0].endswith(f',d={direction},cps={goal},sec={seconds},limit={limit},start={launch}')
     assert sum(frame.startswith('BV,GROUND,') for frame in sent) == 1
     js('sim.lost()')
@@ -120,10 +132,10 @@ def trial(w, browser, page, goal, seconds, limit, action='normal', motion='W', t
         window.Blob=make;
         return JSON.parse(text);
     })()""")
-    expected_ui = next(v for v in (169, 159, 150, 145, 133) if f'SENSOR-LINK {v}' in page)
-    if expected_ui == 169:
+    expected_ui = next(v for v in (176, 169, 159, 150, 145, 133) if f'SENSOR-LINK {v}' in page)
+    if expected_ui in (169, 176):
         assert data['startPm'] == initial
-    if expected_ui in (145, 150, 159, 169):
+    if expected_ui in (145, 150, 159, 169, 176):
         assert data['motion'] == motion
     assert data['ui'] == expected_ui and data['telemetry'] and not data['overflow']
     assert not any('ticket' in x for _,x in data['states'])
@@ -143,10 +155,21 @@ def trial(w, browser, page, goal, seconds, limit, action='normal', motion='W', t
         meta, rows = recover(data)
         assert (meta['goal'],meta['seconds'],meta['limit']) == (goal,seconds,limit)
         assert meta['terminal'] == phase and meta['final_zero_confirmed']
+        if expected_ui == 176 and motion != 'W' and not lifted:
+            assert meta['powerAttempt'] == 'first' and meta['launchSamples']
+            assert meta['piReported'] == bool(rows) and meta['startPm'] == turn_pm
+            assert js(f"$('saveTrialLog').download.includes('-{turn_pm}pm-first-')")
+            if phase == 'PASS':
+                assert meta['firstPIAppliedMs'] < 500
+                assert meta['firstPICps'] == ([-400, 400] if motion == 'A' else [400, -400])
         if phase == 'PASS':
             assert len(rows) == seconds*10-3 and metrics(rows, goal, motion)['mae_cps'] == [0,0]
         else:
-            assert meta['reason'] == ('ground_distance' if custom else 'released')
+            expected = {'late_pair': 'launch_timeout', 'no_right': 'no_start', 'shorter': 'ground_distance'}
+            assert meta['reason'] == expected.get(action, 'released')
+            if action in ('late_pair', 'no_right'):
+                assert not rows and meta['firstPIAppliedMs'] is None
+                assert ('PI 출력' if action == 'late_pair' else '출발 실패') in data['result']['hint']
         if lifted:
             assert meta['liftedTurn'] and meta['launch'] == [-95, 90]
             if phase == 'PASS':

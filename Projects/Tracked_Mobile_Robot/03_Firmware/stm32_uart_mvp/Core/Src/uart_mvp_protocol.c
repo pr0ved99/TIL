@@ -1060,8 +1060,10 @@ static duty_input_t preview_input(uint32_t now)
      * remains negative. TEL, DRIVE and the stored encoder sample stay physical. */
     if (speed.enabled && trial_profile.turn) {
         const unsigned i = ground_sign(trial_profile, 0) < 0 ? 0U : 1U;
+        const int max_pm = trial_profile.start_pm > GROUND_PI_MAX_PM ?
+            (int)trial_profile.start_pm : GROUND_PI_MAX_PM;
         if (!ground_valid(trial_profile) || sample.count[i] == INT64_MIN ||
-            sample.cps[i] == INT32_MIN || sample.applied[i] < -100 || sample.applied[i] > 100) {
+            sample.cps[i] == INT32_MIN || sample.applied[i] < -max_pm || sample.applied[i] > max_pm) {
             sample.valid = false;
         } else {
             sample.count[i] = -sample.count[i];
@@ -1163,7 +1165,7 @@ static void abort_on_output_fault(unsigned site, int16_t left, int16_t right,
     /* The diagnostic uses the physical PWM just before the attempted update. */
     int applied[2] = {before->applied[0], before->applied[1]};
     for (unsigned i = 0; i < 2; ++i) {
-        if (applied[i] >= -100 && applied[i] <= 100)
+        if (applied[i] >= -MOTOR_OUTPUT_MAX_DUTY_PERMILLE && applied[i] <= MOTOR_OUTPUT_MAX_DUTY_PERMILLE)
             applied[i] *= ground_sign(trial_profile, i);
     }
     preview_close();
@@ -1213,7 +1215,7 @@ static bool speed_plan_ok(const duty_msg_t *m)
     const duty_plan_t *p = &m->plan;
     return !speed.enabled || (speed.arm == m->arm_seq && speed_mode_name(speed.ctl.mode) && speed.loop.result.status == SPEED_LOOP_IDLE &&
         p->target == DUTY_BOTH && p->mode == DUTY_DOWN &&
-        p->high == ground_level_pm(trial_profile.turn) &&
+        p->high == ground_level_pm(trial_profile) &&
         p->low == p->high && p->step == 1U && speed.ctl.mode == SPEED_MODE_PI &&
         speed.target == trial_profile.cps && ground_valid(trial_profile) &&
         (speed.target > 0 ? 1 : -1) == p->direction);
@@ -1326,8 +1328,10 @@ static void predict_trial_state(duty_trial_t *t, speed_trial_t *s, duty_input_t 
             t->side[0].good < 2U || t->side[1].good < 2U ||
             in->sample_ms != encoder_clocks.tim3_ms) return;
 
-        const speed_loop_config_t cfg = {.arm_seq=s->arm, .kp_milli=speed_kp_milli(s->ctl.mode), .cap_pm=t->limit};
-        speed_result_t first = speed_loop_attach(&s->loop, cfg, s->target, true, in, encoder_clocks, now);
+        const speed_loop_config_t cfg = {.arm_seq=s->arm, .kp_milli=speed_kp_milli(s->ctl.mode), .cap_pm=GROUND_PI_MAX_PM};
+        speed_result_t first = trial_profile.start_pm ?
+            speed_loop_attach_pivot(&s->loop, cfg, trial_profile.start_pm, in, encoder_clocks, now) :
+            speed_loop_attach(&s->loop, cfg, s->target, true, in, encoder_clocks, now);
         if (first.status != SPEED_LOOP_HOLD) {
             reject_speed(t, speed_failure(first.status));
             return;
@@ -1434,6 +1438,12 @@ static const char *check_keep_prefix(unsigned queued)
  * next KEEP is incomplete, advance the window but not PWM or the integrator. */
 static bool apply_motor_output(duty_trial_t next, speed_trial_t proposed, uint32_t now, bool *retry_rx)
 {
+    /* Check the original PWM edge before any fragmented KEEP can defer a write. */
+    if (trial_profile.start_pm > GROUND_PI_MAX_PM && !speed_report_count &&
+        preview.trial.phase == DUTY_RUN && now - preview.trial.phase_ms >= GROUND_BOOST_MS) {
+        bench_fault(DUTY_LAUNCH_TIMEOUT, 0U, now);
+        return false;
+    }
     bool update = speed.tracking && proposed.tracking &&
                   proposed.loop.result.status == SPEED_LOOP_COMPUTED;
     if (update) proposed.window_sample = s_encoder_sample;
@@ -1500,8 +1510,13 @@ static bool apply_motor_output(duty_trial_t next, speed_trial_t proposed, uint32
         }
         const int along_left = ground_sign(trial_profile, 0) * left;
         const int along_right = ground_sign(trial_profile, 1) * right;
+        const bool elevated = along_left > GROUND_PI_MAX_PM || along_right > GROUND_PI_MAX_PM;
+        const bool launching = !speed_report_count &&
+            (!proposed.tracking || proposed.loop.result.status == SPEED_LOOP_HOLD);
         if (next.phase != DUTY_RUN || !ground_valid(trial_profile) ||
-            along_left <= 0 || along_left > 100 || along_right <= 0 || along_right > 100) {
+            along_left <= 0 || along_right <= 0 ||
+            (elevated && (!launching || along_left != (int)trial_profile.start_pm ||
+                          along_right != (int)trial_profile.start_pm))) {
             abort_on_output_fault(OUTPUT_FAULT_RANGE, left, right, &check, tick);
             return false;
         }
@@ -1517,6 +1532,12 @@ static bool apply_motor_output(duty_trial_t next, speed_trial_t proposed, uint32
         }
         if (!preview_live(at)) {
             abort_on_output_fault(OUTPUT_FAULT_LIVE, left, right, &check, at);
+            return false;
+        }
+        /* A KEEP or an attach cannot restart the launch interval. */
+        if (trial_profile.start_pm > GROUND_PI_MAX_PM && !speed_report_count &&
+            at - next.phase_ms >= GROUND_BOOST_MS) {
+            bench_fault(DUTY_LAUNCH_TIMEOUT, 0U, at);
             return false;
         }
         if (at - next.phase_ms >= ground_ms(trial_profile)) {
@@ -1593,7 +1614,8 @@ static bool preview_message(const duty_msg_t *m, uint32_t now, ground_profile_t 
     }
     if (m->type == DUTY_MSG_START && preview.phase == PREVIEW_WAIT_START) {
         in.last_cmd_ms = now;
-        const uint16_t limit = pair ? track_pair_permille(pair) : 100U;
+        const uint16_t limit = pair ? track_pair_permille(pair) :
+            trial_profile.start_pm ? (uint16_t)trial_profile.start_pm : GROUND_PI_MAX_PM;
         if (pair && (!limit || speed.enabled || m->plan.target != DUTY_BOTH ||
             m->plan.mode != DUTY_DOWN || m->plan.direction != left_track_sign(pair) ||
             m->plan.low != limit || m->plan.high != limit || m->plan.step != 1U)) return false;

@@ -34,7 +34,8 @@ static bool accept_speed_report(const char *line, uint32_t tick_ms)
         !stm_parse_i32_field(line,"lc=",&left_cps) || !stm_parse_i32_field(line,"rc=",&right_cps) ||
         !stm_parse_i32_field(line,"lp=",&left_permille) || !stm_parse_i32_field(line,"rp=",&right_permille) ||
         left_cps <= -1000 || left_cps >= 1000 || right_cps <= -1000 || right_cps >= 1000 ||
-        left_permille < -100 || left_permille > 100 || right_permille < -100 || right_permille > 100 ||
+        left_permille < -GROUND_PI_MAX_PM || left_permille > GROUND_PI_MAX_PM ||
+        right_permille < -GROUND_PI_MAX_PM || right_permille > GROUND_PI_MAX_PM ||
         ls * left_cps <= 0 || rs * right_cps <= 0 ||
         ls * left_permille <= 0 || rs * right_permille <= 0) return false;
     char canonical[128];
@@ -45,6 +46,8 @@ static bool accept_speed_report(const char *line, uint32_t tick_ms)
         elapsed_ms >= ground_ms(dp.plan.ground) || dp.corrections >= ground_report_limit(dp.plan.ground) ||
         dp.corrections >= sizeof dp.rows / sizeof dp.rows[0] ||
         !stm_parse_u32_field(line, "at=", &applied_ms) ||
+        (!dp.corrections && dp.plan.ground.start_pm > GROUND_PI_MAX_PM &&
+         applied_ms - dp.first_pwm_ms >= GROUND_BOOST_MS) ||
         applied_ms - tick_ms > 20U || applied_ms - dp.first_pwm_ms >= ground_ms(dp.plan.ground)) return false;
     n = snprintf(canonical, sizeof canonical,
         "DRIVE,arm=%" PRIu32 ",lc=%" PRIi32 ",rc=%" PRIi32 ",lp=%" PRIi32
@@ -64,8 +67,8 @@ static bool accept_speed_report(const char *line, uint32_t tick_ms)
     dp.correction_ms = tick_ms;
     dp.witnessed = false;
     /* Count accepted DRIVE reports once, regardless of browser refresh rate. */
-    if (ls * left_permille == 100) ++dp.cap_left;
-    if (rs * right_permille == 100) ++dp.cap_right;
+    if (ls * left_permille == GROUND_PI_MAX_PM) ++dp.cap_left;
+    if (rs * right_permille == GROUND_PI_MAX_PM) ++dp.cap_right;
     ++dp.corrections;
     return true;
 }
@@ -212,7 +215,7 @@ static bool bench_output_matches(const stm_telemetry_t *t, int level)
     case DP_RIGHT: return t->right_pwm==level && !t->left_pwm && !t->left_cps;
     case DP_BOTH:
         if (dp.plan.ground.turn)
-            return (!level || level == ground_level_pm(dp.plan.ground.turn)) &&
+            return (!level || level == ground_level_pm(dp.plan.ground)) &&
                     t->left_pwm == launch_pwm(0, level) && t->right_pwm == launch_pwm(1, level);
         return t->left_pwm == level &&
                t->right_pwm == (tracks_opposed(dp.plan.track_pair) ? -level : level);

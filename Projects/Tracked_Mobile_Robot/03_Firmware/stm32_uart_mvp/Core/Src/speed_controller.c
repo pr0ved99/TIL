@@ -5,7 +5,7 @@
 #include <stddef.h>
 
 /* This controller attaches only after both tracks have started. */
-enum { MAX_PERMILLE = 100, LEASE_MS = 300, FRESH_MS = 20, POLL_MS = 20, WINDOW_MS = 100 };
+enum { MAX_PERMILLE = GROUND_PI_MAX_PM, LEASE_MS = 300, FRESH_MS = 20, POLL_MS = 20, WINDOW_MS = 100 };
 
 static speed_result_t zero_result(speed_status_t reason)
 {
@@ -84,8 +84,9 @@ static speed_status_t check_speed_input(const speed_loop_config_t *cfg, int32_t 
     return SPEED_LOOP_HOLD;
 }
 
-speed_result_t speed_loop_attach(speed_loop_t *s, speed_loop_config_t cfg, int32_t target_cps,
-                        bool rolling, const duty_input_t *in, speed_clock_t speed, uint32_t now_ms)
+static speed_result_t attach_previous(speed_loop_t *s, speed_loop_config_t cfg, int32_t target_cps,
+                        bool rolling, const duty_input_t *in, speed_clock_t speed, uint32_t now_ms,
+                        unsigned pivot_pm)
 {
     if (!s) return zero_result(SPEED_LOOP_CONFIG);
     if (s->result.status != SPEED_LOOP_IDLE) {
@@ -102,7 +103,11 @@ speed_result_t speed_loop_attach(speed_loop_t *s, speed_loop_config_t cfg, int32
         if (!in->cps[i] || !in->applied[i]) return stop_speed_loop(s, SPEED_LOOP_NO_START);
         if (!matches_direction(in->cps[i], direction) || !matches_direction(in->applied[i], direction))
             return stop_speed_loop(s, SPEED_LOOP_DIRECTION);
-        if (direction * in->applied[i] > cfg.cap_pm) return stop_speed_loop(s, SPEED_LOOP_OUTPUT);
+        if (pivot_pm) {
+            if (target_cps != GROUND_TURN_CPS || cfg.cap_pm != MAX_PERMILLE ||
+                pivot_pm > MOTOR_OUTPUT_MAX_DUTY_PERMILLE || (int)pivot_pm != in->applied[i])
+                return stop_speed_loop(s, SPEED_LOOP_OUTPUT);
+        } else if (direction * in->applied[i] > cfg.cap_pm) return stop_speed_loop(s, SPEED_LOOP_OUTPUT);
     }
     /* Copy the previous authorized pair only. A complete new measurement
      * interval is needed before the first proportional correction. */
@@ -112,6 +117,20 @@ speed_result_t speed_loop_attach(speed_loop_t *s, speed_loop_config_t cfg, int32
         .result = {.pm = {in->applied[0], in->applied[1]}, .status = SPEED_LOOP_HOLD}
     };
     return s->result;
+}
+
+speed_result_t speed_loop_attach(speed_loop_t *s, speed_loop_config_t cfg, int32_t target_cps,
+                        bool rolling, const duty_input_t *in, speed_clock_t speed, uint32_t now_ms)
+{
+    return attach_previous(s, cfg, target_cps, rolling, in, speed, now_ms, 0U);
+}
+
+speed_result_t speed_loop_attach_pivot(speed_loop_t *s, speed_loop_config_t cfg, unsigned start_pm,
+                        const duty_input_t *in, speed_clock_t speed, uint32_t now_ms)
+{
+    if (!s) return zero_result(SPEED_LOOP_CONFIG);
+    if (!start_pm) return stop_speed_loop(s, SPEED_LOOP_CONFIG);
+    return attach_previous(s, cfg, GROUND_TURN_CPS, true, in, speed, now_ms, start_pm);
 }
 
 speed_result_t speed_loop_update(speed_loop_t *s, int32_t target_cps, const duty_input_t *in,

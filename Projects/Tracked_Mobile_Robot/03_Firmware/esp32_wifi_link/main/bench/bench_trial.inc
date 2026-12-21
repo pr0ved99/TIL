@@ -113,7 +113,8 @@ static bool begin_bench_trial(dp_plan_t plan, const stm_telemetry_t *t,
         (unsigned)plan.target > DP_RIGHT || (unsigned)plan.mode > DP_SEEK_STEP ||
         !bench_plan_valid(plan) || (plan.direction != 1 && plan.direction != -1) ||
         !plan.low || plan.low > plan.high ||
-        plan.high > (plan.air.tag[0] ? MOTOR_BENCH_MAX_PM : plan.track_pair == PAIR_FORWARD_12 ? FORWARD_12_PM : 100) ||
+        plan.high > (plan.air.tag[0] ? MOTOR_BENCH_MAX_PM : plan.track_pair == PAIR_FORWARD_12 ? FORWARD_12_PM :
+                     plan.ground.start_pm ? plan.ground.start_pm : GROUND_PI_MAX_PM) ||
         !plan.step || plan.step > 1000 || (plan.high-plan.low) % plan.step) return false;
     uint32_t base;
     if (!wifi_uart_allocate_seq(&base) || base > UINT32_MAX - 4095U) return false;
@@ -169,7 +170,8 @@ static uint32_t bench_command_sequence(void)
 enum { DUTY_PERMISSION=2, DUTY_SAMPLE=4, DUTY_POLL_GAP=5, DUTY_OUTPUT=6, DUTY_NOT_STILL=7, DUTY_REVERSE=8,
        DUTY_NO_START=9, DUTY_STOPPED=10, DUTY_UNCONFIRMED=11, DUTY_IDLE_MOVED=12,
        DUTY_RX_START=13, DUTY_RX_ATTACH=14, DUTY_RX_UPDATE=15,
-    DUTY_GROUND_DISTANCE = 16, DUTY_GROUND_SKEW = 17, DUTY_GROUND_SPEED = 18 };
+    DUTY_GROUND_DISTANCE = 16, DUTY_GROUND_SKEW = 17, DUTY_GROUND_SPEED = 18,
+    DUTY_LAUNCH_TIMEOUT = 19 };
 
 static unsigned count_levels(void)
 {
@@ -190,6 +192,8 @@ static void accept_abort(const char *line, uint32_t tick)
            ((code==DUTY_RX_START && dp.points==0U && !dp.corrections) ||
             (code==DUTY_RX_ATTACH && dp.points==1U && !dp.corrections) ||
             (code==DUTY_RX_UPDATE && dp.points==1U))) ||
+          (code==DUTY_LAUNCH_TIMEOUT && dp.plan.ground.start_pm>GROUND_PI_MAX_PM &&
+           dp.points==1U && !dp.corrections && !sides && tick-dp.first_pwm_ms>=GROUND_BOOST_MS) ||
           ((code==DUTY_GROUND_SPEED || code==DUTY_GROUND_DISTANCE) &&
            (dp.points==1U || dp.plan.air.tag[0]) && sides>=1 && sides<=3) ||
           (code==DUTY_GROUND_SKEW && (dp.points==1U || dp.plan.air.tag[0]) && (sides==1 || sides==2)) ||
@@ -240,6 +244,7 @@ static void accept_abort(const char *line, uint32_t tick)
     if (code==DUTY_RX_START) { cancel_bench_trial("rx_start"); return; }
     if (code==DUTY_RX_ATTACH) { cancel_bench_trial("rx_attach"); return; }
     if (code==DUTY_RX_UPDATE) { cancel_bench_trial("rx_update"); return; }
+    if (code==DUTY_LAUNCH_TIMEOUT) { cancel_bench_trial("launch_timeout"); return; }
     if (code==DUTY_GROUND_DISTANCE) { cancel_bench_trial("ground_distance"); return; }
     if (code==DUTY_GROUND_SKEW) { cancel_bench_trial("ground_skew"); return; }
     if (code==DUTY_GROUND_SPEED) { cancel_bench_trial("ground_speed"); return; }
@@ -451,7 +456,7 @@ static void advance_bench_trial(uint64_t now, bool permitted)
             now-dp.last_tel_at>40U) return;
     }
 
-    char line[WIFI_CONTROL_UART_FRAME_SIZE];
+    char line[WIFI_CONTROL_UART_FRAME_SIZE + 5U]; /* optional Pnnn, */
     const uint32_t seq = bench_command_sequence(), arm = dp.base + 1U;
     int n;
     switch (dp.phase) {
