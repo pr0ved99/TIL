@@ -88,7 +88,7 @@ def build(w):
 
     with patch.object(test.base.c, 'offline', lambda src: page), patch.object(subprocess, 'run', host):
         served = test.base.prev.build(w, files)
-    assert served == page and any(f'SENSOR-LINK {v}' in page for v in (133,145,150,159)) and "connect-src 'none'" in page
+    assert served == page and any(f'SENSOR-LINK {v}' in page for v in (133,145,150,159,169)) and "connect-src 'none'" in page
     assert 'WebSocket(' not in page
     return page
 

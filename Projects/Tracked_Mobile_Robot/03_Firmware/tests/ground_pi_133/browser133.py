@@ -9,7 +9,7 @@ from browser72 import web
 from ground119 import metrics, recover
 
 
-def trial(w, browser, page, goal, seconds, limit, action='normal', motion='W'):
+def trial(w, browser, page, goal, seconds, limit, action='normal', motion='W', turn_pm=90):
     browser.page(page)
     js = browser.evaluate
     assert js("!plan() && $('arm').disabled && !sim.out.length")
@@ -102,7 +102,8 @@ def trial(w, browser, page, goal, seconds, limit, action='normal', motion='W'):
             if proc.poll() is None:
                 proc.kill()
     direction, label = {'W':('F','GROUND'),'A':('A','LEFT'),'D':('D','RIGHT')}[motion]
-    launch = '95/90,ctl=PI_AIR_LEFT' if lifted else '90,ctl=PI_'+label
+    initial = 90 if motion == 'W' or lifted else turn_pm
+    launch = '95/90,ctl=PI_AIR_LEFT' if lifted else f'{initial},ctl=PI_{label}'
     assert sent[0].endswith(f',d={direction},cps={goal},sec={seconds},limit={limit},start={launch}')
     assert sum(frame.startswith('BV,GROUND,') for frame in sent) == 1
     js('sim.lost()')
@@ -119,8 +120,10 @@ def trial(w, browser, page, goal, seconds, limit, action='normal', motion='W'):
         window.Blob=make;
         return JSON.parse(text);
     })()""")
-    expected_ui = next(v for v in (159, 150, 145, 133) if f'SENSOR-LINK {v}' in page)
-    if expected_ui in (145, 150, 159):
+    expected_ui = next(v for v in (169, 159, 150, 145, 133) if f'SENSOR-LINK {v}' in page)
+    if expected_ui == 169:
+        assert data['startPm'] == initial
+    if expected_ui in (145, 150, 159, 169):
         assert data['motion'] == motion
     assert data['ui'] == expected_ui and data['telemetry'] and not data['overflow']
     assert not any('ticket' in x for _,x in data['states'])

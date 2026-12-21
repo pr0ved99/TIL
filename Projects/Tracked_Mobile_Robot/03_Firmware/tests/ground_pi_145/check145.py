@@ -99,6 +99,8 @@ DENY_LIFT = {
 
 
 class Pivot(base.Ground):
+    turn_pm = 90
+
     def message(self, t, x):
         if self.case.name == 'backlog':
             self.states.append((t, x))
@@ -112,6 +114,7 @@ class Pivot(base.Ground):
         else:
             msg = msg.replace(',d=F,', f',d={self.turn},')
             msg = msg.replace('PI_GROUND', 'PI_LEFT' if self.turn == 'A' else 'PI_RIGHT')
+            msg = msg.replace('start=90,', f'start={self.turn_pm},')
             deny = DENY
         if self.case.name in deny:
             a, b = deny[self.case.name]
@@ -120,9 +123,10 @@ class Pivot(base.Ground):
         return msg
 
 
-def run(w, turn, name, phase='PASS', reason=None, limit=2100, chunk=64):
+def run(w, turn, name, phase='PASS', reason=None, limit=2100, chunk=64, turn_pm=90):
     c = Pivot(test.Case(name, 500, phase=phase, chunk=chunk), test.MODE, 400, 5, limit)
     c.turn = turn
+    c.turn_pm = turn_pm
     motion = 'A' if turn == 'L' else turn
     with patch.dict(os.environ, TMR_TEST_TURN=motion):
         lines = c.run(w)
@@ -139,7 +143,7 @@ def run(w, turn, name, phase='PASS', reason=None, limit=2100, chunk=64):
         print(turn, name, 'REJECTED before PWM')
         return
     ls, rs = (-1, 1) if motion == 'A' else (1, -1)
-    launch = (-95, 90) if turn == 'L' else (90*ls, 90*rs)
+    launch = (-95, 90) if turn == 'L' else (turn_pm*ls, turn_pm*rs)
     assert x['launch'] == list(launch), x
     assert (x['phase'], x['motion'], x['goal'], x['seconds'], x['limit']) == (phase, motion, 400, 5, limit), x
     assert not reason or x['reason'] == reason, (name, x)
@@ -147,7 +151,7 @@ def run(w, turn, name, phase='PASS', reason=None, limit=2100, chunk=64):
         # The readback check must stop output before POINT or a PI update.
         first_stop = next(int(s.split()[1]) for s in lines if s.startswith('STOP_AT '))
         assert first_stop <= 5 and not writes and x['updates'] == x['index'] == 0
-    elif name in ('turn_start', 'turn_bad', 'turn_plain', 'paused', 'lift_start', 'lift_bad', 'old_to_lift', 'level'):
+    elif name in ('stale_uart', 'turn_start', 'turn_bad', 'turn_plain', 'paused', 'lift_start', 'lift_bad', 'old_to_lift', 'level'):
         assert not writes
     else:
         assert writes[0][1:] == launch and writes[-1][1:] == (0, 0), writes
@@ -191,7 +195,7 @@ def main():
         w = Path(tmp)
         with patch.object(base, 'instrument', inject):
             page = base.build(w)
-        assert any(f'SENSOR-LINK {v}' in page for v in (145,150,159))
+        assert any(f'SENSOR-LINK {v}' in page for v in (145,150,159,169))
         for turn in 'ADL':
             for name in ('match400', 'uneven', 'slow_pair', 'long_read'):
                 run(w, turn, name)
