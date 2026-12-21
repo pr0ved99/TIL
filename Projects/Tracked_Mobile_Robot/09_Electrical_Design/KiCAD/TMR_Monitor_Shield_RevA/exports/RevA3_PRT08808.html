@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C-1a · 보호저항 기판 검사 | PRT-08808</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf2f5;color:#172d3d;font:16px/1.45 "Noto Sans CJK KR",sans-serif;letter-spacing:-.025em}
+main{max-width:1070px;margin:16px auto;padding:20px 26px;background:white;border:1px solid #d7e0e6;border-radius:18px}
+header,footer,.title,.legend{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+small{color:#116961;font-weight:700;letter-spacing:.035em}
+h1,h2,p{margin:0} h1{font-size:25px} h2{font-size:18px}
+p{margin:8px 0}
+aside{background:#fff4e3;color:#763a08;border-left:4px solid #c76209;padding:9px 13px;margin:13px 0}
+article{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start}
+figure{margin:0} svg{width:100%;display:block;max-height:470px}
+text{text-anchor:middle;dominant-baseline:central;font-family:monospace;font-weight:bold}
+.legend{justify-content:center;font-size:14px}
+i{border-radius:50%;display:inline-block;width:13px;height:13px;margin-right:5px;vertical-align:middle}
+.black{background:#12202d}.red{background:#c12c30}.gold{background:#ffd774;border:1px solid #906417}
+#focus{background:#153747;color:white;padding:9px 14px;margin:8px 0 12px;border-radius:7px;text-align:center;font-weight:bold;font-size:18px}
+.line{width:100%;display:grid;grid-template-columns:13% 23% 23% auto;align-items:center;text-align:center;gap:0}
+.head{font-weight:bold;color:#536775;font-size:14px;padding-bottom:5px}
+button{font:inherit;border:1px solid transparent;border-bottom-color:#d8e2e6;background:white;color:inherit;cursor:pointer;min-height:35px;border-radius:5px}
+button span,button strong{font:700 17px monospace}
+button span{color:#536775;font-weight:400;font-size:14px}
+button em{font-style:normal;color:#12605e;font-size:15px;font-weight:bold}
+button.open em{color:#404f80}
+button:hover{background:#f5f8fb} button[aria-pressed=true]{background:#e1f6ef;border:1px solid #00805f}
+button:focus-visible{outline:3px solid #1679fa;outline-offset:1px}
+#tests button:nth-child(5),#tests button:nth-child(7){margin-top:7px;border-top:1px solid #a5b9c3}
+.note,figcaption{font-size:14px;color:#405766;margin-top:8px}
+footer{margin-top:15px;padding-top:10px;border-top:1px solid #d7e0e6;font-size:14px}
+a{color:#0b625e}
+@media(max-width:740px){main{margin:0;border:none;border-radius:0;padding:15px}article{grid-template-columns:1fr;gap:18px}h1{font-size:22px}svg{max-height:40vh}figure{position:sticky;top:0;background:white;padding:5px 0;border-bottom:1px solid #d7e0e6;z-index:1}figcaption{display:none}}
+@page{size:A4 landscape;margin:9mm}
+@media print{*{print-color-adjust:exact}body,main{background:white;margin:0;padding:0;border:none;font-size:14px}article{grid-template-columns:1fr 1fr}svg{max-height:112mm}button{min-height:8mm}figure{position:static}figcaption{display:block}.interactive{display:none}#focus{font-size:15px}}
+</style>
+<main>
+<header>
+<div><small>REV A3　/　C-1a　/　무전원 검사</small>
+<h1>보호저항 기판에서 서로 분리된 자리 찾기</h1></div>
+<div><b>SparkFun PRT-08808</b><br>디바이스마트 15534004</div>
+</header>
+<aside><b>빈 기판 한 장만 사용</b>　전원·USB·하네스·저항을 모두 분리해 둬. 구멍 배열이 다르거나 측정값이 다르면 그 자리에서 멈춰 줘.</aside>
+<article>
+<figure>
+<div class="title"><h2>금속 링이 보이는 납땜면</h2><b>↑ 큰 구멍이 위</b></div>
+<svg viewBox="0 0 500 470" role="img" aria-label="납땜면 왼쪽에서 두 번째 B열과 오른쪽에서 두 번째 H열, 위에서 1·2·8·9행을 사용">
+<rect x="50" y="48" width="400" height="400" rx="32" fill="#0f5546"/>
+<circle cx="250" cy="92" r="25" fill="#fff" stroke="#8fc1af" stroke-width="2"/>
+<g id="grid"></g>
+</svg>
+<div class="legend"><b><i class="black"></i>검정 COM</b><b><i class="red"></i>빨강 VΩ</b><span><i class="gold"></i>다른 측정 자리</span></div>
+<figcaption>B열은 J7 전단, H열은 J8 후단 후보야. 알파벳과 숫자는 그림에서만 쓰는 좌표야. 지금은 빈 구멍의 금속 링에만 프로브를 대 줘.</figcaption>
+</figure>
+<section>
+<div class="title"><h2>멀티미터 도통 모드</h2><span class="interactive">번호를 눌러 위치 확인</span></div>
+<div id="focus" aria-live="polite"></div>
+<div class="line head"><div>번호</div><div>검정</div><div>빨강</div><div>예상 표시와 소리</div></div>
+<div id="tests"></div>
+<noscript>위치도 표시에 자바스크립트가 필요해. 실행할 수 없으면 프로젝트 검사표 C-1a를 사용해 줘.</noscript>
+<p class="note">두 팁을 맞댄 값과 뗀 표시를 먼저 비교해 줘. 도통은 맞댄 값에 가까워야 해. 05~06은 저항의 양 끝, 07~10은 J7과 J8 사이를 확인해.</p>
+</section>
+</article>
+<footer><b>결과만 한 번에 알려줘. 모두 맞으면 ‘도통 4 · OL 6’, 다르면 첫 번호와 표시값.</b>
+<span><a href="https://www.sparkfun.com/protoboard-square-1-single-sided.html">제조사 연결 설명</a> · <a href="https://www.sparkfun.com/media/catalog/product/0/8/08808-01-L.jpg">납땜면 사진</a></span></footer>
+</main>
+<script>
+const pairs = [
+  ['B1','B2'], ['B8','B9'], ['H1','H2'], ['H8','H9'],
+  ['B2','B8'], ['H2','H8'], ['B2','H2'], ['B8','H8'],
+  ['B2','H8'], ['B8','H2']
+];
+const grid = document.getElementById('grid');
+const pads = new Map();
+function shape(tag,attrs,content='') {
+  const el=document.createElementNS(grid.namespaceURI,tag);
+  for(const [key,value] of Object.entries(attrs)) el.setAttribute(key,value);
+  el.textContent=content;
+  grid.append(el);
+  return el;
+}
+const used=new Set(pairs.flat());
+const missing=new Set(['D1','E1','F1','E2']);
+for (let x=0; x<9; x++) {
+  const cx=90+x*40, col='ABCDEFGHI'[x];
+  shape('text',{x:cx,y:24,fill:'BH'.includes(col)?'#006450':'#506675','font-size':23},col);
+  for(let row=1; row<=9; row++){
+    const cy=48+row*40, name=col+row;
+    if(!x) for (const side of [23,477]) shape('text',{x:side,y:cy,fill:'#455d6c','font-size':21},row);
+    if(missing.has(name)) continue;
+    const active=used.has(name);
+    const ring=shape('circle',{cx,cy,r:active?16:11,fill:active?'#ffd774':'#99b6ae','data-pad':name});
+    if(active){
+      const label=shape('text',{x:cx,y:cy,'font-size':15,fill:'#192b38'},name);
+      pads.set(name,{ring,label});
+    }else shape('circle',{cx,cy,r:6,fill:'#083c31'});
+  }
+}
+const tests=document.getElementById('tests');
+function selectPair(index){
+  const [black,red]=pairs[index];
+  for(const [name,{ring,label}] of pads){
+    const on=name===black || name===red;
+    ring.setAttribute('fill',name===black?'#12202d':name===red?'#c12c30':'#ffd774');
+    ring.setAttribute('stroke',on?'white':'none');
+    ring.setAttribute('stroke-width',2.5);
+    label.setAttribute('fill',on?'white':'#192b38');
+  }
+  Array.from(tests.children).forEach((button,i)=>button.setAttribute('aria-pressed',i===index));
+  document.getElementById('focus').textContent=String(index+1).padStart(2,'0')+'　검정 '+black+'　/　빨강 '+red+'　·　'+(index<4?'도통':'OL')+' 예상';
+}
+pairs.forEach(([black,red],index)=>{
+  const button=document.createElement('button');
+  button.className='line'+(index>=4?' open':'');
+  const result=index<4?'도통 · 삐':'OL · 무음';
+  const num=String(index+1).padStart(2,'0');
+  button.innerHTML='<span>'+num+'</span><strong>'+black+'</strong><strong>'+red+'</strong><em>'+result+'</em>';
+  button.setAttribute('aria-label',num+' 검정 '+black+' 빨강 '+red+' 예상 '+result);
+  button.addEventListener('click',()=>selectPair(index));
+  tests.append(button);
+});
+selectPair(0);
+</script>
+</html>
