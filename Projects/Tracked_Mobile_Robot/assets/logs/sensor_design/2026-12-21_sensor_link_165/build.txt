@@ -1,0 +1,41 @@
+2026-12-21 KST | PC files after user build and Run | no flash readback
+2026-12-21 15:09:59.770191697 +0900 81191 03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c
+2026-12-21 15:10:13.481232155 +0900 1348036 03_Firmware/stm32_uart_mvp/Core/../Debug/Core/Src/uart_mvp_protocol.o
+2026-12-21 15:10:13.696324368 +0900 1520152 03_Firmware/stm32_uart_mvp/Core/../Debug/stm32_uart_mvp.elf
+a4a64a842ad4431881bf7ce6b81ab665fb56caf6320c6d3f69c432451522905b  03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c
+bf6123ae0d0992184d8b0197e984f9c40842d159054e1a01962b05ee7dbfbd9b  03_Firmware/stm32_uart_mvp/Core/../Debug/stm32_uart_mvp.elf
+Source at 664f8cf6 before the D exception
+a4a64a842ad4431881bf7ce6b81ab665fb56caf6320c6d3f69c432451522905b  -
+Reference ELF (160)
+stm32_uart_mvp.elf 1520152 bf6123ae0d0992184d8b0197e984f9c40842d159054e1a01962b05ee7dbfbd9b
+Temporary ELF (164)
+1ed425f5a6a9511660d0a33eaef7fcf3396164f86e4d7e507e7542cfb2eef944  03_Firmware/stm32_uart_mvp/Core/../Debug/stm32_uart_mvp.elf
+Restored ELF | check_ground_limits | final count check
+ 8008d46:	627b      	str	r3, [r7, #36]	@ 0x24
+ 8008d48:	6a7b      	ldr	r3, [r7, #36]	@ 0x24
+ 8008d4a:	00db      	lsls	r3, r3, #3
+ 8008d4c:	3338      	adds	r3, #56	@ 0x38
+ 8008d4e:	443b      	add	r3, r7
+ 8008d50:	3b28      	subs	r3, #40	@ 0x28
+ 8008d52:	e9d3 0100 	ldrd	r0, r1, [r3]
+ 8008d56:	6a7b      	ldr	r3, [r7, #36]	@ 0x24
+ 8008d58:	f1c3 0301 	rsb	r3, r3, #1
+ 8008d5c:	00db      	lsls	r3, r3, #3
+ 8008d5e:	3338      	adds	r3, #56	@ 0x38
+ 8008d60:	443b      	add	r3, r7
+ 8008d62:	3b28      	subs	r3, #40	@ 0x28
+ 8008d64:	e9d3 2300 	ldrd	r2, r3, [r3]
+ 8008d68:	1a84      	subs	r4, r0, r2
+ 8008d6a:	eb61 0503 	sbc.w	r5, r1, r3
+ 8008d6e:	2c64      	cmp	r4, #100	@ 0x64
+ 8008d70:	f175 0300 	sbcs.w	r3, r5, #0
+ 8008d74:	d306      	bcc.n	8008d84 <check_ground_limits+0x174>
+ 8008d76:	2201      	movs	r2, #1
+ 8008d78:	6a7b      	ldr	r3, [r7, #36]	@ 0x24
+ 8008d7a:	409a      	lsls	r2, r3
+ 8008d7c:	687b      	ldr	r3, [r7, #4]
+ 8008d7e:	601a      	str	r2, [r3, #0]
+ 8008d80:	2311      	movs	r3, #17
+ 8008d82:	e000      	b.n	8008d86 <check_ground_limits+0x176>
+ 8008d84:	2300      	movs	r3, #0
+ 8008d86:	4618      	mov	r0, r3

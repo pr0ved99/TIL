@@ -1,0 +1,6 @@
+boot_id,uptime_ms,tel_count,stm_t_ms,startup_state,state,reason,stm_stale,encoder_valid,left_pwm,right_pwm,left_cps,right_cps,left_count,right_count,err,drop
+2109258755,1612637,16159,14100,READY,FAULT,ESTOP_ACTIVE,False,True,0,0,0,0,0,0,0,0
+2109258755,1612846,16162,14400,READY,FAULT,ESTOP_ACTIVE,False,True,0,0,0,0,0,0,0,0
+2109258755,1613051,16164,14600,READY,FAULT,ESTOP_ACTIVE,False,True,0,0,0,0,0,0,0,0
+2109258755,1613257,16166,14800,READY,FAULT,ESTOP_ACTIVE,False,True,0,0,0,0,0,0,0,0
+2109258755,1613456,16168,15000,READY,FAULT,ESTOP_ACTIVE,False,True,0,0,0,0,0,0,0,0
