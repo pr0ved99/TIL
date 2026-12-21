@@ -235,9 +235,9 @@
 <text x="593.1" y="1257.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">1월</text>
 <rect x="759.26" y="1240" width="278.74" height="328" fill="#f0f4f7"/>
 <text x="898.6" y="1257.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">2월</text>
-<g><title>유지 속력 분석·1호 PCB 검수 · 12/21 · 계획. 왼쪽 후진 기본 듀티 비교와 1호 접점별 검사, 부품·하네스·제한전원 확인.</title>
+<g><title>우회전 동작·1호 PCB 검수 · 12/21 · 계획. 유지 속력 분석은 PC에서 완료했다. 우회전 기본 동작과 1호 접점·부품·하네스·제한전원 확인.</title>
 <path d="M 35 1268 H 1206" stroke="#dce4e9" stroke-width=".8"/>
-<text x="38.0" y="1288.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">유지 속력 분석·1호 PCB 검수</text>
+<text x="38.0" y="1288.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">우회전 동작·1호 PCB 검수</text>
 <text x="1206.0" y="1288.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/21</text>
 <path d="M 314.36 1276.0 l 7 7 -7 7 -7 -7 z" fill="#315bbc"/>
 </g>

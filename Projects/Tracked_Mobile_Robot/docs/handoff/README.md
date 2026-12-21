@@ -2,7 +2,7 @@
 
 ## 12/21 · 다음 시작점
 
-공중 좌회전 10회 실측이 끝났다. 저장된 기록으로 왼쪽 후진 기본 듀티를 비교하는 것부터 이어간다.
+공중 좌회전 10회 실측이 끝났다. 왼쪽 기본 듀티는 PC에서 비교했고 +4‰는 보류했다. 우회전 기본 동작과 실물 Nav2 첫 도착이 우선이다.
 
 [현재 상태](CURRENT_SESSION_CONTEXT.md) · [다음 세션](NEXT_SESSION_START_PROMPT.md) · [검증 59](../verification/59_Pivot_PI_2026-12-21_ko.md) · [1호 검수표](../verification/51_RevA3_First_Board_Inspection_ko.md)
 
