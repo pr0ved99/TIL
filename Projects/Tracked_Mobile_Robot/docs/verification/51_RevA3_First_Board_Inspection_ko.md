@@ -696,6 +696,16 @@ H1의 30.9 kΩ은 앞서 따로 측정한 한 채널의 저항과 일치한다. 
 
 [USB 원본](../../assets/logs/pcb_design/2026-12-22_first_board/adc_common_4v_033941.bin) · [ADC 블록](../../assets/logs/pcb_design/2026-12-22_first_board/adc_common_4v_033941.log) · [전압 환산 CSV](../../assets/logs/pcb_design/2026-12-22_first_board/adc_common_4v_033941.csv) · [그래프](../../assets/logs/pcb_design/2026-12-22_first_board/adc_common_4v_033941.svg)
 
+### C-6 · 공통 입력 약 12.6 V에서 두 채널 비교
+
+**목적**　[H05의 12.6 V 제안점](../plans/2026-11-18_Detailed_Design_to_Final_Completion_Plan_ko.md)에서 두 전압 채널을 동시에 읽는다. 4 V·8 V와 같은 1호 보드와 환산식으로 계기 대비 차이와 채널 간 차이를 비교한다. 이 시험에서 차체와 릴레이는 분리한다.
+
+**설정 계산**　C-4와 같은 병렬 입력을 두고 UT210E로 TP2 기준 B1을 잰다. 모듈 OUT 목표는 12.60 × (1 + 998 ÷ 15,217) ≈ **13.43 V**다. [Handson Technology MDU1145 자료](https://handsontec.com/dataspecs/module/Power%20Supply/LTC3780%20Module.pdf#page=2) 개정 미표기, 인쇄·PDF 2쪽 Functional Diagram의 Output Voltage Adjustment(CV)를 사용한다. 모듈을 보드에서 분리하고 OUT을 13.40~13.45 V로 맞추면 계산상 직렬 998 Ω 뒤 B1·H1은 12.58~12.62 V다. 13.43 V는 모듈 출력 설정값으로만 사용한다. 배터리 충전이나 쉴드 전원 공급에는 사용하지 않는다.
+
+**부하와 배선**　13.43 V에서 OUT 양단의 1 kΩ 방전용 저항은 약 180 mW, 4.7 kΩ은 약 38 mW를 소모한다. [보유품 표 ④](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/BOM_Bench_Check_2026-11-27_ko.md)에서 정격이 ¼ W인 점을 고려해 이번에는 4.7 kΩ을 권장했다. 입력에 직렬로 둔 998 Ω은 유지한다. [무전원 검사 위치](../../assets/logs/pcb_design/2026-12-22_first_board/RevA3_C4.svg)와 저항 기대값은 C-4와 같다. 배선 변경 전에는 전원 분리와 모듈 OUT 양단 DC 0 V를 확인한다. 임시선은 벤치에서만 사용한다.
+
+**사전 비교 기준**　공통점 12.60 V에서 ADC 핀은 약 1.73 V, VDDA 3.316 V 기준 약 2,140카운트가 예상된다. 구간 선택 기준은 C-4의 1,250 × 12.6 ÷ 8을 십 단위로 반올림한 1,970카운트다. 두 채널 모두 기준 이상인 연속 구간이 한 번이어야 한다. 100 ms 간격·유효성·순번을 확인하고 양 끝을 10건씩 뺀 후 최소 10건을 비교한다. 계기와의 비교에는 모듈 설정값과 구분해 실제 B1 표시값을 쓴다. C-3과 같은 [UT210E 설명서](../../assets/datasheets/UNI-T_UT210E_User_Manual.pdf#page=2) 2018년 5월 Rev.2, PDF 2쪽 IX.1의 DC 20.00 V 조건에서 12.60 V 표시의 사양은 ±118.2 mV다.
+
 ## 작업 전 실물 준비 기록
 
 | 품목 | 대조할 내용 | 현물 확인일·수량 / 미도착품·대체 가능 단계 |
