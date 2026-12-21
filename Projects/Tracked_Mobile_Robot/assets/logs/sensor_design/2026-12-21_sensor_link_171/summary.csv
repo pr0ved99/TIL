@@ -1,0 +1,13 @@
+session,turn,result,reason,first_arm_sample_age_ms,first_arm_valid,reports,max_abs_gap,final_L,final_R,final_gap,cap_L,cap_R,file,first_pi_ms,first_pi_gap,first_zero_pwm_ms,speed_L,speed_R
+1,D,PASS,,0,True,47,39,1962,1949,13,0,0,ground119-air-D-400cps-5s-2100ct-1864872215-1-1.json,350,12,5050,390.87,389.565
+2,D,PASS,,1,True,47,52,2015,1968,47,0,0,ground119-air-D-400cps-5s-2100ct-1864872215-2-1.json,350,27,5045,394.565,389.13
+3,D,ABORTED,released,5,True,47,50,2009,1971,38,0,0,ground119-air-D-400cps-5s-2100ct-1864872215-3-1.json,350,18,5050,393.478,389.783
+4,D,PASS,,1,True,47,33,1988,1972,16,0,0,ground119-air-D-400cps-5s-2100ct-1864872215-4-1.json,345,-4,5040,390.652,387.174
+5,D,PASS,,5,True,47,44,2000,1968,32,0,0,ground119-air-D-400cps-5s-2100ct-1864872215-5-1.json,345,17,5040,393.913,390.87
+6,A,PASS,,0,True,47,41,1832,1803,29,2,3,ground119-air-A-400cps-5s-2100ct-1864872215-6-1.json,345,25,5040,365.87,366.522
+7,A,ABORTED,invalid_encoder,5,False,0,0,0,0,0,0,0,ground119-air-A-400cps-5s-2100ct-1864872215-7-1.json,,,,,
+8,A,PASS,,5,True,47,59,1903,1958,-55,0,0,ground119-air-A-400cps-5s-2100ct-1864872215-8-1.json,350,-21,5045,380.0,388.043
+9,A,PASS,,5,True,47,45,1935,1969,-34,0,0,ground119-air-A-400cps-5s-2100ct-1864872215-9-1.json,345,-15,5040,385.435,389.783
+10,A,PASS,,5,True,47,40,1968,1966,2,0,0,ground119-air-A-400cps-5s-2100ct-1864872215-10-1.json,350,-2,5045,389.348,390.217
+11,A,PASS,,0,True,47,30,1960,1969,-9,0,0,ground119-air-A-400cps-5s-2100ct-1864872215-11-1.json,345,13,5045,388.043,391.304
+12,A,PASS,,1,True,47,55,1938,1983,-45,0,0,ground119-air-A-400cps-5s-2100ct-1864872215-12-1.json,350,-9,5050,383.043,392.174
