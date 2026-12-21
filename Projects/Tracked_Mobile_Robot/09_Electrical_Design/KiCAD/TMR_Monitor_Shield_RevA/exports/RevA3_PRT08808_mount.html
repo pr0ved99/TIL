@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C-1b · PRT-08808 보호저항 두 개 장착</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef2f5;color:#173142;font:16px/1.5 "Noto Sans CJK KR",sans-serif;letter-spacing:-.025em}
+main{max-width:1050px;background:white;border-radius:18px;margin:14px auto;padding:18px 26px}
+small{font-weight:700;color:#116961;letter-spacing:.03em}
+h1,h2,p,figure{margin:0}h1{font-size:24px}h2{font-size:18px}
+aside{background:#fff4e3;color:#763a08;border-left:4px solid #c76209;padding:9px 13px;margin:10px 0}
+article{display:grid;grid-template-columns:1fr 1fr;gap:18px;text-align:center}
+figure{border:1px solid #d8e2e6;padding:10px;border-radius:10px}
+svg{width:100%;max-height:355px;display:block}
+text{font-family:monospace;font-size:19px;font-weight:bold;text-anchor:middle;dominant-baseline:central}
+figcaption{font-size:15px}section{margin:12px 0 7px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+table{width:100%;border-collapse:collapse;text-align:center;font-weight:bold}
+td,th{border:1px solid #d8e2e6;padding:5px}th{background:#e6f5f2}
+footer{font-size:14px;margin-top:8px}a{color:#08645c}
+@media(max-width:700px){main{margin:0;padding:12px}article{grid-template-columns:1fr}body{font-size:14px}h1{font-size:21px}td,th{padding:4px 1px}}
+@page{size:A4 landscape;margin:9mm}
+@media print{*{print-color-adjust:exact}body,main{margin:0;padding:0;background:white;font-size:14px}article{grid-template-columns:1fr 1fr}svg{max-height:80mm}figure{padding:5px}aside,section{margin:6px 0}td,th{padding:3px}}
+</style>
+<main>
+<small>REV A3　/　C-1b　/　SparkFun PRT-08808　·　15534004</small>
+<h1>보호저항 2개 장착　·　2.2 kΩ / 1 W　·　상품번호 16210168</h1>
+<aside><b>검사를 마친 빈 기판만 사용</b>　전원·USB·하네스는 계속 분리. 두 그림 모두 큰 구멍이 위야. 좌우로 뒤집어 줘.</aside>
+<article>
+<figure>
+<h2>① 금속 링 없는 면에서 저항 두 개 꽂기</h2>
+<svg id="front" viewBox="0 0 450 440" role="img" aria-label="부품면 왼쪽 두 번째 H열과 오른쪽 두 번째 B열에 각각 2행부터 8행까지 저항 한 개"></svg>
+<figcaption>양쪽 가장자리에서 두 번째 열, 위에서 2번째와 8번째 구멍.<br>각 저항을 세로로 눕혀 줘. 저항은 극성이 없어.</figcaption>
+</figure>
+<figure>
+<h2>② 금속 링이 보이는 면에서 노란 네 곳 납땜</h2>
+<svg id="back" viewBox="0 0 450 440" role="img" aria-label="납땜면 왼쪽 B2와 B8, 오른쪽 H2와 H8에 나온 다리만 납땜"></svg>
+<figcaption><b>B2 · B8</b>은 J7 전단, <b>H2 · H8</b>은 J8 후단이야.<br>흰색 B1 · B9 · H1 · H9는 전선용으로 비워 둬.</figcaption>
+</figure>
+</article>
+<section><h2>③ 식은 뒤 납땜면의 흰색 네 곳에서 측정</h2><b>저항 모드 Ω　·　검정 COM　·　빨강 VΩ</b></section>
+<table>
+<tr><th>순서</th><th>01　J7</th><th>02　J8</th><th>03　위쪽</th><th>04　아래쪽</th></tr>
+<tr><td>측정 위치</td><td>B1 ↔ B9</td><td>H1 ↔ H9</td><td>B1 ↔ H1</td><td>B9 ↔ H9</td></tr>
+<tr><td>예상</td><td>약 2.19 kΩ</td><td>약 2.19 kΩ</td><td>OL</td><td>OL</td></tr>
+</table>
+<footer>이웃 패드에 납이 이어지거나 표시값이 다르면 그 단계에서 멈춰 줘.　<a href="RevA3_PRT08808.html">빈 기판 검사 위치도</a></footer>
+</main>
+<script>
+function draw(side) {
+  const svg=document.getElementById(side), front=side==='front';
+  function add(tag,attrs,txt=''){
+    const item=document.createElementNS(svg.namespaceURI,tag);
+    for(const [k,v] of Object.entries(attrs))item.setAttribute(k,v);
+    item.textContent=txt;
+    svg.append(item);
+  }
+  const text=(x,y,s,fill='#1c3648')=>add('text',{x,y,fill},s);
+  add('rect',{x:45,y:44,width:360,height:360,rx:26,fill:front?'#34755c':'#104e40'});
+  add('circle',{cx:225,cy:84,r:22,fill:'white'});
+  for(let i=0;i<9;i++){
+    const col=(front?'IHGFEDCBA':'ABCDEFGHI')[i],cx=81+i*36;
+    const channel='BH'.includes(col);
+    text(cx,22,col,channel?'#006650':'#607380');
+    if(channel){
+      text(cx,424,col==='B'?'J7':'J8','#08645c');
+      if(front){
+        add('path',{d:'M'+cx+' 116v216',stroke:'#dbe5ee','stroke-width':7});
+        add('rect',{x:cx-20,y:176,width:40,height:96,rx:12,fill:'#e4f3ff',stroke:'#a2c2df','stroke-width':2});
+        add('text',{x:cx,y:224,transform:'rotate(-90 '+cx+' 224)',fill:'#184165'},'2.2 kΩ');
+      }
+    }
+    for(let row=1;row<=9;row++){
+      const cy=44+row*36,name=col+row;
+      if(i===0)for(const x of [21,429])text(x,cy,row);
+      if(['D1','E1','F1','E2'].includes(name)) continue;
+      const leg=channel && (row===2||row===8), wire=channel && (row===1||row===9);
+      if(front && channel && row>2 && row<8) continue;
+      if(leg || (wire&&!front)){
+        add('circle',{cx,cy,r:16,fill:leg?'#ffda6b':'white','data-pad':name,'data-type':leg?'leg':'wire'});
+        text(cx,cy,name);
+      }else{
+        if(!front)add('circle',{cx,cy,r:10,fill:'#8eb2a6'});
+        add('circle',{cx,cy,r:5,fill:'#103b2e'});
+      }
+    }
+  }
+}
+draw('front');
+draw('back');
+</script>
+</html>
