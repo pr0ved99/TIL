@@ -1,0 +1,11 @@
+session,reports,measured_pi_gap_change,old_mean_pm,new_mean_pm,old_peak_pm,new_peak_pm,old_cap,new_cap,right_cap,old_i_limit,new_i_limit,file
+1,47,46,90.383,94.383,95,99,0,0,0,8,8,ground119-air-A-lift-400cps-5s-2100ct-2736336864-1-1.json
+3,47,55,90.298,94.298,96,100,0,1,0,12,12,ground119-air-A-lift-400cps-5s-2100ct-2736336864-3-1.json
+4,47,29,88.128,92.064,96,100,0,1,0,4,2,ground119-air-A-lift-400cps-5s-2100ct-2736336864-4-1.json
+5,47,26,87.872,91.872,94,98,0,0,0,0,0,ground119-air-A-lift-400cps-5s-2100ct-2736336864-5-1.json
+6,47,32,88.128,92.128,94,98,0,0,0,0,0,ground119-air-A-lift-400cps-5s-2100ct-2736336864-6-1.json
+7,47,31,87.851,91.851,94,98,0,0,0,0,0,ground119-air-A-lift-400cps-5s-2100ct-2736336864-7-1.json
+8,47,10,86.447,90.447,93,97,0,0,0,0,0,ground119-air-A-lift-400cps-5s-2100ct-2736336864-8-1.json
+9,47,22,86.681,90.681,94,98,0,0,0,0,0,ground119-air-A-lift-400cps-5s-2100ct-2736336864-9-1.json
+10,47,41,87.404,91.404,94,98,0,0,0,0,0,ground119-air-A-lift-400cps-5s-2100ct-2736336864-10-1.json
+11,47,22,86.426,90.426,94,98,0,0,0,0,0,ground119-air-A-lift-400cps-5s-2100ct-2736336864-11-1.json
