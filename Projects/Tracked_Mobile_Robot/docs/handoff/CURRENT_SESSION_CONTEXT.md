@@ -1,5 +1,11 @@
 # Current Session Context
 
+## 12/22 · 실차 K1 감지 시험 종료 · 모터 전원선 분리 유지
+
+[1호 검사표 C-12](../verification/51_RevA3_First_Board_Inspection_ko.md#k1-adc-contact)에서 전단·후단 응답을 구분했다. [오늘 기록](../progress/2026-12-22_progress.md)에 원본과 결과가 있다. 12/21의 실장 전 안내는 이전 상태다.
+
+**구동 보류**　S0 잠금·S1 OFF·LiPo·알람·USB 분리. 임시 F1 1 A 유지, #1 보드용 두 플러그 분리, #2 J3 복원. [와고 위칸](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_K1_preflight.html#mount)은 로봇 뒤쪽을 위로 볼 때 MDD10A B+선 자리이며 현재 그 끝을 분리·절연했다. MDD10A 쪽 나사는 그대로 둔다. 와고에는 87번과 H1만 남는다. 다음은 22 AWG 감지선의 분기 보호 검토다. 실차 구동 상태로 간주하지 않는다.
+
 ## 12/21 · RevA.3 1호 기판 무전원 검사 통과
 
 모터 시험은 SENSOR-LINK 178에서 보류하고 PCB 1호로 전환했다. 사용자가 [빈 기판 검사 11쌍](../verification/51_RevA3_First_Board_Inspection_ko.md)을 측정해 도통 6쌍·개방 5쌍 모두 일치를 보고했다. [회로도·PCB·발주 ZIP 대조](../../assets/logs/pcb_design/2026-12-21_first_board/README.md)도 완료했다. 다른 네 장의 전기 검사 기록은 없다.
