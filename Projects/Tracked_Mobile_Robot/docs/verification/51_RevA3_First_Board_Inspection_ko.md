@@ -727,6 +727,25 @@ H1의 30.9 kΩ은 앞서 따로 측정한 한 채널의 저항과 일치한다. 
 
 [USB 원본](../../assets/logs/pcb_design/2026-12-22_first_board/adc_common_12v6_035514.bin) · [ADC 블록](../../assets/logs/pcb_design/2026-12-22_first_board/adc_common_12v6_035514.log) · [전압 환산 CSV](../../assets/logs/pcb_design/2026-12-22_first_board/adc_common_12v6_035514.csv) · [그래프](../../assets/logs/pcb_design/2026-12-22_first_board/adc_common_12v6_035514.svg)
 
+### C-7 · 16 V 상한 부근에서 두 채널 비교
+
+**목표**　1호 보호기판의 B1·H1에 같은 전압을 걸어 16 V에 가까운 구간에서도 두 채널이 함께 응답하는지 확인한다. UT210E의 표시 오차와 시험선의 전압 강하를 고려해 목표를 **약 15.8 V**로 잡았다. 16.00 V 끝점과 H05의 전체 범위 정확도는 별도 검증 대상으로 둔다.
+
+**입력 경로**　[쉴드 연결표](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/reports/netlist.xml)에서 J7은 U2의 2·3번을 거쳐 PA4로, J8은 5·6번을 거쳐 PB0로 이어진다. [분압 회로](../progress/2026-12-08_progress.md)의 2.2 kΩ 보호저항과 12 kΩ 두 개, 4.7 kΩ 하단 저항, 1 kΩ·U2·47 kΩ 부하를 포함했다. U2 도통 저항을 2 Ω으로 가정하면 B1·H1이 각각 16 V일 때 분압점은 약 2.247 V, ADC 핀은 약 2.200 V다. U2가 열리면 스위치 앞쪽은 약 2.434 V다.
+
+| 대조 자료 | 적용한 조건 |
+|---|---|
+| [TI TMUX1511, SCDS390B, 4쪽 §5.3](https://www.ti.com/lit/gpn/tmux1511#page=4) | 권장 동작 조건의 VS·VD는 VDD가 1.5 V 이상일 때 0~min(2 × VDD, 5.5 V)다. 이전 실측 전원은 3.31 V다. VDD가 1.5 V 미만일 때 VS_off·VD_off 상한은 3.6 V다. |
+| [ST STM32F446xC/E, DS10693 Rev.11, 140~141쪽 표 74](https://www.st.com/resource/en/datasheet/stm32f446re.pdf#page=140) | ADC 입력 VAIN 범위는 0~VREF+다. LQFP64에서 VREF+는 VDDA에 연결된다. 이번 계산에는 앞선 시험의 VDDA 약 3.316 V를 썼다. |
+
+**시험선 변경 이유**　998 Ω 한 개로 16 V를 만들 때 필요한 모듈 출력은 약 17.05 V다. 만약 B1이 접지에 닿으면 시험선 저항 한 개에서 약 291 mW를 소모해 [보유품 표 ④](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/BOM_Bench_Check_2026-11-27_ko.md)의 ¼ W를 넘는다. 이번에는 [C-4 배선도](../../assets/logs/pcb_design/2026-12-22_first_board/RevA3_C4.svg)의 998 Ω 자리에 **998 Ω과 997 Ω 두 개를 직렬로** 넣는다. 모듈 OUT 17.90 V에서 두 저항을 모두 거친 끝이 접지에 닿는 경우의 계산값은 약 9 mA, 각 80 mW다. 이 값은 중간 접점이 노출되거나 저항을 우회하는 경우에는 적용되지 않는다. 중간 접점은 고정하고 절연한다. 단락 시험은 하지 않는다.
+
+**전압과 부하**　모듈 OUT 양단에는 4.7 kΩ 방전 저항을 둔다. 17.90 V에서 약 68 mW다. 같은 자리에 1 kΩ 한 개를 쓰면 약 320 mW다. 입력 측 1 A 퓨즈와 모듈 전류 제한은 구분하며 CC 설정은 미확인이다. [Handson Technology MDU1145 자료](https://handsontec.com/dataspecs/module/Power%20Supply/LTC3780%20Module.pdf#page=2) 개정 미표기, 인쇄·PDF 2쪽 Functional Diagram의 Output Voltage Adjustment(CV)를 사용해 모듈을 보드와 분리한 채 조정한다.
+
+두 입력과 계기의 합성 저항은 통전 시 약 15.217 kΩ이다. OUT을 17.88~17.90 V로 맞추면 B1은 OUT × 15.217 ÷ (15.217 + 1.995)로 약 15.81~15.83 V다. [UT210E 설명서](../../assets/datasheets/UNI-T_UT210E_User_Manual.pdf#page=2) 2018년 5월 Rev.2, PDF 2쪽 IX.1의 DC 20.00 V 사양을 적용하면 17.90 V 표시의 허용차는 ±155.3 mV다. 모듈 설정과 실제 B1 측정값은 따로 기록한다. 계산은 두 경로 모두 연결된 정상 상태에 한정하고 과도전압과 접촉 불량은 포함하지 않는다.
+
+**사전 비교 기준**　정상 입력에서 약 2,684~2,687카운트를 예상한다. C-4의 1,250 × 16 ÷ 8에 따라 두 채널이 함께 2,500카운트 이상인 연속 구간을 한 번 찾는다. 전체 블록의 순번·100 ms 간격·유효성을 확인하고 그 구간의 앞뒤 10건씩을 빼고 최소 10건을 비교한다. 판정에는 B1의 실제 계기 표시와 같은 블록의 전단·후단 차이를 쓴다.
+
 #### 공통 입력 세 조건의 비교
 
 **세 조건 모두 전단과 후단의 평균 차이가 0.3 mV 이내였다.** 각 블록의 차이는 수 mV까지 변했다. 아래에서 계기 대비 차이는 환산 평균에서 B1 표시값을 뺀 값이다.
