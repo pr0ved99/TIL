@@ -115,7 +115,7 @@ footer a{display:inline-block;margin:4px 15px 0 0}
 </table>
 <p><strong>4~6번에서 0 Ω 부근이 지속되거나 어느 단계든 예상과 다르면 그 번호에서 중단해. 검사 후에도 전원은 분리해 둬.</strong></p>
 <footer>
-<p>TP2는 쉴드 GND야. B1·H1은 보호기판의 각 저항 앞쪽이야. 1번만으로 접지선 두 가닥을 개별 판정할 수 없어. 3번은 와고에서 K1 87번까지의 선과 압착부를 포함하지 않아.</p>
+<p>TP2는 쉴드 GND야. B1·H1은 보호기판의 각 저항 앞쪽이야. 1번만으로 접지선 두 가닥을 개별 판정할 수 없어. C-9k에서 각 접지선과 K1 87번 전선 쪽 ↔ MDD10A B+를 따로 측정해 세 곳 모두 0 Ω을 확인했어.</p>
 <a href="https://www.fluke.com/en-us/learn/blog/digital-multimeters/how-to-measure-resistance">Fluke · 회로 내 저항 측정</a>
 <a href="RevA3_probe_map.html">쉴드 TP2와 J7·J8 위치</a>
 <a href="#wiring">B1·H1 납땜부 위치</a>
@@ -123,8 +123,8 @@ footer a{display:inline-block;margin:4px 15px 0 0}
 </div>
 <div id="mount">
 <header>
-<div><small>REV A.3　/　1호　/　C-9f ~ C-9i　/　WAGO 221-413</small>
-<h1>보호기판 위치와 K1 후단 와고 배선 계획</h1></div>
+<div><small>REV A.3　/　1호　/　C-9f ~ C-9k　/　WAGO 221-413</small>
+<h1>보호기판 위치와 K1 후단 와고 배선</h1></div>
 <a class="switch" href="#wiring">양면 납땜 위치도</a>
 <a class="switch" href="#check">C-9j · 무전원 검사 →</a>
 </header>
@@ -145,7 +145,7 @@ footer a{display:inline-block;margin:4px 15px 0 0}
 </section>
 <section>
 <h2 class="b">② 오른쪽 모터 바로 아래 · 와고 3칸</h2>
-<p>87번 선은 위칸에 연결했다고 보고했어. 가운데와 아래는 기존 배선 계획을 기준으로 표시했어.</p>
+<p>와고 위칸은 K1 87번 선이야. 87번 전선 쪽 접점과 MDD10A B+ 사이에서 0 Ω을 확인했어.</p>
 <table class="branch" aria-label="C-9i 후단 양극 배선 · 장착 방향 기준">
 <tbody>
 <tr><th scope="row">위</th><td>K1 87번</td><td>새 12 AWG</td></tr>
@@ -159,12 +159,12 @@ footer a{display:inline-block;margin:4px 15px 0 0}
 </section>
 <section>
 <h2>③ J7·J8 각 1번 → 음극 버스바</h2>
-<p>두 선은 같이 정리해. 26 AWG 한 가닥에 링 하나씩, 같은 음극 바의 빈 나사 두 곳에 따로 체결하는 안이야. 링 하나에 두 가닥을 함께 압착할 수 있는지는 미확인이야.</p>
+<p>각 선에 링을 하나씩 달아 음극 바에 연결했어. J7만 꽂았을 때와 J8만 꽂았을 때 모두 음극 바 ↔ TP2가 0 Ω이었어.</p>
 </section>
 </div>
 </article>
 <footer>
-<p><strong>통전 전 미확인 사항</strong>　87번 단자의 압착과 감지선의 단락 보호는 별도 확인이 필요해. 87번에 잘린 선을 연결한 채 남기지 마. 감지선의 저항 앞 단락에는 2.2 kΩ이 전류를 제한하지 못해.</p>
+<p><strong>통전 전 미확인 사항</strong>　두 22 AWG 선은 고정됐고 분기 퓨즈는 없어. 양극 바→B1, 와고→H1에서 단락되면 뒤쪽 2.2 kΩ은 전류를 제한하지 못해. 도통 검사만으로 부하 시 압착 상태와 발열을 판단할 수 없어.</p>
 <a href="https://www.sparkfun.com/protoboard-square-1-single-sided.html">SparkFun · 고정홀 사양</a>
 <a href="https://www.wago.com/us/221-handling-instructions">WAGO · 레버 동작</a>
 <a href="https://www.fluke.com/en-us/learn/blog/digital-multimeters/how-to-measure-resistance">무전원 저항 측정</a>
@@ -175,7 +175,7 @@ footer a{display:inline-block;margin:4px 15px 0 0}
 <header>
 <div><small>REV A.3　/　1호　/　C-9e　/　PRT-08808</small>
 <h1>보호기판 위쪽 두 곳에 22 AWG 감지선 연결</h1></div>
-<a class="switch" href="#mount">차체 위치와 와고 배선 계획 →</a>
+<a class="switch" href="#mount">차체 위치와 와고 배선 →</a>
 <strong>무전원 · 차체와 쉴드에서 분리</strong>
 </header>
 <aside><b>B1과 H1은 각각 독립된 선을 써.</b> 두 점을 이으면 K1을 우회할 수 있어. 전원과 USB는 모두 분리하고 J7·J8 플러그는 쉴드에서 빼 둬. 차체와 LTC3780(마지막 설정 17.91 V)은 연결하지 마. 이 단계에서는 기존 주전선과 B9·H9를 그대로 둬.</aside>
