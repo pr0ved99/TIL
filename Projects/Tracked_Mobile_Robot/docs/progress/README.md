@@ -2,7 +2,7 @@
 
 ## 12/22 · RevA.3 1호 실차 전압 측정
 
-[12/22 기록](2026-12-22_progress.md) · [C-19 STM32 전압 상태 전환](../verification/51_RevA3_First_Board_Inspection_ko.md#c19-transition). 전단만 높음 → 양쪽 높음 → 전단만 높음 순서를 확인했다. 후단 전압이 높은 구간은 약 8.8초로 5초 계획을 넘었다. 시험 종료 후 모터 드라이버 B+선은 와고에서 분리·절연한 상태로 유지한다.
+[12/22 기록](2026-12-22_progress.md) · [C-19 디버거 확인](../verification/51_RevA3_First_Board_Inspection_ko.md#c19-transition) · [C-22 USB 전압 전환과 실측 그래프](../verification/51_RevA3_First_Board_Inspection_ko.md#c22-relay). C-22에서 STM32의 전환 15건이 ADC 5,179건의 PC 재생과 일치했다. 후단이 10 V 이상인 구간은 약 33.9초로 5초 계획을 넘었다. 모터 드라이버 B+선은 와고에서 분리·절연 상태로 유지한다.
 
 ## 12/21 · 최근 진행과 남은 작업
 
