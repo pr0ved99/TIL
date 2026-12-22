@@ -1,6 +1,6 @@
 # C-29 · 좌우 전류 센서의 출력 전압을 USB로 기록하기
 
-**STM32 파일 두 개의 세 구간만 위에서부터 순서대로 교체해 줘.** 첫 번째 파일은 아래쪽부터 고치므로 원래 줄 번호가 유지돼. 두 파일을 모두 저장한 뒤 STM32만 빌드하면 돼. 이번 단계는 빌드까지야. ESP32와 실물 배선은 그대로 둬.
+**2026-12-23 진행 상태**　STM32 `8709c958`에 아래 세 구간을 반영했고 사용자가 빌드와 다운로드를 마쳤어. [USB 실측 결과](#c29-usb)에서 수신 범위와 남은 점검을 볼 수 있어. 아래 교체 안내는 변경 전 원본 기준이야. 이미 반영했다면 다시 입력할 필요 없어.
 
 | 순서 | 원본에서 찾을 곳 | 바뀌는 동작 |
 |---|---|---|
@@ -135,7 +135,7 @@ static void k1_service_poll(void)
 
 ## 입력 후 확인할 내용
 
-[main.h의 기존 설정](../../stm32_uart_mvp/Core/Inc/main.h#L89-L94)은 유지해. STM32만 빌드하고 결과를 알려 줘. 다음 단계에서 원본과 대조한 뒤 USB 시험을 진행할 거야. 지금은 다운로드나 센서 배선 작업이 없어.
+[main.h의 기존 설정](../../stm32_uart_mvp/Core/Inc/main.h#L89-L94)은 유지해. 이 단계에서는 STM32만 빌드해. ESP32 소스와 센서 배선은 그대로 둬.
 
 **새 USB 기록 예시**　아래 숫자는 형식을 보여 주는 모의 입력이야. `seq`와 `ms`는 같은 ADC 블록의 K1 순번과 완료 시각이야. `ENC` 줄의 순번은 별도야.
 
@@ -153,10 +153,33 @@ CURRENT_ADC,seq=7,ms=700,pc0_x100=204750,pc1_x100=202500,vrefint_x100=150800,cal
 2026-12-23에 [안내서 코드 검사](test_c29.py)가 **임시 복사본**에서 세 구간을 교체했어. PC 컴파일러와 [모의 DMA·USB](host.c)를 사용했어. 이 과정에서 보드용 프로젝트 파일은 바꾸지 않았어.
 
 - 12월 8일 [영점 7건](../../../assets/logs/mvp_measurements/2026-12-08_e07_current_zero/)과 [부하 4건](../../../assets/logs/mvp_measurements/2026-12-08_e07_current_dc/)의 저장 평균을 재현했어. 3,805개 블록 모두 PC0·PC1·VREFINT 카운트와 VDDA·센서 핀 전압이 당시 CSV와 일치했어. 이전 파일에서 한 핀만 연결된 경우에도 두 ADC 열의 계산만 비교했어.
-- C-29 검사 34건을 포함해 C-17·20·23·24·25·28과 PC 판독기 검사 총 185건이 통과했어. 전압 판정과 브라우저 표시, 구동 거부, DMA 오류와 시간 초과, USB 전송 중 버퍼 유지, 순번 순환을 확인했어. 아래는 프로젝트 폴더에서 C-29만 검사하는 명령이야.
+- 안내서로 검사한 185건에 문자열 보존 검사를 추가했어. 사용자 저장본으로 C-29 35건을 포함해 C-17·20·23·24·25·28과 PC 판독기 검사 총 186건이 통과했어. 전압 판정과 브라우저 표시, 구동 거부, DMA 오류와 시간 초과, USB 전송 중 버퍼 유지, 순번 순환을 확인했어. 아래는 프로젝트 폴더에서 C-29만 검사하는 명령이야.
 
 ```sh
 python3 -B -m pytest -q -p no:cacheprovider 03_Firmware/tests/current_adc_c29
 ```
 
-[USART2 115,200 baud, 8N1](../../stm32_uart_mvp/Core/Src/usart.c#L72-L80)에서 정상 형식 한 줄은 최대 111바이트야. 선로에서 약 9.64 ms가 걸리므로 기존 진단과 함께 보낼 때의 지연을 실물에서 확인해야 해. [기존 통합 기준](../../../docs/verification/51c_RevA3_K1_Drive_Integration_ko.md)에 따라 정상 수신 구간에서 `poll_max_ms`와 `enc_max_ms`가 각각 20 ms 이하, `usb_err=0`, 전류 블록 순번과 100 ms 간격 연속, 기존 K1 표시 유지와 모터 출력 차단을 확인할 예정이야. PC 검사만으로 보드 동작과 센서 정확도를 판정할 수 없어.
+[USART2 115,200 baud, 8N1](../../stm32_uart_mvp/Core/Src/usart.c#L72-L80)에서 정상 형식 한 줄은 최대 111바이트야. 선로에서 약 9.64 ms가 걸려. [기존 통합 기준](../../../docs/verification/51c_RevA3_K1_Drive_Integration_ko.md)으로 진단 지연과 누락을 확인했어.
+
+<a id="c29-usb"></a>
+
+## 2026-12-23 · C-29 USB 실측
+
+사용자가 STM32 다운로드 성공과 USB 분리를 보고했어. [USB 원본](../../../assets/logs/pcb_design/2026-12-22_first_board/current_c29/raw.bin)은 이전 펌웨어 구간과 다운로드 때의 재기동도 포함해. 마지막 자체 검사인 316행부터 새 기동으로 구분했고, [판독 CSV](../../../assets/logs/pcb_design/2026-12-22_first_board/current_c29/current.csv)의 첫 블록은 원본 321행이야.
+
+| 확인 항목 | 관측값 | 판정 범위 |
+|---|---|---|
+| STM32 USB | `CURRENT_ADC` 순번 1~709, 보드 시각 632~71,432 ms, 간격 100 ms | 전부 유효, 누락·중복 없음 |
+| STM32 진단 | 710건, 폴링 최대 1 ms, 엔코더 갱신 최대 5 ms, `usb_err=0` | 모두 20 ms 이내. 자이로는 `reset_tx_fail`로 표본 0건이라 자이로 송신이 겹치는 조건은 미확인 |
+| 정지 관측 | 엔코더 710건 변화 없음. 유효 K1 응답에서 `ESTOP_ACTIVE`, 좌우 PWM·CPS 모두 0 | 구동 명령이나 부하 시험은 진행하지 않았어. |
+| ESP32 K1 | 유효 621건 중 첫 응답 `PENDING`, 이후 620건 `BOTH_LOW` | 중복 포함 621건 모두 USB 순번·보드 시각 일치. 서로 다른 순번은 612개야. |
+
+[상태 응답](../../../assets/logs/pcb_design/2026-12-22_first_board/current_c29/status.jsonl)에서 00시 46분 59.073초와 00시 47분 08.688초 사이에 9.615초 공백이 있어. 그 전후에 ESP32 기동 ID가 바뀌었고 K1 순번은 156에서 252로 건너뛰었어. [조회 기록](../../../assets/logs/pcb_design/2026-12-22_first_board/current_c29/wifi.log)에 시간 초과가 남았어. 이 구간도 STM32 USB 순번은 연속이야. ESP32 재기동 원인과 화면 연속성은 미확인이야.
+
+**센서 영점**　PC0·PC1의 평균 핀 전압은 0.592528 V와 0.696635 V였어. 이번 시험에서는 센서 연결과 무전류 조건을 검증하지 않았어. 이 값은 영점으로 사용하지 않고, 전류 환산은 C-30에서 각 센서의 무전류 기준을 확보한 뒤 진행해.
+
+**재검사**　프로젝트 폴더에서 아래 명령으로 저장한 자료만 읽어. [검사 코드](../../../assets/logs/pcb_design/2026-12-22_first_board/current_c29/check_capture.py)는 USB 원본에서 CSV를 다시 만들어 비교하고 K1의 순번과 측정 시각을 대조해. 같은 폴더에 USB 행별 수신 시각(`rx.time`), 읽기 단위별 시각과 바이트 수(`reads.time`), [USB 연결·분리 기록](../../../assets/logs/pcb_design/2026-12-22_first_board/current_c29/usb_events.txt)도 있어.
+
+```sh
+python3 -B assets/logs/pcb_design/2026-12-22_first_board/current_c29/check_capture.py
+```
