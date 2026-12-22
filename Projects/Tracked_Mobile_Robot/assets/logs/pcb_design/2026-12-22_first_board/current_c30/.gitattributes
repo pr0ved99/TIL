@@ -1,0 +1,4 @@
+raw.bin binary
+status.jsonl text eol=lf
+current.csv text eol=lf
+windows.csv text eol=lf
