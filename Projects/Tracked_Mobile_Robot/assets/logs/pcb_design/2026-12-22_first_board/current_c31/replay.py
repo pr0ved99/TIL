@@ -26,6 +26,18 @@ GROUPS = [
     ("reverse", [(5226, 5325), (5336, 5435), (5520, 5619), (5703, 5802), (5814, 5913)]),
 ]
 
+# Separate boot. Leave 0.5 s at the switching edges and retain both the
+# originally requested reading time and the end of the observed load.
+FORWARD_CHECK = [
+    ("forward_check", [(116, 215), (246, 345), (291, 300), (778, 877),
+                       (1331, 1430), (1421, 1430), (1441, 1540)]),
+]
+
+# Counts for the two archived captures (ADC, encoder, diagnostics, gyro, valid K1).
+COUNTS = {"run01": (6376, 6369, 6369, 6365, 6403),
+          "run02": (1880, 1880, 1880, 1876, 1894)}
+CLAMP_A = {("reverse", 5520): 0.820, ("forward_check", 1331): 0.808}
+
 
 def windows(rows, times, groups):
     by_seq = {r["seq"]: r for r in rows}
@@ -46,10 +58,11 @@ def windows(rows, times, groups):
                 out[tag + "_delta_mv"] = f"{1000 * delta[i]:+.4f}"
                 out[tag + "_nominal_a"] = f"{amps[i]:+.5f}"
             out["j4_minus_j3_ma"] = f"{1000 * (amps[1] - amps[0]):+.3f}"
-            if group == "reverse" and first == 5520:
-                # User reported one magnitude, without a synchronized time or clamp zero.
-                print("Reverse central 10 s, abs(estimate) - 0.820 A in mA",
-                      [round((abs(a) - .820) * 1000, 3) for a in amps])
+            reference = CLAMP_A.get((group, first))
+            if reference is not None:
+                # The two instrument clocks were not synchronized.
+                print(group, f"10 s, abs(estimate) - {reference:.3f} A in mA",
+                      [round((abs(a) - reference) * 1000, 3) for a in amps])
             yield out
 
 
@@ -57,9 +70,10 @@ def audit(complete, path, rows):
     enc = re.findall(rb"^ENC,seq=(\d+),t_ms=(\d+),tim3=(\d+),tim5=(\d+)\r$", complete, re.M)
     diag = re.findall(rb"^SENSOR_LINK,poll_max_ms=(\d+),enc_max_ms=(\d+),gyro_n=(\d+),"
                       rb"imu=([a-zA-Z_0-9]+),usb_err=(\d+)\r$", complete, re.M)
-    if len(enc) != 6369 or len(diag) != 6369 or len(rows) != 6376:
+    n_adc, n_enc, n_diag, n_gyro, n_valid = COUNTS[path.name]
+    if (len(rows), len(enc), len(diag)) != (n_adc, n_enc, n_diag):
         raise ValueError("Unexpected number of USB records")
-    if len(re.findall(rb"^IMU_GYRO,rx_ms=", complete, re.M)) != 6365:
+    if len(re.findall(rb"^IMU_GYRO,rx_ms=", complete, re.M)) != n_gyro:
         raise ValueError("Check complete gyro rows")
     print("Encoder rows", len(enc), "diagnostics", len(diag), "max poll, encoder, gyro_n, usb_err",
           [max(int(d[k]) for d in diag) for k in (0, 1, 2, 4)])
@@ -74,7 +88,7 @@ def audit(complete, path, rows):
     print("K1 valid", len(valid), "distinct", len({s["k1"]["seq"] for s in valid}),
           "unmatched", mismatches, "states", Counter(s["k1"]["state"] for s in valid))
     print("ESP startup, err, drop", Counter((s["startup_state"], s["err"], s["drop"]) for s in valid))
-    if len(valid) != 6403 or mismatches:
+    if len(valid) != n_valid or mismatches:
         raise ValueError("Check K1 frame count and timestamps")
     for s in valid:
         if (s["reason"] != "ESTOP_ACTIVE" or s["k1"]["state"] not in ("PENDING", "BOTH_LOW")
@@ -83,7 +97,7 @@ def audit(complete, path, rows):
             raise ValueError("Check idle telemetry")
 
 
-def replay(folder):
+def replay(folder, groups):
     raw = (folder / "raw.bin").read_bytes()
     with gzip.open(folder / "reads.time.gz", "rt") as stream:
         if sum(int(line.split()[1]) for line in stream) != len(raw):
@@ -95,7 +109,7 @@ def replay(folder):
     print(folder.name, "USB rows", len(rows), "seq", rows[0]["seq"], rows[-1]["seq"],
           "tail bytes", len(raw)-len(complete))
     audit(complete, folder, rows)
-    stats = list(windows(rows, times, GROUPS))
+    stats = list(windows(rows, times, groups))
     text = StringIO()
     writer = csv.DictWriter(text, fieldnames=stats[0], lineterminator="\n")
     writer.writeheader()
@@ -112,7 +126,7 @@ def replay(folder):
     return rows
 
 
-def draw(rows):
+def draw(rows, forward):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -153,12 +167,29 @@ def draw(rows):
     fig.savefig(HERE / "current.png", dpi=160)
     plt.close(fig)
 
+    fig, axes = plt.subplots(2, 1, figsize=(11.2, 6.4))
+    fig.subplots_adjust(left=.09, right=.965, top=.79, bottom=.13, hspace=.62)
+    fig.text(.051, .92, "C-31   |   정방향 재측정", size=17, weight="bold")
+    fig.text(.051, .86, "클램프 표시 0.808 A는 마지막 관측값 한 건이다. 정확한 판독 시각은 기록되지 않았다.",
+             color="#445971")
+    panel(axes[0], forward, (1, 1880), (116, 215), "전체 기록   ·   하늘색은 부하 전 기준 구간")
+    axes[0].legend(ncol=2, frameon=False, loc="lower right", bbox_to_anchor=(1, 1))
+    axes[0].axvspan(133, 143, color="#e9c660", alpha=.38, lw=0)
+    panel(axes[1], forward, (1331, 1430), (116, 215), "노란 구간 확대   ·   차단 전 10초")
+    axes[1].set_ylim(.78, .83)
+    axes[1].axhline(CLAMP_A["forward_check", 1331], ls=":", color="#182f4a", lw=1.5)
+    axes[1].set_title("점선은 클램프 표시값", loc="right", fontsize=10)
+    axes[1].set_xlabel("첫 ADC 블록부터 경과 시간 (초)")
+    fig.savefig(HERE / "run02" / "current.png", dpi=150)
+    plt.close(fig)
+
 
 if __name__ == "__main__":
     for line in (HERE / "SHA256SUMS").read_text().splitlines():
         digest, name = line.split(maxsplit=1)
         if sha256((HERE / name).read_bytes()).hexdigest() != digest:
             raise ValueError(f"Capture has changed: {name}")
-    rows = replay(HERE / "run01")
+    rows = replay(HERE / "run01", GROUPS)
+    forward = replay(HERE / "run02", FORWARD_CHECK)
     if "--plot" in sys.argv:
-        draw(rows)
+        draw(rows, forward)
