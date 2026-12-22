@@ -86,7 +86,12 @@ def run(core, cc):
         assert definitions == 1, vector
 
     with tempfile.TemporaryDirectory(prefix="tmr-sensor-link-") as temp:
-        root = Path(temp)
+        # Preserve the ../../../shared includes used by the real Core/Src modules.
+        workspace = Path(temp)
+        root = workspace / "stm32_uart_mvp/Core/Src"
+        root.mkdir(parents=True)
+        shared = core.resolve().parents[1] / "shared"
+        shutil.copytree(shared if shared.is_dir() else HERE.parent / "shared", workspace / "shared")
         (root / "stm32f4xx_hal.h").touch()
         (root / "main.h").write_text(header, encoding="utf-8")
         copy_parser_headers(core, root)
