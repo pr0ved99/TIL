@@ -69,7 +69,11 @@ footer a{display:inline-block;margin:4px 15px 0 0}
   *{print-color-adjust:exact}
   body,main{margin:0;padding:0;background:white;font-size:14px;line-height:1.35}
   article{grid-template-columns:38% 1fr}
-  #mount article{grid-template-columns:33% 1fr}
+  #mount article{grid-template-columns:25% 1fr;gap:16px}
+  #mount article p{margin:1px 0}
+  #mount .branch{margin:4px 0}
+  #mount .branch th,#mount .branch td{padding:3px}
+  #mount figcaption{font-size:12px}
   #mount footer p{margin:2px 0}
   figure{padding:4px}
   svg{max-height:52mm}
@@ -169,11 +173,17 @@ footer a{display:inline-block;margin:4px 15px 0 0}
 </section>
 </div>
 </article>
-<footer>
-<p><strong>C-13 · 무전원 검사</strong>　소등·절연·배선 고정 확인 후 DC V에서 음극 바 기준 양극 바·B+·B1·H1이 모두 0 V일 때만 프로브를 떼고 Ω으로 바꿔. 가려진 곳은 생략해.</p>
-<p><b>낮은 저항</b>　① 양극 바 ↔ B1　② MDD10A B+ ↔ H1　③ K1 87번 전선 쪽 ↔ MDD10A B+<br>
-<b>지속적인 0 Ω 부근이면 중단</b>　④ 음극 바 ↔ 양극 바　⑤ 음극 바 ↔ MDD10A B+　⑥ 양극 바 ↔ MDD10A B+</p>
-<p>잔류 전압·노출된 가닥·예상 밖 값이 있으면 중단해. 검사 뒤에도 전원을 분리해 둬. 도통 검사로 퓨즈 차단 성능을 판단할 수 없어.</p>
+<footer id="c13">
+<h2>C-13 · 무전원 단선·단락 검사</h2>
+<p><b>시작 전</b>　모든 전원과 J7·J8 분리, 소등·정지, 간섭·노출·느슨한 선 없음. UT210E DC V에서 검정 COM은 −바, 빨강 VΩ은 +바·B+·B1·H1. 수 mV 이하로 안정됐을 때만 프로브를 떼고 아래 두 저항을 절연 집게로 따로 고정해.</p>
+<div class="ports">
+<div><b class="a">전단</b>　B1 ── 4.7 kΩ ── −바</div>
+<div><b class="b">후단</b>　H1 ── 10 kΩ ── −바</div>
+</div>
+<p><strong>각 ¼ W · B1과 H1 직접 연결 금지</strong>　두 저항을 유지한 채 네 곳 모두 −바 기준 DC 0 V로 안정되면 프로브를 떼고 Ω으로 바꿔. 전압이 남거나 고정이 불안하면 중단해.</p>
+<p><b>프로브끼리 맞댄 값에 가까움</b>　① +바 ↔ B1　② MDD10A B+ ↔ H1　③ K1 87번 전선 쪽 ↔ B+</p>
+<p><b>시험 저항 경로만 계산한 값</b>　④ −바 ↔ +바 4.7 kΩ　⑤ −바 ↔ B+ 10 kΩ　⑥ +바 ↔ B+ 14.7 kΩ</p>
+<p>차체 병렬 경로와 커패시터 때문에 ④~⑥은 달라질 수 있어. 가려진 곳은 생략해. ④~⑥에 0 Ω 부근이 지속되거나 예상 밖 값이 나오면 중단해. <strong>끝나면 프로브와 임시 저항 두 개를 제거하고 전원은 분리해 둬.</strong> 퓨즈 차단 성능은 별도야.</p>
 <a href="https://www.sparkfun.com/protoboard-square-1-single-sided.html">SparkFun · 고정홀 사양</a>
 <a href="https://www.wago.com/us/221-handling-instructions">WAGO · 레버 동작</a>
 <a href="https://www.fluke.com/en-us/learn/blog/digital-multimeters/how-to-measure-resistance">무전원 저항 측정</a>
