@@ -4,7 +4,7 @@
 
 **통전·구동 보류**　사용자는 F1 10 A 복원, F2 1 A 유지, 양극 바→B1과 와고→H1에 각각 1 A 퓨즈 장착, MDD10A B+ 재연결을 확인했다. [현재 위치도](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_K1_preflight.html#mount)에서 감지선과 모터 전원 경로를 구분한다. 이제 K1이 붙으면 드라이버에 전원이 공급될 수 있다. C-12의 S2 투입 절차를 반복하지 않는다.
 
-**다음 확인**　S0 잠금·S1 OFF·S2 미조작·배터리와 알람·USB·외부 전원 분리 상태에서 [C-13 무전원 검사](../verification/51_RevA3_First_Board_Inspection_ko.md#k1-sense-fuses) 결과를 대조한다. #1 보드용 두 플러그 분리와 #2 J3 복원은 C-12 당시 기록이다. [오늘 기록](../progress/2026-12-22_progress.md)에 변경 전 실측과 이후 배선을 구분했다.
+**다음 확인**　S0 잠금·S1 OFF·S2 미조작·배터리와 알람·USB·외부 전원 분리 상태에서 [C-13 첫 표시](../verification/51_RevA3_First_Board_Inspection_ko.md#k1-sense-fuses)를 검토 중이다. 0.472 V는 472 mV다. 당시 J7·J8 플러그 연결 여부와 양극 바·B+의 DC 전압 추이를 먼저 확인한다. 잔류 전압이 있으면 저항 측정과 배선 변경을 보류한다. #1 보드용 두 플러그 분리와 #2 J3 복원은 C-12 당시 기록이다. [오늘 기록](../progress/2026-12-22_progress.md)에 변경 전 실측과 이후 배선을 구분했다.
 
 ## 12/21 · RevA.3 1호 기판 무전원 검사 통과
 
