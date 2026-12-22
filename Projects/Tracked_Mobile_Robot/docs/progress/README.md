@@ -1,10 +1,14 @@
 # 진행 기록
 
+## 12/22~23 · C-28 USB 연결 순서와 초기 통신 확인
+
+[구간별 기록과 PC 재현](../../03_Firmware/tests/k1_voltage_c28/README.md) · [12/23 대조](2026-12-23_progress.md)　STM32 먼저 인식 시 한 구간에서 `READY / err=1198`, ESP32 먼저 인식 시 세 구간에서 `FAILED / err=0`을 봤다. USB 내부 줄 누락은 재현되지 않았다. 다음 제안은 STM32의 첫 오류 발생 시각과 종류를 구분하는 일이다.
+
 ## 12/22 · RevA.3 1호 실차 전압 측정과 통합 설계
 
 [C-23 설계와 PC 검사](../verification/51c_RevA3_K1_Drive_Integration_ko.md)에서 전압 수집과 제어를 함께 실행하는 순서를 정했다. [C-24 통합 소스와 PC 검사](../../03_Firmware/tests/k1_voltage_c24/README.md)에서 구동 명령 거부와 전압 판정을 확인했다. [통합판 USB 979쌍](../verification/51_RevA3_First_Board_Inspection_ko.md#c24-usb)에서 명령 점검 최대 1 ms, 엔코더 갱신 최대 5 ms였다. C-24 당시 자이로 기동은 실패했다. [C-25 전압 전송과 브라우저 표시](../../03_Firmware/tests/k1_voltage_c25/README.md)는 PC 검사 136건을 통과했다. 두 보드 빌드와 산출물 대조를 마쳤다. [C-26 만능기판 장착 후 USB 시험](../verification/51_RevA3_First_Board_Inspection_ko.md#c26-usb)에서 두 보드 다운로드 후 64건 모두 전단·후단 저전압과 자이로 동시 수신을 확인했다.
 
-[C-27 릴레이 전환 기록](../verification/51_RevA3_First_Board_Inspection_ko.md#c27-relay)에서 화면과 전압 순서가 일치했다. 양쪽 고전압 표본 95건의 첫 시각과 끝 시각 차이는 9.4초로 5초 계획을 넘었다. 기동 후 첫 조회의 오류 수치와 불완전한 USB 줄이 다시 보여 C-28은 두 현상의 재현부터 한다.
+[C-27 릴레이 전환 기록](../verification/51_RevA3_First_Board_Inspection_ko.md#c27-relay)에서 화면과 전압 순서가 일치했다. 양쪽 고전압 표본 95건의 첫 시각과 끝 시각 차이는 9.4초로 5초 계획을 넘었다. 기동 후 첫 조회의 오류 수치와 불완전한 USB 줄이 다시 관측됐다.
 
 [12/22 기록](2026-12-22_progress.md) · [C-19 디버거 확인](../verification/51_RevA3_First_Board_Inspection_ko.md#c19-transition) · [C-22 USB 전압 전환과 실측 그래프](../verification/51_RevA3_First_Board_Inspection_ko.md#c22-relay). C-22에서 STM32의 전환 15건이 ADC 5,179건의 PC 재생과 일치했다. 후단이 10 V 이상인 구간은 약 33.9초로 5초 계획을 넘었다. 모터 드라이버 B+선은 와고에서 분리·절연 상태로 유지한다.
 

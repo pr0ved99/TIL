@@ -1,0 +1,26 @@
+{
+  "local_time": "2026-12-23T00:00:33.857+09:00",
+  "boot_id": 1825771160,
+  "startup_state": "FAILED",
+  "stm_connected": true,
+  "stm_stale": false,
+  "stm_t_ms": 333883,
+  "uptime_ms": 338658,
+  "reason": "ESTOP_ACTIVE",
+  "left_pwm": 0,
+  "right_pwm": 0,
+  "left_cps": 0,
+  "right_cps": 0,
+  "err": 0,
+  "drop": 0,
+  "k1": {
+    "seq": 3336,
+    "ms": 333883,
+    "age_ms": 80,
+    "valid": true,
+    "j7_uv": 15302,
+    "j8_uv": 11477,
+    "state": "BOTH_LOW",
+    "reason": "-"
+  }
+}
