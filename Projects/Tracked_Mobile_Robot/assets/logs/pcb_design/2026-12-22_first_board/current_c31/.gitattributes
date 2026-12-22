@@ -1,0 +1,6 @@
+raw.bin binary
+reads.time.gz binary
+rx.time text eol=lf -diff
+status.jsonl text eol=lf -diff
+current.csv text eol=lf -diff
+windows.csv text eol=lf
