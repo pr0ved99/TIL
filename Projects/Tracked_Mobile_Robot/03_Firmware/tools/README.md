@@ -61,3 +61,20 @@ toolchain 경로를 선택한다. 이 profile을 일반 `esp-idf\export.ps1`로 
 실패하면 non-zero 오류를 반환하고 staging 트리를 보존하며, 해당 실행의 artifact
 폴더에 `failure.txt`와 생성된 로그를 남긴다. `-RequireClean`은 이 스크립트와
 빌드할 펌웨어 변경을 커밋한 뒤 사용하는 것이 적절하다.
+
+## Ubuntu · STM32용 VS Code IntelliSense 갱신
+
+[stm32_intellisense.py](stm32_intellisense.py)는 CubeIDE의 기존 `Debug/**/subdir.mk`에서 C 소스와 옵션을 읽는다. [main.c](../stm32_uart_mvp/Core/Src/main.c)에 포함되는 [k1_runtime.inc](../stm32_uart_mvp/Core/Src/k1_runtime.inc)를 따로 열 때도 ADC 슬롯과 전역 변수의 형식을 알 수 있게 `main.c`의 헤더부터 `USER CODE END PV` 앞까지를 편집기 전용 헤더로 저장한다. 이 헤더는 해당 .inc 파일의 편집기 명령에만 포함된다.
+
+TIL을 열어 둔 Ubuntu에서 CubeIDE 도구 경로, 빌드 옵션, 소스 목록, 또는 위 선언부가 바뀌면 TIL 루트에서 다시 실행한다. 아래 명령은 현재 설치된 CubeIDE 2.1.1 기준이다. 보드 빌드나 플래시는 실행하지 않는다.
+
+```bash
+python3 -B Projects/Tracked_Mobile_Robot/03_Firmware/tools/stm32_intellisense.py \
+  --compiler /opt/st/stm32cubeide_2.1.1/plugins/*gnu-tools-for-stm32*/tools/bin/arm-none-eabi-gcc
+```
+
+로컬 `.vscode/tmr-stm32/` 안의 두 파일만 갱신한다. 새 작업 공간에서는 다음 설정을 기존 항목에 합친다. 이 노트북의 TIL 폴더에는 적용했다.
+
+- [파일 연결](https://code.visualstudio.com/docs/languages/overview)에 따라 `.vscode/settings.json`의 `files.associations`에서 `**/stm32_uart_mvp/Core/Src/k1_runtime.inc`를 `c`로 지정한다.
+- [C/C++ 설정](https://code.visualstudio.com/docs/cpp/customize-cpp-settings)의 `compileCommands` 배열에 `${workspaceFolder}/.vscode/tmr-stm32/compile_commands.json`을 넣는다. 이 PC의 `ros2` 구성은 기존 ROS 헤더 경로를 유지하고 `compilerPath`와 `intelliSenseMode`의 고정값을 해제했다. C/C++ 확장이 STM32 항목에는 Arm GCC를, 기본 구성에는 기존 호스트 GCC를 선택하는지 확인한다.
+- 빨간 밑줄이 남으면 저장 후 VS Code의 `Developer: Reload Window`로 캐시된 분석을 갱신한다. 진단 기능을 끄거나 코드에 가짜 선언을 추가할 필요가 없다.
