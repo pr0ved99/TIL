@@ -2,7 +2,7 @@
 
 ## 12/22~23 · C-28 USB 연결 순서와 초기 통신 확인
 
-[구간별 기록과 PC 재현](../../03_Firmware/tests/k1_voltage_c28/README.md) · [12/23 대조](2026-12-23_progress.md)　STM32 먼저 인식 시 한 구간에서 `READY / err=1198`, ESP32 먼저 인식 시 세 구간에서 `FAILED / err=0`을 봤다. USB 내부 줄 누락은 재현되지 않았다. 다음 제안은 STM32의 첫 오류 발생 시각과 종류를 구분하는 일이다.
+[구간별 기록과 PC 재현](../../03_Firmware/tests/k1_voltage_c28/README.md) · [12/23 대조](2026-12-23_progress.md)　STM32 먼저 인식 시 한 구간에서 `READY / err=1198`, ESP32 먼저 인식 시 세 구간에서 `FAILED / err=0`을 봤다. USB 내부 줄 누락은 재현되지 않았다. 12/23에 기동 오류와 USB 기록 누락은 추후 통신 점검 때 함께 다루고 PCB 검증을 우선하기로 했다.
 
 ## 12/22 · RevA.3 1호 실차 전압 측정과 통합 설계
 

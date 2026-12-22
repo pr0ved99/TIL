@@ -18,3 +18,5 @@
 2026-12-22T23:54:51.158027+09:00 usb 1-2.2: USB disconnect, device number 14
 2026-12-22T23:54:55.563028+09:00 usb 1-2.3: New USB device found, idVendor=303a, idProduct=1001
 2026-12-22T23:55:00.171038+09:00 usb 1-2.2: New USB device found, idVendor=0483, idProduct=374b
+2026-12-23T00:02:10.201026+09:00 usb 1-2.2: USB disconnect, device number 17
+2026-12-23T00:02:11.225030+09:00 usb 1-2.3: USB disconnect, device number 16
