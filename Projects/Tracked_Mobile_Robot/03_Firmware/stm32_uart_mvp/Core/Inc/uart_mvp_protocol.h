@@ -5,6 +5,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#if TMR_K1_RUNTIME_ENABLED
+#include "k1_voltage.h"
+void uart_mvp_queue_k1(const k1_voltage_report_t *sample);
+#endif
 void uart_mvp_init(UART_HandleTypeDef *huart);
 void uart_mvp_start_rx(void);
 void uart_mvp_on_rx_complete(UART_HandleTypeDef *huart);

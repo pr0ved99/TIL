@@ -42,7 +42,7 @@
 static unsigned s_retry_count;
 #endif
 
-#define STATUS_JSON_SIZE 1024U
+#define STATUS_JSON_SIZE 1280U
 /* 0: normal image; 1: partial CMD; 2: ARM without LF; 3: CMD_TIMEOUT / NOT_ARMED.
  * Test images reject normal PING/ARM/CMD for the entire boot.
  * One manual POST per boot; never inject automatically at startup. */
@@ -258,6 +258,8 @@ static bool wifi_command_parse(
     return true;
 }
 
+#include "k1_telemetry.inc"
+
 #if TMR_ESP_DUTY_BENCH_ENABLED
 #include "bench/bench_plan.h"
 #include "ui/duty_page.inc"
@@ -269,12 +271,14 @@ static int status_json(char *json, size_t capacity)
 {
     stm_telemetry_t tel;
     stm_gyro_t gyro;
+    stm_k1_t k1;
     uint32_t tel_count;
     const char *startup_state;
 
     xSemaphoreTake(s_stm_lock, portMAX_DELAY);
     tel = s_stm_telemetry;
     gyro = s_stm_gyro;
+    k1 = s_stm_k1;
     tel_count = s_stm_tel_count;
     startup_state = s_stm_startup_status;
     xSemaphoreGive(s_stm_lock);
@@ -356,7 +360,7 @@ static int status_json(char *json, size_t capacity)
     if (length < 0 || (size_t)length >= capacity) {
         return -1;
     }
-    return length;
+    return k1_append_json(json, capacity, (size_t)length, &k1, uptime_ms, tel.t_ms, fresh);
 }
 
 static esp_err_t page_get(httpd_req_t *req)
@@ -2103,6 +2107,40 @@ static bool stm_startup_handle_response(const char *line)
     return true;
 }
 
+static void k1_clear(void)
+{
+    xSemaphoreTake(s_stm_lock, portMAX_DELAY);
+    s_stm_k1 = (stm_k1_t){0};
+    xSemaphoreGive(s_stm_lock);
+}
+
+static void stm_accept_k1(const char *line)
+{
+    stm_k1_t next = {0};
+    if (!k1_parse(line, &next)) {
+        k1_clear();
+        return;
+    }
+    next.received_ms = (uint64_t)esp_timer_get_time() / 1000U;
+    xSemaphoreTake(s_stm_lock, portMAX_DELAY);
+    /* A sampling failure may reuse the last sequence. Never retain its volts.
+     * For data, suppress a gap for one sample and reject replayed samples.
+     * TEL clock rollback separately clears the cursor on an STM32 reboot. */
+    if (next.valid && s_stm_k1.state) {
+        const uint32_t delta = next.seq - s_stm_k1.seq;
+        const uint32_t dt = next.ms - s_stm_k1.ms;
+        if (!delta || delta > INT32_MAX || !dt || dt > INT32_MAX) {
+            s_stm_k1.valid = false;
+            s_stm_k1.reason = NULL;
+            xSemaphoreGive(s_stm_lock);
+            return;
+        }
+        if (delta != 1U) next.reason = NULL;
+    }
+    s_stm_k1 = next;
+    xSemaphoreGive(s_stm_lock);
+}
+
 static void stm_accept_gyro(const char *line)
 {
     stm_gyro_t gyro = {0};
@@ -2313,6 +2351,10 @@ static void preview_step(void)
 
 static void stm_uart_handle_line(const char *line)
 {
+    if (!strncmp(line, "K1,", 3U) || !strcmp(line, "K1")) {
+        stm_accept_k1(line);
+        return;
+    }
     if (strncmp(line, "IMU_GYRO,", 9U) == 0) {
         stm_accept_gyro(line);
         return;
@@ -2344,6 +2386,7 @@ static void stm_uart_handle_line(const char *line)
     stm_telemetry_t parsed = {0};
 
     if (!stm_parse_tel(line, &parsed)) {
+        k1_clear();
 #if TMR_ESP_DUTY_BENCH_ENABLED
         dp.have_zero = false;
         cancel_bench_trial("invalid_tel");
@@ -2359,6 +2402,7 @@ static void stm_uart_handle_line(const char *line)
     if (s_stm_telemetry.valid &&
         (uint32_t)(parsed.t_ms - s_stm_telemetry.t_ms) > INT32_MAX) {
         s_stm_gyro.valid = false;
+        s_stm_k1 = (stm_k1_t){0};
     }
     s_stm_telemetry = parsed;
 #if TMR_ESP_DUTY_BENCH_ENABLED
@@ -2430,6 +2474,7 @@ static void stm_uart_handle_byte(uint8_t byte)
         ESP_LOGW(TAG, "STM RX invalid line; discard until LF");
         s_stm_rx_length = 0U;
         s_stm_discard_until_lf = true;
+        k1_clear();
 #if TMR_ESP_DUTY_BENCH_ENABLED
         cancel_bench_trial("invalid_line");
 #endif
@@ -2440,6 +2485,7 @@ static void stm_uart_handle_byte(uint8_t byte)
         ESP_LOGW(TAG, "STM RX line overflow; discard until LF");
         s_stm_rx_length = 0U;
         s_stm_discard_until_lf = true;
+        k1_clear();
 #if TMR_ESP_DUTY_BENCH_ENABLED
         cancel_bench_trial("invalid_line");
 #endif
@@ -2517,6 +2563,7 @@ static void stm_uart_rx_task(void *arg)
 #else
             wifi_command_finish("RX_ERROR");
 #endif
+            k1_clear();
             stm_startup_fail("UART read failed");
             stm_startup_publish_status();
             s_stm_rx_length = 0U;

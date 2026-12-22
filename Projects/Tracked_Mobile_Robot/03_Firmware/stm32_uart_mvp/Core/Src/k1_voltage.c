@@ -9,6 +9,23 @@ enum {
     PERIOD_MS = 100
 };
 
+/* One spelling for USB change events and the live USART1 stream. */
+const char *k1_voltage_state_name(k1_voltage_state_t state)
+{
+    static const char *const names[] = {
+      [K1_PENDING] = "PENDING",
+      [K1_BOTH_LOW] = "BOTH_LOW",
+      [K1_J7_ONLY] = "J7_ONLY",
+      [K1_BOTH_HIGH] = "BOTH_HIGH",
+      [K1_UNRESOLVED] = "UNRESOLVED",
+      [K1_REVIEW] = "REVIEW",
+      [K1_OUT_OF_RANGE] = "OUT_OF_RANGE",
+      [K1_INVALID] = "INVALID",
+      [K1_STALE] = "STALE"
+    };
+    return (unsigned)state < sizeof names / sizeof names[0] ? names[state] : NULL;
+}
+
 /* Round to nearest, ties to even matching the six-place PC export. */
 static uint64_t round_ratio(uint64_t n, uint32_t d)
 {

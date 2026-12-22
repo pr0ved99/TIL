@@ -288,6 +288,34 @@ void uart_mvp_queue_gyro(const char *line, uint16_t length, uint32_t rx_ms) {
 }
 #endif
 
+#if TMR_K1_RUNTIME_ENABLED
+/* Main-loop producer and consumer. Only s_tx_frame is owned by the UART ISR. */
+static char s_tx_k1[128];
+static uint16_t s_tx_k1_len;
+static uint32_t s_tx_k1_ms;
+
+void uart_mvp_queue_k1(const k1_voltage_report_t *sample)
+{
+    s_tx_k1_len = 0U;
+    if (s_tx_fault || !sample || !sample->reason) return;
+    const char *name = k1_voltage_state_name(sample->state);
+    if (!name) return;
+    const bool valid = sample->state != K1_INVALID && sample->state != K1_STALE &&
+                       sample->state != K1_OUT_OF_RANGE &&
+                       sample->j7_uv != UINT32_MAX && sample->j8_uv != UINT32_MAX;
+    const int n = snprintf(s_tx_k1, sizeof s_tx_k1,
+        "K1,seq=%lu,ms=%lu,valid=%u,j7_uv=%lu,j8_uv=%lu,state=%s,reason=%s\r\n",
+        (unsigned long)sample->seq, (unsigned long)sample->board_ms, valid ? 1U : 0U,
+        (unsigned long)(valid ? sample->j7_uv : UINT32_MAX),
+        (unsigned long)(valid ? sample->j8_uv : UINT32_MAX),
+        name, sample->reason[0] ? sample->reason : "-");
+    if (n > 0 && (size_t)n < sizeof s_tx_k1) {
+        s_tx_k1_len = (uint16_t)n;
+        s_tx_k1_ms = sample->board_ms;
+    }
+}
+#endif
+
 static void uart_tx_force_safe(void){
     if (s_tx_fault == 0U){
         s_error_count++;
@@ -377,6 +405,14 @@ static void uart_tx_poll(void){
             return;
         }
         memcpy(s_tx_frame, s_tx_gyro, length);
+    }
+#endif
+#if TMR_K1_RUNTIME_ENABLED
+    else if (s_tx_k1_len != 0U) {
+        length = s_tx_k1_len;
+        s_tx_k1_len = 0U;
+        if (now_ms - s_tx_k1_ms > 50U) return;
+        memcpy(s_tx_frame, s_tx_k1, length);
     }
 #endif
     else{
@@ -2110,6 +2146,9 @@ void uart_mvp_init(UART_HandleTypeDef *huart){
     s_tx_head = 0U;
     s_tx_count = 0U;
     s_tx_tel_len = 0U;
+#if TMR_K1_RUNTIME_ENABLED
+    s_tx_k1_len = 0U;
+#endif
 #if TMR_GYRO_STREAM_ENABLED
     s_tx_gyro_len = 0U;
 #endif

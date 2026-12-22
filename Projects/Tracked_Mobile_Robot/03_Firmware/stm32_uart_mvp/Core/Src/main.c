@@ -492,21 +492,8 @@ static bool k1_emit_change(const k1_voltage_report_t *previous,
                            const k1_voltage_report_t *current,
                            char *line, size_t capacity)
 {
-  static const char *const names[] = {
-    [K1_PENDING] = "PENDING",
-    [K1_BOTH_LOW] = "BOTH_LOW",
-    [K1_J7_ONLY] = "J7_ONLY",
-    [K1_BOTH_HIGH] = "BOTH_HIGH",
-    [K1_UNRESOLVED] = "UNRESOLVED",
-    [K1_REVIEW] = "REVIEW",
-    [K1_OUT_OF_RANGE] = "OUT_OF_RANGE",
-    [K1_INVALID] = "INVALID",
-    [K1_STALE] = "STALE"
-  };
-  unsigned state = (unsigned)current->state;
-  if (state >= sizeof(names) / sizeof(names[0]) || names[state] == NULL) {
-    return false;
-  }
+  const char *name = k1_voltage_state_name(current->state);
+  if (!name) return false;
   if (previous != NULL && previous->state == current->state &&
       strcmp(previous->reason, current->reason) == 0) {
     return true;
@@ -515,7 +502,7 @@ static bool k1_emit_change(const k1_voltage_report_t *previous,
   int n = snprintf(line, capacity,
                    "K1_STATE,seq=%lu,ms=%lu,state=%s,reason=%s,j7_uv=%lu,j8_uv=%lu\r\n",
                    (unsigned long)current->seq, (unsigned long)current->board_ms,
-                   names[state], current->reason[0] ? current->reason : "-",
+                   name, current->reason[0] ? current->reason : "-",
                    (unsigned long)current->j7_uv, (unsigned long)current->j8_uv);
   return n > 0 && (size_t)n < capacity &&
          HAL_UART_Transmit(&huart2, (uint8_t *)line, (uint16_t)n, 20U) == HAL_OK;

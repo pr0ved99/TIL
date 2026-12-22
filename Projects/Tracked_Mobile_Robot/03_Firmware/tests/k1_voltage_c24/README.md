@@ -4,7 +4,7 @@
 
 ## 바뀐 동작
 
-[main.h](../../stm32_uart_mvp/Core/Inc/main.h#L88) 한 곳에서 두 전압 모드와 링크 설정을 확인한다. 현재 소스는 C-24 열과 같다. [컴파일 검사](../../stm32_uart_mvp/Core/Src/main.c#L49)는 런타임 전압 측정을 선택하면서 출력 차단을 풀거나 듀티 시험을 켜는 조합을 거부한다.
+[main.h](../../stm32_uart_mvp/Core/Inc/main.h#L88) 한 곳에서 두 전압 모드와 링크 설정을 확인한다. [C-25 전압 전송과 화면 표시](../k1_voltage_c25/README.md)도 C-24 열의 설정을 사용한다. [컴파일 검사](../../stm32_uart_mvp/Core/Src/main.c#L49)는 런타임 전압 측정을 선택하면서 출력 차단을 풀거나 듀티 시험을 켜는 조합을 거부한다.
 
 | 설정 | C-24 통합 확인 | C-20 전압 전용 |
 |---|---:|---:|
@@ -15,10 +15,10 @@
 | `TMR_GYRO_STREAM_ENABLED` | 1 | 0 |
 | `TMR_LINK_DIAGNOSTICS_ENABLED` | 1 | 0 |
 
-1. [초기화](../../stm32_uart_mvp/Core/Src/main.c#L1194)에서 PWM 시작을 건너뛰고 엔코더와 UART를 준비한다. [k1_service_start](../../stm32_uart_mvp/Core/Src/k1_runtime.inc#L41)가 보드 교정값을 읽고 ADC1 원형 DMA, TIM2 순으로 시작한다. 기존 7채널 버퍼 한 개를 사용한다.
-2. [adc_block_complete](../../stm32_uart_mvp/Core/Src/main.c#L1353)는 DMA가 절반을 채울 때마다 순번, 절반 번호와 콜백 시각을 남긴다. 메인 루프가 이 세 값을 함께 복사하는 동안에만 인터럽트를 잠시 막는다.
-3. [메인 루프](../../stm32_uart_mvp/Core/Src/main.c#L1280)는 엔코더, 명령, 자이로를 먼저 처리한다. [k1_service_poll](../../stm32_uart_mvp/Core/Src/k1_runtime.inc#L76)은 새 블록이 있을 때만 최대 한 개를 처리한다. 합산 전후에 순번과 DMA 쓰기 위치를 대조하고, 완료된 절반의 PA4·VREFINT·PB0을 200개씩 평균 낸다. [기존 전압 판정 함수](../../stm32_uart_mvp/Core/Src/k1_voltage.c#L129)에 콜백 시각을 전달한다.
-4. [명령 처리부](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2076)는 PING과 DISARM만 허용한다. 전단과 후단이 모두 높아도 ARM과 CMD를 거부한다. ESP32 코드와 TEL 형식은 유지했다. 전압은 STM32 메모리에 갱신한다. C-20의 ADC_BLOCK·K1_STATE 전송은 전용 모드에서만 계속한다.
+1. [초기화](../../stm32_uart_mvp/Core/Src/main.c#L1181)에서 PWM 시작을 건너뛰고 엔코더와 UART를 준비한다. [k1_service_start](../../stm32_uart_mvp/Core/Src/k1_runtime.inc#L42)가 보드 교정값을 읽고 ADC1 원형 DMA, TIM2 순으로 시작한다. 기존 7채널 버퍼 한 개를 사용한다.
+2. [adc_block_complete](../../stm32_uart_mvp/Core/Src/main.c#L1340)는 DMA가 절반을 채울 때마다 순번, 절반 번호와 콜백 시각을 남긴다. 메인 루프가 이 세 값을 함께 복사하는 동안에만 인터럽트를 잠시 막는다.
+3. [메인 루프](../../stm32_uart_mvp/Core/Src/main.c#L1267)는 엔코더, 명령, 자이로를 먼저 처리한다. [k1_service_poll](../../stm32_uart_mvp/Core/Src/k1_runtime.inc#L77)은 새 블록이 있을 때만 최대 한 개를 처리한다. 합산 전후에 순번과 DMA 쓰기 위치를 대조하고, 완료된 절반의 PA4·VREFINT·PB0을 200개씩 평균 낸다. [기존 전압 판정 함수](../../stm32_uart_mvp/Core/Src/k1_voltage.c#L146)에 콜백 시각을 전달한다.
+4. [명령 처리부](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2112)는 PING과 DISARM만 허용한다. 전단과 후단이 모두 높아도 ARM과 CMD를 거부한다. C-24에서는 ESP32 코드와 TEL 형식을 유지했다. 전압은 STM32 메모리에 갱신한다. C-20의 ADC_BLOCK·K1_STATE 전송은 전용 모드에서만 계속한다.
 
 ## 오류가 발생했을 때
 

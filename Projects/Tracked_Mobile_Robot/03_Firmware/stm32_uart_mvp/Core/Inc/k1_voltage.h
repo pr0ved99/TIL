@@ -31,6 +31,7 @@ typedef struct {
     bool have_time, have_block;
 } k1_voltage_monitor_t;
 
+const char *k1_voltage_state_name(k1_voltage_state_t state);
 k1_voltage_report_t k1_voltage_begin(k1_voltage_monitor_t *monitor, uint32_t ms);
 k1_voltage_report_t k1_voltage_update(k1_voltage_monitor_t *monitor,
                                       const k1_voltage_block_t *block, uint16_t cal);

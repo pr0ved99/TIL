@@ -36,6 +36,7 @@ static void k1_stop_sampling(uint32_t seq, uint32_t now, const char *why)
   (void)HAL_TIM_Base_Stop(&htim2);
   s_k1_voltage = k1_voltage_fault(&s_k1_monitor, seq, now, why);
   s_k1_stats.stopped = true;
+  uart_mvp_queue_k1(&s_k1_monitor.last);
 }
 
 static void k1_service_start(void)
@@ -131,6 +132,7 @@ static void k1_service_poll(void)
     .vrefint_x100 = k1_mean_x100(ref)
   };
   s_k1_voltage = k1_voltage_update(&s_k1_monitor, &block, s_k1_cal);
+  uart_mvp_queue_k1(&s_k1_monitor.last);
   s_k1_last_seq = done.seq;
   s_k1_last_ms = done.ms;
   ++s_k1_stats.processed;
