@@ -80,6 +80,12 @@ _Static_assert(TMR_LINK_DIAGNOSTICS_ENABLED == 0U || TMR_LINK_DIAGNOSTICS_ENABLE
 
 /* USER CODE BEGIN PV */
 #if TMR_ADC_BENCH_ENABLED
+#include "stm32f4xx_ll_adc.h"
+#include "k1_voltage.h"
+
+_Static_assert(VREFINT_CAL_VREF == 3300UL, "Check K1 VREFINT calibration voltage");
+static volatile k1_voltage_report_t s_k1_voltage;
+
 enum {
   ADC_SLOT_PA4 = 0,
   ADC_SLOT_VREFINT,
@@ -962,6 +968,9 @@ int main(void)
   uint32_t last_ms = HAL_GetTick();
   const char *fault = NULL;
   char line[192];
+  k1_voltage_monitor_t k1_monitor;
+  const uint16_t k1_cal = *VREFINT_CAL_ADDR;
+  s_k1_voltage = k1_voltage_begin(&k1_monitor, last_ms);
 
   if (HAL_ADC_Start_DMA(&hadc1, (uint32_t *)s_adc_dma_raw,
                         ADC_BENCH_BUFFER_SAMPLES) != HAL_OK) {
@@ -1030,6 +1039,14 @@ int main(void)
           (sums[slot] * 100U + ADC_BENCH_SCANS_PER_HALF / 2U)
           / ADC_BENCH_SCANS_PER_HALF;
     }
+
+    const k1_voltage_block_t k1_block = {
+      .seq = block, .board_ms = now_ms,
+      .pa4_x100 = mean_x100[ADC_SLOT_PA4],
+      .pb0_x100 = mean_x100[ADC_SLOT_PB0],
+      .vrefint_x100 = mean_x100[ADC_SLOT_VREFINT]
+    };
+    s_k1_voltage = k1_voltage_update(&k1_monitor, &k1_block, k1_cal);
 
     static bool enc_started = false;
     if (!enc_started) {
@@ -1114,6 +1131,8 @@ int main(void)
     last_ms = now_ms;
   }
 
+  s_k1_voltage = k1_voltage_fault(&k1_monitor, s_adc_dma_completed_blocks,
+                                  HAL_GetTick(), fault);
   (void)HAL_TIM_Base_Stop(&htim2);
   (void)HAL_ADC_Stop_DMA(&hadc1);
 
