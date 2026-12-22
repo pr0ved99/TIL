@@ -128,10 +128,13 @@ def test_single_step_disagreement_and_invalid_recovery(runner):
         ["BOTH_HIGH", ""]]
 
 
-def test_bench_wiring_and_uart(source):
+def build_bench(source):
     main = (source / "main.c").read_text()
     data = main.split("/* USER CODE BEGIN PV */", 1)[1].split("#endif", 1)[0]
     (source / "bench_data.inc").write_text(data + "#endif\n")
+    start = main.find("static bool k1_emit_change(")
+    helper = "" if start < 0 else main[start:main.index("static void imu_boot_emit(", start)]
+    (source / "bench_events.inc").write_text(helper)
     mock = source / "mock"
     mock.mkdir(exist_ok=True)
     (mock / "stm32f4xx_ll_adc.h").write_text(
@@ -143,16 +146,28 @@ def test_bench_wiring_and_uart(source):
     bench_flags = [f for f in FLAGS if f != "-Wconversion"]
     subprocess.run([*bench_flags, "-I", mock, "-I", source,
                     source / "k1_voltage.c", HERE / "bench.c", "-o", exe], check=True)
+    return exe
+
+
+def test_bench_wiring_and_uart(source):
+    exe = build_bench(source)
+    events = (source / "bench_events.inc").stat().st_size > 0
     lines = []
     for i in range(1, 11):
         lines.extend([f"ENC,seq={i},t_ms={i*100},tim3=123,tim5=123",
                       f"ADC_BLOCK,seq={i},ms={i*100},pa4_x100=215000,vrefint_x100=150800,"
                       "pb0_x100=200,pc0_x100=0,pc1_x100=0,pc2_x100=0,pc3_x100=0,valid=1"])
+        if events and i <= 2:
+            status = "PENDING,reason=J7_ONLY" if i == 1 else "J7_ONLY,reason=-"
+            lines.append(f"K1_STATE,seq={i},ms={i*100},state={status},j7_uv=12599611,j8_uv=11721")
     lines.append("TEMP_AVG,seq=10,ms=1000,pc2_x100=0,pc3_x100=0,valid=1")
     for args, fault in [([], "block_timeout"), (["missed"], "missed_block")]:
         output = subprocess.check_output([exe, *args], timeout=5)
-        expected = [*lines, f"ADC_BLOCK,valid=0,reason={fault}", ""]
-        assert output == "\r\n".join(expected).encode("ascii")
+        expected = [*lines, f"ADC_BLOCK,valid=0,reason={fault}"]
+        if events:
+            end = "12,ms=1100,state=INVALID" if args else "10,ms=1300,state=STALE"
+            expected.append(f"K1_STATE,seq={end},reason={fault},j7_uv={MISSING},j8_uv={MISSING}")
+        assert output == "\r\n".join([*expected, ""]).encode("ascii")
 
 
 def test_exact_boundaries(source):

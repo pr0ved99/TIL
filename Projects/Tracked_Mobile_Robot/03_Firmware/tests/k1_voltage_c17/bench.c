@@ -10,7 +10,7 @@
 #include "bench_data.inc"
 
 static uint32_t tick;
-static bool missed;
+static bool missed, fail_event;
 static const uint16_t cal = 1508;
 static bool timer_stopped, dma_stopped;
 
@@ -46,11 +46,21 @@ static void check_result(uint32_t seq)
 #define imu_boot_save(...) ((void)0)
 #define HAL_TIM_Encoder_Start(...) HAL_OK
 #define __HAL_TIM_GET_COUNTER(...) 123U
-#define HAL_UART_Transmit(h, data, len, timeout) (fwrite(data, 1, len, stdout) == (len) ? HAL_OK : 1)
+static int transmit(const uint8_t *data, size_t len)
+{
+    if (fail_event && len >= 9 && !memcmp(data, "K1_STATE,", 9)) {
+        fail_event = false;
+        return 1;
+    }
+    return fwrite(data, 1, len, stdout) == len ? HAL_OK : 1;
+}
+#define HAL_UART_Transmit(h, data, len, timeout) transmit(data, len)
 #define imu_boot_emit(seq) check_result(seq)
 #define HAL_TIM_Base_Stop(...) (timer_stopped = true)
 #define HAL_ADC_Stop_DMA(...) (dma_stopped = true)
 #define Error_Handler() return
+
+#include "bench_events.inc"
 
 static void bench(void)
 {
@@ -63,8 +73,9 @@ static void bench(void)
 
 int main(int argc, char **argv)
 {
-    (void)argv;
-    missed = argc > 1;
+    missed = argc > 1 && !strcmp(argv[1], "missed");
+    bool uart_error = argc > 1 && !strcmp(argv[1], "uart_error");
+    fail_event = uart_error;
     for (unsigned i = 0; i < ADC_BENCH_BUFFER_SAMPLES; i += ADC_BENCH_CHANNELS) {
         s_adc_dma_raw[i + ADC_SLOT_PA4] = 2150;
         s_adc_dma_raw[i + ADC_SLOT_PB0] = 2;
@@ -73,7 +84,8 @@ int main(int argc, char **argv)
     bench();
     assert(timer_stopped && dma_stopped);
     assert(s_k1_voltage.j7_uv == UINT32_MAX && s_k1_voltage.j8_uv == UINT32_MAX);
-    assert(s_k1_voltage.state == (missed ? K1_INVALID : K1_STALE));
-    assert(!strcmp(s_k1_voltage.reason, missed ? "missed_block" : "block_timeout"));
+    assert(s_k1_voltage.state == (missed || uart_error ? K1_INVALID : K1_STALE));
+    assert(!strcmp(s_k1_voltage.reason, uart_error ? "k1_uart" :
+                   missed ? "missed_block" : "block_timeout"));
     return 0;
 }
