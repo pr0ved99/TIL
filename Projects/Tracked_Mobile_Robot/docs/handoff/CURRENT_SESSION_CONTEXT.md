@@ -1,10 +1,10 @@
 # Current Session Context
 
-## 12/22 · 실차 K1 감지 시험 종료 · 모터 전원선 분리 유지
+## 12/22 · C-13 감지선 두 곳에 1 A 추가 · 모터 드라이버 B+ 재연결
 
-[1호 검사표 C-12](../verification/51_RevA3_First_Board_Inspection_ko.md#k1-adc-contact)에서 전단·후단 응답을 구분했다. [오늘 기록](../progress/2026-12-22_progress.md)에 원본과 결과가 있다. 12/21의 실장 전 안내는 이전 상태다.
+**통전·구동 보류**　사용자는 F1 10 A 복원, F2 1 A 유지, 양극 바→B1과 와고→H1에 각각 1 A 퓨즈 장착, MDD10A B+ 재연결을 확인했다. [현재 위치도](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_K1_preflight.html#mount)에서 감지선과 모터 전원 경로를 구분한다. 이제 K1이 붙으면 드라이버에 전원이 공급될 수 있다. C-12의 S2 투입 절차를 반복하지 않는다.
 
-**구동 보류**　S0 잠금·S1 OFF·LiPo·알람·USB 분리. 임시 F1 1 A 유지, #1 보드용 두 플러그 분리, #2 J3 복원. [와고 위칸](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_K1_preflight.html#mount)은 로봇 뒤쪽을 위로 볼 때 MDD10A B+선 자리이며 현재 그 끝을 분리·절연했다. MDD10A 쪽 나사는 그대로 둔다. 와고에는 87번과 H1만 남는다. 다음은 22 AWG 감지선의 분기 보호 검토다. 실차 구동 상태로 간주하지 않는다.
+**다음 확인**　S0 잠금·S1 OFF·S2 미조작·배터리와 알람·USB·외부 전원 분리 상태에서 [C-13 무전원 검사](../verification/51_RevA3_First_Board_Inspection_ko.md#k1-sense-fuses) 결과를 대조한다. #1 보드용 두 플러그 분리와 #2 J3 복원은 C-12 당시 기록이다. [오늘 기록](../progress/2026-12-22_progress.md)에 변경 전 실측과 이후 배선을 구분했다.
 
 ## 12/21 · RevA.3 1호 기판 무전원 검사 통과
 

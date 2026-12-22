@@ -2,7 +2,7 @@
 
 ## 12/22 · RevA.3 1호 실차 전압 측정
 
-[12/22 기록](2026-12-22_progress.md) · [C-12 전단과 후단의 응답](../verification/51_RevA3_First_Board_Inspection_ko.md#k1-adc-contact). 모터 전원선 분리·임시 F1 1 A 상태로 시험을 마쳤다. 구동 전에 감지선 분기 보호 방식을 검토한다.
+[12/22 기록](2026-12-22_progress.md) · [C-12 전단과 후단의 응답](../verification/51_RevA3_First_Board_Inspection_ko.md#k1-adc-contact). C-12 종료 뒤 사용자는 감지선 두 곳에 각각 1 A 추가, F1 10 A 복원·F2 1 A 유지, 모터 드라이버 B+ 재연결을 확인했다. [C-13 무전원 검사](../verification/51_RevA3_First_Board_Inspection_ko.md#k1-sense-fuses) · 통전 보류.
 
 ## 12/21 · 최근 진행과 남은 작업
 

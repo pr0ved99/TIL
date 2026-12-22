@@ -45,8 +45,8 @@ section p{margin:4px 0}
 footer{margin-top:14px;border-top:1px solid #d1dde4;padding-top:12px;font-size:14px}
 a{color:#00625c;text-underline-offset:3px}
 footer a{display:inline-block;margin:4px 15px 0 0}
-#check,#mount,#check:target ~ #wiring,#mount:target ~ #wiring{display:none}
-#mount:target,#check:target{display:block}
+#check,#wiring,#check:target ~ #mount,main:has(#wiring:target) #mount{display:none}
+#check:target,#wiring:target{display:block}
 #check table{border-collapse:collapse;width:100%;margin:12px 0;text-align:left}
 #check th,#check td{padding:7px 10px;border:1px solid #cad8df}
 #check thead{background:#163246;color:white}
@@ -69,6 +69,8 @@ footer a{display:inline-block;margin:4px 15px 0 0}
   *{print-color-adjust:exact}
   body,main{margin:0;padding:0;background:white;font-size:14px;line-height:1.35}
   article{grid-template-columns:38% 1fr}
+  #mount article{grid-template-columns:33% 1fr}
+  #mount footer p{margin:2px 0}
   figure{padding:4px}
   svg{max-height:52mm}
   nav{margin:1px}
@@ -94,7 +96,7 @@ footer a{display:inline-block;margin:4px 15px 0 0}
 </header>
 <aside><b>S0 잠금 · S1 OFF · S2 미조작</b>　LiPo·알람·USB·외부 전원을 모두 분리하고 소등을 확인해. B1–H1 임시선, 와고에 섞인 접지선, 빠진 가닥이나 노출된 절단선이 있으면 중단해. 배선은 그대로 두고 손이 닿지 않는 곳은 생략해.</aside>
 <h2 class="a">차체 메인 만능기판에 STM32나 쉴드를 새로 꽂지 않아도 돼.</h2>
-<p><strong>C-12 준비 조건은 B+선의 와고 쪽 끝 분리와 3번 무도통이야.</strong> 아래 표는 분리 전 검사야. 이 표에 맞추려고 선을 다시 연결하지 마.</p>
+<p><strong>아래는 C-9j 당시 검사표야.</strong> C-12 때 분리한 B+선은 C-13에서 다시 연결됐어. 배선을 바꾸지 말고 <a href="#mount">현재 무전원 검사표</a>를 봐.</p>
 <p><b>DC V</b>에서 검정 COM은 음극 바에 두고 빨강 VΩ을 양극 바 → MDD10A B+ → 쉴드가 연결돼 있으면 TP2에 차례로 대. 모두 0 V일 때만 프로브를 떼고 Ω으로 전환해. 전압이 남으면 단자를 단락시키지 말고 멈춰.</p>
 <div class="bench">
 <h2>Ω 모드 · 프로브끼리 맞댄 값부터 확인</h2>
@@ -123,12 +125,12 @@ footer a{display:inline-block;margin:4px 15px 0 0}
 </div>
 <div id="mount">
 <header>
-<div><small>REV A.3　/　1호　/　C-12　/　WAGO 221-413</small>
+<div><small>REV A.3　/　1호　/　C-13　/　WAGO 221-413</small>
 <h1>보호기판 위치와 K1 후단 와고 배선</h1></div>
 <a class="switch" href="#wiring">양면 납땜 위치도</a>
-<a class="switch" href="#check">C-9j · 무전원 검사 →</a>
+<a class="switch" href="#check">C-9j · 이전 기록 →</a>
 </header>
-<aside><b>C-12 · 필요한 배선</b>　MDD10A 나사는 그대로 두고 B+선의 와고 쪽 끝만 빼서 절연해야 해. 임시 F1은 1 A야. 구동하지 마. 배선 변경은 모든 전원 분리·소등·잔류 0 V 확인 후에만 해.</aside>
+<aside><b>모터 드라이버 B+ 재연결 · 통전 보류</b>　S0 잠금 · S1 OFF · S2 미조작. 배터리·셀 알람·USB·외부 전원을 모두 분리해 둬. C-12 때와 달리 K1이 붙으면 드라이버에 전압이 걸릴 수 있어.</aside>
 <article>
 <figure>
 <a class="site" href="../../../../assets/photos/power_bringup/2026-12-01_s1_sense_protection_mockup.jpg">
@@ -141,30 +143,37 @@ footer a{display:inline-block;margin:4px 15px 0 0}
 <div>
 <section>
 <h2 class="a">① 보호저항 기판 · 세 구멍 중 중앙</h2>
-<p>두 모터 사이 중앙에 배치했어. 전단 B1과 후단 H1은 각각 별도의 2.2 kΩ 보호저항을 거쳐 쉴드로 이어져.</p>
+<p>두 입력은 각각 2.2 kΩ을 거쳐 쉴드로 이어져. B1과 H1은 서로 잇지 마.</p>
 </section>
 <section>
 <h2 class="b">② 와고 3칸 · 로봇 뒤쪽을 위로 본 기준</h2>
-<p>위·아래는 사진 방향과 다를 수 있어. 선을 따라 양쪽 연결점을 확인해.</p>
-<table class="branch" aria-label="C-12 후단 양극 배선 · 로봇 뒤쪽이 위">
+<p>칸 순서는 C-12에서 확인한 방향 기준이야. 현재 배선은 선의 양끝을 따라 확인해.</p>
+<table class="branch" aria-label="C-13 후단 양극 배선 · 로봇 뒤쪽이 위">
 <tbody>
-<tr><th scope="row">위</th><td>빈칸</td><td>B+선 분리·절연</td></tr>
-<tr><th scope="row">가운데</th><td>H1 · J8 후단 감지</td><td>22 AWG</td></tr>
+<tr><th scope="row">위</th><td>MDD10A B+</td><td>재연결</td></tr>
+<tr><th scope="row">가운데</th><td>후단 감지 · J8</td><td>1 A 퓨즈 → H1</td></tr>
 <tr><th scope="row">아래</th><td>K1 87번</td><td>12 AWG</td></tr>
 </tbody>
 </table>
-<p>와고에는 K1 87번과 H1만 남겨. B+를 뺀 뒤에는 J8이 와고 쪽 전압만 읽어.</p>
-<div class="path">별도 경로　B1 · J7 전단 ↔ S1 뒤 양극 버스바</div>
+<div class="path">전단 감지 · J7　양극 바 → 1 A 퓨즈 → B1</div>
 <p><strong>와고 세 칸은 내부에서 연결돼 있어. B1이나 접지선을 넣지 마.</strong></p>
 </section>
 <section>
 <h2>③ J7·J8 각 1번 → 음극 버스바</h2>
-<p>각 선에 링을 하나씩 달아 음극 바에 연결했어. J7만 꽂았을 때와 J8만 꽂았을 때 모두 음극 바 ↔ TP2가 0 Ω이었어.</p>
+<p>각각 별도 링으로 연결했어. J7·J8의 1번은 접지야.</p>
+</section>
+<section>
+<h2>④ 퓨즈 위치 · 사용자 확인</h2>
+<p>배터리(+) → <b>F1 10 A</b> → S1 → 양극 바<br>양극 바 → <b>F2 1 A</b> → 비상정지·릴레이 제어</p>
+<p>감지선 퓨즈 두 개는 F1·F2와 별도야.</p>
 </section>
 </div>
 </article>
 <footer>
-<p><strong>통전 전 미확인 사항</strong>　두 22 AWG 선은 고정됐고 분기 퓨즈는 없어. 양극 바→B1, 와고→H1에서 단락되면 뒤쪽 2.2 kΩ은 전류를 제한하지 못해. 도통 검사만으로 부하 시 압착 상태와 발열을 판단할 수 없어.</p>
+<p><strong>C-13 · 무전원 검사</strong>　소등·절연·배선 고정 확인 후 DC V에서 음극 바 기준 양극 바·B+·B1·H1이 모두 0 V일 때만 프로브를 떼고 Ω으로 바꿔. 가려진 곳은 생략해.</p>
+<p><b>낮은 저항</b>　① 양극 바 ↔ B1　② MDD10A B+ ↔ H1　③ K1 87번 전선 쪽 ↔ MDD10A B+<br>
+<b>지속적인 0 Ω 부근이면 중단</b>　④ 음극 바 ↔ 양극 바　⑤ 음극 바 ↔ MDD10A B+　⑥ 양극 바 ↔ MDD10A B+</p>
+<p>잔류 전압·노출된 가닥·예상 밖 값이 있으면 중단해. 검사 뒤에도 전원을 분리해 둬. 도통 검사로 퓨즈 차단 성능을 판단할 수 없어.</p>
 <a href="https://www.sparkfun.com/protoboard-square-1-single-sided.html">SparkFun · 고정홀 사양</a>
 <a href="https://www.wago.com/us/221-handling-instructions">WAGO · 레버 동작</a>
 <a href="https://www.fluke.com/en-us/learn/blog/digital-multimeters/how-to-measure-resistance">무전원 저항 측정</a>
@@ -176,9 +185,9 @@ footer a{display:inline-block;margin:4px 15px 0 0}
 <div><small>REV A.3　/　1호　/　C-9e　/　PRT-08808</small>
 <h1>보호기판 위쪽 두 곳에 22 AWG 감지선 연결</h1></div>
 <a class="switch" href="#mount">차체 위치와 와고 배선 →</a>
-<strong>무전원 · 차체와 쉴드에서 분리</strong>
+<strong>이전 조립 기록 · <a href="#mount">현재 배선 보기</a></strong>
 </header>
-<aside><b>B1과 H1은 각각 독립된 선을 써.</b> 두 점을 이으면 K1을 우회할 수 있어. 전원과 USB는 모두 분리하고 J7·J8 플러그는 쉴드에서 빼 둬. 차체와 LTC3780(마지막 설정 17.91 V)은 연결하지 마. 이 단계에서는 기존 주전선과 B9·H9를 그대로 둬.</aside>
+<aside><b>기판 조립 당시 배선이야.</b> 지금은 위치만 대조하고 아래 조립 순서는 반복하지 마. B1과 H1을 이으면 K1을 우회할 수 있어.</aside>
 <article>
 <figure>
 <h2>큰 고정 구멍을 위로</h2>
@@ -217,8 +226,8 @@ footer a{display:inline-block;margin:4px 15px 0 0}
 <p>예상과 다르면 그 자리에서 멈춰. 확인한 끝은 각각 다시 절연해. J7·J8의 1번 접지선 두 가닥은 따로 절연한 상태를 유지해.</p>
 </div>
 <div class="junction">
-<h2 class="b"><a href="#mount">C-12 · 와고와 음극 버스바 배선 보기 →</a></h2>
-<p>C-12에서는 로봇 뒤쪽을 위로 보고 위칸의 MDD10A B+선을 와고 쪽에서만 분리·절연해. 가운데는 H1, 아래는 K1 87번이야. <strong>세 자리가 내부에서 이어지므로 B1과 접지선은 넣지 마.</strong></p>
+<h2 class="b"><a href="#mount">C-13 · 와고와 음극 버스바 배선 보기 →</a></h2>
+<p>로봇 뒤쪽을 위로 보면 와고 위칸은 MDD10A B+, 가운데는 1 A 퓨즈를 거쳐 H1, 아래는 K1 87번이야. <strong>세 자리가 내부에서 이어지므로 B1과 접지선은 넣지 마.</strong></p>
 </div>
 <footer>
 <p><b>12/22 가배치 통과</b>　B1 약 15 cm, H1 약 3 cm는 예전 경로 참고값이야. 실제 경로와 양끝 작업 여유를 반영해. <strong>저항 앞쪽의 단락에는 2.2 kΩ이 전류를 제한하지 못해.</strong> 주전선 절단·추가 압착·차체 연결·통전은 보류해.</p>
