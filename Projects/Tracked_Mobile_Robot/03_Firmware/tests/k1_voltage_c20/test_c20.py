@@ -15,6 +15,8 @@ from replay_k1_states import replay
 
 GUIDE = (HERE / "README.md").read_text()
 LOG = bench.DATA / "adc_k1_transition_194457.log"
+RELAY_CAPTURE = bench.DATA / "adc_k1_relay_202419.bin"
+CHECK_EVENTS = bench.ROOT / "04_PC_Serial_Control/tools/check_k1_events.py"
 EDITS = [(1139, 1142), (1129, 1131), (1049, 1049), (478, 480)]
 
 
@@ -72,12 +74,17 @@ def send(exe, inputs):
     return out.decode("ascii").split("\r\n")[:-1]
 
 
-def test_c19_transitions(sender, tmp_path):
+def replay_inputs(log):
     values = []
-    for _, row in replay(LOG):
+    for _, row in replay(log):
         counts = [int(Decimal(row[key]) * 100)
                   for key in ("pa4_counts", "pb0_counts", "vrefint_counts")]
         values.append((int(row["seq"]), int(row["board_ms"]), row["vrefint_cal_counts"], *counts))
+    return values
+
+
+def test_c19_transitions(sender, tmp_path):
+    values = replay_inputs(LOG)
     events = send(sender, values)
     with LOG.with_suffix(".csv").open() as stream:
         reference = list(csv.DictReader(stream))
@@ -91,12 +98,28 @@ def test_c19_transitions(sender, tmp_path):
             stream.write(frame + b"\r\n")
             if i in lookup:
                 stream.write(lookup[i].encode("ascii") + b"\r\n")
-    tool = bench.ROOT / "04_PC_Serial_Control/tools/check_k1_events.py"
-    output = subprocess.check_output([sys.executable, "-B", tool, mixed,
+    output = subprocess.check_output([sys.executable, "-B", CHECK_EVENTS, mixed,
                                       "--vrefint-cal", "1508"], text=True)
     for got, want in zip(csv.DictReader(output.splitlines()), reference, strict=True):
         assert (got["seq"], got["ms"], got["state"], got["reason"]) == (
             want["first_seq"], want["first_ms"], want["pc_state"], want["reason"] or "-")
+
+
+def test_c22_relay_usb_capture(sender):
+    """Compare the PC build and the independent reader with one real STM32 boot."""
+    raw = RELAY_CAPTURE.read_bytes().splitlines(keepends=True)
+    adc = [line.rstrip(b"\r\n") for line in raw if line.startswith(b"ADC_BLOCK,")]
+    log = RELAY_CAPTURE.with_suffix(".log")
+    assert len(adc) == 5179
+    assert adc == log.read_bytes().splitlines()
+    recorded = [line for line in raw if line.startswith(b"K1_STATE,")]
+    assert len(recorded) == 15
+    replayed = send(sender, replay_inputs(log))
+    assert [line.encode("ascii") + b"\r\n" for line in replayed] == recorded
+
+    output = subprocess.check_output([sys.executable, "-B", CHECK_EVENTS, RELAY_CAPTURE,
+                                      "--vrefint-cal", "1508"])
+    assert output == RELAY_CAPTURE.with_suffix(".csv").read_bytes()
 
 
 def test_reason_only_and_invalid(sender):
