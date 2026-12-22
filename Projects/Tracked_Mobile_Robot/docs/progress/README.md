@@ -2,7 +2,7 @@
 
 ## 12/22 · RevA.3 1호 실차 전압 측정과 통합 설계
 
-[C-23 설계와 PC 검사](../verification/51c_RevA3_K1_Drive_Integration_ko.md)에서 전압 수집과 제어를 함께 실행하는 순서를 정했다. [C-24 통합 소스와 PC 검사](../../03_Firmware/tests/k1_voltage_c24/README.md)에서 구동 명령 거부와 전압 판정을 확인했다. 다음은 STM32 사용자 빌드다.
+[C-23 설계와 PC 검사](../verification/51c_RevA3_K1_Drive_Integration_ko.md)에서 전압 수집과 제어를 함께 실행하는 순서를 정했다. [C-24 통합 소스와 PC 검사](../../03_Firmware/tests/k1_voltage_c24/README.md)에서 구동 명령 거부와 전압 판정을 확인했다. [통합판 USB 979쌍](../verification/51_RevA3_First_Board_Inspection_ko.md#c24-usb)에서 명령 점검 최대 1 ms, 엔코더 갱신 최대 5 ms였다. 자이로 정상 수신과의 동시 동작은 미확인이다. 다음은 C-25 전압 전송과 브라우저 표시다.
 
 [12/22 기록](2026-12-22_progress.md) · [C-19 디버거 확인](../verification/51_RevA3_First_Board_Inspection_ko.md#c19-transition) · [C-22 USB 전압 전환과 실측 그래프](../verification/51_RevA3_First_Board_Inspection_ko.md#c22-relay). C-22에서 STM32의 전환 15건이 ADC 5,179건의 PC 재생과 일치했다. 후단이 10 V 이상인 구간은 약 33.9초로 5초 계획을 넘었다. 모터 드라이버 B+선은 와고에서 분리·절연 상태로 유지한다.
 

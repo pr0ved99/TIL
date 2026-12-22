@@ -1,6 +1,6 @@
 # C-24 · 모터 출력을 차단한 STM32에서 K1 전압과 통신 함께 처리하기
 
-2026-12-22 · [C-23 설계](../../../docs/verification/51c_RevA3_K1_Drive_Integration_ko.md)를 소스에 반영했다. PC 검사까지 완료했다. 마지막으로 다운로드를 확인한 보드 버전은 C-20이다.
+2026-12-22 · [C-23 설계](../../../docs/verification/51c_RevA3_K1_Drive_Integration_ko.md)를 소스에 반영했다. PC 검사와 [C-24 빌드·USB 단독 확인](../../../docs/verification/51_RevA3_First_Board_Inspection_ko.md#c24-usb)을 마쳤다.
 
 ## 바뀐 동작
 
@@ -44,9 +44,9 @@ python3 -B -m pytest -q -p no:cacheprovider 03_Firmware/tests/k1_voltage_c17 03_
 - [메인 루프 모의 실행](../sensor_link_host_fixture.c) 30건에서 PWM이 시작되지 않았고 출력은 0이었다. 전압이 모두 높을 때 구동 거부와 이후 비상정지 입력에 따른 거부 사유를 구분했다. 통신 지연, 자이로 오류, DMA 장애, 시간 초과, 순번·시각 순환도 확인했다.
 - C-20의 선택 가능 여부와 허용하지 않는 모드 조합 8가지를 STM32 헤더와 함께 PC에서 문법 검사했다. 기존 C-17·20 검사는 전용 모드의 기록과 오류 메시지를 대조한다.
 
-## 다음 확인
+## 보드 확인 결과와 판정 기준
 
-사용자가 CubeIDE에서 `stm32_uart_mvp`만 빌드한다. PC 검사로는 보드의 컴파일·링크 결과와 메모리 여유를 확정할 수 없다. 다운로드와 실물 시험은 별도 단계다.
+사용자는 CubeIDE에서 `stm32_uart_mvp`를 빌드하고 Debug 다운로드와 변수 확인을 정상으로 보고했다. 아래 표는 확인 기준이다. 디버거의 개별 수치는 별도 저장하지 않았다.
 
 | 통합판에서 볼 항목 | 정상 구간에서 확인할 내용 |
 |---|---|
@@ -54,4 +54,4 @@ python3 -B -m pytest -q -p no:cacheprovider 03_Firmware/tests/k1_voltage_c17 03_
 | `s_k1_stats` | `processed` 증가, `invalid_blocks=0`, `stopped=false`가 예상된다. `last_poll_ms`는 블록을 읽은 시각이고 `max_lag_ms`는 콜백부터 처리 시작까지 가장 길었던 시간이다. |
 | USB의 `SENSOR_LINK` | `poll_max_ms`와 `enc_max_ms`가 각각 20 ms 이하이고 `usb_err=0`인지 본다. `imu`와 `gyro_n`으로 자이로 오류와 실제 동시 수신을 구분한다. |
 
-실제 제어 간격과 자이로 동시 수신은 아직 미검증이다. 브라우저 표시와 전압에 따른 구동 허가 정책도 이번 변경 범위에서 제외했다.
+USB에서 97.8초간 979쌍을 수신했다. 명령 점검 간격은 최대 1 ms, 엔코더 갱신 간격은 최대 5 ms, USB 오류는 0건이었다. 자이로는 `reset_tx_fail`로 수신이 없어 정상 수신 중의 간격은 미확인이다. 전압의 브라우저 표시는 C-25에서 다룬다. 전압에 따른 구동 허가 정책은 변경하지 않았다.

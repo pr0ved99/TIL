@@ -22,6 +22,8 @@
 
 **12/22 C-22**　[릴레이 전압과 STM32 전환 기록](#c22-relay)을 PC와 대조했다. ADC 5,179건에서 전환 15건이 모두 일치했다. 후단이 10 V 이상인 구간은 약 33.9초로 계획한 5초를 넘었다. 사용자는 계기를 읽느라 S0를 늦게 눌렀다고 설명했다.
 
+**12/22 C-24**　[통합판 USB 단독 확인](#c24-usb)에서 명령 점검과 엔코더 갱신의 최대 간격은 각각 1 ms와 5 ms였다. 자이로는 기동하지 않아 정상 수신 중의 간격은 미확인이다.
+
 **12/14 수령**　미실장 기판 5장 / 주문 5장. 실크는 TMR MONITOR RevA PROTOTYPE이다. 주문 자료의 RevA.3과 실크 표기를 구분한다. 외관은 사용자 확인, 치수는 근삿값이다.
 
 사진 원본 `IMG_3350.jpg`는 앞면 4장과 뒷면 1장을 보여 준다. 위치 메타데이터가 있어 로컬에 보존한다. SHA-256 `b00fce886a7dcd841b59aed373a9bd5edbf9ebf103f2c96df8fae1850f4f82f5`.
@@ -1568,6 +1570,28 @@ data=assets/logs/pcb_design/2026-12-22_first_board
 capture="$data/adc_k1_relay_202419"
 python3 -B 04_PC_Serial_Control/tools/check_k1_events.py "$capture.bin" --vrefint-cal 1508
 python3 -B "$data/summarize_k1_window.py" "$capture.log" 3216 3553
+```
+
+<a id="c24-usb"></a>
+### C-24 · 전압 판정과 센서 링크를 함께 실행한 USB 단독 확인
+
+사용자가 [통합 소스](../../03_Firmware/tests/k1_voltage_c24/README.md) `d28f5983`을 [빌드](../progress/2026-12-22_progress.md#c24-build)했다. 시험 조건은 차체 메인 기판 밖의 NUCLEO와 RevA.3 쉴드에 J7·J8만 연결하고 ST-LINK USB로만 전원을 공급하는 구성이다. 모터 B+선은 와고에서 분리·절연한 상태로 유지하는 조건이었다. 배터리와 릴레이 조작은 시험 범위에서 제외했다.
+
+| 확인 근거 | 결과 |
+|---|---|
+| 사용자 보고 | CubeIDE Debug 다운로드, Live Expressions 확인과 종료에 대해 사용자가 ‘정상’으로 답했다. 확인 요청 항목은 `seq`·`processed` 증가, `K1_BOTH_LOW`, `invalid_blocks=0`, `stopped=false`였다. 개별 수치와 화면 캡처는 받지 않았다. |
+| [USB 원본](../../assets/logs/pcb_design/2026-12-22_first_board/adc_k1_link_210735.bin) | 자기 검사 뒤 `ENC`와 `SENSOR_LINK`가 순번 1~979로 짝을 이뤘다. 보드 시각 607~98,407 ms로 97.8초이며 978개 간격이 모두 100 ms였다. TIM3은 32,768, TIM5는 2,147,483,648로 일정했다. |
+| [루프 간격과 오류](../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L734-L806) | 명령 점검 최대 1 ms, 엔코더 갱신 최대 5 ms로 각각 20 ms 기준을 충족했다. 전 구간 `usb_err=0`이었다. |
+| [자이로 기동](../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L863-L884) | 979건 전부 `imu=reset_tx_fail`, `gyro_n=0`이었다. BNO085 리셋 요청의 I²C 송신이 실패했다. 원인과 자이로 정상 수신 중의 동시 처리 간격은 미확인이다. |
+
+[PC 수신 시각](../../assets/logs/pcb_design/2026-12-22_first_board/adc_k1_link_210735.time)은 한국 시각이다. 175행에는 이전 전압 전용판의 미완성 출력과 새 기동 메시지가 섞였다. 원본은 보존하고 21시 08분 19.816초의 176행 `ENC_SELF_TEST,wrap=PASS,millirpm=PASS` 다음부터 집계했다. PC는 21시 09분 58.365초에 USB 연결 종료를 기록했다.
+
+**판정 범위**　자이로 오류 조건에서 주기와 USB 오류 기준을 충족했다. 이 모드의 USB에는 J7·J8 전압과 DMA 통계가 없다. 979쌍은 링크 진단 건수다. ADC 블록별 연속성이나 전압값은 이 파일로 재검증할 수 없다. 출력 허가 조건은 그대로다.
+
+프로젝트 루트에서 [재검사 코드](../../assets/logs/pcb_design/2026-12-22_first_board/check_c24_usb.py)를 실행하면 수신 순번, 보드 시각, 간격, 엔코더 및 오류를 대조한다. 원본 SHA-256은 `b31983acf019f8e9413991cbdfa4db201804799793e75e89ba5d2be8a6cd3718`이다.
+
+```bash
+python3 -B assets/logs/pcb_design/2026-12-22_first_board/check_c24_usb.py
 ```
 
 ## 작업 전 실물 준비 기록
