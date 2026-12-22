@@ -1,6 +1,8 @@
 # 진행 기록
 
-## 12/22 · RevA.3 1호 실차 전압 측정
+## 12/22 · RevA.3 1호 실차 전압 측정과 통합 설계
+
+[C-23 설계와 PC 검사](../verification/51c_RevA3_K1_Drive_Integration_ko.md)에서 전압 수집과 제어를 함께 실행하는 순서를 정했다. 다음은 C-24에서 STM32의 출력을 막고 기존 통신과 전압 계산을 함께 검사하는 작업이다.
 
 [12/22 기록](2026-12-22_progress.md) · [C-19 디버거 확인](../verification/51_RevA3_First_Board_Inspection_ko.md#c19-transition) · [C-22 USB 전압 전환과 실측 그래프](../verification/51_RevA3_First_Board_Inspection_ko.md#c22-relay). C-22에서 STM32의 전환 15건이 ADC 5,179건의 PC 재생과 일치했다. 후단이 10 V 이상인 구간은 약 33.9초로 5초 계획을 넘었다. 모터 드라이버 B+선은 와고에서 분리·절연 상태로 유지한다.
 
