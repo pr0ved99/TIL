@@ -74,6 +74,36 @@ static uint32_t k1_mean_x100(uint32_t sum)
   return (sum * 100U + ADC_BENCH_SCANS_PER_HALF / 2U) / ADC_BENCH_SCANS_PER_HALF;
 }
 
+static struct {
+  uint32_t pc0_x100, pc1_x100, vrefint_x100;
+} s_current_adc;
+
+static int current_adc_take(char *line, size_t size,  uint32_t *errors)
+{
+  static uint32_t taken;
+  static bool stop_sent;
+  uint32_t processed = s_k1_stats.processed;
+  uint32_t waiting = processed - taken;
+  bool stopped = s_k1_stats.stopped;
+  if (stop_sent || (!stopped && waiting == 0U)) return 0;
+
+  *errors += stopped ? waiting : waiting - 1U;
+  taken = processed;
+  stop_sent = stopped;
+  const k1_voltage_report_t *r = &s_k1_monitor.last;
+  if (stopped || r->state == K1_INVALID || r->state == K1_STALE) {
+    return snprintf(line, size,
+        "CURRENT_ADC,seq=%lu,ms=%lu,valid=0,reason=%s\r\n",
+        (unsigned long)r->seq, (unsigned long)r->board_ms, r->reason);
+  }
+  return snprintf(line, size,
+      "CURRENT_ADC,seq=%lu,ms=%lu,pc0_x100=%lu,pc1_x100=%lu,"
+      "vrefint_x100=%lu,cal=%u,valid=1\r\n",
+      (unsigned long)r->seq, (unsigned long)r->board_ms,
+      (unsigned long)s_current_adc.pc0_x100, (unsigned long)s_current_adc.pc1_x100,
+      (unsigned long)s_current_adc.vrefint_x100, (unsigned)s_k1_cal);
+}
+
 static void k1_service_poll(void)
 {
   if (s_k1_stats.stopped) return;
@@ -111,11 +141,15 @@ static void k1_service_poll(void)
   }
 
   uint32_t up = 0U, down = 0U, ref = 0U;
+  uint32_t left = 0U, right = 0U;
   uint32_t start = done.half * ADC_BENCH_HALF_SAMPLES;
-  for (uint32_t i = start; i < start + ADC_BENCH_HALF_SAMPLES; i += ADC_BENCH_CHANNELS) {
+  for (uint32_t i = start; i < start + ADC_BENCH_HALF_SAMPLES; i += ADC_BENCH_CHANNELS)
+  {
     up += s_adc_dma_raw[i + ADC_SLOT_PA4];
     ref += s_adc_dma_raw[i + ADC_SLOT_VREFINT];
     down += s_adc_dma_raw[i + ADC_SLOT_PB0];
+    left += s_adc_dma_raw[i + ADC_SLOT_PC0];
+    right += s_adc_dma_raw[i + ADC_SLOT_PC1];
   }
   if (k1_capture_error()) {
     k1_stop_sampling(done.seq, HAL_GetTick(), "adc_or_dma_error");
@@ -133,6 +167,9 @@ static void k1_service_poll(void)
   };
   s_k1_voltage = k1_voltage_update(&s_k1_monitor, &block, s_k1_cal);
   uart_mvp_queue_k1(&s_k1_monitor.last);
+  s_current_adc.pc0_x100 = k1_mean_x100(left);
+  s_current_adc.pc1_x100 = k1_mean_x100(right);
+  s_current_adc.vrefint_x100 = block.vrefint_x100;
   s_k1_last_seq = done.seq;
   s_k1_last_ms = done.ms;
   ++s_k1_stats.processed;

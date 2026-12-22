@@ -775,21 +775,29 @@ static void link_diagnostics_process(void)
   const char *imu = "OFF";
 #endif
 
+  int n;
   if (now - last_enc_ms >= 100U) {
     last_enc_ms = now;
     uint32_t raw3 = __HAL_TIM_GET_COUNTER(&htim3);
     uint32_t raw5 = __HAL_TIM_GET_COUNTER(&htim5);
-    int n = snprintf(line, sizeof line,
+    n = snprintf(line, sizeof line,
         "ENC,seq=%lu,t_ms=%lu,tim3=%lu,tim5=%lu\r\n"
         "SENSOR_LINK,poll_max_ms=%lu,enc_max_ms=%lu,gyro_n=%lu,imu=%s,usb_err=%lu\r\n",
         (unsigned long)++seq, (unsigned long)now,
         (unsigned long)raw3, (unsigned long)raw5,
         (unsigned long)link_poll_max_ms, (unsigned long)link_enc_max_ms,
         (unsigned long)link_gyro_count, imu, (unsigned long)link_usb_errors);
-    if (n <= 0 || (size_t)n >= sizeof line ||
-        HAL_UART_Transmit_IT(&huart2, (uint8_t *)line, (uint16_t)n) != HAL_OK) {
-      ++link_usb_errors;
-    }
+  } else {
+#if TMR_K1_RUNTIME_ENABLED
+    n = current_adc_take(line, sizeof line, &link_usb_errors);
+    if (n == 0) return;
+#else
+    return;
+#endif
+  }
+  if (n <= 0 || (size_t)n >= sizeof line ||
+      HAL_UART_Transmit_IT(&huart2, (uint8_t *)line, (uint16_t)n) != HAL_OK) {
+    ++link_usb_errors;
   }
 }
 #endif
