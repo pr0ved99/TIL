@@ -1,5 +1,7 @@
 # 시스템 아키텍처 문서 안내
 
+**12/23 · 전압과 전류 관측**　[1호 실측 범위](../docs/verification/60_RevA3_Board1_C31_2026-12-23_ko.md)에 K1 전압과 외부 부하 전류의 측정 경로를 구분했다. 모터 전원선은 분리·절연, 전압 판정은 관측용이다. [마지막 배선](../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_K1_preflight.html#mount)
+
 **12/11 실물 센서 경로.** RPLIDAR C1의 USB 어댑터에서 노트북 ROS 2 Jazzy까지 스캔 수신을 확인했다. 차체에서는 전용 UART로 ESP32-S3에 연결하고 상위 ROS 2로 전달하는 구성을 검토한다. STM32는 기존 IMU와 주행·정지 제어를 담당한다. [실물 스캔·장착 계획](../docs/progress/2026-12-11_progress.md)
 
 **11/27 재개점.** Gazebo GATE-02와 SIM-06 세 채널 재생을 마쳤다. 외부 입력 여섯 핀과 VREFINT의 7채널 DMA 출력을 확인했다. 12/08에 상태 B의 60.2초 연속 수신과 TIM2 중단·복구를 확인했다. [측정 기록](../docs/progress/2026-12-08_progress.md) [7채널 벤치 실측](../docs/verification/50_ADC_DMA_7_Channel_Bench_2026-11-27_ko.md) [현재 인수인계](../docs/handoff/CURRENT_SESSION_CONTEXT.md) [11/24 실측과 재개점](../docs/progress/2026-11-24_progress.md)

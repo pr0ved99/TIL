@@ -121,14 +121,14 @@ def main():
                       text(at+33, 126, label, 14, "#38505c", 500)])
     parts.append(text(1206, 126, "◆ 하루짜리 기록·목표", 14, "#526775", 500, "end"))
     end = panel(parts, actual, 176, "프로젝트 시작부터 현재까지", COLORS["실적"])
-    end = panel(parts, planned, end+54, "12월 21일 남은 작업부터 최종 인수까지", COLORS["계획"])
+    end = panel(parts, planned, end+54, "남은 검증부터 최종 인수까지", COLORS["계획"])
     parts.append(text(35, end+29, "두 패널은 월 눈금 간격이 다릅니다. 실적 구간의 양 끝은 대표 기록일이며, 계획 구간은 달력상의 목표입니다.",
                       14, "#475d6c"))
     height = end + 52
     header = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" '
               f'width="{WIDTH}" height="{height}" role="img" aria-labelledby="title desc">\n'
               '<title id="title">TMR 전체 간트 차트</title>\n'
-              '<desc id="desc">위 패널은 저장소 기록으로 확인한 작업 구간, 아래 패널은 12월 21일 남은 작업부터 '
+              '<desc id="desc">위 패널은 저장소 기록으로 확인한 작업 구간, 아래 패널은 남은 검증부터 '
               '실물 주행·인수와 예비 기간까지의 계획이다. 각 행에서 날짜를 확인할 수 있다.</desc>\n'
               '<rect width="100%" height="100%" fill="#ffffff"/>\n'
               '<g font-family="Noto Sans CJK KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif">')

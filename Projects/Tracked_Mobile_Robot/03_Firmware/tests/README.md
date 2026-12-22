@@ -1,5 +1,9 @@
 # Firmware Safety Contract Tests
 
+## 12/23 · RevA.3 구동 차단 상태의 검사
+
+[K1 표시 C-25](k1_voltage_c25/README.md) · [기동 순서 C-28](k1_voltage_c28/README.md) · [전류 기록 C-29](current_adc_c29/README.md) · [영점 C-30](../../assets/logs/pcb_design/2026-12-22_first_board/current_c30/README.md) · [정역 부하 C-31](../../assets/logs/pcb_design/2026-12-22_first_board/current_c31/README.md). PC 모의 검사와 설치판에서 얻은 USB 원본 대조를 구분한다.
+
 ## 12/21 · 공중 모터 단독 시험과 좌회전 비교
 
 고정 듀티 시험과 좌회전 PI를 분리해 확인한다. 159회차 PC 검사는 새 명령의 정상 완료와 첫 보정 전 차이 중단을 포함한다. 실제 보드의 10개 저장 파일은 161회차 판독 코드로 재계산한다.

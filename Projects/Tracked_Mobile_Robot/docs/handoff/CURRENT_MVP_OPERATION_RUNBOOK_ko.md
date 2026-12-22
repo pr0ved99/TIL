@@ -1,5 +1,7 @@
 # 현재 MVP 운용·재현 절차
 
+**12/23 적용 범위**　현재 설치한 STM32 C-29는 구동을 차단한다. ESP32 화면은 C-25이고 [모터 전원선](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_K1_preflight.html#mount)은 와고에서 분리·절연했다. 아래의 주행 절차는 당시 설치판의 이력이다. 재개 위치는 [C-31 종료 상태](NEXT_SESSION_START_PROMPT.md)다.
+
 ## 12/17 · SENSOR-LINK-70 · 두 궤도 속도 보정
 
 [두 보드 변경점](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Speed_Control_70_ko.md) · [비교 PDF](../../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Speed_70_ko.pdf) · [검증 57](../verification/57_Speed_Control_Build_2026-12-17_ko.md)

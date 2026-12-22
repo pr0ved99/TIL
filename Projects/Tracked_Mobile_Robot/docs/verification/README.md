@@ -1,5 +1,9 @@
 # Verification Documentation
 
+## 12/23 · 검증 60 · RevA.3 1호와 외부 직류 부하
+
+[확인한 범위](60_RevA3_Board1_C31_2026-12-23_ko.md) · [1호 시험표](51_RevA3_First_Board_Inspection_ko.md) · [무전류 기준](../../assets/logs/pcb_design/2026-12-22_first_board/current_c30/README.md) · [직류 부하 전환](../../assets/logs/pcb_design/2026-12-22_first_board/current_c31/README.md). 전압 경로와 전류 부호를 확인했다. 전체 정확도·모터 부하·온도 입력 판정은 남았다.
+
 ## 12/21 · 검증 59 · 공중 좌회전의 출발과 속도 유지
 
 지면 직진 영상과 공중 좌회전 10건을 구분했다. 좌회전은 첫 보정 시점의 차이가 최대 17카운트였고 이후 오른쪽이 평균 31.4카운트 더 돌았다.

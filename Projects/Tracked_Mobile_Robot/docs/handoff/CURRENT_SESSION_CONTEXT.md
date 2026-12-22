@@ -1,5 +1,13 @@
 # Current Session Context
 
+## 12/23 마감 · C-31 종료, 다음 후보는 온도 입력 기록
+
+[검증 60](../verification/60_RevA3_Board1_C31_2026-12-23_ko.md) · [전류 대조](../../assets/logs/pcb_design/2026-12-22_first_board/current_c31/README.md) · [다음 세션](NEXT_SESSION_START_PROMPT.md) · [진행 기록](../progress/2026-12-23_progress.md)
+
+- 사용자가 종료를 보고했고 03시 23분 두 USB 분리를 확인했다. 차체는 S0 잠금·S1 OFF, 모터 B+선은 와고 쪽 분리·절연이 마지막 확인 상태다. 와고에는 K1 87번과 후단 1 A 퓨즈선만 남았다. [배선도](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_K1_preflight.html#mount)의 C-13 검사는 이전 구성이다.
+- NUCLEO·쉴드는 차체 만능기판에 장착했다. STM32 C-29는 구동 차단, ESP32 C-25는 K1 표시용이다. 두 전류 센서는 별도 부하에서 직렬로 비교했다. 기동별 영점을 사용했고 보정값은 변경하지 않았다. C-31 첫 기동의 정방향 계기값 누락은 새 기동에서 보완했다.
+- C-32는 PC에서 J5·J6 기록 방식을 검토하는 제안 단계다. 실물 재시험과 배선 변경은 예정하지 않았다. USB 기동 순서와 통신 오류 원인 분석은 보류한다. 아래 내용은 각 단계 당시의 기록이다.
+
 ## 12/23 · C-31 정방향 클램프 대조 보완
 
 [정방향 재측정·원본·그래프](../../assets/logs/pcb_design/2026-12-22_first_board/current_c31/README.md)　클램프 시작 0 A, 마지막 0.808 A. 차단 전 10초 J3 +0.80348 A, J4 +0.80621 A로 표시와의 차이는 −4.5 / −1.8 mA다. 최초 역방향 0.820 A는 유지했다. 판독 시각과 차단 뒤 클램프 값은 미확인이다. 절대 정확도와 모터 PWM 부하는 별도 검증 대상이다.

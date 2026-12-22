@@ -1,5 +1,7 @@
 # TMR Monitor Shield RevA — 노트북 설계 시작점
 
+**12/23 · 실장 1호**　도면과 제조 자료는 기존 RevA.3 기준이다. [검증 60](../../../docs/verification/60_RevA3_Board1_C31_2026-12-23_ko.md)에 정상 전원과 직류 부하에서 확인한 범위를 기록했다. [감지선 분기 위치도](exports/RevA3_K1_preflight.html#mount)는 C-15부터 모터 B+선이 분리된 상태를 표시한다.
+
 **1호 기판**　[관통형 부품 앞뒷면](exports/RevA3_THT.html) · [관통형 인쇄본](exports/RevA3_THT.pdf) · [표면실장 저항·커패시터 13개 위치](exports/RevA3_SMD.html) · [부품표 인쇄](exports/RevA3_SMD.pdf) · [U1·U2 1번 방향 확대도](exports/RevA3_IC_orientation.svg) · [접점 선택 화면](exports/RevA3_probe_map.html) · [인쇄용 PDF](exports/RevA3_probe_map.pdf) · [회로도·PCB·발주 파일 대조](../../../assets/logs/pcb_design/2026-12-21_first_board/README.md) · [측정 기록](../../../docs/verification/51_RevA3_First_Board_Inspection_ko.md)
 
 **12/14 수령**　RevA.3 미실장 PCB 5장. 외관 이상 없음, 외곽 약 70 × 57 mm 관측. 1호 식별과 접점별 검사 결과는 [입고 시험표](../../../docs/verification/51_RevA3_First_Board_Inspection_ko.md)에서 관리한다. 설계·제조 검토와 실물 합격 판정은 구분한다.

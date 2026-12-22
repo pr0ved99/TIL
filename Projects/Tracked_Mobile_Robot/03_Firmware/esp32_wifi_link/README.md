@@ -1,5 +1,7 @@
 # ESP32 Wi-Fi · STM UART 상태와 방향 제어
 
+**12/23 설치판 C-25**　[브라우저 표시](../tests/k1_voltage_c25/README.md)에서 K1 전단·후단 전압과 상태를 확인했다. [C-28](../tests/k1_voltage_c28/README.md)의 기동 판정과 오류 수는 따로 본다. 현재 STM32 C-29는 구동을 차단하고 J3·J4의 전류 센서 전압을 USB에 기록한다. [C-31 비교](../../assets/logs/pcb_design/2026-12-22_first_board/current_c31/README.md)는 PC 계산 결과다.
+
 ## 12/21 · 159 화면에서 구분하는 두 좌회전
 
 공중 확인의 제자리 회전 PI에서 기존 A는 GAA5, 출발 보정 A는 GLL5다. GLL5는 공중 고정 확인이 필요하고 −95/+90‰로 출발한다. 저장 파일에서 명령과 장소를 구분한다. 보드의 실제 높이는 측정하지 않는다.

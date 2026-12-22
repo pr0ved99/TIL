@@ -1,5 +1,7 @@
 # 전원 분배와 안전 아키텍처
 
+**12/23 · 1호 시험 배선**　11월의 87번 직결 구성을 변경했다. K1 87번과 후단 감지 퓨즈선이 와고에 남고, MDD10A B+선의 와고 쪽 끝은 C-15부터 분리·절연했다. F1 10 A, F2 1 A, J7·J8 각 분기 1 A다. [위치도](../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_K1_preflight.html#mount) · [검증 60](../docs/verification/60_RevA3_Board1_C31_2026-12-23_ko.md). 변경 후 모터 부하 상태의 차단 동작과 보호협조는 미확인이다.
+
 **12/12 C1 보조 전원 분기.** JLIDAR는 XL4015 #2의 JENC_1 쪽 5 V·GND에서 분기했다. 두 엔코더를 연결한 스캔 벤치에서 사용자가 관측한 단자 전압은 최저 4.95 V, 유지 4.99 V였다. 리플·기동 과도는 미측정이다. [현행 배선과 핀표](../09_Electrical_Design/VeroRoute/README.md) · [실측 기록](../docs/progress/2026-12-12_progress.md)
 
 **현재 대조 · 2026-11-19:** [전원 검토43 §9](../docs/verification/43_MVP_Closeout_Evidence_Review_2026-11-19_ko.md#9-후속-판정--전원-근거와-실제-잔여-조건). 현행 USB/buck 분리·두2P 운용 규칙 REQ-POWER-003은 PASS다. 전체 전력 경로 MVP-003과 기존 buck 부하 수용은 각각 PARTIAL/CONDITIONAL PASS로 구분한다. 회로·전원 규칙은 변경하지 않았고 기존 완료 시험을 재개하지 않는다.

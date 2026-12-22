@@ -1,5 +1,11 @@
 # 펌웨어 앱과 검사 안내
 
+## 12/23 · 현재 설치한 두 보드
+
+- STM32 [C-29](tests/current_adc_c29/README.md) `8709c958`은 구동을 차단한다. J3·J4 평균을 K1과 같은 ADC 블록에서 읽고 `CURRENT_ADC`를 USB로 보낸다.
+- ESP32 [C-25](tests/k1_voltage_c25/README.md) `0ffb0ff0`은 J7·J8 전압과 판정 사유를 표시한다. [C-31 전류](../assets/logs/pcb_design/2026-12-22_first_board/current_c31/README.md)는 PC에서 계산했다.
+- [기동 상태와 오류 누적](tests/k1_voltage_c28/README.md)은 별도 점검으로 남겼다. 다음 후보는 J5·J6 온도 기록이다. 아래 주행 설정은 과거 시험용이다.
+
 ## 12/21 · 159 화면과 공중 좌회전 출발 보정
 
 두 보드에 적용한 소스는 f8d9ad9c다. 공중 전용 GLL5는 왼쪽 후진만 9.5%로 출발한다. 기존 좌회전 GAA5는 양쪽 9%로 출발한다. 첫 PI 이후에는 같은 목표 속력 400 CPS와 출력 상한 10%를 쓴다. 저장된 GLL5 열 건에서 470쌍의 PWM을 재현했다.

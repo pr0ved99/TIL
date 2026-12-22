@@ -1,5 +1,11 @@
 # 진행 기록
 
+## 12/23 · C-29~31 전류 센서 두 개의 응답 확인
+
+[12/23 기록](2026-12-23_progress.md) · [검증 60](../verification/60_RevA3_Board1_C31_2026-12-23_ko.md) · [C-31 원본과 그래프](../../assets/logs/pcb_design/2026-12-22_first_board/current_c31/README.md) · [다음 세션](../handoff/NEXT_SESSION_START_PROMPT.md)
+
+두 기동에서 전류 ADC 6,376건과 1,880건을 재생했다. 정방향과 역방향에서 약 0.8 A를 비교했다. 다음 후보는 J5·J6 온도 입력 기록이다.
+
 ## 12/22~23 · C-28 USB 연결 순서와 초기 통신 확인
 
 [구간별 기록과 PC 재현](../../03_Firmware/tests/k1_voltage_c28/README.md) · [12/23 대조](2026-12-23_progress.md)　STM32 먼저 인식 시 한 구간에서 `READY / err=1198`, ESP32 먼저 인식 시 세 구간에서 `FAILED / err=0`을 봤다. USB 내부 줄 누락은 재현되지 않았다. 12/23에 기동 오류와 USB 기록 누락은 추후 통신 점검 때 함께 다루고 PCB 검증을 우선하기로 했다.

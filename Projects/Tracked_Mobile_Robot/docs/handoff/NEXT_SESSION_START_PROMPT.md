@@ -1,5 +1,13 @@
 # 다음 세션 시작 프롬프트
 
+## 12/23 · C-31 종료 후 재개
+
+1. [검증 60](../verification/60_RevA3_Board1_C31_2026-12-23_ko.md)과 [실측 그래프](../../assets/logs/pcb_design/2026-12-22_first_board/current_c31/README.md)를 확인한다. C-31까지 진행했고 두 USB는 분리됐다. 별도 부하 시험선 해체 여부는 미확인이다. 실물 조작을 전제로 시작하지 않는다.
+2. 다음 후보 C-32는 **무통전으로 J5·J6 온도 입력을 USB에 기록할 방법을 검토**하는 단계다. [C-29 전류 기록](../../03_Firmware/tests/current_adc_c29/README.md)에서 쓰는 DMA 블록과 PC2·PC3 필드를 대조한다. 구동 차단 유지, 두 온도 채널 구분, 누락·무효 표본 표시, 기존 K1·전류 기록 회귀 검사를 완료 기준 후보로 둔다. 소스 반영 방식은 이 단계에서 정한다.
+3. 이후 저항 대입과 실제 NTC 시험을 구분한다. [12/08 비교 자료](../../assets/logs/mvp_measurements/2026-12-08_e07_ntc/substitution_bench_summary_ko.md)는 기존 NUCLEO 시험이다. 1호에는 아직 적용하지 않았다. 통신 기동 문제는 별도 점검까지 보류한다.
+
+[마지막 배선](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_K1_preflight.html#mount) · [현재 상태](CURRENT_SESSION_CONTEXT.md) · [일정](../plans/2026-11-27_TMR_Daily_Plan_ko.md). 아래 날짜별 안내는 당시 기록이다.
+
 ## 12/21 · RevA.3 1호 기판 무전원 검사 통과
 
 모터 시험은 SENSOR-LINK 178에서 보류하고 PCB 1호로 전환했다. 사용자가 [빈 기판 검사 11쌍](../verification/51_RevA3_First_Board_Inspection_ko.md)을 측정해 도통 6쌍·개방 5쌍 모두 일치를 보고했다. [회로도·PCB·발주 ZIP 대조](../../assets/logs/pcb_design/2026-12-21_first_board/README.md)도 완료했다. 다른 네 장의 전기 검사 기록은 없다.

@@ -1,5 +1,7 @@
 # Electrical Design
 
+**12/23 · RevA.3 1호 조립·장착**　정상 전원에서 U1 허용 신호와 U2 두 경로를 확인했다. J3·J4는 별도 부하로 직류 응답을 확인했다. 전원 차단 시 격리와 온도 입력은 미검증이다. [검증 60](../docs/verification/60_RevA3_Board1_C31_2026-12-23_ko.md) · [실물 배선](KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_K1_preflight.html#mount) · [1호 전압 기록](../docs/verification/51_RevA3_First_Board_Inspection_ko.md)
+
 **12/14 수령**　RevA.3 미실장 PCB 5장. 외관 이상 없음, 외곽 약 70 × 57 mm 관측. 1호 식별과 접점별 검사 결과는 [입고 시험표](../docs/verification/51_RevA3_First_Board_Inspection_ko.md)에서 관리한다. 설계·제조 검토와 실물 합격 판정은 구분한다.
 
 **[12/13 Rev C 만능기판 전체 배선도](VeroRoute/exports/TMR_Perfboard_RevC_CURRENT.pdf)** · 부품면과 좌우 반전 납땜면에 JLIDAR 전원·UART 네 가닥을 반영했다. JLIDAR 4번은 JENC_1 1번과 한 가닥으로 이어지며 JDBG_UART 직결선은 없다. 3쪽에 핀별 확대도가 있다. [면별 원본 출력과 확인 범위](VeroRoute/exports/README.md)

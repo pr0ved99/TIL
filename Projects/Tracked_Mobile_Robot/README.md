@@ -1,5 +1,11 @@
 # Tracked Mobile Robot
 
+## 12/23 · RevA.3 1호 조립과 직류 부하 비교까지 완료
+
+K1 전후단 전압 전환을 브라우저에서 확인했다. 별도 부하의 전류 방향을 바꾸자 두 센서의 출력도 함께 바뀌었다. 약 0.8 A에서 클램프와의 크기 차이는 최대 10.7 mA였다. 모터 전원선은 분리·절연 상태이며 다음 후보는 온도 입력 두 채널의 기록이다.
+
+[검증 60 · 결과와 한계](docs/verification/60_RevA3_Board1_C31_2026-12-23_ko.md) · [전류 그래프와 원본](assets/logs/pcb_design/2026-12-22_first_board/current_c31/README.md) · [다음 시작점](docs/handoff/NEXT_SESSION_START_PROMPT.md) · [전체 계획](docs/plans/2026-11-27_TMR_Project_Gantt_ko.md)
+
 ## 12/21 · RevA.3 1호 기판 무전원 검사 통과
 
 모터 시험은 SENSOR-LINK 178에서 보류하고 PCB 1호로 전환했다. 사용자가 [빈 기판 검사 11쌍](docs/verification/51_RevA3_First_Board_Inspection_ko.md)을 측정해 도통 6쌍·개방 5쌍 모두 일치를 보고했다. [회로도·PCB·발주 ZIP 대조](assets/logs/pcb_design/2026-12-21_first_board/README.md)도 완료했다. 다른 네 장의 전기 검사 기록은 없다.
