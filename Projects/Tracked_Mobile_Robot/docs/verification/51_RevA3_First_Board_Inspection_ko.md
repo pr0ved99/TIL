@@ -1463,6 +1463,37 @@ cd assets/logs/pcb_design/2026-12-22_first_board
 python3 -B compare_k1_zero.py adc_k1_debug_193344.log
 ```
 
+<a id="c19-transition"></a>
+### C-19 · 모터 전원선을 분리한 상태에서 K1 전압 판정 전환 확인
+
+**결과**　사용자가 CubeIDE Live Expressions의 `s_k1_voltage.state`에서 초기 `K1_BOTH_LOW`와 이후 `K1_J7_ONLY → K1_BOTH_HIGH → K1_J7_ONLY`를 확인했다. S0 잠금 후 UT210E의 H1 표시가 0.0 mV로 돌아왔다. USB 기록을 재생한 결과도 같은 순서였다. **전압 상태 구분은 확인했고 후단 전압이 높았던 구간은 계획한 5초를 넘었다.**
+
+**배선과 조작**　사용자가 [C-15 배선](#c15-fused) 유지와 H1 초기 영점 부근, 디버거 순번 증가를 확인했다. MDD10A B+선의 와고 쪽 끝은 분리·절연했고 와고에는 K1 87번과 후단 퓨즈선만 남았다. H1과 드라이버 B+는 분리된 지점이다. 차체 메인 기판 밖 NUCLEO와 쉴드에 J7·J8을 연결하고 ST-LINK USB로 공급했다. 계기는 DC V에서 검정은 음극 바, 빨강은 H1에 고정했다. S0 잠금에서 S1 ON → S0 해제 → S2 한 번 → S0 잠금 → S1 OFF 순서로 안내했다.
+
+![C-19 전단과 후단 전압 및 PC 재생 구간 평균](../../assets/logs/pcb_design/2026-12-22_first_board/adc_k1_transition_194457.png)
+
+| Debug 기동 후 순번 | PC 재생 상태 | 건수 | J7 전단 평균 | J8 후단 평균 |
+|---|---|---:|---:|---:|
+| 2~982 | BOTH_LOW | 981 | 13.761 mV | 9.376 mV |
+| 985~1141 | J7_ONLY | 157 | 12.632985 V | 10.230 mV |
+| 1144~1230 | BOTH_HIGH | 87 | 12.622103 V | 12.622263 V |
+| 1233~1475 | J7_ONLY | 243 | 12.629053 V | 10.276 mV |
+| 2206~2274 | BOTH_LOW | 69 | 45.373 mV | 9.302 mV |
+
+- **시간 해석**　J8이 10 V 이상인 1143~1230번은 100 ms 블록 88건으로 약 8.8초다. 1143번은 후보이고 1144번부터 양쪽 높음으로 판정했다. J8이 낮아진 뒤에도 J7은 약 12.63 V로 유지됐다. 전단 하강이 보인 1476번부터 양쪽 낮음으로 판정한 2206번까지는 73.0초다. 버튼 시각과 기계 접점 신호를 기록하지 않아 비상정지 지연이나 실제 버튼 유지 시간은 산출하지 않았다.
+- **대조 범위**　[빌드 확인](../progress/2026-12-22_progress.md#c17-build) 때의 ELF 해시와 소스 `efcbe26c`를 다시 확인했다. [C-17 판정 코드](../../03_Firmware/stm32_uart_mvp/Core/Src/k1_voltage.c)를 PC에서 실행해 [Python 재생](../../04_PC_Serial_Control/tools/k1_voltage.py)과 순번·보드 시각·VDDA·J7·J8·상태·사유를 비교했다. 2,274건 모두 일치했다. USB는 ADC 원시값을 전송한다. 위 표의 순번은 PC에서 판정한 구간이며 디버거에서는 세 상태의 순서만 대조했다. 계기와 ADC의 동시 절대 오차, 접점 위치, 구동 허용은 미검증이다.
+- **원본 분리**　19시 44분 57초부터 19시 48분 58초까지 수신한 447,995바이트에 USB 연결 직후 44건과 Debug 기동 후 2,274건이 있다. 시각 파일은 두 기동을 모두 포함한다. ADC 로그와 표는 두 번째 1번부터 추출했다. 보드 시각 603~227,903 ms의 모든 간격은 100 ms이고 PC 수신 간격은 98~102 ms다. 첫 기동 5~44번의 TIM3는 65535였고 Debug 기동 후 TIM3·TIM5는 모두 0이었다. 차체 메인 기판과 분리된 구성에서 실제 궤도 정지는 사용자 보고로 확인했다. IMU 기동 오류 `first_int_timeout`은 별도 기록했다.
+- **종료**　사용자가 정지와 정상 종료를 보고했고 PC에서 디버거 종료와 ST-LINK USB 분리를 확인했다. B+선 분리·절연은 유지한다.
+
+[USB 원본](../../assets/logs/pcb_design/2026-12-22_first_board/adc_k1_transition_194457.bin) · [PC 수신 시각](../../assets/logs/pcb_design/2026-12-22_first_board/adc_k1_transition_194457.time) · [Debug 기동 후 ADC](../../assets/logs/pcb_design/2026-12-22_first_board/adc_k1_transition_194457.log) · [전환을 포함한 18구간 CSV](../../assets/logs/pcb_design/2026-12-22_first_board/adc_k1_transition_194457.csv)
+
+프로젝트 루트에서 양쪽 높음 구간을 확인한다.
+
+```bash
+cd assets/logs/pcb_design/2026-12-22_first_board
+python3 -B summarize_k1_window.py adc_k1_transition_194457.log 1144 1230
+```
+
 ## 작업 전 실물 준비 기록
 
 | 품목 | 대조할 내용 | 현물 확인일·수량 / 미도착품·대체 가능 단계 |
