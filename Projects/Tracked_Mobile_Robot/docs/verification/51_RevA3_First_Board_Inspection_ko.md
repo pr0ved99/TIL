@@ -1594,6 +1594,38 @@ python3 -B "$data/summarize_k1_window.py" "$capture.log" 3216 3553
 python3 -B assets/logs/pcb_design/2026-12-22_first_board/check_c24_usb.py
 ```
 
+<a id="c26-usb"></a>
+
+### C-26 · 만능기판 장착 전후 K1 화면과 자이로 동시 수신
+
+**판정**　배터리와 모터 전원을 분리한 USB 구성에서 J7·J8 저전압 표시와 자이로 동시 수신을 확인했다. [C-25](../../03_Firmware/tests/k1_voltage_c25/README.md) 소스는 `0ffb0ff0`이다. 두 USB가 사라졌고 사용자가 두 보드 소등과 궤도 정지를 확인했다. 전압 상승·하강 중의 판정과 기동 오류 원인은 남아 있다.
+
+**장착 전**　사용자가 ESP32 플래시 성공과 STM32 Run 다운로드 검증 성공을 보고했다. ESP32가 보낸 HTML 43,447바이트는 빌드에 든 화면과 일치했다. 플래시 때 다시 생성된 로컬 ESP32 앱 바이너리의 SHA-256은 `27bbed9af080815fd373f7d8746437426587bac13354aff0f7142f5e58e93654`로 [첫 빌드](../../03_Firmware/tests/k1_voltage_c25/README.md#두-보드-빌드-확인)와 다르다. 확인한 범위는 화면 전체와 API 응답이며 장치 플래시 전체를 읽어 대조하지 않았다.
+
+- STM32 Run [전](../../assets/logs/pcb_design/2026-12-22_first_board/k1_c26_before.jsonl)과 [후](../../assets/logs/pcb_design/2026-12-22_first_board/k1_c26_after.jsonl) 각 5회 모두 `ESP_ONLY / FAILED / tel_count=0 / k1=null`이었다. 이 상태에서 좌우 출력과 속도는 미수신이다.
+- [USB 원본](../../assets/logs/pcb_design/2026-12-22_first_board/k1_c26_232039.bin)과 [PC 수신 시각](../../assets/logs/pcb_design/2026-12-22_first_board/k1_c26_232039.time)에서 23시 21분 40초 자기 검사 이후 173쌍을 구분했다. 엔코더 변화 없이 100 ms 간격, 자이로는 `reset_tx_fail`이었다. 이전 출력과 새 기동 메시지가 섞인 줄은 집계에서 제외했다.
+
+**장착 후**　무전원에서 사용자가 RevA.3 쉴드와 NUCLEO를 기존 만능기판에 간섭 없이 장착하고 ESP32의 기존 UART 연결을 확인했다. 시험은 S0 잠금·S1 OFF, 모터 B+선 분리·절연, LiPo·외부 전원과 #1 두 플러그 분리, USB만 사용한 조건이다. 사용자는 Chrome에서 두 전압이 0 V 부근이며 ‘전단·후단 저전압’과 순번 증가가 보였다고 보고했다.
+
+| 근거 | 측정 결과 |
+|---|---|
+| [PC 조회 기록](../../assets/logs/pcb_design/2026-12-22_first_board/k1_c26_http.txt) | 최초 HTTP 접속 7회가 시간 초과됐다. 23시 25분 24초부터 HTML과 상태를 받았다. 접속 지연 원인은 확인되지 않았다. |
+| [상태 응답에서 저장한 필드](../../assets/logs/pcb_design/2026-12-22_first_board/k1_c26_mounted.jsonl) | 23시 25분 24.541초부터 43.691초까지 64건 전부 `READY`, `FAULT / ESTOP_ACTIVE`, 좌우 PWM·CPS 0, `valid=true / BOTH_LOW`였다. TEL 160→351, K1 순번 243→434, ESP32 수신 후 경과 0~99 ms였다. 중간 표본 전부를 수집한 기록은 아니다. |
+| J7 전단과 J8 후단 | J7 13.536~18.773 mV, 평균 16.215 mV. J8 9.828~14.713 mV, 평균 11.965 mV. 이 평균은 64개 조회값 기준이다. 전압계와의 오차는 이번에 측정하지 않았다. |
+| [장착 후 USB 원본](../../assets/logs/pcb_design/2026-12-22_first_board/k1_c26_232459.bin) · [PC 수신 시각](../../assets/logs/pcb_design/2026-12-22_first_board/k1_c26_232459.time) | 약 43.8초간 수신했다. ENC 436건에서 좌우 원시 카운트는 일정했다. 완전한 진단 435건에서 명령 점검 최대 1 ms, 엔코더 갱신 최대 5 ms, `usb_err=0`이었다. IMU는 WAIT에서 OK로 바뀌었고 자이로 432건의 간격은 99~101 ms였다. |
+| PC 교차 확인 | ESP32의 64건 모두 자이로 시각·순번·세 축 값이 STM32 USB 원본에 있었다. 같은 HTML에 저장한 응답을 오프라인 재생하자 Chrome에서 64건 모두 두 전압과 판정·순번이 일치했다. 마지막 표시는 0.016 V / 0.012 V, #434였고 연결 종료 모의 시 숫자가 사라졌다. |
+
+**남은 두 항목**
+
+1. STM32 TEL의 `err`는 처음 받은 160번에서 이미 526이었고 64건 내내 변화가 없었다. `drop=0`이었다. [오류 응답](../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L455), [UART 수신과 오류 콜백](../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2243), 송신 장애와 줄 길이 초과가 같은 카운터를 쓴다. 첫 조회 이전의 증가 경로는 구분할 수 없다. 두 보드의 경과 시간은 약 8.2초 차이가 났다. 이 차이로 전원 인가 시점이나 원인을 특정하지 않는다.
+2. USB 원본 1,130행에는 ENC 377 직후 `SENSOR_LINK,po,enc_max_ms=5,gyro_n=373,imu=OK,usb_err=0`이 기록됐다. `poll_max_ms` 일부가 없어 이 한 줄은 완전한 진단 집계에서 제외했다. 어디서 손실됐는지는 확인되지 않았다. USB와 USART1의 두 현상이 연관됐다는 근거도 없다.
+
+다음은 기존 무구동 조건에서 첫 TEL부터 오류 증가 시점과 종류를 구분하고 USB 줄이 온전한지 확인하는 일이다. 이번 결과로 릴레이 전환 중 표시, 구동 허가, 전체 통신 무오류를 판정하지 않는다. [재검사 코드](../../assets/logs/pcb_design/2026-12-22_first_board/check_c26.py)는 불완전한 한 줄을 원문 그대로 검사한다.
+
+```bash
+python3 -B assets/logs/pcb_design/2026-12-22_first_board/check_c26.py
+```
+
 ## 작업 전 실물 준비 기록
 
 | 품목 | 대조할 내용 | 현물 확인일·수량 / 미도착품·대체 가능 단계 |
