@@ -22,6 +22,18 @@ DATA = PROJECT / "assets/logs/mvp_measurements"
 CAPTURES = sorted(DATA.glob("2026-12-08_e07_current_*/*_pin_voltage.csv"))
 
 
+def layout(text):
+    """Fold indentation and brace layout only for comparison. Keep USB literals exact."""
+    return re.sub(r'"(?:\\.|[^"\\])*"|\s+',
+                  lambda m: m[0] if m[0].startswith('"') else " ", text).strip()
+
+
+def test_guide_comparison_preserves_wire_text():
+    assert layout("for (i = 0;  i < n; ++i)\n  {") == layout("for (i = 0; i < n; ++i) {")
+    assert layout('"CURRENT_ADC,  seq=%lu"') != layout('"CURRENT_ADC, seq=%lu"')
+    assert layout('values[ADC_SLOT_PC0]') != layout('values[ADC_SLOT_PC1]')
+
+
 def prepare_copy(destination):
     shutil.copytree(CORE, destination)
     sections = re.split(r"^## [1-3]\. ", (HERE / "README.md").read_text(), flags=re.M)[1:]
@@ -35,7 +47,7 @@ def prepare_copy(destination):
         path = destination / "Src" / file
         source = path.read_text()
         if saved:
-            assert code in source, (file, start, "saved code differs from guide")
+            assert layout(code) in layout(source), (file, start, "saved code differs from guide")
         else:
             lines = source.splitlines(keepends=True)
             assert lines[start - 1].strip() in code and lines[end - 1].strip() in code
