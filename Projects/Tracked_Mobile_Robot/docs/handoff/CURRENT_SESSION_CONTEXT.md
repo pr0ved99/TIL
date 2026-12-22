@@ -1,10 +1,12 @@
 # Current Session Context
 
-## 12/22 · C-20 STM32 전압 전환 기록 · 사용자 빌드 확인
+## 12/22 · C-21 USB 단독 기동 전압 판정 확인
 
-[C-20 함수별 교체 코드](../../03_Firmware/tests/k1_voltage_c20/README.md)　사용자가 STM32 [main.c](../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L480-L511) 네 곳을 직접 입력하고 중복된 함수 선언을 제거했다. [PC 판독기](../../04_PC_Serial_Control/tools/check_k1_events.py)는 전체 USB 기록에서 K1_STATE를 같은 기동과 순번의 ADC 판정에 대조한다. 실제 저장본으로 PC 검사 59건 통과. C-19의 Debug 기동 이후 2,274건에서 전환 18건을 재현했다. [C-20 빌드](../progress/2026-12-22_progress.md#c20-build)에서 정상 전환과 측정 중단 시 전송하는 두 호출을 확인했다. 실물 전송은 별도로 판정한다.
+[C-21 원본과 대조 결과](../verification/51_RevA3_First_Board_Inspection_ko.md#c21-usb)　사용자가 C-20 빌드를 Run으로 내려받고 다운로드 검증 성공·USB 분리·정지·이상 없음을 보고했다. Run 이후 ADC 350건은 100 ms 간격이며 STM32가 보낸 첫 판정과 양쪽 저전압 확정 두 줄이 PC 계산과 일치했다. J7은 첫 100건 평균 22.076 mV에서 마지막 100건 평균 15.957 mV로 낮아졌다. 과거 영점 비교는 J7 검토·J8 범위 이내다. 자이로 기동 오류 `first_int_timeout`은 남아 있다.
 
-**현재 배선**　MDD10A B+선은 와고 쪽 끝만 분리·절연했다. 와고에는 K1 87번과 후단 퓨즈선만 남아 있다. F1 10 A·F2 1 A·감지선별 1 A, J7·J8 연결 상태다. 사용자가 궤도 정지와 종료를 보고했고 C-19 뒤 19시 49분에 PC에서 디버거 종료와 USB 분리를 확인했다.
+[C-20 함수별 교체 코드](../../03_Firmware/tests/k1_voltage_c20/README.md)　사용자가 STM32 [main.c](../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L480-L511) 네 곳을 직접 입력하고 중복된 함수 선언을 제거했다. [PC 판독기](../../04_PC_Serial_Control/tools/check_k1_events.py)는 전체 USB 기록에서 K1_STATE를 같은 기동과 순번의 ADC 판정에 대조한다. 실제 저장본으로 PC 검사 59건 통과. C-19의 Debug 기동 이후 2,274건에서 전환 18건을 재현했다. [C-20 빌드](../progress/2026-12-22_progress.md#c20-build)에서 정상 전환과 측정 중단 시 전송하는 두 호출을 확인했다. USB 단독 기동에서 첫 두 메시지를 확인했다.
+
+**현재 배선**　MDD10A B+선은 와고 쪽 끝만 분리·절연했다. 와고에는 K1 87번과 후단 퓨즈선만 남아 있다. F1 10 A·F2 1 A·감지선별 1 A, J7·J8 연결 상태다. C-21 종료 후 USB와 배터리는 분리 상태다.
 
 [C-19 전압 전환과 원본](../verification/51_RevA3_First_Board_Inspection_ko.md#c19-transition)　사용자 화면의 `K1_J7_ONLY → K1_BOTH_HIGH → K1_J7_ONLY`와 USB 원시값 재생 순서가 일치했다. 양쪽 높음 평균 J7 12.622103 V·J8 12.622263 V, H1 계기 표시는 릴레이 작동 중 12.62 V, S0 잠금 후 0.0 mV였다. Debug 기동 후 ADC 2,274건의 PC 재생에서 C와 Python이 일치했다. J8이 10 V 이상인 구간은 약 8.8초로 계획한 5초를 초과했다.
 
@@ -18,7 +20,7 @@
 
 [C-18 USB 단독 결과와 원본](../verification/51_RevA3_First_Board_Inspection_ko.md#c18-debug)　사용자가 Debug에서 `K1_BOTH_LOW` 유지를 보고했다. ADC 356건이 모두 유효했고 보드 시각 간격은 모두 100 ms다. 전단 평균 13.649 mV·후단 평균 9.065 mV로 두 채널 모두 과거 영점 범위 안이다.
 
-**다음**　C-21에서 STM32 다운로드 후 USB 단독으로 첫 판정과 양쪽 저전압 전환을 확인한다. C-19를 반복하지 않는다. 모터 B+선은 분리·절연 상태로 유지한다. 버튼 조작 시각과 비상정지 지연은 별도 측정이 필요하다.
+**다음**　릴레이 작동 중 전단만 높음·양쪽 높음 전환을 STM32가 USB로 전송하는지 확인하는 절차를 정한다. C-19의 원시값 재생과 구분한다. 모터 B+선은 분리·절연 상태로 유지한다. 버튼 조작 시각과 비상정지 지연은 별도 측정이 필요하다.
 
 [C-14 결과와 원본](../verification/51_RevA3_First_Board_Inspection_ko.md#c14-result)　음극 바 기준 양극 바 7.4 mV, B+ 0.472 V로 계획한 5.0 mV를 넘었다. 340건 중 전단 1건·후단 198건이 과거 범위를 벗어났다. 마지막 100건은 두 채널 모두 범위 안이며 전단 평균 14.077 mV·후단 평균 10.649 mV다. 영점 복귀를 확인했고 전체 일치 판정은 보류했다. 사용자는 J7·J8 연결 유지와 USB 분리를 확인했다.
 

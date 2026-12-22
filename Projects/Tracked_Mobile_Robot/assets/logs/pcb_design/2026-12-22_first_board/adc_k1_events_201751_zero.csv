@@ -1,0 +1,3 @@
+source,channel,blocks,status,ref_min_mv,ref_max_mv,min_mv,mean_mv,max_mv,outside_blocks,first_outside_seq,window_min_mv,window_max_mv
+adc_k1_events_201751.log,j7,350,review_mean,9.540000,18.021000,12.896000,18.542,26.500000,174,1,15.9565000,22.07574000
+adc_k1_events_201751.log,j8,350,within_history,7.655000,11.837000,7.832000,9.467,11.366000,0,,9.38598000,9.53773000

@@ -1495,6 +1495,43 @@ cd assets/logs/pcb_design/2026-12-22_first_board
 python3 -B summarize_k1_window.py adc_k1_transition_194457.log 1144 1230
 ```
 
+<a id="c21-usb"></a>
+### C-21 · USB 단독 기동에서 STM32 전압 판정과 PC 계산 대조
+
+**결과**　STM32가 첫 판정과 양쪽 저전압 확정을 각각 한 번씩 전송했다. [PC 판독기](../../04_PC_Serial_Control/tools/check_k1_events.py)가 같은 기동의 ADC 350건으로 계산한 순번·보드 시각·상태·사유·전압과 두 줄이 모두 일치했다. 전단 영점은 과거 기록과 차이가 있어 별도 검토 대상으로 남긴다.
+
+**시험 조건**　사용자가 [C-20 빌드](../progress/2026-12-22_progress.md#c20-build)를 CubeIDE Run으로 내려받고 다운로드 검증 성공을 보고했다. C-19 종료 배선을 유지하고 NUCLEO와 쉴드를 차체 메인 기판 밖에 둔 채 J7·J8과 ST-LINK USB만 사용했다. LiPo와 외부 전원은 분리하고 MDD10A B+선의 와고 쪽 끝은 분리·절연한 조건이다.
+
+| ADC 순번 | 보드 시각 | K1_STATE | 사유 | J7 전단 | J8 후단 |
+|---:|---:|---|---|---:|---:|
+| 1 | 603 ms | `PENDING` | `BOTH_LOW` | 24.497 mV | 9.952 mV |
+| 2 | 703 ms | `BOTH_LOW` | `-` | 25.851 mV | 8.303 mV |
+
+3~350번은 PC 재생에서 양쪽 저전압을 유지했고 STM32는 같은 상태를 다시 보내지 않았다. 전체 349개 보드 시각 간격은 모두 100 ms이고 PC 수신 간격은 99~101 ms다. Run 이후 20시 18분 00.436초부터 35.342초까지 수신했다. 같은 구간에 ENC 350건의 TIM3·TIM5는 모두 0이었고 TEMP_AVG는 35건이었다. 사용자는 궤도 정지·USB 분리·이상 없음을 보고했다.
+
+**영점 비교**　아래는 보드 1호의 VREFINT_CAL 1508과 공칭 분압비를 적용한 입력 환산값이다. [비교 도구](../../assets/logs/pcb_design/2026-12-22_first_board/compare_k1_zero.py)는 C-10~12에서 전원을 넣기 전 관찰한 범위와 100건씩 이동하며 구한 평균을 비교한다.
+
+| 채널 | 과거 범위 (mV) | 이번 최솟값 / 평균 / 최댓값 (mV) | 과거 범위 밖 | 비교 결과 |
+|---|---:|---:|---:|---|
+| J7 | 9.540~18.021 | 12.896 / 18.542 / 26.500 | 174 / 350 | `review_mean` |
+| J8 | 7.655~11.837 | 7.832 / 9.467 / 11.366 | 0 / 350 | `within_history` |
+
+J7은 첫 100건 평균 22.076 mV에서 마지막 100건 평균 15.957 mV로 낮아졌다. 마지막 100건 중에도 7건은 과거 상한을 넘었다. 두 채널 모두 [저전압 진입 기준](../../03_Firmware/stm32_uart_mvp/Core/Src/k1_voltage.c) 50 mV 이내였다. 이 기록만으로 J7 영점 차이의 원인이나 ADC 절대 오차를 확정할 수 없다. 판정 기준은 변경하지 않았다.
+
+![C-21 전단과 후단의 100 ms 측정값 및 1초 평균](../../assets/logs/pcb_design/2026-12-22_first_board/adc_k1_events_201751.png)
+
+**검증 범위**　이번에는 USB 단독 기동 시의 두 줄만 확인했다. 릴레이 작동 중 전압 전환과 오류 발생 시의 전송, 실제 접점 동작 및 구동 허용은 검증하지 않았다. 기동 때 자이로가 `first_int_timeout`을 보고했다. 자이로 데이터는 전압 대조에 사용하지 않았다.
+
+[USB 원본](../../assets/logs/pcb_design/2026-12-22_first_board/adc_k1_events_201751.bin) · [PC 수신 시각](../../assets/logs/pcb_design/2026-12-22_first_board/adc_k1_events_201751.time) · [Run 이후 ADC](../../assets/logs/pcb_design/2026-12-22_first_board/adc_k1_events_201751.log) · [전환 CSV](../../assets/logs/pcb_design/2026-12-22_first_board/adc_k1_events_201751.csv) · [영점 비교 CSV](../../assets/logs/pcb_design/2026-12-22_first_board/adc_k1_events_201751_zero.csv)
+
+원본 73,366바이트와 시각 파일에는 Run 전 ADC 38건도 들어 있다. 아래 명령은 프로젝트 루트에서 Bash로 실행한다. 원본 82행부터 새 기동을 읽어 전환 CSV의 행 번호를 매긴다. 전환 확인은 종료 코드 0, 영점 비교는 J7의 `review_mean`으로 종료 코드 1을 반환한다.
+
+```bash
+capture=assets/logs/pcb_design/2026-12-22_first_board/adc_k1_events_201751
+python3 -B 04_PC_Serial_Control/tools/check_k1_events.py <(tail -n +82 "$capture.bin") --vrefint-cal 1508
+python3 -B assets/logs/pcb_design/2026-12-22_first_board/compare_k1_zero.py "$capture.log"
+```
+
 ## 작업 전 실물 준비 기록
 
 | 품목 | 대조할 내용 | 현물 확인일·수량 / 미도착품·대체 가능 단계 |
