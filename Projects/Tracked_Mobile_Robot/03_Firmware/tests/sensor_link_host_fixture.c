@@ -86,7 +86,11 @@ HAL_StatusTypeDef HAL_UART_Transmit_IT(UART_HandleTypeDef *u, const uint8_t *p, 
     } else {
         assert(u == &huart1 && strlen(uart) + n < sizeof uart);
         strncat(uart, (const char *)p, n);
-        HAL_UART_TxCpltCallback(u);
+        if (CASE("uart_busy")) {
+            u->busy = 1;
+        } else {
+            HAL_UART_TxCpltCallback(u);
+        }
     }
     return HAL_OK;
 }
@@ -119,7 +123,13 @@ HAL_StatusTypeDef HAL_I2C_Master_Receive_IT(I2C_HandleTypeDef *i, unsigned addr,
 #include "motor_output.c"
 #include "encoder_speed.c"
 #include "uart_mvp_protocol.c"
+#if TMR_K1_RUNTIME_ENABLED
+#include "mock_adc.h"
+#endif
 #include "functions.inc"
+#if TMR_K1_RUNTIME_ENABLED
+#include "cases.inc"
+#endif
 
 static void feed(const char *line)
 {
@@ -131,6 +141,10 @@ static void feed(const char *line)
 
 static void progress(void)
 {
+    if (huart1.busy && step % 9U == 0U) {
+        huart1.busy = 0;
+        HAL_UART_TxCpltCallback(&huart1);
+    }
     if (huart2.busy) {
         assert(!memcmp(saved, outgoing, tx_size));
         if (step == tx_done) {
@@ -164,10 +178,19 @@ int main(int argc, char **argv)
     assert(argc == 2);
     scenario = argv[1];
     ms = CASE("wrap") ? UINT32_MAX - 1U : 100U;
+#if TMR_K1_RUNTIME_ENABLED
+    if (CASE("replay")) assert(scanf("%u", &ms) == 1);
+#endif
     estop = CASE("estop");
     #include "start.inc"
     assert(rx != NULL);
     running = 1;
+#if TMR_K1_RUNTIME_ENABLED
+    if (CASE("replay")) {
+        replay_capture();
+        return 0;
+    }
+#endif
     no_packet = CASE("silent");
     for (step = 0; step < 1250; ++step, ++ms) {
         progress();
@@ -180,6 +203,17 @@ int main(int argc, char **argv)
         if (step == 30) { --htim3.counter; htim5.counter += 2; }
         if (step == 250 && CASE("delayed")) ms += 20;
         if (step == 1100) feed("PING,seq=17\n");
+#if TMR_K1_RUNTIME_ENABLED
+        adc_progress();
+        /* Try motion again with stable voltages or a latched acquisition fault. */
+        if (step == 620) {
+            if (CASE("both_high")) assert(s_k1_voltage.state == K1_BOTH_HIGH);
+            feed("ARM,seq=18\n");
+        }
+        if (step == 640) feed("CMD,seq=19,vx_mmps=100,w_mradps=0,timeout_ms=300\n");
+        if (CASE("both_high") && step == 700) estop = 1;
+        if (CASE("both_high") && step == 720) feed("ARM,seq=20\n");
+#endif
         #include "step.inc"
         assert(s_state == (estop ? ROBOT_FAULT : ROBOT_DISARMED));
         assert(!s_has_accepted_cmd && !s_encoder_arm_valid && !s_tx_fault);
@@ -189,13 +223,13 @@ int main(int argc, char **argv)
     assert(strstr(uart, "ERR,seq=13,type=ARM,") && strstr(uart, "ERR,seq=14,type=CMD,"));
     assert(strstr(uart, "ERR,seq=15,type=ESTOP_RESET,code=SENSOR_LINK_ONLY,"));
     assert(strstr(uart, "ERR,seq=16,type=CMD,") && strstr(uart, "PONG,seq=17,"));
-    assert(strstr(uart, estop ? "type=ARM,code=ESTOP_LATCHED" : "type=ARM,code=SENSOR_LINK_ONLY"));
+    assert(strstr(uart, CASE("estop") ? "type=ARM,code=ESTOP_LATCHED" : "type=ARM,code=SENSOR_LINK_ONLY"));
     assert(strstr(uart, "left_count=1,right_count=2,") && strstr(uart, "encoder_valid=1,"));
     assert(strstr(uart, "left_pwm=0,right_pwm=0,"));
     assert(strstr(usb, "ENC,seq=12,t_ms=") && strstr(usb, "tim3=32767,tim5=2147483650\r\n"));
     assert(strstr(usb, "usb_err=0\r\n"));
-    assert(link_poll_max_ms == (CASE("delayed") ? 21 : 1));
-    assert(link_enc_max_ms == (CASE("delayed") ? 25 : 5));
+    assert(link_poll_max_ms == (CASE("delayed") ? 21 : CASE("late_first") ? 201 : 1));
+    assert(link_enc_max_ms == (CASE("delayed") ? 25 : CASE("late_first") ? 205 : 5));
     const char *failure = CASE("timeout") ? "read_timeout" : CASE("oversize") ? "packet_size" :
         CASE("silent") ? "no_report_1s" : CASE("bus_error") ? "i2c_error" :
         CASE("mismatch") ? "header_mismatch" : CASE("boot_fail") ? "first_read_fail" : NULL;
@@ -209,6 +243,9 @@ int main(int argc, char **argv)
         assert(link_gyro_count == (CASE("multi") ? 26 : 13));
         if (CASE("multi")) assert(strstr(usb, "seq=8,x_mrad_s="));
     }
+#if TMR_K1_RUNTIME_ENABLED
+    check_adc();
+#endif
     printf("PASS sensor link PC mock %s\n", scenario);
     return 0;
 }

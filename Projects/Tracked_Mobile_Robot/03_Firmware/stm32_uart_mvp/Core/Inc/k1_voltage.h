@@ -4,7 +4,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/* RevA.3 ADC banch only. No relay, arming or drive decisions. */
+/* Shared by the ADC bench and the inhibited sensor link. */
+enum { K1_BLOCK_TIMEOUT_MS = 300U };
+
+/* Observation only. No relay, arming or drive decisions. */
 typedef enum {
     K1_PENDING, K1_BOTH_LOW, K1_J7_ONLY, K1_BOTH_HIGH,
     K1_UNRESOLVED, K1_REVIEW, K1_OUT_OF_RANGE, K1_INVALID, K1_STALE

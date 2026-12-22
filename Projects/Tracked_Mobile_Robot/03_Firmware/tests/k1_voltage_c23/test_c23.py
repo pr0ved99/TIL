@@ -66,21 +66,18 @@ def test_reading_the_clock_one_ms_late_changes_the_verdict():
 
 
 def test_inhibited_sensor_link_before_integration(tmp_path):
-    """Use only a temporary profile. The installed ADC bench stays as-is."""
+    """Use only a temporary profile. Keep the saved board configuration intact."""
     core = tmp_path / "Core"
     shutil.copytree(TESTS.parent / "stm32_uart_mvp/Core", core)
-    for path, switches in (
-        (core / "Src/main.c", {"TMR_ADC_BENCH_ENABLED": 0}),
-        (core / "Inc/main.h", {"TMR_SENSOR_LINK_BENCH_ENABLED": 1,
-                              "TMR_DUTY_BENCH_ENABLED": 0,
-                              "TMR_GYRO_STREAM_ENABLED": 1,
-                              "TMR_LINK_DIAGNOSTICS_ENABLED": 1}),
-    ):
-        text = path.read_text(encoding="utf-8")
-        for switch, value in switches.items():
-            text, count = re.subn(rf"^(#define[ \t]+{switch}[ \t]+)[01]U\b",
-                                  rf"\g<1>{value}U", text, flags=re.M)
-            assert count == 1, switch
-        path.write_text(text, encoding="utf-8")
+    header = core / "Inc/main.h"
+    switches = {"TMR_K1_RUNTIME_ENABLED": 0, "TMR_ADC_BENCH_ENABLED": 0,
+                "TMR_SENSOR_LINK_BENCH_ENABLED": 1, "TMR_DUTY_BENCH_ENABLED": 0,
+                "TMR_GYRO_STREAM_ENABLED": 1, "TMR_LINK_DIAGNOSTICS_ENABLED": 1}
+    text = header.read_text(encoding="utf-8")
+    for switch, value in switches.items():
+        text, count = re.subn(rf"^(#define[ \t]+{switch}[ \t]+)[01]U\b",
+                              rf"\g<1>{value}U", text, flags=re.M)
+        assert count == 1, switch
+    header.write_text(text, encoding="utf-8")
     subprocess.run([sys.executable, "-B", TESTS / "test_sensor_link_bench.py",
                     "--core", core], check=True, timeout=90)

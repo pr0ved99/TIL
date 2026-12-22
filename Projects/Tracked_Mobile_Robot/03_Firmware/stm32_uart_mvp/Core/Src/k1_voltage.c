@@ -6,7 +6,7 @@ enum {
     LOW_ENTER_UV = 50000, LOW_EXIT_UV = 60000,
     HIGH_ENTER_UV = 10000000, INPUT_MAX_UV = 16000000,
     MAX_PAIR_GAP_UV = 100000, MAX_STEP_UV = 100000,
-    PERIOD_MS = 100, TIMEOUT_MS = 300
+    PERIOD_MS = 100
 };
 
 /* Round to nearest, ties to even matching the six-place PC export. */
@@ -94,7 +94,7 @@ static void observe(k1_voltage_monitor_t *m, k1_voltage_report_t *r)
     m->candidate = K1_PENDING;
     if (m->have_time) {
         uint32_t dt = r->board_ms - m->last.board_ms;
-        if (dt >= TIMEOUT_MS && dt < 0x80000000U) {
+        if (dt >= K1_BLOCK_TIMEOUT_MS && dt < 0x80000000U) {
             r->state = K1_STALE;
             r->reason = "block_timeout";
             return;

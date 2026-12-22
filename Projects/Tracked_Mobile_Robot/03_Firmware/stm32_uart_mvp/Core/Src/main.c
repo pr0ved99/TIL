@@ -41,12 +41,15 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-#define TMR_ADC_BENCH_ENABLED               1U
 /* Output-shaft count, calibrated with STM32 quadrature x4 decoding. */
 #define ENCODER_COUNTS_PER_OUTPUT_REV       1560U
 #define MOTOR_OUTPUT_PIN_TEST_ENABLED       0U
 #define MOTOR_FAULT_INJECTION_TEST_ENABLED  0U
 
+_Static_assert(TMR_ADC_BENCH_ENABLED == 0U || TMR_ADC_BENCH_ENABLED == 1U,
+               "Invalid ADC bench setting");
+_Static_assert(TMR_K1_RUNTIME_ENABLED == 0U || TMR_K1_RUNTIME_ENABLED == 1U,
+               "Invalid K1 runtime setting");
 _Static_assert(TMR_DUTY_BENCH_ENABLED == 0U || TMR_DUTY_BENCH_ENABLED == 1U,
                "invalid duty bench setting");
 _Static_assert(TMR_SENSOR_LINK_BENCH_ENABLED == 0U || TMR_SENSOR_LINK_BENCH_ENABLED == 1U,
@@ -59,6 +62,11 @@ _Static_assert(TMR_LINK_DIAGNOSTICS_ENABLED == 0U || TMR_LINK_DIAGNOSTICS_ENABLE
 #if (TMR_DUTY_BENCH_ENABLED || TMR_SENSOR_LINK_BENCH_ENABLED || TMR_GYRO_STREAM_ENABLED || TMR_LINK_DIAGNOSTICS_ENABLED) && \
     (TMR_ADC_BENCH_ENABLED || MOTOR_OUTPUT_PIN_TEST_ENABLED || MOTOR_FAULT_INJECTION_TEST_ENABLED)
 #error "Sensor link requires ADC and motor test off"
+#endif
+
+#if TMR_K1_RUNTIME_ENABLED && (!TMR_SENSOR_LINK_BENCH_ENABLED || TMR_DUTY_BENCH_ENABLED || \
+                              !TMR_GYRO_STREAM_ENABLED || !TMR_LINK_DIAGNOSTICS_ENABLED)
+#error "K1 runtime requires inhibited sensor link, gyro and diagnostics without duty tests"
 #endif
 
 #define MOTOR_OUTPUT_PIN_TEST_DUTY_PERMILLE 100U
@@ -79,7 +87,7 @@ _Static_assert(TMR_LINK_DIAGNOSTICS_ENABLED == 0U || TMR_LINK_DIAGNOSTICS_ENABLE
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-#if TMR_ADC_BENCH_ENABLED
+#if TMR_ADC_BENCH_ENABLED || TMR_K1_RUNTIME_ENABLED
 #include "stm32f4xx_ll_adc.h"
 #include "k1_voltage.h"
 
@@ -127,6 +135,9 @@ static void motor_output_pin_test_process(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+#if TMR_K1_RUNTIME_ENABLED
+#include "k1_runtime.inc"
+#endif
 static bool encoder_speed_self_test_case(
   encoder_counter_width_t counter_width,
   uint32_t previous_raw,
@@ -1023,7 +1034,7 @@ int main(void)
     }
 
     if (block == last_block) {
-      if (now_ms - last_ms >= 300U) {
+      if (now_ms - last_ms >= K1_BLOCK_TIMEOUT_MS) {
         fault = "block_timeout";
         break;
       }
@@ -1259,6 +1270,9 @@ int main(void)
 #endif
   uart_mvp_init(&huart1);
   uart_mvp_start_rx();
+#if TMR_K1_RUNTIME_ENABLED
+  k1_service_start();
+#endif
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -1276,6 +1290,9 @@ int main(void)
     uart_mvp_process();
 #if TMR_GYRO_STREAM_ENABLED
     link_sensor_process(&gyro_last_report_ms);
+#endif
+#if TMR_K1_RUNTIME_ENABLED
+    k1_service_poll();
 #endif
 #if TMR_LINK_DIAGNOSTICS_ENABLED
     link_diagnostics_process();
@@ -1332,19 +1349,28 @@ void SystemClock_Config(void)
 }
 
 /* USER CODE BEGIN 4 */
-#if TMR_ADC_BENCH_ENABLED
-void HAL_ADC_ConvHalfCpltCallback(ADC_HandleTypeDef *hadc)
+#if TMR_ADC_BENCH_ENABLED || TMR_K1_RUNTIME_ENABLED
+static void adc_block_complete(ADC_HandleTypeDef *hadc, uint32_t half)
 {
   if (hadc == &hadc1 && (hadc->DMA_Handle->Instance->CR & DMA_SxCR_EN) != 0U) {
+#if TMR_K1_RUNTIME_ENABLED
+    s_k1_irq_ms = HAL_GetTick();
+    s_k1_irq_half = half;
+#else
+    (void)half;
+#endif
     ++s_adc_dma_completed_blocks;
   }
 }
 
+void HAL_ADC_ConvHalfCpltCallback(ADC_HandleTypeDef *hadc)
+{
+  adc_block_complete(hadc, 0U);
+}
+
 void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc)
 {
-  if (hadc == &hadc1 && (hadc->DMA_Handle->Instance->CR & DMA_SxCR_EN) != 0U) {
-    ++s_adc_dma_completed_blocks;
-  }
+  adc_block_complete(hadc, 1U);
 }
 #endif
 

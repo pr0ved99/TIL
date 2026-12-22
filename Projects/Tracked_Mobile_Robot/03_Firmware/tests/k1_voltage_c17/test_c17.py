@@ -54,7 +54,7 @@ def source(tmp_path_factory):
 
 def test_cube_headers_and_main_syntax(source):
     args = ["gcc", "-std=gnu11", "-fsyntax-only", "-Wall", "-Werror",
-            "-DUSE_HAL_DRIVER", "-DSTM32F446xx", "-I", STM / "Core/Inc"]
+            "-DUSE_HAL_DRIVER", "-DSTM32F446xx", "-I", STM / "Core/Inc", "-I", STM / "Core/Src"]
     for folder in ("STM32F4xx_HAL_Driver/Inc", "STM32F4xx_HAL_Driver/Inc/Legacy",
                    "CMSIS/Device/ST/STM32F4xx/Include", "CMSIS/Include"):
         args += ["-isystem", STM / "Drivers" / folder]

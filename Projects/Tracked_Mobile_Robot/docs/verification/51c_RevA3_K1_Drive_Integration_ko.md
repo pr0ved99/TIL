@@ -2,17 +2,19 @@
 
 2026-12-22 · 대상은 RevA.3 1호와 STM32 C-20 소스다. C-23에서는 저장된 기록과 PC 모의 실행으로 설계를 검토했다. 보드에는 C-21에서 내려받은 전압 시험용 펌웨어가 남아 있다.
 
+[C-24 구현과 PC 검사 결과](../../03_Firmware/tests/k1_voltage_c24/README.md)에서 현재 소스의 설정을 확인할 수 있다.
+
 **결정**　C-24에서는 모터 출력을 막은 채 기존 주행 루프를 실행하고, STM32가 100 ms마다 J7 전단과 J8 후단의 전압을 계산해 메모리에 보관한다. ESP32 전송과 화면 표시는 C-25로 분리한다. 구동 허가, 비상정지, PI, 출발 듀티에는 전압 판정을 연결하지 않는다.
 
-## 현재 코드에서 두 기능이 만나는 곳
+## C-23 시점에 두 기능이 만나는 곳
 
-| 위치 | 현재 역할과 통합 시 주의점 |
+| 위치 | 당시 역할과 통합 시 주의점 |
 |---|---|
-| [main.c의 모드 검사](../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L44)와 [main.h](../../03_Firmware/stm32_uart_mvp/Core/Inc/main.h#L89) | 현재 `TMR_ADC_BENCH_ENABLED=1`이다. 센서 링크·듀티·자이로 스트림·USB 링크 진단은 모두 0이다. 기존 전용 모드와 링크 모드를 동시에 선택하면 컴파일 오류가 난다. 이 검사를 유지한다. |
-| [전압 전용 루프](../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L999) | ADC1의 DMA와 TIM2를 시작하고 다음 블록을 기다린다. 정상일 때 여기서 계속 실행하고, 오류 때는 측정을 중단하고 `Error_Handler()`로 간다. 아래쪽 주행 루프에 도달하지 않는다. |
+| [main.c의 모드 검사](../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L49)와 [main.h](../../03_Firmware/stm32_uart_mvp/Core/Inc/main.h#L89) | C-20에서는 `TMR_ADC_BENCH_ENABLED=1`이다. 센서 링크·듀티·자이로 스트림·USB 링크 진단은 모두 0이다. 기존 전용 모드와 링크 모드를 동시에 선택하면 컴파일 오류가 난다. 이 검사를 유지한다. |
+| [전압 전용 루프](../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L1010) | ADC1의 DMA와 TIM2를 시작하고 다음 블록을 기다린다. 정상일 때 여기서 계속 실행하고, 오류 때는 측정을 중단하고 `Error_Handler()`로 간다. 아래쪽 주행 루프에 도달하지 않는다. |
 | [전압 계산과 상태 판정](../../03_Firmware/stm32_uart_mvp/Core/Src/k1_voltage.c#L92) | `k1_voltage_update()`는 ADC 평균과 보드 교정값으로 두 전압과 판정 사유를 만든다. 하드웨어 제어와 분리되어 있어 그대로 재사용한다. [C-16 판정 기준](51b_RevA3_K1_Voltage_State_ko.md)을 유지한다. |
-| [출력·엔코더 초기화](../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L1183)와 [주행 루프](../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L1266) | 센서 링크 전용 모드에서는 PWM 초기화를 건너뛰고 출력을 정지한다. 엔코더, 명령 처리, 자이로, USB 진단은 계속 돈다. [명령 처리부](../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2076)는 PING과 DISARM만 통과시킨다. |
-| [USB 진단](../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L739) | `link_diagnostics_process()`가 USART2의 송신 가능 여부를 확인하고 인터럽트 방식으로 보낸다. C-24는 이 송신 버퍼를 공유하거나 새 송신자를 추가하지 않는다. |
+| [출력·엔코더 초기화](../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L1194)와 [주행 루프](../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L1280) | 센서 링크 전용 모드에서는 PWM 초기화를 건너뛰고 출력을 정지한다. 엔코더, 명령 처리, 자이로, USB 진단은 계속 돈다. [명령 처리부](../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2076)는 PING과 DISARM만 통과시킨다. |
+| [USB 진단](../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L753) | `link_diagnostics_process()`가 USART2의 송신 가능 여부를 확인하고 인터럽트 방식으로 보낸다. C-24는 이 송신 버퍼를 공유하거나 새 송신자를 추가하지 않는다. |
 
 ## 주행 루프에 전용 로그를 그대로 넣으면 생기는 문제
 
@@ -32,7 +34,7 @@
 
 1. **모드 선택**　신규 `TMR_K1_RUNTIME_ENABLED`는 기본 0으로 제안한다. 첫 통합판에서만 1로 두고 센서 링크·자이로·링크 진단을 켠다. ADC 전용 모드, 듀티 시험, 출력 핀 시험, 고장 주입은 끈다. 이 조합을 벗어난 런타임 활성화는 컴파일 단계에서 거부한다. 전용 모드는 기존 C-20 기록을 다시 만들 수 있게 유지한다.
 2. **수집 시작**　[7채널 순서와 200스캔 단위](50_ADC_DMA_7_Channel_Bench_2026-11-27_ko.md)를 유지한다. TIM2가 500 µs마다 ADC1을 트리거하고 DMA2 Stream0이 두 절반에 번갈아 쓴다. 버퍼는 2 × 1,400 × 2 = 5,600바이트 한 개다. 기존 초기화와 자가검사가 끝난 뒤 `k1_voltage_begin()` → [ADC DMA 시작](https://github.com/STMicroelectronics/stm32f4xx-hal-driver/blob/master/Src/stm32f4xx_hal_adc.c) → TIM2 시작 순서로 한 번만 실행한다. TIM3·TIM5 엔코더 초기화와 I2C 인터럽트 처리는 기존 링크 코드가 맡는다.
-3. **완료 통지**　[기존 DMA 콜백 두 개](../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L1335)를 재사용한다. 런타임에서는 ADC1과 DMA 활성 상태를 확인하고 완료 순번·버퍼 절반·콜백 진입 시각만 남긴다. 인터럽트 안에서 평균 계산과 문자열 생성, 전송은 하지 않는다.
+3. **완료 통지**　[기존 DMA 콜백 두 개](../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L1353)를 재사용한다. 런타임에서는 ADC1과 DMA 활성 상태를 확인하고 완료 순번·버퍼 절반·콜백 진입 시각만 남긴다. 인터럽트 안에서 평균 계산과 문자열 생성, 전송은 하지 않는다.
 4. **제어 먼저 실행**　반복문에서 기존 엔코더 갱신 → 간격 기록 → `uart_mvp_process()` → 자이로 처리를 유지한다. 이어서 새 `k1_service_poll()`을 한 번 호출하고 기존 USB 진단으로 넘어간다. 매번 최대 한 블록만 다룬다. 새 데이터가 없으면 오류와 시간 초과만 점검하고 즉시 복귀한다.
 5. **판정과 공개**　완료 정보 세 항목을 짧은 임계 구역에서 함께 복사하고 인터럽트를 바로 복원한다. 합산 전후에 순번과 DMA 쓰기 위치를 확인한다. 완료된 절반에서 PA4·VREFINT·PB0을 각각 `(합계 × 100 + 100) / 200`으로 계산한다. 보드의 `VREFINT_CAL_ADDR` 값을 사용해 `k1_voltage_update()`를 호출한다. 메인 루프만 `s_k1_voltage`를 갱신한다. 전압이 일정해도 매 블록의 순번과 시각을 갱신한다.
 

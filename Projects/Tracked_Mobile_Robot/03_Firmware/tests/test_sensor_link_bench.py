@@ -1,5 +1,6 @@
 """Run the STM32 sensor-link bench's saved user sections and UART code on the PC."""
 import argparse
+from contextlib import contextmanager
 import hashlib
 import shutil
 from pathlib import Path
@@ -71,13 +72,18 @@ def main():
         run(core, args.cc)
 
 
-def run(core, cc):
+BASE_CASES = ("normal", "busy", "timeout", "bus_error", "oversize", "mismatch",
+              "silent", "boot_fail", "wrap", "delayed", "estop", "multi")
+
+
+@contextmanager
+def native_fixture(core, cc):
     source = (core / "Src/main.c").read_text(encoding="utf-8")
     header = (core / "Inc/main.h").read_text(encoding="utf-8")
     assert re.search(r"^#define\s+TMR_SENSOR_LINK_BENCH_ENABLED\s+1U\s*$", header, re.M)
     for name in ("TMR_ADC_BENCH_ENABLED", "MOTOR_OUTPUT_PIN_TEST_ENABLED",
                  "MOTOR_FAULT_INJECTION_TEST_ENABLED"):
-        assert re.search(rf"^#define\s+{name}\s+0U\s*$", source, re.M), name
+        assert re.search(rf"^#define\s+{name}\s+0U\s*$", source + "\n" + header, re.M), name
     protocol = (core / "Src/uart_mvp_protocol.c").read_text(encoding="utf-8")
     assert not re.search(r"^#define\s+UART_MVP_\w*TEST_ENABLED\s+[1-9]", protocol, re.M)
     for vector in ("I2C1_EV_IRQHandler", "I2C1_ER_IRQHandler"):
@@ -110,11 +116,22 @@ def run(core, cc):
             (root / (label + ".inc")).write_text(content, encoding="utf-8")
         binary = root / "pc-test"
         fixture = HERE / "sensor_link_host_fixture.c"
-        subprocess.run([cc, "-std=c11", "-Wall", "-Werror", "-I", str(root),
-                        str(fixture), "-o", str(binary)], check=True, timeout=20)
-        for case in ("normal", "busy", "timeout", "bus_error", "oversize", "mismatch",
-                     "silent", "boot_fail", "wrap", "delayed", "estop", "multi"):
-            subprocess.run([str(binary), case], check=True, timeout=5, cwd=root)
+        extra = []
+        if re.search(r"^#define\s+TMR_K1_RUNTIME_ENABLED\s+1U\b", header, re.M):
+            (root / "stm32f4xx_ll_adc.h").touch()
+            for path in ("Inc/k1_voltage.h", "Src/k1_runtime.inc"):
+                shutil.copyfile(core / path, root / Path(path).name)
+            extra = ["-I", HERE / "k1_voltage_c24", core / "Src/k1_voltage.c",
+                     "-fsanitize=undefined", "-fno-sanitize-recover=all"]
+        subprocess.run([cc, "-std=c11", "-Wall", "-Werror", "-I", root,
+                        fixture, *extra, "-o", binary], check=True, timeout=20)
+        yield binary
+
+
+def run(core, cc):
+    with native_fixture(core, cc) as binary:
+        for case in BASE_CASES:
+            subprocess.run([binary, case], check=True, timeout=5, cwd=binary.parent)
 
 
 if __name__ == "__main__":
