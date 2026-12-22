@@ -4,7 +4,7 @@
 
 **현재 배선**　MDD10A B+선은 와고 쪽 끝만 분리·절연했다. 와고에는 K1 87번과 후단 퓨즈선만 남아 있다. F1 10 A·F2 1 A·감지선별 1 A, J7·J8 연결 상태다. 사용자가 궤도 정지와 종료를 보고했고 C-19 뒤 19시 49분에 PC에서 디버거 종료와 USB 분리를 확인했다.
 
-[C-19 전압 전환과 원본](../verification/51_RevA3_First_Board_Inspection_ko.md#c19-transition)　사용자 화면의 `K1_J7_ONLY → K1_BOTH_HIGH → K1_J7_ONLY`와 USB 원시값 재생 순서가 일치했다. 양쪽 높음 평균 J7 12.622103 V·J8 12.622263 V, S0 잠금 후 H1 계기 0.0 mV. Debug 기동 후 ADC 2,274건의 PC 재생에서 C와 Python이 일치했다. J8이 10 V 이상인 구간은 약 8.8초로 계획한 5초를 초과했다.
+[C-19 전압 전환과 원본](../verification/51_RevA3_First_Board_Inspection_ko.md#c19-transition)　사용자 화면의 `K1_J7_ONLY → K1_BOTH_HIGH → K1_J7_ONLY`와 USB 원시값 재생 순서가 일치했다. 양쪽 높음 평균 J7 12.622103 V·J8 12.622263 V, H1 계기 표시는 릴레이 작동 중 12.62 V, S0 잠금 후 0.0 mV였다. Debug 기동 후 ADC 2,274건의 PC 재생에서 C와 Python이 일치했다. J8이 10 V 이상인 구간은 약 8.8초로 계획한 5초를 초과했다.
 
 [C-15 실측과 원본](../verification/51_RevA3_First_Board_Inspection_ko.md#c15-fused)　USB 수신 3,746건 유효, 간격 100 ms. 전단만 상승 → 두 채널 약 12.624 V → 후단 10.381 mV·전단 12.630 V 순서로 나타났다. H1은 계기 12.60 V, 후단 ADC 평균 12.624234 V였다. 두 퓨즈를 통한 전압 전달을 확인했다. 후단 상승 구간은 약 24.9초로 계획한 5초를 넘었다.
 
