@@ -1438,6 +1438,31 @@ python3 -B summarize_k1_window.py adc_k1_fused_113322.log 1871 2099
 
 기존 ADC 11,618건 중 이전에 정한 실차 안정 구간 1,974건이 모두 예상과 일치했다. C-15의 2110번에서 후단 전압이 9.552 V로 떨어지자 양쪽 높음 표시를 거뒀고 2112번에서 전단만 높음으로 확정했다. 이 시간 차이로 비상정지 지연을 판정하지 않는다. PC에서만 재생했고 C-14의 영점 대조 보류와 C-15 종료 배선을 유지했다. C-17에서는 STM32 벤치 진단 함수와 PC 결과를 비교할 계획이다.
 
+<a id="c18-debug"></a>
+### C-18 · USB 단독에서 STM32의 양쪽 저전압 표시 확인
+
+**결과**　사용자는 CubeIDE에서 Run 후 Debug를 실행해 `main()`의 `HAL_Init()`에서 멈췄다고 보고했다. 이어서 실행한 뒤 Live Expressions의 `s_k1_voltage.state`가 `K1_BOTH_LOW`로 유지됐다고 보고했다. USB 원시값에서 계산한 전압 상태와 일치했다. 같은 순번의 디버거 숫자나 캡처는 없어 개별 µV 값의 일치는 보류한다.
+
+**조건**　[C-15 종료 배선](#c15-fused)에서 MDD10A B+선의 와고 쪽 끝을 분리·절연한 채, S0 잠금·S1 OFF·배터리와 외부 전원 분리·ST-LINK USB 단독 조건으로 안내했다. PC는 [C-17 빌드](../progress/2026-12-22_progress.md#c17-build)와 같은 ELF 해시를 확인했고 직렬 포트는 수신 전용으로 열었다. MCU 플래시를 읽어 설치본과 대조한 기록은 없다.
+
+| 채널 | 최소 | 평균 | 최대 | C-10~12 영점 범위 밖 |
+| --- | ---: | ---: | ---: | ---: |
+| 전단 J7 | 11.071 mV | 13.649 mV | 16.077 mV | 0 / 356 |
+| 후단 J8 | 7.655 mV | 9.065 mV | 10.365 mV | 0 / 356 |
+
+**시간과 신호**　PC는 19시 33분 44.655초부터 19시 34분 20.141초까지 ADC 1~356번을 수신했다. 보드 시각 603~36,103 ms에서 355개 간격은 모두 100 ms였다. PC 수신 간격은 98~101 ms였다. 모든 ADC 블록이 유효했고 같은 순번의 엔코더 기록 356건에서 TIM3와 TIM5는 0이었다. 온도 평균 기록은 35건이다. 자이로의 `first_int_timeout`은 별도 기동 기록이며 이번 시험에서 자이로 기능은 평가하지 않았다.
+
+**대조**　[PC 판정기](../../04_PC_Serial_Control/tools/k1_voltage.py)와 [STM32의 C 코드](../../03_Firmware/stm32_uart_mvp/Core/Src/k1_voltage.c)를 PC에서 같은 원시 기록으로 재생했다. 356건의 전압·상태·이유가 일치했다. 1번은 `PENDING`, 2~356번은 `K1_BOTH_LOW`에 해당한다. 이 순번별 결과는 PC 재생에서 얻었다. 실제 보드에서는 저전압 상태 유지만 사용자 표시로 확인했다. USB는 상태 열을 전송하지 않는다.
+
+[USB 원본](../../assets/logs/pcb_design/2026-12-22_first_board/adc_k1_debug_193344.bin) · [ADC 원시값](../../assets/logs/pcb_design/2026-12-22_first_board/adc_k1_debug_193344.log) · [PC 시각](../../assets/logs/pcb_design/2026-12-22_first_board/adc_k1_debug_193344.time) · [영점 대조](../../assets/logs/pcb_design/2026-12-22_first_board/adc_k1_debug_193344.csv)
+
+원본 67,187바이트에서 첫 IMU 문구 앞의 17바이트와 수신을 끝낼 때 남은 `EN` 두 바이트를 보존했다. ADC 로그에는 완전한 ADC 줄만 추출했다. 시간 파일의 `closed`는 PC 기록기 종료 시각이다. 기존 C-14 영점 이탈 보류는 유지한다. 이번 결과로 접점 개방, 전압 상승 시 내부 상태 전환, 비상정지 지연이나 주행 허용을 확정하지 않는다.
+
+```bash
+cd assets/logs/pcb_design/2026-12-22_first_board
+python3 -B compare_k1_zero.py adc_k1_debug_193344.log
+```
+
 ## 작업 전 실물 준비 기록
 
 | 품목 | 대조할 내용 | 현물 확인일·수량 / 미도착품·대체 가능 단계 |
