@@ -81,7 +81,7 @@ def add_receipt_times(rows, path):
         row["pc_s_since_arm"] = entry[1]
 
 
-def add_pin_voltages(rows, calibration, *, k1_u2_on=False):
+def add_pin_voltages(rows, calibration, *, k1_u2_on=False, pins=PIN_CHANNELS):
     # STM32F446 factory calibration uses VDDA = 3.30 V and a 12-bit ADC.
     reference_product = Decimal("3.30") * calibration
     for row in rows:
@@ -99,7 +99,7 @@ def add_pin_voltages(rows, calibration, *, k1_u2_on=False):
         vdda = reference_product / reference_counts
         row["voltage_status"] = "ok"
         row["vdda_v"] = f"{vdda:.6f}"
-        for channel in PIN_CHANNELS:
+        for channel in pins:
             pin_voltage = vdda * Decimal(row[channel + "_counts"]) / 4095
             row[channel + "_pin_v"] = f"{pin_voltage:.6f}"
             if k1_u2_on and channel in K1_COLUMNS_BY_PIN:
@@ -128,7 +128,7 @@ def add_bench_units(rows, zero_volts, fixed_ohms):
     for row in rows:
         if row["valid"] == "0":
             continue
-        if row["message"] == "ADC_BLOCK" and row.get("voltage_status") == "ok":
+        if row["message"] in ("ADC_BLOCK", "CURRENT_ADC") and row.get("voltage_status") == "ok":
             for pin, zero in zero_volts.items():
                 v = float(row[f"{pin}_pin_v"])
                 row[f"{pin}_bench_a"] = f"{(v - zero) / CURRENT_SENSITIVITY_V_PER_A:.6f}"
