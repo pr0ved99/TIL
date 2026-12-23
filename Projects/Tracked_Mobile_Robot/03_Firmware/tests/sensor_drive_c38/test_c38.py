@@ -21,6 +21,7 @@ GROUND = "BV,GROUND,b=99,s=1,q=1,k=1,d=F,cps=400,sec=5,limit=2100,start=90,ctl=P
 STOPPED = c25.tel().replace("FAULT", "DISARMED").replace("ESTOP_ACTIVE", "DISARM")
 HIGH = c25.k1(down=12590000, state="BOTH_HIGH")
 LOW = c25.k1(up=0, down=0, state="BOTH_LOW")
+SENSOR_ONLY = "#define TMR_C41_SENSOR_ONLY 1U" in c25.pc.ESP.read_text()
 
 
 @pytest.fixture(scope="module")
@@ -50,8 +51,10 @@ def gate(tmp_path_factory):
     ("READY", STOPPED, None, 0, AIR, True),
     ("READY", STOPPED, LOW, 0, GROUND, True),
 ])
-def test_existing_entry_is_independent_of_k1(gate, startup, tel, k1, age, plan, expected):
-    # These are observations of today's separate gates, not future permissions.
+def test_selection_for_installed_profile(gate, startup, tel, k1, age, plan, expected):
+    # C-38/C-39 allowed some bench selections. C-41 must also close those cases.
+    if SENSOR_ONLY:
+        expected = False
     stream = ["@0", tel] + ([k1] if k1 else []) + [f"@{age}"]
     snapshot, result = c25.invoke(gate, "\n".join(stream)+"\n", startup, plan).splitlines()
     assert json.loads(snapshot)["phase"] == ("READY" if expected else "WAIT")

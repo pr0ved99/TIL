@@ -20,6 +20,10 @@ def layout(text):
 def adc_host(core, harness):
     args = ["cc", "-std=gnu11", "-fsyntax-only", "-Wall", "-Werror",
             "-DUSE_HAL_DRIVER", "-DSTM32F446xx", "-I", core / "Inc"]
+    # C-29/C-32 use a temporary Core without its sibling shared directory.
+    # Keep the copy first and resolve relative shared headers from the real tree.
+    if core != CORE:
+        args += ["-I", CORE / "Src"]
     for folder in ("STM32F4xx_HAL_Driver/Inc", "STM32F4xx_HAL_Driver/Inc/Legacy",
                    "CMSIS/Device/ST/STM32F4xx/Include", "CMSIS/Include"):
         args += ["-isystem", CORE.parent / "Drivers" / folder]

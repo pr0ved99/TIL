@@ -77,10 +77,10 @@ def test_only_one_output_and_no_restart(probe, side, start):
     assert select(good(0, t), t, last=t.trial).phase == "ABORT"
 
 
-def test_current_esp_allows_selection_at_low_voltage_but_candidate_vetoes(gate):
+def test_esp_selection_and_candidate_low_voltage_veto(gate):
     stream = "@0\n" + c38.STOPPED + "\n" + c38.LOW + "\n@100\n"
     _, decision = c38.c25.invoke(gate, stream, "READY", c38.AIR).splitlines()
-    assert decision == "SELECT"
+    assert decision == ("IDLE" if c38.SENSOR_ONLY else "SELECT")
     assert c38.AIR.endswith(T.tag)
     assert select(good(esp_high=False)).first_fault[-1] == "esp_k1"
 
