@@ -1,0 +1,35 @@
+{
+  "source": "9946aef5ec9fb18d089d43824b12983701687e78",
+  "artifacts": [
+    {
+      "name": "stm32_uart_mvp.elf",
+      "bytes": 1463040,
+      "mtime": "2026-12-24T04:33:24.091063+09:00",
+      "sha256": "fad7e89ffbead349f137e62c479f5ed876eae7f7db84ce969cb8aa4a4181da7e"
+    },
+    {
+      "name": "esp32_wifi_link.elf",
+      "bytes": 9353588,
+      "mtime": "2026-12-24T04:33:55.278080+09:00",
+      "sha256": "182032e15a37eb603e79f67bfc499478ee7646811f58d6fde9ab3ba1b12a1068"
+    },
+    {
+      "name": "esp32_wifi_link.bin",
+      "bytes": 927744,
+      "mtime": "2026-12-24T04:33:55.496648+09:00",
+      "sha256": "6df5258934771a1ca6c9cf3d018b78d774942ae9b50565415bde94b2d5d04eaf"
+    }
+  ],
+  "esp_build": "~/.cache/tmr/esp32_wifi_link/build",
+  "esp_page": {
+    "bytes": 44002,
+    "sha256": "2303b64e57c2a73ea3ff0b91f7ab05608f5ba880d8d7a810f3941f74a9ca1ac1"
+  },
+  "before_page": {
+    "name": "before.html",
+    "bytes": 43447,
+    "mtime": "2026-12-24T04:35:47.053774+09:00",
+    "sha256": "e6525d781c0b59f916c7c4fda86a23a921f2003c296a661f28d27ac3daf48dcc",
+    "panel": "C-25"
+  }
+}

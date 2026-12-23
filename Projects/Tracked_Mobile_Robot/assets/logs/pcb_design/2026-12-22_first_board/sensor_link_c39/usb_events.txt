@@ -1,0 +1,4 @@
+2026-12-24T04:34:04.298075+09:00 usb 1-2.3: Product: USB JTAG/serial debug unit
+2026-12-24T04:34:26.189743+09:00 usb 3-1: Product: STM32 STLink
+2026-12-24T04:38:57.108252+09:00 usb 3-1: USB disconnect, device number 2
+2026-12-24T04:38:59.160244+09:00 usb 1-2.3: USB disconnect, device number 9
