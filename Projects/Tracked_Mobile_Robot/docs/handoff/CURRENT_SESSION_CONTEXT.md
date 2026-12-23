@@ -1,11 +1,11 @@
 # Current Session Context
 
-## 12/23 · C-32 온도 입력 저장본 PC 검사 통과, STM32 빌드 대기
+## 12/23 · C-32 USB 확인 완료, 다음은 C-33 저항 대입
 
-[C-32 교체 안내와 PC 검사](../../03_Firmware/tests/temperature_adc_c32/README.md) · [판독기](../../04_PC_Serial_Control/tools/export_temperature_adc.py)
+[C-32 실측과 재검사](../../assets/logs/pcb_design/2026-12-22_first_board/temperature_c32/README.md) · [교체 안내와 PC 검사](../../03_Firmware/tests/temperature_adc_c32/README.md)
 
-- 쉴드 J5 왼쪽 PC2와 J6 오른쪽 PC3을 1초 평균으로 기록하도록 사용자가 소스를 수정했다. C-29 전류 기록 뒤에 같은 순번·시각으로 `TEMP_AVG`를 붙인다. 저장본으로 PC 검사 146건 통과. 보드 빌드·다운로드·실측은 아직 진행하지 않았다.
-- 다음은 사용자 STM32 빌드다. ESP32는 C-25 유지. C-31 종료 배선과 구동 차단 유지. 아래 마감 기록은 당시 기준이다.
+- STM32 `b55a995f` 저장본 검사 146건 통과 후 사용자 빌드·다운로드 완료. 전류 414건, 온도 41건 연속. K1 유효 응답 285건 모두 USB와 일치. 엔코더 변화 없음. 자이로 기동 직후 순번 47→49는 별도 점검 대상으로 남긴다.
+- 두 USB 분리 확인. 모터 B+선 분리·절연과 구동 차단 유지. C-31 외부 부하 시험선 해체 여부는 미확인이다. 다음에는 J5·J6을 한 채널씩 알려진 저항으로 구분한다. 실제 NTC 측정과 절대 정확도는 미검증이다.
 
 ## 12/23 마감 · C-31 종료, 다음 후보는 온도 입력 기록
 

@@ -1,5 +1,7 @@
 # C-32 · J5와 J6 온도 입력을 USB에 기록하기
 
+**[1호 USB 확인 완료](../../../assets/logs/pcb_design/2026-12-22_first_board/temperature_c32/README.md)**　STM32 `b55a995f` 빌드와 다운로드 후 전류 414건, 온도 41건을 받았어. 좌우 입력에 저항을 대입하는 시험은 다음 단계야.
+
 **저장본 확인 완료**　사용자가 두 구간을 입력했고 PC 검사를 통과했어. 현재 [수집 164~208행](../../stm32_uart_mvp/Core/Src/k1_runtime.inc#L164-L208)과 [송신 77~126행](../../stm32_uart_mvp/Core/Src/k1_runtime.inc#L77-L126)에 반영돼 있어. 아래 줄 번호는 변경 전 기준이야. 다시 입력할 필요 없어.
 
 **수정할 파일은 [k1_runtime.inc](../../stm32_uart_mvp/Core/Src/k1_runtime.inc) 하나야.** C-29가 반영된 원본에서 아래 ① → ② 순서로 두 구간만 바꿔 줘. 아래쪽부터 바꾸면 ②의 줄 번호가 그대로야. 두 구간을 모두 저장할 때까지 새 변수에 밑줄이 생길 수 있어. `main.c`, ESP32와 CubeMX 설정은 그대로 둬.
@@ -170,4 +172,4 @@ python3 -B 04_PC_Serial_Control/tools/export_temperature_adc.py capture.bin temp
 
 - `observed_blocks`가 10인 행이 비교 대상이야. 중간부터 녹화해 첫 평균의 근거가 부족하면 해당 행에는 관측한 블록 수와 카운트만 남겨. 완전한 구간이 하나 이상 필요해.
 - 기본은 `raw_only`야. 실제로 잰 풀업 저항을 Ω 단위로 `--pc2-fixed-ohm` 또는 `--pc3-fixed-ohm`에 넣은 채널만 기존 명목 저항·온도표로 환산해. 분압 전원과 ADC 기준 전압의 비를 1로 가정해. 평균이 0 또는 4095면 `adc_rail`, 표의 0~100°C 범위를 벗어나면 `outside_rt_table`로 표시하고 그 채널의 온도를 비워 둬. 이 표시만으로 배선 상태를 확정할 수 없어.
-- 다음 순서는 사용자 STM32 빌드 → 별도 USB 실측이야. PC 검사는 실제 송신 지연이나 1호 기판의 정확도를 보장하지 않아. J5·J6 저항 대입과 실제 NTC 측정은 이후 단계야.
+- USB 기록까지 확인했어. 두 입력의 정확도는 미검증이야. J5·J6 저항 대입과 실제 NTC 측정은 이후 단계야.

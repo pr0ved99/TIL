@@ -1,10 +1,10 @@
 # 다음 세션 시작 프롬프트
 
-## 12/23 · C-32 저장본 확인 완료
+## 12/23 · C-32 종료 후 재개
 
-1. [C-32 교체 안내와 PC 검사](../../03_Firmware/tests/temperature_adc_c32/README.md)에 따라 사용자가 `k1_runtime.inc`를 직접 수정했다. 207행의 블록 수 증가도 확인했다.
-2. 저장본에서 `python3 -B 03_Firmware/tests/temperature_adc_c32/test_c32.py`로 `saved`와 146건 통과를 확인했다.
-3. 사용자 STM32 빌드와 이후 USB 확인은 별도다. C-31 실차 및 외부 부하 상태는 아래 기록을 참조한다. 배선 변경·통전은 진행하지 않았다.
+1. [C-32 USB 실측](../../assets/logs/pcb_design/2026-12-22_first_board/temperature_c32/README.md)을 확인한다. STM32 `b55a995f` 다운로드 완료, ESP32 C-25 유지. 두 USB 분리. 다시 빌드하거나 다운로드할 필요는 없다.
+2. C-33은 [기존 저항 대입 자료](../../assets/logs/mvp_measurements/2026-12-08_e07_ntc/substitution_bench_summary_ko.md)와 1호의 J5·J6 배선을 확인해 입력을 한쪽씩 구분한다. 먼저 무전원에서 쓸 수 있는 저항과 하네스를 확인한다. 모터 B+선 분리·절연과 구동 차단을 유지한다. C-31 별도 부하 시험선 해체 여부는 미확인이다.
+3. ADC 카운트 변화와 실제 온도 정확도를 구분한다. 통신 기동 문제와 자이로 초기 순번 건너뜀은 별도 점검 때 다룬다.
 
 ## 12/23 · C-31 종료 후 재개
 
