@@ -1,5 +1,9 @@
 # Current Session Context
 
+## 12/23 · C-33 저항 대입 준비
+
+[C-33 비교 도구](../../04_PC_Serial_Control/tools/compare_temperature_resistor.py)를 준비하고 합성 입력으로 확인했다. [기준과 사용법](../progress/2026-12-23_progress.md#c-33--저항-대입-비교-준비). 전원과 배선은 C-32 종료 상태가 마지막 확인이다. J5·J6용 2핀 XHP-2 하네스와 약 10 kΩ 시험 저항을 확인한 후 한쪽씩 비교한다. 1호 실물 저항 대입과 실제 NTC 측정은 미실시다.
+
 ## 12/23 · C-32 USB 확인 완료, 다음은 C-33 저항 대입
 
 [C-32 실측과 재검사](../../assets/logs/pcb_design/2026-12-22_first_board/temperature_c32/README.md) · [교체 안내와 PC 검사](../../03_Firmware/tests/temperature_adc_c32/README.md)
