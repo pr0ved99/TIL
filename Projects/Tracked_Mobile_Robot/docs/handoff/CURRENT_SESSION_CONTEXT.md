@@ -1,5 +1,12 @@
 # Current Session Context
 
+## 12/23 · C-34 실물 온도 반응과 재연결 확인
+
+[온도 기록·재검사](../../assets/logs/pcb_design/2026-12-22_first_board/temperature_c34/README.md) · [가온과 냉각](../../assets/logs/pcb_design/2026-12-22_first_board/temperature_c34/response.png)
+
+- 센서 1 J5, 센서 2 J6에서 약 31°C 가온과 냉각을 관측했다. 첫 기동에 J5 개방 수준과 J6 순간 변동, PC 수신 공백이 있었다. 재장착 후 72초간 두 채널 모두 연속 수신했다. 초기 원인, 실제 온도 정확도와 모터 부착은 미확정이다.
+- 16시 21분 두 USB 분리 확인. J5·J6은 재장착, J3·J4는 사용자가 직접 분리한 것이 마지막 보고다. 전류 입력은 재연결 확인 전까지 전류로 해석하지 않는다. 차체 S0 잠금·S1 OFF, 모터 B+선 분리·절연과 구동 차단을 유지한다. STM32 C-32, ESP32 C-25를 유지했다. 다음 후보는 실제 부착 전 센서 배선 고정 검토다. 아래는 단계별 과거 기록이다.
+
 ## 12/23 · C-33 저항 대입 3점 완료
 
 [여섯 기동의 실측과 한계](../../assets/logs/pcb_design/2026-12-22_first_board/temperature_c33/README.md) · [비교 CSV](../../assets/logs/pcb_design/2026-12-22_first_board/temperature_c33/comparison.csv)
