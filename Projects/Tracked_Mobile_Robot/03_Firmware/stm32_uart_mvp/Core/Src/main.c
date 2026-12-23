@@ -739,9 +739,40 @@ static void link_measure_gaps(void)
 
 static void link_diagnostics_process(void)
 {
-  static char line[224];
+  static char line[256];
   static uint32_t last_enc_ms, seq;
   uint32_t now = HAL_GetTick();
+#if TMR_K1_RUNTIME_ENABLED
+  typedef struct {
+    char adc[224], k1[128];
+    int na, nk;
+  } sensor_usb_t;
+  enum { USB_BLOCKS = 4 };
+  static sensor_usb_t queue[USB_BLOCKS];
+  static unsigned head, used;
+  static bool voltage;
+  static uint32_t last_diag, lost;
+  sensor_usb_t *slot = &queue[(head + used) % USB_BLOCKS];
+  if (used == USB_BLOCKS) {
+    if (current_adc_take(NULL, 0U, &link_usb_errors) != 0) {
+      ++lost;
+      ++link_usb_errors;
+    }
+  } else {
+    int a = current_adc_take(slot->adc, sizeof slot->adc, &link_usb_errors);
+    if (a != 0) {
+      int k = uart_mvp_format_k1(slot->k1, sizeof slot->k1, &s_k1_monitor.last);
+      if (a > 0 && (size_t)a < sizeof slot->adc && k > 0 && (size_t)k < sizeof slot->k1) {
+        slot->na = a;
+        slot->nk = k;
+        ++used;
+      } else {
+        ++lost;
+        ++link_usb_errors;
+      }
+    }
+  }
+#endif
   if (HAL_UART_GetState(&huart2) != HAL_UART_STATE_READY) {
     return;
   }
@@ -789,8 +820,31 @@ static void link_diagnostics_process(void)
         (unsigned long)link_gyro_count, imu, (unsigned long)link_usb_errors);
   } else {
 #if TMR_K1_RUNTIME_ENABLED
-    n = current_adc_take(line, sizeof line, &link_usb_errors);
-    if (n == 0) return;
+    if (now - last_diag >= 1000U) {
+      last_diag = now;
+      n = uart_mvp_format_diag(line, sizeof line, now);
+      if (n > 2 && (size_t)n < sizeof line) {
+        int extra = snprintf(line + n - 2, sizeof line - (size_t)n + 2U,
+            ",q=%u,lost=%lu\r\n", used, (unsigned long)lost);
+        n = extra > 0 ? n - 2 + extra : -1;
+      }
+    } else if (used) {
+      sensor_usb_t *item = &queue[head];
+      n = voltage ? item->nk : item->na;
+      memcpy(line, voltage ? item->k1 : item->adc, (size_t)n);
+      if (HAL_UART_Transmit_IT(&huart2, (uint8_t *)line, (uint16_t)n) != HAL_OK) {
+        ++link_usb_errors;
+        return;
+      }
+      if (voltage) {
+        head = (head + 1U) % USB_BLOCKS;
+        --used;
+      }
+      voltage = !voltage;
+      return;
+    } else {
+      return;
+    }
 #else
     return;
 #endif

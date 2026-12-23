@@ -127,6 +127,7 @@ static stm_gyro_t s_stm_gyro;
 static uint32_t s_stm_tel_count;
 /* RX task publishes a static string; s_stm_lock protects the pointer. */
 static const char *s_stm_startup_status = "SETTLE";
+static const char *s_stm_startup_detail = "-";
 
 /* WS 사용자 요청의 제한값 */
 #define WIFI_COMMAND_QUEUE_LENGTH 1U
@@ -281,6 +282,7 @@ static int status_json(char *json, size_t capacity)
     k1 = s_stm_k1;
     tel_count = s_stm_tel_count;
     startup_state = s_stm_startup_status;
+    const char *startup_detail = s_stm_startup_detail;
     xSemaphoreGive(s_stm_lock);
 
     /* Snapshot을 복사한 뒤 시각을 읽어 rx_ms보다 앞서지 않게 한다. */
@@ -357,10 +359,14 @@ static int status_json(char *json, size_t capacity)
             tel.drop, tel.err, gyro_json);
     }
 
-    if (length < 0 || (size_t)length >= capacity) {
+    if (length <= 0 || (size_t)length >= capacity || json[length - 1] != '}') {
         return -1;
     }
-    return k1_append_json(json, capacity, (size_t)length, &k1, uptime_ms, tel.t_ms, fresh);
+    size_t offset = (size_t)length - 1U;
+    int more = snprintf(json + offset, capacity - offset,
+                        ",\"startup_reason\":\"%s\"}", startup_detail);
+    if (more < 0 || (size_t)more >= capacity - offset) return -1;
+    return k1_append_json(json, capacity, offset + (size_t)more, &k1, uptime_ms, tel.t_ms, fresh);
 }
 
 static esp_err_t page_get(httpd_req_t *req)
@@ -1199,6 +1205,7 @@ typedef enum {
     STM_STARTUP_WAIT_DISARM_ACK,
     STM_STARTUP_WAIT_PONG,
     STM_STARTUP_READY,
+    STM_STARTUP_WAIT_LINK,
     STM_STARTUP_FAILED
 } stm_startup_state_t;
 
@@ -1211,9 +1218,14 @@ typedef struct {
     unsigned attempts;
     bool disarm_ack;
     bool pong;
+    bool observed, retried;
+    uint32_t tick;
+    uint64_t received;
+    const char *failure;
 } stm_startup_t;
 
 static stm_startup_t s_stm_startup;
+static bool wifi_uart_allocate_seq(uint32_t *out);
 
 static void stm_startup_fail(const char *reason)
 {
@@ -1222,6 +1234,7 @@ static void stm_startup_fail(const char *reason)
     }
 
     s_stm_startup.state = STM_STARTUP_FAILED;
+    s_stm_startup.failure = reason;
     ESP_LOGE(TAG, "STARTUP FAILED: %s", reason);
 }
 
@@ -1289,8 +1302,17 @@ static void stm_startup_retry(bool ping, uint64_t now_ms)
     }
 
     if (s_stm_startup.attempts >= STM_STARTUP_MAX_ATTEMPTS) {
-        stm_startup_fail(
-            ping ? "no matching PONG" : "no matching DISARM ACK");
+        const char *why = ping ? "no matching PONG" : "no matching DISARM ACK";
+#if TMR_ESP_DUTY_BENCH_ENABLED && WIFI_UART_PARTIAL_TEST_MODE == 0U
+        if (!s_stm_startup.retried) {
+            s_stm_startup.failure = why;
+            s_stm_startup.state = STM_STARTUP_WAIT_LINK;
+            s_stm_startup.phase_ms = now_ms;
+            ESP_LOGW(TAG, "STARTUP waiting for stopped TEL (%s)", why);
+            return;
+        }
+#endif
+        stm_startup_fail(why);
         return;
     }
 
@@ -1361,6 +1383,37 @@ static void stm_startup_step(uint64_t now_ms)
         }
         break;
 
+    case STM_STARTUP_WAIT_LINK: {
+        const stm_telemetry_t *t = &s_stm_telemetry;
+        if (!t->valid || t->rx_ms <= s_stm_startup.phase_ms ||
+            now_ms < t->rx_ms || now_ms - t->rx_ms >= WIFI_CONTROL_TEL_MS ||
+            !t->encoder_valid || t->left_pwm || t->right_pwm ||
+            t->left_cps || t->right_cps || t->vx_mmps || t->w_mradps ||
+            (strcmp(t->state, "DISARMED") && strcmp(t->state, "FAULT"))) {
+            s_stm_startup.observed = false;
+            break;
+        }
+        if (!s_stm_startup.observed ||
+            (uint32_t)(t->t_ms - s_stm_startup.tick) >= WIFI_CONTROL_TEL_MS ||
+            t->rx_ms - s_stm_startup.received >= WIFI_CONTROL_TEL_MS) {
+            s_stm_startup.observed = true;
+            s_stm_startup.tick = t->t_ms;
+            s_stm_startup.received = t->rx_ms;
+            break;
+        }
+        if (t->t_ms == s_stm_startup.tick || t->rx_ms == s_stm_startup.received) break;
+        uint32_t d, p;
+        if (!wifi_uart_allocate_seq(&d) || !wifi_uart_allocate_seq(&p)) {
+            stm_startup_fail("no free sequence");
+            break;
+        }
+        s_stm_startup = (stm_startup_t){
+            .state = STM_STARTUP_SETTLE, .phase_ms = now_ms,
+            .disarm_seq = d, .ping_seq = p, .retried = true,
+            .failure = s_stm_startup.failure
+        };
+        break;
+    }
     case STM_STARTUP_READY:
     case STM_STARTUP_FAILED:
     default:
@@ -2515,6 +2568,9 @@ static void stm_startup_publish_status(void)
     case STM_STARTUP_READY:
         status = "READY";
         break;
+    case STM_STARTUP_WAIT_LINK:
+        status = "WAIT_LINK";
+        break;
     case STM_STARTUP_FAILED:
     default:
         break;
@@ -2522,6 +2578,7 @@ static void stm_startup_publish_status(void)
 
     xSemaphoreTake(s_stm_lock, portMAX_DELAY);
     s_stm_startup_status = status;
+    s_stm_startup_detail = s_stm_startup.failure ? s_stm_startup.failure : "-";
     xSemaphoreGive(s_stm_lock);
 }
 

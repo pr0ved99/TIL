@@ -148,7 +148,39 @@ static int32_t s_w_mradps;
 static uint32_t s_cmd_timeout_ms;
 static uint32_t s_last_cmd_ms;
 static uint32_t s_last_tel_ms;
-static uint32_t s_error_count;
+static volatile uint32_t s_error_count;
+enum { LINK_TX, LINK_REJECT, LINK_RING, LINK_IRQ, LINK_LINE, LINK_ARM_ERR, LINK_CAUSES };
+static volatile uint32_t link_counts[LINK_CAUSES];
+
+static void link_count(unsigned cause)
+{
+    uint32_t mask = __get_PRIMASK();
+    __disable_irq();
+    ++s_error_count;
+    ++link_counts[cause];
+    __set_PRIMASK(mask);
+}
+
+#if TMR_K1_RUNTIME_ENABLED
+static volatile uint32_t link_fe, link_ne, link_ore, link_pe, link_waits;
+static volatile bool link_synced, link_waiting, link_high;
+static uint32_t link_high_ms;
+
+int uart_mvp_format_diag(char *out, unsigned size, uint32_t now)
+{
+    uint32_t mask = __get_PRIMASK();
+    __disable_irq();
+    unsigned long total = s_error_count, n[LINK_CAUSES];
+    for (unsigned i = 0; i < LINK_CAUSES; ++i) n[i] = link_counts[i];
+    unsigned long fe = link_fe, ne = link_ne, ore = link_ore, pe = link_pe, waits = link_waits;
+    __set_PRIMASK(mask);
+    return snprintf(out, size,
+        "LINK_ERR,ms=%lu,err=%lu,tx=%lu,reject=%lu,ring=%lu,irq=%lu,line=%lu,"
+        "armerr=%lu,fe=%lu,ne=%lu,ore=%lu,pe=%lu,waits=%lu\r\n",
+        (unsigned long)now, total, n[LINK_TX], n[LINK_REJECT], n[LINK_RING],
+        n[LINK_IRQ], n[LINK_LINE], n[LINK_ARM_ERR], fe, ne, ore, pe, waits);
+}
+#endif
 static int32_t s_left_cps;
 static int32_t s_right_cps;
 
@@ -294,21 +326,27 @@ static char s_tx_k1[128];
 static uint16_t s_tx_k1_len;
 static uint32_t s_tx_k1_ms;
 
-void uart_mvp_queue_k1(const k1_voltage_report_t *sample)
+int uart_mvp_format_k1(char *out, unsigned size, const k1_voltage_report_t *sample)
 {
-    s_tx_k1_len = 0U;
-    if (s_tx_fault || !sample || !sample->reason) return;
+    if (!out || !size || !sample || !sample->reason) return -1;
     const char *name = k1_voltage_state_name(sample->state);
-    if (!name) return;
+    if (!name) return -1;
     const bool valid = sample->state != K1_INVALID && sample->state != K1_STALE &&
                        sample->state != K1_OUT_OF_RANGE &&
                        sample->j7_uv != UINT32_MAX && sample->j8_uv != UINT32_MAX;
-    const int n = snprintf(s_tx_k1, sizeof s_tx_k1,
+    return snprintf(out, size,
         "K1,seq=%lu,ms=%lu,valid=%u,j7_uv=%lu,j8_uv=%lu,state=%s,reason=%s\r\n",
         (unsigned long)sample->seq, (unsigned long)sample->board_ms, valid ? 1U : 0U,
         (unsigned long)(valid ? sample->j7_uv : UINT32_MAX),
         (unsigned long)(valid ? sample->j8_uv : UINT32_MAX),
         name, sample->reason[0] ? sample->reason : "-");
+}
+
+void uart_mvp_queue_k1(const k1_voltage_report_t *sample)
+{
+    s_tx_k1_len = 0U;
+    if (s_tx_fault) return;
+    int n = uart_mvp_format_k1(s_tx_k1, sizeof s_tx_k1, sample);
     if (n > 0 && (size_t)n < sizeof s_tx_k1) {
         s_tx_k1_len = (uint16_t)n;
         s_tx_k1_ms = sample->board_ms;
@@ -318,7 +356,7 @@ void uart_mvp_queue_k1(const k1_voltage_report_t *sample)
 
 static void uart_tx_force_safe(void){
     if (s_tx_fault == 0U){
-        s_error_count++;
+        link_count(LINK_TX);
     }
     s_tx_fault = 1U;
     distance_move_cancel(&s_distance_move);
@@ -453,7 +491,7 @@ static void send_ack(uint32_t seq, const char *type){
 }
 
 static void send_err(uint32_t seq, const char *type, const char *code){
-    s_error_count++;
+    link_count(LINK_REJECT);
 
     uart_sendf("ERR,seq=%lu,type=%s,code=%s,t_ms=%lu\n",
                 (unsigned long)seq,
@@ -2116,6 +2154,10 @@ static void handle_line(const char *line, size_t line_len)
         return;
     }
 #endif
+#if TMR_K1_RUNTIME_ENABLED
+    if (frame.type == UART_FRAME_TYPE_PING || frame.type == UART_FRAME_TYPE_DISARM)
+        link_synced = true;
+#endif
     switch (frame.type) {
         case UART_FRAME_TYPE_PING:
             handle_ping(frame.seq);
@@ -2186,8 +2228,13 @@ void uart_mvp_init(UART_HandleTypeDef *huart){
     s_cmd_ack_drop_used = 0U;
     s_cmd_ack_drop_zero_count = 0U;
 #endif
-    s_last_tel_ms = 0u;
-    s_error_count = 0u;
+    s_last_tel_ms = 0U;
+    s_error_count = 0U;
+    for (unsigned i = 0; i < LINK_CAUSES; ++i) link_counts[i] = 0U;
+#if TMR_K1_RUNTIME_ENABLED
+    link_fe = link_ne = link_ore = link_pe = link_waits = 0U;
+    link_synced = link_waiting = link_high = false;
+#endif
     s_left_cps = 0;
     s_right_cps = 0;
     s_encoder_sample = (encoder_sample_t){0};
@@ -2233,34 +2280,86 @@ void uart_mvp_set_encoder_sample(
     };
 }
 
-void uart_mvp_start_rx(void){
-    if(s_uart == NULL){
-        return;
+static void link_arm_rx(void)
+{
+    if (HAL_UART_Receive_IT(s_uart, &s_rx_byte, 1) != HAL_OK) {
+        link_count(LINK_ARM_ERR);
+        s_rx_desync_pending = 1U;
     }
-
-    HAL_UART_Receive_IT(s_uart, &s_rx_byte, 1);
 }
 
-void uart_mvp_on_rx_complete(UART_HandleTypeDef *huart){
-    if(huart != s_uart){
-        return;
-    }
-    if(!ring_buffer_push(&s_rx_rb, s_rx_byte)){
-        s_error_count++;
-        s_rx_desync_pending = 1u;
-    }
-    HAL_UART_Receive_IT(s_uart, &s_rx_byte, 1);
+#if TMR_K1_RUNTIME_ENABLED
+static bool link_wait_low(void)
+{
+    if (link_synced || HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_10) == GPIO_PIN_SET)
+        return false;
+    link_waiting = true;
+    link_high = false;
+    ++link_waits;
+    return true;
 }
 
-void uart_mvp_on_uart_error(UART_HandleTypeDef *huart){
-    if(huart != s_uart){
+static void link_rx_poll(void)
+{
+    if (!link_waiting) return;
+    uint32_t now = HAL_GetTick();
+    if (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_10) == GPIO_PIN_RESET) {
+        link_high = false;
         return;
     }
+    if (!link_high) {
+        link_high = true;
+        link_high_ms = now;
+        return;
+    }
+    if (now - link_high_ms < 10U) return;
+    /* Only while RX interrupts are unarmed. Drain a stale data register. */
+    __HAL_UART_CLEAR_OREFLAG(s_uart);
+    link_waiting = false;
+    link_arm_rx();
+}
+#endif
 
-    s_error_count++;
-    s_rx_desync_pending = 1u;
+void uart_mvp_start_rx(void)
+{
+    if (s_uart == NULL) return;
+#if TMR_K1_RUNTIME_ENABLED
+    if (link_wait_low()) return;
+#endif
+    link_arm_rx();
+}
 
-    HAL_UART_Receive_IT(s_uart, &s_rx_byte, 1);
+void uart_mvp_on_rx_complete(UART_HandleTypeDef *huart)
+{
+    if (huart != s_uart) return;
+#if TMR_K1_RUNTIME_ENABLED
+    /* HAL calls this before ErrorCallback when RXNE and error bits coexist. */
+    if (huart->ErrorCode != HAL_UART_ERROR_NONE) return;
+#endif
+    if (!ring_buffer_push(&s_rx_rb, s_rx_byte)) {
+        link_count(LINK_RING);
+        s_rx_desync_pending = 1U;
+    }
+    link_arm_rx();
+}
+
+void uart_mvp_on_uart_error(UART_HandleTypeDef *huart)
+{
+    if (huart != s_uart) return;
+    link_count(LINK_IRQ);
+    s_rx_desync_pending = 1U;
+#if TMR_K1_RUNTIME_ENABLED
+    uint32_t flags = huart->ErrorCode;
+    if (flags & HAL_UART_ERROR_FE) ++link_fe;
+    if (flags & HAL_UART_ERROR_NE) ++link_ne;
+    if (flags & HAL_UART_ERROR_ORE) ++link_ore;
+    if (flags & HAL_UART_ERROR_PE) ++link_pe;
+    if (huart->RxState == HAL_UART_STATE_BUSY_RX) return;
+    if (link_wait_low()) return;
+    link_arm_rx();
+#else
+    HAL_UART_Receive_IT(huart, &s_rx_byte, 1);
+#endif
 }
 
 static uint32_t process_rx(uint32_t budget){
@@ -2319,7 +2418,7 @@ static uint32_t process_rx(uint32_t budget){
             s_line[s_line_len] = '\0';
 
             if(s_line_overflow){
-                s_error_count++;
+                link_count(LINK_LINE);
                 uart_sendf("ERR,seq=0,type=RX,code=LINE_OVERFLOW\n");
             }
             else if(s_line_len > 0u){
@@ -2344,6 +2443,9 @@ static uint32_t process_rx(uint32_t budget){
 }
 
 void uart_mvp_process(void){
+#if TMR_K1_RUNTIME_ENABLED
+    link_rx_poll();
+#endif
     uart_tx_poll();
 #if TMR_DUTY_BENCH_ENABLED
     uint32_t budget = UART_RX_POLL_BYTE_BUDGET;
