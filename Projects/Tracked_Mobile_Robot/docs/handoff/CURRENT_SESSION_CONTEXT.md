@@ -1,5 +1,12 @@
 # Current Session Context
 
+## 12/23 · C-33 저항 대입 3점 완료
+
+[여섯 기동의 실측과 한계](../../assets/logs/pcb_design/2026-12-22_first_board/temperature_c33/README.md) · [비교 CSV](../../assets/logs/pcb_design/2026-12-22_first_board/temperature_c33/comparison.csv)
+
+- J5 1번은 PC2 쪽 온도 입력, J6 1번은 PC3 쪽 온도 입력이며 2번은 각각 GND다. 9.94 → 4.15 → 1.661 kΩ에서 두 채널 모두 평균 약 2041 → 1203 → 584카운트였다. 온도 평균 288건 확보. 채널 식별과 변화 방향 확인. 실제 센서와 절대 정확도는 미검증이다.
+- STM32 C-32 `b55a995f`와 ESP32 C-25 유지. 마지막 J5 → J6 전환에서 ESP32가 계속 켜져 있었다. 16시 00분 두 USB 분리 확인. 마지막 J6 시험선과 C-31 별도 시험선의 제거 여부는 미확인이다. 모터 B+ 분리·절연과 구동 차단을 유지한다. 다음 후보는 실제 NTC 확인이다. 아래는 단계별 과거 기록이다.
+
 ## 12/23 · C-33 저항 대입 준비
 
 [C-33 비교 도구](../../04_PC_Serial_Control/tools/compare_temperature_resistor.py)를 준비하고 합성 입력으로 확인했다. [기준과 사용법](../progress/2026-12-23_progress.md#c-33--저항-대입-비교-준비). 전원과 배선은 C-32 종료 상태가 마지막 확인이다. J5·J6용 2핀 XHP-2 하네스와 약 10 kΩ 시험 저항을 확인한 후 한쪽씩 비교한다. 1호 실물 저항 대입과 실제 NTC 측정은 미실시다.

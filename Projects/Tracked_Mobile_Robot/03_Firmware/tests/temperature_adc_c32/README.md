@@ -1,6 +1,6 @@
 # C-32 · J5와 J6 온도 입력을 USB에 기록하기
 
-**[1호 USB 확인 완료](../../../assets/logs/pcb_design/2026-12-22_first_board/temperature_c32/README.md)**　STM32 `b55a995f` 빌드와 다운로드 후 전류 414건, 온도 41건을 받았어. 좌우 입력에 저항을 대입하는 시험은 다음 단계야.
+**[1호 USB 확인 완료](../../../assets/logs/pcb_design/2026-12-22_first_board/temperature_c32/README.md)**　STM32 `b55a995f` 빌드와 다운로드 후 전류 414건, 온도 41건을 받았어. 이후 [C-33 저항 대입 시험](../../../assets/logs/pcb_design/2026-12-22_first_board/temperature_c33/README.md)에서 J5와 J6을 각각 세 점씩 확인했어.
 
 **저장본 확인 완료**　사용자가 두 구간을 입력했고 PC 검사를 통과했어. 현재 [수집 164~208행](../../stm32_uart_mvp/Core/Src/k1_runtime.inc#L164-L208)과 [송신 77~126행](../../stm32_uart_mvp/Core/Src/k1_runtime.inc#L77-L126)에 반영돼 있어. 아래 줄 번호는 변경 전 기준이야. 다시 입력할 필요 없어.
 
