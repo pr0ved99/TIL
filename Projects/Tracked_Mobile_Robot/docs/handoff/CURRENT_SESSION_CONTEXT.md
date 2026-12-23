@@ -1,5 +1,10 @@
 # Current Session Context
 
+## 12/24 · C-37 모터 회로 무전원 확인
+
+- [사용자 계기 판독과 한계](../../assets/logs/pcb_design/2026-12-22_first_board/motor_path_c37/README.md). 모터 단자 간 좌 10 Ω·우 6.5 Ω. M1A↔M2A 2.119 MΩ, B−↔M1A 1.056 MΩ·B−↔M2A 1.065 MΩ. 측정 범위에서 직접 단락 징후 없음. 접촉저항·차체 절연·부하 동작은 미검증이다.
+- 구동 차단과 C-36 종료 배선을 유지하도록 안내했다. 전원 인가와 펌웨어 변경은 없었다. 다음 후보 C-38은 센서 기록과 공중 시험 구동을 함께 처리할 조건의 PC 검토다.
+
 ## 12/24 · C-35 장착 보고, C-36 네 입력 동시 수신
 
 [실제 배선 방향](../../assets/logs/pcb_design/2026-12-22_first_board/sensor_placement_c35/installed.md) · [USB 결과와 한계](../../assets/logs/pcb_design/2026-12-22_first_board/sensors_c36/README.md)
