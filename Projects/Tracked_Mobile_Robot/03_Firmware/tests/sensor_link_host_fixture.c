@@ -7,7 +7,12 @@
 typedef enum { HAL_OK, HAL_ERROR, HAL_BUSY } HAL_StatusTypeDef;
 typedef enum { GPIO_PIN_RESET, GPIO_PIN_SET } GPIO_PinState;
 typedef struct { void *Instance; uint32_t counter; } TIM_HandleTypeDef;
-typedef struct { int busy; } UART_HandleTypeDef;
+typedef struct { int busy; uint32_t RxState, ErrorCode, mock_rx_drains; } UART_HandleTypeDef;
+enum { HAL_UART_ERROR_NONE = 0, HAL_UART_ERROR_PE = 1, HAL_UART_ERROR_NE = 2,
+       HAL_UART_ERROR_FE = 4, HAL_UART_ERROR_ORE = 8, HAL_UART_STATE_BUSY_RX = 34 };
+#define GPIO_PIN_10 10
+static unsigned mock_rx_low, mock_arm_fail, mock_usb_fail;
+#define __HAL_UART_CLEAR_OREFLAG(u) (++(u)->mock_rx_drains)
 typedef struct { int busy, error; } I2C_HandleTypeDef;
 enum { RESET, HAL_UART_STATE_READY = 0, HAL_I2C_STATE_READY = 0, HAL_I2C_ERROR_NONE = 0,
        I2C1_EV_IRQn = 1, I2C1_ER_IRQn = 2 };
@@ -59,6 +64,7 @@ void Error_Handler(void) { assert(0); }
 void HAL_Delay(uint32_t delay) { assert(!running); ms += delay; }
 GPIO_PinState HAL_GPIO_ReadPin(int port, int pin)
 {
+    if (port == GPIOA && pin == GPIO_PIN_10) return mock_rx_low ? GPIO_PIN_RESET : GPIO_PIN_SET;
     if (pin == ESTOP_SENSE_Pin) return estop ? GPIO_PIN_SET : GPIO_PIN_RESET;
     assert(pin == IMU_INT_Pin);
     return no_packet ? GPIO_PIN_SET : GPIO_PIN_RESET;
@@ -69,7 +75,13 @@ HAL_StatusTypeDef HAL_TIM_PWM_Stop(TIM_HandleTypeDef *t, int ch) { return HAL_OK
 HAL_StatusTypeDef HAL_TIM_Encoder_Start(TIM_HandleTypeDef *t, int ch)
 { assert((t == &htim3 || t == &htim5) && ch == TIM_CHANNEL_ALL); return HAL_OK; }
 HAL_StatusTypeDef HAL_UART_Receive_IT(UART_HandleTypeDef *u, uint8_t *p, unsigned count)
-{ assert(u == &huart1 && count == 1); rx = p; return HAL_OK; }
+{
+    assert(u == &huart1 && count == 1);
+    if (mock_arm_fail) return HAL_ERROR;
+    u->ErrorCode = HAL_UART_ERROR_NONE;
+    rx = p;
+    return HAL_OK;
+}
 HAL_StatusTypeDef HAL_UART_Transmit(UART_HandleTypeDef *u, uint8_t *p, unsigned n, unsigned limit)
 { assert(!running && u == &huart2); return HAL_OK; }
 void HAL_UART_TxCpltCallback(UART_HandleTypeDef *u);
@@ -77,6 +89,10 @@ HAL_StatusTypeDef HAL_UART_Transmit_IT(UART_HandleTypeDef *u, const uint8_t *p, 
 {
     assert(running && !u->busy);
     if (u == &huart2) {
+        if (mock_usb_fail && n >= 12 && !memcmp(p, "CURRENT_ADC,", 12)) {
+            --mock_usb_fail;
+            return HAL_ERROR;
+        }
         assert(n < sizeof saved);
         memcpy(saved, p, n);
         tx_size = n;

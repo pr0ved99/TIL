@@ -23,7 +23,7 @@ def adc_host(core, harness):
     for folder in ("STM32F4xx_HAL_Driver/Inc", "STM32F4xx_HAL_Driver/Inc/Legacy",
                    "CMSIS/Device/ST/STM32F4xx/Include", "CMSIS/Include"):
         args += ["-isystem", CORE.parent / "Drivers" / folder]
-    subprocess.run([*args, core / "Src/main.c"], check=True, timeout=15)
+    subprocess.run([*args, core / "Src/main.c", core / "Src/uart_mvp_protocol.c"], check=True, timeout=15)
     with native_fixture(core, "cc") as base:
         exe = base.parent / harness.parent.name
         subprocess.run(["cc", "-std=c11", "-Wall", "-Werror", "-O1", "-fsanitize=undefined",

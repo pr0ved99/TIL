@@ -56,6 +56,15 @@ def prepare_copy(destination):
                     code, tail = code.rsplit("return snprintf", 1)
                     code += "int n = snprintf" + tail.split("\n}", 1)[0]
                     assert "static void k1_service_poll(void)" in source
+            if file == "main.c" and "sensor_usb_t" in source:
+                # C-39 replaces the USB drain. Keep the C-29 ENC/SENSOR_LINK prefix
+                # and require the complete replacement from the new guide.
+                guide = (HERE.parent / "sensor_link_c39/README.md").read_text()
+                blocks = re.findall(r"main.c#L(740|790)-L[0-9]+\).*?```c\n(.*?)```", guide, re.S)
+                assert {a for a, _ in blocks} == {"740", "790"}
+                for _, replacement in blocks:
+                    assert layout(replacement) in layout(source)
+                code = code.split("} else {")[0]
             assert layout(code) in layout(source), (file, start, "saved code differs from guide")
         else:
             lines = source.splitlines(keepends=True)
