@@ -1,9 +1,9 @@
 # 다음 세션 시작 프롬프트
 
-## 12/23 · C-32 입력 후 확인할 일
+## 12/23 · C-32 저장본 확인 완료
 
-1. [C-32 교체 안내와 PC 검사](../../03_Firmware/tests/temperature_adc_c32/README.md)에 따라 사용자가 `k1_runtime.inc` 두 구간을 직접 수정한다. 원본은 143~172행, 77~105행 순서다. 저장 전에는 소스에 대신 반영하지 않는다.
-2. 저장본을 읽고 프로젝트 폴더에서 `python3 -B 03_Firmware/tests/temperature_adc_c32/test_c32.py`를 실행한다. `saved`와 전체 통과를 확인한다. `guide on temporary copy`는 마크다운 복사본 검사만 끝난 상태다.
+1. [C-32 교체 안내와 PC 검사](../../03_Firmware/tests/temperature_adc_c32/README.md)에 따라 사용자가 `k1_runtime.inc`를 직접 수정했다. 207행의 블록 수 증가도 확인했다.
+2. 저장본에서 `python3 -B 03_Firmware/tests/temperature_adc_c32/test_c32.py`로 `saved`와 146건 통과를 확인했다.
 3. 사용자 STM32 빌드와 이후 USB 확인은 별도다. C-31 실차 및 외부 부하 상태는 아래 기록을 참조한다. 배선 변경·통전은 진행하지 않았다.
 
 ## 12/23 · C-31 종료 후 재개

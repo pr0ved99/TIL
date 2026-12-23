@@ -74,6 +74,15 @@ static uint32_t k1_mean_x100(uint32_t sum)
   return (sum * 100U + ADC_BENCH_SCANS_PER_HALF / 2U) / ADC_BENCH_SCANS_PER_HALF;
 }
 
+enum {
+  TEMP_BLOCKS_PER_WINDOW = 10U,
+  TEMP_SAMPLES_PER_WINDOW = TEMP_BLOCKS_PER_WINDOW * ADC_BENCH_SCANS_PER_HALF
+};
+
+static struct {
+  uint32_t blocks, pc2_sum, pc3_sum;
+} s_temp_adc;
+
 static struct {
   uint32_t pc0_x100, pc1_x100, vrefint_x100;
 } s_current_adc;
@@ -96,12 +105,24 @@ static int current_adc_take(char *line, size_t size,  uint32_t *errors)
         "CURRENT_ADC,seq=%lu,ms=%lu,valid=0,reason=%s\r\n",
         (unsigned long)r->seq, (unsigned long)r->board_ms, r->reason);
   }
-  return snprintf(line, size,
+  int n = snprintf(line, size,
       "CURRENT_ADC,seq=%lu,ms=%lu,pc0_x100=%lu,pc1_x100=%lu,"
       "vrefint_x100=%lu,cal=%u,valid=1\r\n",
       (unsigned long)r->seq, (unsigned long)r->board_ms,
       (unsigned long)s_current_adc.pc0_x100, (unsigned long)s_current_adc.pc1_x100,
       (unsigned long)s_current_adc.vrefint_x100, (unsigned)s_k1_cal);
+  if (n <= 0 || (size_t)n >= size || s_temp_adc.blocks != TEMP_BLOCKS_PER_WINDOW) {
+    return n;
+  }
+
+  const uint32_t count = TEMP_SAMPLES_PER_WINDOW;
+  uint32_t pc2_x100 = (s_temp_adc.pc2_sum * 100U + count / 2U) / count;
+  uint32_t pc3_x100 = (s_temp_adc.pc3_sum * 100U + count / 2U) / count;
+  int extra = snprintf(line + n, size - (size_t)n,
+      "TEMP_AVG,seq=%lu,ms=%lu,pc2_x100=%lu,pc3_x100=%lu,valid=1\r\n",
+      (unsigned long)r->seq, (unsigned long)r->board_ms,
+      (unsigned long)pc2_x100, (unsigned long)pc3_x100);
+  return extra > 0 ? n + extra : -1;
 }
 
 static void k1_service_poll(void)
@@ -142,6 +163,7 @@ static void k1_service_poll(void)
 
   uint32_t up = 0U, down = 0U, ref = 0U;
   uint32_t left = 0U, right = 0U;
+  uint32_t pc2 = 0U, pc3 = 0U;
   uint32_t start = done.half * ADC_BENCH_HALF_SAMPLES;
   for (uint32_t i = start; i < start + ADC_BENCH_HALF_SAMPLES; i += ADC_BENCH_CHANNELS)
   {
@@ -150,6 +172,8 @@ static void k1_service_poll(void)
     down += s_adc_dma_raw[i + ADC_SLOT_PB0];
     left += s_adc_dma_raw[i + ADC_SLOT_PC0];
     right += s_adc_dma_raw[i + ADC_SLOT_PC1];
+    pc2 += s_adc_dma_raw[i + ADC_SLOT_PC2];
+    pc3 += s_adc_dma_raw[i + ADC_SLOT_PC3];
   }
   if (k1_capture_error()) {
     k1_stop_sampling(done.seq, HAL_GetTick(), "adc_or_dma_error");
@@ -170,6 +194,18 @@ static void k1_service_poll(void)
   s_current_adc.pc0_x100 = k1_mean_x100(left);
   s_current_adc.pc1_x100 = k1_mean_x100(right);
   s_current_adc.vrefint_x100 = block.vrefint_x100;
+
+  bool valid = s_k1_voltage.state != K1_INVALID && s_k1_voltage.state != K1_STALE;
+  if (!valid || s_temp_adc.blocks == TEMP_BLOCKS_PER_WINDOW) {
+    s_temp_adc.blocks = 0U;
+    s_temp_adc.pc2_sum = 0U;
+    s_temp_adc.pc3_sum = 0U;
+  }
+  if (valid) {
+    s_temp_adc.pc2_sum += pc2;
+    s_temp_adc.pc3_sum += pc3;
+    ++s_temp_adc.blocks;
+  }
   s_k1_last_seq = done.seq;
   s_k1_last_ms = done.ms;
   ++s_k1_stats.processed;
