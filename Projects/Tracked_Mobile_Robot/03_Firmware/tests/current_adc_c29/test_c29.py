@@ -14,18 +14,13 @@ HERE = Path(__file__).resolve().parent
 TESTS = HERE.parent
 PROJECT = HERE.parents[2]
 sys.path[:0] = [str(TESTS), str(PROJECT / "04_PC_Serial_Control/tools")]
-from test_sensor_link_bench import CORE, native_fixture
+from test_sensor_link_bench import CORE
+from adc_link_host import adc_host, layout
 from export_current_adc import read_current, export
 
 EDITS = [("k1_runtime.inc", 113, 135), ("k1_runtime.inc", 77, 77), ("main.c", 778, 793)]
 DATA = PROJECT / "assets/logs/mvp_measurements"
 CAPTURES = sorted(DATA.glob("2026-12-08_e07_current_*/*_pin_voltage.csv"))
-
-
-def layout(text):
-    """Fold indentation and brace layout only for comparison. Keep USB literals exact."""
-    return re.sub(r'"(?:\\.|[^"\\])*"|\s+',
-                  lambda m: m[0] if m[0].startswith('"') else " ", text).strip()
 
 
 def test_guide_comparison_preserves_wire_text():
@@ -47,6 +42,20 @@ def prepare_copy(destination):
         path = destination / "Src" / file
         source = path.read_text()
         if saved:
+            # Match the C-29 portions after the two C-32 extensions. C-32's
+            # own guide test checks both new blocks in full, including placement.
+            if file == "k1_runtime.inc" and "s_temp_adc" in source:
+                if start == 113:
+                    code = code.replace("uint32_t start =", "uint32_t pc2 = 0U, pc3 = 0U; uint32_t start =")
+                    code = code.replace("right += s_adc_dma_raw[i + ADC_SLOT_PC1];",
+                                        "right += s_adc_dma_raw[i + ADC_SLOT_PC1]; "
+                                        "pc2 += s_adc_dma_raw[i + ADC_SLOT_PC2]; "
+                                        "pc3 += s_adc_dma_raw[i + ADC_SLOT_PC3];")
+                else:
+                    # The valid branch now keeps the length to append TEMP_AVG.
+                    code, tail = code.rsplit("return snprintf", 1)
+                    code += "int n = snprintf" + tail.split("\n}", 1)[0]
+                    assert "static void k1_service_poll(void)" in source
             assert layout(code) in layout(source), (file, start, "saved code differs from guide")
         else:
             lines = source.splitlines(keepends=True)
@@ -59,18 +68,7 @@ def prepare_copy(destination):
 def binary(tmp_path_factory):
     core = tmp_path_factory.mktemp("current") / "Core"
     prepare_copy(core)
-    args = ["cc", "-std=gnu11", "-fsyntax-only", "-Wall", "-Werror",
-            "-DUSE_HAL_DRIVER", "-DSTM32F446xx", "-I", core / "Inc"]
-    for folder in ("STM32F4xx_HAL_Driver/Inc", "STM32F4xx_HAL_Driver/Inc/Legacy",
-                   "CMSIS/Device/ST/STM32F4xx/Include", "CMSIS/Include"):
-        args += ["-isystem", CORE.parent / "Drivers" / folder]
-    subprocess.run([*args, core / "Src/main.c"], check=True, timeout=15)
-    with native_fixture(core, "cc") as base:
-        exe = base.parent / "c29"
-        subprocess.run(["cc", "-std=c11", "-Wall", "-Werror", "-O1", "-fsanitize=undefined",
-                        "-fno-sanitize-recover=all", "-I", base.parent, "-I", TESTS,
-                        "-I", TESTS / "k1_voltage_c24", HERE / "host.c", core / "Src/k1_voltage.c",
-                        "-o", exe], check=True, timeout=20)
+    with adc_host(core, HERE / "host.c") as exe:
         yield exe
 
 

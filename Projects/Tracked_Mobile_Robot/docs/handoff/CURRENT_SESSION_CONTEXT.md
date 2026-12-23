@@ -1,5 +1,12 @@
 # Current Session Context
 
+## 12/23 · C-32 온도 입력 기록 안내 완료, 사용자 입력 대기
+
+[C-32 교체 안내와 PC 검사](../../03_Firmware/tests/temperature_adc_c32/README.md) · [판독기](../../04_PC_Serial_Control/tools/export_temperature_adc.py)
+
+- 쉴드 J5 왼쪽 PC2와 J6 오른쪽 PC3을 1초 평균으로 남길 계획이다. C-29 전류 기록 뒤에 같은 순번·시각으로 `TEMP_AVG`를 붙인다. 두 교체 구간을 임시 복사본에 적용한 PC 검사 146건 통과. 실제 소스 입력·빌드·다운로드·실측은 아직 진행하지 않았다.
+- 사용자가 직접 입력한다. 저장 후 `k1_runtime.inc` 두 구간과 PC 검사에서 `C-32 source: saved`를 확인한다. C-31 종료 배선과 구동 차단 유지. 아래 마감 기록은 당시 기준이다.
+
 ## 12/23 마감 · C-31 종료, 다음 후보는 온도 입력 기록
 
 [검증 60](../verification/60_RevA3_Board1_C31_2026-12-23_ko.md) · [전류 대조](../../assets/logs/pcb_design/2026-12-22_first_board/current_c31/README.md) · [다음 세션](NEXT_SESSION_START_PROMPT.md) · [진행 기록](../progress/2026-12-23_progress.md)

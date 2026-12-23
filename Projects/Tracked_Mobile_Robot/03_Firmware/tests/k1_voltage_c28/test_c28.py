@@ -52,6 +52,12 @@ def test_full_length(host, mode, count, expected):
             f"CURRENT_ADC,seq={i},ms={100*(i+1)},pc0_x100=111100,pc1_x100=222200,"
             "vrefint_x100=150800,cal=1508,valid=1" for i in range(1, 3673)]
         usb = [line for line in usb if not line.startswith("CURRENT_ADC,")]
+    # C-32 adds one average for every ten complete ADC blocks.
+    if "s_temp_adc" in (CORE / "Src/k1_runtime.inc").read_text():
+        assert [line for line in usb if line.startswith("TEMP_AVG,")] == [
+            f"TEMP_AVG,seq={i},ms={100*(i+1)},pc2_x100=333300,pc3_x100=409500,valid=1"
+            for i in range(10, 3673, 10)]
+        usb = [line for line in usb if not line.startswith("TEMP_AVG,")]
     assert len(usb) == 3 * 3673
     for i in range(3673):
         encoder, diagnostic, gyro = usb[3*i:3*i+3]
