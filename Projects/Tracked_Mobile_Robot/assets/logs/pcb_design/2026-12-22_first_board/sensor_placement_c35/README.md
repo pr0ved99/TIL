@@ -1,5 +1,7 @@
 # C-35 · 아크릴 아래 전류 센서 두 개와 모터 온도 센서 배치 검토
 
+**12월 24일 장착 보고**　[실제 센서 방향](installed.md)은 왼쪽 M1A → 모터 A, 오른쪽 모터 B → M2A다. 아래 M2B 배선과 PDF·SVG는 12월 23일 검토안으로 보존한다. 실물 배선을 확인할 때는 장착 보고를 사용한다.
+
 2026-12-23 KST · RevA.3 1호 · STM32 C-32 / ESP32 C-25 유지 · 무전원 설계 검토
 
 [실물 크기 종이 도안 PDF](C35.pdf) · [편집용 SVG](C35.svg) · [상판 옆면 사진](../../../../photos/wiring/2026-10-02_04_electronics_deck_wiring_oblique.jpg) · [상판 아래 사진](../../../../photos/wiring/2026-10-02_03_chassis_switch_harness_top.jpg)
