@@ -1,5 +1,10 @@
 # 다음 세션 시작 프롬프트
 
+## 12/24 · C-41 저장본 확인부터 재개
+
+1. [기동 정보 교환 입력안 21구간](../../03_Firmware/tests/sensor_link_c41/README.md)을 사용자가 입력하는 단계다. 아직 변경 전이면 입력안을 다시 작성할 필요가 없다. 확인 요청 시 실제 저장 파일과 [검사기](../../03_Firmware/tests/sensor_link_c41/check.py)를 대조한다. 프로젝트 폴더에서 `python3 -B 03_Firmware/tests/sensor_link_c41/check.py`를 실행한다. `C-41 Markdown in temporary copy`는 안내서 검증이며 `C-41 saved edits`와 구분한다.
+2. 사용자가 두 보드를 빌드하기 전에 실제 저장본 대조와 기존 센서·정지 검사부터 마친다. 기본 센서 전용 구동 차단 유지. 모터 B+선은 분리·절연한다. 빌드 뒤 별도 USB 단독 시험에서 READY와 MATCH·시험 WAIT 및 센서 기록을 함께 확인할 예정이다.
+
 ## 12/24 · C-40 이후 C-41 후보
 
 1. [C-40 허가 조건과 PC 검증](../verification/62_Air_Sensor_C40_2026-12-24_ko.md)과 [모형](../../03_Firmware/tests/air_sensor_c40/air_policy.py)을 기준으로 진행한다. C-39 센서 전용 펌웨어에서 구동은 계속 차단한다. 전원과 모터 B+선 분리·절연 유지. C-39 실측은 반복하지 않는다.
