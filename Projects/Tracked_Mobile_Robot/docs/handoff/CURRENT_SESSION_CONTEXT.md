@@ -1,5 +1,10 @@
 # Current Session Context
 
+## 12/24 · C-39 첫 저장본 검사, STM32 한 파일 수정 대기
+
+- [첫 저장본용 교체 코드](../../03_Firmware/tests/sensor_link_c39/first_save_ko.md). STM32 uart_mvp_protocol.c의 기존 4·9·10번에 누락·오타가 있다. 5번은 표기 차이다. 나머지 네 파일은 일치했다. 교정한 임시 사본만 PC 175건을 통과했다. 실제 저장본은 빌드 전 재검사가 필요하다.
+- 사용자가 직접 입력한다. 전원과 모터 B+ 분리·절연을 유지하고, 통신 복구와 센서 기록을 PC에서 먼저 확인한다.
+
 ## 12/24 · C-39 입력용 코드와 PC 검증 완료, 사용자 입력 전
 
 - [교체 가이드 1~23](../../03_Firmware/tests/sensor_link_c39/README.md) · [PC 판독기](../../04_PC_Serial_Control/tools/export_sensor_link.py). 실제 두 보드 소스는 STM32 C-32·ESP32 C-25 그대로다. 기존 소스 144건, 교체안 임시 사본 175건 통과. 사용자 입력·양쪽 빌드·다운로드·보드 확인은 별도다.
