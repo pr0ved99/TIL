@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="210mm" height="297mm" viewBox="0 0 210 297">
+<title>C-35 · MDD10A 단자 쪽 두 고정홀을 공유하는 하부 센서 배치 검토</title>
+<desc>종이 모형으로 빈 공간을 확인하는 용도. 실물 가공 전 치수 미확정. MDD10A 모서리 고정홀 간격은 약 55.88 mm, 센서별 전용 고정홀 간격은 12.7 mm.</desc>
+<defs>
+  <style>
+  text{font-family:"Noto Sans CJK KR","Noto Sans CJK JP",sans-serif;font-size:3.45px;fill:#142d42}
+  .title{font-weight:bold;font-size:7.3px}
+  .tag{font-size:3.2px;font-weight:bold;fill:#006e67}
+  .head{font-size:4.5px;font-weight:bold}
+  .mid{font-size:3.6px;font-weight:bold}
+  .small{font-size:3.05px;fill:#43576b}
+  .blue{fill:#165289}
+  .warn{fill:#9b4304}
+  .line{fill:none;stroke:#42637a;stroke-width:.35}
+  .thin{fill:none;stroke:#a5b8c2;stroke-width:.3}
+  .dash{fill:none;stroke:#71828d;stroke-width:.3;stroke-dasharray:1.5 1}
+  </style>
+  <!-- Bottom face, current pads up, signal row down. Simplified hole pattern. -->
+  <g id="p">
+    <rect width="17.8" height="20.3" fill="#ecfaf7" stroke="#006e67" stroke-width=".28"/>
+    <g fill="#fff" stroke="#006e67" stroke-width=".32">
+      <circle cx="2.55" cy="15.2" r="1.09"/><circle cx="15.25" cy="15.2" r="1.09"/>
+    </g>
+    <g fill="#ffefd9" stroke="#a84b07" stroke-width=".3">
+      <circle cx="3.82" cy="3.81" r="1.78"/><circle cx="13.98" cy="3.81" r="1.78"/>
+    </g>
+    <path d="M6.8 3.81h4.2m-1.3 -1.1 1.3 1.1 -1.3 1.1" stroke="#a84b07" stroke-width=".45" fill="none"/>
+    <g fill="#006e67">
+      <circle cx="3.82" cy="18.78" r=".51"/><circle cx="6.36" cy="18.78" r=".51"/><circle cx="8.9" cy="18.78" r=".51"/><circle cx="11.44" cy="18.78" r=".51"/><circle cx="13.98" cy="18.78" r=".51"/>
+    </g>
+  </g>
+  <g id="stack">
+    <rect width="5.4" height="9" fill="#b1c9d3"/>
+    <rect y="13" width="5.4" height="12" fill="#b1c9d3"/>
+    <path d="M2.7 -5V30" class="dash"/>
+  </g>
+  <g id="sideboard">
+    <path d="M2 0v6m22 -6v6" stroke="#689e99" stroke-width="3"/>
+    <rect y="6" width="26" height="2.2" fill="#008074"/>
+    <rect x="9" y="3" width="8" height="10" fill="#c46a25"/>
+  </g>
+</defs>
+<rect width="210" height="297" fill="#fff"/>
+<text x="14" y="15" class="tag">C-35   /   1호   ·   무전원 배치 검토</text>
+<text x="196" y="15" text-anchor="end" class="tag warn">종이 모형용   ·   가공 치수 미확정</text>
+<text x="14" y="27" class="title">아크릴 아래에 전류 센서 두 개 놓기</text>
+<text x="14" y="36">MDD10A의 전원 단자 쪽 양 모서리 고정홀을 공유한다. B+와 B− 전선 단자 나사는 그대로 둔다.</text>
+<path d="M14 42H196" class="thin"/>
+<text x="14" y="52" class="head">01   아래에서 본 배치 후보</text>
+<text x="196" y="52" class="small" text-anchor="end">A4 원본 크기 100%   ·   페이지 맞춤 해제</text>
+<g transform="translate(20 67)">
+  <path d="M5.06 0v-6m55.88 6v-6M5.06 -5h55.88" class="line"/>
+  <text x="33" y="-7" class="small" text-anchor="middle">약 55.88 mm</text>
+  <rect width="66" height="30" fill="#f0f5f9" stroke="#183853" stroke-width=".3"/>
+  <g stroke="#165289" stroke-width=".35" fill="white">
+    <circle cx="5.06" cy="15" r="1.5"/><circle cx="60.94" cy="15" r="1.5"/>
+  </g>
+  <use xlink:href="#p" x="12.1" y="4.85"/><use xlink:href="#p" x="36.1" y="4.85"/>
+  <text x="21" y="16.3" text-anchor="middle" class="tag">1</text>
+  <text x="45" y="16.3" text-anchor="middle" class="tag">2</text>
+  <text x="33" y="36.5" text-anchor="middle" class="small">절연판 외곽 후보 66 × 30 mm</text>
+</g>
+<text x="100" y="64" class="mid blue">파랑   |   기존 지지대 두 축</text>
+<text x="100" y="70">MDD10A의 모서리 고정홀은 약 Ø3 mm.</text>
+<text x="100" y="80" class="tag">초록   |   센서별 전용 고정홀 두 곳</text>
+<text x="100" y="86">M2용 Ø2.18 mm, 각 쌍의 중심 간격 12.7 mm.</text>
+<text x="100" y="96" class="mid warn">주황   |   전류 단자와 +i 방향 예시</text>
+<text x="100" y="102">큰 단자 두 곳은 통전부다. 지지대로 쓰지 않는다.</text>
+<path d="M20 111v5m0 -2.5h50m0 -2.5v5" stroke="#162e42" stroke-width=".45"/>
+<text x="75" y="114.7" class="small">인쇄 후 이 선의 양 끝 눈금 사이가 50 mm인지 확인한다.</text>
+<text x="14" y="125">기판 한 장은 17.8 × 20.3 mm다. 링과 절연 피복, 너트, 볼트 끝과 선이 꺾이는 공간은 별도로 본다.</text>
+<path d="M14 132H196" class="thin"/>
+<text x="14" y="142" class="head">02   높이는 조립 상태로 비교</text>
+<text x="196" y="142" class="small" text-anchor="end">단면 개념도   ·   축척 없음</text>
+<g transform="translate(17 155)">
+  <rect width="78" y="-2" height="3" fill="#384f63"/>
+  <rect x="-3" width="84" y="9" height="4" fill="#cbe7f6"/>
+  <use xlink:href="#stack" x="4"/><use xlink:href="#stack" x="68.6"/>
+  <rect x="1" y="25" width="76" height="2.5" fill="#3763a0"/>
+  <use xlink:href="#sideboard" x="10" y="27.5"/><use xlink:href="#sideboard" x="42" y="27.5"/>
+  <path d="M-3 48H81" class="dash"/>
+  <path d="M78 -.5H88M81 11H88M74 19H88M77 26H88M68 34.5H88M59 40H88M81 48H88" class="thin"/>
+</g>
+<text x="109" y="155.5" class="mid">MDD10A와 기존 윗면 지지대</text>
+<text x="109" y="167.3">투명 아크릴판</text>
+<text x="109" y="175.2">아랫면 연장 지지대 2개</text>
+<text x="109" y="182.2" class="mid blue">절연판 1장</text>
+<text x="109" y="190.8" class="tag">센서 2장과 개별 절연 지지대</text>
+<text x="109" y="196.7" class="small warn">링·볼트 등 최하단 돌출부</text>
+<text x="109" y="204.3" class="small">S0·S2 몸체, 단자와 기존 전선 중 가장 높은 곳</text>
+<rect x="14" y="211" width="182" height="18" rx="2" fill="#fff4e6"/>
+<text x="18" y="218" class="mid warn">여유 높이 = 아크릴 밑 빈 높이 − 조립체 전체 돌출 높이</text>
+<text x="18" y="225">스위치 조작과 진동에도 닿지 않아야 한다. 치수나 고정이 불확실하면 가공과 체결을 보류한다.</text>
+<text x="14" y="241" class="head">03   전류 경로 후보</text>
+<text x="196" y="241" class="small" text-anchor="end">차량 전진 기준   ·   실제 부호 미검증</text>
+<text x="14" y="251" class="mid">왼쪽   M1A → 센서 1의 +i → A 모터 +</text>
+<text x="109" y="251">M1B 유지   /   전류 J3   ·   온도 J5</text>
+<text x="14" y="259" class="mid">오른쪽   M2B → 센서 2의 +i → B 모터 −</text>
+<text x="109" y="259">M2A 유지   /   전류 J4   ·   온도 J6</text>
+<text x="14" y="268" class="warn">좌우 전류 회로는 각각 독립이다. C-31 시험용 센서 간 연결선은 실차 배선에 쓰지 않는다.</text>
+<path d="M14 274H196" class="thin"/>
+<text x="14" y="281" class="small">근거   Cytron MDD10A V2.0 (2017.06) 6·8쪽   /   Pololu ACS71240 Carriers 5240–5246 (2024.04.19) 1쪽</text>
+<text x="14" y="287" class="small">도안은 배치 검토용이다. 천공 위치, 나사 길이와 결선은 실물 대조 후 정한다.</text>
+</svg>

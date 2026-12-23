@@ -1,5 +1,12 @@
 # Current Session Context
 
+## 12/23 · C-35 아크릴 아래 전류 센서 고정안 검토
+
+[배치 근거와 미확인 항목](../../assets/logs/pcb_design/2026-12-22_first_board/sensor_placement_c35/README.md) · [A4 종이 도안](../../assets/logs/pcb_design/2026-12-22_first_board/sensor_placement_c35/C35.pdf)
+
+- 사용자가 제안한 두 축은 MDD10A B+·B− 단자 쪽 양 모서리 고정홀이다. 연장 지지대 두 개와 절연판 한 장, 각 센서에 전용 M2 고정홀 두 곳을 쓰는 안이다. 도면상 축 간격 약 55.88 mm, 종이 모형 66 × 30 mm. S0·S2 위 높이·단자 돌출과 간섭 등 실물 적합성은 미확정이다.
+- 차체 전진 기준 왼쪽 M1A에 센서 1(J3), 오른쪽 M2B에 센서 2(J4)를 각각 두는 후보만 검토했다. 모터 전류 두 경로는 독립이고 C-31의 센서 간 시험선을 실차에 연결하면 안 된다. C-34 종료 배선과 구동 차단을 유지한다.
+
 ## 12/23 · C-34 실물 온도 반응과 재연결 확인
 
 [온도 기록·재검사](../../assets/logs/pcb_design/2026-12-22_first_board/temperature_c34/README.md) · [가온과 냉각](../../assets/logs/pcb_design/2026-12-22_first_board/temperature_c34/response.png)
