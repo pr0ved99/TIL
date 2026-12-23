@@ -1,5 +1,13 @@
 # Current Session Context
 
+## 12/24 · C-35 장착 보고, C-36 네 입력 동시 수신
+
+[실제 배선 방향](../../assets/logs/pcb_design/2026-12-22_first_board/sensor_placement_c35/installed.md) · [USB 결과와 한계](../../assets/logs/pcb_design/2026-12-22_first_board/sensors_c36/README.md)
+
+- 사용자는 간섭 없이 배치·배선 완료를 보고했다. 왼쪽 +i는 M1A → 모터 A, 오른쪽 +i는 모터 B → M2A다. 12월 23일 M2B 표기는 초기안이다.
+- J3·J4 전압 평균 1.657621 / 1.657134 V, J5·J6 명목 환산 평균 27.83 / 28.01°C. 전류 622건과 온도 62건 연속, 엔코더 변화 없음. K1 414건 대조. ESP32 startup_state=FAILED는 별도 보류다.
+- 02시 39분 두 USB 분리. 차체 전원과 모터 B+ 와고 쪽 분리·절연을 유지하는 조건으로 진행했다. 모터 구동·부호 확인·전류 및 온도 차단은 미검증이다. 다음 후보는 무전원 배선 확인이다.
+
 ## 12/23 · C-35 아크릴 아래 전류 센서 고정안 검토
 
 [배치 근거와 미확인 항목](../../assets/logs/pcb_design/2026-12-22_first_board/sensor_placement_c35/README.md) · [A4 종이 도안](../../assets/logs/pcb_design/2026-12-22_first_board/sensor_placement_c35/C35.pdf)
