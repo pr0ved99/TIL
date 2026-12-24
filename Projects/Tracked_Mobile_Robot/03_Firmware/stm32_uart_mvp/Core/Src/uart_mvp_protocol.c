@@ -329,6 +329,20 @@ static struct {
     bool pending, sent;
 } pair41;
 
+#if TMR_SENSOR_LINK_BENCH_ENABLED
+#include "../../../shared/link44.h"
+static struct {
+    link44_id_t id;
+    uint32_t bound_esp, last_session, last_seq, last_offer, low_ms, stamp, errors, drops;
+    int64_t left, right;
+    unsigned index;
+    char reply[LINK44_SIZE];
+    uint16_t pending;
+    bool active, low;
+} dry44;
+static void link44_poll(uint32_t now);
+#endif
+
 void uart_mvp_note_boot(uint32_t tag)
 {
     if (!pair41.msg.stm) pair41.msg.stm = tag ? tag : 1U;
@@ -343,6 +357,9 @@ static void pair41_clear(void)
 static uint16_t pair41_offer(char *out, size_t size, uint32_t now)
 {
     sensor41_t *m = &pair41.msg;
+#if TMR_SENSOR_LINK_BENCH_ENABLED
+    if (dry44.active) return 0U;
+#endif
     if (!link_synced || !m->stm || s_line_len || s_rx_desync_pending ||
         s_rx_line_mode != UART_RX_COLLECT || ring_buffer_available(&s_rx_rb) ||
         (pair41.sent && now - m->ms < SENSOR41_PERIOD)) return 0U;
@@ -392,6 +409,11 @@ int uart_mvp_format_k1(char *out, unsigned size, const k1_voltage_report_t *samp
 
 void uart_mvp_queue_k1(const k1_voltage_report_t *sample)
 {
+#if TMR_SENSOR_LINK_BENCH_ENABLED
+    dry44.low = sample && sample->state == K1_BOTH_LOW &&
+        sample->j7_uv <= 60000U && sample->j8_uv <= 60000U;
+    if (dry44.low) dry44.low_ms = sample->board_ms;
+#endif
     s_tx_k1_len = 0U;
     if (s_tx_fault) return;
     int n = uart_mvp_format_k1(s_tx_k1, sizeof s_tx_k1, sample);
@@ -454,6 +476,9 @@ static void uart_tx_enqueue(const uint8_t *data, uint16_t length, bool telemetry
 static void uart_tx_poll(void){
     uint16_t length;
     uint32_t now_ms = HAL_GetTick();
+#if TMR_K1_RUNTIME_ENABLED && TMR_SENSOR_LINK_BENCH_ENABLED
+    link44_poll(now_ms);
+#endif
     if (s_tx_fault != 0U){
         uart_tx_force_safe();
         return;
@@ -474,6 +499,13 @@ static void uart_tx_poll(void){
         s_tx_head = (uint8_t)((s_tx_head + 1U) % UART_TX_RESPONSE_SLOTS);
         s_tx_count--;
     }
+#if TMR_K1_RUNTIME_ENABLED && TMR_SENSOR_LINK_BENCH_ENABLED
+    else if (dry44.pending && !s_line_len && !ring_buffer_available(&s_rx_rb)) {
+        length = dry44.pending;
+        dry44.pending = 0;
+        memcpy(s_tx_frame, dry44.reply, length);
+    }
+#endif
     else if (s_tx_tel_len != 0U){
         length = s_tx_tel_len;
         s_tx_tel_len = 0U;
@@ -2165,6 +2197,81 @@ static void handle_estop_reset(uint32_t command_seq)
     send_ack(command_seq, "ESTOP_RESET");
 }
 
+#if TMR_K1_RUNTIME_ENABLED && TMR_SENSOR_LINK_BENCH_ENABLED
+/* Link diagnostics run only with S0 physically locked and the two rails low. */
+static bool link44_still(uint32_t now)
+{
+    const motor_output_applied_t pwm = motor_output_get_applied();
+    if (pwm.left_signed_permille || pwm.right_signed_permille || !link_synced || !estop_input_active() || !s_estop_latched ||
+        s_state != ROBOT_FAULT || s_reason != ROBOT_REASON_ESTOP_ACTIVE ||
+        !dry44.low || now - dry44.low_ms >= LINK44_LEASE ||
+        s_tx_fault || s_rx_desync_pending || s_rx_line_mode != UART_RX_COLLECT ||
+        s_has_accepted_cmd || s_encoder_arm_valid || !s_encoder_sample.valid ||
+        now - s_encoder_sample.sample_ms > 20U || s_left_cps || s_right_cps ||
+        s_vx_mmps || s_w_mradps) return false;
+    return !dry44.active || (dry44.errors == s_error_count &&
+        dry44.drops == ring_buffer_dropped(&s_rx_rb) &&
+        dry44.left == s_encoder_sample.left_count && dry44.right == s_encoder_sample.right_count);
+}
+
+static void link44_end(void)
+{
+    dry44.active = false;
+    dry44.pending = 0;
+    pair41_clear();
+}
+
+static void link44_poll(uint32_t now)
+{
+    if (dry44.active && (now - dry44.stamp >= LINK44_LEASE || !link44_still(now)))
+        link44_end();
+}
+
+/* The last completed E41 exchange supplies one invitation. No motor command,
+ * ARM latch or accepted drive sequence is written by this path. */
+static void link44_request(const char *line, size_t len, uint32_t now)
+{
+    const sensor41_t *m = &pair41.msg;
+    if (!link44_still(now) || dry44.pending) goto reject;
+    if (!dry44.active) {
+        if (len != 85U || memcmp(line, "SEL,DS1,", 8) || pair41.pending ||
+            !m->esp || !m->round || now - m->ms >= LINK44_LEASE ||
+            (dry44.bound_esp && dry44.bound_esp != m->esp)) goto reject;
+        link44_id_t id = {.esp = m->esp, .stm = m->stm, .offer = m->round};
+        /* Five fixed-width numbers precede the 14-byte tag. Match delimiters,
+         * identifiers, phase, sequence and timestamp as one canonical line below. */
+        if (!link44_hex(line + 26, &id.session) || !link44_hex(line + 35, &id.base) ||
+            id.session <= dry44.last_session || id.base <= dry44.last_seq ||
+            id.base <= s_last_seq || id.offer <= dry44.last_offer) goto reject;
+        memcpy(id.tag, line + 53, 14);
+        dry44.id = id;
+        dry44.index = 0;
+        dry44.stamp = m->ms;
+    }
+    if (now == dry44.stamp || now - dry44.stamp >= LINK44_LEASE ||
+        !link44_match(line, len, &dry44.id, dry44.index, dry44.stamp, false)) goto reject;
+    int n = link44_line(dry44.reply, sizeof dry44.reply, &dry44.id, dry44.index, now, true);
+    if (n <= 0) goto reject;
+    if (!dry44.active) {
+        dry44.bound_esp = dry44.id.esp;
+        dry44.last_session = dry44.id.session;
+        dry44.last_seq = dry44.id.base + LINK44_SPAN - 1U;
+        dry44.last_offer = dry44.id.offer;
+        dry44.errors = s_error_count;
+        dry44.drops = ring_buffer_dropped(&s_rx_rb);
+        dry44.left = s_encoder_sample.left_count;
+        dry44.right = s_encoder_sample.right_count;
+        dry44.active = true;
+    }
+    ++dry44.index;
+    dry44.stamp = now;
+    dry44.pending = (uint16_t)n;
+    return;
+reject:
+    link44_end();
+}
+#endif
+
 /* Parse first. Keep mode interception and safety checks ahead of dispatch. */
 static void handle_line(const char *line, size_t line_len)
 {
@@ -2172,6 +2279,15 @@ static void handle_line(const char *line, size_t line_len)
     uart_frame_parse_result_t parse_result;
 
 #if TMR_K1_RUNTIME_ENABLED
+#if TMR_SENSOR_LINK_BENCH_ENABLED
+    const char *comma = memchr(line, ',', line_len);
+    if (comma && (size_t)(comma - line) <= 5U &&
+        line_len - (size_t)(comma - line) >= 5U && !memcmp(comma, ",DS1,", 5)) {
+        link44_request(line, line_len, HAL_GetTick());
+        return;
+    }
+    if (dry44.active) link44_end();
+#endif
     if (line_len >= 3U && !memcmp(line, "E41", 3U)) {
         pair41_receive(line, line_len, HAL_GetTick());
         return;
@@ -2250,6 +2366,9 @@ void uart_mvp_init(UART_HandleTypeDef *huart){
     s_tx_tel_len = 0U;
 #if TMR_K1_RUNTIME_ENABLED
     memset(&pair41, 0, sizeof pair41);
+#if TMR_SENSOR_LINK_BENCH_ENABLED
+    memset(&dry44, 0, sizeof dry44);
+#endif
     s_tx_k1_len = 0U;
 #endif
 #if TMR_GYRO_STREAM_ENABLED
@@ -2448,6 +2567,9 @@ static uint32_t process_rx(uint32_t budget){
          * Cancel a pending preview immediately. DISARM still owns its ACK.
          */
         if(byte == 0x18u){
+#if TMR_K1_RUNTIME_ENABLED && TMR_SENSOR_LINK_BENCH_ENABLED
+            if (dry44.active) link44_end();
+#endif
 #if TMR_DUTY_BENCH_ENABLED
             preview_close();
 #endif

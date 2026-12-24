@@ -2275,7 +2275,9 @@ static int preview_write(int port, const char *line, int n)
 {
     if (dp.phase != DP_STOP) {
         xSemaphoreTake(s_stm_lock, portMAX_DELAY);
-        const bool commit = preview_permitted_locked(wifi_control_now());
+        const uint64_t now = wifi_control_now();
+        const bool commit = preview_permitted_locked(now) &&
+            (!preview_owner.dry44 || (!preview_owner.stop_requested && dry44_inputs_locked(now)));
         if (!commit) dp.failure = preview_owner.loss;
         xSemaphoreGive(s_stm_lock);
         if (!commit) return -1;
@@ -2356,8 +2358,15 @@ static void update_trial_trace_locked(dp_phase_t before, const stm_telemetry_t *
     r->zero_esp = (uint32_t)dp.zero_at;
 }
 
+#include "bench/link44.inc"
+
 static void preview_tel_locked(const stm_telemetry_t *tel)
 {
+    if (preview_owner.dry44) {
+        if (bench_trial_active()) link44_tel_locked(tel, wifi_control_now());
+        preview_finish_locked();
+        return;
+    }
     preview_check_locked();
     const dp_phase_t before = dp.phase;
     const uint64_t now = wifi_control_now();
@@ -2369,6 +2378,12 @@ static void preview_tel_locked(const stm_telemetry_t *tel)
 static void preview_reply(const char *line)
 {
     xSemaphoreTake(s_stm_lock, portMAX_DELAY);
+    if (preview_owner.dry44) {
+        link44_reply_locked(line, wifi_control_now());
+        preview_finish_locked();
+        xSemaphoreGive(s_stm_lock);
+        return;
+    }
     preview_check_locked();
     const dp_phase_t before = dp.phase;
     const uint64_t now = wifi_control_now();
@@ -2402,7 +2417,8 @@ static void preview_step(void)
      * It never selects a plan or sends ARM. Old tickets cannot transfer. */
     if (preview_owner.finished && preview_owner.retired &&
         (dp.phase==DP_PASS || dp.phase==DP_ABORTED) && telemetry_is_stopped(&s_stm_telemetry) &&
-        !strcmp(s_stm_telemetry.state,"DISARMED") && s_stm_telemetry.encoder_valid &&
+        (preview_owner.dry44 ? dry44_inputs_locked(wifi_control_now()) :
+         !strcmp(s_stm_telemetry.state,"DISARMED")) && s_stm_telemetry.encoder_valid &&
         wifi_control_now()-s_stm_telemetry.rx_ms<WIFI_CONTROL_TEL_MS) {
         uint32_t old=preview_owner.session;
         if (old<preview_owner.invalid_through) old=preview_owner.invalid_through;
@@ -2412,6 +2428,11 @@ static void preview_step(void)
         memset(&preview_owner,0,sizeof preview_owner);
         preview_owner.invalid_through=old;
         pv_publish_locked();
+    }
+    if (preview_owner.dry44) {
+        link44_step_locked();
+        xSemaphoreGive(s_stm_lock);
+        return;
     }
     const bool permitted = preview_check_locked();
     if (preview_owner.stop_requested && dp.phase == DP_IDLE) {
@@ -2443,6 +2464,8 @@ static void pair41_accept(const char *line)
     uint64_t now = wifi_control_now();
     const stm_telemetry_t *t = &s_stm_telemetry;
     const char *reason = NULL;
+    if (preview_owner.dry44 && bench_trial_active() && dp.phase < DP_STOP)
+        cancel_bench_trial("new_offer");
     if (pair41.restart) reason = "RESTART";
     else if (!ok) reason = "FORMAT";
     else if (!s_boot_id || s_stm_startup.state != STM_STARTUP_READY) reason = "STARTUP";

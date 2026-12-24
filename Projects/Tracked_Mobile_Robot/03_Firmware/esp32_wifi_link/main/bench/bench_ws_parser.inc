@@ -1,6 +1,7 @@
 /* Parse a candidate using the frame bound and decimal reader in wifi_link_main.c.
  * Only the owner code can accept a request or renew a lease. */
-typedef enum { PV_SELECT, PV_HOLD, PV_RELEASE } pv_op_t;
+#include "../../../shared/link44.h"
+typedef enum { PV_SELECT, PV_HOLD, PV_RELEASE, PV_LINK } pv_op_t;
 typedef struct {
     pv_op_t op;
     uint32_t boot, session, request, ticket, selection;
@@ -73,6 +74,7 @@ static bool parse_bench_ws_message(const uint8_t *data, size_t length, pv_messag
     pv_message_t msg = {0};
     const bool air = take_literal(&cursor, "BV,AIR");
     if (air || take_literal(&cursor, "BV,GROUND")) msg.op = PV_SELECT;
+    else if (take_literal(&cursor, "BV,LINK")) msg.op = PV_LINK;
     else if (take_literal(&cursor, "BV,HOLD")) msg.op = PV_HOLD;
     else if (take_literal(&cursor, "BV,RELEASE")) msg.op = PV_RELEASE;
     else return false;
@@ -83,8 +85,10 @@ static bool parse_bench_ws_message(const uint8_t *data, size_t length, pv_messag
     /* RELEASE identifies the active selection and never needs a fresh ticket. */
     if (msg.op != PV_RELEASE &&
         (!take_u32_field(&cursor, ",k=", &msg.ticket) || !msg.ticket)) return false;
-    if (msg.op == PV_SELECT) {
-        if (air) {
+    if (msg.op == PV_SELECT || msg.op == PV_LINK) {
+        if (air || msg.op == PV_LINK) {
+            if (msg.op == PV_LINK && (strncmp(cursor, ",p=", 3) || !link44_tag(cursor + 3)))
+                return false;
             motor_bench_t p;
             if (!take_literal(&cursor,",p=") || strlen(cursor)!=MOTOR_BENCH_TAG_LEN ||
                 !motor_bench_decode(cursor,&p)) return false;

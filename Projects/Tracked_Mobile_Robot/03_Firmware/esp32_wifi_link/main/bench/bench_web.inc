@@ -127,6 +127,24 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
             ticket=pv_issue_locked(i,s->id,preview_owner.selection,now);
         break;
     }
+    /* The normal ticket stays zero. A link ticket is consumed only by this
+     * diagnostic or its owner's HOLD. No drive-ready or trial PASS is published. */
+    uint32_t k44 = 0;
+    const bool dry = preview_owner.dry44;
+    if (!preview_owner.used && dry44_ready_locked(now)) {
+        for (size_t i = 0; i < WS_MAX_CLIENTS; ++i) {
+            if (s_sessions[i] == s && s->id > preview_owner.invalid_through &&
+                s->id != preview_owner.closed[i]) k44 = pv_issue_locked(i, s->id, 0, now);
+        }
+    } else if (dry) {
+        k44 = ticket;
+        ticket = 0;
+        if (preview_owner.finished) {
+            phase = pv_public.phase == DP_UNCONFIRMED ? "LINK_UNCONFIRMED" :
+                (!pv_public.reason && preview_owner.echoes == LINK44_COUNT ?
+                 "LINK_OK" : "LINK_ABORTED");
+        } else phase = preview_owner.live && pv_public.phase < DP_STOP ? "LINK" : "LINK_STOP";
+    }
     const char *reason=pv_public.reason ? pv_public.reason :
                        preview_owner.loss ? preview_owner.loss : "";
     int len=snprintf(dst,size,
@@ -138,7 +156,14 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
         pv_public.proposed,pv_public.index,pv_public.level,
         (uint32_t)(pv_public.misses>>32),(uint32_t)pv_public.misses,pv_public.sides,reason,fresh?"true":"false",
         t->left_pwm,t->right_pwm,t->left_cps,t->right_cps);
-    if (preview_owner.plan.air.tag[0] && len>0 && (size_t)len<size) {
+    if ((dry || k44) && len > 0 && (size_t)len < size) {
+        size_t room = size - (size_t)len + 1U;
+        int more = snprintf(dst + len - 1, room,
+            ",\"k44\":%" PRIu32 ",\"echoes\":%u,\"drive\":false}", k44, preview_owner.echoes);
+        if (more <= 0 || (size_t)more >= room) len = -1;
+        else len += more - 1;
+    }
+    if (!dry && preview_owner.plan.air.tag[0] && len>0 && (size_t)len<size) {
         const motor_bench_t p = preview_owner.plan.air;
         int more = snprintf(dst+len-1,size-(size_t)len+1,
             ",\"air\":\"%s\",\"motion\":\"%c\",\"edge\":%" PRIu32

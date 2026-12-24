@@ -5,6 +5,8 @@ static struct {
     uint64_t queued_at_ms, refreshed_at_ms;
     dp_plan_t plan;
     bool used, pending, live, stop_requested, finished, retired;
+    bool dry44;
+    unsigned echoes;
     const char *loss;
 } preview_owner;
 
@@ -45,20 +47,50 @@ static bool preview_session_locked(const wifi_ws_session_t *s, uint32_t boot,
     return false;
 }
 
-/* Enqueue the selection. The UART task rechecks the plan and stopped sample. */
-static bool preview_select_locked(wifi_ws_session_t *s, uint32_t boot, uint32_t session,
-                                  uint32_t request, dp_plan_t plan)
+/* Physical S0 must stay locked. This condition cannot authorize a drive trial. */
+static bool dry44_inputs_locked(uint64_t now)
 {
-    if (TMR_C41_SENSOR_ONLY || preview_owner.used ||
+    const stm_telemetry_t *t = &s_stm_telemetry;
+    const stm_k1_t *k = &s_stm_k1;
+    return TMR_C41_SENSOR_ONLY && wifi_control_ready_locked() && !pair41.restart &&
+        t->valid && now >= t->rx_ms && now - t->rx_ms < WIFI_CONTROL_TEL_MS &&
+        !strcmp(t->state, "FAULT") && !strcmp(t->reason, "ESTOP_ACTIVE") &&
+        t->encoder_valid && !t->encoder_arm_valid && t->t_ms - t->encoder_t_ms <= 20U &&
+        !t->vx_mmps && !t->w_mradps && !t->left_pwm && !t->right_pwm &&
+        !t->left_cps && !t->right_cps && k->valid && k->state &&
+        !strcmp(k->state, "BOTH_LOW") && k->j7_uv <= 60000U && k->j8_uv <= 60000U &&
+        now >= k->received_ms && now - k->received_ms < K1_FRESH_MS &&
+        (t->t_ms - k->ms < K1_FRESH_MS || k->ms - t->t_ms < K1_FRESH_MS);
+}
+
+static bool dry44_ready_locked(uint64_t now)
+{
+    return dry44_inputs_locked(now) && pair41.state && !strcmp(pair41.state, "MATCH") &&
+        pair41.stm && pair41.round && pair41.waiting && !pair41.queued &&
+        now >= pair41.received && now - pair41.received < SENSOR41_WAIT;
+}
+
+static bool preview_queue_locked(wifi_ws_session_t *s, uint32_t boot, uint32_t session,
+                                 uint32_t request, dp_plan_t plan, bool diagnostic)
+{
+    if (preview_owner.used ||
         !preview_session_locked(s, boot, session, request)) return false;
     const uint64_t now = wifi_control_now();
     preview_owner.used = preview_owner.live = preview_owner.pending = true;
+    preview_owner.dry44 = diagnostic;
     preview_owner.plan = plan;
     preview_owner.boot = boot;
     preview_owner.session = session;
     preview_owner.selection = s->last_request_id = request;
     preview_owner.queued_at_ms = preview_owner.refreshed_at_ms = s->last_accepted_ms = now;
     return true;
+}
+
+static bool preview_select_locked(wifi_ws_session_t *s, uint32_t boot, uint32_t session,
+                                  uint32_t request, dp_plan_t plan)
+{
+    if (TMR_C41_SENSOR_ONLY) return false;
+    return preview_queue_locked(s, boot, session, request, plan, false);
 }
 
 static bool preview_permitted_locked(uint64_t now)
@@ -157,6 +189,10 @@ static bool pv_admit_locked(wifi_ws_session_t *session, const pv_message_t *msg)
     }
     if (!preview_session_locked(session, msg->boot, msg->session, msg->request) ||
         !pv_take_ticket_locked(session, msg)) return false;
+    if (msg->op == PV_LINK) {
+        return dry44_ready_locked(wifi_control_now()) && link44_tag(msg->plan.air.tag) &&
+            preview_queue_locked(session, msg->boot, msg->session, msg->request, msg->plan, true);
+    }
     if (msg->op == PV_SELECT) {
         return preview_select_locked(session, msg->boot, msg->session, msg->request, msg->plan);
     }
