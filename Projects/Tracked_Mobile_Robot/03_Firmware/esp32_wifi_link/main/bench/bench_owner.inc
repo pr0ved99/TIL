@@ -63,11 +63,18 @@ static bool dry44_inputs_locked(uint64_t now)
         (t->t_ms - k->ms < K1_FRESH_MS || k->ms - t->t_ms < K1_FRESH_MS);
 }
 
-static bool dry44_ready_locked(uint64_t now)
+/* Selection remains visible between S41 offers. Only ready permits DS1. */
+static bool dry44_paired_locked(uint64_t now)
 {
     return dry44_inputs_locked(now) && pair41.state && !strcmp(pair41.state, "MATCH") &&
-        pair41.stm && pair41.round && pair41.waiting && !pair41.queued &&
-        now >= pair41.received && now - pair41.received < SENSOR41_WAIT;
+        pair41.stm && pair41.round && (pair41.waiting || pair41.queued) &&
+        now >= pair41.received && now - pair41.received < SENSOR41_ECHO;
+}
+
+static bool dry44_ready_locked(uint64_t now)
+{
+    return dry44_paired_locked(now) && pair41.waiting && !pair41.queued &&
+        now - pair41.received < SENSOR41_WAIT;
 }
 
 static bool preview_queue_locked(wifi_ws_session_t *s, uint32_t boot, uint32_t session,

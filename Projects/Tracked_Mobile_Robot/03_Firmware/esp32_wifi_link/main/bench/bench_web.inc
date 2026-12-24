@@ -131,10 +131,17 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
      * diagnostic or its owner's HOLD. No drive-ready or trial PASS is published. */
     uint32_t k44 = 0;
     const bool dry = preview_owner.dry44;
-    if (!preview_owner.used && dry44_ready_locked(now)) {
+    bool wait44 = false;
+    if (!preview_owner.used && dry44_paired_locked(now) && pv_next != UINT32_MAX) {
         for (size_t i = 0; i < WS_MAX_CLIENTS; ++i) {
-            if (s_sessions[i] == s && s->id > preview_owner.invalid_through &&
-                s->id != preview_owner.closed[i]) k44 = pv_issue_locked(i, s->id, 0, now);
+            if (s_sessions[i] != s || s->id <= preview_owner.invalid_through ||
+                s->id == preview_owner.closed[i]) continue;
+            /* Leave one UI period before the 150 ms admission deadline.
+             * During renewal the browser gets no ticket to transmit. */
+            wait44 = !dry44_ready_locked(now) ||
+                     now - pair41.received + WS_PERIOD_MS >= SENSOR41_WAIT;
+            if (!wait44) k44 = pv_issue_locked(i, s->id, 0, now);
+            break;
         }
     } else if (dry) {
         k44 = ticket;
@@ -156,10 +163,11 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
         pv_public.proposed,pv_public.index,pv_public.level,
         (uint32_t)(pv_public.misses>>32),(uint32_t)pv_public.misses,pv_public.sides,reason,fresh?"true":"false",
         t->left_pwm,t->right_pwm,t->left_cps,t->right_cps);
-    if ((dry || k44) && len > 0 && (size_t)len < size) {
+    if ((dry || k44 || wait44) && len > 0 && (size_t)len < size) {
         size_t room = size - (size_t)len + 1U;
         int more = snprintf(dst + len - 1, room,
-            ",\"k44\":%" PRIu32 ",\"echoes\":%u,\"drive\":false}", k44, preview_owner.echoes);
+            ",\"k44\":%" PRIu32 ",\"echoes\":%u,\"drive\":false%s}",
+            k44, preview_owner.echoes, wait44 ? ",\"wait44\":true" : "");
         if (more <= 0 || (size_t)more >= room) len = -1;
         else len += more - 1;
     }
