@@ -1,9 +1,10 @@
 # 다음 세션 시작 프롬프트
 
-## 12/24 · C-44 USB 단독 설치 확인부터 재개
+## 12/24 · C-44.1 ESP32 빌드부터 재개
 
-1. [함수별 안내서](../../03_Firmware/tests/air_link_c44/README.md)의 변경은 `b5c387a6`으로 커밋했다. [빌드 대조](../../assets/logs/pcb_design/2026-12-22_first_board/air_link_c44/README.md)와 PC 검사 633건을 마쳤다. 빌드와 코드 입력을 반복할 필요가 없다.
-2. 사용자가 STM32 Run → ESP32 Flash 순으로 설치한다. ESP32는 `~/.cache/tmr/esp32_wifi_link/build`를 사용한다. 설치 전 마지막 확인본은 C-41이다. 배터리와 모터 B+선 분리·절연, S0 잠금·S1 OFF, 두 보드 USB 단독 조건을 유지한다. 설치 후 화면과 실제 통신 결과를 별도로 기록한다.
+1. [C-44 실물 기록](../../assets/logs/pcb_design/2026-12-22_first_board/air_link_c44/README.md)에서 왼쪽 통신 45회와 정지를 확인했다. USB 분리 후 버튼 점멸 수정과 [함수별 안내서](../../03_Firmware/tests/air_link_c44/README.md) 반영, PC 654건 검사를 마쳤다. STM32 변경은 없다.
+2. 사용자가 ESP32 esp32_wifi_link만 빌드하면 `~/.cache/tmr/esp32_wifi_link/build`의 산출물과 ‘공중 시험 통신 확인 · C-44.1’을 대조한다. ESP32의 bench/bench_owner.inc, bench/bench_web.inc, ui/link44.inc만 묶어 커밋한다.
+3. 이후 설치와 재확인은 사용자가 한다. S0 잠금·S1 OFF·모터 B+선 분리 및 절연·배터리와 외부 전원 분리를 유지한다. USB 단독 확인에서 버튼 표시와 실제 결과, IMU 상태를 함께 기록한다. 이번 기동의 reset_tx_fail은 통신 시험과 별개다. 자이로 회복은 미확인이다.
 
 ## 12/24 · C-43 PC 검증 후 재개
 

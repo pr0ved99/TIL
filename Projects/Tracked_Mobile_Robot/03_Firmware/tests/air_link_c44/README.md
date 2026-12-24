@@ -1,8 +1,17 @@
-# C-44 · S0를 잠근 상태에서 두 보드의 공중 시험 통신 확인
+# C-44.1 · S0를 잠근 상태에서 두 보드의 공중 시험 통신 확인
 
 2026-12-24 · [C-43 설계와 PC 검증](../../../docs/verification/64_Air_Link_C43_2026-12-24_ko.md) · [C-44 PC 검사](test_c44.py) · [대조 도구](check.py)
 
-**두 보드 소스와 브라우저에 이미 반영했다.** 아래 코드는 복습과 대조용이다. 다시 붙여 넣을 필요가 없다. 12월 24일 [두 보드 빌드 대조](../../../assets/logs/pcb_design/2026-12-22_first_board/air_link_c44/README.md)를 마쳤다. 빌드 확인 시점에 새 펌웨어 설치와 실물 시험은 남아 있었다.
+**C-44 실물 확인 후 ESP32의 버튼 점멸을 수정했다.** [12월 24일 원본과 판정](../../../assets/logs/pcb_design/2026-12-22_first_board/air_link_c44/README.md)에서 사용자가 C-44의 왼쪽 통신 45회와 정지 확인을 보고했다. 아래 코드는 이미 반영했으므로 다시 입력할 필요가 없다. C-44.1은 ESP32만 새로 빌드하고 검증해야 한다. 기존 STM32를 유지한다.
+
+## C-44.1 · 두 버튼이 주기적으로 꺼지는 현상
+
+STM32가 S41을 200ms마다 보낸다. C-44의 ESP32는 회신을 받은 뒤 150ms 미만일 때만 진단 번호를 발급했고, 브라우저는 번호가 없으면 두 버튼을 동시에 껐다. 정상 상태에서도 50ms 정도의 공백이 생겼다. 실제 시험 직전 HTTP의 MATCH 386건 중 94건에서 기동 회신 나이가 150ms 이상이었다. 화면이 실제로 몇 번 깜빡였는지는 HTTP로 셀 수 없다.
+
+- **선택과 전송**　세션과 센서, S0 잠금, 양쪽 저전압, 정지 및 기동 일치가 유효할 때 선택할 수 있다. ESP32는 150ms 수락 기한에서 화면 갱신 주기 50ms를 남기고 새 선택 번호 발급을 쉰다. 신호를 갱신하는 동안에는 wait44가 참이고 k44는 0이다. 화면에 버튼을 유지하되 이 값으로 요청을 보낼 수 없다.
+- **클릭 1회**　유효한 번호가 있으면 즉시 보낸다. 갱신 중에 누르면 브라우저가 방향만 잠시 기억한다. 150ms가 되기 전에 같은 기동과 세션에서 유효한 새 번호를 받으면 한 번만 보낸다. 사용자의 클릭 없이 시작하지 않는다. 회신 지연이 크면 ESP32가 도착한 요청을 거절할 수 있고 자동 재시도는 없다.
+- **취소**　전송 전에 중단·Space·창 전환·연결 종료·세션 변경·조건 이탈·시간 초과가 생기면 선택을 버린다. 전송한 뒤에는 기존 RELEASE와 DISARM 경로를 유지한다. ESP32가 S41을 300ms 동안 받지 못했거나 정상 조건이 끊기면 갱신 표시도 사라진다. 일반 구동 번호는 계속 0이다.
+- **변경 위치**　아래 12번의 dry44_paired_locked와 dry44_ready_locked, 14번의 pv_snapshot, 20번의 linkPanel44가 대상이다. STM32와 기존 진단 수락 기한은 그대로다. IMU 초기화 실패는 별도 문제로 남았다.
 
 ## 무엇이 달라졌나
 
@@ -12,7 +21,7 @@ C-43 모형은 양쪽에 시험 번호를 미리 넣고 시작했다. C-44에서
 
 | 순서 | 처리와 확인 기준 |
 |---|---|
-| 1. 준비 | S41과 E41로 기동 정보를 확인한다. ESP32는 S0 잠금 신호 FAULT / ESTOP_ACTIVE, K1 양쪽 저전압, 유효한 엔코더와 좌우 정지 보고를 확인한 뒤 진단 번호 k44를 발급한다. 일반 구동 번호 ticket은 0이다. |
+| 1. 준비 | S41과 E41로 기동 정보를 확인한다. ESP32는 S0 잠금 신호 FAULT / ESTOP_ACTIVE, K1 양쪽 저전압, 유효한 엔코더와 좌우 정지 보고를 확인한 뒤 허용 시간에 진단 번호 k44를 발급한다. 일반 구동 번호 ticket은 0이다. |
 | 2. 선택 | 왼쪽 또는 오른쪽 통신 확인 버튼 한 번으로 BV,LINK를 보낸다. 지정한 두 표식만 허용한다. 90‰·5초는 C-43에서 물려받은 표식의 내용이다. 모터에 이 값을 쓰지 않는다. |
 | 3. 대조 | SEL, ARM, ZERO, START, KEEP 41번으로 총 45번 왕복한다. 웹의 HOLD는 사용자 세션을 갱신한다. 보드 사이의 KEEP은 앞 회신 시각까지 대조한다. 두 메시지는 서로의 만료 기한을 연장하지 않는다. |
 | 4. 중단 | 중단 버튼, Space, 창 전환, 통신 기한 초과나 상태 변화가 발생하면 다음 단계로 진행하지 않는다. UART는 CAN 바이트와 LF로 미완성 줄을 취소하고 같은 시험의 마지막 예약 번호로 DISARM을 보낸다. |
@@ -28,7 +37,9 @@ ESP32에서 회신 대기 150ms, 조작권 200ms, 상태 보고 250ms, K1 300ms�
 
 ## PC 검사와 한계
 
-**2026-12-24 검사 결과**　C-44 신규 68건과 기존 565건을 합쳐 633건이 통과했다. 22개 교체 블록은 반영본과 일치했다. 기준본의 복사본에 같은 블록을 적용했을 때도 9개 파일의 해시가 모두 일치했다.
+**C-44 검사 결과**　C-44 신규 68건과 기존 565건을 합쳐 633건이 통과했다. 22개 교체 블록은 반영본과 일치했다. 기준본의 복사본에 같은 블록을 적용했을 때도 9개 파일의 해시가 모두 일치했다.
+
+**C-44.1 PC 검사 결과**　기존 633건에 21건을 추가해 654건이 통과했다. 같은 모의 시계에서 50ms 간격으로 17개 상태를 브라우저에 전달했다. 수정 전에는 4번 꺼졌고 수정 후에는 두 버튼이 17번 모두 활성으로 유지됐다. 갱신 중 클릭의 단일 전송과 취소, 이전 번호 거절도 확인했다. 수정본의 실제 지연과 화면은 아직 측정하지 않았다.
 
 프로젝트 루트에서 아래 명령을 실행한다. 대조 도구는 9개 파일이 전부 기준본이거나 전부 반영본일 때만 진행한다. 마크다운에서 임시 작업본을 만들거나 저장된 본문과 일치하는지 검사한다. 두 보드용 빌드나 다운로드는 실행하지 않는다.
 
@@ -482,7 +493,7 @@ typedef struct {
 
 ## 11. pv_admit_locked
 
-[esp32_wifi_link/main/bench/bench_owner.inc · 반영본 185~201행](../../esp32_wifi_link/main/bench/bench_owner.inc#L185-L201)
+[esp32_wifi_link/main/bench/bench_owner.inc · 반영본 192~208행](../../esp32_wifi_link/main/bench/bench_owner.inc#L192-L208)
 
 **역할**　웹 요청마다 세션과 티켓을 확인하고 선택·유지·해제로 나눈다.
 
@@ -512,15 +523,15 @@ static bool pv_admit_locked(wifi_ws_session_t *session, const pv_message_t *msg)
 }
 ```
 
-## 12. dry44_inputs_locked · dry44_ready_locked · preview_queue_locked · preview_select_locked
+## 12. dry44_inputs_locked · dry44_paired_locked · dry44_ready_locked · preview_queue_locked · preview_select_locked
 
-[esp32_wifi_link/main/bench/bench_owner.inc · 반영본 50~94행](../../esp32_wifi_link/main/bench/bench_owner.inc#L50-L94)
+[esp32_wifi_link/main/bench/bench_owner.inc · 반영본 50~101행](../../esp32_wifi_link/main/bench/bench_owner.inc#L50-L101)
 
-**역할**　두 입력 함수가 센서와 기동 조건을 검사한다. 예약 함수는 조작권과 선택 시각을 한 번만 저장한다.
+**역할**　입력 조건, 두 보드의 기동 일치, 실제 전송 허용 시간을 차례로 판정하고 선택을 예약한다.
 
-**연결**　상태 표시와 실제 선택에서 같은 조건을 쓰고 UART 작업에서 다시 확인한다.
+**연결**　pv_snapshot은 화면을 갱신한다. pv_admit_locked와 link44_begin_locked는 전송 전에 dry44_ready_locked를 확인한다.
 
-**변경**　기존 preview_select_locked는 센서 전용일 때 계속 거부한다. 진단은 S0 잠금·양쪽 저전압·신선한 정지 표본이 필요하다.
+**변경**　유효한 기동 일치와 150ms 미만의 전송 기회를 구분한다. 모터 시험 선택은 계속 거부한다.
 
 **교체 범위**　33739570 기준 48~62행 양 끝 포함. 이 구간의 앞뒤 코드는 그대로 둔다.
 
@@ -541,11 +552,18 @@ static bool dry44_inputs_locked(uint64_t now)
         (t->t_ms - k->ms < K1_FRESH_MS || k->ms - t->t_ms < K1_FRESH_MS);
 }
 
-static bool dry44_ready_locked(uint64_t now)
+/* Selection remains visible between S41 offers. Only ready permits DS1. */
+static bool dry44_paired_locked(uint64_t now)
 {
     return dry44_inputs_locked(now) && pair41.state && !strcmp(pair41.state, "MATCH") &&
-        pair41.stm && pair41.round && pair41.waiting && !pair41.queued &&
-        now >= pair41.received && now - pair41.received < SENSOR41_WAIT;
+        pair41.stm && pair41.round && (pair41.waiting || pair41.queued) &&
+        now >= pair41.received && now - pair41.received < SENSOR41_ECHO;
+}
+
+static bool dry44_ready_locked(uint64_t now)
+{
+    return dry44_paired_locked(now) && pair41.waiting && !pair41.queued &&
+        now - pair41.received < SENSOR41_WAIT;
 }
 
 static bool preview_queue_locked(wifi_ws_session_t *s, uint32_t boot, uint32_t session,
@@ -599,13 +617,13 @@ static struct {
 
 ## 14. pv_snapshot
 
-[esp32_wifi_link/main/bench/bench_web.inc · 반영본 122~174행](../../esp32_wifi_link/main/bench/bench_web.inc#L122-L174)
+[esp32_wifi_link/main/bench/bench_web.inc · 반영본 122~182행](../../esp32_wifi_link/main/bench/bench_web.inc#L122-L182)
 
-**역할**　브라우저 세션별 상태와 사용할 번호를 만든다.
+**역할**　브라우저 세션마다 상태와 진단 번호를 구성한다.
 
-**연결**　주기적으로 WebSocket으로 상태를 보낸다. linkPanel44가 진단만 따로 표시한다.
+**연결**　ESP32가 WebSocket의 50ms 갱신마다 호출하고 linkPanel44가 결과를 읽는다.
 
-**변경**　일반 ticket은 0으로 유지하고 진단용 k44만 발급한다. 회신 수와 정지 확인을 함께 보고 LINK_OK·LINK_ABORTED·LINK_UNCONFIRMED로 구분한다.
+**변경**　진단 번호를 발급할 때 50ms의 전송 여유를 둔다. 갱신 중에는 wait44와 0번만 보내며 일반 구동 번호도 계속 0이다. 진행 중에는 기존 유지와 정지 확인을 사용한다.
 
 **교체 범위**　33739570 기준 122~149행 양 끝 포함. 이 구간의 앞뒤 코드는 그대로 둔다.
 
@@ -622,10 +640,17 @@ static struct {
      * diagnostic or its owner's HOLD. No drive-ready or trial PASS is published. */
     uint32_t k44 = 0;
     const bool dry = preview_owner.dry44;
-    if (!preview_owner.used && dry44_ready_locked(now)) {
+    bool wait44 = false;
+    if (!preview_owner.used && dry44_paired_locked(now) && pv_next != UINT32_MAX) {
         for (size_t i = 0; i < WS_MAX_CLIENTS; ++i) {
-            if (s_sessions[i] == s && s->id > preview_owner.invalid_through &&
-                s->id != preview_owner.closed[i]) k44 = pv_issue_locked(i, s->id, 0, now);
+            if (s_sessions[i] != s || s->id <= preview_owner.invalid_through ||
+                s->id == preview_owner.closed[i]) continue;
+            /* Leave one UI period before the 150 ms admission deadline.
+             * During renewal the browser gets no ticket to transmit. */
+            wait44 = !dry44_ready_locked(now) ||
+                     now - pair41.received + WS_PERIOD_MS >= SENSOR41_WAIT;
+            if (!wait44) k44 = pv_issue_locked(i, s->id, 0, now);
+            break;
         }
     } else if (dry) {
         k44 = ticket;
@@ -647,10 +672,11 @@ static struct {
         pv_public.proposed,pv_public.index,pv_public.level,
         (uint32_t)(pv_public.misses>>32),(uint32_t)pv_public.misses,pv_public.sides,reason,fresh?"true":"false",
         t->left_pwm,t->right_pwm,t->left_cps,t->right_cps);
-    if ((dry || k44) && len > 0 && (size_t)len < size) {
+    if ((dry || k44 || wait44) && len > 0 && (size_t)len < size) {
         size_t room = size - (size_t)len + 1U;
         int more = snprintf(dst + len - 1, room,
-            ",\"k44\":%" PRIu32 ",\"echoes\":%u,\"drive\":false}", k44, preview_owner.echoes);
+            ",\"k44\":%" PRIu32 ",\"echoes\":%u,\"drive\":false%s}",
+            k44, preview_owner.echoes, wait44 ? ",\"wait44\":true" : "");
         if (more <= 0 || (size_t)more >= room) len = -1;
         else len += more - 1;
     }
@@ -969,21 +995,21 @@ static void preview_reply(const char *line)
     return uart_write_bytes(port, line, n);
 ```
 
-## 20. linkPanel44 · start · send · receive · tick · stop
+## 20. linkPanel44 · start · submit · send · receive · tick · stop
 
-[esp32_wifi_link/main/ui/link44.inc · 반영본 1~96행](../../esp32_wifi_link/main/ui/link44.inc#L1-L96)
+[esp32_wifi_link/main/ui/link44.inc · 반영본 1~115행](../../esp32_wifi_link/main/ui/link44.inc#L1-L115)
 
-**역할**　사용자가 고른 한쪽에 대해 통신을 확인한다. start가 선택하고 send가 요청을 보낸다. receive는 상태와 응답을 구분하고 tick은 지연을 감시한다.
+**역할**　선택한 쪽의 통신 확인을 한 번 수행하고 다음 화면 상태를 처리한다.
 
-**연결**　기존 WebSocket에서 k44가 올 때만 선택할 수 있다. stop은 중단 버튼·Space·창 전환에 반응한다.
+**연결**　WebSocket 상태를 확인한 뒤 start가 사용자의 클릭을 받고 submit이 새 진단 번호를 send에 넘긴다. tick은 만료를 감시하고 stop은 중단 요청을 처리한다.
 
-**변경**　설정한 쪽을 자동으로 바꾸거나 재시도하지 않는다. 마지막 유지 요청이 거절돼도 앞서 보낸 정지의 확인 결과를 기다린다.
+**변경**　번호 갱신 중 클릭을 최대 150ms만 보관한다. 조건이 깨지면 전송 전 선택을 취소한다. 전송 후 중단은 기존 경로를 따르고 자동 재시도하지 않는다.
 
 **교체 범위**　33739570 기준 1~1행 양 끝 포함. 기존 파일이 없는 경우 새 파일 전체를 쓴다. 다른 파일에 중복해서 붙이지 않는다.
 
 ```c
     "<section id=\"test44\" style=\"display:block;padding:16px;border:1px solid #c6d7dd;border-radius:12px;background:white\">\n"
-    "  <strong>공중 시험 통신 확인 · C-44</strong>\n"
+    "  <strong>공중 시험 통신 확인 · C-44.1</strong>\n"
     "  <p>모터 출력 차단 · S0 잠금 유지 · USB 전원 전용</p>\n"
     "  <div class=\"row\" style=\"flex-wrap:wrap\">\n"
     "    <button disabled id=\"test44L\">왼쪽 통신 확인</button>\n"
@@ -998,9 +1024,10 @@ static void preview_reply(const char *line)
     "  const left=get('test44L'), right=get('test44R'), now=()=>performance.now();\n"
     "  const valid=v=>Number.isInteger(v)&&v>0&&v<=0xffffffff;\n"
     "  let last=null, at=0, started=0, lastSend=0, q=0, pending=0, ending=false, done=false;\n"
+    "  let choice=null;\n"
     "  function enable(ok){left.disabled=right.disabled=!ok}\n"
     "  function finish(text){\n"
-    "    done=true;enable(false);cancel.disabled=true;result.textContent=text;\n"
+    "    choice=null;done=true;enable(false);cancel.disabled=true;result.textContent=text;\n"
     "  }\n"
     "  function send(op,suffix){\n"
     "    if(ws.readyState!==WebSocket.OPEN||ws.bufferedAmount>0)return lost();\n"
@@ -1013,24 +1040,32 @@ static void preview_reply(const char *line)
     "    ws.close();\n"
     "  }\n"
     "  function stop(){\n"
+    "    if(choice)return finish('선택 취소 · 전송 전');\n"
     "    if(!q||done||ending)return;\n"
     "    ending=true;cancel.disabled=true;result.textContent='중단 요청 · 정지 확인 중';\n"
     "    send('RELEASE',',sel=1');\n"
     "  }\n"
-    "  function start(tag){\n"
-    "    if(q||done||!last||!last.k44||now()-at>=150||document.hidden)return;\n"
-    "    enable(false);cancel.disabled=false;started=now();\n"
+    "  function submit(tag){\n"
+    "    choice=null;started=now();\n"
     "    result.textContent='통신 확인 중 · 0 / 45';\n"
     "    send('LINK',',k='+last.k44+',p='+tag);\n"
+    "  }\n"
+    "  function start(tag){\n"
+    "    if(choice||q||done||!last||now()-at>=150||document.hidden)return;\n"
+    "    enable(false);cancel.disabled=false;\n"
+    "    if(valid(last.k44))return submit(tag);\n"
+    "    choice={tag,time:now()};\n"
+    "    result.textContent='새 통신 번호 대기 중';\n"
     "  }\n"
     "  left.onclick=()=>start('MXULF090050143');\n"
     "  right.onclick=()=>start('MXURF090050167');\n"
     "  cancel.onclick=stop;\n"
-    "  addEventListener('keydown',e=>{if(e.code==='Space'&&q&&!done){e.preventDefault();stop()}});\n"
+    "  addEventListener('keydown',e=>{if(e.code==='Space'&&(choice||q)&&!done){e.preventDefault();stop()}});\n"
     "  addEventListener('blur',stop);\n"
     "  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});\n"
     "  function tick(){\n"
     "    if(done)return;\n"
+    "    if(choice&&(now()-choice.time>=150||now()-at>=150))return stop();\n"
     "    if(!q){if(now()-at>=150)enable(false);return}\n"
     "    if(now()-at>=500||now()-started>=8000)return lost();\n"
     "    if(now()-at>=150||pending&&now()-lastSend>=150)stop();\n"
@@ -1039,10 +1074,20 @@ static void preview_reply(const char *line)
     "    if(done)return !!q;\n"
     "    if(!q){\n"
     "      if(x.kind!=='pv_state')return false;\n"
-    "      const ok=x.phase==='WAIT'&&x.drive===false&&x.fresh===true&&valid(x.k44)&&\n"
-    "        valid(x.boot)&&valid(x.session)&&x.ticket===0&&!x.owner&&!x.sel;\n"
-    "      last=ok?x:null;at=now();enable(ok);\n"
-    "      result.textContent=ok?'통신 확인 가능 · 한쪽을 선택해 줘':'기동 회신과 센서 조건 확인 중';\n"
+    "      const offered=valid(x.k44)&&x.wait44===undefined;\n"
+    "      const renewing=x.k44===0&&x.wait44===true;\n"
+    "      const ok=x.phase==='WAIT'&&x.drive===false&&x.fresh===true&&(offered||renewing)&&\n"
+    "        valid(x.boot)&&valid(x.session)&&x.ticket===0&&x.owner===0&&x.sel===0;\n"
+    "      if(choice&&(!ok||document.hidden||x.boot!==last.boot||x.session!==last.session||\n"
+    "          now()-choice.time>=150||now()-at>=150)){stop();return true}\n"
+    "      last=ok?x:null;at=now();\n"
+    "      if(choice){\n"
+    "        if(offered)submit(choice.tag);\n"
+    "        return true;\n"
+    "      }\n"
+    "      enable(ok);\n"
+    "      const label=ok?'통신 확인 가능 · 한쪽을 선택해 줘':'기동 회신과 센서 조건 확인 중';\n"
+    "      if(result.textContent!==label)result.textContent=label;\n"
     "      return String(x.phase).startsWith('LINK');\n"
     "    }\n"
     "    if(x.kind!=='pv_ack'&&x.kind!=='pv_state')return false;\n"

@@ -381,3 +381,104 @@ def test_late_hold_rejection_waits_for_stop(peers, operator_exe, tmp_path):
         assert "확인 중" in js("feed({kind:'pv_ack',boot:99,session:1,q:2,accepted:false});label()")
         view.update(k44=0, phase="LINK_OK", echoes=45)
         assert "45 / 45 · 정지 확인" in js(f"clock=510;feed({json.dumps(view)});label()")
+
+
+def idle_period(stm, esp, t, op="#"):
+    """Advance the real paired controllers through an idle 100 ms TEL interval."""
+    for row in stm(t, op):
+        for out in esp(t + 500, row):
+            assert out.startswith("E41,")
+            assert not stm(t + 10, out)
+
+
+def test_idle_buttons_stable_during_s41_renewal(peers, operator_exe, tmp_path):
+    stm, esp = peers
+    with page(operator_exe, tmp_path) as js:
+        for t in range(311, 1112, 50):
+            if t > 311 and t % 100 == 11:
+                idle_period(stm, esp, t - 11)
+            view = snapshot(esp, t + 500)
+            assert view["drive"] is False
+            assert (view["k44"] == 0) == (view.get("wait44") is True) == ((t-300) % 200 >= 100)
+            assert js(f"clock={t};feed({json.dumps(view)});"
+                      "!test44L.disabled && !test44R.disabled && arm.disabled && !sent.length")
+            assert js("label()") == "통신 확인 가능 · 한쪽을 선택해 줘"
+
+
+@pytest.mark.parametrize("side,offset", [("L", 100), ("R", 149), ("L", 150), ("R", 199)])
+def test_click_between_offers_uses_only_next_ticket(peers, operator_exe, tmp_path, side, offset):
+    stm, esp = peers
+    idle_period(stm, esp, 400)
+    wait = snapshot(esp, 800 + offset)
+    assert wait["k44"] == 0 and wait["wait44"] and not wait["drive"]
+    with page(operator_exe, tmp_path) as js:
+        js(f"feed({json.dumps(esp.last_view)});clock={300+offset};feed({json.dumps(wait)})")
+        assert js(f"test44{side}.click();test44L.click();test44R.click();"
+                  "test44L.disabled && test44R.disabled && !stop44.disabled && !sent.length")
+        assert "대기" in js("label()")
+        idle_period(stm, esp, 500)
+        view = snapshot(esp, 1011)
+        assert view["k44"] > esp.last_view["k44"]
+        msg, = js(f"clock=511;feed({json.dumps(view)});sent.splice(0)")
+        assert msg == select(side, view["k44"])
+        accepted, request = esp(1012, msg)
+        assert accepted == "WS 1" and request.startswith("SEL,DS1,")
+        reply, = stm(521, request)
+        assert reply.startswith("ECHO,DS1,")
+        assert js(f"feed({json.dumps(view)});sent.length") == 0
+
+
+@pytest.mark.parametrize("cause", ["stop", "space", "blur", "hidden", "close", "timeout",
+                                    "session", "boot", "stale", "drive", "both", "missing", "high"])
+def test_pending_click_cannot_resume(peers, operator_exe, tmp_path, cause):
+    stm, esp = peers
+    idle_period(stm, esp, 400)
+    wait = snapshot(esp, 911)
+    assert wait.get("wait44") and wait["k44"] == 0
+    with page(operator_exe, tmp_path) as js:
+        js(f"clock=411;feed({json.dumps(wait)});test44R.click()")
+        assert js("sent.length") == 0
+        events = {
+            "stop": "stop44.click()",
+            "space": "dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}))",
+            "blur": "dispatchEvent(new Event('blur'))",
+            "hidden": "Object.defineProperty(document,'hidden',{value:true,configurable:true});"
+                      "document.dispatchEvent(new Event('visibilitychange'));delete document.hidden",
+            "close": "peer.onclose()",
+        }
+        if cause in events:
+            js(events[cause])
+        idle_period(stm, esp, 500, "^" if cause == "high" else "#")
+        view = snapshot(esp, 1011)
+        if cause == "high":
+            assert not view.get("k44") and not view.get("wait44")
+        changes = {"session": {"session": 2}, "boot": {"boot": 4}, "stale": {"fresh": False},
+                   "drive": {"drive": True}, "both": {"wait44": True}, "missing": {"k44": 0}}
+        now = 561 if cause == "timeout" else 511
+        js(f"clock={now};feed({json.dumps(dict(view, **changes.get(cause, {})))})")
+        # A late valid sample must never transmit a previously cancelled click.
+        later = dict(esp.last_view, k44=1234)
+        assert js(f"clock={now+50};feed({json.dumps(later)});sent.length") == 0
+
+
+@pytest.mark.parametrize("age", [150, 199])
+def test_admission_deadline_unchanged_during_renewal(peers, age):
+    stm, esp = peers
+    previous = snapshot(esp, 899)
+    assert previous["k44"] > 0
+    idle_period(stm, esp, 400)
+    wait = snapshot(esp, 800 + age)
+    assert wait["wait44"] and wait["k44"] == 0
+    assert esp(800 + age, select(ticket=previous["k44"])) == ["WS 0"]
+    assert snapshot(esp, 800 + age)["owner"] == 0
+
+
+def test_missing_offer_expires_even_with_live_tel_and_k1(peers):
+    stm, esp = peers
+    idle_period(stm, esp, 400)
+    for row in stm(500, "#"):
+        if not row.startswith("S41,"):
+            esp(1000, row)
+    assert snapshot(esp, 1099).get("wait44")
+    expired = snapshot(esp, 1100)
+    assert not expired.get("k44") and not expired.get("wait44")
