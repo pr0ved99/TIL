@@ -46,8 +46,12 @@ int main(void)
         if (*op == 'z') inject_write = 2;
         if (*op == 'f') freeze = true;
         if (*op == '#' && !stops) {
-            uart_mvp_note_boot(11);
-            complete(ms/100U % 2U == 0, 215000, 150800, 215000);
+            /* # defaults to both rails high on boot 11. L = both low,
+             * J = upstream only, H = both high. Optional 2 marks a fresh MCU. */
+            bool next = op[1] != '\n' && op[1] != 0 && op[2] == '2';
+            uart_mvp_note_boot(next ? 12U : 11U);
+            complete(ms/100U % 2U == 0, op[1] == 'L' ? 200 : 215000, 150800,
+                     (op[1] == 'L' || op[1] == 'J') ? 200 : 215000);
             k1_service_poll();
         } else if (*op == '$') feed("\x18\nDISARM,seq=4167\n");
         else if (*op == '&') { feed(op+1); feed("\x18\nDISARM,seq=4167\n"); }

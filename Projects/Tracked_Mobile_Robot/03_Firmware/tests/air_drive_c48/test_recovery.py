@@ -1,0 +1,118 @@
+"""C-49a. Restart the host processes independently, keeping production latches intact."""
+import pytest
+
+from test_c48 import old, process, select, driver, bridge, next_bridge, gate
+
+
+def check_off(stm):
+    assert stm.status[1:4] == ["0", "0", "0"], stm.status
+
+
+def handshake(stm, esp, offset):
+    # As in the C-48 fixture, the ESP startup sequence generator returns 70.
+    assert esp(500) == ["\x18"]
+    assert esp(600) == ["\x18", "DISARM,seq=70"]
+    ack = stm(offset+50, "DISARM,seq=70")
+    assert [item for line in ack for item in esp(610, line)] == ["PING,seq=71"], ack
+    pong = stm(offset+70, "PING,seq=71")
+    assert not [item for line in pong for item in esp(630, line)], pong
+    check_off(stm)
+
+
+def sample(stm, esp, tick, pc, inputs):
+    rows = stm(tick, "#" + inputs)
+    check_off(stm)
+    for row in rows:
+        for reply in esp(pc, row):
+            assert reply.startswith("E41,AIR048,"), reply
+            assert not stm(tick+10, reply)
+            check_off(stm)
+    return rows
+
+
+def original_pair(stm, esp, usb_only=False):
+    stm(1, "!")
+    handshake(stm, esp, 0)
+    for t in range(100, 901, 100):
+        rows = sample(stm, esp, t, t+550, "L" if usb_only or t < 400 else "J")
+    assert esp(1460, "=") == ["MATCH 11 99"]
+    assert any("ESTOP_ACTIVE" in row for row in rows)
+    assert any(("state=BOTH_LOW" if usb_only else "state=J7_ONLY") in row for row in rows)
+    assert not old.snapshot(esp, 1461).get("k44")
+    if usb_only:
+        return
+    stm(920, "~")
+    rows = sample(stm, esp, 1000, 1550, "J")
+    assert any("ESTOP_LATCHED" in row for row in rows)
+    assert not old.snapshot(esp, 1551).get("k44")
+
+
+@pytest.mark.parametrize("locked,rails,can_select", [
+    (True, "L", False),   # USB only
+    (True, "H", False),   # high rails must never override S0
+    (False, "J", False),  # released but no motor rail
+    (False, "H", True),   # an explicit new selection is still needed
+])
+def test_restart_stm_then_esp(driver, bridge, next_bridge, locked, rails, can_select):
+    with process(bridge) as esp:
+        with process(driver) as first:
+            original_pair(first, esp, rails == "L")
+        # New STM process, old ESP process. The STM clock restarted.
+        with process(driver) as stm:
+            stm(1, "!" if locked else "~")
+            first_rails = "L2" if rails == "L" else "J2"
+            for t in range(100, 601, 100):
+                sample(stm, esp, t, 1600+t, first_rails)
+            assert esp(2201, "~") == ["RESTART"]
+            assert not old.snapshot(esp, 2202).get("k44")
+            assert esp(2203, select()) == ["WS 0"]
+            # Fresh ESP process, no more communication with the old one.
+            with process(next_bridge) as new:
+                handshake(stm, new, 600)
+                for t in range(700, 1201, 100):
+                    rows = sample(stm, new, t, t-50, first_rails)
+                assert new(1161, "=") == ["MATCH 12 100"]
+                assert not old.snapshot(new, 1162).get("k44")
+                assert any(("ESTOP_ACTIVE" if locked else "DISARMED") in r for r in rows)
+                for t in range(1300, 2001, 100):
+                    rows = sample(stm, new, t, t-50, rails+"2")
+                final = {"L":"BOTH_LOW", "J":"J7_ONLY", "H":"BOTH_HIGH"}[rails]
+                assert any("state="+final in r for r in rows)
+                assert new(1960, "=") == ["MATCH 12 100"]
+                clock = 1961
+                snap = old.snapshot(new, clock)
+                if snap.get("wait44"):
+                    # The last 50 ms of the offer are reserved for renewal.
+                    assert can_select and not snap.get("k44")
+                    sample(stm, new, 2100, 2050, rails+"2")
+                    clock = 2061
+                    snap = old.snapshot(new, clock)
+                assert bool(snap.get("k44")) == can_select, snap
+                assert not snap["owner"] and not snap["sel"]
+                # Same numeric session and ticket counters, wrong ESP boot.
+                assert new(clock+1, select(ticket=snap.get("k44") or 1)) == ["WS 0"]
+                check_off(stm)
+                if can_select:
+                    msg = select(ticket=snap["k44"]).replace("b=99,", "b=100,")
+                    ok, frame = new(clock+2, msg)
+                    assert ok == "WS 1" and frame.startswith("SEL,AS1,")
+                    echo, = stm(clock+53, frame)
+                    assert echo.startswith("ECHO,AS1,") and ",SEL," in echo
+                    assert stm.status[2:4] == ["0", "0"]
+                    # End without requesting ARM, START or KEEP.
+                    stm(clock+54, "$")
+                    check_off(stm)
+
+
+def test_esp_reset_alone_cannot_clear_stm_latch(driver, bridge, next_bridge):
+    with process(driver) as stm:
+        with process(bridge) as esp:
+            original_pair(stm, esp)
+        with process(next_bridge) as new:
+            handshake(stm, new, 1000)
+            for t in range(1100, 1901, 100):
+                rows = sample(stm, new, t, t-450, "J")
+            assert new(1460, "=") == ["MATCH 11 100"]
+            assert any("ESTOP_LATCHED" in r for r in rows)
+            assert not old.snapshot(new, 1461).get("k44")
+            check_off(stm)

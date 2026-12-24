@@ -60,21 +60,37 @@ static void set_pwm(unsigned ch, unsigned value)
 
 @pytest.fixture(scope="module")
 def bridge(gate):
+    return build_bridge(gate, 99)
+
+
+@pytest.fixture(scope="module")
+def next_bridge(gate):
+    return build_bridge(gate, 100)
+
+
+def build_bridge(gate, boot):
     root = gate.parent
     unit = (root/"gate.c").read_text().split("#define main read_c25")[0]
     esp = c25.pc.ESP.parent
     main = (old.HERE/"esp.c").read_text()
+    assert main.count("s_boot_id = 99;") == 1
+    main = main.replace("s_boot_id = 99;", f"s_boot_id = {boot};")
     # Keep the C-44 UART fixture, with a read-only probe for the restart latch.
     probe = "if (*op == '?') {"
     assert main.count(probe) == 1
-    main = main.replace(probe, """if (*op == '~') {
+    main = main.replace(probe, """if (*op == '=') {
+            printf("%s %u %u\\n", pair41.state ? pair41.state : "-",
+                   (unsigned)pair41.stm, (unsigned)s_boot_id);
+        } else if (*op == '~') {
             puts(pair41.restart ? "RESTART" : "NO_RESTART");
         } else """ + probe)
-    (root/"air.c").write_text(unit + main)
+    exe = root / f"air_{boot}"
+    source = exe.with_suffix(".c")
+    source.write_text(unit + main)
     subprocess.run([*c25.FLAGS, FLAG, "-Wno-unused-function", "-I", esp, "-I", c25.HERE,
-                    root/"air.c", *sorted(esp.glob("wifi_control_*.c")), "-o", root/"air"],
+                    source, *sorted(esp.glob("wifi_control_*.c")), "-o", exe],
                    check=True, timeout=25)
-    return root/"air"
+    return exe
 
 
 @pytest.fixture
