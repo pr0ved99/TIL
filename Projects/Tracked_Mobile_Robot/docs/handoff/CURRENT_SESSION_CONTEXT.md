@@ -1,9 +1,9 @@
 # Current Session Context
 
-## 12/24 · C-45 IMU 단독 재시작과 두 보드 동시 기동 확인
+## 12/24 · C-45 IMU 확인과 USB 연결 순서 정정
 
 - [두 기동 원본과 재검사](../../assets/logs/pcb_design/2026-12-22_first_board/imu_c45/README.md) · [STM32 변경 안내](../../03_Firmware/tests/imu_c45/README.md). STM32 `d39dc7c6` Run 검증 성공, ESP32 `5bc1644b` 유지. PB1 INT·PC4 RST를 사용한다. 두 기동 모두 첫 시도에 자이로가 들어왔다. 각각 362개·431개 연속, ESP32에서 비교 가능한 489건 모두 같은 순번·세 축·전압 판정이다.
-- 단독 재시작 때 ESP32의 RESTART는 두 보드 동시 기동 후 MATCH로 돌아왔다. 동시 기동의 STM32 USART1 오류 누계는 최초 1초 진단부터 43초까지 14건으로 일정했다. 센서 I²C와 구분한다. 물리 원인·실물 재시도·장기 재발은 미확인이다.
+- ① ESP32 → STM32 연결 후 STM32 Run에서 RESTART, STM32 → ESP32 분리. ② STM32 → ESP32 순차 USB 재인가에서 MATCH, ESP32 → STM32 분리. 사용자 설명과 [커널 기록](../../assets/logs/pcb_design/2026-12-22_first_board/imu_c45/usb_events.txt)이 일치한다. STM32 USART1 누계는 ① 0건, ② 첫 1초 진단부터 43초까지 14건이었다. ② 첫 진단은 PC의 ESP32 인식보다 543ms 빨랐다. 센서 I²C와 구분한다. 물리 원인·실물 재시도·장기 재발은 미확인이다.
 - 사용자가 두 보드 소등·정지·이상 없음을 확인했다. 전원 분리와 모터 B+선 분리·절연, 구동 차단 유지. 다음 후보는 기존 C-44 수동 중단과 정지 회신 확인이다.
 
 ## 12/24 · C-44.1 오른쪽 통신 확인과 점멸 수정 검증 완료

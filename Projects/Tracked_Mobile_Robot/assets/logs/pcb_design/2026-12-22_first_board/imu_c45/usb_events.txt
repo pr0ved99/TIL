@@ -1,0 +1,8 @@
+2026-12-24T12:38:17.432238+09:00 usb 1-2.3: New USB device found, idVendor=303a, idProduct=1001
+2026-12-24T12:38:22.138235+09:00 usb 3-1: New USB device found, idVendor=0483, idProduct=374b
+2026-12-24T12:39:08.835253+09:00 usb 3-1: USB disconnect, device number 6
+2026-12-24T12:39:09.615248+09:00 usb 1-2.3: USB disconnect, device number 13
+2026-12-24T12:39:20.060255+09:00 usb 3-1: New USB device found, idVendor=0483, idProduct=374b
+2026-12-24T12:39:21.692243+09:00 usb 1-2.3: New USB device found, idVendor=303a, idProduct=1001
+2026-12-24T12:40:03.376236+09:00 usb 1-2.3: USB disconnect, device number 14
+2026-12-24T12:40:03.927240+09:00 usb 3-1: USB disconnect, device number 7

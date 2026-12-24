@@ -1,5 +1,6 @@
 """C-45 offline verification. The raw USB and HTTP inputs include the Run transition."""
 from collections import Counter
+from datetime import datetime
 from hashlib import sha256
 import gzip
 import json
@@ -12,6 +13,25 @@ ROOT = HERE.parents[4]
 sys.path[:0] = [str(ROOT / "03_Firmware/tests"), str(ROOT / "04_PC_Serial_Control/tools")]
 from imu_c45.audit import inspect
 from export_sensor_link import measurements, diagnostics
+
+
+def usb_order():
+    # Host enumeration timestamps do not identify the electrical power-on edges.
+    events = [row.split() for row in (HERE / "usb_events.txt").read_text().splitlines()]
+    assert [e[2] for e in events] == ["1-2.3:", "3-1:", "3-1:", "1-2.3:",
+                                      "3-1:", "1-2.3:", "1-2.3:", "3-1:"]
+    assert [e[3] for e in events] == ["New", "New", "USB", "USB"] * 2
+    t = [datetime.fromisoformat(e[0]) for e in events]
+    assert t == sorted(t)
+    print("USB enumeration/disconnect gaps (s)", [round((b-a).total_seconds(), 3)
+                                                   for a,b in zip(t[::2], t[1::2])])
+    raw = (HERE / "run2/raw.bin").read_bytes().splitlines()
+    times = (HERE / "run2/rx.time").read_text().splitlines()
+    reports = [datetime.fromisoformat(times[i].split()[0]) for i,row in enumerate(raw,1)
+               if row.startswith(b"LINK_ERR,")]
+    assert t[4] < reports[0] < t[5] < reports[-1] < t[6]
+    print("First UART report before ESP32 enumeration (ms)",
+          round((t[5]-reports[0]).total_seconds()*1000))
 
 
 def capture(name, start):
@@ -110,6 +130,7 @@ if __name__ == "__main__":
     for entry in (HERE/"SHA256SUMS").read_text().splitlines():
         digest,path = entry.split()
         assert sha256((HERE/path).read_bytes()).hexdigest() == digest, path
+    usb_order()
     first = web("run1", False, *usb(capture("run1", 16486), False))
     second = web("run2", True, *usb(capture("run2", 0), True))
     assert first != second
