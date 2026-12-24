@@ -1,5 +1,11 @@
 # 다음 세션 시작 프롬프트
 
+## 12/24 · C-49c PC 검사 완료 · 실물 K1 전환 보류
+
+- 사용자가 노트북 종료를 요청해 실물 시험을 시작하기 전에 대기를 종료했다. ST-LINK 연결과 실측 파일은 없었다. 마지막 실측은 [C-49b](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/README.md)다. 펌웨어 변경·빌드·설치는 없었다.
+- [PC 재현](../../03_Firmware/tests/air_drive_c48/test_recovery.py) `1ab82bc1`에서 후단 전압 하강 전에 S0를 잠가도 시험 선택이 차단됐다. 전체 PC 검사 865건 통과. `963c753a`에서 Chrome 표시 대조를 추가한 후 C-48 관련 74건 통과. 모의 입력에서는 ‘전압과 통신 확인됨’이 나타나도 사용자 확인·선택 없이는 준비 버튼이 계속 비활성이었다.
+- 다음은 C-49c 실물 확인이다. 모터 B+선 분리·절연을 유지하고 전원·배선 상태를 먼저 확인한다. USB와 ESP32 상태 기록기를 새로 시작한다. 시험 선택이나 구동 없이 K1 전환에 따른 표시와 S0 재잠금 때의 복귀만 대조한다.
+
 ## 12/24 · C-49b 완료 후 K1 전환 표시 검토
 
 1. [C-49b 실측](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/README.md)과 [C-48 입력 조건](../../03_Firmware/tests/air_drive_c48/README.md)을 먼저 본다. S0 해제 뒤 잠금 유지, STM32 B2 뒤 재기동 감지, ESP32 RESET 뒤 전단 단독 `MATCH · DISARMED`, S0 재잠금 신호 복귀를 실측했다. 기설치 C-48을 유지한다.

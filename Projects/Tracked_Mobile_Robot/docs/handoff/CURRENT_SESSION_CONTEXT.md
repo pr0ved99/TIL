@@ -1,5 +1,11 @@
 # Current Session Context
 
+## 12/24 · C-49c PC 검사 완료 · 실물 K1 전환 보류
+
+- 사용자가 노트북 종료를 요청해 실물 시험을 시작하기 전에 대기를 종료했다. ST-LINK 연결과 실측 파일은 없었다. 마지막 실측은 [C-49b](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/README.md)다. 펌웨어 변경·빌드·설치는 없었다.
+- [PC 재현](../../03_Firmware/tests/air_drive_c48/test_recovery.py) `1ab82bc1`에서 후단 전압 하강 전에 S0를 잠가도 시험 선택이 차단됐다. 전체 PC 검사 865건 통과. `963c753a`에서 Chrome 표시 대조를 추가한 후 C-48 관련 74건 통과. 모의 입력에서는 ‘전압과 통신 확인됨’이 나타나도 사용자 확인·선택 없이는 준비 버튼이 계속 비활성이었다.
+- 다음은 C-49c 실물 확인이다. 모터 B+선 분리·절연을 유지하고 전원·배선 상태를 먼저 확인한다. USB와 ESP32 상태 기록기를 새로 시작한다. 시험 선택이나 구동 없이 K1 전환에 따른 표시와 S0 재잠금 때의 복귀만 대조한다.
+
 ## 12/24 · C-49b 전단 단독에서 S0 해제 후 재기동 확인
 
 - [실측과 해석](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/README.md) · [구간별 재생](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/monitor.html) · [오프라인 검사](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/verify.py). 실측 `d5d51541`, 설치본 C-48 `e60d9b2f` 유지. PC 재기동 검사 5건 통과. 사용자가 모터 B+선 분리·절연, S2·시험 입력 없이 진행하는 절차에 완료를 보고했다. USB 두 장치의 분리를 확인했다.
