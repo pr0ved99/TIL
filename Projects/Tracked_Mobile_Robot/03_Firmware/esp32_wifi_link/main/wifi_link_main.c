@@ -262,6 +262,9 @@ static bool wifi_command_parse(
 
 #include "k1_telemetry.inc"
 #include "../../shared/sensor_pair.h"
+#if TMR_AIR48_ENABLED && (!TMR_C41_SENSOR_ONLY || !TMR_ESP_DUTY_BENCH_ENABLED || WIFI_UART_PARTIAL_TEST_MODE)
+#error "AS1 requires the exclusive link-only dispatcher and no fault injection"
+#endif
 
 typedef struct {
     uint32_t stm, ms, round;
@@ -392,8 +395,8 @@ static int status_json(char *json, size_t capacity)
             state = "STALE";
     }
     int more = snprintf(json + offset, capacity - offset,
-        ",\"startup_reason\":\"%s\",\"pair41\":{\"mode\":\"SENSOR\",\"state\":\"%s\","
-        "\"stm\":%" PRIu32 ",\"ms\":%" PRIu32 ",\"age_ms\":%" PRIu64 ",\"drive\":false}}",
+        ",\"startup_reason\":\"%s\",\"pair41\":{\"mode\":\"" TMR_PAIR_NAME "\",\"state\":\"%s\","
+        "\"stm\":%" PRIu32 ",\"ms\":%" PRIu32 ",\"age_ms\":%" PRIu64 ",\"drive\":" TMR_PAIR_DRIVE "}}",
         startup_detail, state, peer.stm, peer.ms, age);
 #else
     int more = snprintf(json + offset, capacity - offset,
@@ -2198,6 +2201,9 @@ static void k1_clear(void)
 {
     xSemaphoreTake(s_stm_lock, portMAX_DELAY);
     s_stm_k1 = (stm_k1_t){0};
+#if TMR_AIR48_ENABLED
+    preview_revoke_locked("k1_lost");
+#endif
     pair41_drop_locked("RX");
     xSemaphoreGive(s_stm_lock);
 }
@@ -2211,6 +2217,12 @@ static void stm_accept_k1(const char *line)
     }
     next.received_ms = (uint64_t)esp_timer_get_time() / 1000U;
     xSemaphoreTake(s_stm_lock, portMAX_DELAY);
+#if TMR_AIR48_ENABLED
+    if (!next.valid || strcmp(next.state, "BOTH_HIGH") ||
+        !air48_voltage(next.j7_uv, next.j8_uv) || !s_stm_k1.state ||
+        next.seq - s_stm_k1.seq != 1U || next.ms - s_stm_k1.ms != 100U)
+        preview_revoke_locked("k1_changed");
+#endif
     /* A sampling failure may reuse the last sequence. Never retain its volts.
      * For data, suppress a gap for one sample and reject replayed samples.
      * TEL clock rollback separately clears the cursor on an STM32 reboot. */
@@ -2415,7 +2427,7 @@ static void preview_step(void)
     xSemaphoreTake(s_stm_lock, portMAX_DELAY);
     /* Reopening the page clears only a fully confirmed, retired session.
      * It never selects a plan or sends ARM. Old tickets cannot transfer. */
-    if (preview_owner.finished && preview_owner.retired &&
+    if (!TMR_AIR48_ENABLED && preview_owner.finished && preview_owner.retired &&
         (dp.phase==DP_PASS || dp.phase==DP_ABORTED) && telemetry_is_stopped(&s_stm_telemetry) &&
         (preview_owner.dry44 ? dry44_inputs_locked(wifi_control_now()) :
          !strcmp(s_stm_telemetry.state,"DISARMED")) && s_stm_telemetry.encoder_valid &&

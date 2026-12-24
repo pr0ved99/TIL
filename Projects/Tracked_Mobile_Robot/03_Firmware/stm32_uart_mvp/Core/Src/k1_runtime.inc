@@ -29,8 +29,15 @@ static k1_completion_t k1_completion(void)
   return done;
 }
 
+#if TMR_AIR48_ENABLED
+static bool air48_channels_ok;
+#endif
+
 static void k1_stop_sampling(uint32_t seq, uint32_t now, const char *why)
 {
+#if TMR_AIR48_ENABLED
+  air48_trip("adc_stop");
+#endif
   /* Stop the trigger. HAL_ADC_Stop_DMA can wait for a DMA abort, so keep
    * it off the control path. Nothing restarts TIM2 after a fault. */
   (void)HAL_TIM_Base_Stop(&htim2);
@@ -225,6 +232,16 @@ static void k1_service_poll(void)
     s_temp_adc.pc3_sum += pc3;
     ++s_temp_adc.blocks;
   }
+#if TMR_AIR48_ENABLED
+  /* Check every block, not just the once-per-second temperature report.
+   * Rail/open screening is not a calibrated current or thermal cutout. */
+  const uint32_t channels[] = {left, right, pc2, pc3};
+  air48_channels_ok = true;
+  for (unsigned i = 0; i < 4; ++i) {
+    uint32_t mean = k1_mean_x100(channels[i]);
+    if (mean <= 1600U || mean >= 407900U) air48_channels_ok = false;
+  }
+#endif
   s_k1_last_seq = done.seq;
   s_k1_last_ms = done.ms;
   ++s_k1_stats.processed;

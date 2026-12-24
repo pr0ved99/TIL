@@ -1,5 +1,6 @@
 #ifndef TMR_SENSOR_PAIR_H
 #define TMR_SENSOR_PAIR_H
+#include "air48.h"
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -14,7 +15,7 @@ typedef struct {
 
 static inline int sensor41_write(char *out, size_t size, char from, sensor41_t m)
 {
-    int n = snprintf(out, size, "%c41,SENSOR,%08lX,%08lX,%08lX,%08lX\n",
+    int n = snprintf(out, size, "%c41," TMR_PAIR_NAME ",%08lX,%08lX,%08lX,%08lX\n",
                      from, (unsigned long)m.stm, (unsigned long)m.ms,
                      (unsigned long)m.esp, (unsigned long)m.round);
     return n == SENSOR41_LEN + 1 && (size_t)n < size ? n : 0;
@@ -22,7 +23,7 @@ static inline int sensor41_write(char *out, size_t size, char from, sensor41_t m
 
 static inline bool sensor41_read(const char *line, size_t len, char from, sensor41_t *out)
 {
-    if (len != SENSOR41_LEN || line[0] != from || memcmp(line + 1, "41,SENSOR,", 10))
+    if (len != SENSOR41_LEN || line[0] != from || memcmp(line + 1, "41," TMR_PAIR_NAME ",", 10))
         return false;
     uint32_t v[4] = {0};
     size_t at = 11;

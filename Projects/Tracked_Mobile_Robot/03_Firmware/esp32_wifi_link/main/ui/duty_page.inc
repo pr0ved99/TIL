@@ -1,4 +1,7 @@
 #include "../../../shared/motor_bench.h"
+#if TMR_AIR48_ENABLED
+#include "air48.inc"
+#else
 static const char PAGE[] =
     "<!doctype html>\n"
     "<html lang=\"ko\">\n"
@@ -698,3 +701,4 @@ static const char PAGE[] =
     "connectPreview();\n"
     "</script>\n"
     "</html>\n";
+#endif

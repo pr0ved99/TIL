@@ -8,6 +8,27 @@ static struct {
     uint64_t checked;
 } link44;
 
+#if TMR_AIR48_ENABLED
+/* Never authorize an opposite track or a reversed/overspeed TEL. Allow
+ * a pre-ARM TEL only until a post-ARM encoder sample has arrived. */
+static bool air48_telemetry_locked(const stm_telemetry_t *t)
+{
+    const bool left = link44.id.tag[3] == 'L';
+    int pwm = left ? t->left_pwm : t->right_pwm;
+    int cps = left ? t->left_cps : t->right_cps;
+    if (left ? t->right_pwm || t->right_cps || t->right_count != link44.right :
+               t->left_pwm || t->left_cps || t->left_count != link44.left) return false;
+    if ((pwm && pwm != 90) || cps < 0 || cps >= MOTOR_BENCH_MAX_CPS) return false;
+    if (!strcmp(t->state, "DISARMED"))
+        return !dp.witnessed && (dp.phase <= DP_ARM || dp.arm_tick - t->t_ms < WIFI_CONTROL_TEL_MS) && !pwm && !cps;
+    if (!t->encoder_arm_valid)
+        return !dp.witnessed && dp.phase <= DP_KEEP1 && !pwm && !cps;
+    return t->encoder_arm_seq == dp.base + 1U && t->last_seq >= dp.base + 1U &&
+        t->last_seq <= dp.base + preview_owner.echoes &&
+        (!pwm || (dp.phase == DP_KEEP1 && !dp.quiet));
+}
+#endif
+
 static bool link44_valid_locked(uint64_t now)
 {
     const stm_telemetry_t *t = &s_stm_telemetry;
@@ -16,7 +37,11 @@ static bool link44_valid_locked(uint64_t now)
         link44.selection == preview_owner.selection && link44.id.base == dp.base &&
         !strcmp(link44.id.tag, preview_owner.plan.air.tag) &&
         dp.drop == t->drop && dp.err == t->err &&
+#if TMR_AIR48_ENABLED
+        air48_telemetry_locked(t);
+#else
         link44.left == t->left_count && link44.right == t->right_count;
+#endif
 }
 
 static void link44_begin_locked(uint64_t now)
@@ -62,7 +87,10 @@ static void link44_check_locked(uint64_t now)
         check_bench_deadlines(now);
         return;
     }
-    if (preview_owner.stop_requested || !preview_permitted_locked(now))
+    if (TMR_AIR48_ENABLED && (preview_owner.echoes >= LINK44_COUNT ||
+        (dp.phase == DP_KEEP1 && now - dp.start_at >= 8000U)))
+        cancel_bench_trial("trial_timeout");
+    else if (preview_owner.stop_requested || !preview_permitted_locked(now))
         cancel_bench_trial(preview_owner.loss ? preview_owner.loss : "manual_stop");
     else if (now < link44.checked || now < dp.last_tel_at || !link44_valid_locked(now))
         cancel_bench_trial("link_inputs");
@@ -83,11 +111,23 @@ static void link44_reply_locked(const char *line, uint64_t now)
     }
     const size_t len = strlen(line);
     uint32_t tick;
+#if TMR_AIR48_ENABLED
+    bool rest = dp.phase == DP_KEEP1 && !dp.quiet && dp.air_motion &&
+        len >= 8 && link44_hex(line + len - 8, &tick) &&
+        air48_match("REST", line, len, &link44.id, preview_owner.echoes, tick, true);
+    bool done = dp.phase == DP_KEEP1 && dp.echoed && dp.quiet &&
+        len >= 8 && link44_hex(line + len - 8, &tick) &&
+        air48_match("DONE", line, len, &link44.id, preview_owner.echoes, tick, true);
+#endif
     if (!dp.waiting || len < 8 || !link44_hex(line + len - 8, &tick) ||
         tick == dp.last_ack_tick || tick - dp.last_ack_tick >= LINK44_LEASE ||
         (tick - dp.last_tel_tick >= WIFI_CONTROL_STM_CLOCK_SLOP_MS &&
          dp.last_tel_tick - tick >= WIFI_CONTROL_STM_CLOCK_SLOP_MS) ||
-        !link44_match(line, len, &link44.id, preview_owner.echoes, tick, true)) {
+        (
+#if TMR_AIR48_ENABLED
+         !rest && !done &&
+#endif
+         !link44_match(line, len, &link44.id, preview_owner.echoes, tick, true))) {
         cancel_bench_trial("link_reply");
         return;
     }
@@ -95,8 +135,56 @@ static void link44_reply_locked(const char *line, uint64_t now)
     dp.waiting = false;
     if (dp.phase == DP_KEEP1) ++dp.keeps;
     else dp.phase = (dp_phase_t)(dp.phase + 1);
+#if TMR_AIR48_ENABLED
+    ++preview_owner.echoes;
+    if (preview_owner.echoes == 2U) dp.arm_tick = tick;
+    if (preview_owner.echoes == 4U) dp.start_at = now;
+    if (dp.quiet) dp.echoed = true;
+    if (rest) dp.quiet = true;
+    if (done) {
+        if (tick - dp.start_tick < 5800U || !telemetry_is_stopped(&s_stm_telemetry)) {
+            cancel_bench_trial("early_done");
+            return;
+        }
+        dp.calculated = true;
+        dp.phase = DP_STOP;
+    }
+    if (preview_owner.echoes == 4U) dp.start_tick = tick;
+#else
     if (++preview_owner.echoes == LINK44_COUNT) dp.phase = DP_STOP;
+#endif
 }
+
+#if TMR_AIR48_ENABLED
+/* After DISARM the relay may be open or S0 latched. Require two actual
+ * post-ACK still samples in one epoch, without requiring BOTH_HIGH. */
+static void air48_stopped_locked(const stm_telemetry_t *t, uint64_t now)
+{
+    if (dp.phase != DP_STOP_TEL) return;
+    bool previous = dp.have_zero;
+    dp.have_zero = false;
+    if (pair41.restart || !t->valid || !t->encoder_valid || t->encoder_arm_valid ||
+        t->t_ms - t->encoder_t_ms > 20U || t->last_seq != bench_command_sequence() ||
+        t->t_ms - dp.last_ack_tick >= stop_timeout_ms() ||
+        t->encoder_t_ms - dp.last_ack_tick >= stop_timeout_ms() ||
+        !telemetry_is_stopped(t) || (strcmp(t->state, "DISARMED") && strcmp(t->state, "FAULT")))
+        return;
+    if (t->err != dp.err || t->drop != dp.drop || strcmp(t->state, "DISARMED"))
+        cancel_bench_trial("stop_inputs");
+    dp.off_seen = true;
+    dp.last_tel_tick = t->t_ms;
+    if (previous && now > dp.zero_at && t->t_ms - dp.zero_tick == 100U &&
+        t->left_count == dp.zero_left && t->right_count == dp.zero_right) {
+        dp.phase = DP_ABORTED;  /* terminal link state, result also requires DONE */
+        return;
+    }
+    dp.zero_left = t->left_count;
+    dp.zero_right = t->right_count;
+    dp.have_zero = true;
+    dp.zero_tick = t->t_ms;
+    dp.zero_at = now;
+}
+#endif
 
 /* FAULT/ESTOP_ACTIVE is required for diagnostics. Never reinterpret this as
  * DISARMED, clear the latch, or produce DP_PASS. Verify two post-ACK samples. */
@@ -104,6 +192,14 @@ static void link44_tel_locked(const stm_telemetry_t *t, uint64_t now)
 {
     link44_check_locked(now);
     if (!bench_trial_active()) return;
+#if TMR_AIR48_ENABLED
+    if (dp.phase >= DP_STOP) {
+        air48_stopped_locked(t, now);
+        return;
+    }
+    if (t->encoder_arm_valid) dp.witnessed = true;
+    if (t->left_pwm || t->right_pwm) dp.air_motion = true;
+#endif
     bool previous = dp.have_zero;
     dp.have_zero = false;
     if (!link44_valid_locked(now) || t->t_ms == dp.last_tel_tick ||
@@ -137,9 +233,12 @@ static void link44_step_locked(void)
     }
     link44_check_locked(now);
     if (dp.phase < DP_STOP && !dp.waiting &&
-        (dp.phase != DP_KEEP1 || now - dp.sent_at >= 120U)) {
+        (!TMR_AIR48_ENABLED || dp.phase != DP_KEEP1 || dp.witnessed) &&
+        (dp.phase != DP_KEEP1 || now - dp.sent_at >= 120U ||
+         (TMR_AIR48_ENABLED && dp.quiet && !dp.echoed))) {
         char line[LINK44_SIZE];
-        int n = link44_line(line, sizeof line, &link44.id, preview_owner.echoes,
+        const char *action = TMR_AIR48_ENABLED && dp.quiet && !dp.echoed ? "REST" : NULL;
+        int n = link44_format(action, line, sizeof line, &link44.id, preview_owner.echoes,
                             dp.last_ack_tick, false);
         dp.waiting = true;
         dp.sent_at = now;

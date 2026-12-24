@@ -11,7 +11,11 @@
     "@media(max-width:620px){#k1{padding:14px}#k1 .k-grid{grid-template-columns:1fr 1fr}#k1 .k-cell:last-child{grid-column:1/-1;border:0;padding:10px 0 0;border-top:1px solid #d8e3e9}}\n"
     "</style>\n"
     "<div id=\"k1\" role=\"group\" aria-label=\"K1 전압 관측\">\n"
+#if TMR_AIR48_ENABLED
+    "<div class=\"k-top\"><strong>K1 전압 관측 · C-48</strong><span>읽기 전용 · 구동 허가와 별개</span></div>\n"
+#else
     "<div class=\"k-top\"><strong>K1 전압 관측 · C-41</strong><span>읽기 전용 · 구동 허가와 별개</span></div>\n"
+#endif
     "<small id=\"k-link\" style=\"display:block;overflow-wrap:anywhere;margin-bottom:10px\">기동 상태 대기</small>\n"
     "<div class=\"k-grid\">\n"
     "<div class=\"k-cell\"><small>J7 전단 · S1 뒤</small><b id=\"k-up\">—</b></div>\n"
@@ -51,7 +55,11 @@
     "      (startupWhy&&startupWhy!=='-'?' · 최근 사유 '+startupWhy:'');\n"
     "    const p=data.pair41;\n"
     "    let wait=1000;\n"
+#if TMR_AIR48_ENABLED
+    "    if(p&&p.mode==='AIR048'&&p.drive===true){\n"
+#else
     "    if(p&&p.mode==='SENSOR'&&p.drive===false){\n"
+#endif
     "      const labels={WAIT:'상대 공지 대기',CHECK:'회신 확인 중',MATCH:'양쪽 확인',\n"
     "        RESTART:'재기동 감지',ORDER:'순서 오류',STALE:'기한 만료',MISMATCH:'응답 불일치',\n"
     "        FORMAT:'형식 불일치',TX:'송신 오류',RX:'수신 오류',CANCEL:'취소',\n"
@@ -66,7 +74,11 @@
     "        match=pairEnd>now;if(match)wait=pairEnd-now;\n"
     "      }\n"
     "      const name=p.state==='MATCH'&&!match?'STALE':p.state;\n"
+#if TMR_AIR48_ENABLED
+    "      link.textContent+=' · 공중 전용 · AS1 · '+(Object.hasOwn(labels,name)?labels[name]:'대기');\n"
+#else
     "      link.textContent+=' · 센서 전용 · 구동 차단 · '+(Object.hasOwn(labels,name)?labels[name]:'대기');\n"
+#endif
     "      if(match)link.textContent+=' · STM '+p.stm+' / ESP '+data.boot_id;\n"
     "    }\n"
     "    linkTimer=setTimeout(()=>{link.textContent='상태 갱신 대기'},wait);\n"

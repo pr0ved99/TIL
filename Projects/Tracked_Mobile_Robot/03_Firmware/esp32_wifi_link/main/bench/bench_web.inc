@@ -175,7 +175,7 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
         ticket = 0;
         if (preview_owner.finished) {
             phase = pv_public.phase == DP_UNCONFIRMED ? "LINK_UNCONFIRMED" :
-                (!pv_public.reason && preview_owner.echoes == LINK44_COUNT ?
+                (!pv_public.reason && (TMR_AIR48_ENABLED ? dp.calculated : preview_owner.echoes == LINK44_COUNT) ?
                  "LINK_OK" : "LINK_ABORTED");
         } else phase = preview_owner.live && pv_public.phase < DP_STOP ? "LINK" : "LINK_STOP";
     }
@@ -193,7 +193,7 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
     if ((dry || k44 || wait44) && len > 0 && (size_t)len < size) {
         size_t room = size - (size_t)len + 1U;
         int more = snprintf(dst + len - 1, room,
-            ",\"k44\":%" PRIu32 ",\"echoes\":%u,\"drive\":false%s}",
+            ",\"k44\":%" PRIu32 ",\"echoes\":%u,\"drive\":" TMR_PAIR_DRIVE "%s}",
             k44, preview_owner.echoes, wait44 ? ",\"wait44\":true" : "");
         if (more <= 0 || (size_t)more >= room) len = -1;
         else len += more - 1;

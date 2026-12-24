@@ -47,11 +47,24 @@ static bool preview_session_locked(const wifi_ws_session_t *s, uint32_t boot,
     return false;
 }
 
-/* Physical S0 must stay locked. This condition cannot authorize a drive trial. */
+/* Only the selected build's admission conditions are compiled. */
 static bool dry44_inputs_locked(uint64_t now)
 {
     const stm_telemetry_t *t = &s_stm_telemetry;
     const stm_k1_t *k = &s_stm_k1;
+#if TMR_AIR48_ENABLED
+    if (!wifi_control_ready_locked() || pair41.restart || !t->valid || now < t->rx_ms ||
+        now - t->rx_ms >= WIFI_CONTROL_TEL_MS || !t->encoder_valid ||
+        t->t_ms - t->encoder_t_ms > 20U || t->vx_mmps || t->w_mradps ||
+        !k->valid || !k->reason || !k->state || strcmp(k->state, "BOTH_HIGH") ||
+        !air48_voltage(k->j7_uv, k->j8_uv) || now < k->received_ms ||
+        now - k->received_ms >= K1_FRESH_MS ||
+        (t->t_ms - k->ms >= K1_FRESH_MS && k->ms - t->t_ms >= K1_FRESH_MS)) return false;
+    if (!strcmp(t->state, "DISARMED"))
+        return !t->encoder_arm_valid && !t->left_pwm && !t->right_pwm &&
+            !t->left_cps && !t->right_cps;
+    return preview_owner.live && !preview_owner.pending && !strcmp(t->state, "ARMED");
+#else
     return TMR_C41_SENSOR_ONLY && wifi_control_ready_locked() && !pair41.restart &&
         t->valid && now >= t->rx_ms && now - t->rx_ms < WIFI_CONTROL_TEL_MS &&
         !strcmp(t->state, "FAULT") && !strcmp(t->reason, "ESTOP_ACTIVE") &&
@@ -61,6 +74,7 @@ static bool dry44_inputs_locked(uint64_t now)
         !strcmp(k->state, "BOTH_LOW") && k->j7_uv <= 60000U && k->j8_uv <= 60000U &&
         now >= k->received_ms && now - k->received_ms < K1_FRESH_MS &&
         (t->t_ms - k->ms < K1_FRESH_MS || k->ms - t->t_ms < K1_FRESH_MS);
+#endif
 }
 
 /* Selection remains visible between S41 offers. Only ready permits DS1. */
@@ -191,6 +205,9 @@ static bool pv_take_ticket_locked(wifi_ws_session_t *session, const pv_message_t
 
 static bool pv_admit_locked(wifi_ws_session_t *session, const pv_message_t *msg)
 {
+    if (TMR_AIR48_ENABLED && msg->op != PV_RELEASE &&
+        (session->last_request_id == UINT32_MAX || msg->request != session->last_request_id + 1U))
+        return false;
     if (msg->op == PV_RELEASE) {
         return preview_release_locked(session, msg->boot, msg->session, msg->selection, msg->request);
     }

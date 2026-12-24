@@ -74,8 +74,8 @@ static bool parse_bench_ws_message(const uint8_t *data, size_t length, pv_messag
     pv_message_t msg = {0};
     const bool air = take_literal(&cursor, "BV,AIR");
     if (air || take_literal(&cursor, "BV,GROUND")) msg.op = PV_SELECT;
-    else if (take_literal(&cursor, "BV,LINK")) msg.op = PV_LINK;
-    else if (take_literal(&cursor, "BV,HOLD")) msg.op = PV_HOLD;
+    else if (take_literal(&cursor, TMR_SELECT)) msg.op = PV_LINK;
+    else if (take_literal(&cursor, TMR_HOLD)) msg.op = PV_HOLD;
     else if (take_literal(&cursor, "BV,RELEASE")) msg.op = PV_RELEASE;
     else return false;
 

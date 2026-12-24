@@ -43,6 +43,13 @@
 /* USER CODE BEGIN PD */
 /* Output-shaft count, calibrated with STM32 quadrature x4 decoding. */
 #define ENCODER_COUNTS_PER_OUTPUT_REV       1560U
+#include "../../../shared/air48.h"
+#if TMR_AIR48_ENABLED
+#include "air48_port.h"
+#if !TMR_K1_RUNTIME_ENABLED || !TMR_SENSOR_LINK_BENCH_ENABLED
+#error "AS1 requires the guarded sensor link"
+#endif
+#endif
 #define MOTOR_OUTPUT_PIN_TEST_ENABLED       0U
 #define MOTOR_FAULT_INJECTION_TEST_ENABLED  0U
 
@@ -296,6 +303,9 @@ static void encoder_sample_and_publish(void){
     valid = encoder_speed_snapshot(&s_encoder_tim3, raw3, &left_raw_count) &&
         encoder_speed_snapshot(&s_encoder_tim5, raw5, &right_count) &&
         left_raw_count != INT64_MIN;
+#if TMR_AIR48_ENABLED
+    air48_encoder_time(now_ms, s_encoder_tim3.last_sample_ms, s_encoder_tim5.last_sample_ms);
+#endif
 #if TMR_DUTY_BENCH_ENABLED
     uart_mvp_speed_snapshot(now_ms, s_encoder_tim3.last_sample_ms, s_encoder_tim5.last_sample_ms);
 #endif
@@ -961,6 +971,28 @@ static const char *imu_poll_gyro(uint32_t *last_report_ms)
 #if TMR_GYRO_STREAM_ENABLED
 static const char *link_error;
 
+#if TMR_AIR48_ENABLED
+static uint32_t air48_gyro_ms;
+
+/* Main loop only. Check actual DMA ownership even between publications. */
+bool air48_capture(uint32_t now, uint32_t seq, uint32_t *usb_errors)
+{
+  *usb_errors = link_usb_errors;
+  return link_gyro_count && !link_error && now - air48_gyro_ms < 300U &&
+      !s_k1_stats.stopped && s_k1_last_seq == seq && air48_channels_ok &&
+      !k1_capture_error() && s_adc_dma_completed_blocks == seq &&
+      k1_half_readable((k1_completion_t){seq, s_k1_last_ms, s_k1_irq_half});
+}
+
+bool air48_pwm(unsigned left, unsigned right)
+{
+  const uint32_t period = __HAL_TIM_GET_AUTORELOAD(&htim4) + 1U;
+  return period >= 1000U &&
+      __HAL_TIM_GET_COMPARE(&htim4, TIM_CHANNEL_1) == period * left / 1000U &&
+      __HAL_TIM_GET_COMPARE(&htim4, TIM_CHANNEL_2) == period * right / 1000U;
+}
+#endif
+
 static void link_sensor_process(uint32_t *last_gyro)
 {
   if (!link_error) {
@@ -1034,6 +1066,15 @@ static void link_diagnostics_process(void)
   if (HAL_UART_GetState(&huart2) != HAL_UART_STATE_READY) {
     return;
   }
+#if TMR_AIR48_ENABLED
+  int event = air48_log(line, sizeof line);
+  if (event) {
+    if (event < 0 || (size_t)event >= sizeof line ||
+        HAL_UART_Transmit_IT(&huart2, (uint8_t *)line, (uint16_t)event) != HAL_OK)
+      ++link_usb_errors;
+    return;
+  }
+#endif
 #if TMR_DUTY_BENCH_ENABLED
   static uint16_t rx_len;
   bool retry = rx_len != 0U;
@@ -1358,7 +1399,7 @@ int main(void)
   }
   Error_Handler();
 #endif
-#if TMR_SENSOR_LINK_BENCH_ENABLED
+#if TMR_SENSOR_LINK_BENCH_ENABLED && !TMR_AIR48_ENABLED
   motor_output_stop_all();
 #else
   if (motor_output_init(&htim4) != HAL_OK){
@@ -1454,11 +1495,16 @@ int main(void)
 #if TMR_LINK_DIAGNOSTICS_ENABLED
     link_measure_gaps();
 #endif
+#if TMR_AIR48_ENABLED
+    air48_preempt();
+    k1_service_poll();
+    air48_gyro_ms = gyro_last_report_ms;
+#endif
     uart_mvp_process();
 #if TMR_GYRO_STREAM_ENABLED
     link_sensor_process(&gyro_last_report_ms);
 #endif
-#if TMR_K1_RUNTIME_ENABLED
+#if TMR_K1_RUNTIME_ENABLED && !TMR_AIR48_ENABLED
     k1_service_poll();
 #endif
 #if TMR_LINK_DIAGNOSTICS_ENABLED

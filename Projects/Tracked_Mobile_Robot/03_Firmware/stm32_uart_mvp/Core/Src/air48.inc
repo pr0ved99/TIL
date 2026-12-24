@@ -1,0 +1,273 @@
+/* AS1 belongs to the main-loop UART task. Use the DS1 ticket storage and
+ * scheduler only. Never route a motion request through the legacy parser. */
+#include "../../../shared/motor_bench.h"
+enum { A48_IDLE, A48_SEL, A48_ARM, A48_ZERO, A48_REST, A48_RUN, A48_COAST, A48_DONE };
+static struct {
+    unsigned phase, good;
+    motor_bench_t plan;
+    uint32_t poll, since, on, off, still, usb, window, sample, left_ms, right_ms;
+    int64_t prev, baseline;
+    int32_t cps;
+    uint32_t last_sample;
+    bool window_seen, offered, confirmed, log_pending, idle_fault;
+    const char *reason;
+    uint32_t end_ms;
+    unsigned end_phase;
+} air48;
+
+void air48_encoder_time(uint32_t ms, uint32_t left_ms, uint32_t right_ms)
+{
+    air48.sample = ms;
+    air48.left_ms = left_ms;
+    air48.right_ms = right_ms;
+}
+
+void air48_trip(const char *reason)
+{
+    if (!dry44.active) return;
+    motor_output_stop_all();
+    air48.end_ms = HAL_GetTick();
+    air48.end_phase = air48.phase;
+    if (air48.phase == A48_RUN) air48.off = air48.end_ms;
+    air48.reason = reason;
+    air48.log_pending = true;
+    dry44.active = false;
+    dry44.pending = 0;
+    s_encoder_arm_valid = s_encoder_sample.arm_valid = false;
+    s_encoder_arm_seq = s_encoder_sample.arm_seq = 0;
+    s_has_accepted_cmd = false;
+    if (!estop_enforce_latch()) {
+        s_state = ROBOT_DISARMED;
+        s_reason = ROBOT_REASON_DISARM;
+    }
+    pair41_clear();
+}
+
+int air48_log(char *dst, unsigned size)
+{
+    if (!air48.log_pending) return 0;
+    air48.log_pending = false;
+    return snprintf(dst, size,
+        "AIR48,base=%lu,tag=%s,phase=%u,on=%lu,off=%lu,end=%lu,reason=%s\r\n",
+        (unsigned long)dry44.id.base, dry44.id.tag, air48.end_phase,
+        (unsigned long)air48.on, (unsigned long)air48.off,
+        (unsigned long)air48.end_ms, air48.reason);
+}
+
+void air48_preempt(void)
+{
+    if (estop_enforce_latch()) {
+        air48_trip("estop");
+        return;
+    }
+    if (!dry44.active) {
+        motor_output_applied_t out = motor_output_get_applied();
+        if (out.left_signed_permille || out.right_signed_permille || !air48_pwm(0, 0)) {
+            motor_output_stop_all();
+            air48.idle_fault = true;
+        }
+        if (air48.idle_fault) {
+            s_state = ROBOT_FAULT;
+            s_reason = ROBOT_REASON_OUTPUT_ERROR;
+        }
+    }
+}
+
+static void link44_end(void)
+{
+    air48_trip(air48.phase == A48_DONE ? "done" : "cancel");
+    pair41_clear();
+}
+
+/* Never refresh a late lease. New blocks must follow the same 100 ms cadence
+ * as the raw acquisition. Repeated polls of one block do not renew its age. */
+static const char *air48_guard(uint32_t now)
+{
+    const bool active = dry44.active, armed = active && air48.phase >= A48_ARM;
+    if (estop_enforce_latch()) return "estop";
+    if (air48.idle_fault || s_state != (armed ? ROBOT_ARMED : ROBOT_DISARMED) ||
+        s_encoder_arm_valid != armed || s_vx_mmps || s_w_mradps || s_distance_mm ||
+        (armed && s_encoder_arm_seq != dry44.id.base + 1U)) return "arm";
+    if (!link_synced || s_tx_fault || s_rx_desync_pending || s_rx_line_mode != UART_RX_COLLECT ||
+        s_line_overflow || (active && (s_error_count != dry44.errors ||
+        ring_buffer_dropped(&s_rx_rb) != dry44.drops))) return "uart";
+    if (active && now - dry44.stamp >= LINK44_LEASE) return "lease";
+    if (active && now - air48.poll > 20U) return "poll_gap";
+    uint32_t usb;
+    if (!air48_high || now - air48_ms >= 300U ||
+        !air48_capture(now, air48_seq, &usb)) return "sensors";
+    if (active && usb != air48.usb) return "usb_loss";
+    air48.usb = usb;
+    const encoder_sample_t e = s_encoder_sample;
+    if (!e.valid || now - e.sample_ms > 20U || e.sample_ms != air48.sample ||
+        air48.left_ms != air48.right_ms || e.sample_ms - air48.left_ms >= 100U ||
+        (active && e.sample_ms - air48.last_sample > 20U)) return "encoder";
+    /* ARM does not retrospectively tag the old sample. Require a fresh one
+     * before ZERO and allow at most one sampling interval plus jitter. */
+    if (armed && (!e.arm_valid || e.arm_seq != s_encoder_arm_seq) &&
+        !(air48.phase == A48_ARM && !e.arm_valid && now - air48.since < 20U))
+        return "encoder_arm";
+    const bool left = air48.plan.side == 1U;
+    const unsigned pm = active && air48.phase == A48_RUN ? air48.plan.value : 0U;
+    const int l = left ? (int)pm : 0, r = left ? 0 : (int)pm;
+    motor_output_applied_t out = motor_output_get_applied();
+    if (out.left_signed_permille != l || out.right_signed_permille != r ||
+        !air48_pwm(l, r)) return "output";
+    if (!active) return s_left_cps || s_right_cps ? "moving" : NULL;
+    if (left ? e.right_count != dry44.right || s_right_cps :
+               e.left_count != dry44.left || s_left_cps) return "idle_moved";
+    int64_t count = left ? e.left_count : e.right_count;
+    int32_t cps = left ? s_left_cps : s_right_cps;
+    bool changed = count != air48.prev;
+    if (e.sample_ms == air48.last_sample && (changed || cps != air48.cps)) return "sample";
+    if (air48.phase < A48_RUN && (changed || cps)) return "not_still";
+    if (count < air48.prev || cps < 0) return "reverse";
+    if (cps >= MOTOR_BENCH_MAX_CPS) return "speed";
+    if ((uint64_t)count - (uint64_t)(left ? dry44.left : dry44.right) >=
+        motor_bench_limit(air48.plan)) return "distance";
+    if (air48.phase == A48_RUN) {
+        if (air48.good >= 2U && !cps) return "stalled";
+        if (now - air48.on >= 500U && air48.good < 2U) return "no_start";
+        uint32_t tick = air48.left_ms;
+        if (tick - air48.on <= now - air48.on && (!air48.window_seen || tick != air48.window)) {
+            uint32_t dt = tick - air48.window;
+            uint64_t n = (uint64_t)count - (uint64_t)air48.baseline;
+            if (e.sample_ms != tick || (air48.window_seen &&
+                (dt < 100U || dt > 120U || n * 1000U / dt != (unsigned)cps))) return "window";
+            air48.good = n && cps ? air48.good + 1U : 0U;
+            air48.window_seen = true;
+            air48.window = tick;
+            air48.baseline = count;
+        }
+    } else if (air48.phase >= A48_COAST) {
+        if (changed || cps) {
+            if (air48.offered) return "moved_after_rest";
+            air48.still = now;
+        }
+        if (air48.still - air48.off >= 1600U) return "coast";
+        if (!air48.confirmed && now - air48.still >= 400U) return "quiet_timeout";
+    }
+    air48.prev = count;
+    air48.cps = cps;
+    air48.last_sample = e.sample_ms;
+    air48.poll = now;
+    return NULL;
+}
+
+/* This is also called from the TX scheduler. It may stop, never start. */
+static void link44_poll(uint32_t now)
+{
+    if (!dry44.active) return;
+    const char *why = air48_guard(now);
+    if (why) {
+        air48_trip(why);
+        return;
+    }
+    if (air48.phase == A48_RUN && now - air48.on >= air48.plan.run * 1000U) {
+        motor_output_stop_all();
+        air48.off = air48.still = HAL_GetTick();
+        air48.phase = A48_COAST;
+    }
+}
+
+/* Only after the RX queue has been serviced. A partial frame vetoes
+ * the first write. ZERO has already settled both direction pins at PWM 0. */
+static void air48_start(void)
+{
+    uint32_t now = HAL_GetTick();
+    if (!dry44.active || air48.phase != A48_REST || now - air48.since < 400U) return;
+    if (dry44.index <= 4U || now - dry44.stamp >= 220U || dry44.pending ||
+        s_line_len || ring_buffer_available(&s_rx_rb)) {
+        air48_trip("first_keep");
+        return;
+    }
+    const char *why = air48_guard(now);
+    if (why) { air48_trip(why); return; }
+    bool left = air48.plan.side == 1U;
+    int pm = (int)air48.plan.value;
+    air48.on = now;
+    air48.phase = A48_RUN;
+    air48.baseline = air48.prev;
+    if (motor_output_set_signed(left ? pm : 0, left ? 0 : pm) != HAL_OK ||
+        ring_buffer_available(&s_rx_rb)) {
+        air48_trip("write");
+        return;
+    }
+    link44_poll(HAL_GetTick());
+}
+
+static void link44_request(const char *line, size_t len, uint32_t now)
+{
+    const sensor41_t *m = &pair41.msg;
+    const char *why = air48_guard(now);
+    if (why) { air48_trip(why); return; }
+    if (dry44.pending || (dry44.active && air48.phase == A48_DONE)) goto reject;
+    if (!dry44.active) {
+        if (dry44.bound_esp || len != 85U || memcmp(line, "SEL,AS1,", 8) ||
+            pair41.pending || !m->esp || !m->round || now - m->ms >= SENSOR41_WAIT) goto reject;
+        link44_id_t id = {.esp=m->esp, .stm=m->stm, .offer=m->round};
+        if (!link44_hex(line + 26, &id.session) || !link44_hex(line + 35, &id.base) ||
+            id.base <= s_last_seq) goto reject;
+        memcpy(id.tag, line + 53, 14);
+        if (!link44_tag(id.tag) || !motor_bench_decode(id.tag, &air48.plan)) goto reject;
+        dry44.id = id;
+        dry44.stamp = m->ms;
+    }
+    unsigned index = dry44.index;
+    const bool confirm = air48.offered && !air48.confirmed;
+    if (now == dry44.stamp || now - dry44.stamp >= LINK44_LEASE ||
+        !air48_match(confirm ? "REST" : NULL, line, len, &dry44.id, index, dry44.stamp, false))
+        goto reject;
+    const char *action = NULL;
+    if (!index) {
+        dry44.bound_esp = dry44.id.esp;
+        dry44.errors = s_error_count;
+        dry44.drops = ring_buffer_dropped(&s_rx_rb);
+        dry44.left = s_encoder_sample.left_count;
+        dry44.right = s_encoder_sample.right_count;
+        air48.prev = air48.plan.side == 1U ? dry44.left : dry44.right;
+        air48.last_sample = s_encoder_sample.sample_ms;
+        air48.phase = A48_SEL;
+        air48.poll = now;
+        dry44.active = true;
+    } else if (index == 1U) {
+        motor_output_stop_all();
+        s_cmd_timeout_ms = LINK44_LEASE;
+        s_state = ROBOT_ARMED;
+        s_reason = ROBOT_REASON_NONE;
+        s_encoder_arm_valid = true;
+        s_encoder_arm_seq = dry44.id.base + 1U;
+        air48.phase = A48_ARM;
+        air48.since = now;
+    } else if (index == 2U) {
+        if (!s_encoder_sample.arm_valid || s_encoder_sample.arm_seq != s_encoder_arm_seq ||
+            motor_output_set_signed(0, 0) != HAL_OK) goto reject;
+        air48.phase = A48_ZERO;
+    } else if (index == 3U) {
+        air48.phase = A48_REST;
+        air48.since = now;
+    } else if (air48.phase == A48_COAST) {
+        if (confirm) air48.confirmed = true;
+        if (!air48.offered && now - air48.still >= 200U) {
+            air48.offered = true;
+            action = "REST";
+        } else if (air48.confirmed && now - air48.still >= 400U) {
+            air48.phase = A48_DONE;
+            action = "DONE";
+        }
+    }
+    s_last_seq = dry44.id.base + index;
+    if (index) {
+        s_last_cmd_ms = s_last_accepted_cmd_ms = now;
+        s_has_accepted_cmd = true;
+    }
+    int n = link44_format(action, dry44.reply, sizeof dry44.reply, &dry44.id, index, now, true);
+    if (n <= 0) goto reject;
+    ++dry44.index;
+    dry44.stamp = now;
+    dry44.pending = (uint16_t)n;
+    return;
+reject:
+    air48_trip("request");
+    pair41_clear();
+}
