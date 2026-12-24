@@ -1,0 +1,5 @@
+2026-12-24T11:26:51.241+09:00 waiting for ST-LINK USB
+opened 2026-12-24T11:29:38.519+09:00
+C-44 page {'time': '2026-12-24T11:29:38.866+09:00', 'boot_id': 3810549423, 'sha256': 'dc042b345607c76a0adc1b3f9620b2951a1de5d02a333f002291ec5cf644a03a', 'size': 45294, 'matches_bin': False}
+C-44 page {'time': '2026-12-24T11:30:00.287+09:00', 'boot_id': 2015374733, 'sha256': '7489bf4e59c3b0520af9fa71cb22e433ffc562768dd2baabcdf9ab07547b0c4a', 'size': 49712, 'matches_bin': True}
+2026-12-24T11:31:16.054+09:00 3899 lines
