@@ -20,6 +20,7 @@ int main(void)
         assert(sscanf(buf, "%u %n", &ms, &pos) == 1);
         char *op = buf + pos;
         if (*op == '!') estop = 1;
+        if (*op == '~') estop = 0;
         if (*op == 'u') ++link_usb_errors;
         if (*op == 'e') ++s_error_count;
         if (*op == 'd') ++s_adc_dma_completed_blocks;

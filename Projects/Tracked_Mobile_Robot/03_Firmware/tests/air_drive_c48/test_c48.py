@@ -63,7 +63,14 @@ def bridge(gate):
     root = gate.parent
     unit = (root/"gate.c").read_text().split("#define main read_c25")[0]
     esp = c25.pc.ESP.parent
-    (root/"air.c").write_text(unit + (old.HERE/"esp.c").read_text())
+    main = (old.HERE/"esp.c").read_text()
+    # Keep the C-44 UART fixture, with a read-only probe for the restart latch.
+    probe = "if (*op == '?') {"
+    assert main.count(probe) == 1
+    main = main.replace(probe, """if (*op == '~') {
+            puts(pair41.restart ? "RESTART" : "NO_RESTART");
+        } else """ + probe)
+    (root/"air.c").write_text(unit + main)
     subprocess.run([*c25.FLAGS, FLAG, "-Wno-unused-function", "-I", esp, "-I", c25.HERE,
                     root/"air.c", *sorted(esp.glob("wifi_control_*.c")), "-o", root/"air"],
                    check=True, timeout=25)
@@ -367,3 +374,35 @@ def test_movement_after_rest_vetoes_done(boards):
     assert result["phase"]=="LINK_ABORTED" and len(on)==500
     assert status[4]=="moved_after_rest" and status[1:4]==["0","0","0"]
     assert steps.count(old.STOP)==1
+
+def test_s0_release_keeps_latch_without_reset(boards):
+    stm, esp = boards
+    stm(320, "!")
+    stm(330, "~")
+    reply = stm(340, "ESTOP_RESET,seq=72")
+    assert any("type=ESTOP_RESET,code=SENSOR_LINK_ONLY" in line for line in reply)
+    reply = stm(400, "#")
+    assert any("ESTOP_LATCHED" in line for line in reply)
+    for line in reply:
+        esp(950, line)
+    assert not old.snapshot(esp,951).get("k44")
+    assert stm.status[1:4] == ["0","0","0"]
+
+
+@pytest.mark.parametrize("event", ["changed_boot", "time_backwards"])
+def test_single_board_restart_inhibits_selection(boards,event):
+    stm, esp = boards
+    assert esp(861, "~") == ["NO_RESTART"]
+    if event == "changed_boot":
+        esp(862, old.prior.msg(315,12).replace("SENSOR", "AIR048"))
+    else:
+        tel, = (r for r in stm(400, "#") if r.startswith("TEL,"))
+        assert "t_ms=400," in tel
+        esp(950, tel.replace("t_ms=400,", "t_ms=100,"))
+    assert esp(955, "~") == ["RESTART"]
+    # Even the previous peer cannot re-open a session through another S41.
+    esp(956, old.prior.msg(330,11).replace("SENSOR","AIR048"))
+    assert esp(957, "~") == ["RESTART"]
+    assert not old.snapshot(esp,958).get("k44")
+    assert esp(959, select()) == ["WS 0"]
+    assert stm.status[1:4] == ["0","0","0"]
