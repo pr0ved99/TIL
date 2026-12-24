@@ -1,0 +1,69 @@
+{
+  "artifacts": [
+    {
+      "name": "stm32_uart_mvp.elf",
+      "bytes": 1476404,
+      "mtime": "2026-12-24T12:03:05.447678+09:00",
+      "sha256": "2766ba4fb458869b729d24a7b078d2edc687ef8d27b599cae19dc181cf31931a"
+    },
+    {
+      "name": "esp32_wifi_link.elf",
+      "bytes": 9383704,
+      "mtime": "2026-12-24T11:40:35.445589+09:00",
+      "sha256": "c19c24f20e17e3eefef490484ca60560da5b79fec518d6fda5941b71587b5d13"
+    },
+    {
+      "name": "esp32_wifi_link.bin",
+      "bytes": 939360,
+      "mtime": "2026-12-24T11:40:35.629322+09:00",
+      "sha256": "948fb5e94991db652efec5d2d430cf1209f88afb90341f4ed07396c65d350c47"
+    }
+  ],
+  "esp_build": "~/.cache/tmr/esp32_wifi_link/build",
+  "esp_version": "4f454151-dirty",
+  "esp_page": {
+    "bytes": 50477,
+    "sha256": "cd87907948287c9685f941118d5d72672faf96898ab038f95870d6f1031b544a"
+  },
+  "checked_symbols": {
+    "stm32": [
+      "link44_request",
+      "link44_poll",
+      "link44_still",
+      "link44_end",
+      "link44_match",
+      "handle_disarm",
+      "imu_reset_device",
+      "imu_boot_exchange",
+      "imu_start_gyro",
+      "imu_note_start",
+      "imu_start_log",
+      "imu_poll_gyro",
+      "k1_service_start"
+    ],
+    "esp32": [
+      "link44_begin_locked",
+      "link44_check_locked",
+      "link44_reply_locked",
+      "link44_step_locked",
+      "link44_tel_locked",
+      "dry44_ready_locked"
+    ]
+  },
+  "main_files": [
+    {
+      "name": "main.c",
+      "bytes": 49853,
+      "mtime": "2026-12-24T12:00:04.423543+09:00",
+      "sha256": "406470f522b7150a451ec0995041fedfc184092ac2e269bc196326a861c12eec"
+    },
+    {
+      "name": "main.o",
+      "bytes": 1284564,
+      "mtime": "2026-12-24T12:03:05.342882+09:00",
+      "sha256": "57d1b530e2b0fb3ef0fb3c85af468ccdd774de67fb9194bca29ebb1c53590c97"
+    }
+  ],
+  "old_reset_tx_fail": false,
+  "pwm_start_linked": false
+}

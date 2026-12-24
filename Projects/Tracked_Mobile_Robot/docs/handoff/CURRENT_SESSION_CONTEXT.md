@@ -1,5 +1,11 @@
 # Current Session Context
 
+## 12/24 · C-45 BNO085 기동 복구 적용과 STM32 빌드 완료, 실물 확인 대기
+
+- [설명과 적용 코드](../../03_Firmware/tests/imu_c45/README.md) · STM32 `d39dc7c6`. 기존 코드에서 최초 INT 미관측 후 I²C 리셋 요청에 실패하면 자이로 수신이 재개되지 않았다. PC4의 기존 RST와 PB1의 INT를 사용해 센서 전용 기동을 맞춘다. 기동 때만 최대 두 번 시도한다. 최초 무응답의 물리 원인은 미확인이다.
+- [PC 재현과 빌드 대조](../../assets/logs/pcb_design/2026-12-22_first_board/imu_c45/README.md) · PC 검사 712건 통과. STM32 사용자 빌드 성공과 ELF를 확인했다. ESP32는 `5bc1644b` 유지. 12시 04분부터 ST-LINK가 5분간 열리지 않아 기록기는 종료됐다. 새 보드 기동을 확인한 기록은 없다.
+- 다음은 구동을 차단한 USB 단독 상태에서 STM32 Run 재시작과 두 보드 동시 기동을 비교하는 작업이다. 이미 끝낸 조작은 반복하지 않는다. 전원 분리, S0 잠금·S1 OFF와 모터 B+선 분리·절연을 유지한다. 이전의 수동 중단 확인은 이후 후보로 남아 있다.
+
 ## 12/24 · C-44.1 오른쪽 통신 확인과 점멸 수정 검증 완료
 
 - [오른쪽 통신과 설치 기록](../../assets/logs/pcb_design/2026-12-22_first_board/air_link_c44_1/README.md) · ESP32 `5bc1644b`와 STM32 `b5c387a6`. 사용자 빌드·플래시 성공. 오른쪽 ‘통신 45 / 45 · 정지 확인’, 버튼 점멸 없음, 소등·정지는 사용자 확인이다. [왼쪽 통신 확인](../../assets/logs/pcb_design/2026-12-22_first_board/air_link_c44/README.md)은 C-44였다. [안내서](../../03_Firmware/tests/air_link_c44/README.md)와 PC 검사 654건을 대조했다.
