@@ -1,5 +1,7 @@
 # RevA.3 미실장 PCB 입고 및 1호 보드 시험표
 
+**12/24 · 1호 계속 검증**　[온도 입력과 센서 장착, C-49b 실측](65_RevA3_C49_2026-12-24_ko.md)까지 확인했다. 여섯 입력의 기능과 별도로 독립점 정확도·실부하·격리·자동 차단은 미결이다. 다른 네 장으로 판정을 확대하지 않는다.
+
 **12/23 · 1호 C-31까지의 판정**　[검증 60](60_RevA3_Board1_C31_2026-12-23_ko.md)에 전압·전류 경로와 미결 항목을 모았다. C-2 이후 정상 전원에서 U2 두 경로의 신호 전달을 확인했다. C-15부터 [모터 B+선](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_K1_preflight.html#mount)은 와고 쪽이 분리·절연됐다. 아래 절차는 각 단계의 당시 배선과 결과를 기록한 것이다.
 
 [기동 순서 C-28](../../03_Firmware/tests/k1_voltage_c28/README.md) · [전류 USB C-29](../../03_Firmware/tests/current_adc_c29/README.md#c29-usb) · [영점 C-30](../../assets/logs/pcb_design/2026-12-22_first_board/current_c30/README.md) · [방향·클램프 C-31](../../assets/logs/pcb_design/2026-12-22_first_board/current_c31/README.md)

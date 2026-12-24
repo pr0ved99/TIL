@@ -1,5 +1,9 @@
 # 실행 계획
 
+## 12/24 · 12/27 저녁까지 노트북만 사용
+
+[일자별 계획](2026-11-27_TMR_Daily_Plan_ko.md) · [간트](2026-11-27_TMR_Project_Gantt_ko.md) · [실측과 미결](../verification/65_RevA3_C49_2026-12-24_ko.md). 필요하면 저장된 기록을 재생한다. 장비 복귀 후 C-49c에서 모터 전원을 분리한 채 전압·통신 표시와 S0 재잠금을 대조한다.
+
 ## 12/23 · 1호 전류 비교 다음 단계
 
 [검증 60](../verification/60_RevA3_Board1_C31_2026-12-23_ko.md)에서 전압 전환과 직류 응답을 확인했다. [다음 후보](../handoff/NEXT_SESSION_START_PROMPT.md)는 J5·J6 온도 입력 기록이다. [일자별 계획](2026-11-27_TMR_Daily_Plan_ko.md) · [간트](2026-11-27_TMR_Project_Gantt_ko.md)

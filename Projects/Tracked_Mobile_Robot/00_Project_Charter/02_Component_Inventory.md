@@ -1,5 +1,7 @@
 # Component Inventory
 
+**12/24 장착 현황**　1호에서 Pololu #5241 두 개와 SEMITEC 103JT-025 두 개를 사용한다. C-31 시험의 직렬 구성을 [좌우 모터별 배치](../assets/logs/pcb_design/2026-12-22_first_board/sensor_placement_c35/installed.md)로 변경했다. [장착 후 관측](../assets/logs/pcb_design/2026-12-22_first_board/sensors_c36/README.md)에서 네 채널이 응답했다.
+
 **12/23 · 1호 사용 현황**　[입고 대조표](../assets/logs/pcb_design/2026-12-15_parts_receipt/README.md)의 부품으로 1호를 조립했다. 2.2 kΩ 보호저항 2개를 실장하고 J7·J8 분기에 각 1 A 퓨즈를 추가했다. K1 87번은 와고 분기로 변경됐다. B+선은 와고에서 분리·절연했다. [배선 기록](../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_K1_preflight.html#mount) · [실측](../docs/verification/60_RevA3_Board1_C31_2026-12-23_ko.md). 구매 수량과 사용 후 잔량은 구분한다.
 
 **12/22 전선 재고 정정**　사용자가 24 AWG는 없고 12 AWG는 5 m, 14·16·18 AWG는 보유 중이라고 확인했다. 이후 22 AWG도 여유가 있다고 보고했다. 14·16·18·22 AWG의 정확한 잔량은 미확인이다. 11/17과 12/03의 24 AWG 보유 기록은 당시 이력으로만 읽는다. 1호 J7·J8에 이미 사용한 26 AWG 하네스와 [K1 분기선 후보](../docs/verification/51_RevA3_First_Board_Inspection_ko.md#k1-wire-fit)는 구분한다.

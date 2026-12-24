@@ -1,5 +1,9 @@
 # 분야별 문서 색인
 
+## 12/24 · 센서 장착부터 재기동 확인까지
+
+[검증 65](verification/65_RevA3_C49_2026-12-24_ko.md)에서 채널별 측정값과 미결을 본다. [실물 기록](progress/2026-12-24_progress.md) · [C-49b 재생](../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/monitor.html) · [노트북에서 재개](handoff/NEXT_SESSION_START_PROMPT.md)
+
 ## 12/23 · 1호 조립에서 전류 센서 확인까지
 
 [검증 60](verification/60_RevA3_Board1_C31_2026-12-23_ko.md)에서 지면 회전 보류 이유, 쉴드 6개 입력의 확인 범위, 정역 부하 비교와 미결 사항을 확인한다. [조립·전압 검사표](verification/51_RevA3_First_Board_Inspection_ko.md) · [전류 그래프](../assets/logs/pcb_design/2026-12-22_first_board/current_c31/README.md) · [재개점](handoff/NEXT_SESSION_START_PROMPT.md)

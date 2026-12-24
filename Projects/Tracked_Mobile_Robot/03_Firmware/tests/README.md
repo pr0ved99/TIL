@@ -1,5 +1,9 @@
 # Firmware Safety Contract Tests
 
+## 12/24 · C-48과 재기동 검사
+
+프로젝트 루트에서 `python3 -B 03_Firmware/tests/air_drive_c48/check.py`로 [교체 코드](air_drive_c48/README.md)와 PC 검사를 대조한다. 39블록·16파일 일치, 865건 통과. [C-49c 모의 입력](air_drive_c48/test_recovery.py)과 [실측 범위](../../docs/verification/65_RevA3_C49_2026-12-24_ko.md)를 구분한다.
+
 ## 12/23 · RevA.3 구동 차단 상태의 검사
 
 [K1 표시 C-25](k1_voltage_c25/README.md) · [기동 순서 C-28](k1_voltage_c28/README.md) · [전류 기록 C-29](current_adc_c29/README.md) · [영점 C-30](../../assets/logs/pcb_design/2026-12-22_first_board/current_c30/README.md) · [정역 부하 C-31](../../assets/logs/pcb_design/2026-12-22_first_board/current_c31/README.md). PC 모의 검사와 설치판에서 얻은 USB 원본 대조를 구분한다.

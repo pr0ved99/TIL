@@ -1,5 +1,9 @@
 # Handoff Notes
 
+## 12/24 · 노트북만 사용 가능한 기간
+
+12/27 저녁까지 [재개점](NEXT_SESSION_START_PROMPT.md)의 PC 작업만 진행한다. [설치판과 실측 한계](../verification/65_RevA3_C49_2026-12-24_ko.md) · [변경 이력](CURRENT_SESSION_CONTEXT.md) · [운용 범위](CURRENT_MVP_OPERATION_RUNBOOK_ko.md)
+
 ## 12/23 · C-31 전류 센서 비교 종료
 
 [현재 상태](CURRENT_SESSION_CONTEXT.md)와 [다음 시작점](NEXT_SESSION_START_PROMPT.md)을 먼저 읽는다. [검증 60](../verification/60_RevA3_Board1_C31_2026-12-23_ko.md)에서 1호 조립부터 전압과 직류 응답까지 확인한 범위를 구분했다. 모터 전원선은 분리 상태다.

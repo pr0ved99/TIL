@@ -1,5 +1,7 @@
 # 전원 분배와 안전 아키텍처
 
+**12/24 · 1호의 모터 출력 경로**　[전류 센서 방향](../assets/logs/pcb_design/2026-12-22_first_board/sensor_placement_c35/installed.md)은 왼쪽 M1A → 모터 A, 오른쪽 모터 B → M2A다. 모터 B+선은 와고 쪽 분리·절연을 유지한다. [전단 단독 시험](../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/README.md)에서 J8 최댓값은 15.825 mV였다.
+
 **12/23 · 1호 시험 배선**　11월의 87번 직결 구성을 변경했다. K1 87번과 후단 감지 퓨즈선이 와고에 남고, MDD10A B+선의 와고 쪽 끝은 C-15부터 분리·절연했다. F1 10 A, F2 1 A, J7·J8 각 분기 1 A다. [위치도](../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_K1_preflight.html#mount) · [검증 60](../docs/verification/60_RevA3_Board1_C31_2026-12-23_ko.md). 변경 후 모터 부하 상태의 차단 동작과 보호협조는 미확인이다.
 
 **12/12 C1 보조 전원 분기.** JLIDAR는 XL4015 #2의 JENC_1 쪽 5 V·GND에서 분기했다. 두 엔코더를 연결한 스캔 벤치에서 사용자가 관측한 단자 전압은 최저 4.95 V, 유지 4.99 V였다. 리플·기동 과도는 미측정이다. [현행 배선과 핀표](../09_Electrical_Design/VeroRoute/README.md) · [실측 기록](../docs/progress/2026-12-12_progress.md)

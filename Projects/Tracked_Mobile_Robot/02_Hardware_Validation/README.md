@@ -1,5 +1,7 @@
 # Hardware Validation
 
+**12/24 · [RevA.3 1호](../docs/verification/65_RevA3_C49_2026-12-24_ko.md)**　[온도 저항 3점](../assets/logs/pcb_design/2026-12-22_first_board/temperature_c33/README.md) · [센서 장착 후 영점과 실온](../assets/logs/pcb_design/2026-12-22_first_board/sensors_c36/README.md) · [모터 경로 저항](../assets/logs/pcb_design/2026-12-22_first_board/motor_path_c37/README.md) · [전단 단독 재기동](../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/README.md). 장착 후 실제 모터 부하와 보호는 남아 있다.
+
 **12/23**　[지면 우회전 7건](../assets/logs/sensor_design/2026-12-21_sensor_link_178/README.md)을 비교한 뒤 모터 구동을 보류하고 [1호 검증](../docs/verification/60_RevA3_Board1_C31_2026-12-23_ko.md)으로 전환했다. C-31에서는 별도 부하로 센서 두 개를 비교했다. 지면 회전 유지와 회전각은 미확인이다.
 
 ## 12/21 · 지면 직진과 공중 회전의 측정 범위

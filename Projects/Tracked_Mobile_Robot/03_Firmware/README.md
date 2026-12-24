@@ -1,6 +1,12 @@
 # 펌웨어 앱과 검사 안내
 
-## 12/23 · 현재 설치한 두 보드
+## 12/24 · 설치판 C-48과 저장소 기본값
+
+[두 보드 설치](../assets/logs/pcb_design/2026-12-22_first_board/air_drive_c48/README.md)는 `e60d9b2f`에 `TMR_AIR48_ENABLED=1`을 양쪽에 지정했다. 임시 옵션을 제거한 소스의 기본 경로는 C-47 구동 차단이다. C-48의 90‰·5초 공중 단측 전진은 실물 구동 전이다. 전류·온도는 범위를 확인하고 기록하며 과전류·과열 자동 차단 기능은 없다.
+
+[센서 통합](tests/sensor_link_c39/README.md) · [BNO085 INT·RST](tests/imu_c45/README.md) · [C-48 소스와 검사](tests/air_drive_c48/README.md) · [C-49b 실측과 C-49c 모의 판정](../docs/verification/65_RevA3_C49_2026-12-24_ko.md)
+
+## 12/23 당시 설치판
 
 - STM32 [C-29](tests/current_adc_c29/README.md) `8709c958`은 구동을 차단한다. J3·J4 평균을 K1과 같은 ADC 블록에서 읽고 `CURRENT_ADC`를 USB로 보낸다.
 - ESP32 [C-25](tests/k1_voltage_c25/README.md) `0ffb0ff0`은 J7·J8 전압과 판정 사유를 표시한다. [C-31 전류](../assets/logs/pcb_design/2026-12-22_first_board/current_c31/README.md)는 PC에서 계산했다.

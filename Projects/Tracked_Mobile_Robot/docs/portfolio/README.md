@@ -1,5 +1,9 @@
 # Portfolio Notes
 
+## 12/24 · 실차 센서 기록을 읽는 순서
+
+[장착 후 정지 기준](../../assets/logs/pcb_design/2026-12-22_first_board/sensors_c36/README.md) → [재기동 전후 화면 재생](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/monitor.html) → [판정과 한계](../verification/65_RevA3_C49_2026-12-24_ko.md). 모터 전원선을 분리한 정지 시험으로 표시한다.
+
 ## 12/23 · PCB 1호 실측 자료
 
 [전압 전환과 직류 부하 비교](../verification/60_RevA3_Board1_C31_2026-12-23_ko.md) · [전류 방향을 바꾼 구간과 영점 복귀](../../assets/logs/pcb_design/2026-12-22_first_board/current_c31/README.md). 두 센서에 같은 직류를 흘려 부호와 표시 차이를 대조했다. 모터 PWM 측정과 전 범위 정확도는 후속이다.

@@ -1,6 +1,8 @@
 # 현재 MVP 운용·재현 절차
 
-**12/23 적용 범위**　현재 설치한 STM32 C-29는 구동을 차단한다. ESP32 화면은 C-25이고 [모터 전원선](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_K1_preflight.html#mount)은 와고에서 분리·절연했다. 아래의 주행 절차는 당시 설치판의 이력이다. 재개 위치는 [C-31 종료 상태](NEXT_SESSION_START_PROMPT.md)다.
+**12/24 운용 범위**　설치판은 [두 보드 C-48](../../assets/logs/pcb_design/2026-12-22_first_board/air_drive_c48/README.md)이다. 모터 B+선 분리·절연을 유지한다. 이 판에는 공중 단측 전진 기능이 있고 과전류·과열 자동 차단은 없다. 12/27 저녁까지 노트북만 사용한다. 장비 복귀 후에도 [C-49c 표시 대조](../verification/65_RevA3_C49_2026-12-24_ko.md)가 먼저다. 아래 이전 주행 절차는 해당 버전의 기록이다.
+
+**12/23 당시 적용 범위**　당시 설치한 STM32 C-29는 구동을 차단한다. ESP32 화면은 C-25이고 [모터 전원선](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_K1_preflight.html#mount)은 와고에서 분리·절연했다. 아래의 주행 절차는 당시 설치판의 이력이다. 재개 위치는 [C-31 종료 상태](NEXT_SESSION_START_PROMPT.md)다.
 
 ## 12/17 · SENSOR-LINK-70 · 두 궤도 속도 보정
 

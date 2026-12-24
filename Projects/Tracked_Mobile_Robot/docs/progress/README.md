@@ -1,5 +1,9 @@
 # 진행 기록
 
+## 12/24 · C-32~49c
+
+[12/23 후속](2026-12-23_progress.md)에서 온도 두 채널을 대조했다. [12/24](2026-12-24_progress.md)에는 네 센서 장착과 C-48 설치 후 C-49b까지 실측했다. [판정과 다음 작업](../verification/65_RevA3_C49_2026-12-24_ko.md)에서 C-49c 모의 검사와 실물 대기를 구분한다.
+
 ## 12/23 · C-29~31 전류 센서 두 개의 응답 확인
 
 [12/23 기록](2026-12-23_progress.md) · [검증 60](../verification/60_RevA3_Board1_C31_2026-12-23_ko.md) · [C-31 원본과 그래프](../../assets/logs/pcb_design/2026-12-22_first_board/current_c31/README.md) · [다음 세션](../handoff/NEXT_SESSION_START_PROMPT.md)

@@ -1,5 +1,9 @@
 # STM32·ESP32 로봇 펌웨어 교과서
 
+## 12/24 · C-48 설치판을 읽는 순서
+
+[STM32의 INT·RST 처리](../../03_Firmware/tests/imu_c45/README.md) → [ESP32 정지 회신](../../03_Firmware/tests/history_c47/README.md) → [C-48 선택과 구동 조건](../../03_Firmware/tests/air_drive_c48/README.md) → [C-49b 실측](../../docs/verification/65_RevA3_C49_2026-12-24_ko.md). 이전 회차 교재는 해당 버전 기준으로 읽는다.
+
 ## 12/21 · 159 화면 코드로 따라가는 좌회전 한 건
 
 159 화면에서 고른 출발 보정 A가 STM32의 첫 PI 계산으로 이어지는 경로와 종료 후 저장 파일을 대조한다. 아래의 회차별 교재와 PDF는 해당 버전을 설명한다.

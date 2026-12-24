@@ -1,5 +1,7 @@
 # PC Serial Control
 
+**12/24 · 오프라인 확인**　[C-49b 모니터](../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/monitor.html)에서 양쪽 재기동을 구간별로 보고 [원본 검사](../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/verify.py)로 USB와 HTTP를 대조한다. [C-49c](../docs/verification/65_RevA3_C49_2026-12-24_ko.md)는 실물 파일이 없다. 12/27 저녁까지 기존 파일만 사용한다.
+
 **12/24 · [C-46 읽기 전용 센서 모니터](docs/07_C46_Sensor_Monitor_ko.md)**　STM32 USB와 ESP32 상태를 한 화면에서 확인하고 기록을 재생한다.
 
 **12/23 수신 경로**　[C-29](../03_Firmware/tests/current_adc_c29/README.md)에서는 ST-LINK의 `CURRENT_ADC` 순번·시각을 K1과 대조한다. [C-31 재생](../assets/logs/pcb_design/2026-12-22_first_board/current_c31/README.md)은 각 채널의 직전 무전류 구간을 이용해 추정 전류를 계산한다. 아래 `ADC_BLOCK`은 앞선 벤치 형식이다.

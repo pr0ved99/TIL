@@ -1,5 +1,11 @@
 # Verification Documentation
 
+## 12/24 · 검증 61~65 · 센서와 시험 조건
+
+[61 동시 기록](61_Sensor_Drive_C38_2026-12-24_ko.md) · [62 공중 시험 조건](62_Air_Sensor_C40_2026-12-24_ko.md) · [63 조작권](63_Air_Owner_C42_2026-12-24_ko.md) · [64 정지 회신](64_Air_Link_C43_2026-12-24_ko.md) · [65 1호 실측과 PC 판정](65_RevA3_C49_2026-12-24_ko.md)
+
+C-49b까지 모터 B+선을 분리한 실측이다. C-49c는 PC에서만 검사했다.
+
 ## 12/23 · 검증 60 · RevA.3 1호와 외부 직류 부하
 
 [확인한 범위](60_RevA3_Board1_C31_2026-12-23_ko.md) · [1호 시험표](51_RevA3_First_Board_Inspection_ko.md) · [무전류 기준](../../assets/logs/pcb_design/2026-12-22_first_board/current_c30/README.md) · [직류 부하 전환](../../assets/logs/pcb_design/2026-12-22_first_board/current_c31/README.md). 전압 경로와 전류 부호를 확인했다. 전체 정확도·모터 부하·온도 입력 판정은 남았다.

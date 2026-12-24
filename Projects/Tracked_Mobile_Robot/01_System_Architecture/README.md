@@ -1,5 +1,7 @@
 # 시스템 아키텍처 문서 안내
 
+**12/24 · [센서와 통신 경로](../docs/verification/65_RevA3_C49_2026-12-24_ko.md)**　STM32는 전류·온도·전압을 두 채널씩 읽고 K1 상태를 판정한다. ESP32는 두 보드의 기동 번호를 대조해 화면에 표시한다. 모터 전원과 펌웨어의 선택 허가는 각각 확인한다.
+
 **12/23 · 전압과 전류 관측**　[1호 실측 범위](../docs/verification/60_RevA3_Board1_C31_2026-12-23_ko.md)에 K1 전압과 외부 부하 전류의 측정 경로를 구분했다. 모터 전원선은 분리·절연, 전압 판정은 관측용이다. [마지막 배선](../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_K1_preflight.html#mount)
 
 **12/11 실물 센서 경로.** RPLIDAR C1의 USB 어댑터에서 노트북 ROS 2 Jazzy까지 스캔 수신을 확인했다. 차체에서는 전용 UART로 ESP32-S3에 연결하고 상위 ROS 2로 전달하는 구성을 검토한다. STM32는 기존 IMU와 주행·정지 제어를 담당한다. [실물 스캔·장착 계획](../docs/progress/2026-12-11_progress.md)

@@ -1,5 +1,7 @@
 # ESP32 Wi-Fi · STM UART 상태와 방향 제어
 
+**12/24 설치판 C-48**　ESP32가 STM32의 K1 판정과 기동 번호를 대조해 화면에 표시한다. [설치 페이지와 빌드](../../assets/logs/pcb_design/2026-12-22_first_board/air_drive_c48/README.md) · [정지 이력](../tests/history_c47/README.md) · [C-49c 표시 검사](../tests/air_drive_c48/test_recovery.py). ‘전압과 통신 확인됨’이 떠도 사용자 확인과 선택 전에는 준비가 잠긴다. 이 전환의 실물 확인은 남았다.
+
 **12/23 설치판 C-25**　[브라우저 표시](../tests/k1_voltage_c25/README.md)에서 K1 전단·후단 전압과 상태를 확인했다. [C-28](../tests/k1_voltage_c28/README.md)의 기동 판정과 오류 수는 따로 본다. 현재 STM32 C-29는 구동을 차단하고 J3·J4의 전류 센서 전압을 USB에 기록한다. [C-31 비교](../../assets/logs/pcb_design/2026-12-22_first_board/current_c31/README.md)는 PC 계산 결과다.
 
 ## 12/21 · 159 화면에서 구분하는 두 좌회전

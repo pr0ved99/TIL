@@ -1,5 +1,7 @@
 # Physical E-stop Component And Rating Selection
 
+**12/24 · S0 판정 범위**　[전단 단독 시험](../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/README.md)에서 S0 해제 후 STM32 잠금 유지, 두 보드 재기동과 S0 재잠금 신호를 확인했다. 모터 B+선을 분리했으므로 이 시험으로 부하 차단 시간이나 정지 거리를 판정하지 않는다.
+
 **12/23 · 1호 시험 배선**　11월의 87번 직결 구성을 변경했다. K1 87번과 후단 감지 퓨즈선이 와고에 남고, MDD10A B+선의 와고 쪽 끝은 C-15부터 분리·절연했다. F1 10 A, F2 1 A, J7·J8 각 분기 1 A다. [위치도](../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_K1_preflight.html#mount) · [검증 60](../docs/verification/60_RevA3_Board1_C31_2026-12-23_ko.md). 변경 후 모터 부하 상태의 차단 동작과 보호협조는 미확인이다.
 
 **11/20 비실물 대조:** [결과46](../docs/verification/46_MVP_Nonphysical_Closeout_2026-11-20_ko.md) — 부품/선재 기록과 계산·기존 시험 대조 완료. 현재 남은 설계/기록 수용과 실물 증거를 구분하며 이전 날짜의 다음 작업을 재실행하지 않는다.
