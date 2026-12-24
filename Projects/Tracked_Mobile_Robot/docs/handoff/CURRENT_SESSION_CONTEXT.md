@@ -1,5 +1,12 @@
 # Current Session Context
 
+## 12/24 · C-48 공중 단측 전진 구현과 PC 검증
+
+- [함수별 안내와 빌드 구분](../../03_Firmware/tests/air_drive_c48/README.md) · [PC 검사](../../03_Firmware/tests/air_drive_c48/check.py) · [읽기 전용 모니터](../../04_PC_Serial_Control/tools/monitor_c46.py). 사용자가 두 보드 소스 직접 수정을 위임했다. PC 모니터 `67176d5a`, 안내서와 검사 `bb164596`. 두 보드 소스는 작업 트리에 남겨 뒀다. 빌드 확인 후 함께 커밋한다.
+- C-47 기본 경로와 구분한 AIR048/AS1에서 한 기동당 좌우 중 한쪽만 90‰ 전진 5초다. STM32가 센서·엔코더·실제 TIM4 비교값·명령 만료를 검사한다. ESP32가 새 W 입력과 유지 요청, REST와 DONE, DISARM ACK와 100ms 간격의 정지 보고 두 개를 확인한다. 브라우저의 JSON과 PC의 STM32 종료 사유를 구분한다.
+- PC 검사 856건 통과. 이 중 C-48 전용 65건이다. `597f7d5c`에서 39개 교체 블록을 적용해 저장한 16개 파일과 일치함을 확인했다. 좌우 별도 5초 출력, 반대쪽 움직임, 기동 실패, 속도·거리 이탈, 잘못된 전압·순번, S0, 통신 유실과 정지 증거 누락을 모의 입력으로 검사했다. C-45의 원본 해시와 현재 IMU 코드 세 구간을 별도로 대조했다.
+- 다음은 사용자 빌드다. C-48은 양쪽 C 전처리기에 `TMR_AIR48_ENABLED=1`을 지정한다. 미지정이면 C-47 구동 차단을 유지한다. 아직 보드 빌드·설치·실측 전이며 모터 B+선과 전원은 계속 분리한다. S0 래치와 상대 재기동, 실물 기동 순서, USB 누락, 전압 변화와 처리 주기는 실물 검증 대상이다. J3~J6 범위 검사는 과전류·과열 차단 근거로 쓰지 않는다.
+
 ## 12/24 · C-47 통신 이력과 정지 회신 검증
 
 - [함수별 코드와 사용법](../../03_Firmware/tests/history_c47/README.md) · [설치와 실측](../../assets/logs/pcb_design/2026-12-22_first_board/history_c47/README.md) · [누적 JSON](../../assets/logs/pcb_design/2026-12-22_first_board/history_c47/cold/history.json). ESP32 `8f67791e`, PC 재현 `4dae44d7`, 실측 `31d2cabd`. STM32 C-45 유지. 사용자 빌드·플래시 성공, 새 화면 57,188바이트가 BIN과 일치한다. PC 검사 790건 통과.
