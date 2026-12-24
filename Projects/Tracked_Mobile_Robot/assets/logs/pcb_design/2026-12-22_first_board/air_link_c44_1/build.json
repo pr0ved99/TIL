@@ -1,0 +1,47 @@
+{
+  "source": "5bc1644bec61007abc0391ce367cf58b6e6779c6",
+  "artifacts": [
+    {
+      "name": "stm32_uart_mvp.elf",
+      "bytes": 1474292,
+      "mtime": "2026-12-24T11:21:04.703964+09:00",
+      "sha256": "421724bb3b61917848bfe4b8005727872a5920556f89d16acf03f79972382c0f"
+    },
+    {
+      "name": "esp32_wifi_link.elf",
+      "bytes": 9383704,
+      "mtime": "2026-12-24T11:40:35.445589+09:00",
+      "sha256": "c19c24f20e17e3eefef490484ca60560da5b79fec518d6fda5941b71587b5d13"
+    },
+    {
+      "name": "esp32_wifi_link.bin",
+      "bytes": 939360,
+      "mtime": "2026-12-24T11:40:35.629322+09:00",
+      "sha256": "948fb5e94991db652efec5d2d430cf1209f88afb90341f4ed07396c65d350c47"
+    }
+  ],
+  "esp_build": "~/.cache/tmr/esp32_wifi_link/build",
+  "esp_version": "4f454151-dirty",
+  "esp_page": {
+    "bytes": 50477,
+    "sha256": "cd87907948287c9685f941118d5d72672faf96898ab038f95870d6f1031b544a"
+  },
+  "checked_symbols": {
+    "stm32": [
+      "link44_request",
+      "link44_poll",
+      "link44_still",
+      "link44_end",
+      "link44_match",
+      "handle_disarm"
+    ],
+    "esp32": [
+      "link44_begin_locked",
+      "link44_check_locked",
+      "link44_reply_locked",
+      "link44_step_locked",
+      "link44_tel_locked",
+      "dry44_ready_locked"
+    ]
+  }
+}
