@@ -26,7 +26,7 @@ C-47에서 확인한 것은 명령 전달과 정지 회신이다. C-48에서는 
 
 [PC 재현 검사](test_c48.py)에서 S0 입력을 해제해도 STM32의 `ESTOP_LATCHED`가 남았다. [STM32 일반 명령 처리](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2367-L2373)는 AS1에서 일반 `ESTOP_RESET`을 거부한다. 기존 방식대로 B2로 STM32만 재기동할 때 [ESP32의 상대 확인](../../esp32_wifi_link/main/wifi_link_main.c#L2471-L2498)은 바뀐 기동 번호를, [상태 수신](../../esp32_wifi_link/main/wifi_link_main.c#L2594-L2602)은 되돌아간 보드 시각을 각각 감지할 수 있다. 두 경우 모두 `RESTART`로 진행을 막는다. 이전 세션과 번호는 재사용하지 않는다.
 
-이번 실물 확인은 S0 잠금·저전압 상태에서 끝났다. S0 해제와 B2 재기동의 세 조건은 PC 모의 입력으로 따로 재현했다. 다음 과제는 비상정지 잠금과 기동 변경 시 자동 중단을 유지하면서 새 시험을 명시적으로 준비할 수 있는 절차를 모터 전원 분리 상태에서 검증하는 것이다.
+[C-49a USB 재기동 실측](../../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49a/README.md)에서 S0 잠금과 저전압을 유지한 채 STM32 B2 뒤 `RESTART`, ESP32 재기동 뒤 새 `MATCH`와 준비 잠금을 확인했다. [PC 재현](test_recovery.py)에서는 이전 기동 번호의 요청을 거부했다. 실차에서 S0를 해제하고 재기동한 뒤 `DISARMED`로 진입하는지는 전단 전압만 있는 조건에서 별도로 확인해야 한다.
 
 ## 입력부터 종료까지
 

@@ -1,5 +1,12 @@
 # Current Session Context
 
+## 12/24 · C-49a 두 보드 재기동 후 새 연결과 준비 잠금 확인
+
+- [원본·검사 결과](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49a/README.md) · [구간별 재생](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49a/monitor.html) · [PC 재현](../../03_Firmware/tests/air_drive_c48/test_recovery.py). 설치된 C-48(`e60d9b2f`)을 그대로 썼다. PC 재현 `2f4bc97d` 포함 864건 통과, USB 실측 `31aa2e21`. 펌웨어 변경·재설치 없음.
+- STM32 B2 뒤 ESP32가 `RESTART`를 표시했다. ESP32도 재기동하자 두 기동 번호가 모두 바뀌고 `MATCH`로 돌아왔다. 사용자가 준비 잠금과 소등·정지를 확인했다. HTTP 362건 모두 `ESTOP_ACTIVE`, 좌우 PWM·속도·카운트 0이었다. USB 전압 358건·자이로 357건과 일치했다. B2 경계에서 깨진 엔코더 1행은 제외했다. 첫 기동에서 `ore=1`이 유지됐고 새 기동에서는 0이었다. 원인 분석은 보류다.
+- PC에서는 이전 ESP32 번호의 요청을 거부했고 S0가 해제된 모의 양쪽 고전압에서만 새 선택을 받았다. 실물에서는 S0를 잠근 채 USB만 공급했다. 모터 B+선은 분리·절연, S1 OFF, 배터리와 USB 분리 상태다.
+- 다음은 C-49b다. 모터 B+선의 분리·절연을 유지하고 S2와 구동 입력 없이, XL4015 #2의 보조 5V가 있는 전단 단독 조건에서 S0 해제 후 잠금 유지와 두 보드 순차 재기동 후 `DISARMED`·`J7_ONLY`·`MATCH` 및 준비 잠금을 검증한다. 아직 실차에서 해제·구동·보호 차단을 확인하지 않았다.
+
 ## 12/24 · C-48 설치와 저전압 준비 잠금 확인
 
 - [함수별 안내](../../03_Firmware/tests/air_drive_c48/README.md) · [설치 원본과 대조](../../assets/logs/pcb_design/2026-12-22_first_board/air_drive_c48/README.md) · [새 기동 재생](../../assets/logs/pcb_design/2026-12-22_first_board/air_drive_c48/monitor.html). 두 펌웨어 `e60d9b2f`, 실측 `624542bf`, 재기동 조건 PC 검사 `fbf91ee0`. 사용자가 양쪽 빌드, STM32 Run과 ESP32 Flash, 준비 잠금 및 소등·정지를 확인했다. 빌드 옵션 `TMR_AIR48_ENABLED=1`은 두 프로젝트에 일시 적용하고 설치 후 제거했다. 설치본은 C-48이고 공통 헤더 기본값은 0이다.

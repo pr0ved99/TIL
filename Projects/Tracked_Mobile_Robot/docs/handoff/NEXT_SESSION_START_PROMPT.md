@@ -1,5 +1,11 @@
 # 다음 세션 시작 프롬프트
 
+## 12/24 · C-49a 종료 후 C-49b 검토
+
+1. [C-49a 실측과 한계](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49a/README.md)와 [PC 재현](../../03_Firmware/tests/air_drive_c48/test_recovery.py)을 읽는다. USB에서 STM32 B2 후 `RESTART`, ESP32 재기동 후 새 `MATCH`와 준비 잠금까지 확인했다. USB 단독 시험을 반복하지 않는다.
+2. 기존 C-48 설치본을 유지한다. 재빌드 시에는 임시 빌드 옵션이 빠져 있으므로 프로필을 다시 확인한다. 배터리·USB 분리, S0 잠금·S1 OFF, 모터 B+선 와고 쪽 분리·절연, 소등·정지로 마쳤다.
+3. C-49b의 목적은 [S0-B 보조 5V](../../01_System_Architecture/12_Power_Distribution_and_Safety_Architecture.md#L189)가 공급될 때 실물 S0 해제와 재기동 뒤의 상태를 보는 것이다. 모터 B+선은 계속 분리·절연하고 S2와 구동 입력을 쓰지 않는다. 전단 단독 `J7_ONLY`에서 `DISARMED`·새 `MATCH`·준비 잠금과 정지가 함께 유지돼야 한다. C-49a 결과로 실차 준비 해제나 정지 성능을 판단하지 않는다.
+
 ## 12/24 · C-48 설치와 저전압 잠금 확인 후 재개
 
 1. [실측](../../assets/logs/pcb_design/2026-12-22_first_board/air_drive_c48/README.md)과 [함수별 안내](../../03_Firmware/tests/air_drive_c48/README.md)를 먼저 본다. 두 보드 C-48 설치·저전압 준비 잠금 확인, 소등·정지까지 끝났다. 기설치 상태를 보존한다. 신규 빌드는 임시 옵션이 제거된 상태이므로 프로필을 확인한다.
