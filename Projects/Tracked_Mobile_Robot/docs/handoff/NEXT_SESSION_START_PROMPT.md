@@ -1,9 +1,9 @@
 # 다음 세션 시작 프롬프트
 
-## 12/24 · C-44 두 보드 빌드부터 재개
+## 12/24 · C-44 USB 단독 설치 확인부터 재개
 
-1. [C-44 함수별 안내서](../../03_Firmware/tests/air_link_c44/README.md)의 변경은 작업 트리에 반영했다. 다시 입력할 필요 없다. PC 검사 명령은 프로젝트 루트에서 `python3 -B 03_Firmware/tests/air_link_c44/check.py`다. 기존 C-41 검사기의 파일 해시 기준은 그 당시 버전이다.
-2. 사용자 담당인 stm32_uart_mvp와 esp32_wifi_link 빌드 결과를 확인한 뒤 C-44 소스만 함께 커밋한다. 현재 설치본은 C-41이다. 새 다운로드와 실물 통신은 미확인이다. 두 전원 및 모터 B+선 분리·절연 상태를 유지한다.
+1. [함수별 안내서](../../03_Firmware/tests/air_link_c44/README.md)의 변경은 `b5c387a6`으로 커밋했다. [빌드 대조](../../assets/logs/pcb_design/2026-12-22_first_board/air_link_c44/README.md)와 PC 검사 633건을 마쳤다. 빌드와 코드 입력을 반복할 필요가 없다.
+2. 사용자가 STM32 Run → ESP32 Flash 순으로 설치한다. ESP32는 `~/.cache/tmr/esp32_wifi_link/build`를 사용한다. 설치 전 마지막 확인본은 C-41이다. 배터리와 모터 B+선 분리·절연, S0 잠금·S1 OFF, 두 보드 USB 단독 조건을 유지한다. 설치 후 화면과 실제 통신 결과를 별도로 기록한다.
 
 ## 12/24 · C-43 PC 검증 후 재개
 
