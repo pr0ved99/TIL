@@ -1,3 +1,9 @@
+/* Read-only DISARM evidence for the link test. A tick of zero is valid. */
+typedef struct {
+    unsigned stage; /* 0 no write, 1 written, 2 ACK, 3 stopped TEL pair */
+    uint32_t stm, stop, ack, first, second;
+} stop_evidence47_t;
+
 /* Publish progress under s_stm_lock. CSV snapshots copy the completed
  * rows under that same lock before writing the HTTP response. */
 static struct {
@@ -9,6 +15,7 @@ static struct {
     uint64_t misses;
     int level;
     const char *reason;
+    stop_evidence47_t proof;
 } pv_public;
 
 /* Called at the end of a UART decision with s_stm_lock already held. */
@@ -25,6 +32,26 @@ static void pv_publish_locked(void)
     pv_public.level=dp.point_value;
     pv_public.proposed = dp.phase == DP_PASS ? dp.expected : 0;
     pv_public.reason = dp.failure;
+
+    /* Observe transitions already validated by the UART task. Never infer
+     * receipt from a write, or a stopped pair from an idle snapshot. */
+    stop_evidence47_t *p = &pv_public.proof;
+    if (!preview_owner.dry44) {
+        *p = (stop_evidence47_t){0};
+        return;
+    }
+    if (!p->stm) p->stm = pair41.stm;
+    if (dp.phase == DP_STOP && dp.waiting && p->stage == 0) {
+        p->stop = bench_command_sequence();
+        p->stage = 1;
+    } else if (dp.phase == DP_STOP_TEL && p->stage == 1) {
+        p->ack = dp.last_ack_tick;
+        p->stage = 2;
+    } else if (dp.phase == DP_ABORTED && p->stage == 2) {
+        p->first = dp.zero_tick;
+        p->second = dp.last_tel_tick;
+        p->stage = 3;
+    }
 }
 
 static esp_err_t pv_receive(httpd_req_t *req, wifi_ws_session_t *s, const uint8_t *data, size_t n)
@@ -255,8 +282,20 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
                          (pv_trace.flags & TR_DECIDED);
     trial_trace_t snapshot;
     if (include) snapshot = pv_trace;
+    const bool report47 = dry && s->id == preview_owner.session &&
+                          (preview_owner.finished || pv_public.proof.stage);
+    const stop_evidence47_t proof = pv_public.proof;
     xSemaphoreGive(s_stm_lock);
     if (include) len = append_trial_trace(&snapshot, dst, size, len);
+    if (report47 && len > 1 && (size_t)len < size) {
+        size_t room = size - (size_t)len + 1U;
+        int more = snprintf(dst + len - 1, room,
+            ",\"proof47\":{\"stage\":%u,\"stm\":%" PRIu32 ",\"stop\":%" PRIu32
+            ",\"ack\":%" PRIu32 ",\"first\":%" PRIu32 ",\"second\":%" PRIu32 "}}",
+            proof.stage, proof.stm, proof.stop, proof.ack, proof.first, proof.second);
+        if (more <= 0 || (size_t)more >= room) return -1;
+        len += more - 1;
+    }
     return len>0 && (size_t)len<size ? len : -1;
 }
 

@@ -379,7 +379,9 @@ def test_late_hold_rejection_waits_for_stop(peers, operator_exe, tmp_path):
         view = dict(esp.last_view, owner=1, sel=1, k44=9, phase="LINK", echoes=44)
         assert js(f"clock=410;feed({json.dumps(view)});sent.pop()").startswith("BV,HOLD,")
         assert "확인 중" in js("feed({kind:'pv_ack',boot:99,session:1,q:2,accepted:false});label()")
-        view.update(k44=0, phase="LINK_OK", echoes=45)
+        # C-47 requires the same DISARM evidence the real ESP sends on LINK_OK.
+        view.update(k44=0, phase="LINK_OK", echoes=45,
+                    proof47=dict(stage=3, stm=11, stop=4167, ack=5010, first=5100, second=5200))
         assert "45 / 45 · 정지 확인" in js(f"clock=510;feed({json.dumps(view)});label()")
 
 
