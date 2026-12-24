@@ -1,0 +1,22 @@
+{
+  "esp32_rev": "8f67791e3358078aaac051ef80198777f1d9ae48",
+  "sources": {
+    "bench/bench_web.inc": "ac0c866277dea562422ef9c40ed103d2e2ddb9d1116ba9f874e455e814d15927",
+    "ui/duty_page.inc": "fa7f351d9cc6075f997e0ca28f9a17f2098e9793adbee1489fdf704a8595151c",
+    "ui/link44.inc": "5707374b59f7b76eb8c4e46f02112a2eac9d56c467db7fe1a869adfce530290a"
+  },
+  "bin": {
+    "bytes": 946480,
+    "sha256": "977b28c074d4d8817f7a0ff9d5238f58b303f337d2fef8fcd8637efb74b2b629"
+  },
+  "elf": {
+    "bytes": 9393200,
+    "sha256": "9522fc286aad6f703345a8aa366403e210e5628f96f404dd06682553810ec99f"
+  },
+  "page": {
+    "bytes": 57188,
+    "sha256": "5a907e11de54be8d389d1623935c71c6b0ec9d611846af66d18d79e79ea6880a"
+  },
+  "pc_tests": 783,
+  "operator_build": "success"
+}

@@ -1,0 +1,81 @@
+[
+  {
+    "utc": "2026-12-24T04:33:12.866Z",
+    "side": "L",
+    "boot": 1792781395,
+    "session": 1,
+    "sent": true,
+    "accepted": true,
+    "trigger": null,
+    "phase": "LINK_ABORTED",
+    "reason": "new_offer",
+    "echoes": 0,
+    "end": "aborted",
+    "proof": {
+      "stage": 3,
+      "stm": 1796757141,
+      "stop": 66667901,
+      "ack": 87820,
+      "first": 87858,
+      "second": 87958
+    },
+    "matched_ticks": [
+      87958
+    ],
+    "conflicting_ticks": [],
+    "comparison": "partial"
+  },
+  {
+    "utc": "2026-12-24T04:33:21.926Z",
+    "side": "L",
+    "boot": 1792781395,
+    "session": 2,
+    "sent": true,
+    "accepted": true,
+    "trigger": null,
+    "phase": "LINK_ABORTED",
+    "reason": "new_offer",
+    "echoes": 0,
+    "end": "aborted",
+    "proof": {
+      "stage": 3,
+      "stm": 1796757141,
+      "stop": 66671997,
+      "ack": 97018,
+      "first": 97058,
+      "second": 97158
+    },
+    "matched_ticks": [
+      97058,
+      97158
+    ],
+    "conflicting_ticks": [],
+    "comparison": "both_seen"
+  },
+  {
+    "utc": "2026-12-24T04:33:30.447Z",
+    "side": "L",
+    "boot": 1792781395,
+    "session": 3,
+    "sent": true,
+    "accepted": true,
+    "trigger": null,
+    "phase": "LINK_ABORTED",
+    "reason": "new_offer",
+    "echoes": 0,
+    "end": "aborted",
+    "proof": {
+      "stage": 3,
+      "stm": 1796757141,
+      "stop": 66676093,
+      "ack": 105422,
+      "first": 105458,
+      "second": 105558
+    },
+    "matched_ticks": [
+      105458
+    ],
+    "conflicting_ticks": [],
+    "comparison": "partial"
+  }
+]

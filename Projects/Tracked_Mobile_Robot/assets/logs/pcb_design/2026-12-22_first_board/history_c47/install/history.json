@@ -1,0 +1,289 @@
+[
+  {
+    "schema": 47,
+    "utc": "2026-12-24T04:33:12.866Z",
+    "side": "L",
+    "boot": 1792781395,
+    "session": 1,
+    "sent": true,
+    "accepted": true,
+    "trigger": null,
+    "phase": "LINK_ABORTED",
+    "reason": "new_offer",
+    "echoes": 0,
+    "proof": {
+      "stage": 3,
+      "stm": 1796757141,
+      "stop": 66667901,
+      "ack": 87820,
+      "first": 87858,
+      "second": 87958
+    },
+    "truncated": false,
+    "events": [
+      {
+        "ms": 0,
+        "event": "click",
+        "waiting": false
+      },
+      {
+        "ms": 0,
+        "event": "ws_send",
+        "op": "LINK",
+        "q": 1
+      },
+      {
+        "ms": 67,
+        "event": "pv_ack",
+        "q": 1,
+        "accepted": true,
+        "late": false
+      },
+      {
+        "ms": 67,
+        "event": "pv_state",
+        "phase": "LINK",
+        "echoes": 0,
+        "reason": ""
+      },
+      {
+        "ms": 117,
+        "event": "ws_send",
+        "op": "HOLD",
+        "q": 2
+      },
+      {
+        "ms": 176,
+        "event": "pv_ack",
+        "q": 2,
+        "accepted": true,
+        "late": false
+      },
+      {
+        "ms": 176,
+        "event": "stop",
+        "stage": 2
+      },
+      {
+        "ms": 176,
+        "event": "pv_state",
+        "phase": "LINK_STOP",
+        "echoes": 0,
+        "reason": "new_offer"
+      },
+      {
+        "ms": 357,
+        "event": "stop",
+        "stage": 3
+      },
+      {
+        "ms": 357,
+        "event": "pv_state",
+        "phase": "LINK_ABORTED",
+        "echoes": 0,
+        "reason": "new_offer"
+      },
+      {
+        "ms": 357,
+        "event": "end",
+        "why": "aborted"
+      }
+    ],
+    "end": "aborted",
+    "result": "중단 · 정지 확인 · new_offer",
+    "summary": "13:33:12 · 왼쪽 · ESP 수락 · 0/45 · new_offer · DISARM #66667901 · ACK 및 정지 2건 · 중단"
+  },
+  {
+    "schema": 47,
+    "utc": "2026-12-24T04:33:21.926Z",
+    "side": "L",
+    "boot": 1792781395,
+    "session": 2,
+    "sent": true,
+    "accepted": true,
+    "trigger": null,
+    "phase": "LINK_ABORTED",
+    "reason": "new_offer",
+    "echoes": 0,
+    "proof": {
+      "stage": 3,
+      "stm": 1796757141,
+      "stop": 66671997,
+      "ack": 97018,
+      "first": 97058,
+      "second": 97158
+    },
+    "truncated": false,
+    "events": [
+      {
+        "ms": 0,
+        "event": "click",
+        "waiting": true
+      },
+      {
+        "ms": 97,
+        "event": "ws_send",
+        "op": "LINK",
+        "q": 1
+      },
+      {
+        "ms": 156,
+        "event": "pv_ack",
+        "q": 1,
+        "accepted": true,
+        "late": false
+      },
+      {
+        "ms": 156,
+        "event": "pv_state",
+        "phase": "LINK",
+        "echoes": 0,
+        "reason": ""
+      },
+      {
+        "ms": 216,
+        "event": "ws_send",
+        "op": "HOLD",
+        "q": 2
+      },
+      {
+        "ms": 276,
+        "event": "pv_ack",
+        "q": 2,
+        "accepted": true,
+        "late": false
+      },
+      {
+        "ms": 277,
+        "event": "stop",
+        "stage": 1
+      },
+      {
+        "ms": 277,
+        "event": "pv_state",
+        "phase": "LINK_STOP",
+        "echoes": 0,
+        "reason": "new_offer"
+      },
+      {
+        "ms": 338,
+        "event": "stop",
+        "stage": 2
+      },
+      {
+        "ms": 456,
+        "event": "stop",
+        "stage": 3
+      },
+      {
+        "ms": 456,
+        "event": "pv_state",
+        "phase": "LINK_ABORTED",
+        "echoes": 0,
+        "reason": "new_offer"
+      },
+      {
+        "ms": 457,
+        "event": "end",
+        "why": "aborted"
+      }
+    ],
+    "end": "aborted",
+    "result": "중단 · 정지 확인 · new_offer",
+    "summary": "13:33:21 · 왼쪽 · ESP 수락 · 0/45 · new_offer · DISARM #66671997 · ACK 및 정지 2건 · 중단"
+  },
+  {
+    "schema": 47,
+    "utc": "2026-12-24T04:33:30.447Z",
+    "side": "L",
+    "boot": 1792781395,
+    "session": 3,
+    "sent": true,
+    "accepted": true,
+    "trigger": null,
+    "phase": "LINK_ABORTED",
+    "reason": "new_offer",
+    "echoes": 0,
+    "proof": {
+      "stage": 3,
+      "stm": 1796757141,
+      "stop": 66676093,
+      "ack": 105422,
+      "first": 105458,
+      "second": 105558
+    },
+    "truncated": false,
+    "events": [
+      {
+        "ms": 0,
+        "event": "click",
+        "waiting": true
+      },
+      {
+        "ms": 5,
+        "event": "ws_send",
+        "op": "LINK",
+        "q": 1
+      },
+      {
+        "ms": 65,
+        "event": "pv_ack",
+        "q": 1,
+        "accepted": true,
+        "late": false
+      },
+      {
+        "ms": 66,
+        "event": "pv_state",
+        "phase": "LINK",
+        "echoes": 0,
+        "reason": ""
+      },
+      {
+        "ms": 116,
+        "event": "ws_send",
+        "op": "HOLD",
+        "q": 2
+      },
+      {
+        "ms": 175,
+        "event": "pv_ack",
+        "q": 2,
+        "accepted": true,
+        "late": false
+      },
+      {
+        "ms": 175,
+        "event": "stop",
+        "stage": 2
+      },
+      {
+        "ms": 175,
+        "event": "pv_state",
+        "phase": "LINK_STOP",
+        "echoes": 0,
+        "reason": "new_offer"
+      },
+      {
+        "ms": 366,
+        "event": "stop",
+        "stage": 3
+      },
+      {
+        "ms": 366,
+        "event": "pv_state",
+        "phase": "LINK_ABORTED",
+        "echoes": 0,
+        "reason": "new_offer"
+      },
+      {
+        "ms": 366,
+        "event": "end",
+        "why": "aborted"
+      }
+    ],
+    "end": "aborted",
+    "result": "중단 · 정지 확인 · new_offer",
+    "summary": "13:33:30 · 왼쪽 · ESP 수락 · 0/45 · new_offer · DISARM #66676093 · ACK 및 정지 2건 · 중단"
+  }
+]
