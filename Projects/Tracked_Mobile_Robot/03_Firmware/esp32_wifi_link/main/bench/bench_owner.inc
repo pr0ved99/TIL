@@ -49,7 +49,8 @@ static bool preview_session_locked(const wifi_ws_session_t *s, uint32_t boot,
 static bool preview_select_locked(wifi_ws_session_t *s, uint32_t boot, uint32_t session,
                                   uint32_t request, dp_plan_t plan)
 {
-    if (preview_owner.used || !preview_session_locked(s, boot, session, request)) return false;
+    if (TMR_C41_SENSOR_ONLY || preview_owner.used ||
+        !preview_session_locked(s, boot, session, request)) return false;
     const uint64_t now = wifi_control_now();
     preview_owner.used = preview_owner.live = preview_owner.pending = true;
     preview_owner.plan = plan;

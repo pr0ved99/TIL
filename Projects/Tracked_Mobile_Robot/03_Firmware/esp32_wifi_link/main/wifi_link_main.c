@@ -42,7 +42,8 @@
 static unsigned s_retry_count;
 #endif
 
-#define STATUS_JSON_SIZE 1280U
+#define STATUS_JSON_SIZE 1408U
+#define TMR_C41_SENSOR_ONLY 1U
 /* 0: normal image; 1: partial CMD; 2: ARM without LF; 3: CMD_TIMEOUT / NOT_ARMED.
  * Test images reject normal PING/ARM/CMD for the entire boot.
  * One manual POST per boot; never inject automatically at startup. */
@@ -260,6 +261,22 @@ static bool wifi_command_parse(
 }
 
 #include "k1_telemetry.inc"
+#include "../../shared/sensor_pair.h"
+
+typedef struct {
+    uint32_t stm, ms, round;
+    uint64_t received, sent;
+    const char *state;
+    bool waiting, queued, restart;
+} pair41_peer_t;
+static pair41_peer_t pair41;
+
+static void pair41_drop_locked(const char *reason)
+{
+    pair41.waiting = pair41.queued = false;
+    if (!strcmp(reason, "RESTART")) pair41.restart = true;
+    pair41.state = pair41.restart ? "RESTART" : reason;
+}
 
 #if TMR_ESP_DUTY_BENCH_ENABLED
 #include "bench/bench_plan.h"
@@ -283,6 +300,9 @@ static int status_json(char *json, size_t capacity)
     tel_count = s_stm_tel_count;
     startup_state = s_stm_startup_status;
     const char *startup_detail = s_stm_startup_detail;
+#if TMR_ESP_DUTY_BENCH_ENABLED
+    const pair41_peer_t peer = pair41;
+#endif
     xSemaphoreGive(s_stm_lock);
 
     /* Snapshot을 복사한 뒤 시각을 읽어 rx_ms보다 앞서지 않게 한다. */
@@ -363,8 +383,22 @@ static int status_json(char *json, size_t capacity)
         return -1;
     }
     size_t offset = (size_t)length - 1U;
+#if TMR_ESP_DUTY_BENCH_ENABLED
+    const char *state = peer.state ? peer.state : "WAIT";
+    uint64_t age = uptime_ms - peer.received;
+    if (!strcmp(state, "MATCH") || !strcmp(state, "CHECK")) {
+        if (strcmp(startup_state, "READY")) state = "STARTUP";
+        else if (!fresh || age_ms >= WIFI_CONTROL_TEL_MS || age >= SENSOR41_ECHO)
+            state = "STALE";
+    }
+    int more = snprintf(json + offset, capacity - offset,
+        ",\"startup_reason\":\"%s\",\"pair41\":{\"mode\":\"SENSOR\",\"state\":\"%s\","
+        "\"stm\":%" PRIu32 ",\"ms\":%" PRIu32 ",\"age_ms\":%" PRIu64 ",\"drive\":false}}",
+        startup_detail, state, peer.stm, peer.ms, age);
+#else
     int more = snprintf(json + offset, capacity - offset,
                         ",\"startup_reason\":\"%s\"}", startup_detail);
+#endif
     if (more < 0 || (size_t)more >= capacity - offset) return -1;
     return k1_append_json(json, capacity, offset + (size_t)more, &k1, uptime_ms, tel.t_ms, fresh);
 }
@@ -2164,6 +2198,7 @@ static void k1_clear(void)
 {
     xSemaphoreTake(s_stm_lock, portMAX_DELAY);
     s_stm_k1 = (stm_k1_t){0};
+    pair41_drop_locked("RX");
     xSemaphoreGive(s_stm_lock);
 }
 
@@ -2400,10 +2435,81 @@ static void preview_step(void)
     xSemaphoreGive(s_stm_lock);
 }
 
+static void pair41_accept(const char *line)
+{
+    sensor41_t in;
+    bool ok = sensor41_read(line, strlen(line), 'S', &in);
+    xSemaphoreTake(s_stm_lock, portMAX_DELAY);
+    uint64_t now = wifi_control_now();
+    const stm_telemetry_t *t = &s_stm_telemetry;
+    const char *reason = NULL;
+    if (pair41.restart) reason = "RESTART";
+    else if (!ok) reason = "FORMAT";
+    else if (!s_boot_id || s_stm_startup.state != STM_STARTUP_READY) reason = "STARTUP";
+    else if (!t->valid || now < t->rx_ms || now - t->rx_ms >= WIFI_CONTROL_TEL_MS ||
+             (in.ms - t->t_ms >= 250U && t->t_ms - in.ms >= 250U)) reason = "STALE";
+    else if (pair41.stm && in.stm != pair41.stm) reason = "RESTART";
+    else if (pair41.stm && (in.ms == pair41.ms || in.ms - pair41.ms > INT32_MAX))
+        reason = "ORDER";
+    else if (in.esp && (in.esp != s_boot_id || !pair41.waiting || in.round != pair41.round))
+        reason = "MISMATCH";
+    else if (in.esp && (now < pair41.sent || now - pair41.sent >= SENSOR41_ECHO))
+        reason = "STALE";
+    else if (pair41.round == UINT32_MAX) reason = "EXHAUSTED";
+
+    if (reason) {
+        pair41_drop_locked(reason);
+    } else {
+        pair41.stm = in.stm;
+        pair41.ms = in.ms;
+        pair41.state = in.esp ? "MATCH" : "CHECK";
+        pair41.received = now;
+        pair41.waiting = false;
+        pair41.queued = true;
+    }
+    xSemaphoreGive(s_stm_lock);
+}
+
+static void pair41_send(void)
+{
+    char line[SENSOR41_LEN + 2];
+    int n = 0;
+    xSemaphoreTake(s_stm_lock, portMAX_DELAY);
+    uint64_t now = wifi_control_now();
+    if (pair41.queued) {
+        pair41.queued = false;
+        if (s_stm_startup.state != STM_STARTUP_READY || preview_owner.stop_requested ||
+            bench_trial_active() || now < pair41.received ||
+            now - pair41.received >= WIFI_CONTROL_QUEUE_MS) {
+            pair41_drop_locked("CANCEL");
+        } else {
+            sensor41_t out = {pair41.stm, pair41.ms, s_boot_id, ++pair41.round};
+            n = sensor41_write(line, sizeof line, 'E', out);
+            if (n) {
+                pair41.waiting = true;
+                pair41.sent = now;
+            } else {
+                pair41_drop_locked("TX");
+            }
+        }
+    }
+    xSemaphoreGive(s_stm_lock);
+    if (n && uart_write_bytes(STM_UART_PORT, line, (size_t)n) != n) {
+        xSemaphoreTake(s_stm_lock, portMAX_DELAY);
+        pair41_drop_locked("TX");
+        xSemaphoreGive(s_stm_lock);
+    }
+}
 #endif
 
 static void stm_uart_handle_line(const char *line)
 {
+#if TMR_ESP_DUTY_BENCH_ENABLED
+    if (!strncmp(line, "S41", 3U)) {
+        pair41_accept(line);
+        return;
+    }
+#endif
     if (!strncmp(line, "K1,", 3U) || !strcmp(line, "K1")) {
         stm_accept_k1(line);
         return;
@@ -2454,6 +2560,7 @@ static void stm_uart_handle_line(const char *line)
     xSemaphoreTake(s_stm_lock, portMAX_DELAY);
     if (s_stm_telemetry.valid &&
         (uint32_t)(parsed.t_ms - s_stm_telemetry.t_ms) > INT32_MAX) {
+        pair41_drop_locked("RESTART");
         s_stm_gyro.valid = false;
         s_stm_k1 = (stm_k1_t){0};
     }
@@ -2586,6 +2693,7 @@ static void stm_uart_dispatch(void)
 {
 #if TMR_ESP_DUTY_BENCH_ENABLED
     preview_step();
+    pair41_send();
     return;
 #endif
     wifi_uart_test_step();

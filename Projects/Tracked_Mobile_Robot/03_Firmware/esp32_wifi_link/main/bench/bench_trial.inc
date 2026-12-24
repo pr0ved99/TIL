@@ -107,7 +107,8 @@ static bool tracks_opposed(unsigned id)
 static bool begin_bench_trial(dp_plan_t plan, const stm_telemetry_t *t,
                      uint64_t now, bool exclusive)
 {
-    if (!exclusive || dp.phase != DP_IDLE || s_stm_startup.state != STM_STARTUP_READY ||
+    if (TMR_C41_SENSOR_ONLY || !exclusive || dp.phase != DP_IDLE ||
+        s_stm_startup.state != STM_STARTUP_READY ||
         !telemetry_is_stopped(t) || !t->encoder_valid || strcmp(t->state, "DISARMED") || now < t->rx_ms ||
         now - t->rx_ms >= WIFI_CONTROL_TEL_MS ||
         (unsigned)plan.target > DP_RIGHT || (unsigned)plan.mode > DP_SEEK_STEP ||

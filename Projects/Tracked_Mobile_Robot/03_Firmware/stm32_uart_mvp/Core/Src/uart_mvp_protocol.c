@@ -321,6 +321,54 @@ void uart_mvp_queue_gyro(const char *line, uint16_t length, uint32_t rx_ms) {
 #endif
 
 #if TMR_K1_RUNTIME_ENABLED
+#include "../../../shared/sensor_pair.h"
+
+static struct {
+    sensor41_t msg;
+    uint32_t confirmed_ms;
+    bool pending, sent;
+} pair41;
+
+void uart_mvp_note_boot(uint32_t tag)
+{
+    if (!pair41.msg.stm) pair41.msg.stm = tag ? tag : 1U;
+}
+
+static void pair41_clear(void)
+{
+    pair41.msg.esp = pair41.msg.round = 0U;
+    pair41.pending = false;
+}
+
+static uint16_t pair41_offer(char *out, size_t size, uint32_t now)
+{
+    sensor41_t *m = &pair41.msg;
+    if (!link_synced || !m->stm || s_line_len || s_rx_desync_pending ||
+        s_rx_line_mode != UART_RX_COLLECT || ring_buffer_available(&s_rx_rb) ||
+        (pair41.sent && now - m->ms < SENSOR41_PERIOD)) return 0U;
+    if (m->esp && now - pair41.confirmed_ms >= SENSOR41_EXPIRY) pair41_clear();
+    m->ms = now;
+    int length = sensor41_write(out, size, 'S', *m);
+    pair41.sent = pair41.pending = length > 0;
+    return (uint16_t)length;
+}
+
+static void pair41_receive(const char *line, size_t len, uint32_t now)
+{
+    sensor41_t echo;
+    sensor41_t *m = &pair41.msg;
+    if (!pair41.pending || now - m->ms >= SENSOR41_WAIT ||
+        !sensor41_read(line, len, 'E', &echo) ||
+        echo.stm != m->stm || echo.ms != m->ms ||
+        (m->esp && (echo.esp != m->esp || echo.round <= m->round))) {
+        pair41_clear();
+        return;
+    }
+    pair41.pending = false;
+    pair41.confirmed_ms = now;
+    *m = echo;
+}
+
 /* Main-loop producer and consumer. Only s_tx_frame is owned by the UART ISR. */
 static char s_tx_k1[128];
 static uint16_t s_tx_k1_len;
@@ -452,10 +500,15 @@ static void uart_tx_poll(void){
         if (now_ms - s_tx_k1_ms > 50U) return;
         memcpy(s_tx_frame, s_tx_k1, length);
     }
-#endif
+    else {
+        length = pair41_offer((char *)s_tx_frame, sizeof s_tx_frame, now_ms);
+        if (!length) return;
+    }
+#else
     else{
         return;
     }
+#endif
     s_tx_started_ms = now_ms;
     s_tx_completed = 0U;
     s_tx_active = 1U;
@@ -2118,6 +2171,12 @@ static void handle_line(const char *line, size_t line_len)
     uart_frame_t frame;
     uart_frame_parse_result_t parse_result;
 
+#if TMR_K1_RUNTIME_ENABLED
+    if (line_len >= 3U && !memcmp(line, "E41", 3U)) {
+        pair41_receive(line, line_len, HAL_GetTick());
+        return;
+    }
+#endif
     parse_result = uart_frame_parse(line, line_len, &frame);
 #if TMR_DUTY_BENCH_ENABLED
     if (preview_intercept(line, line_len, parse_result, &frame)) return;
@@ -2157,6 +2216,7 @@ static void handle_line(const char *line, size_t line_len)
 #if TMR_K1_RUNTIME_ENABLED
     if (frame.type == UART_FRAME_TYPE_PING || frame.type == UART_FRAME_TYPE_DISARM)
         link_synced = true;
+    if (frame.type == UART_FRAME_TYPE_DISARM) pair41_clear();
 #endif
     switch (frame.type) {
         case UART_FRAME_TYPE_PING:
@@ -2189,6 +2249,7 @@ void uart_mvp_init(UART_HandleTypeDef *huart){
     s_tx_count = 0U;
     s_tx_tel_len = 0U;
 #if TMR_K1_RUNTIME_ENABLED
+    memset(&pair41, 0, sizeof pair41);
     s_tx_k1_len = 0U;
 #endif
 #if TMR_GYRO_STREAM_ENABLED

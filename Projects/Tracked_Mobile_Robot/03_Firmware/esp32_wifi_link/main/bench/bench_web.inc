@@ -107,7 +107,8 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
     const uint64_t now=wifi_control_now();
     const stm_telemetry_t *t=&s_stm_telemetry;
     const bool fresh=t->valid && now>=t->rx_ms && now-t->rx_ms<WIFI_CONTROL_TEL_MS;
-    const bool ready=fresh && t->encoder_valid && telemetry_is_stopped(t) && !strcmp(t->state,"DISARMED");
+    const bool ready=!TMR_C41_SENSOR_ONLY && fresh && t->encoder_valid &&
+                     telemetry_is_stopped(t) && !strcmp(t->state,"DISARMED");
     const char *phase="WAIT";
     uint32_t ticket=0;
     if (preview_owner.finished) {

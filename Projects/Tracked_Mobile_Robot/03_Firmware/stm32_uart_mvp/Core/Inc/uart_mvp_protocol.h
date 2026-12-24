@@ -7,6 +7,7 @@
 
 #if TMR_K1_RUNTIME_ENABLED
 #include "k1_voltage.h"
+void uart_mvp_note_boot(uint32_t tag);
 void uart_mvp_queue_k1(const k1_voltage_report_t *sample);
 int uart_mvp_format_k1(char *out, unsigned size, const k1_voltage_report_t *sample);
 int uart_mvp_format_diag(char *out, unsigned size, uint32_t now);

@@ -160,6 +160,25 @@ static void k1_service_poll(void)
     k1_stop_sampling(done.seq, now, "block_changed");
     return;
   }
+  if (done.seq == 1U) {
+    uint32_t tag = 2166136261U ^ done.ms;
+    uint32_t base = done.half * ADC_BENCH_HALF_SAMPLES;
+    for (uint32_t j = 0; j < 32U && j < ADC_BENCH_SCANS_PER_HALF; ++j) {
+      uint32_t i = base + j * ADC_BENCH_CHANNELS;
+      uint32_t reference = s_adc_dma_raw[i + ADC_SLOT_VREFINT];
+      uint32_t current = s_adc_dma_raw[i + ADC_SLOT_PC0];
+      tag = (tag ^ (reference << 16) ^ current) * 16777619U;
+    }
+    if (k1_capture_error()) {
+      k1_stop_sampling(done.seq, HAL_GetTick(), "adc_or_dma_error");
+      return;
+    }
+    if (!k1_half_readable(done)) {
+      k1_stop_sampling(done.seq, HAL_GetTick(), "block_changed");
+      return;
+    }
+    uart_mvp_note_boot(tag);
+  }
 
   uint32_t up = 0U, down = 0U, ref = 0U;
   uint32_t left = 0U, right = 0U;
