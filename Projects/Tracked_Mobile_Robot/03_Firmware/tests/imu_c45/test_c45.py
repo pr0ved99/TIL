@@ -154,7 +154,11 @@ def test_usb_replay_does_not_count_as_another_start(board):
 
 def test_saved_blocks():
     from hashlib import sha256
-    source = (CORE / "Src/main.c").read_text()
+    # The published line ranges and full digest identify C-45. Keep those
+    # checks intact and require each exact block in today's scheduler too.
+    current = (CORE / "Src/main.c").read_text()
+    source = subprocess.check_output(
+        ["git", "show", "d39dc7c6:./Src/main.c"], cwd=CORE, text=True)
     doc = (HERE / "README.md").read_text()
     sections = re.split(r"^## \d+\. ", doc, flags=re.M)[1:]
     fence = chr(96) * 3
@@ -168,5 +172,7 @@ def test_saved_blocks():
             r"main.c#L(\d+)-L(\d+).*?기준 (\d+)~(\d+)행", intro, re.S).groups())
         assert 1 <= c <= d < prev
         prev = c
-        assert "".join(rows[a-1:b]) == raw.split(fence, 1)[0]
+        block = raw.split(fence, 1)[0]
+        assert "".join(rows[a-1:b]) == block
+        assert current.count(block) == 1
     assert sha256(source.encode()).hexdigest() in doc
