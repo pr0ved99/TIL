@@ -296,9 +296,7 @@ def old_driver():
         yield exe
 
 
-@pytest.mark.parametrize("mode", ["release","space","blur","stale","full","proof"])
-def test_live_browser(boards,bridge,tmp_path,mode):
-    stm,esp=boards
+def offline_page(bridge):
     page=c25.invoke(bridge,"","page")
     assert "C-48" in page and "test44L" not in page
     mock="""<script>
@@ -311,8 +309,14 @@ def test_live_browser(boards,bridge,tmp_path,mode):
     };
     window.feed=x=>peer.onmessage({data:JSON.stringify(x)});
     </script>"""
+    return page.replace("<script>", mock+"<script>", 1)
+
+
+@pytest.mark.parametrize("mode", ["release","space","blur","stale","full","proof"])
+def test_live_browser(boards,bridge,tmp_path,mode):
+    stm,esp=boards
     with c25.Chrome(tmp_path) as c:
-        c.page(page.replace("<script>",mock+"<script>",1))
+        c.page(offline_page(bridge))
         c.resize(360,820)
         js=c.evaluate
         def key(event,code="KeyW"):

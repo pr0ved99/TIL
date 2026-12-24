@@ -1,7 +1,9 @@
 """C-49a. Restart the host processes independently, keeping production latches intact."""
+import json
+
 import pytest
 
-from test_c48 import old, process, select, driver, bridge, next_bridge, gate
+from test_c48 import old, process, select, driver, bridge, next_bridge, gate, offline_page
 
 
 def check_off(stm):
@@ -118,17 +120,20 @@ def test_esp_reset_alone_cannot_clear_stm_latch(driver, bridge, next_bridge):
             check_off(stm)
 
 
-def test_idle_voltage_gate_and_estop_before_rail_decay(driver, next_bridge):
+def test_idle_voltage_gate_and_estop_before_rail_decay(driver, next_bridge, tmp_path):
     """C-49c. S0 must revoke a fresh offer even before J8 discharges."""
     with process(driver) as stm, process(next_bridge) as esp:
         stm(1, "~")
         handshake(stm, esp, 0)
+
+        views = []
 
         def observe(t, rails):
             rows = sample(stm, esp, t, t+550, rails+"2")
             view = old.snapshot(esp, t+561)
             assert view["phase"] == "WAIT" and not any(view[k] for k in (
                 "owner", "ticket", "sel", "left", "right", "lc", "rc"))
+            views.append([t, view])
             return rows, view
 
         for t in range(100, 901, 100):
@@ -153,3 +158,21 @@ def test_idle_voltage_gate_and_estop_before_rail_decay(driver, next_bridge):
                 assert any("state="+rail in row for row in rows)
                 assert any("ESTOP_ACTIVE" in row for row in rows)
         check_off(stm)
+
+    # Replay actual host-firmware snapshots into the unmodified C-48 UI logic.
+    # With both controls untouched, a visible voltage confirmation must never arm.
+    with old.c25.Chrome(tmp_path) as chrome:
+        chrome.page(offline_page(next_bridge))
+        assert chrome.evaluate("peer.onopen();sent.pop()") == "HELLO"
+        messages = chrome.evaluate(json.dumps(views) + """.map(([t, x])=>{
+            clock=t+561;feed(x);
+            if(!arm.disabled || air.checked || side.value || sent.length) throw Error(t);
+            return result.textContent;
+        })""")
+        locked = "준비 잠금 · 전압과 통신 확인 중"
+        matched = "전압과 통신 확인됨"
+        for (t, view), text in zip(views, messages, strict=True):
+            expected = matched if view.get("k44") or view.get("wait44") else locked
+            assert text == expected, (t, view, text)
+        assert messages[0] == locked and messages[19] == matched
+        assert all(text == locked for text in messages[20:])
