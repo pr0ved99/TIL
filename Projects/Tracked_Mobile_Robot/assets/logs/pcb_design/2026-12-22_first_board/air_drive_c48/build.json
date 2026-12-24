@@ -1,0 +1,57 @@
+{
+  "build_by": "user",
+  "option": "-DTMR_AIR48_ENABLED=1",
+  "stm32": {
+    "bytes": 1490380,
+    "sha256": "03a4bd578a64c1276a5a6eac401f93293e8ae571a21dce26047be3cfb5301097"
+  },
+  "esp32": {
+    "elf": {
+      "bytes": 9356272,
+      "sha256": "2fbd49da74ab96688079ff1237d6c9a6d09a41c30af9d5d69935594654be2956"
+    },
+    "bin": {
+      "bytes": 905616,
+      "sha256": "1b392bac2436a281f1a31d76b77905c82a5457ce078215b347dbb966d0e20a8f"
+    }
+  },
+  "page": {
+    "bytes": 15130,
+    "sha256": "6fe6d09c9ab106a2561fdbdba0d91a74efd55f537ff75c9633782acc59747b5d"
+  },
+  "stm_functions": [
+    "air48_capture",
+    "air48_encoder_time",
+    "air48_guard",
+    "air48_log",
+    "air48_preempt",
+    "air48_pwm",
+    "air48_start",
+    "air48_trip",
+    "k1_service_poll",
+    "link44_request",
+    "motor_output_init",
+    "motor_output_set_signed",
+    "motor_output_stop_all",
+    "uart_mvp_process"
+  ],
+  "sources": {
+    "esp32_wifi_link/main/bench/bench_owner.inc": "f2246d85c9ac237c0bd8d8d5db9ddb8554825e0b8e16448e83b6ff74273ab783",
+    "esp32_wifi_link/main/bench/bench_web.inc": "62bb47ab694da3a16a28a1ab3aa1ace21312c4d90c5883aff7325dff2fb9e34e",
+    "esp32_wifi_link/main/bench/bench_ws_parser.inc": "1cf2f65e9f18811138e701bda98656d132359c8dd235ac82119124d7dc27edca",
+    "esp32_wifi_link/main/bench/link44.inc": "2749b070a1fb56b361538d71455423f079b2eefb5f8d2dc2f8c53e3f6c77473a",
+    "esp32_wifi_link/main/ui/air48.inc": "b9af042315ea1b29345f11cf6e7a98f38131743245bbbba539185eb21ca050d1",
+    "esp32_wifi_link/main/ui/duty_page.inc": "7e9da79ed667e0e78727088074ce714b0572b81667e8350313bedc9135e9b061",
+    "esp32_wifi_link/main/ui/k1_panel.inc": "3474e7420a2a96ab5b95a35cc51bd9f218c4725013b3d259dc049e583b0d587a",
+    "esp32_wifi_link/main/wifi_link_main.c": "91525f9ce594a06161b5504900e3849a350616e45185527cf45a3aeb49994e52",
+    "shared/air48.h": "fe4c4cd8b0915897a90a6f0e3df35cdefad612ac907e8a30cc654632fe911e47",
+    "shared/link44.h": "8fc1fb18d4922da239df58445210a4791f2065caa40e4b9f6936fa033209268d",
+    "shared/sensor_pair.h": "7dac641840eeeb89acf89eceb8aa80f6639600b7ffba4b7500948c6e757c0619",
+    "stm32_uart_mvp/Core/Src/air48.inc": "7f6f9a1034ebb2584eaf15b24da60c1ed796e5b2f0493350bf5e477e55a86972",
+    "stm32_uart_mvp/Core/Src/air48_port.h": "21da335691397c36b3d5f96225cff8914738125ef0bcc586fc5c15bdc9255663",
+    "stm32_uart_mvp/Core/Src/k1_runtime.inc": "a8bdfdd4f56f672392dea72d50c4644b146e7b17a377ad6e7482af57242f1d2f",
+    "stm32_uart_mvp/Core/Src/main.c": "13f5f57a48e8d7e5fc19e7c45358cf0ba8191ce69e9688fc996902d49196c417",
+    "stm32_uart_mvp/Core/Src/uart_mvp_protocol.c": "4b32470757570f8f0826f90dc226e11f9a69318b1ebd8fd953a26694938bbefa"
+  },
+  "revision": "e60d9b2fc2d876564e7f4670430fc1d45fa31e2a"
+}
