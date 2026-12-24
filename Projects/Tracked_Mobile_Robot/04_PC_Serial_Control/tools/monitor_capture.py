@@ -150,6 +150,6 @@ def serve(folder, port, monitor, html, save, wait=600):
         finally:
             view.phase = "END"
             if view.rows:
-                save(view.rows, folder/"monitor")
+                save(view.rows, folder/"monitor", monitor.gyro_records)
             print(stamp(), "finished", len(view.rows), "rows", monitor.issues, "issues", flush=True)
             server.shutdown()

@@ -121,15 +121,15 @@ def test_untrusted_status(condition):
 
 
 def test_browser_files_and_no_overwrite(tmp_path):
-    rows, _ = mon.replay(SOURCE / "run2", True)
+    rows, audit = mon.replay(SOURCE / "run2", True)
     out = tmp_path/"monitor"
-    mon.save(rows, out)
+    mon.save(rows, out, audit.gyro_records)
     with out.with_suffix(".csv").open(encoding="utf-8-sig") as f:
         assert len(list(csv.DictReader(f))) == len(rows)
     assert "/*RECORDS*/null" not in out.with_suffix(".html").read_text()
     assert "</script><b>" not in mon.page([{"state":"</script><b>"}])
     with pytest.raises(FileExistsError):
-        mon.save(rows, out)
+        mon.save(rows, out, audit.gyro_records)
 
 
 def test_live_reader_does_not_need_write_access(tmp_path):
@@ -174,3 +174,33 @@ def test_only_local_read_routes():
         finally:
             server.shutdown()
             t.join(1)
+
+
+def test_c46_gyro_arriving_before_earlier_adc(tmp_path):
+    rows, m = mon.replay(SOURCE.parent / "monitor_c46", True)
+    assert not m.issues and len(rows) == 1708 and len(m.gyro_records) == 1704
+    assert len({r[2] for r in m.gyro_records}) == 1704
+    assert all("gyro_ms" not in r for r in rows[:3])
+    assert all(0 <= r["gyro_age_ms"] == r["ms"]-r["gyro_ms"] <= 100 for r in rows[3:])
+    assert len({r["gyro_ms"] for r in rows[3:]}) == 1703
+    assert len({r["last_seq"] for r in rows if "last_seq" in r}) == 3
+    mon.save(rows, tmp_path/"monitor", m.gyro_records)
+    with (tmp_path/"monitor_gyro.csv").open(encoding="utf-8-sig") as f:
+        original = list(csv.DictReader(f))
+    assert len(original) == 1704 and any(r["rx_ms"] == "96659" for r in original)
+
+
+def test_gyro_future_only_stale_reset_and_uint32_wrap():
+    m = mon.Monitor()
+    link = b"SENSOR_LINK,poll_max_ms=1,enc_max_ms=5,gyro_n=1,imu=OK,usb_err=0\r\n"
+    a = RAW[8].replace(b"ms=458", b"ms=10")
+    k = RAW[9].replace(b"ms=458", b"ms=10")
+    assert a.startswith(b"CURRENT_ADC,") and k.startswith(b"K1,")
+    def gyro(ms, seq):
+        return f"IMU_GYRO,rx_ms={ms},seq={seq},x_mrad_s=1,y_mrad_s=1,z_mrad_s=1\r\n".encode()
+    r = stream(m, [link, gyro(2**32-85, 255), gyro(15, 0), a, k])[0]
+    assert r["gyro_age_ms"] == 95 and r["gyro_seq"] == 255
+    m.reset()
+    assert "gyro_seq" not in stream(m, [link, gyro(15, 0), a, k])[0]
+    m.reset()
+    assert "gyro_seq" not in stream(m, [link, gyro(2**32-290, 99), a, k])[0]

@@ -21,7 +21,7 @@ TABLE = load_ntc_table()
 TEMPLATE = Path(__file__).with_name("monitor_c46.html")
 BASELINE_BLOCKS = 100  # C-31 uses a 10-second no-current interval per channel and boot.
 COLUMNS = ("pc_time boot seq ms k1 j7_v j8_v j3_v j4_v zero3_v zero4_v j3_delta_a j4_delta_a "
-           "temp_ms j5_c j6_c imu gyro_ms gyro_seq x_dps y_dps z_dps "
+           "temp_ms j5_c j6_c imu gyro_ms gyro_seq gyro_age_ms x_dps y_dps z_dps "
            "esp_boot pair drive state reason tel_ms tel_age_ms left_pwm_permille right_pwm_permille "
            "left_cps right_cps left_count right_count last_seq drop err irq waits lost usb_err issues").split()
 
@@ -35,10 +35,6 @@ def require(ok, name):
         raise ValueError(name)
 
 
-def timestamp():
-    return datetime.now().astimezone().isoformat(timespec="milliseconds")
-
-
 def pc_ms(stamp):
     return round(datetime.fromisoformat(stamp).timestamp() * 1000)
 
@@ -48,13 +44,15 @@ class Monitor:
     def __init__(self, isolated=False):
         self.isolated = isolated
         self.boot = 0
+        self.gyro_records = []
         self.issues = 0
         self.problem = ""
         self.reset()
 
     def reset(self):
         self.boot += 1
-        self.previous = self.pending = self.temp = self.gyro = self.diag = self.sensor = None
+        self.previous = self.pending = self.temp = self.diag = self.sensor = None
+        self.gyros = deque(maxlen=4)
         self.web = self.zero = self.esp_boot = None
         self.known = deque(maxlen=12)
         self.reference = []
@@ -147,10 +145,13 @@ class Monitor:
                 require(m, "gyro frame")
                 ms, seq, *axes = map(int, m.groups())
                 require(ms <= UINT32_MAX and seq <= 255, "gyro range")
-                if self.gyro and ((seq - self.gyro[1]) % 256 != 1 or
-                                  not 0 < elapsed(ms, self.gyro[0]) < 300):
-                    self.fail("gyro gap")
-                self.gyro = ms, seq, axes
+                if self.gyros:
+                    last_ms, last_seq, _ = self.gyros[-1]
+                    if (seq - last_seq) % 256 != 1 or not 0 < elapsed(ms, last_ms) < 300:
+                        self.fail("gyro gap")
+                        self.gyros.clear()
+                self.gyros.append((ms, seq, axes))
+                self.gyro_records.append((at, self.boot, ms, seq, *axes))
             elif tag == b"SENSOR_LINK":
                 m = SENSOR.fullmatch(raw)
                 require(m, "SENSOR_LINK")
@@ -165,7 +166,7 @@ class Monitor:
                 self.pending = self.temp = None
                 self.windows, self.partial = 0, True
             elif tag == b"IMU_GYRO":
-                self.gyro = None
+                self.gyros.clear()
             elif tag == b"SENSOR_LINK":
                 self.sensor = None
             elif tag == b"LINK_ERR":
@@ -207,10 +208,16 @@ class Monitor:
             self.partial, self.windows = True, 0
         if self.sensor and 0 <= pc_ms(at) - self.sensor[0] < 300:
             row.update(imu=self.sensor[1], usb_err=self.sensor[2])
-        if self.gyro and row.get("imu") == "OK" and elapsed(ms, self.gyro[0]) < 300:
-            gms, gseq, axes = self.gyro
-            x, y, z = [round(math.degrees(n / 1000), 5) for n in axes]
-            row.update(gyro_ms=gms, gyro_seq=gseq, x_dps=x, y_dps=y, z_dps=z)
+        # A newer IMU report can overtake the queued ADC packet on the USB wire.
+        # Select the newest already received sample at or before this block, across uint32 wrap.
+        if row.get("imu") == "OK":
+            for gms, gseq, axes in reversed(self.gyros):
+                age = elapsed(ms, gms)
+                if age < 300:
+                    x, y, z = [round(math.degrees(n / 1000), 5) for n in axes]
+                    row.update(gyro_ms=gms, gyro_seq=gseq, gyro_age_ms=age,
+                               x_dps=x, y_dps=y, z_dps=z)
+                    break
         if self.diag and elapsed(ms, self.diag["ms"]) < 1500:
             row.update({name:self.diag[name] for name in ("err", "irq", "waits", "lost")})
         self.telemetry(row)
@@ -273,7 +280,12 @@ def page(data=None):
     return TEMPLATE.read_text(encoding="utf-8").replace("/*RECORDS*/null", text)
 
 
-def save(rows, prefix):
+def save(rows, prefix, gyro_records):
+    if gyro_records:
+        with prefix.with_name(prefix.name + "_gyro.csv").open("x", newline="", encoding="utf-8-sig") as out:
+            writer = csv.writer(out)
+            writer.writerow(("pc_time", "boot", "rx_ms", "seq", "x_mrad_s", "y_mrad_s", "z_mrad_s"))
+            writer.writerows(gyro_records)
     with prefix.with_suffix(".csv").open("x", newline="", encoding="utf-8-sig") as out:
         writer = csv.DictWriter(out, fieldnames=COLUMNS)
         writer.writeheader()
@@ -294,5 +306,5 @@ if __name__ == "__main__":
         serve(args.folder, args.port, Monitor(args.isolated), page(), save)
     else:
         data, audit = replay(args.folder, args.isolated)
-        save(data, args.folder / "monitor")
+        save(data, args.folder / "monitor", audit.gyro_records)
         print(len(data), "rows,", audit.issues, "issues", audit.problem)

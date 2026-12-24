@@ -56,7 +56,22 @@ def verify():
                               if i == 0 or r["last_seq"] != esp[i-1]["last_seq"]][:20])
     rows, audit = replay(HERE, True)
     assert not audit.issues and len(rows) == len(usb)
+    assert len(audit.gyro_records) == len(gyr) == 1704
+    assert all("gyro_ms" not in r for r in rows[:3])
+    assert all(0 <= r["ms"] - r["gyro_ms"] == r["gyro_age_ms"] <= 100 for r in rows[3:])
+    latest, newer = 0, []
+    for line in lines:
+        if line.startswith(b"IMU_GYRO,rx_ms="):
+            latest = int(line.split(b",")[1].split(b"=")[1])
+        if line.startswith(b"K1,"):
+            delta = latest - int(line.split(b",")[2].split(b"=")[1])
+            if delta > 0:
+                newer.append(delta)
+    assert (len(newer), min(newer), max(newer)) == (107, 1, 16)
+    aligned = {r["gyro_ms"] for r in rows if "gyro_ms" in r}
+    assert set(gyr)-aligned == {96659}
     print("joined",len(rows),Counter(r["k1"] for r in rows))
+    print("raw gyros",len(gyr),"distinct aligned",len(aligned),"future reports",len(newer))
     for k in ("j7_v","j8_v","j3_v","j4_v","j5_c","j6_c","gyro_ms","tel_ms","j3_delta_a","j4_delta_a"):
         numbers = [r[k] for r in rows if k in r]
         print(k,len(numbers),min(numbers),max(numbers))

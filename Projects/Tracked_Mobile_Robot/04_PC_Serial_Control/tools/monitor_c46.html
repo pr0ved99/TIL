@@ -49,7 +49,7 @@ nav span{padding:7px 10px;font-size:12px}.tools{gap:8px}.metrics .big{font-size:
 <article><div class="row"><h2>움직임</h2><select class="push" id="motion" aria-label="움직임 그래프 선택"></select></div><div class="key" id="legend2"></div><canvas id="chart2" class="chart" aria-label="움직임 그래프"></canvas></article>
 </div>
 <div class="timeline"><div class="tools">
-<button id="play">재생</button><input id="seek" type="range" min="0" step="1" value="0" aria-label="기록 시점">
+<select hidden id="events" aria-label="명령 번호 변경 시점"><option value="">명령 번호 변경</option></select><button id="play">재생</button><input id="seek" type="range" min="0" step="1" value="0" aria-label="기록 시점">
 <output id="stamp"></output><button id="csv">CSV 저장</button>
 </div><div class="row" style="margin-top:9px"><small id="link"></small><small class="push" id="count"></small></div></div>
 <footer class="sub">J3·J4 전류 센서 출력은 전압으로 기록해. 전류 변화는 같은 기동의 무전류 기준을 확보한 구간에서만 환산해. J5·J6은 1초 평균으로 추정한 모터 표면 온도야.<br>
@@ -118,7 +118,7 @@ function paint(){
  badge("drive",!net?"구동 상태 미확인":r.drive===false?"구동 차단":r.drive===true?"구동 허용 보고":"구동 상태 미확인",net&&r.drive===false?"ok":"warn");
  const key={BOTH_LOW:"전단·후단 저전압",J7_ONLY:"전단만 높음",BOTH_HIGH:"전단·후단 높음",PENDING:"판정 중"};
  put("k1",key[r.k1]||r.k1||"—");put("up",fmt(r.j7_v,4));put("down",fmt(r.j8_v,4));put("seq",r.seq??"—");
- badge("imu",(r.imu??"—")+"　#"+(r.gyro_seq??"—"),Number.isFinite(r.gyro_seq)?"ok":"quiet");
+ badge("imu",(r.imu??"—")+"　#"+(r.gyro_seq??"—")+(r.gyro_age_ms===undefined?"":" · "+r.gyro_age_ms+" ms 전"),Number.isFinite(r.gyro_seq)?"ok":"quiet");
  for(const axis of "xyz")put(axis,fmt(r[axis+"_dps"],3));
  let t={};
  if(ok)for(let p=i;p>=0&&data[p].boot===r.boot&&((r.ms-data[p].ms)>>>0)<1000;p--){
@@ -159,7 +159,20 @@ $("csv").onclick=()=>{
 };
 window.addEventListener("resize",paint);
 if(replay){
- put("mode","저장 기록 · C-46");i=Math.max(0,data.findLastIndex(r=>r.boot===data.at(-1).boot&&r.tel_age_ms<200&&r.gyro_ms!==undefined));if(!i)i=data.length-1;paint()
+ put("mode","저장 기록 · C-46");
+ let prev;
+ data.forEach((r,n)=>{
+  if(r.last_seq===undefined)return;
+  if(prev&&prev.boot===r.boot&&prev.esp_boot===r.esp_boot&&prev.last_seq!==r.last_seq){
+   $("events").add(new Option(r.pc_time.slice(11,23)+" · "+r.last_seq,n));
+   $("events").hidden=false
+  }
+  prev=r
+ });
+ $("events").onchange=e=>{if(e.target.value)jump(+e.target.value);e.target.selectedIndex=0};
+ i=data.findLastIndex(r=>r.boot===data.at(-1).boot&&r.tel_age_ms<200&&r.gyro_ms!==undefined);
+ if(i<0)i=data.length-1;
+ paint()
 }else{
  put("mode","실시간 · C-46");$("seek").hidden=$("play").hidden=true;put("csv","최근 구간 CSV");paint();
  async function update(){
