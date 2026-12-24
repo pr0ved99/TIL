@@ -116,3 +116,40 @@ def test_esp_reset_alone_cannot_clear_stm_latch(driver, bridge, next_bridge):
             assert any("ESTOP_LATCHED" in r for r in rows)
             assert not old.snapshot(new, 1461).get("k44")
             check_off(stm)
+
+
+def test_idle_voltage_gate_and_estop_before_rail_decay(driver, next_bridge):
+    """C-49c. S0 must revoke a fresh offer even before J8 discharges."""
+    with process(driver) as stm, process(next_bridge) as esp:
+        stm(1, "~")
+        handshake(stm, esp, 0)
+
+        def observe(t, rails):
+            rows = sample(stm, esp, t, t+550, rails+"2")
+            view = old.snapshot(esp, t+561)
+            assert view["phase"] == "WAIT" and not any(view[k] for k in (
+                "owner", "ticket", "sel", "left", "right", "lc", "rc"))
+            return rows, view
+
+        for t in range(100, 901, 100):
+            rows, view = observe(t, "J")
+            assert not (view.get("k44") or view.get("wait44"))
+        assert esp(1462, "=") == ["MATCH 12 100"]
+        assert any("state=J7_ONLY" in row for row in rows)
+        offers = []
+        for t in range(1000, 2001, 100):
+            rows, view = observe(t, "H")
+            if view.get("k44"):
+                offers.append(view["k44"])
+        assert offers and (view.get("k44") or view.get("wait44"))
+        assert any("state=BOTH_HIGH" in row for row in rows)
+
+        stm(2020, "!")
+        for t in range(2100, 3601, 100):
+            rows, view = observe(t, "H" if t < 2600 else "J" if t < 3100 else "L")
+            assert not (view.get("k44") or view.get("wait44"))
+            if t in (2500, 3000, 3600):
+                rail = {2500: "BOTH_HIGH", 3000: "J7_ONLY", 3600: "BOTH_LOW"}[t]
+                assert any("state="+rail in row for row in rows)
+                assert any("ESTOP_ACTIVE" in row for row in rows)
+        check_off(stm)
