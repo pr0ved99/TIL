@@ -17,13 +17,16 @@ from k1_voltage import INPUT_MAX, LOW_EXIT, PERIOD_MS, UINT32_MAX
 
 GYRO = re.compile(rb"IMU_GYRO,rx_ms=(\d{1,10}),seq=(\d{1,3}),x_mrad_s=(-?\d{1,6}),"
                   rb"y_mrad_s=(-?\d{1,6}),z_mrad_s=(-?\d{1,6})\r\n")
+AIR48 = re.compile(rb"AIR48,base=(\d{1,10}),tag=(MXULF090050143|MXURF090050167),phase=([1-7]),"
+                   rb"on=(\d{1,10}),off=(\d{1,10}),end=(\d{1,10}),reason=([a-z_]{1,24})\r\n")
 TABLE = load_ntc_table()
 TEMPLATE = Path(__file__).with_name("monitor_c46.html")
 BASELINE_BLOCKS = 100  # C-31 uses a 10-second no-current interval per channel and boot.
 COLUMNS = ("pc_time boot seq ms k1 j7_v j8_v j3_v j4_v zero3_v zero4_v j3_delta_a j4_delta_a "
            "temp_ms j5_c j6_c imu gyro_ms gyro_seq gyro_age_ms x_dps y_dps z_dps "
-           "esp_boot pair drive state reason tel_ms tel_age_ms left_pwm_permille right_pwm_permille "
-           "left_cps right_cps left_count right_count last_seq drop err irq waits lost usb_err issues").split()
+           "esp_boot pair mode drive state reason tel_ms tel_age_ms left_pwm_permille right_pwm_permille "
+           "left_cps right_cps left_count right_count last_seq drop err irq waits lost usb_err issues "
+           "air_base air_tag air_phase air_on air_off air_end air_reason").split()
 
 
 def elapsed(now, old):
@@ -53,7 +56,7 @@ class Monitor:
         self.boot += 1
         self.previous = self.pending = self.temp = self.diag = self.sensor = None
         self.gyros = deque(maxlen=4)
-        self.web = self.zero = self.esp_boot = None
+        self.web = self.zero = self.esp_boot = self.air_end = None
         self.known = deque(maxlen=12)
         self.reference = []
         self.windows = 0
@@ -73,7 +76,9 @@ class Monitor:
                     msg.get("stm_stale") is not False or msg.get("startup_state") != "READY"):
                 return
             k, pair = msg["k1"], msg["pair41"]
-            if not k or not pair or k["valid"] is not True or pair["mode"] != "SENSOR":
+            if not k or not pair or k["valid"] is not True or pair["mode"] not in ("SENSOR", "AIR048"):
+                return
+            if pair["mode"] == "AIR048" and pair["drive"] is not True:
                 return
             nums = ("boot_id", "stm_age_ms", "stm_t_ms", "last_seq", "drop", "left_pwm",
                     "right_pwm", "left_cps", "right_cps", "encoder_t_ms")
@@ -104,7 +109,7 @@ class Monitor:
                 not 0 <= m["k1"]["age_ms"] < 300 or
                 min(elapsed(row["ms"], m["stm_t_ms"]), elapsed(m["stm_t_ms"], row["ms"])) >= 500):
             return
-        row.update(esp_boot=m["boot_id"], pair=m["pair41"]["state"],
+        row.update(esp_boot=m["boot_id"], pair=m["pair41"]["state"], mode=m["pair41"]["mode"],
                    drive=m["pair41"]["drive"] if 0 <= m["pair41"]["age_ms"] < 300 else None,
                    state=m["state"], reason=m["reason"], tel_ms=m["stm_t_ms"], tel_age_ms=age,
                    left_pwm_permille=m["left_pwm"], right_pwm_permille=m["right_pwm"],
@@ -124,6 +129,13 @@ class Monitor:
             if tag == b"ENC_SELF_TEST":
                 if self.previous or self.pending or self.sensor:
                     self.reset()
+            elif tag == b"AIR48":
+                m = AIR48.fullmatch(raw)
+                require(m and self.air_end is None, "AIR48 event")
+                base, phase, on, off, end = (int(m[i]) for i in (1, 3, 4, 5, 6))
+                require(base and max(base, on, off, end) <= UINT32_MAX, "AIR48 range")
+                self.air_end = dict(air_base=base, air_tag=m[2].decode(), air_phase=phase,
+                                    air_on=on, air_off=off, air_end=end, air_reason=m[7].decode())
             elif tag == b"CURRENT_ADC":
                 if self.pending is not None:
                     self.fail("missing K1")
@@ -220,6 +232,8 @@ class Monitor:
                     break
         if self.diag and elapsed(ms, self.diag["ms"]) < 1500:
             row.update({name:self.diag[name] for name in ("err", "irq", "waits", "lost")})
+        if self.air_end and elapsed(ms, self.air_end["air_end"]) < 0x80000000:
+            row.update(self.air_end)
         self.telemetry(row)
         self.current(row, volts)
         row["issues"] = self.issues

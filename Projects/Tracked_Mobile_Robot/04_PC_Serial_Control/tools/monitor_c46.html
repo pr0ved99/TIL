@@ -115,7 +115,9 @@ function paint(){
  badge("wifi",net?"Wi-Fi · 상태 수신":"Wi-Fi · 값 없음",net?"ok":"quiet");
  badge("pair","보드 대조　"+(net?r.pair:"—"),net&&r.pair==="MATCH"?"ok":"quiet");
  badge("stop",!net?"S0 · 미확인":r.reason==="ESTOP_ACTIVE"?"S0 잠금 신호":"S0 잠금 미확인",net&&r.reason!=="ESTOP_ACTIVE"?"warn":"quiet");
- badge("drive",!net?"구동 상태 미확인":r.drive===false?"구동 차단":r.drive===true?"구동 허용 보고":"구동 상태 미확인",net&&r.drive===false?"ok":"warn");
+ if(ok&&r.air_reason)badge("drive","STM 종료 · "+r.air_reason,r.air_reason==="done"?"quiet":"warn");
+ else if(net&&r.mode==="AIR048")badge("drive","공중 전용 · "+(r.left_pwm_permille||r.right_pwm_permille?"PWM 출력 중":"PWM 0"),"warn");
+ else badge("drive",!net?"구동 상태 미확인":r.drive===false?"구동 차단":r.drive===true?"구동 허용 보고":"구동 상태 미확인",net&&r.drive===false?"ok":"warn");
  const key={BOTH_LOW:"전단·후단 저전압",J7_ONLY:"전단만 높음",BOTH_HIGH:"전단·후단 높음",PENDING:"판정 중"};
  put("k1",key[r.k1]||r.k1||"—");put("up",fmt(r.j7_v,4));put("down",fmt(r.j8_v,4));put("seq",r.seq??"—");
  badge("imu",(r.imu??"—")+"　#"+(r.gyro_seq??"—")+(r.gyro_age_ms===undefined?"":" · "+r.gyro_age_ms+" ms 전"),Number.isFinite(r.gyro_seq)?"ok":"quiet");

@@ -204,3 +204,21 @@ def test_gyro_future_only_stale_reset_and_uint32_wrap():
     assert "gyro_seq" not in stream(m, [link, gyro(15, 0), a, k])[0]
     m.reset()
     assert "gyro_seq" not in stream(m, [link, gyro(2**32-290, 99), a, k])[0]
+
+
+def test_air48_signal_is_not_permission_or_automatic_zero():
+    m = mon.Monitor(True)
+    msg = json.loads((SOURCE / "run2/status.jsonl").read_text().splitlines()[0])
+    msg["local_time"] = AT
+    msg["pair41"].update(mode="AIR048", drive=True)
+    m.status(msg)
+    m.usb(AT, b"AIR48,base=72,tag=MXULF090050143,phase=5,on=2,off=3,end=4,reason=reverse\r\n")
+    rows = stream(m, RAW[:310])
+    assert any(r.get("mode") == "AIR048" for r in rows)
+    assert rows[-1]["air_reason"] == "reverse"
+    assert not m.reference
+    msg["pair41"]["drive"] = False
+    m.status(msg)
+    assert m.web is None
+    m.reset()
+    assert not m.air_end
