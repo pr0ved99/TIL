@@ -1,9 +1,9 @@
 # 다음 세션 시작 프롬프트
 
-## 12/24 · C-41 저장본 확인부터 재개
+## 12/24 · C-41 두 보드 빌드 결과부터 확인
 
-1. [기동 정보 교환 입력안 21구간](../../03_Firmware/tests/sensor_link_c41/README.md)을 사용자가 입력하는 단계다. 아직 변경 전이면 입력안을 다시 작성할 필요가 없다. 확인 요청 시 실제 저장 파일과 [검사기](../../03_Firmware/tests/sensor_link_c41/check.py)를 대조한다. 프로젝트 폴더에서 `python3 -B 03_Firmware/tests/sensor_link_c41/check.py`를 실행한다. `C-41 Markdown in temporary copy`는 안내서 검증이며 `C-41 saved edits`와 구분한다.
-2. 사용자가 두 보드를 빌드하기 전에 실제 저장본 대조와 기존 센서·정지 검사부터 마친다. 기본 센서 전용 구동 차단 유지. 모터 B+선은 분리·절연한다. 빌드 뒤 별도 USB 단독 시험에서 READY와 MATCH·시험 WAIT 및 센서 기록을 함께 확인할 예정이다.
+1. [입력 안내서](../../03_Firmware/tests/sensor_link_c41/README.md)의 9개 파일 21구간은 사용자 저장본과 모두 일치한다. [검사기](../../03_Firmware/tests/sensor_link_c41/check.py)의 `C-41 saved edits` 353건 통과. 다시 입력할 필요가 없다.
+2. 사용자가 `stm32_uart_mvp`와 `esp32_wifi_link` 빌드 완료를 알리면 두 산출물과 저장본을 대조하고 C-41 해당 소스만 묶어 로컬 커밋한다. 모터 B+선은 분리·절연 상태를 유지한다. 다운로드와 USB 단독 통신 확인은 그 뒤 별도 단계로 진행한다.
 
 ## 12/24 · C-40 이후 C-41 후보
 
