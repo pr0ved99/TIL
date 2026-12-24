@@ -1,5 +1,12 @@
 # Current Session Context
 
+## 12/24 · C-49b 전단 단독에서 S0 해제 후 재기동 확인
+
+- [실측과 해석](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/README.md) · [구간별 재생](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/monitor.html) · [오프라인 검사](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/verify.py). 실측 `d5d51541`, 설치본 C-48 `e60d9b2f` 유지. PC 재기동 검사 5건 통과. 사용자가 모터 B+선 분리·절연, S2·시험 입력 없이 진행하는 절차에 완료를 보고했다. USB 두 장치의 분리를 확인했다.
+- S0 해제 뒤 `ESTOP_LATCHED` 유지, STM32 B2 뒤 `RESTART`, ESP32 재기동 뒤 `MATCH · DISARMED · J7_ONLY` 71건, 전단이 높을 때 S0 재잠금 신호 복귀를 확인했다. HTTP 1,049건 좌우 PWM 0, J8 최대 15.825mV다. HTTP 전압 1,047건·자이로 1,045건이 USB와 일치했다. 웹 준비 문구와 실물 움직임은 별도 진술이 없다.
+- 전단 상승 때 엔코더 −2/−1, 하강 때 +1/+1카운트 변화. C-27도 전원 전환 때만 소량 변했다. 원인은 미확정이다. 새 연결의 `DISARMED` 구간은 좌우 속도와 카운트 0이다. J7 하강 후 최종 53.659mV로 50mV 이하 `BOTH_LOW` 복귀는 기록되지 않았다. USB 분리 후 잔류 전압을 추정하지 않는다.
+- 다음 검토는 모터 B+선 분리·절연을 유지한 채 K1 전환에 따른 C-48 전압·통신 확인 표시와 S0 재잠금 때 표시 해제를 확인하는 일이다. 시험 선택·준비·구동은 별도 범위다. 재빌드 시 C-48 임시 옵션이 제거된 상태에 유의한다.
+
 ## 12/24 · C-49a 두 보드 재기동 후 새 연결과 준비 잠금 확인
 
 - [원본·검사 결과](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49a/README.md) · [구간별 재생](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49a/monitor.html) · [PC 재현](../../03_Firmware/tests/air_drive_c48/test_recovery.py). 설치된 C-48(`e60d9b2f`)을 그대로 썼다. PC 재현 `2f4bc97d` 포함 864건 통과, USB 실측 `31aa2e21`. 펌웨어 변경·재설치 없음.

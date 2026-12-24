@@ -1,5 +1,11 @@
 # 다음 세션 시작 프롬프트
 
+## 12/24 · C-49b 완료 후 K1 전환 표시 검토
+
+1. [C-49b 실측](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/README.md)과 [C-48 입력 조건](../../03_Firmware/tests/air_drive_c48/README.md)을 먼저 본다. S0 해제 뒤 잠금 유지, STM32 B2 뒤 재기동 감지, ESP32 RESET 뒤 전단 단독 `MATCH · DISARMED`, S0 재잠금 신호 복귀를 실측했다. 기설치 C-48을 유지한다.
+2. 사용자 완료 보고와 USB 분리를 확인했다. 마지막 J7 53.659mV, J8 11.944mV, `UNRESOLVED`였다. 모터 B+선 분리·절연을 유지하고 이전 전압을 현재 값으로 사용하지 않는다. 전단 상승과 하강 때만 생긴 1~2카운트 변화는 주행 거리와 구분한다.
+3. 다음은 모터 전원을 계속 분리한 조건에서 K1 전환에 맞춰 C-48 화면의 ‘전압과 통신 확인됨’과 ‘준비 잠금’이 전환되는지 검토한다. 실제 구동은 미검증이다. C-49b 종료 상태에서 추가 통전이나 배선 변경은 지시하지 않았다.
+
 ## 12/24 · C-49a 종료 후 C-49b 검토
 
 1. [C-49a 실측과 한계](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49a/README.md)와 [PC 재현](../../03_Firmware/tests/air_drive_c48/test_recovery.py)을 읽는다. USB에서 STM32 B2 후 `RESTART`, ESP32 재기동 후 새 `MATCH`와 준비 잠금까지 확인했다. USB 단독 시험을 반복하지 않는다.
