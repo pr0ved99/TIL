@@ -1,5 +1,7 @@
 # PC Serial Control
 
+**12/24 · [C-46 읽기 전용 센서 모니터](docs/07_C46_Sensor_Monitor_ko.md)**　STM32 USB와 ESP32 상태를 한 화면에서 확인하고 기록을 재생한다.
+
 **12/23 수신 경로**　[C-29](../03_Firmware/tests/current_adc_c29/README.md)에서는 ST-LINK의 `CURRENT_ADC` 순번·시각을 K1과 대조한다. [C-31 재생](../assets/logs/pcb_design/2026-12-22_first_board/current_c31/README.md)은 각 채널의 직전 무전류 구간을 이용해 추정 전류를 계산한다. 아래 `ADC_BLOCK`은 앞선 벤치 형식이다.
 
 단일 채널 G1의 `raw=` 형식은 [ADC 수신 기록기](tools/record_adc.py)와 [그래프 도구](tools/plot_adc_recording.py)를 사용한다. PC 수신 시각과 보드 측정 시각을 별도 열에 저장한다. 두 채널 벤치에서는 USART2의 `pa4_raw`·`vrefint_raw`가 포함된 원문을 저장해 오프라인에서 비교했다. 기존 단일 채널 파서는 이 형식을 인식하지 않는다. [PA4·VREFINT 실측](../docs/verification/49_PA4_VREFINT_Bench_2026-11-25_ko.md) [11/24 실측과 재개점](../docs/progress/2026-11-24_progress.md)

@@ -1,0 +1,155 @@
+"""One read-only ST-LINK session with an optional ESP32 status feed on the same bench."""
+from contextlib import ExitStack
+from datetime import datetime
+import gzip
+import http.client
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+from pathlib import Path
+import queue
+import select
+import threading
+import time
+
+from record_adc import open_receiver
+
+
+def stamp():
+    return datetime.now().astimezone().isoformat(timespec="milliseconds")
+
+
+def poll_esp(stop, inbox, folder):
+    with (folder/"status.jsonl").open("x", buffering=1) as stream, (folder/"wifi.log").open("x") as log:
+        while not stop.is_set():
+            start = time.monotonic()
+            conn = http.client.HTTPConnection("192.168.0.17", timeout=0.65)
+            try:
+                conn.request("GET", "/api/status", headers={"Connection":"close"})
+                response = conn.getresponse()
+                if response.status != 200:
+                    raise ValueError(f"HTTP {response.status}")
+                msg = json.loads(response.read(8192))
+                if not isinstance(msg, dict) or msg.get("source") != "STM_UART":
+                    raise ValueError("unexpected status")
+                msg["local_time"] = stamp()
+                print(json.dumps(msg, separators=(",", ":")), file=stream)
+                inbox.put(msg)
+            except (ValueError, OSError, http.client.HTTPException) as error:
+                print(stamp(), error, file=log, flush=True)
+            finally:
+                conn.close()
+            stop.wait(max(0.05, 0.15 - (time.monotonic() - start)))
+
+
+class Display:
+    def __init__(self):
+        self.rows = []
+        self.phase = "WAIT"
+        self.last = None
+        self.problem = ""
+
+    def handler(self, html):
+        view = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                if self.path == "/":
+                    body, mime = html.encode(), "text/html"
+                elif self.path == "/data":
+                    age = None if view.last is None else round((time.monotonic() - view.last)*1000)
+                    body = json.dumps(dict(rows=view.rows[-320:], phase=view.phase, age=age,
+                                           problem=view.problem), allow_nan=False).encode()
+                    mime = "application/json"
+                else:
+                    return self.send_error(404)
+                self.send_response(200)
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Type", mime+"; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args):
+                pass
+
+        return Handler
+
+
+def capture(fd, folder, monitor, display, duration=300, poll=poll_esp):
+    """Only the USB reader updates the join. The HTTP worker never touches the serial port."""
+    stop, inbox = threading.Event(), queue.SimpleQueue()
+    worker = threading.Thread(target=poll, args=(stop, inbox, folder), daemon=True)
+    with ((folder/"raw.bin").open("xb", buffering=0) as raw,
+          (folder/"rx.time").open("x", buffering=1) as timing,
+          gzip.open(folder/"reads.time.gz", "xt") as chunks):
+        display.phase = "USB"
+        print("opened", stamp(), file=timing)
+        print(stamp(), "ST-LINK opened", flush=True)
+        worker.start()
+        line_no, buffer = 0, b""
+        end = time.monotonic() + duration
+        try:
+            while time.monotonic() < end:
+                if not select.select([fd], [], [], .15)[0]:
+                    continue
+                try:
+                    data = os.read(fd, 8192)
+                except BlockingIOError:
+                    continue
+                except OSError as exc:
+                    print(stamp(), exc, flush=True)
+                    break
+                if not data:
+                    break
+                at = stamp()
+                raw.write(data)
+                print(at, len(data), file=chunks)
+                while not inbox.empty():
+                    monitor.status(inbox.get())
+                *lines, buffer = (buffer + data).split(b"\n")
+                if len(buffer) > 4096:
+                    monitor.fail("USB fragment")
+                    buffer = b""
+                for line in lines:
+                    line_no += 1
+                    print(at, line_no, file=timing)
+                    row = monitor.usb(at, line + b"\n")
+                    display.problem = monitor.problem
+                    if row:
+                        display.rows.append(row)
+                        display.last = time.monotonic()
+                        if len(display.rows) % 50 == 1:
+                            print(at, row, flush=True)
+        finally:
+            stop.set()
+            print("closed", stamp(), file=timing)
+            display.phase = "END"
+            worker.join(2)
+
+
+def serve(folder, port, monitor, html, save, wait=600):
+    view = Display()
+    with ThreadingHTTPServer(("127.0.0.1", port), view.handler(html)) as server:
+        folder.mkdir(parents=True)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        print(stamp(), f"http://127.0.0.1:{port}/ waiting for ST-LINK", flush=True)
+        end = time.monotonic() + wait
+        try:
+            while time.monotonic() < end:
+                devices = list(Path("/dev/serial/by-id").glob("usb-STMicroelectronics_STM32_STLink*"))
+                if len(devices) > 1:
+                    raise RuntimeError("multiple ST-LINK devices")
+                if not devices:
+                    time.sleep(.05)
+                    continue
+                with ExitStack() as port_stack:
+                    fd = open_receiver(devices[0], port_stack)
+                    capture(fd, folder, monitor, view)
+                break
+        finally:
+            view.phase = "END"
+            if view.rows:
+                save(view.rows, folder/"monitor")
+            print(stamp(), "finished", len(view.rows), "rows", monitor.issues, "issues", flush=True)
+            server.shutdown()

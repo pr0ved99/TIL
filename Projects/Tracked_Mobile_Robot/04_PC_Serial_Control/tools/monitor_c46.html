@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>궤도 로봇 · 센서 모니터</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f4f6;color:#152d3c;font:14px/1.5 "Noto Sans CJK KR",sans-serif;letter-spacing:-.02em}
+main,header>div{max-width:1296px;margin:auto;padding:20px 30px}header{background:#122c3c;color:white}
+header>div,.row,.tools,.key,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:21px}h2{font-size:16px}header small{color:#a9c7d6}
+small,.sub{font-size:12px;color:#526d7f}b,output,.num,td,.big{font-family:"DejaVu Sans Mono",monospace;font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+b{font-weight:600}.push{margin-left:auto}.mode{font-weight:700;color:#aff2df;background:#214654;border-radius:5px;padding:4px 10px}
+nav{background:white;border:1px solid #d9e4e9;border-radius:10px;gap:0;margin-bottom:14px}
+nav span{padding:11px 18px;border-right:1px solid #e1e8eb}nav span:last-child{border:0}
+.ok{color:#087967}.warn{color:#ab480d}.quiet{color:#627888}.alert{padding:9px 16px;background:#fff1df;border:1px solid #f6cf9f;color:#8e4118;border-radius:8px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}article,.timeline{border:1px solid #d8e3e8;background:white;border-radius:11px;padding:17px 21px;min-width:0}
+article .row{margin-bottom:11px}.stack{display:grid;gap:14px}.metrics{display:flex;justify-content:space-between;gap:8px}
+.metrics>div{flex:1}.metrics small{display:block}.metrics .big{font-size:clamp(18px,2.05vw,28px);font-weight:600}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}td,th{padding:6px 0;border-bottom:1px solid #e9eff1}
+td{font-size:16px}th{font-weight:500;color:#486275;font-size:13px}th:first-child{text-align:left}
+tr:last-child>*{border-bottom:none}tfoot{margin-top:6px}.left{color:#006c86}.right{color:#af500b}
+.key{font-size:12px;gap:14px;padding:5px 0}.key span:before{content:"";display:inline-block;width:12px;height:3px;background:currentColor;vertical-align:middle;margin-right:5px}
+.chart{height:176px;width:100%;display:block;touch-action:pan-y}select,button{font:inherit;color:inherit;border-radius:6px;border:1px solid #cbdbe3;padding:5px 10px;background:white}
+button:enabled,select{cursor:pointer}button:enabled:hover{background:#e9f1f5}button:disabled{opacity:.45}
+.timeline{margin-top:14px;padding:12px 20px}input{flex:1;min-width:105px;accent-color:#007b83}footer{padding:15px 2px 0}
+@media(max-width:850px){.grid{grid-template-columns:1fr}main,header>div{padding:12px}article{padding:14px}
+nav span{padding:7px 10px;font-size:12px}.tools{gap:8px}.metrics .big{font-size:21px}td{font-size:14px}h1{font-size:18px}header small{display:none}}
+</style>
+<header><div>
+<svg width="38" height="34" viewBox="0 0 38 34" aria-hidden="true"><g stroke="#56d8c3" stroke-width="2.3" fill="none"><rect x="2" y="3" width="9" height="28" rx="4"/><rect x="27" y="3" width="9" height="28" rx="4"/><path d="M1 17h12l4-8 4 16 4-8h12"/></g></svg>
+<h1>궤도 로봇 센서 모니터</h1><small>C-46　/　RevA.3　·　읽기 전용</small>
+<span class="mode push" id="mode"></span><output id="clock"></output>
+</div></header>
+<main>
+<nav><span id="usb"></span><span id="wifi"></span><span id="pair"></span><span id="stop"></span><span id="drive"></span></nav>
+<div class="alert" id="notice" role="status" hidden></div>
+<div class="grid">
+<article><div class="row"><h2>좌우 모터</h2><small class="push" id="tel"></small></div>
+<table><thead><tr><th>항목</th><th class="left">왼쪽 · M1</th><th class="right">오른쪽 · M2</th></tr></thead><tbody id="motors"></tbody></table>
+<p class="sub" style="margin-top:10px" id="basis"></p>
+</article>
+<div class="stack">
+<article><div class="row"><h2>K1 전압</h2><span class="push" id="k1"></span></div>
+<div class="metrics"><div><small>J7 전단 · V</small><span id="up" class="big"></span></div><div><small>J8 후단 · V</small><span id="down" class="big"></span></div><div><small>ADC 순번</small><span id="seq" class="big"></span></div></div></article>
+<article><div class="row"><h2>IMU 각속도</h2><small>°/s</small><span class="push" id="imu"></span></div>
+<div class="metrics"><div><small>X</small><span class="big" id="x"></span></div><div><small>Y</small><span class="big" id="y"></span></div><div><small>Z · 회전</small><span class="big" id="z"></span></div></div></article>
+</div>
+<article><div class="row"><h2>센서 추이</h2><select class="push" id="sensor" aria-label="센서 그래프 선택"></select></div><div class="key" id="legend1"></div><canvas id="chart1" class="chart" aria-label="센서 그래프"></canvas></article>
+<article><div class="row"><h2>움직임</h2><select class="push" id="motion" aria-label="움직임 그래프 선택"></select></div><div class="key" id="legend2"></div><canvas id="chart2" class="chart" aria-label="움직임 그래프"></canvas></article>
+</div>
+<div class="timeline"><div class="tools">
+<button id="play">재생</button><input id="seek" type="range" min="0" step="1" value="0" aria-label="기록 시점">
+<output id="stamp"></output><button id="csv">CSV 저장</button>
+</div><div class="row" style="margin-top:9px"><small id="link"></small><small class="push" id="count"></small></div></div>
+<footer class="sub">J3·J4 전류 센서 출력은 전압으로 기록해. 전류 변화는 같은 기동의 무전류 기준을 확보한 구간에서만 환산해. J5·J6은 1초 평균으로 추정한 모터 표면 온도야.<br>
+그래프의 시간은 STM32 기동 후 경과 초야. 신호가 없거나 오래된 칸은 — 로 표시해. 이 화면에서는 로봇을 조작할 수 없어.</footer>
+</main>
+<script>
+"use strict";
+const records=/*RECORDS*/null;
+const $=id=>document.getElementById(id), put=(id,t)=>$(id).textContent=t, fmt=(v,n=0)=>Number.isFinite(v)?v.toFixed(n):"—";
+const replay=Array.isArray(records), palette=["#057b9a","#d16a23","#7651ae"];
+let data=records||[], i=0, online=false, status="연결 대기", lastReceived=0, play=null;
+const views={
+ "센서 출력 · V":[["j3_v","왼쪽 J3"],["j4_v","오른쪽 J4"]],
+ "전류 변화 · A":[["j3_delta_a","왼쪽 J3"],["j4_delta_a","오른쪽 J4"]],
+ "표면 온도 · °C":[["j5_c","왼쪽 J5"],["j6_c","오른쪽 J6"]],
+ "전단·후단 · V":[["j7_v","전단 J7"],["j8_v","후단 J8"]],
+ "각속도 · °/s":[["x_dps","X"],["y_dps","Y"],["z_dps","Z"]],
+ "엔코더 · CPS":[["left_cps","왼쪽"],["right_cps","오른쪽"]],
+ "출력 · ‰":[["left_pwm_permille","왼쪽"],["right_pwm_permille","오른쪽"]]
+};
+for(const [n,v] of Object.keys(views).entries())$(n<4?"sensor":"motion").add(new Option(v,v));
+function badge(id,text,cls="quiet"){put(id,text);$(id).classList.remove("ok","quiet","warn");$(id).classList.add(cls)}
+function graph(canvas,legend,choice){
+ const keys=views[choice], c=$(canvas), w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;
+ c.width=w*d;c.height=h*d;
+ const ctx=c.getContext("2d");ctx.scale(d,d);ctx.font="11px monospace";
+ const colors=keys.map((_,n)=>palette[n]);
+ $(legend).replaceChildren(...keys.map(([k,name],n)=>{let s=document.createElement("span");s.style.color=colors[n];s.textContent=name;return s}));
+ if(!data.length||(!replay&&!online))return;
+ const group=data[i].boot, points=data.filter(r=>r.boot===group), values=points.flatMap(r=>keys.map(([k])=>r[k])).filter(Number.isFinite);
+ if(!values.length){ctx.fillStyle="#637986";ctx.fillText("표시할 기록이 없어",30,76);return}
+ const t0=points[0].ms, seconds=r=>((r.ms-t0)>>>0)/1000, span=seconds(points.at(-1))||.1;
+ const low=Math.min(...values), high=Math.max(...values);
+ const pad=Math.max((high-low)*.12,choice.endsWith(" V") ? .0005 : choice.startsWith("센서")||choice.startsWith("전류") ? .001 : .1);
+ const x=r=>68+(w-82)*seconds(r)/span,y=v=>10+(h-37)*(high+pad-v)/(high-low+2*pad);
+ const digits=(high-low)<.01?4:(high-low)<1?3:1;
+ for(let j=0;j<=4;j++){
+  const v=low-pad+(high-low+2*pad)*j/4,at=y(v);
+  ctx.fillStyle="#5f7687";ctx.textAlign="right";ctx.fillText(fmt(v,digits),61,at+4);
+  ctx.strokeStyle="#e1ebef";ctx.beginPath();ctx.moveTo(68,at);ctx.lineTo(w-14,at);ctx.stroke();
+  ctx.textAlign="center";ctx.fillText((t0/1000+span*j/4).toFixed(1),68+(w-82)*j/4,h-7)
+ }
+ keys.forEach(([k],n)=>{
+  ctx.strokeStyle=colors[n];ctx.lineWidth=1.65;ctx.beginPath();let prev;
+  for(const r of points){
+   if(!Number.isFinite(r[k]))continue;
+   const gap=prev?((r.ms-prev.ms)>>>0):Infinity;
+   if(gap>(k.endsWith("_c")?1000:100))ctx.moveTo(x(r),y(r[k]));else ctx.lineTo(x(r),y(r[k]));
+   prev=r
+  }
+  ctx.stroke()
+ });
+ ctx.setLineDash([4,3]);ctx.lineWidth=1;ctx.strokeStyle="#263e4e";ctx.beginPath();ctx.moveTo(x(data[i]),5);ctx.lineTo(x(data[i]),h-24);ctx.stroke();
+ if(replay)c.onclick=e=>{const f=Math.max(0,Math.min(1,(e.offsetX-68)/(w-82)));jump(data.indexOf(points.find(r=>seconds(r)>=f*span)||points.at(-1)))}
+}
+function paint(){
+ const r=(replay||online)&&data[i]||{}, ok=Number.isFinite(r.ms);
+ const extra=replay?0:Math.max(0,performance.now()-lastReceived);
+ const net=Number.isFinite(r.tel_ms)&&r.tel_age_ms+extra<500;
+ const problems=[];
+ put("clock",ok?r.pc_time.slice(0,23).replace("T"," "):"");
+ badge("usb",replay?"USB · 저장 기록":online?"USB · 수신 중":status,ok?"ok":"warn");
+ badge("wifi",net?"Wi-Fi · 상태 수신":"Wi-Fi · 값 없음",net?"ok":"quiet");
+ badge("pair","보드 대조　"+(net?r.pair:"—"),net&&r.pair==="MATCH"?"ok":"quiet");
+ badge("stop",!net?"S0 · 미확인":r.reason==="ESTOP_ACTIVE"?"S0 잠금 신호":"S0 잠금 미확인",net&&r.reason!=="ESTOP_ACTIVE"?"warn":"quiet");
+ badge("drive",!net?"구동 상태 미확인":r.drive===false?"구동 차단":r.drive===true?"구동 허용 보고":"구동 상태 미확인",net&&r.drive===false?"ok":"warn");
+ const key={BOTH_LOW:"전단·후단 저전압",J7_ONLY:"전단만 높음",BOTH_HIGH:"전단·후단 높음",PENDING:"판정 중"};
+ put("k1",key[r.k1]||r.k1||"—");put("up",fmt(r.j7_v,4));put("down",fmt(r.j8_v,4));put("seq",r.seq??"—");
+ badge("imu",(r.imu??"—")+"　#"+(r.gyro_seq??"—"),Number.isFinite(r.gyro_seq)?"ok":"quiet");
+ for(const axis of "xyz")put(axis,fmt(r[axis+"_dps"],3));
+ let t={};
+ if(ok)for(let p=i;p>=0&&data[p].boot===r.boot&&((r.ms-data[p].ms)>>>0)<1000;p--){
+  if(data[p].temp_ms!==undefined){t=data[p];break}
+ }
+ put("tel",net?"통신 표본 경과 약 "+Math.round(r.tel_age_ms+extra)+" ms":"ESP32 표본 없음");
+ const m=net?r:{};
+ const fields=[["속도 · CPS",m.left_cps,m.right_cps,0],["PWM · ‰",m.left_pwm_permille,m.right_pwm_permille,0],
+  ["누적 카운트",m.left_count,m.right_count],["J3 / J4 · V",r.j3_v,r.j4_v,5],
+  ["전류 변화 · A",m.j3_delta_a,m.j4_delta_a,4],["J5 / J6 · °C",t.j5_c,t.j6_c,2]];
+ $("motors").replaceChildren(...fields.map(([name,a,b,n])=>{
+  const line=document.createElement("tr");line.append(document.createElement("th"));line.firstChild.textContent=name;
+  for(const v of [a,b])line.insertCell().textContent=n===undefined?v??"—":fmt(v,n);return line
+ }));
+ put("basis",m.zero3_v?"무전류 기준　"+fmt(r.zero3_v,6)+" / "+fmt(r.zero4_v,6)+" V":"무전류 기준 미적용 · 센서 출력만 표시");
+ if(r.issues)problems.push("기록 불일치 누계 "+r.issues+"건");
+ if(r.lost||r.usb_err||r.drop)problems.push("누락 또는 전송 오류 감지");
+ if(ok&&r.imu!=="WAIT"&&r.gyro_ms===undefined)problems.push("자이로 갱신 확인 필요");
+ if(!replay&&!online&&data.length)problems.push(status+" · 최근 측정값을 숨겼어");
+ if(net&&(r.left_pwm_permille||r.right_pwm_permille||r.left_cps||r.right_cps))problems.push("출력 또는 속도 감지");
+ $("notice").hidden=!problems.length;put("notice",problems.join("　·　"));
+ put("link","UART 누계 "+(r.err??"—")+"　/　USB 오류 "+(r.usb_err??"—")+"　/　대기열 누락 "+(r.lost??"—")+"　/　마지막 명령 번호 "+(m.last_seq??"—"));
+ put("count",replay?"기동 구간 "+(r.boot??"—")+"　·　"+(i+1)+" / "+data.length+" 표본":"최근 "+data.length+" 표본");
+ put("stamp",ok?fmt(r.ms/1000,3)+" s":"—");
+ $("seek").max=Math.max(0,data.length-1);$("seek").value=i;$("csv").disabled=!data.length;
+ graph("chart1","legend1",$("sensor").value);graph("chart2","legend2",$("motion").value)
+}
+function pause(){clearInterval(play);play=null;put("play","재생")}
+function jump(at){pause();i=at;paint()}
+$("seek").oninput=e=>jump(+e.target.value);
+$("sensor").onchange=$("motion").onchange=paint;
+$("play").onclick=()=>{if(play)return pause();if(i>=data.length-1)i=0;
+ play=setInterval(()=>{if(i>=data.length-1)return pause();i++;paint()},100)};
+$("csv").onclick=()=>{
+ const cols=[...new Set(data.flatMap(Object.keys))],blob=new Blob(["\ufeff",cols.join(","),"\r\n",
+ data.map(r=>cols.map(k=>r[k]??"").join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="sensor-c46.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+};
+window.addEventListener("resize",paint);
+if(replay){
+ put("mode","저장 기록 · C-46");i=Math.max(0,data.findLastIndex(r=>r.boot===data.at(-1).boot&&r.tel_age_ms<200&&r.gyro_ms!==undefined));if(!i)i=data.length-1;paint()
+}else{
+ put("mode","실시간 · C-46");$("seek").hidden=$("play").hidden=true;put("csv","최근 구간 CSV");paint();
+ async function update(){
+  try{
+   const before=performance.now();
+   const res=await fetch("/data",{cache:"no-store",signal:AbortSignal.timeout(750)});
+   if(!res.ok)throw Error();
+   const view=await res.json();data=view.rows;i=Math.max(0,data.length-1);
+   online=view.phase==="USB"&&view.age!==null&&view.age<500;
+   lastReceived=before-(view.age??0);
+   status=view.phase==="END"?"기록 종료":view.phase==="WAIT"?"ST-LINK 연결 대기":"USB 표본 지연";
+  }catch{online=false;status="기록기 연결 끊김"}
+  paint();setTimeout(update,220)
+ }
+ setInterval(()=>{if(online&&performance.now()-lastReceived>=500){online=false;status="USB 표본 지연";paint()}},80);
+ update()
+}
+</script>
+</html>

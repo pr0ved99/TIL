@@ -1,0 +1,176 @@
+"""C-46 recording contract on the C-45 board captures and a read-only pipe."""
+import csv
+import gzip
+import json
+import math
+import os
+from pathlib import Path
+import sys
+from threading import Thread
+from urllib.error import HTTPError
+from urllib.request import urlopen
+
+import pytest
+
+PC = Path(__file__).resolve().parents[1]
+SOURCE = PC.parent / "assets/logs/pcb_design/2026-12-22_first_board/imu_c45"
+sys.path.insert(0, str(PC / "tools"))
+import monitor_c46 as mon
+import monitor_capture as live
+from export_sensor_link import measurements
+
+RAW = (SOURCE / "run2/raw.bin").read_bytes().splitlines(keepends=True)
+AT = "2026-12-24T12:39:30.230+09:00"
+
+
+def stream(monitor, lines):
+    return [row for line in lines if (row := monitor.usb(AT, line))]
+
+
+def test_real_usb_equivalence():
+    rows, m = mon.replay(SOURCE / "run2", True)
+    checked = measurements(RAW)
+    assert m.issues == 0 and len(rows) == len(checked) == 434
+    for r, old in zip(rows, checked):
+        assert (r["ms"], r["seq"]) == (old["board_ms"], old["seq"])
+        assert r["j7_v"] == old["j7_uv"]/1e6 and r["j8_v"] == old["j8_uv"]/1e6
+        assert r["j3_v"] == float(old["pc0_pin_v"]) and r["j4_v"] == float(old["pc1_pin_v"])
+        if old["observed_blocks"] == 10:
+            assert r["j5_c"] == pytest.approx(float(old["pc2_bench_c"]), abs=.00006)
+            assert r["j6_c"] == pytest.approx(float(old["pc3_bench_c"]), abs=.00006)
+        else:
+            assert "temp_ms" not in r and "j5_c" not in r and "j6_c" not in r
+    assert sum("gyro_ms" in r for r in rows) == 431
+    assert rows[3]["x_dps"] == pytest.approx(math.degrees(-.004), abs=1e-5)
+    assert sum("tel_ms" in r for r in rows) == 375
+    assert all(r["drive"] is False for r in rows if "tel_ms" in r)
+    assert rows[-1]["err"] == 14 and "left_pwm_permille" not in rows[-1]
+    assert sum("j3_delta_a" in r for r in rows) == 276
+    first = next(i for i,r in enumerate(rows) if "zero3_v" in r)
+    base = sum(r["j3_v"] for r in rows[first-99:first+1])/100
+    assert rows[first]["zero3_v"] == pytest.approx(base)
+    assert rows[first]["j3_delta_a"] == pytest.approx((rows[first]["j3_v"] - base)/.044, abs=1e-6)
+
+
+def test_default_no_zero():
+    rows, _ = mon.replay(SOURCE / "run2")
+    assert all("zero3_v" not in r and "j4_delta_a" not in r for r in rows)
+
+
+def test_run_boundary_and_restart():
+    rows, m = mon.replay(SOURCE / "run1", True)
+    assert m.issues == 0 and len(rows) == 410
+    rows = [r for r in rows if r["boot"] == 2]
+    assert len(rows) == 365 and rows[0]["seq"] == 1
+    assert "gyro_ms" not in rows[0] and "err" not in rows[0]
+    assert rows[-1]["pair"] == "RESTART" and rows[-1]["drive"] is None
+    assert not any("zero4_v" in r for r in rows)
+
+
+@pytest.mark.parametrize("replace", [
+    (b"K1,seq=2", b"K1,seq=9"), (b"K1,seq=2,ms=558", b"K1,seq=2,ms=557"),
+    (b"pc0_x100=205024", b"pc0_x100=0"), (b"pc1_x100=204681", b"pc1_x100=409500"),
+    (b"CURRENT_ADC,seq=2", b"CURRENT_ADC,seq=X"), (b"CURRENT_ADC,seq=2", b"ABSENT,seq=2")
+])
+def test_missing_invalid_or_mismatched_input(replace):
+    m = mon.Monitor(True)
+    rows = stream(m, [raw.replace(*replace) for raw in RAW[:100]])
+    assert m.issues and all(r["seq"] != 2 for r in rows)
+
+
+def test_invalid_temp_or_gyro_does_not_turn_into_zero():
+    m = mon.Monitor()
+    rows = stream(m, [raw.replace(b"TEMP_AVG,seq=10,", b"TEMP_AVG,seq=90,")
+                      .replace(b"IMU_GYRO,rx_ms=", b"IMU_GYRO,broken=") for raw in RAW[:90]])
+    assert m.issues and all("gyro_ms" not in r and "j5_c" not in r for r in rows)
+
+
+def test_usb_partial_temperature_window():
+    start = next(i for i,line in enumerate(RAW) if line.startswith(b"CURRENT_ADC,seq=7,"))
+    rows = stream(mon.Monitor(True), RAW[start:start+110])
+    assert [r["seq"] for r in rows if "j6_c" in r] == [20]
+    assert "tel_ms" not in rows[-1]
+
+
+@pytest.mark.parametrize("condition", ["stale", "age", "clock", "k1", "unavailable", "output", "relay"])
+def test_untrusted_status(condition):
+    m = mon.Monitor(True)
+    msg = json.loads((SOURCE / "run2/status.jsonl").read_text().splitlines()[0])
+    msg["local_time"] = AT
+    if condition == "stale":
+        msg["stm_stale"] = True
+    if condition == "age":
+        msg["stm_age_ms"] = 500
+    if condition == "clock":
+        msg["stm_t_ms"] = 0
+    if condition == "k1":
+        msg["k1"]["j7_uv"] += 1
+    if condition == "unavailable":
+        msg["k1"] = None
+    if condition == "output":
+        msg["left_pwm"] = 1
+    if condition == "relay":
+        msg["pair41"]["drive"] = True
+    m.status(msg)
+    rows = stream(m, RAW[:310])
+    if condition in ("output","relay"):
+        assert any(r.get("tel_ms") for r in rows)
+        assert not m.reference
+    else:
+        assert all("tel_ms" not in r for r in rows)
+
+
+def test_browser_files_and_no_overwrite(tmp_path):
+    rows, _ = mon.replay(SOURCE / "run2", True)
+    out = tmp_path/"monitor"
+    mon.save(rows, out)
+    with out.with_suffix(".csv").open(encoding="utf-8-sig") as f:
+        assert len(list(csv.DictReader(f))) == len(rows)
+    assert "/*RECORDS*/null" not in out.with_suffix(".html").read_text()
+    assert "</script><b>" not in mon.page([{"state":"</script><b>"}])
+    with pytest.raises(FileExistsError):
+        mon.save(rows, out)
+
+
+def test_live_reader_does_not_need_write_access(tmp_path):
+    def fake_poll(stop, inbox, folder):
+        (folder/"status.jsonl").touch()
+    a, b = os.pipe()
+    def push():
+        with os.fdopen(b, "wb") as w:
+            for line in RAW:
+                w.write(line[:9])
+                w.write(line[9:])
+    thread = Thread(target=push)
+    thread.start()
+    view = live.Display()
+    try:
+        live.capture(a, tmp_path, mon.Monitor(), view, 5, fake_poll)
+    finally:
+        os.close(a)
+        thread.join(1)
+    assert (tmp_path/"raw.bin").read_bytes() == b"".join(RAW)
+    with gzip.open(tmp_path/"reads.time.gz", "rt") as f:
+        assert sum(int(line.split()[1]) for line in f) == len(b"".join(RAW))
+    rows, m = mon.replay(tmp_path)
+    assert rows == view.rows and len(rows) == 434 and not m.issues and view.phase == "END"
+
+
+def test_only_local_read_routes():
+    view = live.Display()
+    with live.ThreadingHTTPServer(("127.0.0.1", 0), view.handler(mon.page())) as server:
+        t = Thread(target=server.serve_forever, daemon=True)
+        t.start()
+        url = f"http://127.0.0.1:{server.server_port}"
+        try:
+            assert json.load(urlopen(url+"/data"))["phase"] == "WAIT"
+            assert b"const records=null" in urlopen(url).read()
+            with pytest.raises(HTTPError) as ex:
+                urlopen(url+"/api/status")
+            assert ex.value.code == 404
+            with pytest.raises(HTTPError) as ex:
+                urlopen(url+"/data", data=b"")
+            assert ex.value.code == 501
+        finally:
+            server.shutdown()
+            t.join(1)

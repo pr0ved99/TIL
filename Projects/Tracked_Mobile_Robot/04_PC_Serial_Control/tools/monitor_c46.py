@@ -1,0 +1,298 @@
+"""Read-only C-46 monitor. Join USB on STM32 timestamps, keep ESP status separately dated."""
+import argparse
+from collections import deque
+import csv
+from datetime import datetime
+import json
+import math
+from pathlib import Path
+import re
+from statistics import mean
+
+from export_adc_blocks import CURRENT_SENSITIVITY_V_PER_A, load_ntc_table, ntc_temperature
+from export_current_adc import read_current
+from export_sensor_link import ALLOWED, K1, SENSOR, diagnostics
+from export_temperature_adc import FRAME as TEMP
+from k1_voltage import INPUT_MAX, LOW_EXIT, PERIOD_MS, UINT32_MAX
+
+GYRO = re.compile(rb"IMU_GYRO,rx_ms=(\d{1,10}),seq=(\d{1,3}),x_mrad_s=(-?\d{1,6}),"
+                  rb"y_mrad_s=(-?\d{1,6}),z_mrad_s=(-?\d{1,6})\r\n")
+TABLE = load_ntc_table()
+TEMPLATE = Path(__file__).with_name("monitor_c46.html")
+BASELINE_BLOCKS = 100  # C-31 uses a 10-second no-current interval per channel and boot.
+COLUMNS = ("pc_time boot seq ms k1 j7_v j8_v j3_v j4_v zero3_v zero4_v j3_delta_a j4_delta_a "
+           "temp_ms j5_c j6_c imu gyro_ms gyro_seq x_dps y_dps z_dps "
+           "esp_boot pair drive state reason tel_ms tel_age_ms left_pwm_permille right_pwm_permille "
+           "left_cps right_cps left_count right_count last_seq drop err irq waits lost usb_err issues").split()
+
+
+def elapsed(now, old):
+    return (now - old) & UINT32_MAX
+
+
+def require(ok, name):
+    if not ok:
+        raise ValueError(name)
+
+
+def timestamp():
+    return datetime.now().astimezone().isoformat(timespec="milliseconds")
+
+
+def pc_ms(stamp):
+    return round(datetime.fromisoformat(stamp).timestamp() * 1000)
+
+
+class Monitor:
+    """One input stream. A malformed group never reuses values from a previous block."""
+    def __init__(self, isolated=False):
+        self.isolated = isolated
+        self.boot = 0
+        self.issues = 0
+        self.problem = ""
+        self.reset()
+
+    def reset(self):
+        self.boot += 1
+        self.previous = self.pending = self.temp = self.gyro = self.diag = self.sensor = None
+        self.web = self.zero = self.esp_boot = None
+        self.known = deque(maxlen=12)
+        self.reference = []
+        self.windows = 0
+        self.partial = True
+
+    def fail(self, reason):
+        self.issues += 1
+        self.problem = reason
+        self.reference.clear()
+        self.zero = None
+
+    def status(self, msg):
+        """Accept /api/status only. No estimates from unavailable or stale encoder data."""
+        self.web = None
+        try:
+            if (msg.get("source") != "STM_UART" or msg.get("stm_connected") is not True or
+                    msg.get("stm_stale") is not False or msg.get("startup_state") != "READY"):
+                return
+            k, pair = msg["k1"], msg["pair41"]
+            if not k or not pair or k["valid"] is not True or pair["mode"] != "SENSOR":
+                return
+            nums = ("boot_id", "stm_age_ms", "stm_t_ms", "last_seq", "drop", "left_pwm",
+                    "right_pwm", "left_cps", "right_cps", "encoder_t_ms")
+            require(all(type(msg[n]) is int for n in nums), "ESP numbers")
+            require(all(0 <= msg[n] <= UINT32_MAX for n in nums[:5]) and
+                    all(abs(msg[n]) <= 1000 for n in ("left_pwm", "right_pwm")), "ESP range")
+            require(type(pair["drive"]) is bool and all(
+                re.fullmatch(r"[A-Z0-9_-]{1,32}", v) for v in (msg["state"], msg["reason"], pair["state"])),
+                "ESP state")
+            key = (k["seq"], k["ms"], k["j7_uv"], k["j8_uv"], k["state"], k["reason"])
+            require(all(type(n) is int for n in (*key[:4], k["age_ms"], pair["age_ms"])), "ESP clock")
+            if msg["boot_id"] != self.esp_boot:
+                self.esp_boot = msg["boot_id"]
+                self.zero = None
+                self.reference.clear()
+            self.web = pc_ms(msg["local_time"]), key, msg
+        except (ValueError, TypeError, KeyError, AttributeError, OverflowError):
+            self.fail("ESP status")
+
+    def telemetry(self, row):
+        if self.web is None:
+            return
+        received, key, m = self.web
+        lag = pc_ms(row["pc_time"]) - received
+        age = lag + m["stm_age_ms"]
+        # Require the *exact* reported K1 sample on this USB boot, not just a similar voltage.
+        if (not 0 <= lag < 500 or age >= 500 or key not in self.known or
+                not 0 <= m["k1"]["age_ms"] < 300 or
+                min(elapsed(row["ms"], m["stm_t_ms"]), elapsed(m["stm_t_ms"], row["ms"])) >= 500):
+            return
+        row.update(esp_boot=m["boot_id"], pair=m["pair41"]["state"],
+                   drive=m["pair41"]["drive"] if 0 <= m["pair41"]["age_ms"] < 300 else None,
+                   state=m["state"], reason=m["reason"], tel_ms=m["stm_t_ms"], tel_age_ms=age,
+                   left_pwm_permille=m["left_pwm"], right_pwm_permille=m["right_pwm"],
+                   last_seq=m["last_seq"], drop=m["drop"])
+        if row["drive"] is None and row["pair"] == "MATCH":
+            row["pair"] = "STALE"
+        if m.get("encoder_valid") is True and elapsed(m["stm_t_ms"], m["encoder_t_ms"]) < 250:
+            for side in ("left", "right"):
+                count = m.get(side + "_count")
+                if isinstance(count, str) and re.fullmatch(r"-?\d{1,20}", count):
+                    row[side + "_count"] = count
+                    row[side + "_cps"] = m[side + "_cps"]
+
+    def usb(self, at, raw):
+        tag = raw.partition(b",")[0]
+        try:
+            if tag == b"ENC_SELF_TEST":
+                if self.previous or self.pending or self.sensor:
+                    self.reset()
+            elif tag == b"CURRENT_ADC":
+                if self.pending is not None:
+                    self.fail("missing K1")
+                    self.windows, self.partial = 0, True
+                self.pending = read_current([raw])[0]
+                self.temp = None
+            elif tag == b"TEMP_AVG":
+                m = TEMP.fullmatch(raw)
+                require(self.pending and m and not self.temp, "TEMP_AVG")
+                seq, ms, l, r = map(int, m.groups())
+                require((seq, ms) == (self.pending["seq"], self.pending["board_ms"]), "TEMP key")
+                require(0 < l < 409500 and 0 < r < 409500, "TEMP rail")
+                self.temp = tuple(ntc_temperature(c/100, 10000, TABLE) for c in (l, r))
+                require(None not in self.temp, "TEMP range")
+            elif tag == b"K1":
+                return self.block(at, raw)
+            elif tag == b"IMU_GYRO" and raw != b"IMU_GYRO,TX_OK\r\n":
+                m = GYRO.fullmatch(raw)
+                require(m, "gyro frame")
+                ms, seq, *axes = map(int, m.groups())
+                require(ms <= UINT32_MAX and seq <= 255, "gyro range")
+                if self.gyro and ((seq - self.gyro[1]) % 256 != 1 or
+                                  not 0 < elapsed(ms, self.gyro[0]) < 300):
+                    self.fail("gyro gap")
+                self.gyro = ms, seq, axes
+            elif tag == b"SENSOR_LINK":
+                m = SENSOR.fullmatch(raw)
+                require(m, "SENSOR_LINK")
+                state = raw.split(b",imu=")[1].split(b",")[0].decode("ascii")
+                require(re.fullmatch(r"[A-Za-z0-9_-]+", state), "imu state")
+                self.sensor = pc_ms(at), state, int(m[1])
+            elif tag == b"LINK_ERR":
+                self.diag = diagnostics([raw])[0]
+        except ValueError as ex:
+            self.fail(str(ex))
+            if tag in (b"CURRENT_ADC", b"TEMP_AVG", b"K1"):
+                self.pending = self.temp = None
+                self.windows, self.partial = 0, True
+            elif tag == b"IMU_GYRO":
+                self.gyro = None
+            elif tag == b"SENSOR_LINK":
+                self.sensor = None
+            elif tag == b"LINK_ERR":
+                self.diag = None
+
+    def block(self, at, raw):
+        m, a = K1.fullmatch(raw), self.pending
+        self.pending = None
+        require(m and a, "K1 frame")
+        seq, ms, u, v = map(int, m.groups()[:4])
+        state, reason = m[5].decode(), m[6].decode()
+        require((seq, ms) == (a["seq"], a["board_ms"]), "K1 key")
+        require(max(u, v) <= INPUT_MAX and (state, reason) in ALLOWED, "K1 range")
+        volts = tuple(float(a[f"pc{p}_pin_v"]) for p in (0, 1))
+        require(all(0 < float(a[f"pc{p}_counts"]) < 4095 for p in (0, 1)), "current rail")
+        if self.previous:
+            old_seq, old_ms, cal = self.previous
+            if (elapsed(seq, old_seq) != 1 or elapsed(ms, old_ms) != PERIOD_MS or
+                    cal != a["vrefint_cal_counts"]):
+                self.fail("ADC continuity")
+                self.windows, self.partial = 0, True
+                self.known.clear()
+                if elapsed(ms, old_ms) >= 2**31 or elapsed(seq, old_seq) >= 2**31:
+                    self.reset()
+                    return
+        self.previous = seq, ms, a["vrefint_cal_counts"]
+        self.known.append((seq, ms, u, v, state, reason))
+        row = dict(pc_time=at, boot=self.boot, seq=seq, ms=ms, k1=state,
+                   j7_v=u/1e6, j8_v=v/1e6, j3_v=volts[0], j4_v=volts[1])
+        self.windows += 1
+        if self.temp:
+            if self.windows == 10:
+                row.update(temp_ms=ms, j5_c=round(self.temp[0], 4), j6_c=round(self.temp[1], 4))
+            elif not self.partial or seq == self.windows:
+                self.fail("short temperature window")
+            self.partial, self.windows = False, 0
+        elif self.windows >= 10:
+            self.fail("missing temperature")
+            self.partial, self.windows = True, 0
+        if self.sensor and 0 <= pc_ms(at) - self.sensor[0] < 300:
+            row.update(imu=self.sensor[1], usb_err=self.sensor[2])
+        if self.gyro and row.get("imu") == "OK" and elapsed(ms, self.gyro[0]) < 300:
+            gms, gseq, axes = self.gyro
+            x, y, z = [round(math.degrees(n / 1000), 5) for n in axes]
+            row.update(gyro_ms=gms, gyro_seq=gseq, x_dps=x, y_dps=y, z_dps=z)
+        if self.diag and elapsed(ms, self.diag["ms"]) < 1500:
+            row.update({name:self.diag[name] for name in ("err", "irq", "waits", "lost")})
+        self.telemetry(row)
+        self.current(row, volts)
+        row["issues"] = self.issues
+        return row
+
+    def current(self, row, volts):
+        # Opt-in only for a physically isolated, stationary motor circuit. Never auto-zero under load.
+        ok = (self.isolated and row["k1"] == "BOTH_LOW" and
+              max(row["j7_v"], row["j8_v"]) <= LOW_EXIT / 1e6 and row.get("drive") is False and
+              row.get("pair") == "MATCH" and row.get("reason") == "ESTOP_ACTIVE" and
+              all(row.get(k) == 0 for k in ("left_cps", "right_cps", "left_pwm_permille",
+                                            "right_pwm_permille", "lost", "usb_err", "drop")) and
+              all(1.55 < v < 1.75 for v in volts))
+        if not ok:
+            self.zero = None
+            self.reference.clear()
+            return
+        if self.zero is None:
+            self.reference.append(volts)
+            if len(self.reference) < BASELINE_BLOCKS:
+                return
+            self.zero = tuple(mean(column) for column in zip(*self.reference))
+        row.update(zero3_v=self.zero[0], zero4_v=self.zero[1])
+        for i, v in enumerate(volts):
+            row[f"j{i+3}_delta_a"] = round((v - self.zero[i])/CURRENT_SENSITIVITY_V_PER_A, 6)
+
+
+def replay(folder, isolated=False):
+    raw = (folder/"raw.bin").read_bytes().split(b"\n")
+    times = (folder/"rx.time").read_text().splitlines()
+    require(times[0].startswith("opened ") and times[-1].startswith("closed ") and
+            len(raw) == len(times)-1, "USB line count")
+    events = []
+    for i, (line, timing) in enumerate(zip(raw[:-1], times[1:-1], strict=True), 1):
+        at, number = timing.split()
+        require(int(number) == i, "rx.time index")
+        events.append((at, line + b"\n"))
+    for line in (folder/"status.jsonl").read_text().splitlines():
+        report = json.loads(line)
+        events.append((report["local_time"], report))
+    monitor = Monitor(isolated)
+    rows = []
+    for at, item in sorted(events, key=lambda x:pc_ms(x[0])):
+        if isinstance(item, dict):
+            monitor.status(item)
+        else:
+            row = monitor.usb(at, item)
+            if row:
+                rows.append(row)
+    if raw[-1] or monitor.pending:
+        monitor.fail("trailing partial USB record")
+    require(rows, "no paired samples")
+    return rows, monitor
+
+
+def page(data=None):
+    text = json.dumps(data, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
+    return TEMPLATE.read_text(encoding="utf-8").replace("/*RECORDS*/null", text)
+
+
+def save(rows, prefix):
+    with prefix.with_suffix(".csv").open("x", newline="", encoding="utf-8-sig") as out:
+        writer = csv.DictWriter(out, fieldnames=COLUMNS)
+        writer.writeheader()
+        writer.writerows(rows)
+    with prefix.with_suffix(".html").open("x", encoding="utf-8") as out:
+        out.write(page(rows))
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("folder", type=Path, help="capture directory with raw.bin, rx.time and status.jsonl")
+    p.add_argument("--isolated", action="store_true", help="motor B+ physically isolated for this recording")
+    p.add_argument("--live", action="store_true", help="new ST-LINK capture and localhost display")
+    p.add_argument("--port", type=int, default=8746)
+    args = p.parse_args()
+    if args.live:
+        from monitor_capture import serve
+        serve(args.folder, args.port, Monitor(args.isolated), page(), save)
+    else:
+        data, audit = replay(args.folder, args.isolated)
+        save(data, args.folder / "monitor")
+        print(len(data), "rows,", audit.issues, "issues", audit.problem)
