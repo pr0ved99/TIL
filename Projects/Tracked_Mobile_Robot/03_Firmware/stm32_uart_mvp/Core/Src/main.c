@@ -486,6 +486,264 @@ static void imu_boot_save(const char *event, uint32_t ms,
   }
   imu_boot_done = terminal;
 }
+
+#if TMR_K1_RUNTIME_ENABLED
+/* Driven only during inhibited startup. PC4 is routed to BNO085 NRST. */
+enum { IMU_RESET_MS = 5U, IMU_INIT_MS = 90U, IMU_ATTEMPTS = 2U };
+static char imu_start_log[IMU_ATTEMPTS][160];
+static unsigned imu_start_count;
+
+static const char *imu_reset_device(HAL_StatusTypeDef *io, uint32_t *released)
+{
+  GPIO_InitTypeDef pin = {0};
+  pin.Pin = GPIO_PIN_4;
+  pin.Mode = GPIO_MODE_OUTPUT_OD;
+  pin.Pull = GPIO_PULLUP;
+  pin.Speed = GPIO_SPEED_FREQ_LOW;
+  /* MX_GPIO_Init has enabled GPIOC. Preload release before enabling OD. */
+  HAL_GPIO_WritePin(GPIOC, GPIO_PIN_4, GPIO_PIN_SET);
+  HAL_GPIO_Init(GPIOC, &pin);
+  HAL_GPIO_WritePin(GPIOC, GPIO_PIN_4, GPIO_PIN_RESET);
+  HAL_Delay(IMU_RESET_MS);
+  bool low = HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_4) == GPIO_PIN_RESET;
+  /* Reinitialize the master while the IMU is in reset, before enabling IRQs. */
+  if (low) *io = HAL_I2C_Init(&hi2c1);
+  HAL_GPIO_WritePin(GPIOC, GPIO_PIN_4, GPIO_PIN_SET);
+  *released = HAL_GetTick();
+  HAL_Delay(1U);
+  if (!low) return "rst_not_low";
+  if (HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_4) != GPIO_PIN_SET) return "rst_held_low";
+  if (*io != HAL_OK) return "i2c_init_fail";
+
+  /* H_INTN can be undefined during t1. Still wait for PB1 after this delay. */
+  HAL_Delay(IMU_INIT_MS);
+  if (HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_8) != GPIO_PIN_SET) return "scl_low";
+  if (HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_9) != GPIO_PIN_SET) return "sda_low";
+  if (__HAL_I2C_GET_FLAG(&hi2c1, I2C_FLAG_BUSY) != RESET) return "i2c_busy";
+  return NULL;
+}
+
+static void imu_note_start(const char *reason, HAL_StatusTypeDef io,
+                           uint32_t started, uint32_t int_ms)
+{
+  if (imu_start_count >= IMU_ATTEMPTS) return;
+  char *line = imu_start_log[imu_start_count];
+  int n = snprintf(line, sizeof imu_start_log[0],
+      "IMU_START,v=45,try=%u,ms=%lu,result=%s,int_ms=%lu,io=%u,err=%lX,"
+      "busy=%u,rst=%u,int=%u,scl=%u,sda=%u\r\n",
+      imu_start_count + 1U, (unsigned long)(HAL_GetTick() - started),
+      reason ? reason : "set_tx_ok", (unsigned long)int_ms, (unsigned)io,
+      (unsigned long)HAL_I2C_GetError(&hi2c1),
+      (unsigned)(__HAL_I2C_GET_FLAG(&hi2c1, I2C_FLAG_BUSY) != RESET),
+      (unsigned)HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_4),
+      (unsigned)HAL_GPIO_ReadPin(IMU_INT_GPIO_Port, IMU_INT_Pin),
+      (unsigned)HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_8),
+      (unsigned)HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_9));
+  if (n > 0 && (size_t)n < sizeof imu_start_log[0]) {
+    ++imu_start_count;
+    (void)HAL_UART_Transmit(&huart2, (uint8_t *)line, (uint16_t)n, 20U);
+  }
+}
+#endif
+
+static const char *imu_boot_exchange(bool reset_sent, uint32_t wait_start,
+                                     HAL_StatusTypeDef *io, uint32_t *int_ms)
+{
+  char imu_line[96];
+  int imu_len;
+  static uint8_t boot_packet[276];
+  bool first_packet = true;
+  bool saw_int = false;
+  bool reset_seen = false;
+  bool init_seen = false;
+  bool active_gyro = false;
+  const char *wait_error = NULL;
+  size_t error_bytes = 0U;
+
+  while (!(reset_seen && init_seen) && !active_gyro) {
+    uint32_t elapsed = HAL_GetTick() - wait_start;
+    bool pending = HAL_GPIO_ReadPin(IMU_INT_GPIO_Port, IMU_INT_Pin) == GPIO_PIN_RESET;
+    if (first_packet && elapsed >= 500U && (saw_int || !pending)) {
+      if (reset_sent) {
+        wait_error = saw_int ? "reset_advert_timeout" : "reset_int_timeout";
+        break;
+      }
+#if !TMR_K1_RUNTIME_ENABLED
+      if (saw_int || !TMR_GYRO_STREAM_ENABLED) {
+        wait_error = saw_int ? "first_packet_timeout" : "first_int_timeout";
+        break;
+      }
+
+      /* INT가 한 번도 없을 때만 채널 1로 BNO085 리셋을 한 번 요청한다. */
+      uint8_t request[] = {5U, 0U, 1U, 0U, 1U};
+      if (HAL_I2C_Master_Transmit(&hi2c1, 0x4BU << 1, request,
+                                  sizeof request, 100U) != HAL_OK) {
+        wait_error = "reset_tx_fail";
+        break;
+      }
+      reset_sent = true;
+      wait_start = HAL_GetTick();
+      imu_boot_save("reset_tx_ok", wait_start, request, sizeof request, false);
+      static uint8_t note[] = "IMU_RECOVERY,first_int_timeout,reset_tx_ok\r\n";
+      (void)HAL_UART_Transmit(&huart2, note, sizeof note - 1U, 20U);
+      continue;
+#endif
+    }
+    if (elapsed >= 1000U) {
+      wait_error = "ready_timeout";
+      break;
+    }
+    if (!pending) {
+      HAL_Delay(1U);
+      continue;
+    }
+
+    /* 한 트랜잭션으로 읽고, 헤더 길이까지만 사용한다. */
+    if (!saw_int) *int_ms = elapsed;
+    saw_int = true;
+    *io = HAL_I2C_Master_Receive(
+        &hi2c1, 0x4BU << 1, boot_packet, sizeof boot_packet, 100U);
+    uint32_t rx_ms = HAL_GetTick();
+    if (*io != HAL_OK) {
+      wait_error = first_packet ? "first_read_fail" : "ready_read_fail";
+      break;
+    }
+    uint16_t length = imu_packet_length(boot_packet);
+    if (length == 0U || length == 4U) {
+      HAL_Delay(1U);
+      continue;
+    }
+    /* 기동 직후 앞부분이 없는 채널 3 조각은 표본으로 쓰지 않는다. */
+    if (TMR_GYRO_STREAM_ENABLED && first_packet && !reset_sent &&
+        length >= 5U && length <= sizeof boot_packet &&
+        boot_packet[2] == 3U && (boot_packet[1] & 0x80U) != 0U) {
+      imu_boot_save("skip_cont", rx_ms, boot_packet, 4U, false);
+      imu_len = snprintf(imu_line, sizeof imu_line,
+                         "IMU_SKIP,ch=3,len=%u,seq=%u\r\n",
+                         (unsigned)length, (unsigned)boot_packet[3]);
+      if (imu_len > 0 && (size_t)imu_len < sizeof imu_line) {
+        (void)HAL_UART_Transmit(&huart2, (uint8_t *)imu_line, (uint16_t)imu_len, 20U);
+      }
+      continue;
+    }
+    if (length < 5U || length > sizeof boot_packet || (boot_packet[1] & 0x80U)) {
+      error_bytes = 4U;
+      wait_error = "ready_packet_format";
+      break;
+    }
+    /* 리셋 뒤에는 이전 보고서를 건너뛰고 새 기동 광고부터 읽는다. */
+    if (reset_sent && first_packet &&
+        (boot_packet[2] != 0U || boot_packet[4] != 0U)) {
+      continue;
+    }
+    if (first_packet) {
+      imu_boot_save("first_rx", rx_ms, boot_packet, length, false);
+      imu_len = snprintf(imu_line, sizeof imu_line,
+                         "IMU_PKT,len=%u,ch=%u,seq=%u,data0=%02X\r\n",
+                         (unsigned)length, (unsigned)boot_packet[2],
+                         (unsigned)boot_packet[3], (unsigned)boot_packet[4]);
+      if (imu_len > 0 && (size_t)imu_len < sizeof imu_line) {
+        (void)HAL_UART_Transmit(&huart2, (uint8_t *)imu_line, (uint16_t)imu_len, 20U);
+      }
+    }
+
+    const char *event = "wait_rx";
+    if (boot_packet[2] == 0U && boot_packet[4] == 0U) {
+      /* 새 기동 광고를 경계로 이전 알림을 지운다. */
+      reset_seen = false;
+      init_seen = false;
+      event = "advert";
+    } else if (boot_packet[2] == 1U && length == 5U && boot_packet[4] == 0x01U) {
+      reset_seen = true;
+      event = "reset_ready";
+    } else if (boot_packet[2] == 2U && length >= 20U &&
+               boot_packet[4] == 0xF1U && boot_packet[6] == 0x84U &&
+               boot_packet[10] == 0x01U) {
+      if (boot_packet[9] != 0U) {
+        error_bytes = length;
+        wait_error = "init_failed";
+        break;
+      }
+      init_seen = true;
+      event = "init_ready";
+    } else if (first_packet && boot_packet[2] == 3U) {
+      /* MCU만 재시작했을 때, 이미 실행 중인 보정 자이로인지 확인한다. */
+      unsigned offset = 4U;
+      while (length - offset >= 5U &&
+             (boot_packet[offset] == 0xFBU || boot_packet[offset] == 0xFAU)) {
+        offset += 5U;
+      }
+      if (length - offset >= 10U && boot_packet[offset] == 0x02U) {
+        active_gyro = true;
+        event = "already_streaming";
+      }
+    }
+    imu_boot_save(event, rx_ms, boot_packet, length, false);
+    first_packet = false;
+  }
+
+  if (wait_error != NULL) {
+    imu_boot_save(wait_error, HAL_GetTick(), boot_packet, error_bytes, false);
+    return wait_error;
+  }
+  uint8_t gyro_request[] = {
+      0x15, 0x00, 0x02, 0x00, 0xFD, 0x02, 0x00, 0x00, 0x00,
+      0xA0, 0x86, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+  };
+  *io = HAL_I2C_Master_Transmit(&hi2c1, 0x4BU << 1, gyro_request, sizeof gyro_request, 100U);
+  imu_boot_save(*io == HAL_OK ? "set_tx_ok" : "set_tx_fail", HAL_GetTick(),
+                gyro_request, sizeof gyro_request, false);
+  return *io == HAL_OK ? NULL : "set_tx_fail";
+}
+
+static const char *imu_start_gyro(void)
+{
+  const char *reason = NULL;
+  HAL_StatusTypeDef io = HAL_OK;
+  uint32_t int_ms = 0U;
+#if TMR_K1_RUNTIME_ENABLED
+  for (unsigned attempt = 0U; attempt < IMU_ATTEMPTS; ++attempt) {
+    uint32_t started = HAL_GetTick(), released;
+    int_ms = 0U;
+    io = HAL_OK;
+    reason = imu_reset_device(&io, &released);
+    if (!reason) reason = imu_boot_exchange(true, released, &io, &int_ms);
+    /* HAL_OK follows the STOP request. Allow the peripheral to finish STOP. */
+    if (!reason) {
+      uint32_t tx_end = HAL_GetTick();
+      while (__HAL_I2C_GET_FLAG(&hi2c1, I2C_FLAG_BUSY) != RESET) {
+        if (HAL_GetTick() - tx_end >= 10U) {
+          reason = "set_bus_busy";
+          break;
+        }
+        HAL_Delay(1U);
+      }
+    }
+    imu_note_start(reason, io, started, int_ms);
+    if (!reason || !strcmp(reason, "init_failed") ||
+        !strcmp(reason, "rst_not_low") || !strcmp(reason, "rst_held_low")) break;
+  }
+#else
+  reason = imu_boot_exchange(false, HAL_GetTick(), &io, &int_ms);
+#endif
+  char line[96];
+  int n;
+  if (reason) {
+    imu_boot_save(reason, HAL_GetTick(), NULL, 0U, true);
+    if (!strcmp(reason, "set_tx_fail")) {
+      n = snprintf(line, sizeof line, "IMU_GYRO,TX_FAIL=%u\r\n", (unsigned)io);
+    } else {
+      n = snprintf(line, sizeof line, "IMU_GYRO,ERROR,%s\r\n", reason);
+    }
+  } else {
+    n = snprintf(line, sizeof line, "IMU_GYRO,TX_OK\r\n");
+  }
+  if (n > 0 && (size_t)n < sizeof line) {
+    (void)HAL_UART_Transmit(&huart2, (uint8_t *)line, (uint16_t)n, 20U);
+  }
+  return reason;
+}
+
 #if TMR_ADC_BENCH_ENABLED
 
 static bool k1_emit_change(const k1_voltage_report_t *previous,
@@ -806,6 +1064,19 @@ static void link_diagnostics_process(void)
   const char *imu = "OFF";
 #endif
 
+#if TMR_K1_RUNTIME_ENABLED
+  /* Replay each startup record once for a late USB host, in spare slots only. */
+  static unsigned replay;
+  if (seq >= 30U && replay < imu_start_count && !used &&
+      now - last_diag < 1000U && now - last_enc_ms < 100U) {
+    char *note = imu_start_log[replay++];
+    if (HAL_UART_Transmit_IT(&huart2, (uint8_t *)note, (uint16_t)strlen(note)) != HAL_OK) {
+      ++link_usb_errors;
+    }
+    return;
+  }
+#endif
+
   int n;
   if (now - last_enc_ms >= 100U) {
     last_enc_ms = now;
@@ -897,166 +1168,13 @@ int main(void)
   MX_I2C1_Init();
   /* USER CODE BEGIN 2 */
 #if TMR_ADC_BENCH_ENABLED || TMR_GYRO_STREAM_ENABLED
-  char imu_line[96];
-  int imu_len;
-  static uint8_t boot_packet[276];
-  bool first_packet = true;
-  bool saw_int = false;
-  bool reset_seen = false;
-  bool init_seen = false;
-  bool active_gyro = false;
-  const char *wait_error = NULL;
-  size_t error_bytes = 0U;
-  bool reset_sent = false;
-  uint32_t wait_start = HAL_GetTick();
-
-  while (!(reset_seen && init_seen) && !active_gyro) {
-    uint32_t elapsed = HAL_GetTick() - wait_start;
-    bool pending = HAL_GPIO_ReadPin(IMU_INT_GPIO_Port, IMU_INT_Pin) == GPIO_PIN_RESET;
-    if (first_packet && elapsed >= 500U && (saw_int || !pending)) {
-      if (reset_sent) {
-        wait_error = saw_int ? "reset_advert_timeout" : "reset_int_timeout";
-        break;
-      }
-      if (saw_int || !TMR_GYRO_STREAM_ENABLED) {
-        wait_error = saw_int ? "first_packet_timeout" : "first_int_timeout";
-        break;
-      }
-
-      /* INT가 한 번도 없을 때만 채널 1로 BNO085 리셋을 한 번 요청한다. */
-      uint8_t request[] = {5U, 0U, 1U, 0U, 1U};
-      if (HAL_I2C_Master_Transmit(&hi2c1, 0x4BU << 1, request,
-                                  sizeof request, 100U) != HAL_OK) {
-        wait_error = "reset_tx_fail";
-        break;
-      }
-      reset_sent = true;
-      wait_start = HAL_GetTick();
-      imu_boot_save("reset_tx_ok", wait_start, request, sizeof request, false);
-      static uint8_t note[] = "IMU_RECOVERY,first_int_timeout,reset_tx_ok\r\n";
-      (void)HAL_UART_Transmit(&huart2, note, sizeof note - 1U, 20U);
-      continue;
-    }
-    if (elapsed >= 1000U) {
-      wait_error = "ready_timeout";
-      break;
-    }
-    if (!pending) {
-      HAL_Delay(1U);
-      continue;
-    }
-
-
-    /* 한 트랜잭션으로 읽고, 헤더 길이까지만 사용한다. */
-    saw_int = true;
-    HAL_StatusTypeDef status = HAL_I2C_Master_Receive(
-        &hi2c1, 0x4BU << 1, boot_packet, sizeof boot_packet, 100U);
-    uint32_t rx_ms = HAL_GetTick();
-    if (status != HAL_OK) {
-      wait_error = first_packet ? "first_read_fail" : "ready_read_fail";
-      break;
-    }
-    uint16_t length = imu_packet_length(boot_packet);
-    if (length == 0U || length == 4U) {
-      continue;
-    }
-    /* 기동 직후 앞부분이 없는 채널 3 조각은 표본으로 쓰지 않는다. */
-    if (TMR_GYRO_STREAM_ENABLED && first_packet && !reset_sent &&
-        length >= 5U && length <= sizeof boot_packet &&
-        boot_packet[2] == 3U && (boot_packet[1] & 0x80U) != 0U) {
-      imu_boot_save("skip_cont", rx_ms, boot_packet, 4U, false);
-      imu_len = snprintf(imu_line, sizeof imu_line,
-                         "IMU_SKIP,ch=3,len=%u,seq=%u\r\n",
-                         (unsigned)length, (unsigned)boot_packet[3]);
-      if (imu_len > 0 && (size_t)imu_len < sizeof imu_line) {
-        (void)HAL_UART_Transmit(&huart2, (uint8_t *)imu_line, (uint16_t)imu_len, 20U);
-      }
-      continue;
-    }
-    if (length < 5U || length > sizeof boot_packet || (boot_packet[1] & 0x80U)) {
-      error_bytes = 4U;
-      wait_error = "ready_packet_format";
-      break;
-    }
-    /* 리셋 뒤에는 이전 보고서를 건너뛰고 새 기동 광고부터 읽는다. */
-    if (reset_sent && first_packet && 
-        (boot_packet[2] != 0U || boot_packet[4] != 0U)) {
-        continue;
-      }
-    if (first_packet) {
-      imu_boot_save("first_rx", rx_ms, boot_packet, length, false);
-      imu_len = snprintf(imu_line, sizeof imu_line,
-                         "IMU_PKT,len=%u,ch=%u,seq=%u,data0=%02X\r\n",
-                         (unsigned)length, (unsigned)boot_packet[2],
-                         (unsigned)boot_packet[3], (unsigned)boot_packet[4]);
-      if (imu_len > 0 && (size_t)imu_len < sizeof imu_line) {
-        (void)HAL_UART_Transmit(&huart2, (uint8_t *)imu_line, (uint16_t)imu_len, 20U);
-      }
-    }
-
-    const char *event = "wait_rx";
-    if (boot_packet[2] == 0U && boot_packet[4] == 0U) {
-      /* 새 기동 광고를 경계로 이전 알림을 지운다. */
-      reset_seen = false;
-      init_seen = false;
-      event = "advert";
-    } else if (boot_packet[2] == 1U && length == 5U && boot_packet[4] == 0x01U) {
-      reset_seen = true;
-      event = "reset_ready";
-    } else if (boot_packet[2] == 2U && length >= 20U &&
-               boot_packet[4] == 0xF1U && boot_packet[6] == 0x84U &&
-               boot_packet[10] == 0x01U) {
-      if (boot_packet[9] != 0U) {
-        error_bytes = length;
-        wait_error = "init_failed";
-        break;
-      }
-      init_seen = true;
-      event = "init_ready";
-    } else if (first_packet && boot_packet[2] == 3U) {
-      /* MCU만 재시작했을 때, 이미 실행 중인 보정 자이로인지 확인한다. */
-      unsigned offset = 4U;
-      while (length - offset >= 5U &&
-             (boot_packet[offset] == 0xFBU || boot_packet[offset] == 0xFAU)) {
-        offset += 5U;
-      }
-      if (length - offset >= 10U && boot_packet[offset] == 0x02U) {
-        active_gyro = true;
-        event = "already_streaming";
-      }
-    }
-    imu_boot_save(event, rx_ms, boot_packet, length, false);
-    first_packet = false;
-  }
-
-  bool gyro_stream_enabled = false;
-  if (wait_error != NULL) {
-    imu_boot_save(wait_error, HAL_GetTick(), boot_packet, error_bytes, true);
-    imu_len = snprintf(imu_line, sizeof imu_line, "IMU_GYRO,ERROR,%s\r\n", wait_error);
-  } else {
-    uint8_t gyro_request[] = {
-        0x15, 0x00, 0x02, 0x00, 0xFD, 0x02, 0x00, 0x00, 0x00,
-        0xA0, 0x86, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
-    };
-    HAL_StatusTypeDef gyro_tx = HAL_I2C_Master_Transmit(
-        &hi2c1, 0x4BU << 1, gyro_request, sizeof gyro_request, 100U);
-    gyro_stream_enabled = (gyro_tx == HAL_OK);
-    imu_boot_save(gyro_stream_enabled ? "set_tx_ok" : "set_tx_fail", HAL_GetTick(),
-                  gyro_request, sizeof gyro_request, !gyro_stream_enabled);
-    if (gyro_stream_enabled) {
-      imu_len = snprintf(imu_line, sizeof imu_line, "IMU_GYRO,TX_OK\r\n");
-    } else {
-      imu_len = snprintf(imu_line, sizeof imu_line, "IMU_GYRO,TX_FAIL=%u\r\n",
-                         (unsigned)gyro_tx);
-    }
-  }
-  if (imu_len > 0 && (size_t)imu_len < sizeof imu_line) {
-    (void)HAL_UART_Transmit(&huart2, (uint8_t *)imu_line, (uint16_t)imu_len, 20U);
-  }
+  const char *wait_error = imu_start_gyro();
+  bool gyro_stream_enabled = wait_error == NULL;
   uint32_t gyro_last_report_ms = HAL_GetTick();
 #endif
 
 #if TMR_ADC_BENCH_ENABLED
+  char imu_line[96];
   uint32_t last_block = 0U;
   uint32_t last_ms = HAL_GetTick();
   const char *fault = NULL;

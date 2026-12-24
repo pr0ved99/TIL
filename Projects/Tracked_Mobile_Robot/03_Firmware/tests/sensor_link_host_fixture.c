@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
-typedef enum { HAL_OK, HAL_ERROR, HAL_BUSY } HAL_StatusTypeDef;
+typedef enum { HAL_OK, HAL_ERROR, HAL_BUSY, HAL_TIMEOUT } HAL_StatusTypeDef;
 typedef enum { GPIO_PIN_RESET, GPIO_PIN_SET } GPIO_PinState;
 typedef struct { void *Instance; uint32_t counter; } TIM_HandleTypeDef;
 typedef struct { int busy; uint32_t RxState, ErrorCode, mock_rx_drains; } UART_HandleTypeDef;
@@ -59,17 +59,35 @@ static char usb[8192], uart[16384], saved[256];
 static unsigned pending, tx_size, tx_done, reads;
 #define CASE(name) (strcmp(scenario, name) == 0)
 
+#if TMR_K1_RUNTIME_ENABLED
+#include "imu_c45/boot_hal.h"
+#endif
+
 uint32_t HAL_GetTick(void) { return ms; }
 void Error_Handler(void) { assert(0); }
-void HAL_Delay(uint32_t delay) { assert(!running); ms += delay; }
+void HAL_Delay(uint32_t delay)
+{
+    assert(!running);
+    ms += delay;
+    if (CASE("stop_pending")) bus_busy = 0;
+}
 GPIO_PinState HAL_GPIO_ReadPin(int port, int pin)
 {
     if (port == GPIOA && pin == GPIO_PIN_10) return mock_rx_low ? GPIO_PIN_RESET : GPIO_PIN_SET;
     if (pin == ESTOP_SENSE_Pin) return estop ? GPIO_PIN_SET : GPIO_PIN_RESET;
+#if TMR_K1_RUNTIME_ENABLED
+    if (!running && configured) return mock_boot_pin(port, pin);
+#endif
     assert(pin == IMU_INT_Pin);
     return no_packet ? GPIO_PIN_SET : GPIO_PIN_RESET;
 }
-void HAL_GPIO_WritePin(int port, int pin, GPIO_PinState level) { assert(level == GPIO_PIN_RESET); }
+void HAL_GPIO_WritePin(int port, int pin, GPIO_PinState level)
+{
+#if TMR_K1_RUNTIME_ENABLED
+    if (port == GPIOC && pin == GPIO_PIN_4) { mock_reset(level); return; }
+#endif
+    assert(level == GPIO_PIN_RESET);
+}
 HAL_StatusTypeDef HAL_TIM_PWM_Start(TIM_HandleTypeDef *t, int ch) { assert(0); return HAL_ERROR; }
 HAL_StatusTypeDef HAL_TIM_PWM_Stop(TIM_HandleTypeDef *t, int ch) { return HAL_OK; }
 HAL_StatusTypeDef HAL_TIM_Encoder_Start(TIM_HandleTypeDef *t, int ch)
@@ -78,12 +96,21 @@ HAL_StatusTypeDef HAL_UART_Receive_IT(UART_HandleTypeDef *u, uint8_t *p, unsigne
 {
     assert(u == &huart1 && count == 1);
     if (mock_arm_fail) return HAL_ERROR;
+    /* Align the original C-22 ADC timeline after the independent IMU startup. */
+    if (!running && !rx && CASE("replay")) assert(scanf("%u", &ms) == 1);
     u->ErrorCode = HAL_UART_ERROR_NONE;
     rx = p;
     return HAL_OK;
 }
 HAL_StatusTypeDef HAL_UART_Transmit(UART_HandleTypeDef *u, uint8_t *p, unsigned n, unsigned limit)
-{ assert(!running && u == &huart2); return HAL_OK; }
+{
+    assert(!running && u == &huart2);
+#if TMR_K1_RUNTIME_ENABLED
+    assert(strlen(notes) + n < sizeof notes);
+    strncat(notes, (const char *)p, n);
+#endif
+    return HAL_OK;
+}
 void HAL_UART_TxCpltCallback(UART_HandleTypeDef *u);
 HAL_StatusTypeDef HAL_UART_Transmit_IT(UART_HandleTypeDef *u, const uint8_t *p, unsigned n)
 {
@@ -115,12 +142,28 @@ HAL_StatusTypeDef HAL_I2C_Master_Receive(I2C_HandleTypeDef *i, unsigned addr,
 {
     assert(!running && n == 276 && addr == 0x96);
     if (CASE("boot_fail")) return HAL_ERROR;
+#if TMR_K1_RUNTIME_ENABLED
+    if (pulses) return mock_boot_receive(i, p);
+#endif
     p[0] = 14; p[2] = 3; p[4] = 2;
     return HAL_OK;
 }
 HAL_StatusTypeDef HAL_I2C_Master_Transmit(I2C_HandleTypeDef *i, unsigned addr,
                                           uint8_t *p, unsigned n, unsigned limit)
-{ assert(!running && addr == 0x96 && n == 21 && p[5] == 2); return HAL_OK; }
+{
+    assert(!running && addr == 0x96 && n == 21 && p[5] == 2);
+#if TMR_K1_RUNTIME_ENABLED
+    const uint8_t request[21] = {21,0,2,0,0xfd,2,0,0,0,0xa0,0x86,1};
+    assert(!memcmp(p, request, n));
+    ++feature_writes;
+    if (CASE("stop_busy") || CASE("stop_pending")) bus_busy = 1;
+    if (CASE("tx_fail") || (CASE("tx_retry") && pulses == 1)) {
+        i->error = 4;
+        return HAL_ERROR;
+    }
+#endif
+    return HAL_OK;
+}
 HAL_StatusTypeDef HAL_I2C_Master_Receive_IT(I2C_HandleTypeDef *i, unsigned addr,
                                             uint8_t *p, unsigned n)
 {
@@ -194,9 +237,6 @@ int main(int argc, char **argv)
     assert(argc == 2);
     scenario = argv[1];
     ms = CASE("wrap") ? UINT32_MAX - 1U : 100U;
-#if TMR_K1_RUNTIME_ENABLED
-    if (CASE("replay")) assert(scanf("%u", &ms) == 1);
-#endif
     estop = CASE("estop");
     #include "start.inc"
     assert(rx != NULL);
