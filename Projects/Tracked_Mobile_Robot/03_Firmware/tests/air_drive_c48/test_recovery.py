@@ -209,3 +209,41 @@ def test_idle_voltage_gate_and_estop_before_rail_decay(driver, next_bridge, tmp_
             assert text == expected, (t, view, text)
         assert messages[0] == locked and messages[19] == matched
         assert all(text == locked for text in messages[20:])
+
+
+def test_c52_release_after_boot_then_restart_under_high_rails(driver, bridge, tmp_path):
+    """Host only. MATCH with a latched stop and RESTART with a disarmed MCU both block."""
+    views = []
+    with process(bridge) as esp:
+        # Begin at the ESP boot for which the STM still sampled S0 active.
+        with process(driver) as stm:
+            stm(1, "!")
+            handshake(stm, esp, 0)
+            for t in range(100, 2100, 100):
+                if t == 900:
+                    stm(t-50, "~")
+                rows = sample(stm, esp, t, t+550, "J" if t < 1300 else "H")
+                if t in (800, 1200, 2000):
+                    assert esp(t+560, "=") == ["MATCH 11 99"]
+                    reason = "ESTOP_ACTIVE" if t == 800 else "ESTOP_LATCHED"
+                    assert any("state=FAULT" in line and reason in line for line in rows)
+                    views.append(old.snapshot(esp, t+561))
+        with process(driver) as restarted:
+            restarted(1, "~")
+            for t in range(100, 1100, 100):
+                rows = sample(restarted, esp, t, t+2600, "H2")
+            assert any("state=DISARMED" in line for line in rows)
+            assert esp(3610, "~") == ["RESTART"]
+            views.append(old.snapshot(esp, 3611))
+            assert esp(3612, select()) == ["WS 0"]
+            check_off(restarted)
+
+    assert all(not (v.get("k44") or v.get("wait44") or v["owner"]) for v in views)
+    with old.c25.Chrome(tmp_path) as chrome:
+        chrome.page(offline_page(bridge))
+        assert chrome.evaluate("peer.onopen();sent.pop()") == "HELLO"
+        assert chrome.evaluate(json.dumps(views) + """.every(x => {
+            clock+=100; feed(x);
+            return arm.disabled && !sent.length &&
+                result.textContent === '준비 잠금 · 전압과 통신 확인 중';
+        })""")
