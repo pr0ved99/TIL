@@ -120,6 +120,39 @@ def test_esp_reset_alone_cannot_clear_stm_latch(driver, bridge, next_bridge):
             check_off(stm)
 
 
+def test_no_reset_keeps_estop_latched_through_relay_cycle(driver, bridge, tmp_path):
+    """C-50. Closing K1 after releasing S0 must not offer a trial without a reset."""
+    views = []
+    with process(driver) as stm, process(bridge) as esp:
+        original_pair(stm, esp)  # Locked at boot, J7 high, then S0 released.
+        for t in range(1100, 4100, 100):
+            if t == 2300:
+                stm(t - 50, "!")  # Re-lock S0 while J8 still reads high.
+                check_off(stm)
+            rails = "H" if t < 2900 else "J" if t < 3500 else "L"
+            rows = sample(stm, esp, t, t + 550, rails)
+            view = old.snapshot(esp, t + 561)
+            assert view["phase"] == "WAIT"
+            assert not (view.get("k44") or view.get("wait44"))
+            assert not any(view[k] for k in ("owner", "ticket", "sel", "left", "right"))
+            views.append([t, view])
+            if t in (2200, 2800, 3400, 4000):
+                expected = {"H": "BOTH_HIGH", "J": "J7_ONLY", "L": "BOTH_LOW"}[rails]
+                reason = "ESTOP_LATCHED" if t == 2200 else "ESTOP_ACTIVE"
+                assert any("state=" + expected in row for row in rows)
+                assert any(reason in row for row in rows)
+                assert esp(t + 562, "=") == ["MATCH 11 99"]
+
+    with old.c25.Chrome(tmp_path) as chrome:
+        chrome.page(offline_page(bridge))
+        assert chrome.evaluate("peer.onopen();sent.pop()") == "HELLO"
+        assert chrome.evaluate(json.dumps(views) + """.every(([t, x]) => {
+            clock=t+561;feed(x);
+            return arm.disabled && !air.checked && !side.value && !sent.length
+                && result.textContent === '준비 잠금 · 전압과 통신 확인 중';
+        })""")
+
+
 def test_idle_voltage_gate_and_estop_before_rail_decay(driver, next_bridge, tmp_path):
     """C-49c. S0 must revoke a fresh offer even before J8 discharges."""
     with process(driver) as stm, process(next_bridge) as esp:
