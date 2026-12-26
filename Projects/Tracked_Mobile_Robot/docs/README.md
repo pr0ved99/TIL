@@ -1,8 +1,12 @@
 # 분야별 문서 색인
 
+## 12/26 · K1 전환과 준비 잠금 확인
+
+[C-49c 실측](../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md) · [재생](../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/monitor.html) · [다음 작업](handoff/NEXT_SESSION_START_PROMPT.md)
+
 ## 12/24 · 센서 장착부터 재기동 확인까지
 
-[검증 65](verification/65_RevA3_C49_2026-12-24_ko.md)에서 채널별 측정값과 미결을 본다. [실물 기록](progress/2026-12-24_progress.md) · [C-49b 재생](../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/monitor.html) · [12/26 실물 재개 계획](plans/2026-12-24_TMR_Dec24_27_Plan_ko.md) · [다음 작업](handoff/NEXT_SESSION_START_PROMPT.md)
+[검증 65](verification/65_RevA3_C49_2026-12-24_ko.md)에서 채널별 측정값과 미결을 본다. [실물 기록](progress/2026-12-24_progress.md) · [C-49b 재생](../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/monitor.html)
 
 ## 12/23 · 1호 조립에서 전류 센서 확인까지
 

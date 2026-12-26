@@ -1,12 +1,12 @@
 # Tracked Mobile Robot
 
-## 12/26 · 1호 실물 검증 재개 계획
+## 12/26 · 1호 K1 전환과 준비 잠금 확인
 
-전류와 온도 센서를 좌우 모터에 배치했다. K1 앞뒤 전압까지 6개 입력이 반응했고, 전단만 높은 상태에서 두 보드가 다시 연결됐다. 마지막 실측 때 모터 B+선은 분리·절연 상태였다. C-48 설치 후 새 모터 구동과 과전류·과열 보호는 검증하지 않았다.
+[C-49c 실측](assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md)에서 모터 전원선을 분리한 채 K1 전환, S0 재잠금, 준비 버튼 비활성, 양쪽 저전압 복귀를 확인했다. 상태 2,280건 모두 좌우 PWM 0이다. [재생 화면](assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/monitor.html) · [이틀 계획](docs/plans/2026-12-24_TMR_Dec24_27_Plan_ko.md)
 
-**12/26부터 로봇 사용 가능.** [이틀 계획](docs/plans/2026-12-24_TMR_Dec24_27_Plan_ko.md)에 따라 모터 전원선을 분리한 채 C-49c를 먼저 확인한다. 마지막 실측은 C-49b다. C-49c의 K1 전환과 S0 재잠금 표시는 PC에서만 확인했다.
+모터 B+선 분리·절연을 유지하고 전원 복원 전 점검부터 진행한다. C-48 설치 후 실제 모터 구동은 미실시다. 현재 과전류·과열 자동 차단은 없다.
 
-[검증 65 · 수치와 한계](docs/verification/65_RevA3_C49_2026-12-24_ko.md) · [실측 재생](assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/monitor.html) · [다음 작업](docs/handoff/NEXT_SESSION_START_PROMPT.md) · [간트 차트](docs/plans/2026-11-27_TMR_Project_Gantt_ko.md)
+[검증 65 · 수치와 한계](docs/verification/65_RevA3_C49_2026-12-24_ko.md) · [C-49b 재생](assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/monitor.html) · [다음 작업](docs/handoff/NEXT_SESSION_START_PROMPT.md) · [간트 차트](docs/plans/2026-11-27_TMR_Project_Gantt_ko.md)
 
 ## 12/23 · RevA.3 1호 조립과 직류 부하 비교까지 완료
 

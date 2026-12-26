@@ -1,8 +1,8 @@
 # Handoff Notes
 
-## 12/26 · 1호 실물 검증 재개 계획
+## 12/26 · C-49c 실측 완료
 
-[재개점](NEXT_SESSION_START_PROMPT.md)은 모터 전원선을 분리한 C-49c다. [이틀 계획](../plans/2026-12-24_TMR_Dec24_27_Plan_ko.md) · [설치판과 실측 한계](../verification/65_RevA3_C49_2026-12-24_ko.md) · [변경 이력](CURRENT_SESSION_CONTEXT.md) · [운용 범위](CURRENT_MVP_OPERATION_RUNBOOK_ko.md)
+[재개점](NEXT_SESSION_START_PROMPT.md)은 [C-49c](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md) 이후 모터 전원 복원 전 점검이다. [이틀 계획](../plans/2026-12-24_TMR_Dec24_27_Plan_ko.md) · [설치판과 실측 한계](../verification/65_RevA3_C49_2026-12-24_ko.md) · [변경 이력](CURRENT_SESSION_CONTEXT.md) · [운용 범위](CURRENT_MVP_OPERATION_RUNBOOK_ko.md)
 
 ## 12/23 · C-31 전류 센서 비교 종료
 

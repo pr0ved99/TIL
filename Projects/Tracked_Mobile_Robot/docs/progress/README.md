@@ -1,10 +1,10 @@
 # 진행 기록
 
-## 12/26 · 로봇 사용 가능 일정 변경
+## 12/26 · C-49c 실측 완료
 
-[26일 진행 기록](2026-12-26_progress.md) · [실물 우선 계획](../plans/2026-12-24_TMR_Dec24_27_Plan_ko.md)에서 C-49c와 공중 단측 시험 조건을 구분한다.
+[26일 진행 기록](2026-12-26_progress.md) · [K1 전환과 준비 잠금](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md) · [재생 화면](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/monitor.html) · [다음 조건](../plans/2026-12-24_TMR_Dec24_27_Plan_ko.md)
 
-## 12/25 · RevA.3 조립·검사 자료
+## 12/25 ·## 12/25 · RevA.3 조립·검사 자료
 
 [안내서 8개와 보관 위치](2026-12-25_progress.md)에서 부품 방향, 측정점, 보호기판과 K1 검사표를 연다.
 

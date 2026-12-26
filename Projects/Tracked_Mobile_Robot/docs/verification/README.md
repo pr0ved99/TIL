@@ -1,10 +1,14 @@
 # Verification Documentation
 
+## 12/26 · C-49c 모터 전원 분리 실측
+
+[원본과 판정](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md) · [구간별 재생](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/monitor.html). K1 전환과 S0 재잠금 표시, 무선택 시 준비 버튼 비활성 및 양쪽 저전압 복귀를 확인했다. 실부하와 정지 거리는 미검증이다.
+
 ## 12/24 · 검증 61~65 · 센서와 시험 조건
 
 [61 동시 기록](61_Sensor_Drive_C38_2026-12-24_ko.md) · [62 공중 시험 조건](62_Air_Sensor_C40_2026-12-24_ko.md) · [63 조작권](63_Air_Owner_C42_2026-12-24_ko.md) · [64 정지 회신](64_Air_Link_C43_2026-12-24_ko.md) · [65 1호 실측과 PC 판정](65_RevA3_C49_2026-12-24_ko.md)
 
-C-49b까지 모터 B+선을 분리한 실측이다. C-49c는 PC에서만 검사했다.
+12/24 당시 C-49b까지 실측했고 C-49c는 PC에서만 검사했다.
 
 ## 12/23 · 검증 60 · RevA.3 1호와 외부 직류 부하
 

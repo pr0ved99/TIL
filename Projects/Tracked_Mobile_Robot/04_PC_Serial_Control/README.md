@@ -1,6 +1,6 @@
 # PC Serial Control
 
-**12/26 · 실측 준비**　[C-49b 모니터](../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/monitor.html)에서 양쪽 재기동을 구간별로 보고 [원본 검사](../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/verify.py)로 USB와 HTTP를 대조한다. [C-49c](../docs/verification/65_RevA3_C49_2026-12-24_ko.md)는 실물 파일이 없다. 12/26부터 기존 모니터로 C-49c를 새로 수집할 계획이다.
+**12/26 · [C-49c 실측](../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md)**　[시점별 재생](../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/monitor.html)에서 전압 전환과 S0 잠금 신호를 확인한다. HTTP에 포함된 전압 2,277건과 자이로 2,276건은 모두 USB와 일치했다. 재기동과 USB 분리 때 잘린 진단 줄 두 곳은 원본에 보존했다.
 
 **12/24 · [C-46 읽기 전용 센서 모니터](docs/07_C46_Sensor_Monitor_ko.md)**　STM32 USB와 ESP32 상태를 한 화면에서 확인하고 기록을 재생한다.
 
