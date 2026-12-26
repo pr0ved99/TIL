@@ -1,6 +1,6 @@
 # C-55 · 공중 전진 준비 중 ADC 갱신과 중단 사유
 
-**STM32 소스 반영과 사용자 Debug 빌드 대조를 마쳤다.** [빌드 근거](../../../assets/logs/pcb_design/2026-12-22_first_board/air_adc_c55/build.json)에서 컴파일 옵션, 두 오브젝트와 ELF의 SHA-256, 확인한 함수와 호출 관계를 볼 수 있다. 실물의 설치 여부와 구동 결과는 이 빌드 기록으로 판정하지 않는다. C-54 이후 구동 재시험은 보류한다.
+**STM32 소스 반영과 사용자 Debug 빌드 대조를 마쳤다.** [빌드 근거](../../../assets/logs/pcb_design/2026-12-22_first_board/air_adc_c55/build.json)에서 컴파일 옵션, 두 오브젝트와 ELF의 SHA-256, 확인한 함수와 호출 관계를 볼 수 있다. [사용자 Run 이후 USB 기록](../../../assets/logs/pcb_design/2026-12-22_first_board/air_adc_c55/README.md)에서 새 기동과 ADC 1,021쌍을 확인했다. ESP32는 기존 기동을 유지해 대조 상태가 `RESTART`였다. C-54 이후 구동 재시험은 보류한다.
 
 ## 어떤 증상을 고쳤나
 
