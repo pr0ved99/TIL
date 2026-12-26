@@ -1,0 +1,8 @@
+{
+  "local_time": "2026-12-27T02:32:48.482+09:00",
+  "preceding_boot_id": 1629387657,
+  "bytes": 15156,
+  "response_sha256": "dac8fd6838adbf559f8f9ba0ee57e96d4d226c8967c3ee7a3d0b92f26158e728",
+  "expected_sha256": "dac8fd6838adbf559f8f9ba0ee57e96d4d226c8967c3ee7a3d0b92f26158e728",
+  "match": true
+}
