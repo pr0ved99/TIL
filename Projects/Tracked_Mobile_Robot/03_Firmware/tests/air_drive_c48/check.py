@@ -38,8 +38,15 @@ TESTS = [
 ]
 
 
-def check_guide():
-    doc = (HERE/"README.md").read_text()
+def check_guide(folder=HERE, base=BASE, paths=FILES, new=NEW, revision="950eb31a", label="C-48"):
+    """C-48 is archived at the pre-C-55 revision. Check the new guide against disk."""
+    def source(path, ref):
+        if ref is None:
+            return (FW/path).read_text()
+        return subprocess.check_output(["git", "show", ref+":./"+path], cwd=FW, text=True)
+
+    doc = (folder/"README.md").read_text()
+    target = {path: source(path, revision) for path in paths}
     sections = re.split(r"^## \d+\. ", doc, flags=re.M)[1:]
     assert sections and len(sections) == doc.count("```c\n")
     files = {}
@@ -51,30 +58,35 @@ def check_guide():
         path, a, b, c, d = re.search(
             r"\]\(\.\./\.\./([^#]+)#L(\d+)-L(\d+)\).*?기준 (\d+)~(\d+)행", explanation, re.S).groups()
         a, b, c, d = map(int, (a, b, c, d))
-        assert path in FILES and 1 <= c <= d < limit.get(path, 100000) and 1 <= a <= b
+        assert path in paths and 1 <= c <= d < limit.get(path, 100000) and 1 <= a <= b
         limit[path] = c
         if path not in files:
-            files[path] = [""] if path in NEW else subprocess.check_output(
-                ["git", "show", BASE+":./"+path], cwd=FW, text=True).splitlines(True)
+            files[path] = [""] if path in new else source(path, base).splitlines(True)
         assert len(files[path]) >= d
         files[path][c-1:d] = [block]
-        assert "".join((FW/path).read_text().splitlines(True)[a-1:b]) == block, path
-    assert set(files) == FILES
+        assert "".join(target[path].splitlines(True)[a-1:b]) == block, path
+    assert set(files) == paths
     for path, lines in files.items():
-        assert "".join(lines) == (FW/path).read_text(), path
+        assert "".join(lines) == target[path], path
     for path in re.findall(r"\]\(([^#)]+)", doc):
-        assert (HERE/path).is_file(), path
-    print(f"{len(sections)} C-48 blocks verified against {BASE} and {len(files)} saved files", flush=True)
+        assert (folder/path).is_file(), path
+    print(f"{len(sections)} {label} blocks verified against {base} and {len(files)} files ({revision or 'working tree'})", flush=True)
 
 
-if __name__ == "__main__":
+def main(current=None):
     if not __debug__:
         sys.exit("Run without -O")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--guide-only", action="store_true")
     args = parser.parse_args()
     check_guide()
+    if current:
+        current()
     if not args.guide_only:
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
         sys.exit(subprocess.call([sys.executable, "-B", "-m", "pytest", "-q", "-p",
                                   "no:cacheprovider", "--tb=short", *TESTS], cwd=FW/"tests", env=env))
+
+
+if __name__ == "__main__":
+    main()

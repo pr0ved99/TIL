@@ -18,7 +18,8 @@ from k1_voltage import INPUT_MAX, LOW_EXIT, PERIOD_MS, UINT32_MAX
 GYRO = re.compile(rb"IMU_GYRO,rx_ms=(\d{1,10}),seq=(\d{1,3}),x_mrad_s=(-?\d{1,6}),"
                   rb"y_mrad_s=(-?\d{1,6}),z_mrad_s=(-?\d{1,6})\r\n")
 AIR48 = re.compile(rb"AIR48,base=(\d{1,10}),tag=(MXULF090050143|MXURF090050167),phase=([1-7]),"
-                   rb"on=(\d{1,10}),off=(\d{1,10}),end=(\d{1,10}),reason=([a-z_]{1,24})\r\n")
+                   rb"on=(\d{1,10}),off=(\d{1,10}),end=(\d{1,10}),reason=([a-z_]{1,24})"
+                   rb"(?:,pub=(\d{1,10}),dma=(\d{1,10}),ndtr=(\d{1,10}),sync=(\d{1,10}))?\r\n")
 TABLE = load_ntc_table()
 TEMPLATE = Path(__file__).with_name("monitor_c46.html")
 BASELINE_BLOCKS = 100  # C-31 uses a 10-second no-current interval per channel and boot.
@@ -26,7 +27,7 @@ COLUMNS = ("pc_time boot seq ms k1 j7_v j8_v j3_v j4_v zero3_v zero4_v j3_delta_
            "temp_ms j5_c j6_c imu gyro_ms gyro_seq gyro_age_ms x_dps y_dps z_dps "
            "esp_boot pair mode drive state reason tel_ms tel_age_ms left_pwm_permille right_pwm_permille "
            "left_cps right_cps left_count right_count last_seq drop err irq waits lost usb_err issues "
-           "air_base air_tag air_phase air_on air_off air_end air_reason").split()
+           "air_base air_tag air_phase air_on air_off air_end air_reason air_pub air_dma air_ndtr air_sync").split()
 
 
 def elapsed(now, old):
@@ -134,8 +135,13 @@ class Monitor:
                 require(m and self.air_end is None, "AIR48 event")
                 base, phase, on, off, end = (int(m[i]) for i in (1, 3, 4, 5, 6))
                 require(base and max(base, on, off, end) <= UINT32_MAX, "AIR48 range")
-                self.air_end = dict(air_base=base, air_tag=m[2].decode(), air_phase=phase,
-                                    air_on=on, air_off=off, air_end=end, air_reason=m[7].decode())
+                event = dict(air_base=base, air_tag=m[2].decode(), air_phase=phase,
+                             air_on=on, air_off=off, air_end=end, air_reason=m[7].decode())
+                if m[8] is not None:
+                    pub, dma, ndtr, sync = map(int, m.groups()[7:])
+                    require(max(pub, dma, ndtr, sync) <= UINT32_MAX, "AIR48 ADC range")
+                    event.update(air_pub=pub, air_dma=dma, air_ndtr=ndtr, air_sync=sync)
+                self.air_end = event
             elif tag == b"CURRENT_ADC":
                 if self.pending is not None:
                     self.fail("missing K1")

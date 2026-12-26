@@ -216,6 +216,7 @@ def test_air48_signal_is_not_permission_or_automatic_zero():
     rows = stream(m, RAW[:310])
     assert any(r.get("mode") == "AIR048" for r in rows)
     assert rows[-1]["air_reason"] == "reverse"
+    assert "air_sync" not in rows[-1]
     assert not m.reference
     msg["pair41"]["drive"] = False
     m.status(msg)
@@ -251,3 +252,34 @@ def test_c52_separate_pair_and_stm_latch(tmp_path, monkeypatch):
         assert ("구동 차단" in views[n][2]) == (n < 4)
     assert "MATCH" not in views[5][0] and "미확인" in views[5][1]
     assert "구동 허용" not in str(views)
+
+
+C55_EVENT = b"AIR48,base=72,tag=MXULF090050143,phase=2,on=0,off=0,end=4,reason=dma_pending"
+
+
+@pytest.mark.parametrize("suffix", [
+    b",pub=12,dma=12", b",pub=0,dma=1,ndtr=1400,sync=4294967296",
+    b",pub=-1,dma=1,ndtr=0,sync=0", b",dma=2,pub=3,ndtr=100,sync=1",
+])
+def test_c55_bad_event(suffix):
+    m = mon.Monitor()
+    m.usb(AT, C55_EVENT + suffix + b"\r\n")
+    assert m.air_end is None and m.issues == 1
+
+
+def test_c55_adc_snapshot(tmp_path, monkeypatch):
+    m = mon.Monitor()
+    m.usb(AT, C55_EVENT + b",pub=3,dma=3,ndtr=2800,sync=0\r\n")
+    row = stream(m, RAW[:310])[-1]
+    assert row["air_reason"] == "dma_pending"
+    fields = ("air_pub", "air_dma", "air_ndtr", "air_sync")
+    assert [row[key] for key in fields] == [3, 3, 2800, 0]
+    assert set(fields) <= set(mon.COLUMNS)
+    monkeypatch.syspath_prepend(str(PC.parent / "03_Firmware/tests"))
+    from esp_duty_browser_candidate.browser import Chrome
+    with Chrome(tmp_path) as chrome:
+        chrome.page(mon.page([row]))
+        assert "dma_pending" in chrome.evaluate('$("drive").textContent')
+        assert "ADC 반영 3 · DMA 완료 3 · NDTR 2800 · 갱신 확인 0회" in chrome.evaluate('$("link").textContent')
+    m.reset()
+    assert not m.air_end

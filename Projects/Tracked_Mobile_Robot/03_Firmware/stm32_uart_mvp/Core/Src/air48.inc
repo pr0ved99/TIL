@@ -13,6 +13,9 @@ static struct {
     const char *reason;
     uint32_t end_ms;
     unsigned end_phase;
+    air48_adc_t end_adc;
+    uint32_t syncs, wait_seq;
+    bool waiting_irq;
 } air48;
 
 void air48_encoder_time(uint32_t ms, uint32_t left_ms, uint32_t right_ms)
@@ -28,6 +31,7 @@ void air48_trip(const char *reason)
     motor_output_stop_all();
     air48.end_ms = HAL_GetTick();
     air48.end_phase = air48.phase;
+    air48.end_adc = air48_adc_snapshot();
     if (air48.phase == A48_RUN) air48.off = air48.end_ms;
     air48.reason = reason;
     air48.log_pending = true;
@@ -48,10 +52,13 @@ int air48_log(char *dst, unsigned size)
     if (!air48.log_pending) return 0;
     air48.log_pending = false;
     return snprintf(dst, size,
-        "AIR48,base=%lu,tag=%s,phase=%u,on=%lu,off=%lu,end=%lu,reason=%s\r\n",
+        "AIR48,base=%lu,tag=%s,phase=%u,on=%lu,off=%lu,end=%lu,reason=%s,"
+        "pub=%lu,dma=%lu,ndtr=%lu,sync=%lu\r\n",
         (unsigned long)dry44.id.base, dry44.id.tag, air48.end_phase,
         (unsigned long)air48.on, (unsigned long)air48.off,
-        (unsigned long)air48.end_ms, air48.reason);
+        (unsigned long)air48.end_ms, air48.reason,
+        (unsigned long)air48.end_adc.published, (unsigned long)air48.end_adc.completed,
+        (unsigned long)air48.end_adc.remaining, (unsigned long)air48.syncs);
 }
 
 void air48_preempt(void)
@@ -79,9 +86,7 @@ static void link44_end(void)
     pair41_clear();
 }
 
-/* Never refresh a late lease. New blocks must follow the same 100 ms cadence
- * as the raw acquisition. Repeated polls of one block do not renew its age. */
-static const char *air48_guard(uint32_t now)
+static const char *air48_input_fault(uint32_t now)
 {
     const bool active = dry44.active, armed = active && air48.phase >= A48_ARM;
     if (estop_enforce_latch()) return "estop";
@@ -93,9 +98,38 @@ static const char *air48_guard(uint32_t now)
         ring_buffer_dropped(&s_rx_rb) != dry44.drops))) return "uart";
     if (active && now - dry44.stamp >= LINK44_LEASE) return "lease";
     if (active && now - air48.poll > 20U) return "poll_gap";
+    if (!air48_high) return "voltage";
+    if (now - air48_ms >= 300U) return "adc_age";
+    return NULL;
+}
+
+/* Never refresh a late lease. New blocks must follow the same 100 ms cadence
+ * as the raw acquisition. Repeated polls of one block do not renew its age. */
+static const char *air48_guard(uint32_t *clock, bool tx_only)
+{
+    uint32_t now = *clock;
+    const bool active = dry44.active, armed = active && air48.phase >= A48_ARM;
+    const char *input = air48_input_fault(now);
+    if (input) return input;
+    const uint32_t before = air48_seq;
     uint32_t usb;
-    if (!air48_high || now - air48_ms >= 300U ||
-        !air48_capture(now, air48_seq, &usb)) return "sensors";
+    const char *fault = air48_capture(before, &usb);
+    /* A nested K1 failure has already stopped PWM and cleared the session.
+     * Never continue a request or replace the original reason after that. */
+    if (active && !dry44.active) return air48.reason;
+    now = HAL_GetTick();
+    *clock = now;
+    input = air48_input_fault(now);
+    if (input) return input;
+    const bool pending = fault && !strcmp(fault, "dma_pending");
+    if (fault && !pending) return fault;
+    if (air48.waiting_irq && air48_seq - air48.wait_seq != 1U) return "dma_pending";
+    if (active && (before != air48_seq || air48.waiting_irq)) ++air48.syncs;
+    air48.waiting_irq = false;
+    /* One TX check at the expected edge, only before PWM. Requests, first
+     * writes and running output all require an already validated block. */
+    if (pending && (!tx_only || !active || air48.phase >= A48_RUN ||
+                    dry44.pending || now - air48_ms != 100U)) return "dma_pending";
     if (active && usb != air48.usb) return "usb_loss";
     air48.usb = usb;
     const encoder_sample_t e = s_encoder_sample;
@@ -125,6 +159,11 @@ static const char *air48_guard(uint32_t now)
     if (cps >= MOTOR_BENCH_MAX_CPS) return "speed";
     if ((uint64_t)count - (uint64_t)(left ? dry44.left : dry44.right) >=
         motor_bench_limit(air48.plan)) return "distance";
+    if (pending) {
+        air48.waiting_irq = true;
+        air48.wait_seq = air48_seq;
+        return NULL;  /* no refresh of poll, sample, lease or output */
+    }
     if (air48.phase == A48_RUN) {
         if (air48.good >= 2U && !cps) return "stalled";
         if (now - air48.on >= 500U && air48.good < 2U) return "no_start";
@@ -158,7 +197,7 @@ static const char *air48_guard(uint32_t now)
 static void link44_poll(uint32_t now)
 {
     if (!dry44.active) return;
-    const char *why = air48_guard(now);
+    const char *why = air48_guard(&now, true);
     if (why) {
         air48_trip(why);
         return;
@@ -181,8 +220,12 @@ static void air48_start(void)
         air48_trip("first_keep");
         return;
     }
-    const char *why = air48_guard(now);
+    const char *why = air48_guard(&now, false);
     if (why) { air48_trip(why); return; }
+    if (now - dry44.stamp >= 220U || ring_buffer_available(&s_rx_rb)) {
+        air48_trip("first_keep");
+        return;
+    }
     bool left = air48.plan.side == 1U;
     int pm = (int)air48.plan.value;
     air48.on = now;
@@ -199,7 +242,7 @@ static void air48_start(void)
 static void link44_request(const char *line, size_t len, uint32_t now)
 {
     const sensor41_t *m = &pair41.msg;
-    const char *why = air48_guard(now);
+    const char *why = air48_guard(&now, false);
     if (why) { air48_trip(why); return; }
     if (dry44.pending || (dry44.active && air48.phase == A48_DONE)) goto reject;
     if (!dry44.active) {

@@ -4,6 +4,19 @@
 
 [시간과 단위 처리](../tools/monitor_c46.py) · [수신기](../tools/monitor_capture.py) · [표시 화면](../tools/monitor_c46.html) · [회귀 검사](../tests/test_monitor_c46.py)
 
+## C-55에서 공중 시험 종료 사유 읽기
+
+[STM32 C-55 변경과 판정 기준](../../03_Firmware/tests/air_adc_c55/README.md)은 기존 `AIR48` 종료 행에 네 숫자를 추가한다. `STM 종료`에 표시한 사유는 STM32가 처음 시험을 끝낸 이유다. 브라우저의 후속 메시지는 다를 수 있다. [C-54](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c54/README.md)는 STM32가 `sensors`로 중단된 뒤 브라우저에서 `new_offer`가 보인 사례다.
+
+| 화면 | CSV | 의미 |
+|---|---|---|
+| ADC 반영 | `air_pub` | 마지막으로 처리 완료한 ADC 순번 |
+| DMA 완료 | `air_dma` | 완료 인터럽트 누계 |
+| NDTR | `air_ndtr` | DMA 전송 잔여량 |
+| 갱신 확인 | `air_sync` | 검사 안에서 새 블록을 처리했거나 직전 보류를 해소한 횟수 |
+
+기존 종료 행은 네 칸을 비워 둔다. 네 필드 중 일부만 남거나 정수 범위를 넘으면 오류로 기록한다. 화면과 CSV에는 같은 기동에서 종료 시각 이후에 읽힌 유효한 표본부터 표시한다. 후속 표본이 없으면 USB 원본의 `AIR48` 행을 확인한다. 정지 후 읽은 값만으로 중단 직전의 인터럽트 순서를 단정할 수 없다.
+
 ## C-48에서 보드 대조와 STM32 상태 읽기
 
 C-52부터 PC 화면 상단에 두 값을 따로 표시한다. ESP32에 설치된 C-48 화면은 여러 조건을 ‘전압과 통신 확인 중’ 한 문구로 표시한다.
@@ -32,7 +45,7 @@ printf '%s\n' "$folder/monitor.html" "$folder/monitor.csv"
 
 ## 실시간 수신
 
-현재 범위는 **센서 전용 펌웨어와 모터 B+선을 분리·절연한 정지 시험**이다. [C-45 당시 배선과 수정](../../03_Firmware/tests/imu_c45/README.md)을 따른다. 두 보드는 USB 전원만 사용한다. 배터리·알람·차체 외부 전원·#1의 두 플러그를 분리하고 S0 잠금·S1 OFF·정지를 유지한다. 이 프로그램을 실행하는 것만으로 외부 전원을 사용할 수 있는지 판단할 수 없다.
+아래 실행 예시는 **C-46 당시 센서 전용 펌웨어와 모터 B+선을 분리·절연한 정지 시험**에 한정한다. C-50부터 B+선을 체결했으므로 현재 배선과 작업 단계는 [인수인계](../../docs/handoff/CURRENT_SESSION_CONTEXT.md)에서 확인한다. [C-45 당시 배선과 수정](../../03_Firmware/tests/imu_c45/README.md)을 따른다. 두 보드는 USB 전원만 사용한다. 배터리·알람·차체 외부 전원·#1의 두 플러그를 분리하고 S0 잠금·S1 OFF·정지를 유지한다. 이 프로그램을 실행하는 것만으로 외부 전원을 사용할 수 있는지 판단할 수 없다.
 
 ```bash
 python3 -B 04_PC_Serial_Control/tools/monitor_c46.py --live --isolated /tmp/tmr-c46-$(date +%Y%m%d-%H%M%S)

@@ -19,11 +19,24 @@ int main(void)
         int pos;
         assert(sscanf(buf, "%u %n", &ms, &pos) == 1);
         char *op = buf + pos;
+        if (*op == '?') {
+            char line[256];
+            int n = air48_log(line, sizeof line);
+            assert(n > 0 && (size_t)n < sizeof line && !air48_log(line, sizeof line));
+            fputs(line, stdout);
+            puts("END log");
+            fflush(stdout);
+            continue;
+        }
         if (*op == '!') estop = 1;
         if (*op == '~') estop = 0;
         if (*op == 'u') ++link_usb_errors;
         if (*op == 'e') ++s_error_count;
         if (*op == 'd') ++s_adc_dma_completed_blocks;
+        if (*op == 'l') air48_ms = ms - 300U;
+        if (*op == 't') stream.NDTR = 0;
+        if (*op == 'k') stream.NDTR = 2801U;
+        if (*op == 'y') stream.NDTR = stream.NDTR == 1400U ? 2800U : 1400U;
         if (*op == 'g') link_error = "test";
         if (*op == 'p') compare[1] = 41U;
         if (*op == 'o') ++count[1];
@@ -57,7 +70,8 @@ int main(void)
         } else if (*op == '$') feed("\x18\nDISARM,seq=4167\n");
         else if (*op == '&') { feed(op+1); feed("\x18\nDISARM,seq=4167\n"); }
         else if (*op >= 'A' && *op <= 'Z') feed(op);
-        if (*op == '.' || *op == '#') {
+        bool boundary = *op == '%' || *op == '@' || *op == '=';
+        if (*op == '.' || *op == '#' || boundary) {
             for (unsigned i=0; i<2; ++i) {
                 if (compare[i+1] && !freeze) count[i] += 4;
                 if (!(ms%100)) {
@@ -68,28 +82,44 @@ int main(void)
         }
         air48_encoder_time(ms, ms-ms%100, ms-ms%100);
         uart_mvp_set_encoder_sample(cps[0], cps[1], count[0], count[1], ms, *op != 'n');
-        bool boundary = *op == '%' || *op == '@' || *op == '=';
-        air48_gyro_ms = boundary ? ms - 50 : ms;
+        air48_gyro_ms = *op == '2' ? ms - 300 : boundary ? ms - 50 : ms;
         ++link_gyro_count;
         air48_preempt();
         if (boundary) {
             /* The ARMED TEL and trip share a millisecond. Queue TEL before
              * the second TX poll as uart_mvp_process() does. */
-            assert(air48.phase == A48_ARM && dry44.active && (ms == 400 || ms == 500));
+            const bool in_run = ms == 1400;
+            assert(dry44.active && (in_run ? air48.phase == A48_RUN && compare[1] == 90 :
+                   air48.phase == A48_ARM && (ms == 400 || ms == 500)));
             k1_service_poll();
             const unsigned seq = ms / 100, half = (seq - 1) % 2;
             assert(air48_seq == seq - 1 && s_adc_dma_completed_blocks == seq - 1);
             send_tel(s_encoder_sample);
             if (*op == '@') stream.NDTR = half ? 2800 : 1400;  /* IRQ pending */
-            else complete(half, 215000, 150800, 215000);
+            else complete(half, 215000, op[1] == 'R' ? 0 : 150800, op[1] == 'V' ? 200 : 215000);
+            if (op[1] == 'X') {
+                for (unsigned i = 3; i < 1400; i += 7) samples[half * 1400 + i] = 0;
+            }
+            if (op[1] == 'D') ++s_adc_dma_completed_blocks;
+            if (op[1] == 'C') stream.NDTR = half ? 1400 : 2800;
+            if (op[1] == 'T') --s_k1_irq_ms;
             if (*op == '=') k1_service_poll();   /* control: already published */
             uart_tx_poll();
-            if (*op == '@') complete(half, 215000, 150800, 215000);
+            if (!in_run || *op == '@' || op[1] == 'X') assert(!compare[1] && !compare[2]);
+            if (*op == '@') {
+                if (in_run) assert(!dry44.active && !air48.waiting_irq);
+                else assert(dry44.active && air48.waiting_irq && air48.poll < ms);
+                if (op[1] == 'M') uart_tx_poll(); /* no IRQ on the next poll */
+                complete(half, 215000, 150800, 215000);
+            }
             k1_service_poll();
-            uint32_t errors;
-            assert(air48_seq == seq && air48_high && air48_capture(ms, seq, &errors));
+            if (op[1] == '\n') {
+                uint32_t errors;
+                assert(air48_seq == seq && air48_high && !air48_capture(seq, &errors));
+                assert(s_k1_stats.processed == seq);
+            }
             if (!dry44.active) {
-                assert(air48.end_phase == A48_ARM && air48.end_ms == ms);
+                assert(air48.end_phase == (in_run ? A48_RUN : A48_ARM) && air48.end_ms == ms);
                 assert(!compare[1] && !compare[2]);
             }
         }

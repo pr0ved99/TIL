@@ -36,7 +36,7 @@ static bool air48_channels_ok;
 static void k1_stop_sampling(uint32_t seq, uint32_t now, const char *why)
 {
 #if TMR_AIR48_ENABLED
-  air48_trip("adc_stop");
+  air48_trip(why);
 #endif
   /* Stop the trigger. HAL_ADC_Stop_DMA can wait for a DMA abort, so keep
    * it off the control path. Nothing restarts TIM2 after a fault. */
@@ -66,14 +66,18 @@ static bool k1_capture_error(void)
          (hadc1.DMA_Handle->Instance->CR & DMA_SxCR_EN) == 0U;
 }
 
-static bool k1_half_readable(k1_completion_t done)
+static bool k1_half_matches(uint32_t remaining, uint32_t half)
 {
   /* NDTR also catches an overwrite before its pending IRQ has run.
    * Remaining 1..1400 writes the second half, 1401..2800 the first. */
-  uint32_t remaining = __HAL_DMA_GET_COUNTER(hadc1.DMA_Handle);
   return remaining > 0U && remaining <= ADC_BENCH_BUFFER_SAMPLES &&
-         (remaining > ADC_BENCH_HALF_SAMPLES) == (done.half == 1U) &&
-         s_adc_dma_completed_blocks == done.seq;
+         (remaining > ADC_BENCH_HALF_SAMPLES) == (half == 1U);
+}
+
+static bool k1_half_readable(k1_completion_t done)
+{
+  uint32_t remaining = __HAL_DMA_GET_COUNTER(hadc1.DMA_Handle);
+  return k1_half_matches(remaining, done.half) && s_adc_dma_completed_blocks == done.seq;
 }
 
 static uint32_t k1_mean_x100(uint32_t sum)

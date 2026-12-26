@@ -440,8 +440,14 @@ void uart_mvp_queue_k1(const k1_voltage_report_t *sample)
 #if TMR_AIR48_ENABLED
     const bool high = sample && sample->state == K1_BOTH_HIGH &&
         air48_voltage(sample->j7_uv, sample->j8_uv);
-    if (dry44.active && (!high || sample->seq - air48_seq != 1U ||
-        sample->board_ms - air48_ms != 100U)) air48_trip(high ? "adc_gap" : "voltage");
+    if (dry44.active) {
+        const bool gap = sample && (sample->seq - air48_seq != 1U ||
+                                    sample->board_ms - air48_ms != 100U);
+        if (sample && (sample->state == K1_INVALID || sample->state == K1_STALE))
+            air48_trip(gap ? "adc_gap" : "adc_invalid");
+        else if (!high) air48_trip("voltage");
+        else if (gap) air48_trip("adc_gap");
+    }
     air48_high = high;
     if (sample) {
         air48_seq = sample->seq;
@@ -516,6 +522,10 @@ static void uart_tx_poll(void){
     uint32_t now_ms = HAL_GetTick();
 #if TMR_K1_RUNTIME_ENABLED && TMR_SENSOR_LINK_BENCH_ENABLED
     link44_poll(now_ms);
+#if TMR_AIR48_ENABLED
+    /* The guard can publish a newly completed K1 block. */
+    now_ms = HAL_GetTick();
+#endif
 #endif
     if (s_tx_fault != 0U){
         uart_tx_force_safe();

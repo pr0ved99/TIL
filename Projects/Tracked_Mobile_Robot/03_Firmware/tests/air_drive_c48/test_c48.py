@@ -180,6 +180,8 @@ def exercise(boards, side="L", fault="", browser=None, arm_boundary=None):
         outputs += esp(now)
         if fault=="after_rest" and pending and pending.startswith("REST,"):
             feedback = stm(t,"m")
+        elif t == 1400 and fault.startswith("run:"):
+            feedback = stm(t, fault[4:])
         elif t == adc_at:
             assert stm.status[:2] == ["2", "1"]  # active ARM
             feedback = stm(t, order)
@@ -223,18 +225,63 @@ def exercise(boards, side="L", fault="", browser=None, arm_boundary=None):
     raise AssertionError((stm.status,esp.status,sample,steps[-2:]))
 
 
-@pytest.mark.parametrize("adc_at,reason", [(500, "new_offer"), (400, "link_inputs")])
+def end_fields(stm):
+    row, = stm(9000, "?")
+    assert row.startswith("AIR48,")
+    fields = dict(field.split("=") for field in row.split(",")[1:])
+    # The PC reader must accept exactly what the C logger produced.
+    sys.path.insert(0, str(HERE.parents[2] / "04_PC_Serial_Control/tools"))
+    try:
+        from monitor_c46 import Monitor
+    finally:
+        sys.path.pop(0)
+    reader = Monitor()
+    reader.usb("2026-12-26T00:00:00.000+09:00", (row + "\r\n").encode())
+    assert reader.issues == 0
+    assert {k: str(reader.air_end["air_" + k]) for k in fields} == fields
+    return fields
+
+
+@pytest.mark.parametrize("adc_at", [500, 400])
 @pytest.mark.parametrize("order", ["=", "%", "@"], ids=["published", "irq", "ndtr"])
-def test_c54_arm_adc_boundary(boards, adc_at, reason, order):
-    """Characterize the installed C-48 image with one 100 ms boundary in ARM."""
+def test_c54_arm_adc_boundary(boards, adc_at, order):
+    """The old C-54 replay (9dac9fe0) aborted before PWM on % and @."""
     result, on, steps, status = exercise(boards, arm_boundary=(adc_at, order))
-    assert result["proof47"]["stage"] == 3 and steps[-1] == old.STOP
-    if order == "=":
-        assert result["phase"] == "LINK_OK" and len(on) == 500
+    assert result["proof47"]["stage"] == 3 and steps.count(old.STOP) == 1
+    assert result["phase"] == "LINK_OK" and len(on) == 500
+    assert int(status[6]) - int(status[5]) == 5000 and status[2:4] == ["0", "0"]
+    log = end_fields(boards[0])
+    assert log["sync"] == ("0" if order == "=" else "1")
+    assert log["reason"] == "done" and log["pub"] == log["dma"]
+
+
+@pytest.mark.parametrize("order,reason", [
+    ("%V", "voltage"), ("%R", "adc_invalid"), ("%X", "adc_channel"), ("%D", "dma_gap"),
+    ("%C", "block_changed"), ("%T", "adc_gap"), ("@M", "dma_pending"),
+])
+def test_c55_bad_boundary(boards, order, reason):
+    result, on, steps, status = exercise(boards, arm_boundary=(400, order))
+    assert not on and status[1:7] == ["0", "0", "0", reason, "0", "0"]
+    assert result["phase"] == "LINK_ABORTED" and steps.count(old.STOP) == 1
+    log = end_fields(boards[0])
+    assert log["phase"] == "2" and log["end"] == "400" and log["reason"] == reason
+    assert log["sync"] == "0" and log["on"] == log["off"] == "0"
+    assert log["pub"] == ("4" if order == "%X" else "3")
+    assert log["dma"] == {"%D": "5", "@M": "3"}.get(order, "4")
+    assert log["ndtr"] == ("1400" if order == "%C" else "2800")
+
+
+@pytest.mark.parametrize("order,reason", [("%", "done"), ("@", "dma_pending"), ("%X", "adc_channel")])
+def test_c55_running_boundary(boards, order, reason):
+    result, on, steps, status = exercise(boards, fault="run:" + order)
+    assert on and status[1:5] == ["0", "0", "0", reason]
+    assert result["proof47"]["stage"] == 3 and steps.count(old.STOP) == 1
+    log = end_fields(boards[0])
+    if reason == "done":
+        assert log["sync"] == "1" and result["phase"] == "LINK_OK" and len(on) == 500
     else:
-        assert not on and status[2:7] == ["0", "0", "sensors", "0", "0"]
-        assert result["phase"] == "LINK_ABORTED" and result["reason"] == reason
-        assert result["echoes"] == 2
+        assert log["sync"] == "0" and result["phase"] == "LINK_ABORTED"
+        assert max(on) < 1400 and log["off"] == log["end"] == "1400"
 
 
 @pytest.mark.parametrize("side", ["L","R"])
@@ -264,9 +311,10 @@ def test_left_after_c51_power_edge(boards, fault):
 
 @pytest.mark.parametrize("fault,reason", [
     ("!", "estop"), ("r", "reverse"), ("o", "idle_moved"), ("u", "usb_loss"),
-    ("v", "sensors"), ("g","sensors"), ("p","output"), ("x","sensors"),
-    ("n","encoder"), ("d","sensors"), ("e","uart"), ("s","speed"),
-    ("a","arm"), ("b","sensors"), ("w","output"), ("z","sensors"), ("f","no_start"),
+    ("v", "voltage"), ("g","gyro_fault"), ("p","output"), ("x","adc_channel"),
+    ("n","encoder"), ("d","dma_half"), ("e","uart"), ("s","speed"),
+    ("a","arm"), ("b","adc_hw"), ("w","output"), ("z","dma_half"), ("f","no_start"),
+    ("t","dma_range"), ("k","dma_range"), ("l","adc_age"), ("2","gyro_age"), ("y","dma_pending"),
     ("stall","stalled"), ("j","distance"), ("h","voltage"), ("i","adc_gap"),
     ("poll","poll_gap"), ("partial","first_keep"), ("replay","request"),
     ("expire","cancel"), ("release","cancel"), ("drop","cancel"),

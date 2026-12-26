@@ -974,14 +974,52 @@ static const char *link_error;
 #if TMR_AIR48_ENABLED
 static uint32_t air48_gyro_ms;
 
-/* Main loop only. Check actual DMA ownership even between publications. */
-bool air48_capture(uint32_t now, uint32_t seq, uint32_t *usb_errors)
+/* Read NDTR before the completion counter, as in k1_half_readable(). */
+air48_adc_t air48_adc_snapshot(void)
+{
+  air48_adc_t view;
+  view.published = s_k1_last_seq;
+  view.remaining = __HAL_DMA_GET_COUNTER(hadc1.DMA_Handle);
+  view.completed = s_adc_dma_completed_blocks;
+  return view;
+}
+
+/* Main loop only. A single new completion can arrive between the regular
+ * K1 poll and a UART guard. Never use the old block across that boundary. */
+const char *air48_capture(uint32_t seq, uint32_t *usb_errors)
 {
   *usb_errors = link_usb_errors;
-  return link_gyro_count && !link_error && now - air48_gyro_ms < 300U &&
-      !s_k1_stats.stopped && s_k1_last_seq == seq && air48_channels_ok &&
-      !k1_capture_error() && s_adc_dma_completed_blocks == seq &&
-      k1_half_readable((k1_completion_t){seq, s_k1_last_ms, s_k1_irq_half});
+  if (!link_gyro_count || link_error) return "gyro_fault";
+  if (HAL_GetTick() - air48_gyro_ms >= 300U) return "gyro_age";
+  if (s_k1_stats.stopped) return "adc_stopped";
+  if (k1_capture_error()) return "adc_hw";
+  if (!air48_channels_ok) return "adc_channel";
+
+  air48_adc_t view = air48_adc_snapshot();
+  if (view.published != seq) return "adc_publish";
+  if (!view.remaining || view.remaining > ADC_BENCH_BUFFER_SAMPLES) return "dma_range";
+  if (view.completed == seq) {
+    uint32_t half = s_k1_irq_half;
+    if (s_adc_dma_completed_blocks == seq) {
+      if (half != ((seq - 1U) & 1U)) return "dma_half";
+      /* The half can switch just before its IRQ. Never spin for the ISR. */
+      return k1_half_matches(view.remaining, half) ? NULL : "dma_pending";
+    }
+  }
+  if (s_adc_dma_completed_blocks - seq != 1U) return "dma_gap";
+  if (s_k1_irq_half != (seq & 1U)) return "dma_half";
+
+  /* Normal K1 path owns timing, raw half checks on both sides of the sum,
+   * voltage classification and publication. It can trip the trial itself. */
+  k1_service_poll();
+  if (s_k1_stats.stopped) return "adc_stopped";
+  if (s_k1_last_seq - seq != 1U) return "adc_publish";
+  if (!air48_channels_ok) return "adc_channel";
+  if (k1_capture_error()) return "adc_hw";
+  if (HAL_GetTick() - air48_gyro_ms >= 300U) return "gyro_age";
+  if (!k1_half_readable((k1_completion_t){s_k1_last_seq, s_k1_last_ms, s_k1_irq_half}))
+    return "dma_changed";
+  return NULL;
 }
 
 bool air48_pwm(unsigned left, unsigned right)
