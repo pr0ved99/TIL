@@ -113,8 +113,16 @@ function paint(){
  put("clock",ok?r.pc_time.slice(0,23).replace("T"," "):"");
  badge("usb",replay?"USB · 저장 기록":online?"USB · 수신 중":status,ok?"ok":"warn");
  badge("wifi",net?"Wi-Fi · 상태 수신":"Wi-Fi · 값 없음",net?"ok":"quiet");
- badge("pair","보드 대조　"+(net?r.pair:"—"),net&&r.pair==="MATCH"?"ok":"quiet");
- badge("stop",!net?"S0 · 미확인":r.reason==="ESTOP_ACTIVE"?"S0 잠금 신호":"S0 잠금 미확인",net&&r.reason!=="ESTOP_ACTIVE"?"warn":"quiet");
+ // Board identity and the MCU stop latch are independent. Neither grants a trial.
+ const restart=net&&r.pair==="RESTART",air=net&&r.mode==="AIR048";
+ badge("pair",restart?"ESP32 · STM32 재기동 감지 (RESTART)":"보드 대조　"+(net?r.pair:"—"),restart?"warn":"quiet");
+ const stopText=!net?"S0 · 미확인":
+  r.reason==="ESTOP_ACTIVE"?"S0 잠금 신호 (ESTOP_ACTIVE)":
+  r.reason==="ESTOP_LATCHED"?"S0 해제 후 STM32 잠금 유지 (ESTOP_LATCHED)":
+  air&&r.state==="DISARMED"?"STM32 대기 (DISARMED)":
+  air?"STM32 · "+r.state+" / "+r.reason:"S0 잠금 미확인";
+ badge("stop",stopText,net&&r.reason!=="ESTOP_ACTIVE"&&r.state!=="DISARMED"?"warn":"quiet");
+ if(air&&(restart||r.state==="FAULT"))problems.push("구동 차단 · "+[restart?"보드 재기동 감지":"",r.state==="FAULT"?r.reason:""].filter(Boolean).join(" · "));
  if(ok&&r.air_reason)badge("drive","STM 종료 · "+r.air_reason,r.air_reason==="done"?"quiet":"warn");
  else if(net&&r.mode==="AIR048")badge("drive","공중 전용 · "+(r.left_pwm_permille||r.right_pwm_permille?"PWM 출력 중":"PWM 0"),"warn");
  else badge("drive",!net?"구동 상태 미확인":r.drive===false?"구동 차단":r.drive===true?"구동 허용 보고":"구동 상태 미확인",net&&r.drive===false?"ok":"warn");

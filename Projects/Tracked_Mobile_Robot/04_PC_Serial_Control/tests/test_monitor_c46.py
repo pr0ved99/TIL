@@ -222,3 +222,32 @@ def test_air48_signal_is_not_permission_or_automatic_zero():
     assert m.web is None
     m.reset()
     assert not m.air_end
+
+
+def test_c52_separate_pair_and_stm_latch(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(PC.parent / "03_Firmware/tests"))
+    from esp_duty_browser_candidate.browser import Chrome
+
+    def row(pair, state, reason, age=40):
+        return dict(boot=1, ms=100, pc_time=AT, mode="AIR048", pair=pair,
+                    state=state, reason=reason, tel_ms=100, tel_age_ms=age,
+                    left_pwm_permille=0, right_pwm_permille=0)
+
+    samples = [row("MATCH", "FAULT", "ESTOP_ACTIVE"),
+               row("MATCH", "FAULT", "ESTOP_LATCHED"),
+               row("RESTART", "DISARMED", "BOOT"),
+               row("RESTART", "FAULT", "ESTOP_ACTIVE"),
+               row("MATCH", "DISARMED", "BOOT"),
+               row("MATCH", "DISARMED", "BOOT", 500)]
+    with Chrome(tmp_path) as chrome:
+        chrome.page(mon.page(samples))
+        views = chrome.evaluate("""data.map((_,n)=>{
+            jump(n);
+            return [$("pair").textContent,$("stop").textContent,$("notice").textContent];
+        })""")
+    for n in range(5):
+        assert samples[n]["pair"] in views[n][0]
+        assert ("DISARMED" if n in (2, 4) else samples[n]["reason"]) in views[n][1]
+        assert ("구동 차단" in views[n][2]) == (n < 4)
+    assert "MATCH" not in views[5][0] and "미확인" in views[5][1]
+    assert "구동 허용" not in str(views)
