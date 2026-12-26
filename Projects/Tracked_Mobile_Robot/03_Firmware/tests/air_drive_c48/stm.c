@@ -68,9 +68,31 @@ int main(void)
         }
         air48_encoder_time(ms, ms-ms%100, ms-ms%100);
         uart_mvp_set_encoder_sample(cps[0], cps[1], count[0], count[1], ms, *op != 'n');
-        air48_gyro_ms = ms;
+        bool boundary = *op == '%' || *op == '@' || *op == '=';
+        air48_gyro_ms = boundary ? ms - 50 : ms;
         ++link_gyro_count;
         air48_preempt();
+        if (boundary) {
+            /* The ARMED TEL and trip share a millisecond. Queue TEL before
+             * the second TX poll as uart_mvp_process() does. */
+            assert(air48.phase == A48_ARM && dry44.active && (ms == 400 || ms == 500));
+            k1_service_poll();
+            const unsigned seq = ms / 100, half = (seq - 1) % 2;
+            assert(air48_seq == seq - 1 && s_adc_dma_completed_blocks == seq - 1);
+            send_tel(s_encoder_sample);
+            if (*op == '@') stream.NDTR = half ? 2800 : 1400;  /* IRQ pending */
+            else complete(half, 215000, 150800, 215000);
+            if (*op == '=') k1_service_poll();   /* control: already published */
+            uart_tx_poll();
+            if (*op == '@') complete(half, 215000, 150800, 215000);
+            k1_service_poll();
+            uint32_t errors;
+            assert(air48_seq == seq && air48_high && air48_capture(ms, seq, &errors));
+            if (!dry44.active) {
+                assert(air48.end_phase == A48_ARM && air48.end_ms == ms);
+                assert(!compare[1] && !compare[2]);
+            }
+        }
         for (int i=0; i<10; ++i) uart_mvp_process();
         fputs(uart,stdout);
         uart[0]=0;

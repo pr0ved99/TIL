@@ -132,7 +132,7 @@ def test_pair(boards):
     assert echo.startswith("ECHO,AS1,")
 
 
-def exercise(boards, side="L", fault="", browser=None):
+def exercise(boards, side="L", fault="", browser=None, arm_boundary=None):
     stm, esp = boards
     on = []
     pending = None
@@ -140,12 +140,14 @@ def exercise(boards, side="L", fault="", browser=None):
     steps = []
     q = 1
     sample = None
+    adc_at, order = arm_boundary or (None, None)
+    select_at = {None: 320, 400: 360, 500: 380}[adc_at]
     for t in range(320, 9200, 10):
         if fault=="poll" and t in (1380,1390):
             continue
         now = t+550
         outputs = []
-        if t == 320:
+        if t == select_at:
             outputs += esp(now, browser[1] if browser else select(side))
             if browser:
                 browser[0](t,dict(kind='pv_ack',boot=99,session=1,q=1,accepted=True))
@@ -178,6 +180,10 @@ def exercise(boards, side="L", fault="", browser=None):
         outputs += esp(now)
         if fault=="after_rest" and pending and pending.startswith("REST,"):
             feedback = stm(t,"m")
+        elif t == adc_at:
+            assert stm.status[:2] == ["2", "1"]  # active ARM
+            feedback = stm(t, order)
+            assert any(line.startswith(f"TEL,t_ms={t},state=ARMED,") for line in feedback)
         else:
             feedback = stm(t, "#" if t%100 == 0 else ".")
         if t==600 and fault in ("w","z","f"):
@@ -188,6 +194,11 @@ def exercise(boards, side="L", fault="", browser=None):
             feedback += stm(t+1,"f")
         if t==1400 and len(fault)==1 and fault not in ("w", "z", "c"):
             feedback += stm(t+1,fault)
+        # Delay delivery of ARM. Place the next S41 opportunity before a
+        # post-trip DISARMED TEL, as observed on the C-54 capture.
+        if adc_at == 500 and pending and pending.startswith("ARM,") and t < 490:
+            assert not outputs and stm.status[2:4] == ["0", "0"]
+            continue
         if pending and not pending.startswith("E41,"):
             if t>=1400 and fault=="lost_wire":
                 pass
@@ -210,6 +221,20 @@ def exercise(boards, side="L", fault="", browser=None):
             assert stm.status[2:4] == (["90","0"] if side=="L" else ["0","90"])
             on.append(t)
     raise AssertionError((stm.status,esp.status,sample,steps[-2:]))
+
+
+@pytest.mark.parametrize("adc_at,reason", [(500, "new_offer"), (400, "link_inputs")])
+@pytest.mark.parametrize("order", ["=", "%", "@"], ids=["published", "irq", "ndtr"])
+def test_c54_arm_adc_boundary(boards, adc_at, reason, order):
+    """Characterize the installed C-48 image with one 100 ms boundary in ARM."""
+    result, on, steps, status = exercise(boards, arm_boundary=(adc_at, order))
+    assert result["proof47"]["stage"] == 3 and steps[-1] == old.STOP
+    if order == "=":
+        assert result["phase"] == "LINK_OK" and len(on) == 500
+    else:
+        assert not on and status[2:7] == ["0", "0", "sensors", "0", "0"]
+        assert result["phase"] == "LINK_ABORTED" and result["reason"] == reason
+        assert result["echoes"] == 2
 
 
 @pytest.mark.parametrize("side", ["L","R"])
