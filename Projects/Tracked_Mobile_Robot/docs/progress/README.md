@@ -1,5 +1,9 @@
 # 진행 기록
 
+## 12/26 · C-61 오른쪽 9% 전진 5초 후 정지 확인 중 reverse
+
+[원본과 판독](../../assets/logs/pcb_design/2026-12-22_first_board/air_right_c61/README.md) · 오른쪽만 실제 전진했고 TIM5 +2,218·TIM3 0, J4 평균 약 +0.235A였다. C-60과 합쳐 좌우 엔코더 대응을 확인했다. 출력 종료 53ms 뒤 STM32가 `reverse`로 중단했고 화면은 `new_offer`와 정지 확인을 남겼다. 자동 시험은 미통과다.
+
 ## 12/26 · C-60 엔코더 플러그 교환 후 왼쪽 완료·오른쪽 구동 전 중단
 
 [원본과 판독](../../assets/logs/pcb_design/2026-12-22_first_board/air_after_c60/README.md) · 만능기판 엔코더 플러그 두 개를 서로 바꿨다. 왼쪽만 실제 전진했고 9%·5초 완료 후 TIM3 +2,600·TIM5 0이었다. 오른쪽은 `link_not_ready`로 출력 전에 중단, 정지 확인까지 완료했다.
