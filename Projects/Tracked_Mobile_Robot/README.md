@@ -1,10 +1,10 @@
 # Tracked Mobile Robot
 
-## 12/26 · 1호 K1 전환과 준비 잠금 확인
+## 12/26 · C-51 모터 전원선 복원 후 무입력 정지 확인
 
-[C-49c 실측](assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md)에서 모터 전원선을 분리한 채 K1 전환, S0 재잠금, 준비 버튼 비활성, 양쪽 저전압 복귀를 확인했다. 상태 2,280건 모두 좌우 PWM 0이다. [재생 화면](assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/monitor.html) · [이틀 계획](docs/plans/2026-12-24_TMR_Dec24_27_Plan_ko.md)
+[C-50 무전원 복원](docs/verification/66_RevA3_C50_2026-12-26_ko.md) 후 [C-51](assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md)에서 S2 한 번과 궤도 정지, HTTP 2,209건 모두 좌우 PWM 0을 확인했다. [재생](assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/monitor.html)　MDD10A B+선은 와고에 체결돼 있다. S0 잠금·S1 OFF, 배터리·알람과 두 USB 분리, 궤도 정지 상태다. C-48 설치 후 실제 모터 구동은 미실시다. 현재 과전류·과열 자동 차단은 없다.
 
-모터 B+선 분리·절연을 유지하고 전원 복원 전 점검부터 진행한다. C-48 설치 후 실제 모터 구동은 미실시다. 현재 과전류·과열 자동 차단은 없다.
+[C-49c 실측](assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md)에서 모터 전원선을 분리한 채 K1 전환, S0 재잠금, 준비 버튼 비활성, 양쪽 저전압 복귀를 확인했다. 상태 2,280건 모두 좌우 PWM 0이다. [C-49c 재생](assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/monitor.html) · [이틀 계획](docs/plans/2026-12-24_TMR_Dec24_27_Plan_ko.md)
 
 [검증 65 · 수치와 한계](docs/verification/65_RevA3_C49_2026-12-24_ko.md) · [C-49b 재생](assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/monitor.html) · [다음 작업](docs/handoff/NEXT_SESSION_START_PROMPT.md) · [간트 차트](docs/plans/2026-11-27_TMR_Project_Gantt_ko.md)
 

@@ -259,9 +259,9 @@
 <text x="1206.0" y="1330.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/24</text>
 <path d="M 1029.60 1318.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
 </g>
-<g><title>K1 전환·준비 잠금 · 12/26 · 실적. 모터 전원선을 분리하고 S0 재잠금과 양쪽 저전압 복귀를 확인했다.</title>
+<g><title>K1 전환·무입력 정지 · 12/26 · 실적. B+선 분리·복원 양쪽에서 K1을 전환하고 정지를 확인했다.</title>
 <path d="M 35 1340 H 1206" stroke="#dce4e9" stroke-width=".8"/>
-<text x="38.0" y="1360.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">K1 전환·준비 잠금</text>
+<text x="38.0" y="1360.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">K1 전환·무입력 정지</text>
 <text x="1206.0" y="1360.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/26</text>
 <path d="M 1036.32 1348.0 l 7 7 -7 7 -7 -7 z" fill="#137465"/>
 </g>
@@ -283,7 +283,7 @@
 <text x="1206.0" y="1498.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/26 – 12/27</text>
 <rect x="309.00" y="1487.0" width="23.14" height="12" rx="3" fill="url(#stripe-조건부)" stroke="#995315" stroke-width="1.5" stroke-dasharray="5 3"/>
 </g>
-<g><title>공중 단측 전진·정지 · 12/27 · 조건부. C-49c 결과와 전원·보호·정지 조건 검토 후 왼쪽부터 한 기동에 한쪽씩 판단한다.</title>
+<g><title>공중 단측 전진·정지 · 12/27 · 조건부. C-51 결과와 실부하 보호·정지 조건 검토 후 왼쪽부터 한 기동에 한쪽씩 판단한다.</title>
 <path d="M 35 1508 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="1528.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">공중 단측 전진·정지</text>
 <text x="1206.0" y="1528.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/27</text>

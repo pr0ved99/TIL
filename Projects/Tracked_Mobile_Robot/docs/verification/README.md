@@ -1,5 +1,9 @@
 # Verification Documentation
 
+## 12/26 · C-51 모터 전원선 복원 후 무입력 정지 확인
+
+[검증 66 · C-50 무전원 검사](66_RevA3_C50_2026-12-26_ko.md) · [C-51 전압·잠금·엔코더 대조](../../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md) · [재생](../../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/monitor.html). 실부하 구동과 제동은 미검증이다.
+
 ## 12/26 · C-49c 모터 전원 분리 실측
 
 [원본과 판정](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md) · [구간별 재생](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/monitor.html). K1 전환과 S0 재잠금 표시, 무선택 시 준비 버튼 비활성 및 양쪽 저전압 복귀를 확인했다. 실부하와 정지 거리는 미검증이다.

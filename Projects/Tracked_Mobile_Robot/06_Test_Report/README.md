@@ -1,6 +1,8 @@
 # 시험 보고서 위치
 
-[12/24 검증 65](../docs/verification/65_RevA3_C49_2026-12-24_ko.md)는 1호 센서 장착, 정지 상태의 통신, C-48 설치와 재기동 판정을 묶었다. C-49b는 실측, C-49c는 PC 모의 검사다.
+[12/26 검증 66](../docs/verification/66_RevA3_C50_2026-12-26_ko.md)은 B+선 복원과 보호 범위를, [C-51](../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md)은 K1 전환 중 무입력 정지를 다룬다. [재생 화면](../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/monitor.html)
+
+[12/24 검증 65](../docs/verification/65_RevA3_C49_2026-12-24_ko.md)는 1호 센서 장착, 정지 상태의 통신, C-48 설치와 재기동 판정을 묶었다. 12/24 당시에는 C-49b까지 실측했고 C-49c는 PC에서만 검사했다.
 
 [12/23 검증 60](../docs/verification/60_RevA3_Board1_C31_2026-12-23_ko.md)은 1호의 전압·전류 실측과 다음 온도 검토를 다룬다. [C-31 원본과 환산 근거](../assets/logs/pcb_design/2026-12-22_first_board/current_c31/README.md)에서 정방향 재측정과 역방향 비교를 구분한다.
 

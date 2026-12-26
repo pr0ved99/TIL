@@ -1,6 +1,8 @@
 # 분야별 문서 색인
 
-## 12/26 · K1 전환과 준비 잠금 확인
+## 12/26 · C-51 모터 전원선 복원 후 무입력 정지 확인
+
+[C-50 배선과 보호 검토](verification/66_RevA3_C50_2026-12-26_ko.md) · [C-51 실측](../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md) · [재생](../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/monitor.html)
 
 [C-49c 실측](../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md) · [재생](../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/monitor.html) · [다음 작업](handoff/NEXT_SESSION_START_PROMPT.md)
 

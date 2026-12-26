@@ -1,6 +1,6 @@
 # 현재 MVP 운용·재현 절차
 
-**12/26 운용 범위**　설치판은 [두 보드 C-48](../../assets/logs/pcb_design/2026-12-22_first_board/air_drive_c48/README.md)이다. 모터 B+선 분리·절연을 유지한다. 이 판에는 공중 단측 전진 기능이 있고 과전류·과열 자동 차단은 없다. [12/26~27 계획](../plans/2026-12-24_TMR_Dec24_27_Plan_ko.md)에서 [C-49c 표시 대조](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md)를 마쳤다. 다음은 전원 복원 전 점검이다. 아래 이전 주행 절차는 해당 버전의 기록이다.
+**12/26 운용 범위**　설치판은 [두 보드 C-48](../../assets/logs/pcb_design/2026-12-22_first_board/air_drive_c48/README.md)이다. MDD10A B+선은 와고에 체결돼 있다. S0 잠금·S1 OFF, 배터리·알람과 두 USB 분리, 궤도 정지 상태다. 이 판에는 공중 단측 전진 기능이 있고 과전류·과열 자동 차단은 없다. [12/26~27 계획](../plans/2026-12-24_TMR_Dec24_27_Plan_ko.md)에서 [C-49c 표시 대조](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md)를 마쳤다. [C-51](../../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md)에서 재기동 없이 K1을 전환하고 무입력 정지를 확인했다. B+선 복원 후에는 K1이 닫히면 드라이버에 전원이 들어간다. 다음 후보는 왼쪽 공중 단측 전진 90‰·최대 5초 1회다. 실부하 보호와 독립 차단·중단 조건을 확인한 뒤 결정한다. 아래 이전 주행 절차는 해당 버전의 기록이다.
 
 **12/23 당시 적용 범위**　당시 설치한 STM32 C-29는 구동을 차단한다. ESP32 화면은 C-25이고 [모터 전원선](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_K1_preflight.html#mount)은 와고에서 분리·절연했다. 아래의 주행 절차는 당시 설치판의 이력이다. 재개 위치는 [C-31 종료 상태](NEXT_SESSION_START_PROMPT.md)다.
 

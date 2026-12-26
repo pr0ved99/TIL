@@ -1,5 +1,9 @@
 # 펌웨어 앱과 검사 안내
 
+## 12/26 · 설치판 유지
+
+[C-50](../docs/verification/66_RevA3_C50_2026-12-26_ko.md)에서 B+선을 체결했다. [C-51](../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md)에서 두 보드의 재기동 없이 K1을 전환했고 구동 잠금이 유지됐다. 실제 회전은 미실시다.
+
 ## 12/24 · 설치판 C-48과 저장소 기본값
 
 [두 보드 설치](../assets/logs/pcb_design/2026-12-22_first_board/air_drive_c48/README.md)는 `e60d9b2f`에 `TMR_AIR48_ENABLED=1`을 양쪽에 지정했다. 임시 옵션을 제거한 소스의 기본 경로는 C-47 구동 차단이다. C-48의 90‰·5초 공중 단측 전진은 실물 구동 전이다. 전류·온도는 범위를 확인하고 기록하며 과전류·과열 자동 차단 기능은 없다.

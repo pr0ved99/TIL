@@ -1,5 +1,9 @@
 # Firmware Safety Contract Tests
 
+## 12/26 · C-48 비상정지 잠금 유지 검사
+
+[PC에서 재기동 없이 전압을 전환한 검사](air_drive_c48/test_recovery.py)를 포함해 `python3 -B 03_Firmware/tests/air_drive_c48/check.py`로 39블록과 16파일 일치, 866건 통과를 확인했다. [C-51 실물 확인](../../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md)에서는 B+선이 연결된 상태로 명령 없이 정지를 확인했다.
+
 ## 12/24 · C-48과 재기동 검사
 
 프로젝트 루트에서 `python3 -B 03_Firmware/tests/air_drive_c48/check.py`로 [교체 코드](air_drive_c48/README.md)와 PC 검사를 대조한다. 39블록·16파일 일치, 865건 통과. [C-49c 모의 입력](air_drive_c48/test_recovery.py)과 [실측 범위](../../docs/verification/65_RevA3_C49_2026-12-24_ko.md)를 구분한다.

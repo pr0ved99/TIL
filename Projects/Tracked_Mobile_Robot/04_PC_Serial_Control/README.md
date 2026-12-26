@@ -1,5 +1,7 @@
 # PC Serial Control
 
+**12/26 · [C-51 무입력 확인](../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md)**　[재생](../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/monitor.html)에서 J7 전환 때의 카운트 변화와 J8 하강 시 전압차 검토 한 건을 확인한다. HTTP 2,209건의 전압·자이로가 모두 USB와 일치했다.
+
 **12/26 · [C-49c 실측](../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md)**　[시점별 재생](../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/monitor.html)에서 전압 전환과 S0 잠금 신호를 확인한다. HTTP에 포함된 전압 2,277건과 자이로 2,276건은 모두 USB와 일치했다. 재기동과 USB 분리 때 잘린 진단 줄 두 곳은 원본에 보존했다.
 
 **12/24 · [C-46 읽기 전용 센서 모니터](docs/07_C46_Sensor_Monitor_ko.md)**　STM32 USB와 ESP32 상태를 한 화면에서 확인하고 기록을 재생한다.

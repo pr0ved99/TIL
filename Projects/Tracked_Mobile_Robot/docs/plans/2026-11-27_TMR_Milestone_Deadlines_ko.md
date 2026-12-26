@@ -1,6 +1,6 @@
 # TMR 마일스톤과 일정 현황
 
-**12/26 실측**　[C-49c](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md)에서 모터 전원 분리 상태의 K1 전환과 준비 잠금을 확인했다. [공중 시험](2026-12-24_TMR_Dec24_27_Plan_ko.md)은 전원 복원·보호·정지 조건에 따라 결정한다. 1/08 계측·2/12 실물 시연·2/19 인수는 목표일로 유지한다.
+**12/26 실측**　[C-49c](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md)에서 모터 전원 분리 상태의 K1 전환과 준비 잠금을 확인했다. [공중 시험](2026-12-24_TMR_Dec24_27_Plan_ko.md)은 [B+선 복원 후 무입력 정지](../../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md)와 실부하 보호·정지 조건에 따라 결정한다. 1/08 계측·2/12 실물 시연·2/19 인수는 목표일로 유지한다.
 
 **12/23 마감**　[1호 실측](../verification/60_RevA3_Board1_C31_2026-12-23_ko.md)에서 조립 후 전압 응답과 별도 직류 부하의 방향을 확인했다. 온도 채널·소비전류·격리와 전체 정확도는 미결이다. 기존 목표일은 유지한다.
 

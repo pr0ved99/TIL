@@ -1,8 +1,8 @@
 # TMR 일자별 작업 계획
 
-## 12/26 · C-49c 실측 완료
+## 12/26 · C-51 모터 전원선 복원 후 무입력 정지 확인
 
-[무구동 실측](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md) 후 [공중 시험 조건](2026-12-24_TMR_Dec24_27_Plan_ko.md)을 검토한다. 모터 B+선 분리·절연을 유지하고 전원 복원 전 점검부터 진행한다.
+[무구동 실측](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md) 후 [공중 시험 조건](2026-12-24_TMR_Dec24_27_Plan_ko.md)을 검토한다. [C-50](../verification/66_RevA3_C50_2026-12-26_ko.md)에서 B+선을 체결하고 [C-51](../../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md)에서 무입력 정지를 확인했다.
 
 ## 12/23 · C-31 마감과 남은 확인
 
@@ -158,7 +158,7 @@ STM32·ESP32 소스 4개를 수정하고 2개를 추가했다. 6개 모두 PC �
 | 12/23 수 | 집 | C-31 직류 정역 비교 후 C-32~34에서 온도 입력 3점과 실센서를 확인했다. | [12/23 기록](../progress/2026-12-23_progress.md) · [원본과 그래프](../../assets/logs/pcb_design/2026-12-22_first_board/current_c31/README.md) |
 | 12/24 목 | 집·노트북 | C-48 설치 후 C-49b까지 실측. C-49c는 모의 검사만 완료. | [실적](../progress/2026-12-24_progress.md) |
 | 12/25 금 | 노트북 | 바탕화면 기록과 RevA.3 자료를 보관했다. | [기록과 조립 안내서](../progress/2026-12-25_progress.md) |
-| 12/26 토 | 실물 | C-49c에서 K1 전환, S0 재잠금과 준비 잠금, 양쪽 저전압 복귀를 확인했다. | [실측](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md) · 다음은 모터 전원 복원 전 검토 |
+| 12/26 토 | 실물 | C-49c에서 K1 전환, S0 재잠금과 준비 잠금, 양쪽 저전압 복귀를 확인했다. | [실측](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md) · [B+ 복원 후 무입력 확인](../../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md) |
 | 12/27 일 | 저녁 3~4시간 | 전원·보호·정지 조건 검토 후에만 공중 단측 전진을 왼쪽부터 검토한다. 실물 대기 중에는 기존 회전·오도메트리 자료를 대조한다. | 좌우별 센서·정지 결과 또는 먼저 해결할 문제 |
 | 12/28 월 | 조건부 | 미결 조건을 먼저 검토한다. 통과한 확인은 반복하지 않고 전압 2채널의 독립 검증점을 선정한다. | 보정점과 검증점을 구분한다. |
 | 12/29 화 | 조건부 | C-31 별도 직류 부하와 C-36 장착 후 영점을 기준으로 남은 부하 비교 범위를 정한다. | 실제 모터 시험은 선행 검증 뒤 별도로 결정한다. |

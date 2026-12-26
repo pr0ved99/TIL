@@ -1,10 +1,10 @@
 # 진행 기록
 
-## 12/26 · C-49c 실측 완료
+## 12/26 · C-51 모터 전원선 복원 후 무입력 정지 확인
 
-[26일 진행 기록](2026-12-26_progress.md) · [K1 전환과 준비 잠금](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md) · [재생 화면](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/monitor.html) · [다음 조건](../plans/2026-12-24_TMR_Dec24_27_Plan_ko.md)
+[26일 진행 기록](2026-12-26_progress.md) · [C-50](../verification/66_RevA3_C50_2026-12-26_ko.md) · [C-51](../../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md) · [C-51 재생](../../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/monitor.html) · [K1 전환과 준비 잠금](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md) · [재생 화면](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/monitor.html) · [다음 조건](../plans/2026-12-24_TMR_Dec24_27_Plan_ko.md)
 
-## 12/25 ·## 12/25 · RevA.3 조립·검사 자료
+## 12/25 · RevA.3 조립·검사 자료
 
 [안내서 8개와 보관 위치](2026-12-25_progress.md)에서 부품 방향, 측정점, 보호기판과 K1 검사표를 연다.
 
