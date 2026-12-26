@@ -1,6 +1,6 @@
 # PC Serial Control
 
-**12/24 · 오프라인 확인**　[C-49b 모니터](../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/monitor.html)에서 양쪽 재기동을 구간별로 보고 [원본 검사](../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/verify.py)로 USB와 HTTP를 대조한다. [C-49c](../docs/verification/65_RevA3_C49_2026-12-24_ko.md)는 실물 파일이 없다. 12/27 저녁까지 기존 파일만 사용한다.
+**12/26 · 실측 준비**　[C-49b 모니터](../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/monitor.html)에서 양쪽 재기동을 구간별로 보고 [원본 검사](../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/verify.py)로 USB와 HTTP를 대조한다. [C-49c](../docs/verification/65_RevA3_C49_2026-12-24_ko.md)는 실물 파일이 없다. 12/26부터 기존 모니터로 C-49c를 새로 수집할 계획이다.
 
 **12/24 · [C-46 읽기 전용 센서 모니터](docs/07_C46_Sensor_Monitor_ko.md)**　STM32 USB와 ESP32 상태를 한 화면에서 확인하고 기록을 재생한다.
 

@@ -262,74 +262,74 @@
 <path d="M 35 1340 H 1206" stroke="#cdd9df"/>
 <rect x="35" y="1377" width="4" height="23" rx="2" fill="#315bbc"/>
 <text x="53.0" y="1396.0" text-anchor="start" font-size="22" font-weight="700" fill="#182f41">남은 검증부터 최종 인수까지</text>
-<text x="1206.0" y="1396.0" text-anchor="end" font-size="16" font-weight="500" fill="#43586b">2026.12.24 – 2027.02.26</text>
+<text x="1206.0" y="1396.0" text-anchor="end" font-size="16" font-weight="500" fill="#43586b">2026.12.26 – 2027.02.26</text>
 <text x="38.0" y="1437.0" text-anchor="start" font-size="13" font-weight="600" fill="#546a79">작업</text>
 <text x="1206.0" y="1437.0" text-anchor="end" font-size="13" font-weight="600" fill="#546a79">기록일 / 계획일</text>
-<rect x="309.00" y="1420" width="89.72" height="328" fill="#f0f4f7"/>
-<text x="353.9" y="1437.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">12월</text>
-<rect x="398.72" y="1420" width="347.68" height="328" fill="#f8fafb"/>
-<text x="572.6" y="1437.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">1월</text>
-<rect x="746.40" y="1420" width="291.60" height="328" fill="#f0f4f7"/>
-<text x="892.2" y="1437.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">2월</text>
-<g><title>전압·지면 회전 판독 · 12/24 – 12/25 · 계획. C-49b 전환 시점과 기존 회전 7건의 기동·유지·정지 근거를 구분한다.</title>
+<rect x="309.00" y="1420" width="69.43" height="328" fill="#f0f4f7"/>
+<text x="343.7" y="1437.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">12월</text>
+<rect x="378.43" y="1420" width="358.71" height="328" fill="#f8fafb"/>
+<text x="557.8" y="1437.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">1월</text>
+<rect x="737.14" y="1420" width="300.86" height="328" fill="#f0f4f7"/>
+<text x="887.6" y="1437.0" text-anchor="middle" font-size="13" font-weight="600" fill="#415c6b">2월</text>
+<g><title>C-49c 무구동 실측 · 12/26 · 계획. 모터 전원선을 분리한 채 K1 전환과 S0 재잠금 표시를 확인한다.</title>
 <path d="M 35 1448 H 1206" stroke="#dce4e9" stroke-width=".8"/>
-<text x="38.0" y="1468.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">전압·지면 회전 판독</text>
-<text x="1206.0" y="1468.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/24 – 12/25</text>
-<rect x="309.00" y="1457.0" width="22.43" height="12" rx="3" fill="#315bbc"/>
+<text x="38.0" y="1468.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">C-49c 무구동 실측</text>
+<text x="1206.0" y="1468.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/26</text>
+<path d="M 314.79 1456.0 l 7 7 -7 7 -7 -7 z" fill="#315bbc"/>
 </g>
-<g><title>오도메트리·ROS 2 재생 · 12/26 – 12/27 · 계획. 직진·좌회전 기록을 비교하고 시간순 표본을 재생한다.</title>
+<g><title>회전·오도메트리 재생 · 12/26 – 12/27 · 조건부. 실물 대기나 추가 시간에 기존 자료를 대조하고 시간순 표본만 ROS 2에서 재생한다.</title>
 <path d="M 35 1478 H 1206" stroke="#dce4e9" stroke-width=".8"/>
-<text x="38.0" y="1498.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">오도메트리·ROS 2 재생</text>
+<text x="38.0" y="1498.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">회전·오도메트리 재생</text>
 <text x="1206.0" y="1498.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/26 – 12/27</text>
-<rect x="331.43" y="1487.0" width="22.43" height="12" rx="3" fill="#315bbc"/>
+<rect x="309.00" y="1487.0" width="23.14" height="12" rx="3" fill="url(#stripe-조건부)" stroke="#995315" stroke-width="1.5" stroke-dasharray="5 3"/>
 </g>
-<g><title>장비 복귀 시 C-49c · 12/27 · 조건부. 저녁에 준비된 경우에만 구동 없이 표시를 확인한다. 미복귀 시 노트북에서 모의 검사한다.</title>
+<g><title>공중 단측 전진·정지 · 12/27 · 조건부. C-49c 결과와 전원·보호·정지 조건 검토 후 왼쪽부터 한 기동에 한쪽씩 판단한다.</title>
 <path d="M 35 1508 H 1206" stroke="#dce4e9" stroke-width=".8"/>
-<text x="38.0" y="1528.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">장비 복귀 시 C-49c</text>
+<text x="38.0" y="1528.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">공중 단측 전진·정지</text>
 <text x="1206.0" y="1528.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/27</text>
-<path d="M 348.25 1516.0 l 7 7 -7 7 -7 -7 z" fill="#995315"/>
+<path d="M 326.36 1516.0 l 7 7 -7 7 -7 -7 z" fill="#995315"/>
 </g>
-<g><title>장비 복귀·6채널 검증 · 12/28 – 01/08 · 조건부. K1 전환과 재잠금이 미확인일 때만 먼저 대조하고 오차·이상 입력·복구를 검토한다.</title>
+<g><title>6채널 검증 · 12/28 – 01/08 · 조건부. 실물 미결 조건과 독립 검증점·실부하·오차·이상 입력·복구를 검토한다.</title>
 <path d="M 35 1538 H 1206" stroke="#dce4e9" stroke-width=".8"/>
-<text x="38.0" y="1558.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">장비 복귀·6채널 검증</text>
+<text x="38.0" y="1558.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">6채널 검증</text>
 <text x="1206.0" y="1558.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">12/28 – 01/08</text>
-<rect x="353.86" y="1547.0" width="134.58" height="12" rx="3" fill="url(#stripe-조건부)" stroke="#995315" stroke-width="1.5" stroke-dasharray="5 3"/>
+<rect x="332.14" y="1547.0" width="138.86" height="12" rx="3" fill="url(#stripe-조건부)" stroke="#995315" stroke-width="1.5" stroke-dasharray="5 3"/>
 </g>
 <g><title>실물 IMU·속도 제어·정지 · 01/11 – 01/15 · 계획. 12/09 벤치 기록을 기반으로 최종 장착 축·엔코더 방향·저속 명령 응답과 정지를 검증한다.</title>
 <path d="M 35 1568 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="1588.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">실물 IMU·속도 제어·정지</text>
 <text x="1206.0" y="1588.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">01/11 – 01/15</text>
-<rect x="510.88" y="1577.0" width="56.08" height="12" rx="3" fill="#315bbc"/>
+<rect x="494.14" y="1577.0" width="57.86" height="12" rx="3" fill="#315bbc"/>
 </g>
 <g><title>FreeRTOS·CAN·선택 LL 전환 · 01/18 – 01/29 · 계획. 기존 펌웨어와 주기·부하·오류 복구를 비교한다.</title>
 <path d="M 35 1598 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="1618.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">FreeRTOS·CAN·선택 LL 전환</text>
 <text x="1206.0" y="1618.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">01/18 – 01/29</text>
-<rect x="589.38" y="1607.0" width="134.58" height="12" rx="3" fill="#315bbc"/>
+<rect x="575.14" y="1607.0" width="138.86" height="12" rx="3" fill="#315bbc"/>
 </g>
 <g><title>실물 ROS 2 센서·명령 통합 · 02/01 – 02/05 · 계획. 실제 LiDAR·IMU·odom·TF와 명령 유실 정지를 확인한 뒤 Nav2 시험 진입을 판단한다.</title>
 <path d="M 35 1628 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="1648.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">실물 ROS 2 센서·명령 통합</text>
 <text x="1206.0" y="1648.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">02/01 – 02/05</text>
-<rect x="746.40" y="1637.0" width="56.08" height="12" rx="3" fill="#315bbc"/>
+<rect x="737.14" y="1637.0" width="57.86" height="12" rx="3" fill="#315bbc"/>
 </g>
 <g><title>실물 Nav2 주행·시연 · 02/09 – 02/12 · 계획. 실제 지도에서 목표 이동·취소·장애물을 시험하고 2/12 대표 회차 영상과 ROS bag을 남긴다.</title>
 <path d="M 35 1658 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="1678.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">실물 Nav2 주행·시연</text>
 <text x="1206.0" y="1678.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">02/09 – 02/12</text>
-<rect x="836.12" y="1667.0" width="44.86" height="12" rx="3" fill="#315bbc"/>
+<rect x="829.71" y="1667.0" width="46.29" height="12" rx="3" fill="#315bbc"/>
 </g>
 <g><title>통합 시험·최종 인수 · 02/15 – 02/19 · 계획. 동시 부하와 필수 시험의 결과를 대조하고 2/19 전체 인수·공개 여부를 판단한다.</title>
 <path d="M 35 1688 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="1708.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">통합 시험·최종 인수</text>
 <text x="1206.0" y="1708.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">02/15 – 02/19</text>
-<rect x="903.42" y="1697.0" width="56.08" height="12" rx="3" fill="#315bbc"/>
+<rect x="899.14" y="1697.0" width="57.86" height="12" rx="3" fill="#315bbc"/>
 </g>
 <g><title>수정·재시험 예비 기간 · 02/22 – 02/26 · 예비. 미결 항목이 있을 때 사용하는 평일 5일이다.</title>
 <path d="M 35 1718 H 1206" stroke="#dce4e9" stroke-width=".8"/>
 <text x="38.0" y="1738.4" text-anchor="start" font-size="15" font-weight="500" fill="#263d4b">수정·재시험 예비 기간</text>
 <text x="1206.0" y="1738.2" text-anchor="end" font-size="15" font-weight="500" fill="#425968">02/22 – 02/26</text>
-<rect x="981.92" y="1727.0" width="56.08" height="12" rx="3" fill="url(#stripe-예비)" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 3"/>
+<rect x="980.14" y="1727.0" width="57.86" height="12" rx="3" fill="url(#stripe-예비)" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 3"/>
 </g>
 <path d="M 35 1748 H 1206" stroke="#cdd9df"/>
 <text x="35.0" y="1777.0" text-anchor="start" font-size="14" font-weight="400" fill="#475d6c">두 패널은 월 눈금 간격이 다릅니다. 실적 구간의 양 끝은 대표 기록일이며, 계획 구간은 달력상의 목표입니다.</text>
