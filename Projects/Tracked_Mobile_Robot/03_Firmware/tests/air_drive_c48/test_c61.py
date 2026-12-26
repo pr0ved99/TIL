@@ -5,7 +5,15 @@ exact triggering step. Keep this hypothesis distinct from the raw log.
 """
 import pytest
 
-from test_c48 import boards, bridge, driver, end_fields, exercise, gate, old
+from test_c48 import boards, bridge, build_driver, end_fields, exercise, gate, old
+from air_coast_c62.check import BASE, FILES, copy_core, source
+
+
+@pytest.fixture(scope="module")
+def driver(tmp_path_factory):
+    """Keep this historical reproduction on the two files used during C-61."""
+    core = copy_core(tmp_path_factory.mktemp("c61"), {p: source(p, BASE) for p in FILES})
+    yield from build_driver(core)
 
 
 @pytest.mark.parametrize("edge", [None, "o", "q"], ids=["still", "plus_one", "minus_one"])

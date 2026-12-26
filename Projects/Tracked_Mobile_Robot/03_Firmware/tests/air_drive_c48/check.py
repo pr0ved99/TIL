@@ -38,15 +38,16 @@ TESTS = [
 ]
 
 
-def check_guide(folder=HERE, base=BASE, paths=FILES, new=NEW, revision="950eb31a", label="C-48"):
-    """C-48 is archived at the pre-C-55 revision. Check the new guide against disk."""
-    def source(path, ref):
-        if ref is None:
-            return (FW/path).read_text()
-        return subprocess.check_output(["git", "show", ref+":./"+path], cwd=FW, text=True)
+def source(path, ref):
+    if ref is None:
+        return (FW/path).read_text()
+    return subprocess.check_output(["git", "show", ref+":./"+path], cwd=FW, text=True)
 
+
+def render_guide(folder, base, paths, new):
+    """Apply the numbered replacements in memory, including their destination checks."""
     doc = (folder/"README.md").read_text()
-    target = {path: source(path, revision) for path in paths}
+    locations = []
     sections = re.split(r"^## \d+\. ", doc, flags=re.M)[1:]
     assert sections and len(sections) == doc.count("```c\n")
     files = {}
@@ -64,13 +65,21 @@ def check_guide(folder=HERE, base=BASE, paths=FILES, new=NEW, revision="950eb31a
             files[path] = [""] if path in new else source(path, base).splitlines(True)
         assert len(files[path]) >= d
         files[path][c-1:d] = [block]
-        assert "".join(target[path].splitlines(True)[a-1:b]) == block, path
+        locations.append((path, a, b, block))
     assert set(files) == paths
-    for path, lines in files.items():
-        assert "".join(lines) == target[path], path
+    result = {path: "".join(lines) for path, lines in files.items()}
+    for path, a, b, block in locations:
+        assert "".join(result[path].splitlines(True)[a-1:b]) == block, path
     for path in re.findall(r"\]\(([^#)]+)", doc):
         assert (folder/path).is_file(), path
-    print(f"{len(sections)} {label} blocks verified against {base} and {len(files)} files ({revision or 'working tree'})", flush=True)
+    return result, len(sections)
+
+
+def check_guide(folder=HERE, base=BASE, paths=FILES, new=NEW, revision="950eb31a", label="C-48"):
+    files, count = render_guide(folder, base, paths, new)
+    for path, body in files.items():
+        assert body == source(path, revision), path
+    print(f"{count} {label} blocks verified against {base} and {len(files)} files ({revision or 'working tree'})", flush=True)
 
 
 def main(current=None):

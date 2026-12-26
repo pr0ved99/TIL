@@ -4,6 +4,20 @@
 
 [시간과 단위 처리](../tools/monitor_c46.py) · [수신기](../tools/monitor_capture.py) · [표시 화면](../tools/monitor_c46.html) · [회귀 검사](../tests/test_monitor_c46.py)
 
+## C-62 후보에서 출력 종료 후 감소 구분
+
+[STM32 직접 입력 안내서](../../03_Firmware/tests/air_coast_c62/README.md)의 종료 행에는 C-55 필드 뒤에 아래 값이 모두 붙는다. C-48과 C-55의 과거 기록에는 해당 값이 비어 있다. 64비트 누계는 브라우저에서 정밀도를 잃지 않도록 문자열로 전달한다.
+
+| CSV 열 | 의미 |
+|---|---|
+| `air_valid`, `air_sample` | 시험 종료 시 선택 채널의 엔코더 유효 비트와 최신 표본 시각(ms) |
+| `air_prev`, `air_count`, `air_delta` | 직전 검사에서 채택한 누계, 시험 종료 시 누계, PC가 계산한 차이. 무효 표본은 차이를 비운다. |
+| `air_cps` | 시험 종료 시 선택한 쪽의 최근 속도 창 값(CPS) |
+| `air_back` | PWM 종료 뒤 한 번 허용한 −1의 상대 표본 시각(1~100ms). 없으면 0이다. |
+| `air_bprev`, `air_bcps` | 위 감소 직전의 누계와 감소를 관측한 시점의 속도 창 값. `air_back`이 0이면 사용하지 않는다. |
+
+예를 들어 `back=53,bprev=2219,bcps=480`이면 +53ms에 2,219에서 2,218로 감소해 정지 대기를 다시 시작했다는 뜻이다. 이 숫자는 모의 사례다. 이후 `reason=reverse`와 `prev=2218,count=2217`이 남았다면 두 번째 감소로 중단된 것이다. `prev=count`이고 `cps`가 음수일 때도 중단한다. 정상 종료 때 `air_delta`가 0이어도 앞서 기록된 `air_back`은 유지된다.
+
 ## C-55에서 공중 시험 종료 사유 읽기
 
 [STM32 C-55 변경과 판정 기준](../../03_Firmware/tests/air_adc_c55/README.md)은 기존 `AIR48` 종료 행에 네 숫자를 추가한다. `STM 종료`에 표시한 사유는 STM32가 처음 시험을 끝낸 이유다. 브라우저의 후속 메시지는 다를 수 있다. [C-54](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c54/README.md)는 STM32가 `sensors`로 중단된 뒤 브라우저에서 `new_offer`가 보인 사례다.

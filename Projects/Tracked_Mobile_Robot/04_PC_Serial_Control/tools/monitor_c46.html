@@ -151,7 +151,12 @@ function paint(){
  if(net&&(r.left_pwm_permille||r.right_pwm_permille||r.left_cps||r.right_cps))problems.push("출력 또는 속도 감지");
  $("notice").hidden=!problems.length;put("notice",problems.join("　·　"));
  const adc=ok&&r.air_sync!==undefined?"　/　종료 시 ADC 반영 "+r.air_pub+" · DMA 완료 "+r.air_dma+" · NDTR "+r.air_ndtr+" · 갱신 확인 "+r.air_sync+"회":"";
- put("link","UART 누계 "+(r.err??"—")+"　/　USB 오류 "+(r.usb_err??"—")+"　/　대기열 누락 "+(r.lost??"—")+"　/　마지막 명령 번호 "+(m.last_seq??"—")+adc);
+ let enc="";
+ if(ok&&r.air_valid!==undefined){
+   enc=r.air_valid?"　/　종료 표본 "+r.air_sample+"ms · "+r.air_prev+" → "+r.air_count+" (Δ "+r.air_delta+") · "+r.air_cps+" CPS":"　/　종료 표본 무효";
+   if(r.air_back)enc+="　/　PWM 종료 +"+r.air_back+"ms · "+r.air_bprev+"에서 1 감소 허용 · "+r.air_bcps+" CPS";
+ }
+ put("link","UART 누계 "+(r.err??"—")+"　/　USB 오류 "+(r.usb_err??"—")+"　/　대기열 누락 "+(r.lost??"—")+"　/　마지막 명령 번호 "+(m.last_seq??"—")+adc+enc);
  put("count",replay?"기동 구간 "+(r.boot??"—")+"　·　"+(i+1)+" / "+data.length+" 표본":"최근 "+data.length+" 표본");
  put("stamp",ok?fmt(r.ms/1000,3)+" s":"—");
  $("seek").max=Math.max(0,data.length-1);$("seek").value=i;$("csv").disabled=!data.length;

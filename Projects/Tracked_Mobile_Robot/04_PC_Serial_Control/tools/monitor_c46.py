@@ -19,7 +19,9 @@ GYRO = re.compile(rb"IMU_GYRO,rx_ms=(\d{1,10}),seq=(\d{1,3}),x_mrad_s=(-?\d{1,6}
                   rb"y_mrad_s=(-?\d{1,6}),z_mrad_s=(-?\d{1,6})\r\n")
 AIR48 = re.compile(rb"AIR48,base=(\d{1,10}),tag=(MXULF090050143|MXURF090050167),phase=([1-7]),"
                    rb"on=(\d{1,10}),off=(\d{1,10}),end=(\d{1,10}),reason=([a-z_]{1,24})"
-                   rb"(?:,pub=(\d{1,10}),dma=(\d{1,10}),ndtr=(\d{1,10}),sync=(\d{1,10}))?\r\n")
+                   rb"(?:,pub=(\d{1,10}),dma=(\d{1,10}),ndtr=(\d{1,10}),sync=(\d{1,10})"
+                   rb"(?:,valid=([01]),sample=(\d{1,10}),prev=(-?\d{1,20}),count=(-?\d{1,20}),"
+                   rb"cps=(-?\d{1,10}),back=(\d{1,3}),bprev=(-?\d{1,20}),bcps=(-?\d{1,10}))?)?\r\n")
 TABLE = load_ntc_table()
 TEMPLATE = Path(__file__).with_name("monitor_c46.html")
 BASELINE_BLOCKS = 100  # C-31 uses a 10-second no-current interval per channel and boot.
@@ -27,7 +29,8 @@ COLUMNS = ("pc_time boot seq ms k1 j7_v j8_v j3_v j4_v zero3_v zero4_v j3_delta_
            "temp_ms j5_c j6_c imu gyro_ms gyro_seq gyro_age_ms x_dps y_dps z_dps "
            "esp_boot pair mode drive state reason tel_ms tel_age_ms left_pwm_permille right_pwm_permille "
            "left_cps right_cps left_count right_count last_seq drop err irq waits lost usb_err issues "
-           "air_base air_tag air_phase air_on air_off air_end air_reason air_pub air_dma air_ndtr air_sync").split()
+           "air_base air_tag air_phase air_on air_off air_end air_reason air_pub air_dma air_ndtr air_sync "
+           "air_valid air_sample air_prev air_count air_cps air_back air_bprev air_bcps air_delta").split()
 
 
 def elapsed(now, old):
@@ -138,9 +141,23 @@ class Monitor:
                 event = dict(air_base=base, air_tag=m[2].decode(), air_phase=phase,
                              air_on=on, air_off=off, air_end=end, air_reason=m[7].decode())
                 if m[8] is not None:
-                    pub, dma, ndtr, sync = map(int, m.groups()[7:])
+                    pub, dma, ndtr, sync = map(int, m.groups()[7:11])
                     require(max(pub, dma, ndtr, sync) <= UINT32_MAX, "AIR48 ADC range")
                     event.update(air_pub=pub, air_dma=dma, air_ndtr=ndtr, air_sync=sync)
+                if m[12] is not None:
+                    valid, ms, prev, count, cps, back, bprev, bcps = map(int, m.groups()[11:])
+                    require(ms <= UINT32_MAX and -(1 << 31) <= cps < (1 << 31)
+                            and all(-(1 << 63) <= v < (1 << 63) for v in (prev, count, bprev)),
+                            "AIR48 encoder range")
+                    require((back == bprev == bcps == 0) or
+                            (phase >= 6 and 0 < back <= min(100, elapsed(end, off))
+                             and bprev > -(1 << 63) and 0 <= bcps < 1000), "AIR48 coast")
+                    # Keep full-width counters exact in the JSON consumed by the browser.
+                    event.update(air_valid=valid, air_sample=ms, air_prev=str(prev),
+                                 air_count=str(count), air_cps=cps, air_back=back,
+                                 air_bprev=str(bprev), air_bcps=bcps)
+                    if valid:
+                        event["air_delta"] = str(count - prev)
                 self.air_end = event
             elif tag == b"CURRENT_ADC":
                 if self.pending is not None:

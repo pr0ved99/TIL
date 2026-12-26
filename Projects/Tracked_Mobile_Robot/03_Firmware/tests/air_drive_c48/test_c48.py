@@ -1,5 +1,6 @@
 """Native firmware with RAM register stubs. No device access or target toolchain."""
 from pathlib import Path
+import os
 import sys
 import subprocess
 import json
@@ -16,7 +17,10 @@ FLAG = "-DTMR_AIR48_ENABLED=1"
 
 @pytest.fixture(scope="module")
 def driver():
-    core = c25.CORE
+    yield from build_driver(Path(os.environ.get("TMR_AIR_TEST_CORE", c25.CORE)))
+
+
+def build_driver(core):
     args = ["cc", FLAG, "-std=gnu11", "-fsyntax-only", "-Wall", "-Werror",
             "-DUSE_HAL_DRIVER", "-DSTM32F446xx", "-I", core / "Inc"]
     for folder in ("STM32F4xx_HAL_Driver/Inc", "STM32F4xx_HAL_Driver/Inc/Legacy",

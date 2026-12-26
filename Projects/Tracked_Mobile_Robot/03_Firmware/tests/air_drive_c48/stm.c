@@ -20,7 +20,7 @@ int main(void)
         assert(sscanf(buf, "%u %n", &ms, &pos) == 1);
         char *op = buf + pos;
         if (*op == '?') {
-            char line[256];
+            char line[352];
             int n = air48_log(line, sizeof line);
             assert(n > 0 && (size_t)n < sizeof line && !air48_log(line, sizeof line));
             fputs(line, stdout);
@@ -41,6 +41,8 @@ int main(void)
         if (*op == 'p') compare[1] = 41U;
         if (*op == 'o') ++count[1];
         if (*op == 'q') --count[1];
+        if (*op == '-') count[1] -= 2;
+        if (*op == '<') cps[1] = -10;
         if (*op == 'r') --count[0];
         if (*op == 'j') count[0] += 5000;
         if (*op == 'm') ++count[0];

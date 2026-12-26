@@ -283,3 +283,49 @@ def test_c55_adc_snapshot(tmp_path, monkeypatch):
         assert "ADC 반영 3 · DMA 완료 3 · NDTR 2800 · 갱신 확인 0회" in chrome.evaluate('$("link").textContent')
     m.reset()
     assert not m.air_end
+
+
+C62 = (b"AIR48,base=72,tag=MXURF090050167,phase=6,on=10,off=5010,end=5073,reason=reverse,"
+       b"pub=50,dma=50,ndtr=2800,sync=33,valid=1,sample=5073,prev=2218,count=2217,"
+       b"cps=480,back=53,bprev=2219,bcps=480\r\n")
+
+
+@pytest.mark.parametrize("was,bad", [
+    (b",valid=1", b""), (b",bcps=480", b""), (b"phase=6", b"phase=5"),
+    (b"back=53", b"back=0"), (b"back=53", b"back=64"), (b"back=53", b"back=101"),
+    (b"sample=5073", b"sample=4294967296"), (b"prev=2218", b"prev=9223372036854775808"),
+    (b"count=2217", b"count=-9223372036854775809"), (b"cps=480,", b"cps=-2147483649,"),
+    (b"bprev=2219", b"bprev=-9223372036854775808"), (b"bcps=480", b"bcps=-1"),
+])
+def test_c62_reject_corrupt(was, bad):
+    m = mon.Monitor()
+    m.usb(AT, C62.replace(was, bad))
+    assert m.air_end is None and m.issues == 1
+
+
+def test_c62_terminal_and_coast_are_distinct(tmp_path, monkeypatch):
+    m = mon.Monitor()
+    m.usb(AT, C62)
+    assert m.issues == 0
+    row = stream(m, RAW[:510])[-1]
+    assert row["air_back"] == 53 and row["air_bprev"] == "2219" and row["air_bcps"] == 480
+    assert row["air_sample"] == 5073 and row["air_delta"] == "-1" and row["air_cps"] == 480
+    assert set(m.air_end) <= set(mon.COLUMNS)
+    monkeypatch.syspath_prepend(str(PC.parent / "03_Firmware/tests"))
+    from esp_duty_browser_candidate.browser import Chrome
+    with Chrome(tmp_path) as chrome:
+        chrome.page(mon.page([row]))
+        state = chrome.evaluate('$("link").textContent')
+        assert "2218 → 2217 (Δ -1)" in state and "+53ms · 2219" in state
+    m.reset()
+    assert m.air_end is None
+
+
+def test_c62_full_width_and_invalid_encoder():
+    for valid in (0, 1):
+        m = mon.Monitor()
+        msg = C62.replace(b"valid=1", f"valid={valid}".encode())
+        msg = msg.replace(b"2218", b"9223372036854775807").replace(b"2217", b"-9223372036854775808")
+        m.usb(AT, msg)
+        assert m.issues == 0 and m.air_end["air_prev"] == "9223372036854775807"
+        assert m.air_end.get("air_delta") == ("-18446744073709551615" if valid else None)
