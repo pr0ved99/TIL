@@ -1,5 +1,9 @@
 # 진행 기록
 
+## 12/26 · C-63 오른쪽 공중 9% 전진 5초 후 두 번째 감소로 중단
+
+[원본·판독·PC 재현](../../assets/logs/pcb_design/2026-12-22_first_board/air_right_c63/README.md) · 오른쪽만 실제 전진했다. PWM 종료 +55ms에 2,300→2,299, +65ms에 2,299→2,298로 줄어 STM32가 `reverse`로 중단했다. +165ms에 2,296, +269ms에 −20 CPS가 관측됐다. ESP32는 정지 명령 회신을 받았지만 화면은 ‘정지 미확인’이었다. 이후 사용자 양쪽 정지·전원 분리·소등 확인. 자동 시험 미통과다.
+
 ## 12/26 · C-62 STM32 정지 판정 반영과 USB 동시 기동 확인
 
 [소스와 검사](../../03_Firmware/tests/air_coast_c62/README.md) · [빌드 근거](../../assets/logs/pcb_design/2026-12-22_first_board/air_coast_c62/build.json) · 사용자 입력 6개 블록 일치, 실제 저장 소스로 PC 검사 179건 통과. 23시 24분 44초 Debug 증분 빌드에서 오류·경고 0건.
