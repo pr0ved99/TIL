@@ -1,8 +1,10 @@
 # TMR 일자별 작업 계획
 
-## 12/26 · C-51 모터 전원선 복원 후 무입력 정지 확인
+## 12/26 · C-52 왼쪽 전진 준비 중단
 
 [무구동 실측](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md) 후 [공중 시험 조건](2026-12-24_TMR_Dec24_27_Plan_ko.md)을 검토한다. [C-50](../verification/66_RevA3_C50_2026-12-26_ko.md)에서 B+선을 체결하고 [C-51](../../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md)에서 무입력 정지를 확인했다.
+
+[C-52](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c52/README.md)에서 준비를 중단했다. 다음은 S2 전 보드 대조와 STM32 대기 상태를 함께 확인하는 작업이다.
 
 ## 12/23 · C-31 마감과 남은 확인
 

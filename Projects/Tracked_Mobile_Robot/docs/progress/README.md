@@ -1,6 +1,8 @@
 # 진행 기록
 
-## 12/26 · C-51 모터 전원선 복원 후 무입력 정지 확인
+## 12/26 · C-52 왼쪽 전진 준비 중단
+
+[C-52](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c52/README.md) · [재생](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c52/monitor.html). STM32가 정지 잠금을 유지했고, 이후에는 ESP32가 STM32의 재기동을 감지해 시험 선택을 막았다. 실제 전진은 시작되지 않았다. 다음은 S2 전 보드 일치와 STM32 대기 상태의 동시 확인이다.
 
 [26일 진행 기록](2026-12-26_progress.md) · [C-50](../verification/66_RevA3_C50_2026-12-26_ko.md) · [C-51](../../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md) · [C-51 재생](../../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/monitor.html) · [K1 전환과 준비 잠금](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md) · [재생 화면](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/monitor.html) · [다음 조건](../plans/2026-12-24_TMR_Dec24_27_Plan_ko.md)
 

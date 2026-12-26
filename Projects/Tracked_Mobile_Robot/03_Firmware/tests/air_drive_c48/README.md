@@ -1,6 +1,6 @@
 # C-48 · 공중에서 한쪽 궤도만 전진시키는 시험
 
-**두 보드 소스에 이미 반영했다. 아래 코드는 검토용이다.** PC 검사에 이어 [두 보드 설치와 USB 단독 확인](../../../assets/logs/pcb_design/2026-12-22_first_board/air_drive_c48/README.md)을 마쳤다. [C-50](../../../docs/verification/66_RevA3_C50_2026-12-26_ko.md)에서 모터 B+선을 체결했다. [C-51](../../../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md)에서는 리셋 없이 K1만 전환해 잠금 유지와 무입력 정지를 확인한 뒤 전원을 분리했다. 실제 구동은 아직 시험하지 않았다.
+**두 보드 소스에 이미 반영했다. 아래 코드는 검토용이다.** PC 검사에 이어 [두 보드 설치와 USB 단독 확인](../../../assets/logs/pcb_design/2026-12-22_first_board/air_drive_c48/README.md)을 마쳤다. [C-50](../../../docs/verification/66_RevA3_C50_2026-12-26_ko.md)에서 모터 B+선을 체결했다. [C-51](../../../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md)에서는 리셋 없이 K1만 전환해 잠금 유지와 무입력 정지를 확인한 뒤 전원을 분리했다. [C-52](../../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c52/README.md)에서 전진 준비가 차단됐다. 보드 일치와 STM32의 대기 상태는 별도로 확인한다. 실제 구동은 아직 시험하지 않았다.
 
 ## 무엇을 검증하는가
 

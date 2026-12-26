@@ -2,7 +2,7 @@
 
 ## 12/26~27 · 로봇 실측 우선, 기본 6시간과 추가 2시간
 
-[26~27일 시간과 완료 기준](2026-12-24_TMR_Dec24_27_Plan_ko.md) · [일자별 계획](2026-11-27_TMR_Daily_Plan_ko.md) · [간트](2026-11-27_TMR_Project_Gantt_ko.md). 26일에 [C-49c](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md)와 [C-50](../verification/66_RevA3_C50_2026-12-26_ko.md)·[C-51](../../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md)을 마쳤다. 27일 저녁은 공중 단측 시험을 검토하고, 대기 시간에는 기존 주행 기록을 대조한다.
+[26~27일 시간과 완료 기준](2026-12-24_TMR_Dec24_27_Plan_ko.md) · [일자별 계획](2026-11-27_TMR_Daily_Plan_ko.md) · [간트](2026-11-27_TMR_Project_Gantt_ko.md). 26일에 [C-49c](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md)와 [C-50](../verification/66_RevA3_C50_2026-12-26_ko.md)·[C-51](../../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md)을 마쳤다. [C-52](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c52/README.md)는 전진 준비 중 중단했다. 27일 저녁은 S2 전 보드 대조와 STM32 대기를 먼저 검토하고, 대기 시간에는 기존 주행 기록을 대조한다.
 
 ## 12/23 · 1호 전류 비교 다음 단계
 
