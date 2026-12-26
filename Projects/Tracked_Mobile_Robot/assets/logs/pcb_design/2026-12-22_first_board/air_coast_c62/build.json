@@ -1,0 +1,47 @@
+{
+  "build_by": "user",
+  "config": "stm32_uart_mvp Debug",
+  "finished": "2026-12-26T23:24:44+09:00",
+  "errors": 0,
+  "warnings": 0,
+  "build_log_sha256": "5c8e9cfd7429ebed208019c6209d32d7011384ee84a153d72c10fb9fba156821",
+  "checked_revision": "9c3dd50bafd0cd0089fede085d50c92e68711663",
+  "checked_sources": {
+    "03_Firmware/stm32_uart_mvp/Core/Src/main.c": "b024ba2c4c89358a3ad4e7c947e56a1ecc83cf558629fe901a802d209d7418db",
+    "03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c": "c2d97de27822ea8378da6f07335b482148edf08edc4d2c4600736019cd795a32",
+    "03_Firmware/stm32_uart_mvp/Core/Src/air48.inc": "797f3af48e8a68c64377820bdbb5906154cf3a0ed4369c2b6b517df925e6dc65"
+  },
+  "compilation": {
+    "main.c": {
+      "defines": [
+        "DEBUG",
+        "TMR_AIR48_ENABLED=1",
+        "USE_HAL_DRIVER",
+        "STM32F446xx"
+      ],
+      "object_sha256": "0b63bc594305aa5cbae62868524bd9e145ca512efd84e4b62c6d289cfa732eb2"
+    },
+    "uart_mvp_protocol.c": {
+      "defines": [
+        "DEBUG",
+        "TMR_AIR48_ENABLED=1",
+        "USE_HAL_DRIVER",
+        "STM32F446xx"
+      ],
+      "object_sha256": "45e9f1d8f84b881c823d7a27591a3034645025f6d8d6dfcd42aa7f7addb78032"
+    }
+  },
+  "elf_sha256": "e4b0f092423abbfc50c05ed0006f23cc2142980a32ba64f3944bb74362bdef2b",
+  "elf_bytes": 1497028,
+  "usb_format": "AIR48,base=%lu,tag=%s,phase=%u,on=%lu,off=%lu,end=%lu,reason=%s,pub=%lu,dma=%lu,ndtr=%lu,sync=%lu,valid=%u,sample=%lu,prev=%s,count=%s,cps=%ld,back=%lu,bprev=%s,bcps=%ld\r\n",
+  "usb_buffer_bytes": 352,
+  "verified_calls": [
+    "link44_poll->air48_guard",
+    "link44_poll->air48_trip",
+    "air48_trip->motor_output_stop_all",
+    "link_diagnostics_process->air48_log"
+  ],
+  "pc_tests_passed": 179,
+  "pc_c62_cases": 18,
+  "scope": "User incremental Debug build and PC simulation. No C-62 flash or hardware run verified."
+}

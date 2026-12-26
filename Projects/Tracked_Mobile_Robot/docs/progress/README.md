@@ -1,5 +1,9 @@
 # 진행 기록
 
+## 12/26 · C-62 공중 시험 정지 판정 반영과 STM32 Debug 빌드 확인
+
+[소스와 검사](../../03_Firmware/tests/air_coast_c62/README.md) · [빌드 근거](../../assets/logs/pcb_design/2026-12-22_first_board/air_coast_c62/build.json) · 사용자 입력 6개 블록 일치, 실제 저장 소스로 PC 검사 179건 통과. 23시 24분 44초 Debug 증분 빌드에서 오류·경고 0건. C-62 설치와 실물 판정은 미확인이다.
+
 ## 12/26 · C-61 오른쪽 9% 전진 5초 후 정지 확인 중 reverse
 
 [원본과 판독](../../assets/logs/pcb_design/2026-12-22_first_board/air_right_c61/README.md) · 오른쪽만 실제 전진했고 TIM5 +2,218·TIM3 0, J4 평균 약 +0.235A였다. C-60과 합쳐 좌우 엔코더 대응을 확인했다. 출력 종료 53ms 뒤 STM32가 `reverse`로 중단했고 화면은 `new_offer`와 정지 확인을 남겼다. 자동 시험은 미통과다.
