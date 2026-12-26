@@ -1,0 +1,84 @@
+{
+  "build_by": "user",
+  "finished": "2026-12-26T20:35:36+09:00",
+  "config": "stm32_uart_mvp Debug",
+  "errors": 0,
+  "warnings": 0,
+  "build_log_sha256": "b08ed762d68c3fceb4128a7453acd7f22cf60d5a2dff1edec0611ad2096c2cce",
+  "checked_revision": "962a00a63aa9edbe0eb57aff1705b828a2f6a3a5",
+  "checked_sources": {
+    "03_Firmware/stm32_uart_mvp/Core/Src/air48.inc": "8e9242cad571caeca80071e2b825a23adc2d4c156945a3a6671f7700c3f0f8bf",
+    "03_Firmware/stm32_uart_mvp/Core/Src/air48_port.h": "cf6ec4c1b2e6d06e800832318531f86d71b3813edf1e3760ea29372689eec564",
+    "03_Firmware/stm32_uart_mvp/Core/Src/main.c": "e82fbb9332d1387b541005d78753124eb133d7215b672a2980fc142fd71b3486",
+    "03_Firmware/stm32_uart_mvp/Core/Src/k1_runtime.inc": "c68e39038ae9e6067e0fbbd953566f5d79760ecc01de1bd683e172f37466ef74",
+    "03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c": "c2d97de27822ea8378da6f07335b482148edf08edc4d2c4600736019cd795a32"
+  },
+  "compilation": {
+    "main.c": {
+      "defines": [
+        "-DDEBUG",
+        "-DTMR_AIR48_ENABLED=1",
+        "-DUSE_HAL_DRIVER",
+        "-DSTM32F446xx"
+      ],
+      "TMR_AIR48_ENABLED": 1,
+      "object": {
+        "bytes": 1289912,
+        "sha256": "3cc28424a795933d9890220e469d50db4974bf76d1c4f6eec0f9ddc5025934d9"
+      }
+    },
+    "uart_mvp_protocol.c": {
+      "defines": [
+        "-DDEBUG",
+        "-DTMR_AIR48_ENABLED=1",
+        "-DUSE_HAL_DRIVER",
+        "-DSTM32F446xx"
+      ],
+      "TMR_AIR48_ENABLED": 1,
+      "object": {
+        "bytes": 1318612,
+        "sha256": "8b5b193c15aed1e28c75f518a1d061697314dfc41613a1f72102003e4da177f1"
+      }
+    }
+  },
+  "elf": {
+    "bytes": 1496412,
+    "sha256": "98016a9c2436478280c8261d70c36d00dc97ca6b966be8ba89ce20c31651d450",
+    "TMR_AIR48_ENABLED": 1,
+    "functions": [
+      "air48_capture",
+      "air48_adc_snapshot",
+      "air48_guard",
+      "air48_input_fault",
+      "air48_start",
+      "air48_pwm",
+      "air48_trip",
+      "air48_log",
+      "motor_output_stop_all",
+      "k1_service_poll",
+      "uart_mvp_queue_k1"
+    ],
+    "rodata_fragments": [
+      "41,AIR048,",
+      "SEL,AS1,",
+      "dma_pending",
+      "adc_invalid",
+      "adc_gap",
+      ",pub=%lu,dma=%lu,ndtr=%lu,sync=%lu"
+    ],
+    "calls": {
+      "air48_guard": [
+        "air48_capture",
+        "air48_input_fault"
+      ],
+      "air48_capture": [
+        "k1_service_poll",
+        "air48_adc_snapshot"
+      ],
+      "air48_trip": [
+        "motor_output_stop_all",
+        "air48_adc_snapshot"
+      ]
+    }
+  }
+}
