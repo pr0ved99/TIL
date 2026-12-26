@@ -293,28 +293,63 @@ static void air48_start(void)
     link44_poll(HAL_GetTick());
 }
 
+/* Report only a well-formed first selection addressed to this STM boot.
+ * The request is echoed byte for byte so another offer cannot claim it. */
+static void air67_decline(const char *line, size_t len, uint32_t rx,
+                          uint32_t checked, const char *why)
+{
+    if (s_tx_fault || s_tx_count || len != 85U || memcmp(line, "SEL,AS1,", 8)) return;
+    link44_id_t id = {.stm = pair41.msg.stm};
+    uint32_t stamp;
+    if (!link44_hex(line + 8, &id.esp) || !link44_hex(line + 26, &id.session) ||
+        !link44_hex(line + 35, &id.base) || !link44_hex(line + 44, &id.offer) ||
+        !link44_hex(line + 77, &stamp)) return;
+    memcpy(id.tag, line + 53, 14);
+    if (!link44_match(line, len, &id, 0U, stamp, false)) return;
+    uart_sendf("N67,%.85s,%08lX,%08lX,%s\n", line,
+               (unsigned long)(rx - stamp), (unsigned long)(checked - stamp), why);
+}
+
 static void link44_request(const char *line, size_t len, uint32_t now)
 {
     const sensor41_t *m = &pair41.msg;
+    const uint32_t rx = now;
+    const bool initial = !dry44.active;
     const char *why = air48_guard(&now, false);
-    if (why) { air48_trip(why); return; }
-    if (dry44.pending || (dry44.active && air48.phase == A48_DONE)) goto reject;
-    if (!dry44.active) {
-        if (dry44.bound_esp || len != 85U || memcmp(line, "SEL,AS1,", 8) ||
-            pair41.pending || !m->esp || !m->round || now - m->ms >= SENSOR41_WAIT) goto reject;
+    if (why) {
+        if (initial) air67_decline(line, len, rx, now, why);
+        air48_trip(why);
+        return;
+    }
+    if (initial) {
         link44_id_t id = {.esp=m->esp, .stm=m->stm, .offer=m->round};
-        if (!link44_hex(line + 26, &id.session) || !link44_hex(line + 35, &id.base) ||
-            id.base <= s_last_seq) goto reject;
-        memcpy(id.tag, line + 53, 14);
-        if (!link44_tag(id.tag) || !motor_bench_decode(id.tag, &air48.plan)) goto reject;
+        if (dry44.pending) why = "pending";
+        else if (dry44.bound_esp) why = "bound";
+        else if (len != 85U || memcmp(line, "SEL,AS1,", 8)) goto reject;
+        else if (pair41.pending) why = "pair_pending";
+        else if (!m->esp || !m->round) why = "no_pair";
+        else if (now - m->ms >= SENSOR41_WAIT) why = "expired";
+        else if (!link44_hex(line + 26, &id.session) ||
+                 !link44_hex(line + 35, &id.base)) goto reject;
+        else if (id.base <= s_last_seq) why = "sequence";
+        else {
+            memcpy(id.tag, line + 53, 14);
+            if (!link44_tag(id.tag) || !motor_bench_decode(id.tag, &air48.plan)) goto reject;
+        }
+        if (why) {
+            air67_decline(line, len, rx, now, why);
+            goto reject;
+        }
         dry44.id = id;
         dry44.stamp = m->ms;
-    }
+    } else if (dry44.pending || air48.phase == A48_DONE) goto reject;
     unsigned index = dry44.index;
     const bool confirm = air48.offered && !air48.confirmed;
     if (now == dry44.stamp || now - dry44.stamp >= LINK44_LEASE ||
-        !air48_match(confirm ? "REST" : NULL, line, len, &dry44.id, index, dry44.stamp, false))
+        !air48_match(confirm ? "REST" : NULL, line, len, &dry44.id, index, dry44.stamp, false)) {
+        if (initial) air67_decline(line, len, rx, now, "offer");
         goto reject;
+    }
     const char *action = NULL;
     if (!index) {
         dry44.bound_esp = dry44.id.esp;

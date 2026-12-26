@@ -4,6 +4,19 @@ typedef struct {
     uint32_t stm, stop, ack, first, second;
 } stop_evidence47_t;
 
+enum { SEL67_LIMIT = SENSOR41_WAIT - (TMR_AIR48_ENABLED ? 40 : 0) };
+_Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
+#if TMR_AIR48_ENABLED
+typedef struct {
+    uint32_t base, offer, next;
+    int admit, tx, rx, check;
+    bool sent;
+    char why[19];
+    const char *pair;
+} sel67_t;
+static sel67_t sel67;
+#endif
+
 /* Publish progress under s_stm_lock. CSV snapshots copy the completed
  * rows under that same lock before writing the HTTP response. */
 static struct {
@@ -163,10 +176,9 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
         for (size_t i = 0; i < WS_MAX_CLIENTS; ++i) {
             if (s_sessions[i] != s || s->id <= preview_owner.invalid_through ||
                 s->id == preview_owner.closed[i]) continue;
-            /* Leave one UI period before the 150 ms admission deadline.
-             * During renewal the browser gets no ticket to transmit. */
+            /* Keep a full display interval plus the UART reserve. */
             wait44 = !dry44_ready_locked(now) ||
-                     now - pair41.received + WS_PERIOD_MS >= SENSOR41_WAIT;
+                     now - pair41.received + WS_PERIOD_MS >= SEL67_LIMIT;
             if (!wait44) k44 = pv_issue_locked(i, s->id, 0, now);
             break;
         }
@@ -285,7 +297,23 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
     const bool report47 = dry && s->id == preview_owner.session &&
                           (preview_owner.finished || pv_public.proof.stage);
     const stop_evidence47_t proof = pv_public.proof;
+#if TMR_AIR48_ENABLED
+    const sel67_t d = sel67;
+#endif
     xSemaphoreGive(s_stm_lock);
+#if TMR_AIR48_ENABLED
+    if (report47 && d.base && len > 1 && (size_t)len < size) {
+        size_t room = size - (size_t)len + 1U;
+        int more = snprintf(dst + len - 1, room,
+            ",\"start67\":{\"base\":%" PRIu32 ",\"offer\":%" PRIu32
+            ",\"admit\":%d,\"tx\":%d,\"sent\":%s,\"rx\":%d,\"check\":%d,"
+            "\"why\":\"%s\",\"next\":%" PRIu32 ",\"pair\":\"%s\"}}",
+            d.base, d.offer, d.admit, d.tx, d.sent ? "true" : "false",
+            d.rx, d.check, d.why, d.next, d.pair ? d.pair : "");
+        if (more <= 0 || (size_t)more >= room) return -1;
+        len += more - 1;
+    }
+#endif
     if (include) len = append_trial_trace(&snapshot, dst, size, len);
     if (report47 && len > 1 && (size_t)len < size) {
         size_t room = size - (size_t)len + 1U;

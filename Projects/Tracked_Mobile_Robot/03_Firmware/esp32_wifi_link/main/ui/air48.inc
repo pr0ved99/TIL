@@ -91,6 +91,7 @@ static const char PAGE[] =
     "}\n"
     "function start(){\n"
     "  if(!held||live||ending||done||!prepared||!ready()||!positive(view.k44))return;\n"
+    "  if(now()-at>=20)return;\n"
     "  begin=now();live=true;\n"
     "  record={schema:48,utc:new Date().toISOString(),...epoch,events:[]};\n"
     "  result.textContent='시험 요청 전송';\n"

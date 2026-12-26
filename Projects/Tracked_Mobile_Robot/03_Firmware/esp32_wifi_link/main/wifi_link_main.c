@@ -853,7 +853,7 @@ static void ws_broadcast(void *arg)
 #if TMR_ESP_DUTY_BENCH_ENABLED
             if (!send_status) continue;
 #endif
-            char control[640];
+            char control[TMR_AIR48_ENABLED ? 736 : 640];
             const int length = wifi_control_snapshot(session, control, sizeof(control));
             if (length < 0) result = ESP_FAIL;
             else {
@@ -2288,9 +2288,19 @@ static int preview_write(int port, const char *line, int n)
     if (dp.phase != DP_STOP) {
         xSemaphoreTake(s_stm_lock, portMAX_DELAY);
         const uint64_t now = wifi_control_now();
-        const bool commit = preview_permitted_locked(now) &&
+         bool commit = preview_permitted_locked(now) &&
             (!preview_owner.dry44 || (!preview_owner.stop_requested && dry44_inputs_locked(now)));
         if (!commit) dp.failure = preview_owner.loss;
+#if TMR_AIR48_ENABLED
+        if (commit && preview_owner.dry44 && dp.phase == DP_SELECT) {
+            const uint64_t age = now - pair41.received;
+            sel67.tx = now >= pair41.received && age <= INT32_MAX ? (int)age : -1;
+            if (sel67.tx < 0 || age >= SEL67_LIMIT) {
+                cancel_bench_trial("sel_window");
+                commit = false;
+            }
+        }
+#endif
         xSemaphoreGive(s_stm_lock);
         if (!commit) return -1;
     }
@@ -2492,6 +2502,13 @@ static void pair41_accept(const char *line)
         reason = "STALE";
     else if (pair41.round == UINT32_MAX) reason = "EXHAUSTED";
 
+#if TMR_AIR48_ENABLED
+    if (!sel67.pair && !preview_owner.echoes && dp.failure &&
+        !strcmp(dp.failure, "new_offer")) {
+        sel67.next = ok ? in.round : 0U;
+        sel67.pair = reason ? reason : (ok && in.esp ? "MATCH" : "CHECK");
+    }
+#endif
     if (reason) {
         pair41_drop_locked(reason);
     } else {

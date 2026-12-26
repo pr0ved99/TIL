@@ -95,6 +95,13 @@ static void link44_begin_locked(uint64_t now)
     dp.last_tel_tick = t->t_ms;
     dp.last_ack_tick = pair41.ms;
     dp.phase = DP_SELECT;
+#if TMR_AIR48_ENABLED
+    const uint64_t queued = preview_owner.queued_at_ms;
+    sel67 = (sel67_t){.base=base, .offer=pair41.round,
+        .admit=queued >= pair41.received && queued - pair41.received < SENSOR41_WAIT ?
+            (int)(queued - pair41.received) : -1,
+        .tx=-1, .rx=-1, .check=-1};
+#endif
     if (!preview_owner.pending || !dry44_ready_locked(now)) cancel_bench_trial("link_not_ready");
     preview_owner.pending = false;
     pair41_drop_locked("CHECK");
@@ -131,6 +138,25 @@ static void link44_reply_locked(const char *line, uint64_t now)
     const size_t len = strlen(line);
     uint32_t tick;
 #if TMR_AIR48_ENABLED
+    if (!strncmp(line, "N67,", 4)) {
+        uint32_t rx, checked;
+        const size_t text = 108U;
+        if (dp.phase != DP_SELECT || !dp.waiting || !sel67.sent ||
+            len <= text || len - text >= sizeof sel67.why ||
+            line[89] != ',' || line[98] != ',' || line[107] != ',' ||
+            !link44_match(line + 4, 85U, &link44.id, 0U, dp.last_ack_tick, false) ||
+            !link44_hex(line + 90, &rx) || !link44_hex(line + 99, &checked) ||
+            rx > checked || checked > INT32_MAX || !strcmp(line + text, "accepted") ||
+            strspn(line + text, "abcdefghijklmnopqrstuvwxyz_") != len - text) {
+            cancel_bench_trial("link_reply");
+            return;
+        }
+        sel67.rx = (int)rx;
+        sel67.check = (int)checked;
+        memcpy(sel67.why, line + text, len - text + 1U);
+        cancel_bench_trial("sel_reject");
+        return;
+    }
     bool rest = dp.phase == DP_KEEP1 && !dp.quiet && dp.air_motion &&
         len >= 8 && link44_hex(line + len - 8, &tick) &&
         air48_match("REST", line, len, &link44.id, preview_owner.echoes, tick, true);
@@ -150,6 +176,12 @@ static void link44_reply_locked(const char *line, uint64_t now)
         cancel_bench_trial("link_reply");
         return;
     }
+#if TMR_AIR48_ENABLED
+    if (dp.phase == DP_SELECT) {
+        sel67.check = (int)(tick - dp.last_ack_tick);
+        memcpy(sel67.why, "accepted", sizeof "accepted");
+    }
+#endif
     dp.last_ack_tick = tick;
     dp.waiting = false;
     if (dp.phase == DP_KEEP1) ++dp.keeps;
@@ -272,6 +304,9 @@ static void link44_step_locked(void)
         xSemaphoreGive(s_stm_lock);
         bool sent = n > 0 && preview_write(STM_UART_PORT, line, n) == n;
         xSemaphoreTake(s_stm_lock, portMAX_DELAY);
+#if TMR_AIR48_ENABLED
+        if (dp.phase == DP_SELECT) sel67.sent = sent;
+#endif
         if (!sent) cancel_bench_trial("short_write");
         link44_check_locked(wifi_control_now());
     }
