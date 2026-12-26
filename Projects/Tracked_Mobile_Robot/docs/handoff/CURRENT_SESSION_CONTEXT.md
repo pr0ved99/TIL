@@ -1,5 +1,9 @@
 # Current Session Context
 
+## 12/26 · C-59 MDD10A 수동 시험에서 엔코더 교차 확인
+
+[버튼별 근거](../../assets/logs/pcb_design/2026-12-22_first_board/button_current_c59/README.md) · [7개 구간 CSV](../../assets/logs/pcb_design/2026-12-22_first_board/button_current_c59/windows.csv) · M1A·M1B에 J3와 TIM5, M2A·M2B에 J4와 TIM3가 반응했다. 기존 M1→TIM3·M2→TIM5 배정과 양쪽 모두 어긋난다. C-56의 `idle_moved`는 M1 첫 신호를 우측 움직임으로 처리했을 가능성이 크다. 실제 궤도 좌우·방향과 교차 위치는 미확인이다. 추가 구동·배선 교체·펌웨어 변경을 보류한다. 전원과 USB가 모두 분리된 상태에서 왼쪽 모터가 JENC_1과 M1, 오른쪽이 JENC_2와 M2로 이어지는지 눈으로 먼저 확인한다. 사용자 종료 확인 완료. 양쪽 정지·S1 OFF·배터리와 알람 분리·두 보드 소등.
+
 ## 12/26 · C-58 왼쪽 전진 명령 후 500ms 분석
 
 [시간축](../../assets/logs/pcb_design/2026-12-22_first_board/air_start_c58/timeline.html) · [분석과 검증](../../assets/logs/pcb_design/2026-12-22_first_board/air_start_c58/README.md) · C-56 왼쪽 9% 명령 35ms를 포함한 100ms 평균에서 J3는 +1.624mV로 양쪽 고전압 상태의 다른 730개 블록을 모두 넘었다. J4는 기존 변동 범위 안이다. +35ms에 오른쪽 누계 −1·속도 0으로 중단, +135ms에 오른쪽 −10 CPS를 보고했고 +470ms까지 누계 0/−1이 유지됐다. 왼쪽의 실제 기동 능력과 순간 전류는 미판정이다. 다음은 우측 축 움직임과 A/B 입력 변화를 구분하는 일이다. 펌웨어·중단 조건 유지, 실물 재시험 없음.

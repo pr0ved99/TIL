@@ -1,5 +1,9 @@
 # 진행 기록
 
+## 12/26 · C-59 MDD10A 수동 시험에서 엔코더 교차 확인
+
+[버튼별 근거](../../assets/logs/pcb_design/2026-12-22_first_board/button_current_c59/README.md) · [7개 구간 CSV](../../assets/logs/pcb_design/2026-12-22_first_board/button_current_c59/windows.csv) · M1A·M1B에 J3와 TIM5, M2A·M2B에 J4와 TIM3가 반응했다. 기존 M1→TIM3·M2→TIM5 배정과 양쪽 모두 어긋난다. C-56의 `idle_moved`는 M1 첫 신호를 우측 움직임으로 처리했을 가능성이 크다. 다음은 무전원 하네스 경로 확인이다.
+
 ## 12/26 · C-58 왼쪽 전진 명령 후 500ms 분석
 
 [시간축](../../assets/logs/pcb_design/2026-12-22_first_board/air_start_c58/timeline.html) · [분석과 검증](../../assets/logs/pcb_design/2026-12-22_first_board/air_start_c58/README.md) · 첫 35ms에 정지. 왼쪽 전류 센서 상승과 우측 누계 −1을 확인했다. 왼쪽 9% 기동 여부와 우측 신호 원인은 미판정이다.
