@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C-58 · 왼쪽 기동 첫 500ms</title>
+<style>
+:root{color-scheme:light;--ink:#172e46;--dim:#4a637d;--left:#006e76;--right:#925511;--stop:#b33b39;--line:#d1dce4}
+*{box-sizing:border-box}
+body{margin:0;background:#edf2f6;color:var(--ink);font:15px/1.6 "Noto Sans CJK KR",sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+main{max-width:1120px;margin:18px auto;padding:0 16px}
+header,section,footer{padding:16px 24px;background:white;border:1px solid var(--line);border-radius:12px;margin-bottom:12px}
+header{background:var(--ink);color:white;border:0}
+header div{color:#abdedf;font-size:13px;letter-spacing:.08em}
+h1,h2,p{margin:0} h1{font-size:26px;margin:3px 0}h2{font-size:17px}
+header p{color:#e3edf5}
+section p,footer{color:var(--dim);font-size:14px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 15px}
+.top h2{margin-right:auto}
+.left,.right,.stop{font-weight:700}
+.left{color:var(--left)}.right{color:var(--right)}.stop{color:var(--stop)}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;min-width:790px;font-size:13px;fill:var(--dim)}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+button{background:#fff;border:1px solid #b6c5d2;color:var(--ink);padding:6px 9px;border-radius:6px;font:inherit;cursor:pointer;font-size:14px}
+button[aria-pressed=true]{background:var(--ink);color:white}
+button:hover{border-color:var(--ink)}
+output{display:block;background:#f3f7fa;padding:10px 14px;border-radius:8px;margin-bottom:7px}
+footer strong{color:var(--ink)}footer p+p{margin-top:5px}
+@media(max-width:700px){main{padding:0 8px;margin:8px auto}header,section,footer{padding:13px}h1{font-size:21px}}
+@media print{main{margin:0}body{background:white}*{print-color-adjust:exact}section{break-inside:avoid}}
+</style>
+<main>
+<header>
+<div>C-58　/　C-56 실측 분석　 ·　2026.12.26　 ·　공중 단측 전진</div>
+<h1>왼쪽 기동 첫 500ms · 35ms에 출력 차단</h1>
+<p>오른쪽 누계가 0에서 −1로 바뀌어 STM32가 양쪽 출력을 껐다. 남은 465ms는 명령 차단 후 관찰 구간이다.</p>
+</header>
+<section>
+<div class="top"><h2>STM32 시각 58,695ms를 0으로 맞춘 기록</h2>
+<span class="left">● 왼쪽 J3</span><span class="right">◆ 오른쪽 J4</span><span class="stop">┆ 중단 시점</span></div>
+<div class="scroll"><svg id="plot" viewBox="0 0 1020 348" role="img" aria-label="왼쪽 9% 명령은 35ms 동안 유지됐다. 이때를 포함하는 구간에서 왼쪽 센서값이 상승했다. 오른쪽 누계는 −1에 머물렀다."></svg></div>
+<p>전류는 100ms 평균의 기준 대비 변화량이다. 가로선 하나가 평균 구간 하나를 나타낸다. 엔코더는 기록된 시점만 표시했다. 0~500ms 밖은 회색으로 표시했다.</p>
+</section>
+<section>
+<h2>100ms 구간별 전압과 엔코더</h2>
+<nav id="pick" aria-label="전류 측정 구간 선택"></nav>
+<output id="info" aria-live="polite"></output>
+<p>기준은 같은 기동의 56~58초 구간 평균이다. <a href="https://www.pololu.com/product/5241">Pololu #5241의 44mV/A</a>로 환산했다. 순간 전류와 모터 단자 파형은 측정하지 않았다.</p>
+</section>
+<footer>
+<p><strong>왼쪽 전류 변화</strong>　양쪽 전압이 높았던 나머지 730개 구간에서 J3의 최대 상승은 0.542mV였다. 이번 구간은 1.624mV 상승했다. J4의 0.297mV 상승은 다른 구간의 범위 안이다.</p>
+<p><strong>속도 보고</strong>　+35ms에 두 속도는 0 CPS였다. +135ms에 오른쪽 −10 CPS가 한 번 보고됐고 +335ms와 +435ms에는 0이었다.</p>
+<p id="past"></p>
+</footer>
+</main>
+<script>
+const data = {"windows":[[-161,-61,0.882,5.485,12.522688,12.526865],[-61,39,36.905,6.758,12.522673,12.523673],[39,139,1.791,6.576,12.523453,12.525512],[139,239,6.564,1.599,12.524473,12.528239],[239,339,-0.3,6.144,12.523934,12.525405],[339,439,-0.573,5.303,12.52668,12.524738],[439,539,-3.573,8.008,12.523821,12.526999]],"enc":[[-30,0,0],[70,0,-1],[170,0,-1],[270,0,-1],[370,0,-1],[470,0,-1]],"reports":[[35,0,-1,0,0],[135,0,-1,0,-10],[335,0,-1,0,0],[435,0,-1,0,0]],"past":[[55,6],[155,39],[255,81],[355,121],[455,163]]};
+const $=id=>document.getElementById(id), w=data.windows, colors=["#006e76","#925511"], dim="#4a637d", red="#b33b39";
+const x=t=>124+(t+161)*1.24, y=a=>211-2.21*a, signed=v=>String(v>0?"+"+v:v).replace("-","−");
+const label=t=>signed(t)+"ms", span=(a,b)=>signed(a)+" ~ "+signed(b)+"ms";
+const line=(x1,y1,x2,y2,c="#d1dce4",d=1,dash="")=>'<line x1="'+x1+'" x2="'+x2+'" y1="'+y1+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+d+'" stroke-dasharray="'+dash+'"/>';
+const text=(u,v,s,c=dim,anchor="middle",weight=400)=>'<text x="'+u+'" y="'+v+'" fill="'+c+'" text-anchor="'+anchor+'" font-weight="'+weight+'">'+s+'</text>';
+const rect=(l,r,t,b,c)=>'<rect x="'+x(l)+'" y="'+t+'" width="'+(x(r)-x(l))+'" height="'+(b-t)+'" fill="'+c+'"/>';
+function mark(u,v,j){
+ return j===0?'<circle cx="'+u+'" cy="'+v+'" r="4.2" fill="'+colors[0]+'"/>':'<path transform="translate('+u+','+v+')" d="M0 -5 L5 0 L0 5 L-5 0Z" fill="'+colors[1]+'"/>';
+}
+function show(i){
+ const [a,b,l,r,j7,j8]=w[i];
+ let h=rect(-161,0,34,306,"#f1f4f7")+rect(500,539,34,306,"#f1f4f7")+rect(a,b,110,242,"#8dbce037");
+ for(let t of [0,100,200,300,400,500]){
+  h+=line(x(t),34,x(t),307)+text(x(t),328,signed(t));
+ }
+ h+=text(995,328,"ms",dim,"end")+text(x(35)+8,24,"+35ms  ·  idle_moved",red,"start",700);
+ h+=text(x(0)-7,24,"시작",dim,"end",700)+text(x(500)-6,24,"+500ms",dim,"end",700);
+ h+=text(4,63,"PWM 명령",dim,"start",700)+text(4,91,"왼쪽 / 오른쪽",dim,"start");
+ h+=rect(0,35,55,84,colors[0])+text(x(17.5),48,"9%",colors[0],"middle",700)+line(x(-161),85,x(539),85,colors[1],2);
+ h+=text(x(35)+13,73,"양쪽 0%",dim,"start");
+ h+=text(4,153,"전류 변화",dim,"start",700)+text(4,174,"mA",dim,"start");
+ for(let v of [40,20,0,-10]) h+=line(x(-161),y(v),x(539),y(v))+text(114,y(v)+4,signed(v),dim,"end");
+ for(let [s,e,u,v] of w){
+  [u,v].forEach((m,j)=>{h+=line(x(s)+3,y(m),x(e)-3,y(m),colors[j],3)+mark(x(s+50),y(m),j);});
+ }
+ h+=text(x(-11),y(w[1][2])-10,signed(w[1][2].toFixed(1)),colors[0],"middle",700);
+ h+=text(4,269,"엔코더 누계",dim,"start",700)+text(4,293,"카운트",dim,"start");
+ for(let [v,k] of [[0,265],[-1,295]])h+=text(114,k+4,signed(v),dim,"end")+line(x(-161),k,x(539),k);
+ h+=line(x(35),30,x(35),307,red,1.5,"4 3");
+ for(let [t,m,n] of [...data.enc,...data.reports]){
+  const v=265-30*m;
+  if(m===n){
+   h+='<circle cx="'+x(t)+'" cy="'+v+'" r="6" fill="'+colors[1]+'"/>';
+   h+=mark(x(t),v,0);
+  }else h+=mark(x(t),v,0)+mark(x(t),265-30*n,1);
+ }
+ h+=text(x(-30)-10,261,"둘 다 0",dim,"end")+text(x(35)-10,300,"−1",colors[1],"end",700);
+ $("plot").innerHTML=h;
+ [...$("pick").children].forEach((el,j)=>el.setAttribute("aria-pressed",i===j));
+ let pairs=[...data.enc,...data.reports].filter(p=>p[0]>a&&p[0]<=b).sort((m,n)=>m[0]-n[0]);
+ let samples=pairs.map(([t,u,v])=>label(t)+"에 "+signed(u)+" / "+signed(v)).join(" · ");
+ $("info").innerHTML='<span class="left">왼쪽 '+signed(l.toFixed(1))+'mA</span>　<span class="right">오른쪽 '+signed(r.toFixed(1))+'mA</span>　 J7 '+j7.toFixed(4)+'V　 J8 '+j8.toFixed(4)+'V<br>좌 / 우 누계　'+(samples||"이 구간에는 저장된 표본이 없다.")+'<br>'+[
+ "명령 전에 끝난 구간이다.",
+ "이 평균에는 시작 전 61ms, 왼쪽 9% 명령 35ms, 차단 후 4ms가 섞여 있다.",
+ "차단 후 첫 온전한 100ms 구간이다. 왼쪽 전류 신호가 평소 범위로 돌아왔다.",
+ "차단 뒤 양쪽 누계 변화가 더 관측되지 않았다.",
+ "오른쪽 속도는 +335ms 표본에서 0 CPS다.",
+ "마지막 상태 보고 시각은 +439ms다. 이때 두 PWM은 모두 0%다.",
+ "끝 39ms가 분석 범위를 벗어난다. +470ms가 범위 안의 마지막 USB 엔코더 표본이다."
+ ][i];
+}
+w.forEach(([a,b],i)=>{let el=document.createElement("button");el.textContent=span(a,b);el.onclick=()=>show(i);$("pick").append(el);});
+$("past").innerHTML="<strong>과거 152회차 왼쪽 9% 완료 기록</strong>　"+data.past.map(([t,n])=>label(t)+"에 "+signed(n)).join(" · ")+"카운트. 당시 첫 표본도 이번 차단보다 20ms 늦었다.";
+show(1);
+</script>
+</html>
