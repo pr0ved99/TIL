@@ -1,5 +1,9 @@
 # 진행 기록
 
+## 12/26 · C-56 왼쪽 PWM 명령 35ms 뒤 오른쪽 엔코더 −1로 중단
+
+[실측과 PC 대조](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c56/README.md) · [중단 시점 재생](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c56/monitor.html) · **구동 재시도와 오른쪽 시험 보류.** C-55에서 ARM을 통과한 뒤 왼쪽 9% 요청 중 오른쪽 누계가 0에서 −1로 바뀌어 `idle_moved`로 끝났다. 사용자는 작은 소리와 움직임 없음, 정지·차단·USB 분리·소등을 보고했다. B+선은 체결 상태다. 다음은 무전원에서 오른쪽 엔코더 신호·접지와 모터선 배치를 검토하는 일이다.
+
 ## 12/26 · C-55 STM32 ADC 갱신 처리와 중단 사유 분리
 
 [진행 기록](2026-12-26_progress.md) · [C-53](../../assets/logs/pcb_design/2026-12-22_first_board/pre_relay_c53_retry/README.md) · [C-54](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c54/README.md) · [C-55 안내서](../../03_Firmware/tests/air_adc_c55/README.md). C-54는 첫 PWM 전에 중단했다. C-55 소스와 판독기 PC 검사 897건 통과. [STM32 빌드와 Run 후 기록](../../assets/logs/pcb_design/2026-12-22_first_board/air_adc_c55/README.md)에서 새 기동과 PWM 0을 확인했다. ESP32는 기존 C-48을 유지했고 대조 상태는 `RESTART`다. 실물 재시험은 보류한다.

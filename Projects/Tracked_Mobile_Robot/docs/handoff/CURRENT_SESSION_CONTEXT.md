@@ -1,5 +1,11 @@
 # Current Session Context
 
+## 12/26 · C-56 왼쪽 PWM 명령 35ms 뒤 오른쪽 엔코더 −1로 중단
+
+[실측과 PC 대조](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c56/README.md) · [중단 시점 재생](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c56/monitor.html) · **구동 재시도와 오른쪽 시험 보류.** C-55에서 ARM을 통과한 뒤 왼쪽 9% 요청 중 오른쪽 누계가 0에서 −1로 바뀌어 `idle_moved`로 끝났다. 사용자는 작은 소리와 움직임 없음, 정지·차단·USB 분리·소등을 보고했다. B+선은 체결 상태다. 다음은 무전원에서 오른쪽 엔코더 신호·접지와 모터선 배치를 검토하는 일이다.
+
+- USB 7,141행의 시각은 58,695~58,730ms, ADC 반영·완료 584, 갱신 확인 2회다. HTTP는 해당 구간을 건너뛰었다. 좌우 정지와 전단·후단 저전압 복귀를 확인했다. 브라우저 JSON은 없다. PC 검사 125건 통과, 재현 코드 `e5437635`. 9% 기동 여부와 오른쪽 신호의 물리적 원인은 미확정이다. 정지 조건과 펌웨어는 변경하지 않았다.
+
 ## 12/26 · C-55 STM32 ADC 갱신 처리와 중단 사유 분리
 
 [함수별 교체 코드와 판정 기준](../../03_Firmware/tests/air_adc_c55/README.md) · [PC 판독기](../../04_PC_Serial_Control/docs/07_C46_Sensor_Monitor_ko.md) · 소스와 검사 `962a00a6`
