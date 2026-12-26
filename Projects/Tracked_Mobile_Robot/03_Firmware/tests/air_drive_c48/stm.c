@@ -72,8 +72,14 @@ int main(void)
         else if (*op >= 'A' && *op <= 'Z') feed(op);
         bool boundary = *op == '%' || *op == '@' || *op == '=';
         if (*op == '.' || *op == '#' || boundary) {
+            /* Optional .H:n / #H:n input for a recorded trajectory on the host.
+             * Keep the existing four-count step for the other fixtures. */
+            unsigned step = 4;
+            if (!strncmp(op+1, "H:", 2)) {
+                assert(sscanf(op+3, "%u", &step) == 1 && step <= 100);
+            }
             for (unsigned i=0; i<2; ++i) {
-                if (compare[i+1] && !freeze) count[i] += 4;
+                if (compare[i+1] && !freeze) count[i] += step;
                 if (!(ms%100)) {
                     cps[i] = (int)(count[i]-prev[i])*10;
                     prev[i] = count[i];
