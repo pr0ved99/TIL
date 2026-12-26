@@ -1,5 +1,9 @@
 # 진행 기록
 
+## 12/26 · C-60 엔코더 플러그 교환 후 왼쪽 완료·오른쪽 구동 전 중단
+
+[원본과 판독](../../assets/logs/pcb_design/2026-12-22_first_board/air_after_c60/README.md) · 만능기판 엔코더 플러그 두 개를 서로 바꿨다. 왼쪽만 실제 전진했고 9%·5초 완료 후 TIM3 +2,600·TIM5 0이었다. 오른쪽은 `link_not_ready`로 출력 전에 중단, 정지 확인까지 완료했다.
+
 ## 12/26 · C-59 MDD10A 수동 시험에서 엔코더 교차 확인
 
 [버튼별 근거](../../assets/logs/pcb_design/2026-12-22_first_board/button_current_c59/README.md) · [7개 구간 CSV](../../assets/logs/pcb_design/2026-12-22_first_board/button_current_c59/windows.csv) · M1A·M1B에 J3와 TIM5, M2A·M2B에 J4와 TIM3가 반응했다. 기존 M1→TIM3·M2→TIM5 배정과 양쪽 모두 어긋난다. C-56의 `idle_moved`는 M1 첫 신호를 우측 움직임으로 처리했을 가능성이 크다. 다음은 무전원 하네스 경로 확인이다.
