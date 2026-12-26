@@ -1,8 +1,10 @@
 # Handoff Notes
 
-## 12/26 · C-52 왼쪽 전진 준비 중단
+## 12/27 · C-69 종료
 
-[재개점](NEXT_SESSION_START_PROMPT.md)은 [C-52](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c52/README.md) 이후 S2 전 단계의 상태 대조다. [이틀 계획](../plans/2026-12-24_TMR_Dec24_27_Plan_ko.md) · [설치판과 실측 한계](../verification/65_RevA3_C49_2026-12-24_ko.md) · [변경 이력](CURRENT_SESSION_CONTEXT.md) · [운용 범위](CURRENT_MVP_OPERATION_RUNBOOK_ko.md)
+[재개점](NEXT_SESSION_START_PROMPT.md) · [현재 상태](CURRENT_SESSION_CONTEXT.md) · [운용 범위](CURRENT_MVP_OPERATION_RUNBOOK_ko.md) · [검증 67](../verification/67_RevA3_C69_2026-12-27_ko.md) · [일자별 계획](../plans/2026-11-27_TMR_Daily_Plan_ko.md)
+
+좌우 공중 단측 전진과 정지 판정을 각각 확인했다. 다음은 독립 전압 검증점과 전류 기준 검토다.
 
 ## 12/23 · C-31 전류 센서 비교 종료
 

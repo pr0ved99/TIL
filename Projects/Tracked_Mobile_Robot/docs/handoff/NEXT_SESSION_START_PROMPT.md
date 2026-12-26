@@ -1,15 +1,18 @@
 # 다음 세션 시작 프롬프트
 
-## 12/26 · C-53 전단 확인 중단과 버튼 정정
+## 12/27 마감 후 재개 · C-69까지 확인
+
+[현재 상태](CURRENT_SESSION_CONTEXT.md) → [검증 67](../verification/67_RevA3_C69_2026-12-27_ko.md) → [일자별 계획](../plans/2026-11-27_TMR_Daily_Plan_ko.md)을 읽고 시작한다. C-67 설치 후 C-68 오른쪽과 C-69 왼쪽을 공중에서 따로 시험했다. 두 번 모두 선택한 쪽만 9%로 전진했고 정지 확인과 사용자 관찰이 일치했다. 오른쪽은 STM32 5초 출력을 확인했고 왼쪽은 구동 중 USB 원본이 없다.
+
+1. 기존 J7·J8 전압 데이터에서 보정에 쓴 점과 독립 검증점을 먼저 구분한다. J3·J4는 장착 후 영점과 구동 전 기준을 나눠 부하 대조 범위를 정한다. 결과는 채널별로 기존 근거·빠진 기준값·추가 측정 필요 여부를 구분한다.
+2. 미기동이 재발하면 같은 기동의 JSON `start67`에서 `sent`·`tx`·`check`·`why`와 USB 최초 중단 사유를 대조한다. C-68과 C-69만으로 해결 여부를 단정하거나 단측 시험을 반복하지 않는다.
+3. MDD10A B+선은 와고에 체결돼 있다. C-60에서 엔코더 플러그를 교환한 뒤 왼쪽은 M1·J3·TIM3, 오른쪽은 M2·J4·TIM5로 확인했다. 두 보드의 설치 기준은 C-67 `39e3a544`다. 브라우저 제목은 C-48이다. 설치 당시 양쪽에 `TMR_AIR48_ENABLED=1`을 적용했다. ESP32 임시 CMake 정의는 제거했고 STM32 로컬 Debug 설정에는 남아 있다. 간헐적 미기동의 원인, 양쪽 동시 구동·후진과 지면 제동은 미확인이다. 과전류·과열 자동 차단은 없다.
 
 **이 로봇의 ESP32 버튼**　HG-ESP32-S3-DevKitC-1의 안테나가 위, USB가 아래일 때 **왼쪽 `BOOT` 표기가 실제 리셋(EN)**이다. 오른쪽 `RESET` 표기는 GPIO0만 0 V로 내렸고 EN과 송신은 유지됐다. [검증 27 §4](../verification/27_T_ESTOP_005A_Motor_Disconnected_Rail_and_Safe_Restore_Report_2026-09-23_ko.md#L58-L68)의 실측을 기준으로 안내한다. 모터 전원이 들어온 상태에서는 리셋하지 않는다.
 
-[C-53](../../assets/logs/pcb_design/2026-12-22_first_board/pre_relay_c53/README.md)은 S2 전에 중단했다. ESP32 재기동은 확인했고 어떤 버튼으로 재기동했는지는 미확인이다. STM32는 `DISARMED`에 도달하지 않았다. 마지막 기록은 S0 활성·양쪽 저전압·좌우 PWM 0이다. 기록 종료와 전원 분리를 구분한다. 최종 배터리와 USB 분리 여부는 미확인이다.
+## 이전 세션 기록 · 아래 절차는 당시 배선과 설치판 기준
 
-- **현재 배선**　MDD10A B+선은 와고에 체결돼 있다. C-52 종료 때는 S0 잠금·S1 OFF, 배터리·알람과 두 USB 분리, 궤도 정지 상태였다. [C-50 무전원 점검](../verification/66_RevA3_C50_2026-12-26_ko.md)을 마쳤다. K1이 닫히면 드라이버가 통전된다. 이전 B+선 분리 조건의 재기동 절차를 그대로 쓰지 않는다.
-- [C-51 원본·판정](../../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md) · [10개 시점 재생](../../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/monitor.html). 사용자는 S2 한 번과 궤도 정지, 종료·소등을 확인했다. 리셋 없이 STM32 잠금이 유지됐고 상태 2,209건 모두 좌우 PWM 0이다. J8 하강에 걸쳐 전압차 검토 1건이 있었고 이후 두 전압 모두 저전압으로 복귀했다. 엔코더는 J7 전환 때만 좌 +2·우 −1, 좌 +1·우 −2카운트 변했다. C-50과 C-51은 반복하지 않는다.
-- [C-52](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c52/README.md) · [재생](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c52/monitor.html). S0가 활성인 채 STM32가 기동했고, 입력 해제 뒤에는 `ESTOP_LATCHED`, J8이 높은 상태에서 두 번 재기동 후에는 ESP32의 `RESTART`로 선택이 막혔다. 전진 미실시. 3,719건 모두 PWM 0, 사용자 정지와 전원 분리 및 USB 종료 확인.
-- **다음 작업**　S2 전까지 별도로 검증한다. 같은 기동에서 J8이 낮을 때 `MATCH + DISARMED + J7_ONLY`와 좌우 PWM·속도 0, 실제 정지를 함께 확인한다. 잠금이 남거나 상태가 불명확하면 S2를 사용하지 않는다. 모터 통전 중에는 리셋하지 않는다. [공중 시험 조건](../plans/2026-12-24_TMR_Dec24_27_Plan_ko.md)을 먼저 본다. 설치판은 C-48, 기본 재빌드는 C-47이다. 과전류·과열 자동 차단은 없다. 왼쪽 구동과 제동은 미검증이다.
+[C-52 준비 중단](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c52/README.md) 이후 [C-53 재시도](../../assets/logs/pcb_design/2026-12-22_first_board/pre_relay_c53_retry/README.md)에서 전단만 높은 상태의 `MATCH`와 `DISARMED`를 함께 확인했다.
 
 ## 12/26 · C-49c 당시 모터 전원선 분리 상태
 

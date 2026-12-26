@@ -1,17 +1,14 @@
 # Tracked Mobile Robot Project Memory
 
-## 12/26 · C-53 전단 확인 중단과 버튼 정정
+## 12/27 · RevA.3 1호 현황과 결정
+
+- MDD10A B+선은 와고에 체결돼 있다. C-60에서 엔코더 플러그를 교환한 뒤 왼쪽은 M1·J3·TIM3, 오른쪽은 M2·J4·TIM5로 확인했다. [현재 연결도](09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_K1_preflight.html#mount)
+- STM32가 J3·J4 전류, J5·J6 온도, J7·J8 전압을 읽는다. 전류 센서 화살표는 M1A → 모터 A, 모터 B → M2A다. C-45 IMU는 INT PB1·RST PC4를 쓴다.
+- 두 보드의 설치 기준은 C-67 `39e3a544`다. 브라우저 제목은 C-48이다. 설치 당시 양쪽에 `TMR_AIR48_ENABLED=1`을 적용했다. ESP32 임시 CMake 정의는 제거했고 STM32 로컬 Debug 설정에는 남아 있다.
+- C-67 설치 후 C-68 오른쪽과 C-69 왼쪽을 공중에서 따로 시험했다. 두 번 모두 선택한 쪽만 9%로 전진했고 정지 확인과 사용자 관찰이 일치했다. 간헐적 미기동의 원인, 양쪽 동시 구동·후진과 지면 제동은 미확인이다. 과전류·과열 자동 차단은 없다. [12/26 기록](docs/progress/2026-12-26_progress.md) · [검증 67](docs/verification/67_RevA3_C69_2026-12-27_ko.md)
+- 미기동이 재발하면 같은 기동의 JSON `start67`에서 `sent`·`tx`·`check`·`why`와 USB 최초 중단 사유를 대조한다. 기존 J7·J8 전압 데이터에서 보정에 쓴 점과 독립 검증점을 먼저 구분한다. J3·J4는 장착 후 영점과 구동 전 기준을 나눠 부하 대조 범위를 정한다. 지면 회전과 실제 오도메트리, 실물 Nav2 첫 도착, 정밀 개선 순서를 유지한다.
 
 **이 로봇의 ESP32 버튼**　HG-ESP32-S3-DevKitC-1의 안테나가 위, USB가 아래일 때 **왼쪽 `BOOT` 표기가 실제 리셋(EN)**이다. 오른쪽 `RESET` 표기는 GPIO0만 0 V로 내렸고 EN과 송신은 유지됐다. [검증 27 §4](docs/verification/27_T_ESTOP_005A_Motor_Disconnected_Rail_and_Safe_Restore_Report_2026-09-23_ko.md#L58-L68)의 실측을 기준으로 안내한다. 모터 전원이 들어온 상태에서는 리셋하지 않는다.
-
-[C-53](assets/logs/pcb_design/2026-12-22_first_board/pre_relay_c53/README.md)은 S2 전에 중단했다. ESP32 재기동은 확인했고 어떤 버튼으로 재기동했는지는 미확인이다. STM32는 `DISARMED`에 도달하지 않았다. 마지막 기록은 S0 활성·양쪽 저전압·좌우 PWM 0이다. 기록 종료와 전원 분리를 구분한다. 최종 배터리와 USB 분리 여부는 미확인이다.
-
-- [12/26~27 작업 계획](docs/plans/2026-12-24_TMR_Dec24_27_Plan_ko.md)은 각 3~4시간이다. 26일은 C-49c 실측과 공중 시험 조건 검토, 27일 저녁은 조건부 단측 전진이다. 기존 기록기를 쓰고 오도메트리와 ROS 2 재생은 여유 시간에 진행한다.
-- [설치판](assets/logs/pcb_design/2026-12-22_first_board/air_drive_c48/README.md)은 두 보드 C-48 `e60d9b2f`다. 임시 `TMR_AIR48_ENABLED=1`은 설치 후 제거했다. 기본 빌드는 C-47 구동 차단이다. C-48은 공중 단측 전진 기능이 있고 과전류·과열 자동 차단은 없다.
-- STM32가 쉴드 J3·J4 전류, J5·J6 온도, J7·J8 전압을 읽는다. ESP32는 상태를 전달한다. 실제 전류 화살표는 M1A → 모터 A, 모터 B → M2A다. C-45 IMU는 INT PB1·RST PC4를 쓴다.
-- [C-49c](assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md)에서 K1 전환과 S0 재잠금 표시, 무선택 상태의 준비 버튼 비활성, 양쪽 저전압 복귀와 정지·종료를 확인했다. HTTP 2,280건 모두 PWM 0. 양쪽 고전압 약 9초는 S0 응답 시간이 아니다. 첫 잠금 보고 시 J8이 이미 하강 중이었다. 전원 전환 때 왼쪽 −2 및 +1카운트와 기동 초기 UART 오류 원인은 보류한다.
-- [C-50](docs/verification/66_RevA3_C50_2026-12-26_ko.md)과 [C-51](assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md)에서 드라이버 전원선을 연결한 채 재기동 없이 K1을 한 번 전환했다. 두 궤도 정지, HTTP 2,209건 모두 PWM 0. S0 해제 후에도 STM32가 잠금을 유지했다. MDD10A B+선은 와고에 체결돼 있다. C-52 종료 때는 S0 잠금·S1 OFF, 배터리·알람과 두 USB 분리, 궤도 정지 상태였다.
-- [C-52](assets/logs/pcb_design/2026-12-22_first_board/air_left_c52/README.md)에서 구동 전 중단했다. S0 해제 뒤 STM32가 정지 잠금을 유지했고, 이후에는 ESP32가 재기동을 감지했다. S2 전까지 별도로 검증한다. 같은 기동에서 J8이 낮을 때 `MATCH + DISARMED + J7_ONLY`와 좌우 PWM·속도 0, 실제 정지를 함께 확인한다. 잠금이 남거나 상태가 불명확하면 S2를 사용하지 않는다. 모터 통전 중에는 리셋하지 않는다. 지면 회전, 실제 오도메트리, 실물 Nav2 첫 도착, 정밀 개선 순서를 유지한다.
 
 ## 12/23 당시 설치판과 벤치 구성
 

@@ -1,5 +1,7 @@
 # STM32·ESP32 로봇 펌웨어 교과서
 
+**12/27 · [검증 67](../../docs/verification/67_RevA3_C69_2026-12-27_ko.md)**　[C-64 정지 판단](../../03_Firmware/tests/air_stop_c64/README.md) → [C-67 전송·거부 사유](../../03_Firmware/tests/air_start_c67/README.md) → [C-69 사용자 관찰과 정지 표본](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c69/README.md) 순으로 읽는다.
+
 ## 12/24 · C-48 설치판을 읽는 순서
 
 [STM32의 INT·RST 처리](../../03_Firmware/tests/imu_c45/README.md) → [ESP32 정지 회신](../../03_Firmware/tests/history_c47/README.md) → [C-48 선택과 구동 조건](../../03_Firmware/tests/air_drive_c48/README.md) → [C-49b 실측](../../docs/verification/65_RevA3_C49_2026-12-24_ko.md). 이전 회차 교재는 해당 버전 기준으로 읽는다.

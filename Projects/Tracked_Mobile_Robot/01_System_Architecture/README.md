@@ -1,5 +1,7 @@
 # 시스템 아키텍처 문서 안내
 
+**12/27 · [검증 67](../docs/verification/67_RevA3_C69_2026-12-27_ko.md)**　STM32가 첫 선택을 판정하고 정지 표본을 보낸다. ESP32는 전송 시한을 확인하고 결과를 JSON에 보존한다. 두 보드의 기준 시각은 다르다.
+
 **12/24 · [센서와 통신 경로](../docs/verification/65_RevA3_C49_2026-12-24_ko.md)**　STM32는 전류·온도·전압을 두 채널씩 읽고 K1 상태를 판정한다. ESP32는 두 보드의 기동 번호를 대조해 화면에 표시한다. 모터 전원과 펌웨어의 선택 허가는 각각 확인한다.
 
 **12/23 · 전압과 전류 관측**　[1호 실측 범위](../docs/verification/60_RevA3_Board1_C31_2026-12-23_ko.md)에 K1 전압과 외부 부하 전류의 측정 경로를 구분했다. 모터 전원선은 분리·절연, 전압 판정은 관측용이다. [마지막 배선](../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_K1_preflight.html#mount)

@@ -4,7 +4,13 @@
 
 [시간과 단위 처리](../tools/monitor_c46.py) · [수신기](../tools/monitor_capture.py) · [표시 화면](../tools/monitor_c46.html) · [회귀 검사](../tests/test_monitor_c46.py)
 
-## C-62 후보에서 출력 종료 후 감소 구분
+## C-67 설치 후 기록 읽기
+
+[오른쪽 C-68](../../assets/logs/pcb_design/2026-12-22_first_board/air_right_c68/README.md)에서 PWM 출력 중 `pair41.state=STALE`과 `stm_stale=false`가 함께 나타났다. 구동 중 S41 대조 메시지 갱신은 멈추므로 STM32 상태의 수신 시각을 따로 본다. JSON `start67`의 `tx`는 ESP32, `check`는 STM32 기준이다. 둘을 빼서 전송 시간을 구하지 않는다.
+
+[왼쪽 C-69](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c69/README.md)는 구동 중 USB 기록이 없다. 정지 명령 회신 뒤 두 정지 표본 사이의 100 ms와 물리 제동 시간을 구분한다. 출력 종료 뒤의 현행 감소 판정은 [C-64](../../03_Firmware/tests/air_stop_c64/README.md)를 따른다.
+
+## C-62 당시 출력 종료 후 감소 구분
 
 [STM32 직접 입력 안내서](../../03_Firmware/tests/air_coast_c62/README.md)의 종료 행에는 C-55 필드 뒤에 아래 값이 모두 붙는다. C-48과 C-55의 과거 기록에는 해당 값이 비어 있다. 64비트 누계는 브라우저에서 정밀도를 잃지 않도록 문자열로 전달한다.
 

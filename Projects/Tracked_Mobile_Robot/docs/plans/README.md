@@ -1,8 +1,10 @@
 # 실행 계획
 
-## 12/26~27 · 로봇 실측 우선, 기본 6시간과 추가 2시간
+## 12/27 · 공중 단측 확인 후 계측 검토
 
-[26~27일 시간과 완료 기준](2026-12-24_TMR_Dec24_27_Plan_ko.md) · [일자별 계획](2026-11-27_TMR_Daily_Plan_ko.md) · [간트](2026-11-27_TMR_Project_Gantt_ko.md). 26일에 [C-49c](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md)와 [C-50](../verification/66_RevA3_C50_2026-12-26_ko.md)·[C-51](../../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md)을 마쳤다. [C-52](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c52/README.md)는 전진 준비 중 중단했다. 27일 저녁은 S2 전 보드 대조와 STM32 대기를 먼저 검토하고, 대기 시간에는 기존 주행 기록을 대조한다.
+[26~27일 실적과 원계획](2026-12-24_TMR_Dec24_27_Plan_ko.md) · [검증 67](../verification/67_RevA3_C69_2026-12-27_ko.md) · [일자별 계획](2026-11-27_TMR_Daily_Plan_ko.md) · [간트](2026-11-27_TMR_Project_Gantt_ko.md)
+
+C-67에서 좌우를 따로 시험해 전진과 정지를 확인했다. 다음은 전압 독립점과 전류 기준 검토다. 공식 시연·인수 목표는 유지한다.
 
 ## 12/23 · 1호 전류 비교 다음 단계
 

@@ -1,8 +1,10 @@
 # 펌웨어 앱과 검사 안내
 
-## 12/26 · 설치판 유지
+## 12/27 · C-67 설치판
 
-[C-50](../docs/verification/66_RevA3_C50_2026-12-26_ko.md)에서 B+선을 체결했다. [C-51](../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md)에서 두 보드의 재기동 없이 K1을 전환했고 구동 잠금이 유지됐다. 실제 회전은 미실시다.
+두 보드의 설치 기준은 C-67 `39e3a544`다. 브라우저 제목은 C-48이다. 설치 당시 양쪽에 `TMR_AIR48_ENABLED=1`을 적용했다. ESP32 임시 CMake 정의는 제거했고 STM32 로컬 Debug 설정에는 남아 있다. [설치 대조](../assets/logs/pcb_design/2026-12-22_first_board/air_start_c67/README.md) · [검증 67](../docs/verification/67_RevA3_C69_2026-12-27_ko.md)
+
+[C-64 정지 조건](tests/air_stop_c64/README.md)과 [C-67 첫 선택 진단](tests/air_start_c67/README.md)을 적용했다. 미기동이 재발하면 같은 기동의 JSON `start67`에서 `sent`·`tx`·`check`·`why`와 USB 최초 중단 사유를 대조한다. 아래 버전과 다음 작업은 각 날짜 당시 기준이다.
 
 ## 12/24 · 설치판 C-48과 저장소 기본값
 

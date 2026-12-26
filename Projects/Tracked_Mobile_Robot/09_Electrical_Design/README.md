@@ -1,5 +1,7 @@
 # Electrical Design
 
+**12/27 · [검증 67](../docs/verification/67_RevA3_C69_2026-12-27_ko.md)**　[현재 K1 후단](KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_K1_preflight.html#mount)에는 MDD10A B+가 연결돼 있다. 엔코더 플러그 교환은 차체 만능기판에서 이뤄졌다. 쉴드 제조 자료에는 변경이 없다.
+
 **12/24 · [RevA.3 1호 센서 장착 결과](../docs/verification/65_RevA3_C49_2026-12-24_ko.md)**　J3·J4 전류, J5·J6 온도, J7·J8 전압 입력의 응답을 확인했다. [실제 전류 배선](../assets/logs/pcb_design/2026-12-22_first_board/sensor_placement_c35/installed.md)과 [무전원 검사](../assets/logs/pcb_design/2026-12-22_first_board/motor_path_c37/README.md)는 차체 쪽 변경이다. 쉴드 설계와 제조 파일은 유지했다.
 
 **12/23 · RevA.3 1호 조립·장착**　정상 전원에서 U1 허용 신호와 U2 두 경로를 확인했다. J3·J4는 별도 부하로 직류 응답을 확인했다. 전원 차단 시 격리와 온도 입력은 미검증이다. [검증 60](../docs/verification/60_RevA3_Board1_C31_2026-12-23_ko.md) · [실물 배선](KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_K1_preflight.html#mount) · [1호 전압 기록](../docs/verification/51_RevA3_First_Board_Inspection_ko.md)

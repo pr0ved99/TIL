@@ -1,10 +1,10 @@
 # Verification Documentation
 
-## 12/26 · C-52 왼쪽 전진 준비 중단
+## 12/27 · [검증 67](67_RevA3_C69_2026-12-27_ko.md) · RevA.3 1호의 공중 단측 전진·정지
 
-[C-52](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c52/README.md) · [재생](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c52/monitor.html). STM32가 정지 잠금을 유지했고, 이후에는 ESP32가 STM32의 재기동을 감지해 시험 선택을 막았다. 실제 전진은 시작되지 않았다. 다음은 S2 전 보드 일치와 STM32 대기 상태의 동시 확인이다.
+[엔코더 교차 확인](../../assets/logs/pcb_design/2026-12-22_first_board/button_current_c59/README.md) · [교환 후 왼쪽](../../assets/logs/pcb_design/2026-12-22_first_board/air_after_c60/README.md) · [C-66 미기동 재현](../../assets/logs/pcb_design/2026-12-22_first_board/air_start_c66/README.md) · [C-67 설치](../../assets/logs/pcb_design/2026-12-22_first_board/air_start_c67/README.md) · [C-68 오른쪽](../../assets/logs/pcb_design/2026-12-22_first_board/air_right_c68/README.md) · [C-69 왼쪽](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c69/README.md)
 
-[검증 66 · C-50 무전원 검사](66_RevA3_C50_2026-12-26_ko.md) · [C-51 전압·잠금·엔코더 대조](../../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md) · [재생](../../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/monitor.html). 실부하 구동과 제동은 미검증이다.
+[검증 66 · 모터 B+ 복원](66_RevA3_C50_2026-12-26_ko.md) · [C-51 무입력 정지](../../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md) · [C-52 구동 전 차단](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c52/README.md)
 
 ## 12/26 · C-49c 모터 전원 분리 실측
 

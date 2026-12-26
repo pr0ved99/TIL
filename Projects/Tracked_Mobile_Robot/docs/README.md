@@ -1,12 +1,8 @@
 # 분야별 문서 색인
 
-## 12/26 · C-52 왼쪽 전진 준비 중단
+## 12/27 · 엔코더 교환과 단측 전진·정지
 
-[C-52](../assets/logs/pcb_design/2026-12-22_first_board/air_left_c52/README.md) · [재생](../assets/logs/pcb_design/2026-12-22_first_board/air_left_c52/monitor.html). STM32가 정지 잠금을 유지했고, 이후에는 ESP32가 STM32의 재기동을 감지해 시험 선택을 막았다. 실제 전진은 시작되지 않았다. 다음은 S2 전 보드 일치와 STM32 대기 상태의 동시 확인이다.
-
-[C-50 배선과 보호 검토](verification/66_RevA3_C50_2026-12-26_ko.md) · [C-51 실측](../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md) · [재생](../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/monitor.html)
-
-[C-49c 실측](../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md) · [재생](../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/monitor.html) · [다음 작업](handoff/NEXT_SESSION_START_PROMPT.md)
+[검증 67](verification/67_RevA3_C69_2026-12-27_ko.md)에서 [C-50 전원선 복원](verification/66_RevA3_C50_2026-12-26_ko.md) 이후의 중단 사유, 엔코더 교환 및 C-67 설치 후 좌우 실측을 비교한다. [12/26 진행](progress/2026-12-26_progress.md) · [12/27 진행](progress/2026-12-27_progress.md) · [다음 작업](handoff/NEXT_SESSION_START_PROMPT.md)
 
 ## 12/24 · 센서 장착부터 재기동 확인까지
 

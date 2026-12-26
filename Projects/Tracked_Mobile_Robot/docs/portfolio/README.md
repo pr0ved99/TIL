@@ -1,5 +1,7 @@
 # Portfolio Notes
 
+**12/27 · [검증 67](../verification/67_RevA3_C69_2026-12-27_ko.md)**　[미기동 분석](../../assets/logs/pcb_design/2026-12-22_first_board/air_start_c66/README.md)과 [오른쪽 구동 재생](../../assets/logs/pcb_design/2026-12-22_first_board/air_right_c68/monitor.html), [왼쪽 JSON](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c69/README.md)을 함께 본다. 증상이 재현되지 않은 범위는 좌우 각 한 번이다.
+
 ## 12/24 · 실차 센서 기록을 읽는 순서
 
 [장착 후 정지 기준](../../assets/logs/pcb_design/2026-12-22_first_board/sensors_c36/README.md) → [재기동 전후 화면 재생](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/monitor.html) → [판정과 한계](../verification/65_RevA3_C49_2026-12-24_ko.md). 모터 전원선을 분리한 정지 시험으로 표시한다.

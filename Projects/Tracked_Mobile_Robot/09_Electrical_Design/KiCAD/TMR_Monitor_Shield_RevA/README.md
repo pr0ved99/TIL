@@ -1,5 +1,7 @@
 # TMR Monitor Shield RevA — 노트북 설계 시작점
 
+**12/27 · [검증 67](../../../docs/verification/67_RevA3_C69_2026-12-27_ko.md)**　[K1 기본 위치도](exports/RevA3_K1_preflight.html#mount)에 C-50 이후 B+ 체결을 반영했다. C-15부터 C-49c까지는 분리 상태였다. 제조 원본은 그대로다.
+
 **12/24 · [실장 1호](../../../docs/verification/65_RevA3_C49_2026-12-24_ko.md)**　J3~J8 여섯 입력의 응답을 확인했다. [현재 센서 방향](../../../assets/logs/pcb_design/2026-12-22_first_board/sensor_placement_c35/installed.md)과 [C-49b 전단 단독 실측](../../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/README.md)을 함께 본다. 이 기록은 1호 시료에 한정한다.
 
 **12/23 · 실장 1호**　도면과 제조 자료는 기존 RevA.3 기준이다. [검증 60](../../../docs/verification/60_RevA3_Board1_C31_2026-12-23_ko.md)에 정상 전원과 직류 부하에서 확인한 범위를 기록했다. [감지선 분기 위치도](exports/RevA3_K1_preflight.html#mount)는 C-15부터 모터 B+선이 분리된 상태를 표시한다.

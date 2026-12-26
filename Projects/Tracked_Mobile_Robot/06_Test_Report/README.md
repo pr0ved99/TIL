@@ -1,5 +1,7 @@
 # 시험 보고서 위치
 
+**12/27 · [검증 67](../docs/verification/67_RevA3_C69_2026-12-27_ko.md)**　[12/26 엔코더 채널 교환](../assets/logs/pcb_design/2026-12-22_first_board/air_after_c60/README.md)과 [12/27 정지 확인](../assets/logs/pcb_design/2026-12-22_first_board/air_left_c69/README.md)을 연결했다. 선택 승인과 실제 움직임, 제동 시간의 근거를 구분한다.
+
 [12/26 검증 66](../docs/verification/66_RevA3_C50_2026-12-26_ko.md)은 B+선 복원과 보호 범위를, [C-51](../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md)은 K1 전환 중 무입력 정지를 다룬다. [재생 화면](../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/monitor.html)
 
 [12/24 검증 65](../docs/verification/65_RevA3_C49_2026-12-24_ko.md)는 1호 센서 장착, 정지 상태의 통신, C-48 설치와 재기동 판정을 묶었다. 12/24 당시에는 C-49b까지 실측했고 C-49c는 PC에서만 검사했다.

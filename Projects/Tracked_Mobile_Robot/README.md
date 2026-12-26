@@ -1,14 +1,12 @@
 # Tracked Mobile Robot
 
-## 12/26 · C-52 왼쪽 전진 준비 중단
+## 12/27 · 공중에서 좌우 한쪽씩 전진과 정지 확인
 
-[C-52](assets/logs/pcb_design/2026-12-22_first_board/air_left_c52/README.md) · [재생](assets/logs/pcb_design/2026-12-22_first_board/air_left_c52/monitor.html). STM32가 정지 잠금을 유지했고, 이후에는 ESP32가 STM32의 재기동을 감지해 시험 선택을 막았다. 실제 전진은 시작되지 않았다. 다음은 S2 전 보드 일치와 STM32 대기 상태의 동시 확인이다.
+C-67 설치 후 C-68 오른쪽과 C-69 왼쪽을 공중에서 따로 시험했다. 두 번 모두 선택한 쪽만 9%로 전진했고 정지 확인과 사용자 관찰이 일치했다. [오른쪽 원본과 재생](assets/logs/pcb_design/2026-12-22_first_board/air_right_c68/README.md) · [왼쪽 JSON](assets/logs/pcb_design/2026-12-22_first_board/air_left_c69/README.md) · [검증 67](docs/verification/67_RevA3_C69_2026-12-27_ko.md)
 
-[C-50 무전원 복원](docs/verification/66_RevA3_C50_2026-12-26_ko.md) 후 [C-51](assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md)에서 S2 한 번과 궤도 정지, HTTP 2,209건 모두 좌우 PWM 0을 확인했다. [재생](assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/monitor.html)　MDD10A B+선은 와고에 체결돼 있다. S0 잠금·S1 OFF, 배터리·알람과 두 USB 분리, 궤도 정지 상태다. C-48 설치 후 실제 모터 구동은 미실시다. 현재 과전류·과열 자동 차단은 없다.
+MDD10A B+선은 와고에 체결돼 있다. C-60에서 엔코더 플러그를 교환한 뒤 왼쪽은 M1·J3·TIM3, 오른쪽은 M2·J4·TIM5로 확인했다. 간헐적 미기동의 원인, 양쪽 동시 구동·후진과 지면 제동은 미확인이다. 과전류·과열 자동 차단은 없다.
 
-[C-49c 실측](assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md)에서 모터 전원선을 분리한 채 K1 전환, S0 재잠금, 준비 버튼 비활성, 양쪽 저전압 복귀를 확인했다. 상태 2,280건 모두 좌우 PWM 0이다. [C-49c 재생](assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/monitor.html) · [이틀 계획](docs/plans/2026-12-24_TMR_Dec24_27_Plan_ko.md)
-
-[검증 65 · 수치와 한계](docs/verification/65_RevA3_C49_2026-12-24_ko.md) · [C-49b 재생](assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/monitor.html) · [다음 작업](docs/handoff/NEXT_SESSION_START_PROMPT.md) · [간트 차트](docs/plans/2026-11-27_TMR_Project_Gantt_ko.md)
+[다음 작업](docs/handoff/NEXT_SESSION_START_PROMPT.md) · [간트 차트](docs/plans/2026-11-27_TMR_Project_Gantt_ko.md) · [12/26 검증](docs/progress/2026-12-26_progress.md) · [12/27 검증](docs/progress/2026-12-27_progress.md)
 
 ## 12/23 · RevA.3 1호 조립과 직류 부하 비교까지 완료
 

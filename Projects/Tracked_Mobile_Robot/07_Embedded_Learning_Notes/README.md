@@ -1,5 +1,7 @@
 # Embedded Learning Notes
 
+**12/27 · [검증 67](../docs/verification/67_RevA3_C69_2026-12-27_ko.md)**　[출력 0 이후 작은 감소를 판정하는 코드](../03_Firmware/tests/air_stop_c64/README.md)와 [첫 선택 시한](../03_Firmware/tests/air_start_c67/README.md)을 실측과 대조한다.
+
 **12/24 · [센서와 정지 판단](../docs/verification/65_RevA3_C49_2026-12-24_ko.md)**　[온도 입력의 저항별 변화](../assets/logs/pcb_design/2026-12-22_first_board/temperature_c33/README.md)와 [BNO085 기동 복구](../03_Firmware/tests/imu_c45/README.md)를 먼저 보고, [공중 시험 코드](../03_Firmware/tests/air_drive_c48/README.md)에서 선택 허가와 출력 조건을 구분한다.
 
 **12/23 · 전류 센서 영점**　[검증 60](../docs/verification/60_RevA3_Board1_C31_2026-12-23_ko.md)과 [두 기동의 측정 구간](../assets/logs/pcb_design/2026-12-22_first_board/current_c31/README.md)을 따라가며 채널별 영점을 빼는 이유와 표시 차이·절대 정확도의 차이를 확인할 수 있다.

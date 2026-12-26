@@ -1,5 +1,7 @@
 # PC Serial Control
 
+**12/27 · [검증 67](../docs/verification/67_RevA3_C69_2026-12-27_ko.md)**　[오른쪽 구동 재생](../assets/logs/pcb_design/2026-12-22_first_board/air_right_c68/monitor.html)과 [왼쪽 JSON](../assets/logs/pcb_design/2026-12-22_first_board/air_left_c69/README.md)의 자료 범위가 다르다. [대조 메시지와 정지 표본 읽기](docs/07_C46_Sensor_Monitor_ko.md)
+
 **12/26 · [C-52](../assets/logs/pcb_design/2026-12-22_first_board/air_left_c52/README.md)**　[재생](../assets/logs/pcb_design/2026-12-22_first_board/air_left_c52/monitor.html)에서 두 보드 일치와 STM32 정지 잠금, 재기동 후 차단을 따로 본다. [표시 해석](docs/07_C46_Sensor_Monitor_ko.md)
 
 **12/26 · [C-51 무입력 확인](../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md)**　[재생](../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/monitor.html)에서 J7 전환 때의 카운트 변화와 J8 하강 시 전압차 검토 한 건을 확인한다. HTTP 2,209건의 전압·자이로가 모두 USB와 일치했다.
