@@ -173,20 +173,43 @@ static const char *air48_guard(uint32_t *clock, bool tx_only)
     bool changed = count != air48.prev;
     if (e.sample_ms == air48.last_sample && (changed || cps != air48.cps)) return "sample";
     if (air48.phase < A48_RUN && (changed || cps)) return "not_still";
-    if (cps < 0) return "reverse";
     if (cps >= MOTOR_BENCH_MAX_CPS) return "speed";
-    if (count < air48.prev) {
-        /* Both samples must follow PWM off. Never grant a second step. */
+    if (air48.phase != A48_COAST || air48.offered) {
+        if (cps < 0 || count < air48.prev) return "reverse";
+    } else {
+        /* Both PWM values were verified zero above. A single settling
+         * excursion may delay REST, never start or prolong powered motion. */
         const uint32_t age = now - air48.off;
-        const uint32_t before_ms = air48.last_sample - air48.off;
-        const uint32_t after_ms = e.sample_ms - air48.off;
-        if (air48.phase != A48_COAST || air48.offered || air48.back_ms ||
-            age > 100U || !before_ms || before_ms >= after_ms || after_ms > age ||
-            (uint64_t)air48.prev - (uint64_t)count != 1U) return "reverse";
-        air48.back_ms = after_ms;
-        air48.back_prev = air48.prev;
-        air48.back_cps = cps;
-        /* Fall through: movement must restart the existing quiet period. */
+        if (count < air48.prev) {
+            const uint32_t before = air48.last_sample - air48.off;
+            const uint32_t after = e.sample_ms - air48.off;
+            if (!before || before >= after || after > age ||
+                age > (air48.back_ms ? 200U : 100U) ||
+                (uint64_t)air48.prev - (uint64_t)count != 1U) return "reverse";
+            if (!air48.back_ms) {
+                air48.back_ms = after;
+                air48.back_prev = air48.prev;
+                air48.back_cps = cps;
+            }
+        }
+        if (air48.back_ms && (count > air48.prev ||
+            (uint64_t)air48.back_prev - (uint64_t)count > 4U)) return "reverse";
+        /* The 100 ms speed can lag the 5 ms counter. Accept a negative
+         * window only if those exact counts explain it, then keep
+         * resetting still below until the published speed is zero. */
+        if (air48.left_ms != air48.window) {
+            const uint32_t dt = air48.left_ms - air48.window;
+            if (e.sample_ms != air48.left_ms || dt < 100U || dt > 120U) return "window";
+            if (count < air48.baseline || cps < 0) {
+                const uint64_t n = (uint64_t)air48.baseline - (uint64_t)count;
+                if (!air48.back_ms || !n || n > 4U || cps != -(int32_t)(n * 1000U / dt))
+                    return "reverse";
+            }
+            air48.window = air48.left_ms;
+            air48.baseline = count;
+        } else if (cps != air48.cps) {
+            return cps < 0 ? "reverse" : "window";
+        }
     }
     if ((uint64_t)count - (uint64_t)(left ? dry44.left : dry44.right) >=
         motor_bench_limit(air48.plan)) return "distance";

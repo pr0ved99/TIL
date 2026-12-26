@@ -5,12 +5,16 @@ static struct {
     link44_id_t id;
     uint32_t selection;
     int64_t left, right;
+#if TMR_AIR48_ENABLED
+    bool coasting;
+    int64_t peak;
+#endif
     uint64_t checked;
 } link44;
 
 #if TMR_AIR48_ENABLED
-/* Never authorize an opposite track or a reversed/overspeed TEL. Allow
- * a pre-ARM TEL only until a post-ARM encoder sample has arrived. */
+/* Observe only a powered-to-zero transition in the selected AS1 run.
+ * The STM32 checks each individual count. The ESP32 sees 100 ms TEL. */
 static bool air48_telemetry_locked(const stm_telemetry_t *t)
 {
     const bool left = link44.id.tag[3] == 'L';
@@ -18,14 +22,25 @@ static bool air48_telemetry_locked(const stm_telemetry_t *t)
     int cps = left ? t->left_cps : t->right_cps;
     if (left ? t->right_pwm || t->right_cps || t->right_count != link44.right :
                t->left_pwm || t->left_cps || t->left_count != link44.left) return false;
-    if ((pwm && pwm != 90) || cps < 0 || cps >= MOTOR_BENCH_MAX_CPS) return false;
+    if ((pwm && (pwm != 90 || link44.coasting)) || cps >= MOTOR_BENCH_MAX_CPS) return false;
     if (!strcmp(t->state, "DISARMED"))
         return !dp.witnessed && (dp.phase <= DP_ARM || dp.arm_tick - t->t_ms < WIFI_CONTROL_TEL_MS) && !pwm && !cps;
     if (!t->encoder_arm_valid)
         return !dp.witnessed && dp.phase <= DP_KEEP1 && !pwm && !cps;
-    return t->encoder_arm_seq == dp.base + 1U && t->last_seq >= dp.base + 1U &&
-        t->last_seq <= dp.base + preview_owner.echoes &&
-        (!pwm || (dp.phase == DP_KEEP1 && !dp.quiet));
+    if (t->encoder_arm_seq != dp.base + 1U || t->last_seq < dp.base + 1U ||
+        t->last_seq > dp.base + preview_owner.echoes) return false;
+    if (pwm) return dp.phase == DP_KEEP1 && !dp.quiet && cps >= 0;
+    if (!dp.air_motion) return cps >= 0;
+
+    /* Start tick precedes the 400 ms wait and 5000 ns pulse. Never
+     * interpret a negative run sample as a late zero-output report. */
+    const uint32_t elapsed = t->t_ms - dp.start_tick;
+    const int64_t count = left ? t->left_count : t->right_count;
+    if (elapsed < 5400U || elapsed >= 8000U) return false;
+    if (link44.coasting && count <link44.peak &&
+        (uint64_t)link44.peak - (uint64_t)count > 4U) return false;
+    if (dp.quiet && cps) return false;
+    return cps >= 0 || (dp.phase == DP_KEEP1 && elapsed < 5900U && cps >= -40);
 }
 #endif
 
@@ -68,6 +83,10 @@ static void link44_begin_locked(uint64_t now)
     link44.selection = preview_owner.selection;
     link44.left = t->left_count;
     link44.right = t->right_count;
+#if TMR_AIR48_ENABLED
+    link44.coasting = false;
+    link44.peak = 0;
+#endif
     link44.checked = now;
     dp.base = base;
     dp.drop = t->drop;
@@ -198,7 +217,6 @@ static void link44_tel_locked(const stm_telemetry_t *t, uint64_t now)
         return;
     }
     if (t->encoder_arm_valid) dp.witnessed = true;
-    if (t->left_pwm || t->right_pwm) dp.air_motion = true;
 #endif
     bool previous = dp.have_zero;
     dp.have_zero = false;
@@ -207,6 +225,15 @@ static void link44_tel_locked(const stm_telemetry_t *t, uint64_t now)
         cancel_bench_trial("link_tel");
         return;
     }
+#if TMR_AIR48_ENABLED
+    if (t->left_pwm || t->right_pwm) {
+        dp.air_motion = true;
+    } else if (dp.air_motion) {
+        int64_t count = link44.id.tag[3] == 'L' ? t->left_count : t->right_count;
+        if (!link44.coasting || count > link44.peak) link44.peak = count;
+        link44.coasting = true;
+    }
+#endif
     dp.last_tel_tick = t->t_ms;
     dp.last_tel_at = now;
     if (dp.phase != DP_STOP_TEL || t->last_seq != bench_command_sequence() ||
