@@ -1,5 +1,9 @@
 # 진행 기록
 
+## 12/26 · C-55 STM32 ADC 갱신 처리와 중단 사유 분리
+
+[진행 기록](2026-12-26_progress.md) · [C-53](../../assets/logs/pcb_design/2026-12-22_first_board/pre_relay_c53_retry/README.md) · [C-54](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c54/README.md) · [C-55 안내서](../../03_Firmware/tests/air_adc_c55/README.md). C-54는 첫 PWM 전에 중단했다. C-55 소스와 판독기 PC 검사 897건 통과. 설치판은 C-48이며 다음은 사용자 STM32 빌드다. 실물 재시험은 보류한다.
+
 ## 12/26 · C-52 왼쪽 전진 준비 중단
 
 [C-52](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c52/README.md) · [재생](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c52/monitor.html). STM32가 정지 잠금을 유지했고, 이후에는 ESP32가 STM32의 재기동을 감지해 시험 선택을 막았다. 실제 전진은 시작되지 않았다. 다음은 S2 전 보드 일치와 STM32 대기 상태의 동시 확인이다.
