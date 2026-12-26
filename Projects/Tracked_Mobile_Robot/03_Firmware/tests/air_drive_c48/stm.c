@@ -27,6 +27,7 @@ int main(void)
         if (*op == 'g') link_error = "test";
         if (*op == 'p') compare[1] = 41U;
         if (*op == 'o') ++count[1];
+        if (*op == 'q') --count[1];
         if (*op == 'r') --count[0];
         if (*op == 'j') count[0] += 5000;
         if (*op == 'm') ++count[0];

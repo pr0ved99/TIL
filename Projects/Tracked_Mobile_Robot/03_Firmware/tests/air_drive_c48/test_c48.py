@@ -94,7 +94,7 @@ def build_bridge(gate, boot):
 
 
 @pytest.fixture
-def boards(driver, bridge):
+def boards(driver, bridge, request):
     with process(driver) as stm, process(bridge) as esp:
         assert esp(500) == ["\x18"]
         assert esp(600) == ["\x18", "DISARM,seq=70"]
@@ -102,11 +102,19 @@ def boards(driver, bridge):
         assert esp(610,ack) == ["PING,seq=71"]
         pong, = stm(70,"PING,seq=71")
         assert not esp(630,pong)
+        if getattr(request, "param", None) == "c51":
+            # Two forward left counts and one reverse right count on the J7 edge.
+            for tick, op in enumerate("mmq", 80):
+                assert not stm(tick, op)
         for t in (100,200,300):
-            for line in stm(t,"#"):
+            rows = stm(t,"#")
+            for line in rows:
                 for reply in esp(t+550,line):
                     assert reply.startswith("E41,AIR048,")
                     stm(t+10,reply)
+        if getattr(request, "param", None) == "c51":
+            assert any("left_count=2,right_count=-1," in line and
+                       "left_cps=0,right_cps=0," in line for line in rows)
         snap = old.snapshot(esp,860)
         assert snap.get("drive") and snap["k44"]==1, snap
         yield stm, esp
@@ -212,6 +220,21 @@ def test_forward(boards,side):
     assert any(row.startswith("REST,AS1,") for row in steps)
     assert len(on)==500 and on[-1]-on[0]==4990
     assert int(status[6])-int(status[5])==5000 and status[2:4]==["0","0"]
+
+
+@pytest.mark.parametrize("boards", ["c51"], indirect=True)
+@pytest.mark.parametrize("fault", ["", "o", "q"])
+def test_left_after_c51_power_edge(boards, fault):
+    """A settled +2/-1 is a valid baseline. Any new right count must stop the trial."""
+    result, on, steps, status = exercise(boards, "L", fault=fault)
+    assert on and status[1:4] == ["0", "0", "0"]
+    assert result["proof47"]["stage"] == 3 and steps.count(old.STOP) == 1
+    if fault:
+        assert result["phase"] == "LINK_ABORTED" and status[4] == "idle_moved"
+        assert max(on) <= 1400
+    else:
+        assert result["phase"] == "LINK_OK"
+        assert int(status[6]) - int(status[5]) == 5000
 
 
 @pytest.mark.parametrize("fault,reason", [
