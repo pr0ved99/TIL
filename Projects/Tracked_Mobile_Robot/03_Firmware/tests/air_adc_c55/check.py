@@ -1,4 +1,4 @@
-"""Check the installed C-48 guide, the C-55 source edits and the PC test suite."""
+"""Check the archived C-48 and C-55 guides and run the PC test suite."""
 from pathlib import Path
 import sys
 
@@ -11,9 +11,9 @@ FILES = {"stm32_uart_mvp/Core/Src/" + name for name in (
 )}
 
 
-def current():
-    check_guide(HERE, "950eb31a", FILES, set(), revision=None, label="C-55")
+def archived():
+    check_guide(HERE, "950eb31a", FILES, set(), revision="962a00a6", label="C-55")
 
 
 if __name__ == "__main__":
-    main(current)
+    main(archived)

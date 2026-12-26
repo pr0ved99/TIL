@@ -16,6 +16,10 @@ static struct {
     air48_adc_t end_adc;
     uint32_t syncs, wait_seq;
     bool waiting_irq;
+    uint32_t back_ms, end_sample;
+    int64_t back_prev, end_prev, end_count;
+    int32_t back_cps, end_cps;
+    bool end_valid;
 } air48;
 
 void air48_encoder_time(uint32_t ms, uint32_t left_ms, uint32_t right_ms)
@@ -32,6 +36,12 @@ void air48_trip(const char *reason)
     air48.end_ms = HAL_GetTick();
     air48.end_phase = air48.phase;
     air48.end_adc = air48_adc_snapshot();
+    const bool left = air48.plan.side == 1U;
+    air48.end_valid = s_encoder_sample.valid;
+    air48.end_sample = s_encoder_sample.sample_ms;
+    air48.end_prev = air48.prev;
+    air48.end_count = left ? s_encoder_sample.left_count : s_encoder_sample.right_count;
+    air48.end_cps = left ? s_left_cps : s_right_cps;
     if (air48.phase == A48_RUN) air48.off = air48.end_ms;
     air48.reason = reason;
     air48.log_pending = true;
@@ -51,14 +61,22 @@ int air48_log(char *dst, unsigned size)
 {
     if (!air48.log_pending) return 0;
     air48.log_pending = false;
+    char prev[21], count[21], back_prev[21];
+    i64_to_decimal(air48.end_prev, prev);
+    i64_to_decimal(air48.end_count, count);
+    i64_to_decimal(air48.back_prev, back_prev);
     return snprintf(dst, size,
         "AIR48,base=%lu,tag=%s,phase=%u,on=%lu,off=%lu,end=%lu,reason=%s,"
-        "pub=%lu,dma=%lu,ndtr=%lu,sync=%lu\r\n",
+        "pub=%lu,dma=%lu,ndtr=%lu,sync=%lu,"
+        "valid=%u,sample=%lu,prev=%s,count=%s,cps=%ld,back=%lu,bprev=%s,bcps=%ld\r\n",
         (unsigned long)dry44.id.base, dry44.id.tag, air48.end_phase,
         (unsigned long)air48.on, (unsigned long)air48.off,
         (unsigned long)air48.end_ms, air48.reason,
         (unsigned long)air48.end_adc.published, (unsigned long)air48.end_adc.completed,
-        (unsigned long)air48.end_adc.remaining, (unsigned long)air48.syncs);
+        (unsigned long)air48.end_adc.remaining, (unsigned long)air48.syncs,
+        (unsigned)air48.end_valid, (unsigned long)air48.end_sample,
+        prev, count, (long)air48.end_cps, (unsigned long)air48.back_ms,
+        back_prev, (long)air48.back_cps);
 }
 
 void air48_preempt(void)
@@ -155,8 +173,21 @@ static const char *air48_guard(uint32_t *clock, bool tx_only)
     bool changed = count != air48.prev;
     if (e.sample_ms == air48.last_sample && (changed || cps != air48.cps)) return "sample";
     if (air48.phase < A48_RUN && (changed || cps)) return "not_still";
-    if (count < air48.prev || cps < 0) return "reverse";
+    if (cps < 0) return "reverse";
     if (cps >= MOTOR_BENCH_MAX_CPS) return "speed";
+    if (count < air48.prev) {
+        /* Both samples must follow PWM off. Never grant a second step. */
+        const uint32_t age = now - air48.off;
+        const uint32_t before_ms = air48.last_sample - air48.off;
+        const uint32_t after_ms = e.sample_ms - air48.off;
+        if (air48.phase != A48_COAST || air48.offered || air48.back_ms ||
+            age > 100U || !before_ms || before_ms >= after_ms || after_ms > age ||
+            (uint64_t)air48.prev - (uint64_t)count != 1U) return "reverse";
+        air48.back_ms = after_ms;
+        air48.back_prev = air48.prev;
+        air48.back_cps = cps;
+        /* Fall through: movement must restart the existing quiet period. */
+    }
     if ((uint64_t)count - (uint64_t)(left ? dry44.left : dry44.right) >=
         motor_bench_limit(air48.plan)) return "distance";
     if (pending) {
@@ -270,6 +301,9 @@ static void link44_request(const char *line, size_t len, uint32_t now)
         dry44.right = s_encoder_sample.right_count;
         air48.prev = air48.plan.side == 1U ? dry44.left : dry44.right;
         air48.last_sample = s_encoder_sample.sample_ms;
+        air48.back_ms = 0U;
+        air48.back_prev = 0;
+        air48.back_cps = 0;
         air48.phase = A48_SEL;
         air48.poll = now;
         dry44.active = true;

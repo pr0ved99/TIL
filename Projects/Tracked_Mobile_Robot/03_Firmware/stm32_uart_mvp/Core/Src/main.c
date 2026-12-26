@@ -1067,7 +1067,11 @@ static void link_measure_gaps(void)
 
 static void link_diagnostics_process(void)
 {
+#if TMR_AIR48_ENABLED
+  static char line[352];
+#else
   static char line[256];
+#endif
   static uint32_t last_enc_ms, seq;
   uint32_t now = HAL_GetTick();
 #if TMR_K1_RUNTIME_ENABLED
