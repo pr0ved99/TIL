@@ -1,6 +1,10 @@
 # 현재 MVP 운용·재현 절차
 
-**12/26 운용 범위**　설치판은 [두 보드 C-48](../../assets/logs/pcb_design/2026-12-22_first_board/air_drive_c48/README.md)이다. MDD10A B+선은 와고에 체결돼 있다. S0 잠금·S1 OFF, 배터리·알람과 두 USB 분리, 궤도 정지 상태다. 이 판에는 공중 단측 전진 기능이 있고 과전류·과열 자동 차단은 없다. [12/26~27 계획](../plans/2026-12-24_TMR_Dec24_27_Plan_ko.md)에서 [C-49c 표시 대조](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md)를 마쳤다. [C-51](../../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md)에서 재기동 없이 K1을 전환하고 무입력 정지를 확인했다. B+선 복원 후에는 K1이 닫히면 드라이버에 전원이 들어간다. [C-52](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c52/README.md)에서 왼쪽 전진 준비를 중단했다.
+**이 로봇의 ESP32 버튼**　HG-ESP32-S3-DevKitC-1의 안테나가 위, USB가 아래일 때 **왼쪽 `BOOT` 표기가 실제 리셋(EN)**이다. 오른쪽 `RESET` 표기는 GPIO0만 0 V로 내렸고 EN과 송신은 유지됐다. [검증 27 §4](../verification/27_T_ESTOP_005A_Motor_Disconnected_Rail_and_Safe_Restore_Report_2026-09-23_ko.md#L58-L68)의 실측을 기준으로 안내한다. 모터 전원이 들어온 상태에서는 리셋하지 않는다.
+
+[C-53](../../assets/logs/pcb_design/2026-12-22_first_board/pre_relay_c53/README.md)은 S2 전에 중단했다. ESP32 재기동은 확인했고 어떤 버튼으로 재기동했는지는 미확인이다. STM32는 `DISARMED`에 도달하지 않았다. 마지막 기록은 S0 활성·양쪽 저전압·좌우 PWM 0이다. 기록 종료와 전원 분리를 구분한다. 최종 배터리와 USB 분리 여부는 미확인이다.
+
+**12/26 운용 범위**　설치판은 [두 보드 C-48](../../assets/logs/pcb_design/2026-12-22_first_board/air_drive_c48/README.md)이다. MDD10A B+선은 와고에 체결돼 있다. 이 판에는 공중 단측 전진 기능이 있고 과전류·과열 자동 차단은 없다. [12/26~27 계획](../plans/2026-12-24_TMR_Dec24_27_Plan_ko.md)에서 [C-49c 표시 대조](../../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49c/README.md)를 마쳤다. [C-51](../../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md)에서 재기동 없이 K1을 전환하고 무입력 정지를 확인했다. B+선 복원 후에는 K1이 닫히면 드라이버에 전원이 들어간다. [C-52](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c52/README.md)에서 왼쪽 전진 준비를 중단했다.
 
 **S2 전 확인 범위**　다음 확인에서 모터 전원은 투입하지 않는다. 같은 기동에서 J8이 낮을 때 `MATCH + DISARMED + J7_ONLY`와 좌우 PWM·속도 0, 실제 정지를 함께 확인한다. 잠금이 남거나 상태가 불명확하면 S2를 사용하지 않는다. 모터 통전 중에는 리셋하지 않는다. [PC 표시](../../04_PC_Serial_Control/docs/07_C46_Sensor_Monitor_ko.md)와 기존 ESP32 화면을 구분한다. 통전 후 준비가 막히면 기다리지 않고 S0 잠금·S1 OFF로 중단한다. 실부하 보호와 독립 차단·중단 조건을 확인한 뒤 결정한다. 아래 이전 주행 절차는 해당 버전의 기록이다.
 

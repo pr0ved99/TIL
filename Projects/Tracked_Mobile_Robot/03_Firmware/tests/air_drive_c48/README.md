@@ -2,6 +2,8 @@
 
 **두 보드 소스에 이미 반영했다. 아래 코드는 검토용이다.** PC 검사에 이어 [두 보드 설치와 USB 단독 확인](../../../assets/logs/pcb_design/2026-12-22_first_board/air_drive_c48/README.md)을 마쳤다. [C-50](../../../docs/verification/66_RevA3_C50_2026-12-26_ko.md)에서 모터 B+선을 체결했다. [C-51](../../../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md)에서는 리셋 없이 K1만 전환해 잠금 유지와 무입력 정지를 확인한 뒤 전원을 분리했다. [C-52](../../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c52/README.md)에서 전진 준비가 차단됐다. 보드 일치와 STM32의 대기 상태는 별도로 확인한다. 실제 구동은 아직 시험하지 않았다.
 
+**이 로봇의 ESP32 버튼**　HG-ESP32-S3-DevKitC-1의 안테나가 위, USB가 아래일 때 **왼쪽 `BOOT` 표기가 실제 리셋(EN)**이다. 오른쪽 `RESET` 표기는 GPIO0만 0 V로 내렸고 EN과 송신은 유지됐다. [검증 27 §4](../../../docs/verification/27_T_ESTOP_005A_Motor_Disconnected_Rail_and_Safe_Restore_Report_2026-09-23_ko.md#L58-L68)의 실측을 기준으로 안내한다. 모터 전원이 들어온 상태에서는 리셋하지 않는다.
+
 ## 무엇을 검증하는가
 
 C-47에서 확인한 것은 명령 전달과 정지 회신이다. C-48에서는 STM32가 센서를 읽는 동안 선택한 쪽에만 일정한 PWM을 내고, 반대쪽에서 움직임이 감지되거나 명령이 끊기면 출력을 끄도록 구현했다. 좌우를 독립적으로 비교하려고 [C-40의 시험 조건](../air_sensor_c40/air_policy.py)을 따랐다. 이번 수치로 지면 기동 듀티나 좌우 정밀 보정값을 정하지 않는다.
