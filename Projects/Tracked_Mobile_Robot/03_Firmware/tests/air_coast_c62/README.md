@@ -10,7 +10,7 @@
 
 [사용자 Debug 빌드 기록](../../../assets/logs/pcb_design/2026-12-22_first_board/air_coast_c62/build.json) · 소스 `9c3dd50b`와 교체 블록 여섯 곳이 일치한다. 23시 24분 44초 CubeIDE 증분 빌드는 오류·경고가 모두 0건이었다. `main.c`와 `uart_mvp_protocol.c`에 `TMR_AIR48_ENABLED=1`이 적용됐다. ARM ELF에서 352바이트 버퍼와 새 종료 형식, 출력 정지 호출을 확인했다. 로컬 Debug 옵션이며 새 환경에서 기본으로 활성화되지는 않는다. ESP32는 기존 C-48을 유지한다.
 
-설치와 실물 동작은 미확인이다. 다음은 STM32 설치 후 USB 단독 기동에서 센서와 준비 잠금 상태를 확인하는 단계다. 구동 전에는 시험 종료 행이 생성되지 않으므로 이 단계에서 관성 구간 판정을 검증할 수 없다.
+[다운로드 후 USB 기록](../../../assets/logs/pcb_design/2026-12-22_first_board/air_coast_c62/README.md) · 사용자가 STM32 다운로드를 완료했다. 두 보드를 함께 다시 켠 뒤 ESP32 응답 419건 모두 `MATCH`·`ESTOP_ACTIVE`·양쪽 저전압·좌우 PWM과 속도 0이었다. 시험 종료 행은 아직 없어 실물 정지 판정은 미검증이다.
 
 ## 적용 순서
 

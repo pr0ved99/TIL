@@ -1,8 +1,10 @@
 # 진행 기록
 
-## 12/26 · C-62 공중 시험 정지 판정 반영과 STM32 Debug 빌드 확인
+## 12/26 · C-62 STM32 정지 판정 반영과 USB 동시 기동 확인
 
-[소스와 검사](../../03_Firmware/tests/air_coast_c62/README.md) · [빌드 근거](../../assets/logs/pcb_design/2026-12-22_first_board/air_coast_c62/build.json) · 사용자 입력 6개 블록 일치, 실제 저장 소스로 PC 검사 179건 통과. 23시 24분 44초 Debug 증분 빌드에서 오류·경고 0건. C-62 설치와 실물 판정은 미확인이다.
+[소스와 검사](../../03_Firmware/tests/air_coast_c62/README.md) · [빌드 근거](../../assets/logs/pcb_design/2026-12-22_first_board/air_coast_c62/build.json) · 사용자 입력 6개 블록 일치, 실제 저장 소스로 PC 검사 179건 통과. 23시 24분 44초 Debug 증분 빌드에서 오류·경고 0건.
+
+[설치 후 USB 기록](../../assets/logs/pcb_design/2026-12-22_first_board/air_coast_c62/README.md) · 사용자 다운로드 완료. STM32 설치 직후 `RESTART`가 유지돼 USB로 두 보드를 함께 다시 켰다. 419건 모두 `MATCH`·`ESTOP_ACTIVE`·양쪽 저전압·좌우 출력과 속도 0이었다. 첫 1초의 UART 오버런 1건은 더 늘지 않았다. 사용자 정지·소등 확인. 다음은 오른쪽 공중 전진 9%·5초 한 번으로 C-61 중단 재발 여부와 새 종료 기록을 확인한다. 실물 정지 판정은 미검증이다.
 
 ## 12/26 · C-61 오른쪽 9% 전진 5초 후 정지 확인 중 reverse
 

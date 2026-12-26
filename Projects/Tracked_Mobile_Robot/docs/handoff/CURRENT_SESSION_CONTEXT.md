@@ -1,12 +1,14 @@
 # Current Session Context
 
-## 12/26 · C-62 공중 시험 정지 판정 반영과 STM32 Debug 빌드 확인
+## 12/26 · C-62 STM32 정지 판정 반영과 USB 동시 기동 확인
 
 [직접 입력용 여섯 블록](../../03_Firmware/tests/air_coast_c62/README.md) · C-61의 `reverse` 이후 두 표본 모두 PWM 종료 뒤인 첫 100ms 동안 선택한 쪽의 −1카운트를 한 번만 기록하고 정지 대기를 다시 세는 후보를 작성했다. 구동 중 감소·음수 속도·거듭된 감소·반대쪽 움직임·REST 이후 움직임은 차단한다. −1이 다음 속도 창에서 −10 CPS로 나타나도 중단한다. 기존 ESP32의 음수 속도 거부를 유지했다.
 
-[소스와 검사](../../03_Firmware/tests/air_coast_c62/README.md) · [빌드 근거](../../assets/logs/pcb_design/2026-12-22_first_board/air_coast_c62/build.json) · 사용자 입력 6개 블록 일치, 실제 저장 소스로 PC 검사 179건 통과. 23시 24분 44초 Debug 증분 빌드에서 오류·경고 0건. C-62 설치와 실물 판정은 미확인이다.
+[소스와 검사](../../03_Firmware/tests/air_coast_c62/README.md) · [빌드 근거](../../assets/logs/pcb_design/2026-12-22_first_board/air_coast_c62/build.json) · 사용자 입력 6개 블록 일치, 실제 저장 소스로 PC 검사 179건 통과. 23시 24분 44초 Debug 증분 빌드에서 오류·경고 0건.
 
-STM32 소스 `9c3dd50b`와 사용자 빌드를 대조했다. 두 컴파일 명령에 `TMR_AIR48_ENABLED=1`이 있고 ELF에 종료 시 카운트·속도와 첫 감소 기록을 담는 형식이 있다. ESP32는 기존 C-48 유지. 다음은 STM32만 설치한 뒤 USB 단독으로 양쪽 저전압·준비 잠금·출력 0을 확인한다. C-61 최초 변화량과 실물 정지 판정은 미확인이다. 배터리·모터 구동은 별도 시험이다.
+STM32 소스 `9c3dd50b`와 사용자 빌드를 대조했다. 두 컴파일 명령에 `TMR_AIR48_ENABLED=1`이 있고 ELF에 종료 시 카운트·속도와 첫 감소 기록을 담는 형식이 있다. ESP32는 기존 C-48 유지.
+
+[설치 후 USB 기록](../../assets/logs/pcb_design/2026-12-22_first_board/air_coast_c62/README.md) · 사용자 다운로드 완료. STM32 설치 직후 `RESTART`가 유지돼 USB로 두 보드를 함께 다시 켰다. 419건 모두 `MATCH`·`ESTOP_ACTIVE`·양쪽 저전압·좌우 출력과 속도 0이었다. 첫 1초의 UART 오버런 1건은 더 늘지 않았다. 사용자 정지·소등 확인. 다음은 오른쪽 공중 전진 9%·5초 한 번으로 C-61 중단 재발 여부와 새 종료 기록을 확인한다. 실물 정지 판정은 미검증이다.
 
 ## 12/26 · C-61 오른쪽 9% 전진 5초 후 정지 확인 중 reverse
 
