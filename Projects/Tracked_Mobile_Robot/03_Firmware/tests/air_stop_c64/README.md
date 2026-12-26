@@ -1,6 +1,6 @@
 # C-64 · 공중 단측 전진 후 정지 판정
 
-**입력 순서**　`540db65d` 기준으로 STM32 [air48.inc](../../stm32_uart_mvp/Core/Src/air48.inc) 한 곳과 ESP32 [bench/link44.inc](../../esp32_wifi_link/main/bench/link44.inc) 네 곳을 1~5 순서로 바꾼다. ESP32는 파일 아래쪽부터 입력한다. 다섯 곳을 저장한 뒤 함께 대조한다. 이 문서는 빌드나 구동 지시를 포함하지 않는다.
+**입력 순서**　`540db65d` 기준으로 STM32 [air48.inc](../../stm32_uart_mvp/Core/Src/air48.inc) 한 곳과 ESP32 [bench/link44.inc](../../esp32_wifi_link/main/bench/link44.inc) 네 곳을 1~5 순서로 바꾼다. ESP32는 파일 아래쪽부터 입력한다. 다섯 곳을 저장한 뒤 함께 대조한다. 맨 아래에 ESP32 공중 시험용 빌드 설정을 따로 적었다.
 
 [C-63 기록](../../../assets/logs/pcb_design/2026-12-22_first_board/air_right_c63/README.md)에서 PWM 종료 55ms 후 첫 감소, 65ms 후 두 번째 감소가 있었다. 이후 165ms에 2,296카운트, 269ms에 −20 CPS였다. 2,300에서 2,296까지의 차이는 관측값이다. 중간의 모든 표본과 실제 역방향 이동 원인은 확인하지 못했다.
 
@@ -199,7 +199,7 @@ static bool air48_telemetry_locked(const stm_telemetry_t *t)
 
 ## PC 검증
 
-2026-12-27에 임시 복사본으로 C-64 전용 33건을 포함한 PC 검사 338건이 통과했다. 기존 소스와의 대조, 두 보드 빌드, 설치와 실물 검증은 사용자 입력 후에 진행한다.
+2026-12-27에 임시 복사본으로 C-64 전용 33건을 포함한 PC 검사 338건이 통과했다. 사용자 입력 후에도 실제 저장 파일로 같은 338건이 통과했다. 아래 원문 일치 검사는 빈 줄·공백과 ESP32 주석의 단위 차이로 불일치했다. 35행 주석의 `5000 ns`는 `5000 ms`의 오기다. 빌드 결과는 [진행 기록](../../../docs/progress/2026-12-27_progress.md)에 남겼다.
 
 [검사기](check.py)는 이 문서의 다섯 블록을 임시 폴더에만 적용한다. [C-64 검사](cases.py)는 PC에서 두 보드의 C 판정 코드를 실행하며 타이머·UART·엔코더 입력을 모의한다. Chrome은 가상 WebSocket에 연결한다.
 
@@ -212,3 +212,23 @@ static bool air48_telemetry_locked(const stm_telemetry_t *t)
 ```sh
 python3 -B tests/air_stop_c64/check.py --installed
 ```
+
+## ESP32 공중 시험용 빌드 설정
+
+12월 27일 00시 58분 ESP32 빌드는 [기본값 0](../../shared/air48.h#L4-L23)으로 컴파일되어 `SENSOR / DS1`이 들어갔다. 이 BIN은 C-64 설치에 사용하지 않는다. 이번 STM32 Debug 빌드에는 이미 공중 시험 옵션이 적용됐다.
+
+[esp32_wifi_link/main/CMakeLists.txt 1~9행 · idf_component_register](../../esp32_wifi_link/main/CMakeLists.txt#L1-L9)
+
+**역할**　`idf_component_register`가 ESP-IDF의 main 컴포넌트를 등록한다.
+
+**연결**　등록된 `COMPONENT_LIB`에서 `wifi_link_main.c`가 `bench/link44.inc`를 포함한다.
+
+**변경**　`target_compile_definitions`로 main에만 공중 시험 옵션을 임시 적용한다. 공통 헤더 기본값과 STM32 설정은 유지한다.
+
+**교체 범위**　기존 1~9행은 전부 유지하고 9행의 닫는 괄호 바로 아래에 다음 한 줄만 추가한다. 같은 설정이 이미 있으면 중복 입력하지 않는다.
+
+```cmake
+target_compile_definitions(${COMPONENT_LIB} PRIVATE TMR_AIR48_ENABLED=1)
+```
+
+ESP-IDF에서 기존 `~/.cache/tmr/esp32_wifi_link/build` 경로로 **ESP32 Build만** 한다. `wifi_link_main.c`의 컴파일 인자에 `-DTMR_AIR48_ENABLED=1`이 있고 새 ELF와 BIN이 일치하며 `AIR048` 및 `AS1` 시험 명령이 포함돼야 한다. 빌드 성공 표시만으로 설치하지 않는다. 설치 때 다시 빌드될 수 있으므로 설치 확인 후 임시 한 줄을 제거한다. 이 설정은 커밋하지 않는다.
