@@ -1,5 +1,9 @@
 # 진행 기록
 
+## 12/28 · [C-77 정지 중 ADC 변동과 채널 간 영향](../../assets/logs/pcb_design/2026-12-22_first_board/adc_quality_c77/README.md)
+
+[당일 기록](2026-12-28_progress.md) · [기동별 비교 화면](../../assets/logs/pcb_design/2026-12-22_first_board/adc_quality_c77/review.html). 저전압 정지 8구간과 과거 입력 변경 기록을 대조했다. 현 환산식과 배선을 유지한다. 개별 표본의 잡음과 채널 간섭의 정량 판정은 남았다. 아래 회차의 다음 작업은 당시 기준이다.
+
 ## 12/28 · [C-76 ADC 진단 판독기와 STM32 입력 가이드](../../03_Firmware/tests/adc_quality_c76/README.md)
 
 [당일 기록](2026-12-28_progress.md) · [모의 입력 비교](../../assets/logs/pcb_design/2026-12-22_first_board/adc_diag_c76/simulation.html) · [진단 OFF·ON 실측](../../assets/logs/pcb_design/2026-12-22_first_board/adc_diag_c76/README.md). 사용자 입력과 양쪽 SENSOR 빌드·설치, PC 검사 169건을 확인했다. 정지 중 전후 각 300쌍과 온도 30건, ON 진단 300건이 일치했다. 루프 최대 간격은 1→3 ms, 엔코더는 5 ms 유지. H08은 미결이다. 아래 회차의 다음 작업은 당시 기준이다.

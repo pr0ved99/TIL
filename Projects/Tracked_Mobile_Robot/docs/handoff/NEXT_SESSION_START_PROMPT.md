@@ -1,10 +1,10 @@
 # 다음 세션 시작 프롬프트
 
-## 12/28 · C-76 센서 전용 ADC 진단 대조 완료
+## 12/28 · C-77 정지 중 ADC 변동과 채널 간 영향 검토 완료
 
 [현재 상태](CURRENT_SESSION_CONTEXT.md) → [검증 67](../verification/67_RevA3_C69_2026-12-27_ko.md) → [일자별 계획](../plans/2026-11-27_TMR_Daily_Plan_ko.md)을 읽고 시작한다. C-67 설치 후 C-68 오른쪽과 C-69 왼쪽을 공중에서 따로 시험했다. 두 번 모두 선택한 쪽만 9%로 전진했고 정지 확인과 사용자 관찰이 일치했다. 오른쪽은 STM32 5초 출력을 확인했고 왼쪽은 구동 중 USB 원본이 없다.
 
-1. [C-76 가이드](../../03_Firmware/tests/adc_quality_c76/README.md)의 여섯 구간은 사용자 입력과 PC 대조를 마쳤다. 소스는 `3d622cc2`다. [빌드와 설치](../progress/2026-12-28_progress.md), [정지 진단 OFF·ON 비교](../../assets/logs/pcb_design/2026-12-22_first_board/adc_diag_c76/README.md)가 끝났다. 두 보드 SENSOR, STM32 Debug `TMR_AIR48_ENABLED=0`·`TMR_ADC_QUALITY_ENABLED=1` 구성이다. 사용자가 빌드와 설치를 맡는다. 다음 후보는 [H08](../plans/2026-11-18_Detailed_Design_to_Final_Completion_Plan_ko.md#L336)의 미확인 항목을 분리하고 입력 간 영향·잡음 분석에 필요한 원시 표본을 정하는 일이다. 구동이나 재시험을 자동으로 진행하지 않는다.
+1. [C-76 가이드](../../03_Firmware/tests/adc_quality_c76/README.md)의 여섯 구간은 사용자 입력과 PC 대조를 마쳤다. 소스는 `3d622cc2`다. [빌드와 설치](../progress/2026-12-28_progress.md), [정지 진단 OFF·ON 비교](../../assets/logs/pcb_design/2026-12-22_first_board/adc_diag_c76/README.md)가 끝났다. 두 보드 SENSOR, STM32 Debug `TMR_AIR48_ENABLED=0`·`TMR_ADC_QUALITY_ENABLED=1` 구성이다. 사용자가 빌드와 설치를 맡는다. [C-77 정지 중 변동 분석](../../assets/logs/pcb_design/2026-12-22_first_board/adc_quality_c77/README.md)에서 기존 환산식과 배선을 유지하기로 했다. 다음 후보는 [H08](../plans/2026-11-18_Detailed_Design_to_Final_Completion_Plan_ko.md#L336)에 필요한 2,800 B 원시 블록을 보존하고 집계 결과와 대조할 방법의 PC 검토다. 원시 블록 하나로 정량적인 간섭·장시간 잡음을 판정하지 않는다. 구동이나 실물 시험은 자동으로 진행하지 않는다.
 2. 미기동이 재발하면 같은 기동의 JSON `start67`에서 `sent`·`tx`·`check`·`why`와 USB 최초 중단 사유를 대조한다. C-68과 C-69만으로 해결 여부를 단정하거나 단측 시험을 반복하지 않는다.
 3. MDD10A B+선은 와고에 체결돼 있다. C-60에서 엔코더 플러그를 교환한 뒤 왼쪽은 M1·J3·TIM3, 오른쪽은 M2·J4·TIM5로 확인했다. 이전 C-67 `39e3a544` 설치판은 AIR048이었다. C-76 비교용으로 ESP32 임시 CMake 정의를 제거한 구성과 STM32 Debug의 `TMR_AIR48_ENABLED=0`을 사용한다. 간헐적 미기동의 원인, 양쪽 동시 구동·후진과 지면 제동은 미확인이다. 과전류·과열 자동 차단은 없다.
 

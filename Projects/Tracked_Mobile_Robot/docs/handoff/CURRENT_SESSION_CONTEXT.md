@@ -1,5 +1,11 @@
 # Current Session Context
 
+## 12/28 · [C-77 정지 중 ADC 변동과 채널 간 영향](../../assets/logs/pcb_design/2026-12-22_first_board/adc_quality_c77/README.md)
+
+[정지 구간 대조](../../assets/logs/pcb_design/2026-12-22_first_board/adc_quality_c77/review.html)와 [오프라인 재검사](../../assets/logs/pcb_design/2026-12-22_first_board/adc_quality_c77/verify.py)를 마쳤다. C-76 진단 ON에서 J3·J4 출력의 표준편차는 0.181·0.197 mV였다. 현재 환산식과 배선을 유지한다. 평균값에서 이웃 채널 간섭의 원인이나 상한을 확정할 수 없다. 보드는 C-76의 센서 전용 구성 그대로다.
+
+다음 후보는 [H08](../plans/2026-11-18_Detailed_Design_to_Final_Completion_Plan_ko.md#L336)에서 시간 순서가 필요한 부분에 한해 200스캔 × 7채널 × 2 B 원시 블록을 보존하고 기존 100 ms 요약과 대조할 방법을 PC에서 검토하는 일이다. 재구동은 필요 없다. 아래 회차의 다음 작업은 당시 기준이다.
+
 ## 12/28 · [C-76 ADC 진단 판독기와 STM32 입력 가이드](../../03_Firmware/tests/adc_quality_c76/README.md)
 
 [기존 USB 기록](../../assets/logs/pcb_design/2026-12-22_first_board/adc_diag_c76/before/README.md) 300쌍을 보존했고 [PC 판독기](../../04_PC_Serial_Control/docs/07_C46_Sensor_Monitor_ko.md)와 [모의 입력 비교](../../assets/logs/pcb_design/2026-12-22_first_board/adc_diag_c76/simulation.html)를 준비했다. PC 검사 169건과 가이드 모의 실행 통과. STM32 사용자 입력은 `3d622cc2`에 반영됐다. [빌드 대조](../progress/2026-12-28_progress.md)에서 양쪽 SENSOR·DS1, STM32 진단 OFF를 확인했다. 설치 전 두 보드는 C-67 AIR048이었다.

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C-77 · 정지 중 ADC 측정값 비교</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#172938;font:15px/1.6 system-ui,sans-serif;word-break:keep-all}main{max-width:1080px;margin:auto;padding:32px 20px 48px}header,section{margin-bottom:22px}
+small,.quiet,footer{color:#536779}header small{letter-spacing:1.2px;font-weight:700}h1,h2,p{margin:0 0 10px}h1{font-size:clamp(24px,4vw,34px);letter-spacing:-1px}h2{font-size:20px}
+section{border:1px solid #dbe2e8;border-radius:14px;background:white;padding:22px}button{background:white;color:#253c50;cursor:pointer;border:1px solid #cdd8e0;border-radius:7px;font:inherit;padding:6px 12px}
+button[aria-pressed=true]{background:#133e57;color:white;border-color:#133e57}button:hover{border-color:#133e57}
+.flex{display:flex;align-items:center;flex-wrap:wrap;gap:8px}#pins{margin-bottom:17px}.split{justify-content:space-between}label{cursor:pointer}input{accent-color:#09685c}
+#charts{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr));margin:13px 0}article{padding:14px;border-radius:10px;background:#f6f9fb;font-variant-numeric:tabular-nums}
+article b{font-size:18px}article output{font-size:14px}svg{width:100%;display:block;touch-action:pan-y}text{fill:#486174;font:13px system-ui}input[type=range]{width:100%;margin:8px 0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums;text-align:center}th,td{padding:7px;white-space:nowrap;border:2px solid white}th{background:#eff3f6}
+select{padding:7px;font:inherit;color:#17334b;border-radius:6px;background:white}a{color:#065d86}footer,.quiet{font-size:14px}.dash{display:inline-block;width:24px;border-top:2px dashed #715216;margin:0 5px 4px 0}
+@media(max-width:760px){main{padding:18px 10px}section{padding:15px}#charts{grid-template-columns:1fr;gap:9px}button{font-size:14px;padding:6px 8px}}
+</style>
+<main>
+<header>
+<small>TRACKED MOBILE ROBOT　/　C-77　/　2026.12.28</small>
+<h1>정지 중 ADC 측정값 비교</h1>
+<p>구동을 차단하고 전단과 후단 전압이 낮았던 두 기동을 비교했다. 각 30초 동안 전류·전압 300쌍과 온도 평균 30건이 모두 남았다.</p>
+</header>
+<section>
+<div class="flex" id="pins" role="group" aria-label="입력 선택"></div>
+<div class="flex split"><h2 id="title"></h2><label id="ref"><input type="checkbox" id="hold" checked> <span class="dash"></span>VDDA를 각 구간 평균에 고정</label></div>
+<p id="explain" class="quiet"></p>
+<div id="charts"></div>
+<div class="flex split"><label for="sample">구간 안에서 읽을 시점</label><b id="at"></b></div>
+<input id="sample" type="range" min="0" value="0" aria-label="두 구간의 같은 경과 시점">
+<p class="quiet" id="detail"></p>
+</section>
+<section>
+<div class="flex split"><h2>이웃 채널의 평균 코드가 함께 변했나?</h2>
+<select id="metric" aria-label="상관계수 계산 대상"><option value="r_first_diff">연속 평균의 차이</option><option value="r_mean">평균값 자체</option></select></div>
+<p class="quiet">열은 ADC의 읽기 순서다. 온도가 들어간 쌍은 1초, 나머지는 100ms 단위다. J6 다음 J7은 다음 스캔의 첫 입력으로, 여기서는 같은 시간 구간의 평균끼리 비교했다.</p>
+<div class="scroll"><table id="matrix"></table></div>
+<p class="quiet">피어슨 상관계수 r은 −1에서 +1까지다. 갈색은 음수, 청록색은 양수다. 같은 전압원과 시간에 따른 변화도 영향을 주므로 이 값으로 채널 간 간섭을 판정할 수 없다.</p>
+</section>
+<footer><a href="README.md">해석과 한계</a>　<a href="stationary.csv">통계 CSV</a>　<a href="reference.csv">기준전압 비교</a>　<a href="neighbors.csv">상관계수</a>　<a href="changes.csv">입력 변경 기록</a></footer>
+</main>
+<script>
+"use strict";
+const D=__RESULTS__, el=id=>document.getElementById(id);
+const labels={J7:"전단 전압",VREFINT:"VDDA 추정",J8:"후단 전압",J3:"왼쪽 전류 센서 출력",J4:"오른쪽 전류 센서 출력",J5:"왼쪽 온도",J6:"오른쪽 온도"};
+const runs=["OFF","ON"], colors=["#245da0","#007363"];
+let pin="J3";
+const center=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const pick=(mode)=>D.traces[mode].series[pin];
+for (const key of Object.keys(labels)){
+ const b=document.createElement("button");
+ b.textContent=key;b.title=labels[key];b.setAttribute("aria-label",key+" "+labels[key]);
+ b.onclick=()=>{pin=key;draw(true)};el("pins").append(b);
+}
+function draw(reset=false){
+ const series=pick("ON"), n=series.values.length, thermal=n===30, unit=thermal?"°C":"mV";
+ const digits=thermal?5:3;
+ const left=65, span=375, X=i=>left+span*(i+.5)/n;
+ const selector=el("sample");
+ if(reset){selector.max=n-1;selector.value=n/2-1}
+ const i=Number(selector.value);
+ for (const b of el("pins").children)b.setAttribute("aria-pressed",String(b.textContent===pin));
+ el("title").textContent=pin+" · "+labels[pin]+" ("+unit+")";
+ el("ref").hidden=!series.fixed;
+ const held=!!series.fixed&&el("hold").checked;
+ el("explain").textContent="세로축은 각 30초 평균에서 벗어난 값이다. 같은 눈금으로 비교하고, 두 그래프의 시작 시각은 다르다.";
+ const all=[];
+ for(const m of runs){
+   const s=pick(m), base=center(s.values);
+   for(const v of s.values.concat(held?s.fixed:[]))all.push(Math.abs(v-base));
+ }
+ const step=thermal?.001:.1,top=Math.ceil(Math.max(...all)/step)*step;
+ const Y=v=>106-78*v/top;
+ el("charts").innerHTML=runs.map((m,k)=>{
+   const s=pick(m), base=center(s.values), color=colors[k];
+   const info=D.stats.find(r=>r.mode===m&&r.channel===pin);
+   const path=a=>a.map((v,j)=>(j?"L":"M")+X(j).toFixed(2)+" "+Y(v-base).toFixed(2)).join("");
+   const seq=D.traces[m].first+(i+1)*(300/n)-1;
+   const grid=[top,0,-top].map(v=>'<path d="M65 '+Y(v)+'h375" stroke="#ccd9df"/><text x="57" y="'+(Y(v)+4)+'" text-anchor="end">'+(v===0?"0":v.toFixed(thermal?3:1))+'</text>').join("");
+   const ticks=[0,10,20,30].map(t=>'<text x="'+(left+span*t/30)+'" y="206" text-anchor="middle">'+t+'s</text>').join("");
+   return '<article><div class="flex split"><b style="color:'+color+'">진단 '+m+'</b><span>표준편차 '+info.sd.toFixed(digits)+' '+unit+'</span></div>'+
+    '<span class="quiet">평균 '+base.toFixed(digits)+' '+unit+'　·　'+n+'건</span>'+
+    '<svg viewBox="0 0 460 215" role="img" aria-label="진단 '+m+' 평균 대비 변화">'+grid+ticks+
+    '<path d="'+path(s.values)+'" fill="none" stroke="'+color+'" stroke-width="1.6"/>'+
+    (held?'<path d="'+path(s.fixed)+'" fill="none" stroke="#8a5910" stroke-dasharray="4 3" stroke-width="1.35"/>':'')+
+    '<path d="M'+X(i)+' 24v165" stroke="#334a60"/><circle cx="'+X(i)+'" cy="'+Y(s.values[i]-base)+'" r="4.5" fill="'+color+'" stroke="white"/></svg>'+
+    '<output>순번 '+seq+'　'+s.values[i].toFixed(digits)+' '+unit+(held?'　·　고정 시 '+s.fixed[i].toFixed(digits)+' '+unit:'')+'<br>평균 코드 '+s.codes[i].toFixed(2)+'</output></article>';
+ }).join("");
+ for (const plot of document.querySelectorAll("svg"))plot.onclick=ev=>{
+   const r=plot.getBoundingClientRect();
+   selector.value=Math.max(0,Math.min(n-1,Math.floor(((ev.clientX-r.left)/r.width*460-left)*n/span)));
+   draw();
+ };
+ el("at").textContent=((i+1)*30/n).toFixed(1)+"초";
+ el("detail").textContent=thermal?"온도는 2,000개씩 평균한 ADC 코드를 명목 저항표로 환산했다. 소수 자릿수는 측정 정확도를 의미하지 않는다.":pin==="VREFINT"?"내부 기준의 평균 코드로 계산한 VDDA 추정값이다. 별도 전압계 측정값은 없다.":"실선은 본래 환산값이다. 점선은 같은 평균 코드에 고정한 VDDA를 적용한 계산값이다. 두 선은 실제 환산값의 구간 평균을 기준으로 한다.";
+}
+function matrix(){
+ const list=D.links, cells=list.slice(0,7).map(q=>'<th scope="col">'+q.previous+' → '+q.following+'</th>').join("");
+ let html='<thead><tr><th>구간</th>'+cells+'</tr></thead><tbody>';
+ for(const m of new Set(list.map(q=>q.mode))){
+   html+='<tr><th scope="row">'+(runs.includes(m)?"C-76 "+m:m)+'</th>';
+   for(const row of list.filter(r=>r.mode===m)){
+     const v=row[el("metric").value], tone=v<0?"193,104,38":"0,136,117";
+     html+='<td style="background:rgba('+tone+','+Math.abs(v)*.63+')">'+v.toFixed(3)+'</td>';
+   }
+   html+='</tr>';
+ }
+ el("matrix").innerHTML=html+'</tbody>';
+}
+el("sample").oninput=()=>draw();el("hold").onchange=()=>draw();el("metric").onchange=matrix;
+draw(true);matrix();
+</script>
+</html>
