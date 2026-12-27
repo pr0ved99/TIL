@@ -1,5 +1,9 @@
 # 진행 기록
 
+## 12/28 · [C-74 여섯 채널 수신과 정지 중 변동](../../assets/logs/pcb_design/2026-12-22_first_board/sensor_quality_c74/README.md)
+
+[당일 기록](2026-12-28_progress.md) · [정지 구간 그래프](../../assets/logs/pcb_design/2026-12-22_first_board/sensor_quality_c74/stationary.html). 전류 17,041개 중 17,039개에 전압이 대응한다. 두 손상 행은 구동 구간 밖에 있었다. H08의 순간 포화와 인접 입력 영향은 미확인이다.
+
 ## 12/28 · [C-73 PC 모니터](../../04_PC_Serial_Control/docs/07_C46_Sensor_Monitor_ko.md)
 
 [당일 기록](2026-12-28_progress.md) · [모의 재생](../../assets/logs/pcb_design/2026-12-22_first_board/monitor_c73/simulation.html). 온도 환산 실패와 지연을 구분하고 같은 시각의 정상 채널을 보존했다. PC 검사 131건 통과. 아래 회차의 다음 작업은 당시 기준이다.

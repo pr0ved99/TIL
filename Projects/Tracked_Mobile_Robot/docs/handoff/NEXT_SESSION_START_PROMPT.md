@@ -1,10 +1,10 @@
 # 다음 세션 시작 프롬프트
 
-## 12/28 · C-73 PC 모니터 수정 후 재개
+## 12/28 · C-74 수신 검토 후 재개
 
 [현재 상태](CURRENT_SESSION_CONTEXT.md) → [검증 67](../verification/67_RevA3_C69_2026-12-27_ko.md) → [일자별 계획](../plans/2026-11-27_TMR_Daily_Plan_ko.md)을 읽고 시작한다. C-67 설치 후 C-68 오른쪽과 C-69 왼쪽을 공중에서 따로 시험했다. 두 번 모두 선택한 쪽만 9%로 전진했고 정지 확인과 사용자 관찰이 일치했다. 오른쪽은 STM32 5초 출력을 확인했고 왼쪽은 구동 중 USB 원본이 없다.
 
-1. [C-73 PC 모니터](../../04_PC_Serial_Control/docs/07_C46_Sensor_Monitor_ko.md)까지 마쳤다. 다음 후보는 C-74다. 기존 USB 기록에서 여섯 입력의 수집률·누락·포화와 정지 중 잡음을 비교해 실측이 더 필요한 항목을 추린다. [C-71](../../assets/logs/pcb_design/2026-12-22_first_board/current_c71/README.md)과 [C-72](../../assets/logs/pcb_design/2026-12-22_first_board/temperature_c72/README.md)의 기준 구간을 활용한다. J3·J4 및 J7·J8은 100 ms, J5·J6은 1초 주기로 구분한다.
+1. [C-74 여섯 채널 수신과 정지 중 변동](../../assets/logs/pcb_design/2026-12-22_first_board/sensor_quality_c74/README.md)까지 마쳤다. 다음 후보 C-75는 PC에서 평균 전 ADC 최솟값·최댓값, 양 끝 도달 횟수와 DMA 오류를 기록할 방법을 검토하는 작업이다. USB 전송량과 제어 주기 영향을 먼저 계산한다. [현재 집계 코드](../../03_Firmware/stm32_uart_mvp/Core/Src/k1_runtime.inc#L195-L238)와 [H08](../plans/2026-11-18_Detailed_Design_to_Final_Completion_Plan_ko.md#L336)을 대조한다. 평균값의 ADC 양 끝 도달은 0건이었다. 순간 포화와 인접 입력 영향은 추가 근거가 필요하다.
 2. 미기동이 재발하면 같은 기동의 JSON `start67`에서 `sent`·`tx`·`check`·`why`와 USB 최초 중단 사유를 대조한다. C-68과 C-69만으로 해결 여부를 단정하거나 단측 시험을 반복하지 않는다.
 3. MDD10A B+선은 와고에 체결돼 있다. C-60에서 엔코더 플러그를 교환한 뒤 왼쪽은 M1·J3·TIM3, 오른쪽은 M2·J4·TIM5로 확인했다. 두 보드의 설치 기준은 C-67 `39e3a544`다. 브라우저 제목은 C-48이다. 설치 당시 양쪽에 `TMR_AIR48_ENABLED=1`을 적용했다. ESP32 임시 CMake 정의는 제거했고 STM32 로컬 Debug 설정에는 남아 있다. 간헐적 미기동의 원인, 양쪽 동시 구동·후진과 지면 제동은 미확인이다. 과전류·과열 자동 차단은 없다.
 

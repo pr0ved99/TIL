@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C-74 · 정지 중 센서 변화</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#173246;background:#f3f6f8;font:15px/1.55 "Noto Sans CJK KR",sans-serif;letter-spacing:-.02em}
+main{max-width:1020px;margin:32px auto;padding:0 18px}
+h1,h2,p{margin:0}h1{font-size:27px;margin:4px 0}h2{font-size:17px}small,p,label{color:#4c6779;font-size:14px}
+header small{font-weight:bold;letter-spacing:.06em;color:#006859}
+header p{word-break:keep-all;text-wrap:balance}
+section{margin-top:22px;padding:22px 26px;background:white;border:1px solid #d7e1e8;border-radius:12px}
+.controls,.row,.legend{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
+.controls{padding-bottom:18px;border-bottom:1px solid #dae3e9}
+label{display:flex;align-items:center;gap:10px;font-weight:600}
+select{font:inherit;color:#153949;background:#f9fbfc;padding:7px;border:1px solid #b4c8d1;border-radius:6px}
+.row{justify-content:space-between;margin-top:15px}
+.legend b:before{content:"";display:inline-block;width:18px;height:3px;vertical-align:middle;background:currentColor;margin-right:7px}
+svg{display:block;width:100%;height:288px;overflow:visible;color:#577184;font:12px monospace;cursor:crosshair}
+input{width:100%;margin:0;accent-color:#315e73;cursor:pointer}
+output{font-size:14px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid #e6edf1;padding:8px 0}th:first-child,td:first-child{text-align:left}
+thead th{font-size:13px;color:#496679;font-weight:500}
+#summary{padding:12px 15px;background:#eaf6f4;color:#115f56;border-radius:7px;margin-top:16px}
+footer{padding:14px 2px}a{color:#075e89}
+@media(max-width:600px){main{margin:15px auto;padding:0 10px}section{padding:14px}h1{font-size:23px}
+body,small,p,label,output{font-size:13px}thead th{font-size:11px}svg{height:235px}select{max-width:68vw}}
+</style>
+<main>
+<header><small>TRACKED MOBILE ROBOT　 /　 C-74　 ·　 저장 기록</small>
+<h1>정지 중 센서 값은 얼마나 달라졌을까?</h1>
+<p>좌우 PWM과 속도가 0으로 보고된 구간만 골랐어. 각 선은 해당 채널의 첫 1초 평균에서 얼마나 달라졌는지 보여 줘.</p></header>
+<section>
+<div class="controls">
+<label>구간<select id="window"></select></label>
+<label>채널<select id="channel"></select></label>
+<small id="seq"></small>
+</div>
+<div class="row"><h2 id="heading"></h2><div class="legend" id="legend"></div></div>
+<svg id="chart" role="img" aria-label="선택한 센서의 첫 1초 대비 변화"></svg>
+<input type="range" min="1" value="1" id="pick" aria-label="구간에서 몇 초째인지 선택">
+<div class="row"><h2 id="unit"></h2><output id="sample"></output></div>
+<table><thead><tr><th>채널</th><th>첫 1초</th><th>선택한 1초</th><th>첫 1초 대비</th></tr></thead><tbody id="values"></tbody></table>
+<p id="summary"></p>
+</section>
+<footer><p>가로축은 선택 구간의 경과 초야. 세로축 눈금은 구간마다 달라져. J3·J4와 J7·J8, VDDA는 100 ms 보고 10개의 평균이고 J5·J6은 STM32의 1초 평균을 온도로 환산했어. J3·J4는 전류 센서의 출력 전압이야.</p>
+<p><a href="stationary.csv">원래 보고 주기의 구간 통계</a>　·　<a href="coverage.csv">기동별 수신 내역</a>　·　<a href="ranges.csv">채널별 범위</a></p></footer>
+</main>
+<script>
+"use strict";
+const windows=/*WINDOWS*/[];
+const $=id=>document.getElementById(id), colors=["#006c84","#b34e12"];
+const states={BOTH_LOW:"양쪽 저전압",J7_ONLY:"전단만 높음",BOTH_HIGH:"양쪽 고전압"};
+const groups=[["전류 센서 출력","J3","J4"],["표면 온도","J5","J6"],["전단·후단 전압","J7","J8"],["ADC 기준 전원","VDDA"]];
+for(const [i,w] of windows.entries())$("window").add(new Option(w.trial+" · "+states[w.state]+" · "+w.series.J3.length+"초",i));
+for(const [i,g] of groups.entries())$("channel").add(new Option(g[0],i));
+const fmt=v=>v.toFixed(4), signed=v=>(v>0?"+":"")+fmt(v), mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+function draw(){
+ const w=windows[$("window").value], [name,...keys]=groups[$("channel").value], data=w.series;
+ const unit=keys[0]==="J5"?"°C":"mV", n=data.J3.length;
+ const pick=$("pick");pick.max=n;
+ const i=Number(pick.value)-1, c=$("chart"), width=c.clientWidth, height=c.clientHeight;
+ const x=j=>58+(width-71)*j/(n-1),delta=(k,j)=>data[k][j]-data[k][0];
+ const top=Math.max(...keys.flatMap(k=>data[k].map((v,j)=>Math.abs(delta(k,j)))));
+ const lim=Math.ceil(Math.max(.001,top)*1.08*1000)/1000;
+ const y=v=>14+(height-45)*(1-v/lim)/2;
+ $("heading").textContent=name+" 변화 · "+unit;
+ $("legend").innerHTML=keys.map((k,b)=>'<b style="color:'+colors[b]+'">'+k+'</b>').join("");
+ $("seq").textContent="기동 "+w.boot+" · 순번 "+w.start+"–"+w.end;
+ $("unit").textContent="1초 평균 · "+unit;
+ $("sample").textContent=(i+1)+"초째　순번 "+(w.start+i*10)+"–"+(w.start+i*10+9);
+ let svg="";
+ for(let j=-2;j<=2;j++){
+  const v=lim*j/2,p=y(v);
+  svg+='<path d="M58 '+p+'H'+(width-13)+'" stroke="'+(j?"#e0e9ee":"#849daa")+'"/><text x="51" y="'+(p+4)+'" fill="currentColor" text-anchor="end">'+v.toFixed(lim<.1?4:2)+'</text>';
+ }
+ const step=Math.ceil(n/(width<490?5:10));
+ for(let j=0;j<n;j++)if(!j||j===n-1||((j+1)%step===0&&n-1-j>=step*.6&&j>=step*.6))
+  svg+='<text x="'+x(j)+'" y="'+(height-7)+'" fill="currentColor" text-anchor="middle">'+(j+1)+'</text>';
+ svg+='<path d="M'+x(i)+' 8 V'+(height-27)+'" stroke="#708591" stroke-dasharray="3 3"/>';
+ $("values").innerHTML=keys.map((k,b)=>{
+  const points=data[k].map((v,j)=>x(j)+","+y(delta(k,j))).join(" ");
+  svg+='<polyline points="'+points+'" stroke="'+colors[b]+'" fill="none" stroke-width="2.3"/>';
+  svg+='<circle cx="'+x(i)+'" cy="'+y(delta(k,i))+'" r="4" fill="'+colors[b]+'"/>';
+  return '<tr><th style="color:'+colors[b]+'">'+k+'</th><td>'+fmt(data[k][0])+'</td><td>'+fmt(data[k][i])+'</td><td>'+signed(delta(k,i))+'</td></tr>';
+ }).join("");
+ c.innerHTML=svg;
+ c.onclick=e=>{pick.value=1+Math.round((e.clientX-c.getBoundingClientRect().left-58)*(n-1)/(width-71));draw()};
+ $("summary").textContent=n<10?"10초 미만 구간이라 처음과 마지막 5초 평균의 차이는 계산하지 않았어.":
+  "마지막 5초 평균 − 처음 5초 평균　"+keys.map(k=>k+"  "+signed(mean(data[k].slice(-5))-mean(data[k].slice(0,5)))+" "+unit).join("　·　");
+}
+if(windows.length){
+ $("window").value=windows.findIndex(w=>w.trial==="C-46");
+ function selectWindow(){$("pick").max=windows[$("window").value].series.J3.length;$("pick").value=$("pick").max;draw()}
+ $("window").onchange=selectWindow;$("channel").onchange=$("pick").oninput=draw;
+ window.addEventListener("resize",draw);selectWindow()
+}else{$("summary").textContent="stationary.html에서 저장 기록을 열어 줘."}
+</script>
+</html>

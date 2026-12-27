@@ -1,5 +1,11 @@
 # Current Session Context
 
+## 12/28 · [C-74 여섯 채널 수신과 정지 중 변동](../../assets/logs/pcb_design/2026-12-22_first_board/sensor_quality_c74/README.md)
+
+[수신 내역](../../assets/logs/pcb_design/2026-12-22_first_board/sensor_quality_c74/coverage.csv)에서 100 ms 전류 17,041개 중 전압이 대응하는 행은 17,039개다. 손상 두 건은 구동 구간 밖이다. [정지 비교](../../assets/logs/pcb_design/2026-12-22_first_board/sensor_quality_c74/stationary.html)에 따라 같은 회차의 구동 직전 전류 기준을 유지한다. 설치 기준은 C-67이며 실물 변경은 없다.
+
+다음 후보 C-75는 PC에서 평균 전 ADC 최솟값·최댓값, 양 끝 도달 횟수와 DMA 오류를 기록할 방법을 검토하는 작업이다. USB 전송량과 제어 주기 영향을 먼저 계산한다. H08은 열어 둔다. 같은 공중 단측 시험은 반복하지 않는다. 아래 기록의 다음 작업은 당시 기준이다.
+
 ## 12/28 · [C-73 PC 모니터](../../04_PC_Serial_Control/docs/07_C46_Sensor_Monitor_ko.md)
 
 [모의 재생](../../assets/logs/pcb_design/2026-12-22_first_board/monitor_c73/simulation.html)에서 J5·J6가 각각 환산 범위를 벗어나거나 ADC 한계에 도달해도 같은 시점의 정상 값이 유지된다. PC 검사 131건과 [과거 기록 대조](../progress/2026-12-28_progress.md)를 마쳤다. 보드 설치 기준 C-67과 배선은 그대로다.
