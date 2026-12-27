@@ -1,5 +1,7 @@
 # 분야별 문서 색인
 
+**12/28 · [검증 68](verification/68_RevA3_ADC_C88_2026-12-28_ko.md)**　[당일 진행](progress/2026-12-28_progress.md) · [센서 모니터](../04_PC_Serial_Control/docs/07_C46_Sensor_Monitor_ko.md) · [재개 안내](handoff/NEXT_SESSION_START_PROMPT.md). 구동 차단 상태의 C-78 실측과 C-88 PC 검사를 구분한다.
+
 ## 12/27 · 엔코더 교환과 단측 전진·정지
 
 [검증 67](verification/67_RevA3_C69_2026-12-27_ko.md)에서 [C-50 전원선 복원](verification/66_RevA3_C50_2026-12-26_ko.md) 이후의 중단 사유, 엔코더 교환 및 C-67 설치 후 좌우 실측을 비교한다. [12/26 진행](progress/2026-12-26_progress.md) · [12/27 진행](progress/2026-12-27_progress.md) · [다음 작업](handoff/NEXT_SESSION_START_PROMPT.md)

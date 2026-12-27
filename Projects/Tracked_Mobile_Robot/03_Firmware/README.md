@@ -1,8 +1,18 @@
 # 펌웨어 앱과 검사 안내
 
+## 12/28 · [센서 전용 설치판과 C-88 소스](../docs/verification/68_RevA3_ADC_C88_2026-12-28_ko.md)
+
+| 구분 | 확인한 설정 |
+|---|---|
+| ESP32 | C-76에서 임시 구동 정의를 제거한 SENSOR로 설치했다. C-78 설치 뒤 마지막 관측은 RESTART·구동 차단이었다. |
+| STM32 설치판 | [C-78](tests/adc_raw_c78/README.md) `7fd89db1`의 로컬 Debug에서 `TMR_AIR48_ENABLED=0`, `TMR_ADC_QUALITY_ENABLED=1`, `TMR_ADC_RAW_ENABLED=1`을 사용했다. |
+| STM32 저장소 | [C-88](tests/adc_capture_c88/README.md) `956041df`는 `TMR_ADC_CAPTURE88_ENABLED=0`이 기본값이다. PC에서만 검사했고 보드 빌드·설치는 하지 않았다. |
+
+구동과 ADC 진단을 동시에 켤 수 없다. 아래 공중 시험판과 운용 기록은 해당 날짜 기준이다.
+
 ## 12/27 · C-67 설치판
 
-두 보드의 설치 기준은 C-67 `39e3a544`다. 브라우저 제목은 C-48이다. 설치 당시 양쪽에 `TMR_AIR48_ENABLED=1`을 적용했다. ESP32 임시 CMake 정의는 제거했고 STM32 로컬 Debug 설정에는 남아 있다. [설치 대조](../assets/logs/pcb_design/2026-12-22_first_board/air_start_c67/README.md) · [검증 67](../docs/verification/67_RevA3_C69_2026-12-27_ko.md)
+12/27 공중 시험은 C-67 `39e3a544` 설치판에서 진행했다. 그때 화면 제목은 C-48이었고 양쪽에 `TMR_AIR48_ENABLED=1`을 적용했다. 이후 C-76에서 센서 전용 구성으로 전환했다. [설치 대조](../assets/logs/pcb_design/2026-12-22_first_board/air_start_c67/README.md) · [검증 67](../docs/verification/67_RevA3_C69_2026-12-27_ko.md)
 
 [C-64 정지 조건](tests/air_stop_c64/README.md)과 [C-67 첫 선택 진단](tests/air_start_c67/README.md)을 적용했다. 미기동이 재발하면 같은 기동의 JSON `start67`에서 `sent`·`tx`·`check`·`why`와 USB 최초 중단 사유를 대조한다. 아래 버전과 다음 작업은 각 날짜 당시 기준이다.
 
@@ -54,7 +64,7 @@ RF-2~6에서 ESP32 화면과 시험 처리를 나누고, 두 보드의 제어 �
 
 [검증 56](../docs/verification/56_Reverse_Search_2026-12-16_ko.md) · [PC 검사 기록](../assets/logs/sensor_design/2026-12-16_sensor_link_54/README.md) · [판정 그림 PDF](../07_Embedded_Learning_Notes/06_STM32_ESP32_Firmware_Textbook/Duty_54_ko.pdf)
 
-## 12/16 · SENSOR-LINK-53 · 당시 기록 · 현재 설치판
+## 12/16 · SENSOR-LINK-53 · 당시 설치판
 
 STM32와 ESP32에 공중 구동 시험을 설치했다. 선택한 궤도만 구동한다. 반대편 움직임과 응답 불일치는 중단 사유다. 100‰ 제한과 300 ms 정지 확인을 유지한다. [PC 검사](tests/README.md) · [ESP32 경로](esp32_wifi_link/README.md)
 

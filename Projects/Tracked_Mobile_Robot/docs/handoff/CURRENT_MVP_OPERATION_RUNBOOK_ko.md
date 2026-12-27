@@ -1,12 +1,18 @@
 # 현재 MVP 운용·재현 절차
 
+## 12/28 · 구동 차단 유지
+
+[마지막 STM32 설치판](../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/README.md)은 C-78 SENSOR이고, ESP32는 C-76에서 SENSOR로 설치했다. 마지막 수신 때 RESTART·양쪽 저전압·좌우 0이었다. 그 뒤 MATCH 복귀와 실제 소등은 확인하지 않았다. MDD10A B+선은 체결돼 있다.
+
+[C-88](../verification/68_RevA3_ADC_C88_2026-12-28_ko.md)은 PC 검증까지만 진행했다. 아래 12/27 공중 시험 절차는 과거 구성의 이력이다. 이번 마감에서는 보드 설정 변경·설치·통전·구동을 진행하지 않는다.
+
 ## 12/27 · 공중 단측 시험의 적용 범위
 
 MDD10A B+선은 와고에 체결돼 있다. C-60에서 엔코더 플러그를 교환한 뒤 왼쪽은 M1·J3·TIM3, 오른쪽은 M2·J4·TIM5로 확인했다. [와고 연결도](../../09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_K1_preflight.html#mount)에서 실제 연결을 확인한다. K1이 닫히면 드라이버가 통전된다.
 
 **이 로봇의 ESP32 버튼**　HG-ESP32-S3-DevKitC-1의 안테나가 위, USB가 아래일 때 **왼쪽 `BOOT` 표기가 실제 리셋(EN)**이다. 오른쪽 `RESET` 표기는 GPIO0만 0 V로 내렸고 EN과 송신은 유지됐다. [검증 27 §4](../verification/27_T_ESTOP_005A_Motor_Disconnected_Rail_and_Safe_Restore_Report_2026-09-23_ko.md#L58-L68)의 실측을 기준으로 안내한다. 모터 전원이 들어온 상태에서는 리셋하지 않는다.
 
-두 보드의 설치 기준은 C-67 `39e3a544`다. 브라우저 제목은 C-48이다. 설치 당시 양쪽에 `TMR_AIR48_ENABLED=1`을 적용했다. ESP32 임시 CMake 정의는 제거했고 STM32 로컬 Debug 설정에는 남아 있다. [C-67 설치 대조](../../assets/logs/pcb_design/2026-12-22_first_board/air_start_c67/README.md) · [검증 67](../verification/67_RevA3_C69_2026-12-27_ko.md)
+12/27 공중 시험은 C-67 `39e3a544` 설치판에서 진행했다. 그때 화면 제목은 C-48이었고 양쪽에 `TMR_AIR48_ENABLED=1`을 적용했다. 이후 C-76에서 센서 전용 구성으로 전환했다. [C-67 설치 대조](../../assets/logs/pcb_design/2026-12-22_first_board/air_start_c67/README.md) · [검증 67](../verification/67_RevA3_C69_2026-12-27_ko.md)
 
 S2 전 확인한 조건은 같은 기동의 `MATCH + DISARMED + J7_ONLY`, 좌우 출력·속도 0과 실제 정지다. 화면의 `MATCH`만으로 구동 가능 여부를 판단하지 않는다. 한 기동당 공중 단측 전진 1회에 한정했다. 간헐적 미기동의 원인, 양쪽 동시 구동·후진과 지면 제동은 미확인이다. 과전류·과열 자동 차단은 없다. 다음 작업은 저장 기록 검토다. 이후의 과거 운용 절차를 현 설치판에 그대로 적용하지 않는다.
 

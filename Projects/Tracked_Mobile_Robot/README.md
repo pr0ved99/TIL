@@ -1,5 +1,13 @@
 # Tracked Mobile Robot
 
+## 12/28 · ADC 진단 마감과 주행 제어 재개점
+
+**마지막 설치판은 구동이 차단된 센서 전용 구성이다.** [C-78 실측](assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/README.md)에서 정지 중 ADC 1,400개를 복원했다. [C-88](assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c88/README.md)은 PC에서 4,200개를 대조했다. 기본값은 꺼져 있고 보드에는 설치하지 않았다.
+
+[검증 68 · 계측값의 적용 범위](docs/verification/68_RevA3_ADC_C88_2026-12-28_ko.md) · [12/28 기록](docs/progress/2026-12-28_progress.md) · [재개점](docs/handoff/NEXT_SESSION_START_PROMPT.md) · [간트](docs/plans/2026-11-27_TMR_Project_Gantt_ko.md)
+
+주행 제어로 돌아가면 [기존 지면 우회전 7건](assets/logs/sensor_design/2026-12-21_sensor_link_178/README.md)에서 양쪽 출발이 확인되지 않은 경우와 출발 뒤 회전이 멎은 경우를 나눠 본다. 아래 날짜별 설치 상태와 시험 조건은 각 회차 기준이다.
+
 ## 12/27 · 공중에서 좌우 한쪽씩 전진과 정지 확인
 
 C-67 설치 후 C-68 오른쪽과 C-69 왼쪽을 공중에서 따로 시험했다. 두 번 모두 선택한 쪽만 9%로 전진했고 정지 확인과 사용자 관찰이 일치했다. [오른쪽 원본과 재생](assets/logs/pcb_design/2026-12-22_first_board/air_right_c68/README.md) · [왼쪽 JSON](assets/logs/pcb_design/2026-12-22_first_board/air_left_c69/README.md) · [검증 67](docs/verification/67_RevA3_C69_2026-12-27_ko.md)
@@ -98,7 +106,7 @@ K1 전후단 전압 전환을 브라우저에서 확인했다. 별도 부하의 
 
 ## 12/16 · SENSOR-LINK-53 · 당시 기록 · 좌우 궤도의 출발과 회전 유지
 
-현재 두 보드는 실제 PWM을 내는 공중 시험판이다. 시험 상한은 100‰(10%)다. 왼쪽 전진은 100‰에서 시작해 매번 정지한 뒤 48‰까지 53번 출발했다. 47‰에서는 0.5초간 2카운트로 중단했다. 앞서 65‰와 75‰에도 출발하지 못한 경우가 있어 보장 최솟값은 정하지 않았다.
+12/16 당시 두 보드는 실제 PWM을 내는 공중 시험판이었다. 시험 상한은 100‰(10%)다. 왼쪽 전진은 100‰에서 시작해 매번 정지한 뒤 48‰까지 53번 출발했다. 47‰에서는 0.5초간 2카운트로 중단했다. 앞서 65‰와 75‰에도 출발하지 못한 경우가 있어 보장 최솟값은 정하지 않았다.
 
 브라우저 재연결과 ARM 직후 무효 표본, 정지 확인 지연부터 PC에서 점검한다. 실물은 오른쪽 전진 100→45‰ 단계별 감소가 남았다. 지상 주행과 Nav2 목표 구동은 보류한다.
 
@@ -289,7 +297,7 @@ NUCLEO 보드에서 분압 입력 PA4와 내부 기준 VREFINT를 차례로 읽�
 | 확인한 범위 | 다음에 확인할 내용 |
 | --- | --- |
 | **실물 주행**　카펫에서 무선 전후진·회전·정지와 재출발을 관측했습니다. 1 m 시험 두 회차에서 실측은 각각 1,002 mm, 엔코더 추정은 1,002.64 mm와 1,000.95 mm였습니다. | 정밀 직진성과 기계적 제동 거리, 엔코더 전기적 여유와 전체 보호 회로의 수용 근거가 남아 있습니다. [MVP 잔여 항목](docs/verification/46_MVP_Nonphysical_Closeout_2026-11-20_ko.md) |
-| **보드 계측**　외부 입력 여섯 핀과 VREFINT의 DMA 블록 평균을 UART로 수집했습니다. | K1 감지선 보호 방식을 정하고 JLCPCB 미리보기에서 외곽과 147개 홀을 대조했습니다. RevA.3 미실장 PCB 5장과 국내 부품 주문을 마쳤습니다. 기존 NUCLEO에서 60.2초 연속 수신과 타이머 중단·복구를 확인했습니다. BNO085의 첫 자이로 표본은 B2 리셋 3/3회, USB 재연결 0/3회 수신했습니다. [센서 계측·기동 로그](docs/progress/2026-12-09_progress.md) [12/08 발주 기록](docs/progress/2026-12-08_progress.md) · [현재 작업 현황](docs/handoff/CURRENT_SESSION_CONTEXT.md) |
+| **보드 계측**　RevA.3 1호에서 전압·전류·온도 여섯 입력과 VREFINT의 정지 원시값을 대조했습니다. [실측 그래프](assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/result/review.html) | 독립 기준에 대한 오차, 실물 응답시간, 역급전과 실제 부하에서의 정확도는 미결입니다. [확인 범위와 한계](docs/verification/68_RevA3_ADC_C88_2026-12-28_ko.md) |
 | **시뮬레이션**　고정 지도와 LiDAR로 위치를 추정하고 Nav2로 벽을 우회했습니다. | 차체의 C1에서 ESP32-S3와 공유기를 거쳐 실시간 거리와 왼쪽 방향을 확인했습니다. 실물 odom·IMU 연결과 Nav2 주행이 남았습니다. [실물 스캔·RViz](docs/progress/2026-12-12_progress.md) [ROS 2 실습과 실행 방법](05_ROS2_Integration/README.md) |
 
 <details>
@@ -322,7 +330,7 @@ python Projects/Tracked_Mobile_Robot/03_Firmware/tests/analyze_encoder_distance.
 
 ### 빌드·검사 시작점
 
-현재 STM32는 ADC 전용 시험 0U, [센서 시험용 구동 차단 0U·자이로 송신 1U·진단 1U](03_Firmware/stm32_uart_mvp/Core/Inc/main.h#L89-L91)입니다. 구동 가능한 설정입니다. 전원과 조종 조건은 [현재 인수인계](docs/handoff/CURRENT_SESSION_CONTEXT.md)를 먼저 확인합니다.
+마지막으로 설치한 STM32는 C-78 센서 전용 설정입니다. 로컬 Debug의 구동 옵션은 0이며 C-88은 PC에서 검증한 소스입니다. [설치 이력과 빌드 설정](03_Firmware/README.md) · [현재 인수인계](docs/handoff/CURRENT_SESSION_CONTEXT.md)
 
 - **STM32** · STM32CubeIDE에서 [프로젝트](03_Firmware/stm32_uart_mvp/)를 가져옵니다. [CubeMX 설정](03_Firmware/stm32_uart_mvp/stm32_uart_mvp.ioc) · [주행 시연 당시 설정과 운용 절차](docs/handoff/CURRENT_MVP_OPERATION_RUNBOOK_ko.md)
 - **ESP32** · ESP-IDF에서 [현재 Wi-Fi 앱 빌드 안내](03_Firmware/esp32_wifi_link/README.md)를 따릅니다. [별도 UART 브리지](03_Firmware/esp32_uart_bridge/README.md)는 유선 시험용입니다.

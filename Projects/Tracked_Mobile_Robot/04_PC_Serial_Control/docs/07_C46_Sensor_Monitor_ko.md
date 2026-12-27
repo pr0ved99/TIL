@@ -37,6 +37,12 @@ python3 -B assets/logs/pcb_design/2026-12-22_first_board/monitor_c84/simulate.py
 python3 -B -m pytest -q -p no:cacheprovider 04_PC_Serial_Control/tests/test_monitor_c84.py
 ```
 
+## C-88 · 세 구간을 저장한 파일과 기존 실측 구분
+
+마지막 보드 설치판 [C-78](../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/README.md)의 `ADCR1`은 아래 한 블록 판독기로 읽는다. 기본값이 꺼진 [C-88](../../assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c88/README.md)은 PC 모의 입력으로 확인했다. C-78 로그에는 C-88의 세 구간이 없다.
+
+C-88 형식으로 저장한 파일에만 프로젝트 루트에서 `python3 -B 04_PC_Serial_Control/tools/adc_capture88.py capture/raw.bin --csv capture/scans88.csv`를 사용한다. [판독기](../tools/adc_capture88.py)는 `DRAW1` 120조각과 마지막 `DSTAT1` 및 요약을 확인하고 새 파일에 600스캔을 기록한다. 가운데 구간은 100쌍을 분산해 뽑았으므로 블록과 스캔 위치로 시간을 읽는다. 복원 성공은 정지 확인과 별개다.
+
 ## C-78 · 100 ms 안에서 바뀐 순서를 확인할 때
 
 [채널별 모의 그래프](../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/simulation.html) · [저장 기록 판독기](../tools/adc_raw.py) · [송신 조건과 형식](../../03_Firmware/tests/adc_raw_c78/README.md)
@@ -86,7 +92,7 @@ STM32가 진단을 보낸 경우에만 **ADC 원시 범위**가 나타난다. J3
 
 [C-72에서 재현한 사례](../../assets/logs/pcb_design/2026-12-22_first_board/temperature_c72/replay_monitor.py)는 수정 후 J5와 J6 각각 30행 모두 남고 기록 불일치가 없다. 정확도 보정, STM32 보호 동작이나 구동 허가는 변경하지 않았다.
 
-## C-67 설치 후 기록 읽기
+## 이전 AIR048 구성의 C-67 설치 기록 읽기
 
 [오른쪽 C-68](../../assets/logs/pcb_design/2026-12-22_first_board/air_right_c68/README.md)에서 PWM 출력 중 `pair41.state=STALE`과 `stm_stale=false`가 함께 나타났다. 구동 중 S41 대조 메시지 갱신은 멈추므로 STM32 상태의 수신 시각을 따로 본다. JSON `start67`의 `tx`는 ESP32, `check`는 STM32 기준이다. 둘을 빼서 전송 시간을 구하지 않는다.
 

@@ -1,10 +1,16 @@
 # Handoff Notes
 
+## 12/28 · ADC 진단 마감
+
+[재개점](NEXT_SESSION_START_PROMPT.md) · [현재 상태](CURRENT_SESSION_CONTEXT.md) · [운용 범위](CURRENT_MVP_OPERATION_RUNBOOK_ko.md) · [검증 68](../verification/68_RevA3_ADC_C88_2026-12-28_ko.md)
+
+마지막 설치판은 C-78 센서 전용이다. C-88 보드 설치 없이 진단을 마쳤다. 주행 제어를 재개할 때 [지면 회전의 출발과 유지](../../assets/logs/sensor_design/2026-12-21_sensor_link_178/README.md)를 구분한다.
+
 ## 12/27 · C-69 종료
 
 [재개점](NEXT_SESSION_START_PROMPT.md) · [현재 상태](CURRENT_SESSION_CONTEXT.md) · [운용 범위](CURRENT_MVP_OPERATION_RUNBOOK_ko.md) · [검증 67](../verification/67_RevA3_C69_2026-12-27_ko.md) · [일자별 계획](../plans/2026-11-27_TMR_Daily_Plan_ko.md)
 
-좌우 공중 단측 전진과 정지 판정을 각각 확인했다. 다음은 독립 전압 검증점과 전류 기준 검토다.
+좌우 공중 단측 전진과 정지 판정을 각각 확인했다. 당시 후속인 전압 독립점과 전류 기준은 27일 저녁에 검토했다.
 
 ## 12/23 · C-31 전류 센서 비교 종료
 

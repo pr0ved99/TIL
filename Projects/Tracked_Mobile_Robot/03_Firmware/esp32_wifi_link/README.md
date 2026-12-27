@@ -1,5 +1,7 @@
 # ESP32 Wi-Fi · STM UART 상태와 방향 제어
 
+**12/28 · [검증 68](../../docs/verification/68_RevA3_ADC_C88_2026-12-28_ko.md)**　[C-76](../../assets/logs/pcb_design/2026-12-22_first_board/adc_diag_c76/README.md)에서 ESP32를 SENSOR로 설치했다. STM32 C-78 설치 후 마지막 수신 구간은 RESTART·구동 차단이었다. C-88에서는 ESP32를 변경하지 않았다. 아래의 C-48 화면은 이전 AIR048 구성이다.
+
 **12/27 · [검증 67](../../docs/verification/67_RevA3_C69_2026-12-27_ko.md)**　화면 제목은 C-48이다. [첫 선택 진단](../tests/air_start_c67/README.md)에서 ESP32의 110 ms 전송 제한과 STM32의 150 ms 검사를 구분한다. 설치 후 ESP32 임시 정의를 제거했다.
 
 **12/24 설치판 C-48**　ESP32가 STM32의 K1 판정과 기동 번호를 대조해 화면에 표시한다. [설치 페이지와 빌드](../../assets/logs/pcb_design/2026-12-22_first_board/air_drive_c48/README.md) · [정지 이력](../tests/history_c47/README.md) · [C-49c 표시 검사](../tests/air_drive_c48/test_recovery.py). ‘전압과 통신 확인됨’이 떠도 사용자 확인과 선택 전에는 준비가 잠긴다. 이 전환의 실물 확인은 남았다.

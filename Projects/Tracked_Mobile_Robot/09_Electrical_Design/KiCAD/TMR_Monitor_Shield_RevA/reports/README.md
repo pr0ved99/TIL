@@ -1,5 +1,7 @@
 # Shield 검사·계산 보고서 안내
 
+**12/28 · [검증 68](../../../../docs/verification/68_RevA3_ADC_C88_2026-12-28_ko.md)**　설계·제조 보고서의 입력 12건과 제조 ZIP 및 내부 9개 파일의 해시가 일치했다. 기본 exports PDF 13개가 열렸다. CAD 변경이 없어 재출력하지 않았다. [실측 원시값](../../../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/result/review.html)은 1호의 정지 조건에 한정된다.
+
 **12/27 · [검증 67](../../../../docs/verification/67_RevA3_C69_2026-12-27_ko.md)**　설계 원본 8개를 포함한 입력 12개와 제조 ZIP·내부 9개 파일의 SHA-256을 대조했다. 기본 exports PDF 13개가 모두 열렸다. [차체 연결도](../exports/RevA3_K1_preflight.html#mount)만 갱신했다.
 
 **12/24 대조**　설계 원본 8개, 제조 ZIP과 내부 9개 파일의 SHA-256이 기존 보고서와 일치했다. 기본 exports PDF 13개의 열림을 확인했다. [장착 후 실측](../../../../docs/verification/65_RevA3_C49_2026-12-24_ko.md)은 차체 배선과 펌웨어에 관한 기록이다. 이번에 CAD와 제조 원본은 변경하지 않았다.

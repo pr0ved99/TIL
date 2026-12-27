@@ -1,5 +1,7 @@
 # Embedded Learning Notes
 
+**12/28 · [검증 68](../docs/verification/68_RevA3_ADC_C88_2026-12-28_ko.md)**　[100 ms 평균이 같은 두 입력](../assets/logs/pcb_design/2026-12-22_first_board/adc_budget_c75/README.md)을 비교한 뒤 [C-78 실측](../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/result/review.html)과 [C-88 저장·전송 코드](../03_Firmware/tests/adc_capture_c88/README.md)를 읽는다.
+
 **12/27 · [검증 67](../docs/verification/67_RevA3_C69_2026-12-27_ko.md)**　[출력 0 이후 작은 감소를 판정하는 코드](../03_Firmware/tests/air_stop_c64/README.md)와 [첫 선택 시한](../03_Firmware/tests/air_start_c67/README.md)을 실측과 대조한다.
 
 **12/24 · [센서와 정지 판단](../docs/verification/65_RevA3_C49_2026-12-24_ko.md)**　[온도 입력의 저항별 변화](../assets/logs/pcb_design/2026-12-22_first_board/temperature_c33/README.md)와 [BNO085 기동 복구](../03_Firmware/tests/imu_c45/README.md)를 먼저 보고, [공중 시험 코드](../03_Firmware/tests/air_drive_c48/README.md)에서 선택 허가와 출력 조건을 구분한다.

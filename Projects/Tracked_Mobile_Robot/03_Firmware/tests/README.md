@@ -1,5 +1,7 @@
 # Firmware Safety Contract Tests
 
+**12/28 · [검증 68](../../docs/verification/68_RevA3_ADC_C88_2026-12-28_ko.md)**　[C-76 요약](adc_quality_c76/README.md) · [C-78 원시 블록](adc_raw_c78/README.md) · [C-88 세 구간](adc_capture_c88/README.md). C-88은 PC에서 모의 입력으로 설정 8가지, 켬·끔 16쌍, 불완전한 입력 20건을 확인했다. 보드 실행 시간은 미측정이다.
+
 ## 12/26 · C-48 비상정지 잠금 유지 검사
 
 [PC에서 재기동 없이 전압을 전환한 검사](air_drive_c48/test_recovery.py)를 포함해 `python3 -B 03_Firmware/tests/air_drive_c48/check.py`로 39블록과 16파일 일치, 866건 통과를 확인했다. [C-51 실물 확인](../../assets/logs/pcb_design/2026-12-22_first_board/motor_supply_c51/README.md)에서는 B+선이 연결된 상태로 명령 없이 정지를 확인했다.

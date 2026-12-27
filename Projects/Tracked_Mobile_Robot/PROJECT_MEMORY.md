@@ -1,12 +1,18 @@
 # Tracked Mobile Robot Project Memory
 
+## 12/28 · ADC 진단 종료와 재개 원칙
+
+- [검증 68](docs/verification/68_RevA3_ADC_C88_2026-12-28_ko.md) · 마지막 STM32 설치는 [C-78](assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/README.md)이다. 로컬 Debug는 AIR48 0·QUALITY 1·RAW 1이다. C-76에서 SENSOR로 설치한 ESP32의 마지막 관측은 RESTART·구동 차단이었다. MATCH 복귀와 물리적 소등은 미확인이다. MDD10A B+선은 체결 상태다.
+- [C-88](assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c88/README.md)은 구동 차단용 소스와 PC 검증까지 마쳤다. 기본값 0, 보드 미설치다. 전압·전류 100 ms, 온도 1초 평균과 기존 환산식을 유지한다. 전류 변화는 같은 전원 조건에서 구동 직전을 기준으로 본다. 전체 정확도와 자동 보호는 검증하지 않았다.
+- 계획에 없던 진단은 재현된 문제를 구분하거나 합의한 목표에 꼭 필요한 경우에만 추가한다. 주행 제어 재개점은 [지면 우회전 기록](assets/logs/sensor_design/2026-12-21_sensor_link_178/README.md)의 출발과 회전 유지 조건 비교다. 공중 단측 시험을 반복하지 않는다.
+
 ## 12/27 · RevA.3 1호 현황과 결정
 
 - MDD10A B+선은 와고에 체결돼 있다. C-60에서 엔코더 플러그를 교환한 뒤 왼쪽은 M1·J3·TIM3, 오른쪽은 M2·J4·TIM5로 확인했다. [현재 연결도](09_Electrical_Design/KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_K1_preflight.html#mount)
 - STM32가 J3·J4 전류, J5·J6 온도, J7·J8 전압을 읽는다. 전류 센서 화살표는 M1A → 모터 A, 모터 B → M2A다. C-45 IMU는 INT PB1·RST PC4를 쓴다.
-- 두 보드의 설치 기준은 C-67 `39e3a544`다. 브라우저 제목은 C-48이다. 설치 당시 양쪽에 `TMR_AIR48_ENABLED=1`을 적용했다. ESP32 임시 CMake 정의는 제거했고 STM32 로컬 Debug 설정에는 남아 있다.
+- 12/27 공중 시험은 C-67 `39e3a544` 설치판에서 진행했다. 그때 화면 제목은 C-48이었고 양쪽에 `TMR_AIR48_ENABLED=1`을 적용했다. 이후 C-76에서 센서 전용 구성으로 전환했다.
 - C-67 설치 후 C-68 오른쪽과 C-69 왼쪽을 공중에서 따로 시험했다. 두 번 모두 선택한 쪽만 9%로 전진했고 정지 확인과 사용자 관찰이 일치했다. 간헐적 미기동의 원인, 양쪽 동시 구동·후진과 지면 제동은 미확인이다. 과전류·과열 자동 차단은 없다. [12/26 기록](docs/progress/2026-12-26_progress.md) · [검증 67](docs/verification/67_RevA3_C69_2026-12-27_ko.md)
-- 미기동이 재발하면 같은 기동의 JSON `start67`에서 `sent`·`tx`·`check`·`why`와 USB 최초 중단 사유를 대조한다. 기존 J7·J8 전압 데이터에서 보정에 쓴 점과 독립 검증점을 먼저 구분한다. J3·J4는 장착 후 영점과 구동 전 기준을 나눠 부하 대조 범위를 정한다. 지면 회전과 실제 오도메트리, 실물 Nav2 첫 도착, 정밀 개선 순서를 유지한다.
+- 미기동이 재발하면 같은 기동의 JSON `start67`에서 `sent`·`tx`·`check`·`why`와 USB 최초 중단 사유를 대조한다. 전압 독립점과 전류의 기준 구간은 12/27 저녁에 구분했다. 지면 회전과 실제 오도메트리, 실물 Nav2 첫 도착, 정밀 개선 순서를 유지한다.
 
 **이 로봇의 ESP32 버튼**　HG-ESP32-S3-DevKitC-1의 안테나가 위, USB가 아래일 때 **왼쪽 `BOOT` 표기가 실제 리셋(EN)**이다. 오른쪽 `RESET` 표기는 GPIO0만 0 V로 내렸고 EN과 송신은 유지됐다. [검증 27 §4](docs/verification/27_T_ESTOP_005A_Motor_Disconnected_Rail_and_Safe_Restore_Report_2026-09-23_ko.md#L58-L68)의 실측을 기준으로 안내한다. 모터 전원이 들어온 상태에서는 리셋하지 않는다.
 

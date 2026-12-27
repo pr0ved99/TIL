@@ -1,5 +1,7 @@
 # 진행 기록
 
+**12/28 · [검증 68](../verification/68_RevA3_ADC_C88_2026-12-28_ko.md)**　[27일 저녁 전압·전류 검토](2026-12-27_progress.md)와 [28일 ADC 마감](2026-12-28_progress.md). C-78이 마지막 설치판이다. C-88은 PC 검증에서 종료했다. 다음 검토 대상은 [지면 회전 유지](../../assets/logs/sensor_design/2026-12-21_sensor_link_178/README.md)다.
+
 ## 12/28 · [C-88 구동 차단판 ADC 저장·지연 전송 통합](../../assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c88/README.md)
 
 [당일 기록](2026-12-28_progress.md) · [함수별 안내](../../03_Firmware/tests/adc_capture_c88/README.md) · [조건별 결과](../../assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c88/cases.csv). 사용자가 C-88에 한해 PC 검증 후 STM32 소스와 안내서 반영을 요청했다. 세 구간 모두 정지 조건이다. PC에서 4,200개 코드를 복원했고 켬·끔 16쌍에서 기존 USB 기록이 일치했다. 옵션 기본값은 0이며 보드 빌드·설치와 실물 검증은 진행하지 않았다.

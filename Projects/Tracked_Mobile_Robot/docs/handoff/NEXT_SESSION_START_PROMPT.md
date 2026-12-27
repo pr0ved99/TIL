@@ -1,12 +1,13 @@
 # 다음 세션 시작 프롬프트
 
-## 12/28 · C-88 구동 차단판 소스와 PC 검증 완료
+## 12/28 마감 · 주행 제어 재개점
 
-[현재 상태](CURRENT_SESSION_CONTEXT.md) → [검증 67](../verification/67_RevA3_C69_2026-12-27_ko.md) → [일자별 계획](../plans/2026-11-27_TMR_Daily_Plan_ko.md)을 읽고 시작한다. C-67 설치 후 C-68 오른쪽과 C-69 왼쪽을 공중에서 따로 시험했다. 두 번 모두 선택한 쪽만 9%로 전진했고 정지 확인과 사용자 관찰이 일치했다. 오른쪽은 STM32 5초 출력을 확인했고 왼쪽은 구동 중 USB 원본이 없다.
+[현재 상태](CURRENT_SESSION_CONTEXT.md) · [검증 68](../verification/68_RevA3_ADC_C88_2026-12-28_ko.md) · [일자별 계획](../plans/2026-11-27_TMR_Daily_Plan_ko.md)
 
-1. [C-88 결과](../../assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c88/README.md)와 [안내서](../../03_Firmware/tests/adc_capture_c88/README.md)를 참조한다. 사용자 요청 범위인 구동 차단용 소스와 PC 검증까지 마쳤다. 새 옵션 `TMR_ADC_CAPTURE88_ENABLED` 기본값은 0이고 보드 빌드·설치와 실측은 하지 않았다. 확인된 문제나 필수 조건 없이 진단 단계를 추가하지 않는다. 진단 수신과 정지 확인은 따로 판단한다. 동일한 공중 단측 9% 시험은 반복하지 않는다. 기존 구동 차단을 유지한다. H11 독립 기준·실제 처리 지연은 미검증이다. C-81 독립 대입은 생략했고 H08 간섭 정량·H09 실측 응답·H10 역급전 및 고장 내성은 미결이다. [C-78 설치판](../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/README.md)은 STM32 `7fd89db1`의 로컬 Debug `TMR_AIR48_ENABLED=0`·`TMR_ADC_QUALITY_ENABLED=1`·`TMR_ADC_RAW_ENABLED=1`이다. ESP32는 마지막 관측 때 SENSOR·RESTART·구동 차단이었다. MATCH 복귀와 소등은 미확인이다. 빌드·설치·실물 조작은 사용자가 맡는다.
-2. 미기동이 재발하면 같은 기동의 JSON `start67`에서 `sent`·`tx`·`check`·`why`와 USB 최초 중단 사유를 대조한다. C-68과 C-69만으로 해결 여부를 단정하거나 단측 시험을 반복하지 않는다.
-3. MDD10A B+선은 와고에 체결돼 있다. C-60에서 엔코더 플러그를 교환한 뒤 왼쪽은 M1·J3·TIM3, 오른쪽은 M2·J4·TIM5로 확인했다. 이전 C-67 `39e3a544` 설치판은 AIR048이었다. C-76 비교용으로 ESP32 임시 CMake 정의를 제거한 구성과 STM32 Debug의 `TMR_AIR48_ENABLED=0`을 사용한다. 간헐적 미기동의 원인, 양쪽 동시 구동·후진과 지면 제동은 미확인이다. 과전류·과열 자동 차단은 없다.
+1. [지면 우회전 7건](../../assets/logs/sensor_design/2026-12-21_sensor_link_178/README.md)에서 출발 확인과 유지 구간을 나눠 본다. 20% 한 건에서 340 ms 후 출력이 바뀐 시점과 좌우 반응이 첫 검토 대상이다. 단측 9% 시험은 반복하지 않는다. 새 실물 시험은 정하지 않았다.
+2. 마지막 STM32 설치는 [C-78](../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/README.md) `7fd89db1`이다. 로컬 Debug는 `TMR_AIR48_ENABLED=0`·`TMR_ADC_QUALITY_ENABLED=1`·`TMR_ADC_RAW_ENABLED=1`이다. ESP32는 C-76의 SENSOR 구성이다. 마지막 관측은 RESTART·구동 차단이었고 MATCH 복귀와 소등은 미확인이다.
+3. ADC 진단은 [C-88 소스와 PC 검증](../../assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c88/README.md)에서 마쳤다. 기본값 0이고 미설치다. 확인된 문제나 합의한 목표의 필수 조건이 있을 때만 재개한다. 보드 빌드·설치·실물 조작은 사용자가 맡는다.
+4. MDD10A B+선은 와고에 체결돼 있다. 엔코더 교환 후 왼쪽 M1·J3·TIM3, 오른쪽 M2·J4·TIM5다. [C-68·69](../verification/67_RevA3_C69_2026-12-27_ko.md)는 C-67 AIR048에서 단측 전진·정지를 확인한 이력이다. 미기동이 재발하면 같은 기동의 JSON `start67`과 STM32 최초 중단 사유를 대조한다. 과전류·과열 자동 차단은 없다.
 
 **이 로봇의 ESP32 버튼**　HG-ESP32-S3-DevKitC-1의 안테나가 위, USB가 아래일 때 **왼쪽 `BOOT` 표기가 실제 리셋(EN)**이다. 오른쪽 `RESET` 표기는 GPIO0만 0 V로 내렸고 EN과 송신은 유지됐다. [검증 27 §4](../verification/27_T_ESTOP_005A_Motor_Disconnected_Rail_and_Safe_Restore_Report_2026-09-23_ko.md#L58-L68)의 실측을 기준으로 안내한다. 모터 전원이 들어온 상태에서는 리셋하지 않는다.
 

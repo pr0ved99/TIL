@@ -1,5 +1,7 @@
 # Hardware Validation
 
+**12/28 · [검증 68](../docs/verification/68_RevA3_ADC_C88_2026-12-28_ko.md)**　[정지 실측 200스캔](../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/result/review.html)과 [단측 구동 이력](../assets/logs/pcb_design/2026-12-22_first_board/drive_windows_c85/review.html)의 측정 조건을 구분했다. C-88은 PC 모의 입력이다.
+
 **12/27 · [검증 67](../docs/verification/67_RevA3_C69_2026-12-27_ko.md)**　MDD10A B+선은 와고에 체결돼 있다. C-60에서 엔코더 플러그를 교환한 뒤 왼쪽은 M1·J3·TIM3, 오른쪽은 M2·J4·TIM5로 확인했다. 단측 정지 관찰과 물리적 제동 시간은 따로 검증한다.
 
 **12/24 · [RevA.3 1호](../docs/verification/65_RevA3_C49_2026-12-24_ko.md)**　[온도 저항 3점](../assets/logs/pcb_design/2026-12-22_first_board/temperature_c33/README.md) · [센서 장착 후 영점과 실온](../assets/logs/pcb_design/2026-12-22_first_board/sensors_c36/README.md) · [모터 경로 저항](../assets/logs/pcb_design/2026-12-22_first_board/motor_path_c37/README.md) · [전단 단독 재기동](../assets/logs/pcb_design/2026-12-22_first_board/air_recovery_c49b/README.md). 장착 후 실제 모터 부하와 보호는 남아 있다.

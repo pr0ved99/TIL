@@ -1,5 +1,7 @@
 # Verification Documentation
 
+**12/28 · [검증 68](68_RevA3_ADC_C88_2026-12-28_ko.md)**　RevA.3 1호의 전압·전류·온도 근거와 남은 검증을 정리했다. [C-78 실측](../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/result/review.html) · [C-85 구동 기록](../../assets/logs/pcb_design/2026-12-22_first_board/drive_windows_c85/review.html) · [C-88 PC 대조표](../../assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c88/cases.csv).
+
 ## 12/27 · [검증 67](67_RevA3_C69_2026-12-27_ko.md) · RevA.3 1호의 공중 단측 전진·정지
 
 [엔코더 교차 확인](../../assets/logs/pcb_design/2026-12-22_first_board/button_current_c59/README.md) · [교환 후 왼쪽](../../assets/logs/pcb_design/2026-12-22_first_board/air_after_c60/README.md) · [C-66 미기동 재현](../../assets/logs/pcb_design/2026-12-22_first_board/air_start_c66/README.md) · [C-67 설치](../../assets/logs/pcb_design/2026-12-22_first_board/air_start_c67/README.md) · [C-68 오른쪽](../../assets/logs/pcb_design/2026-12-22_first_board/air_right_c68/README.md) · [C-69 왼쪽](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c69/README.md)

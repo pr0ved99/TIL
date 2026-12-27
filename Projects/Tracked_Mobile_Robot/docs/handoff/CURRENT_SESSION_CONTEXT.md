@@ -1,5 +1,11 @@
 # Current Session Context
 
+## 12/28 마감 · [ADC 진단 종료](../verification/68_RevA3_ADC_C88_2026-12-28_ko.md)
+
+**재개점**　주행 제어로 돌아가면 [지면 우회전 7건](../../assets/logs/sensor_design/2026-12-21_sensor_link_178/README.md)을 먼저 본다. 9·10% 여섯 건은 양쪽 출발을 확인할 첫 PI 보고가 없었다. 20% 한 건은 출발 뒤 340 ms에 좌 4.3%·우 7.8%로 바뀌고 회전이 멎었다. 출발과 유지를 구분하되 새 출력값이나 실물 시험을 정하지 않았다.
+
+**마지막 실물 상태**　B+선 체결. STM32 C-78 SENSOR, ESP32 C-76 SENSOR. 마지막 관측은 RESTART·구동 차단·양쪽 저전압·좌우 0이다. MATCH 복귀와 소등은 미확인이다. C-88은 보드에 설치하지 않았다. [재개 안내](NEXT_SESSION_START_PROMPT.md) · [당일 기록](../progress/2026-12-28_progress.md)
+
 ## 12/28 · [C-88 구동 차단판 ADC 저장·지연 전송 통합](../../assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c88/README.md)
 
 [당일 기록](../progress/2026-12-28_progress.md) · [함수별 안내](../../03_Firmware/tests/adc_capture_c88/README.md) · [조건별 결과](../../assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c88/cases.csv). 사용자가 C-88에 한해 PC 검증 후 STM32 소스와 안내서 반영을 요청했다. 세 구간 모두 정지 조건이다. PC에서 4,200개 코드를 복원했고 켬·끔 16쌍에서 기존 USB 기록이 일치했다.
