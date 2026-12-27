@@ -1,5 +1,11 @@
 # Current Session Context
 
+## 12/28 · [C-78 정지 상태 원시 ADC 200스캔 복원](../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/README.md)
+
+[실측 그래프](../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/result/review.html) · [원시 CSV](../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/result/scans.csv) · [함수별 설명](../../03_Firmware/tests/adc_raw_c78/README.md). [당일 기록](../progress/2026-12-28_progress.md)에서 빌드와 설치, 40조각의 원시 블록 및 30초 연속성을 확인했다. J3·J4의 200개 표본은 각각 2039~2061·2041~2057코드다. 현재 정지 관측에는 200스캔 평균을 유지한다.
+
+STM32 로컬 Debug는 AIR48 0·QUALITY 1·RAW 1로 설치했다. ESP32 기존 SENSOR 기동은 RESTART·구동 차단 상태였다. PC 수신 종료, 두 보드 MATCH 복귀·소등은 미확인이다. 다음 후보는 [H08](../plans/2026-11-18_Detailed_Design_to_Final_Completion_Plan_ko.md#L336)의 잡음 예산과 통계 조건을 기존 자료에서 대조하고, 입력 변화 시험이 필요한 항목만 구분하는 일이다. 아래 회차의 다음 작업은 당시 기준이다.
+
 ## 12/28 · [C-77 정지 중 ADC 변동과 채널 간 영향](../../assets/logs/pcb_design/2026-12-22_first_board/adc_quality_c77/README.md)
 
 [정지 구간 대조](../../assets/logs/pcb_design/2026-12-22_first_board/adc_quality_c77/review.html)와 [오프라인 재검사](../../assets/logs/pcb_design/2026-12-22_first_board/adc_quality_c77/verify.py)를 마쳤다. C-76 진단 ON에서 J3·J4 출력의 표준편차는 0.181·0.197 mV였다. 현재 환산식과 배선을 유지한다. 평균값에서 이웃 채널 간섭의 원인이나 상한을 확정할 수 없다. 보드는 C-76의 센서 전용 구성 그대로다.

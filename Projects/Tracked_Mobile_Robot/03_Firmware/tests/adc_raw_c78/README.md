@@ -1,12 +1,12 @@
 # C-78 · 100 ms 원시 ADC 블록 한 번 저장하기
 
-**아래 네 구간은 STM32 소스에 반영했다. 다시 입력할 필요가 없다.** [PC 모의 화면](../../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/simulation.html)에서 J3의 88번과 89번 스캔을 비교할 수 있다. 두 값은 순서 검사용으로 넣었다. 실제 잡음 크기는 아직 모른다.
+**아래 네 구간은 STM32 소스에 반영했다. 다시 입력할 필요가 없다.** [PC 모의 화면](../../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/simulation.html)에서 J3의 88번과 89번 스캔을 비교할 수 있다. 두 값은 순서 검사용으로 넣었다. [실측 화면](../../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/result/review.html)에서는 J3의 40→41번, J4의 150→151번을 비교한다. [실측 검증](../../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/README.md)에서 조각 40개와 기존 300블록을 확인했다.
 
 ### 목적과 경계
 
 [C-77 정지 기록](../../../assets/logs/pcb_design/2026-12-22_first_board/adc_quality_c77/README.md)은 200스캔의 평균과 범위, 끝값 횟수를 남겼다. 같은 최솟값·최댓값과 평균에서도 연속한 두 샘플의 차이가 달라질 수 있다. 이 차이를 보려고 스캔 순서를 보존한다. 센서 전용 모드에서 기동당 한 번만 저장한다. 모터 제어, ADC 순서와 주기, 기존 환산식, ESP32와 배선은 유지한다.
 
-[기존 진단](../adc_quality_c76/README.md)의 메인 루프에서 읽은 값을 재사용한다. 2,000스캔/s × 7채널 × 2 B는 28,000 B/s라서 현재 USART2의 115,200 bit/s, 8N1에서 가능한 11,520 B/s를 넘는다. 200스캔만 보관하면 배열은 2,800 B다. 관리 정보까지 PC 모의 구조체 크기는 2,844 B였다. 보드의 실제 RAM 사용량과 처리 시간은 빌드와 실측에서 확인한다.
+[기존 진단](../adc_quality_c76/README.md)의 메인 루프에서 읽은 값을 재사용한다. 2,000스캔/s × 7채널 × 2 B는 28,000 B/s라서 현재 USART2의 115,200 bit/s, 8N1에서 가능한 11,520 B/s를 넘는다. 200스캔만 보관하면 배열은 2,800 B다. 관리 정보까지 PC 모의 구조체 크기는 2,844 B였다. 설치용 ELF의 저장소는 2,844 B, 전체 BSS 증가는 2,848 B였다. 실측에서 루프와 엔코더 처리 최대 간격은 3·5 ms였다.
 
 1. `ADCR_WAIT`에서 201번 블록을 기다린다. ADC 시작 후 약 20.0~20.1초 구간이다. 기동 초기에 PC가 연결될 시간을 확보하기 위해 이 시점을 골랐다.
 2. `k1_service_poll`이 1,400개 값을 복사한다. DMA와 ADC 검사 및 K1 유효성 확인을 통과하면 `ADCR_HELD`로 바뀐다. 같은 저장소를 전송 중에 다시 채우지 않는다.
@@ -226,7 +226,7 @@ python3 -B 03_Firmware/tests/adc_raw_c78/check.py
 
 [모의 HAL](host.c)은 읽기가 끝나자마자 DMA 원본을 덮어쓴다. 정상 입력 5세트에서 1,400개 값의 순서와 내용이 모두 같고, 모의 실행 300블록에서 원시 진단을 끈 경우와 켠 경우의 기존 USB 줄이 동일해야 한다. DMA 읽기 중 변경, 기준전압 0, 요약 송신 실패, 대기열 정체, 차례 놓침, 원시 송신 실패, DMA 정지 7가지는 모두 완전한 블록으로 인정되지 않아야 한다.
 
-향후 실측 원본을 받으면 프로젝트 폴더에서 아래 명령을 사용한다. 첫 번째 경로는 저장한 한 기동의 원본으로, 두 번째 경로는 새 폴더로 지정한다.
+다른 원본을 판독할 때는 프로젝트 폴더에서 아래 명령을 사용한다. 첫 번째 경로는 저장한 한 기동의 원본으로, 두 번째 경로는 새 폴더로 지정한다.
 
 ```sh
 python3 -B 04_PC_Serial_Control/tools/adc_raw.py capture/raw.bin capture/review
@@ -234,4 +234,4 @@ python3 -B 04_PC_Serial_Control/tools/adc_raw.py capture/raw.bin capture/review
 
 출력은 리틀엔디언 16비트 원본 `scans.le16`, 순서와 설정상 오프셋을 담은 `scans.csv`, 채널별 그래프 `review.html`이다. 0.5 ms는 스캔 간격 설정이다. 일곱 채널의 동시각 측정이나 개별 변환 시각을 의미하지 않는다.
 
-다음은 사용자 STM32 Debug 빌드다. 기존 `TMR_AIR48_ENABLED=0`과 `TMR_ADC_QUALITY_ENABLED=1`을 유지하고 `TMR_ADC_RAW_ENABLED=1`을 추가한다. 별도 옵션을 제거하면 이전 진단만 남는다. ESP32의 변경은 없다. 우선 빌드 결과와 모드·메모리부터 확인한다. PC 통과로 실제 USB 전달, 보드 처리 시간, [H08](../../../docs/plans/2026-11-18_Detailed_Design_to_Final_Completion_Plan_ko.md#L336)의 정량적 채널 간섭과 장시간 잡음을 판정할 수 없다.
+사용자가 STM32 Debug 빌드와 Run 검증을 마쳤다. 설치한 설정은 `TMR_AIR48_ENABLED=0`, `TMR_ADC_QUALITY_ENABLED=1`, `TMR_ADC_RAW_ENABLED=1`이다. 로컬 Debug 기호는 소스와 별도이며 마지막 기호를 제거하면 이전 진단만 남는다. ESP32는 변경하지 않았다. [H08](../../../docs/plans/2026-11-18_Detailed_Design_to_Final_Completion_Plan_ko.md#L336)의 정량적 채널 간섭과 장시간 잡음은 미확인이다.

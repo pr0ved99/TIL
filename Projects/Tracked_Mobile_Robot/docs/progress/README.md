@@ -1,5 +1,9 @@
 # 진행 기록
 
+## 12/28 · [C-78 정지 상태 원시 ADC 200스캔 복원](../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/README.md)
+
+[당일 기록](2026-12-28_progress.md) · [실측 그래프](../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/result/review.html) · [원시 CSV](../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/result/scans.csv) · [함수별 설명](../../03_Firmware/tests/adc_raw_c78/README.md). 201번 100 ms 블록의 40조각과 집계 일치, 30초 300블록 누락 0을 확인했다. STM32만 재기동해 ESP32는 SENSOR·RESTART·구동 차단을 유지했다. H08 전체 판정은 남았다. 아래 회차의 다음 작업은 당시 기준이다.
+
 ## 12/28 · [C-77 정지 중 ADC 변동과 채널 간 영향](../../assets/logs/pcb_design/2026-12-22_first_board/adc_quality_c77/README.md)
 
 [당일 기록](2026-12-28_progress.md) · [기동별 비교 화면](../../assets/logs/pcb_design/2026-12-22_first_board/adc_quality_c77/review.html). 저전압 정지 8구간과 과거 입력 변경 기록을 대조했다. 현 환산식과 배선을 유지한다. 개별 표본의 잡음과 채널 간섭의 정량 판정은 남았다. 아래 회차의 다음 작업은 당시 기준이다.
