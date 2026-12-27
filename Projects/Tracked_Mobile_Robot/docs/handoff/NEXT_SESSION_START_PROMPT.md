@@ -1,10 +1,10 @@
 # 다음 세션 시작 프롬프트
 
-## 12/28 · C-80 J8 전압 전환과 J3·J4 전류 입력 비교 완료
+## 12/28 · C-82 입력 전환 후 ADC 평균 반영 시간 모의 계산 완료
 
 [현재 상태](CURRENT_SESSION_CONTEXT.md) → [검증 67](../verification/67_RevA3_C69_2026-12-27_ko.md) → [일자별 계획](../plans/2026-11-27_TMR_Daily_Plan_ko.md)을 읽고 시작한다. C-67 설치 후 C-68 오른쪽과 C-69 왼쪽을 공중에서 따로 시험했다. 두 번 모두 선택한 쪽만 9%로 전진했고 정지 확인과 사용자 관찰이 일치했다. 오른쪽은 STM32 5초 출력을 확인했고 왼쪽은 구동 중 USB 원본이 없다.
 
-1. [C-80 비교](../../assets/logs/pcb_design/2026-12-22_first_board/adc_neighbors_c80/README.md)와 [전환 14건 재생](../../assets/logs/pcb_design/2026-12-22_first_board/adc_neighbors_c80/review.html)을 확인한다. ADC 순서와 평균은 유지하며 H08 판정은 보류한다. 다음 후보는 보유 장비와 기존 자료로 J3 기준 입력의 상대 변동을 어디까지 확인할 수 있는지 검토하는 일이다. J8 독립 대입은 모터 공급과 분리된 시험망에 한해 검토한다. [C-78 설치판](../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/README.md)은 STM32 `7fd89db1`의 로컬 Debug `TMR_AIR48_ENABLED=0`·`TMR_ADC_QUALITY_ENABLED=1`·`TMR_ADC_RAW_ENABLED=1`이다. ESP32는 마지막 관측 때 SENSOR·RESTART·구동 차단이었다. MATCH 복귀와 소등은 미확인이다. 빌드·설치·실물 조작은 사용자가 맡는다.
+1. [C-82 결과](../../assets/logs/pcb_design/2026-12-22_first_board/adc_response_c82/README.md)를 확인한다. C-81 독립 대입은 생략했고 H08 간섭 정량과 H09 실측 응답은 미결이다. 평균 길이는 유지한다. 다음은 [H10 전원·고장 조건표](../plans/2026-11-18_Detailed_Design_to_Final_Completion_Plan_ko.md#L195)를 기존 기록과 대조해 확인 범위와 미시험 항목을 구분한다. [C-78 설치판](../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/README.md)은 STM32 `7fd89db1`의 로컬 Debug `TMR_AIR48_ENABLED=0`·`TMR_ADC_QUALITY_ENABLED=1`·`TMR_ADC_RAW_ENABLED=1`이다. ESP32는 마지막 관측 때 SENSOR·RESTART·구동 차단이었다. MATCH 복귀와 소등은 미확인이다. 빌드·설치·실물 조작은 사용자가 맡는다.
 2. 미기동이 재발하면 같은 기동의 JSON `start67`에서 `sent`·`tx`·`check`·`why`와 USB 최초 중단 사유를 대조한다. C-68과 C-69만으로 해결 여부를 단정하거나 단측 시험을 반복하지 않는다.
 3. MDD10A B+선은 와고에 체결돼 있다. C-60에서 엔코더 플러그를 교환한 뒤 왼쪽은 M1·J3·TIM3, 오른쪽은 M2·J4·TIM5로 확인했다. 이전 C-67 `39e3a544` 설치판은 AIR048이었다. C-76 비교용으로 ESP32 임시 CMake 정의를 제거한 구성과 STM32 Debug의 `TMR_AIR48_ENABLED=0`을 사용한다. 간헐적 미기동의 원인, 양쪽 동시 구동·후진과 지면 제동은 미확인이다. 과전류·과열 자동 차단은 없다.
 

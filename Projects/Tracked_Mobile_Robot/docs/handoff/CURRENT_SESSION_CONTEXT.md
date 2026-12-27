@@ -1,5 +1,11 @@
 # Current Session Context
 
+## 12/28 · [C-82 입력 전환 후 ADC 평균 반영 시간](../../assets/logs/pcb_design/2026-12-22_first_board/adc_response_c82/README.md)
+
+[당일 기록](../progress/2026-12-28_progress.md) · [모의 계산](../../assets/logs/pcb_design/2026-12-22_first_board/adc_response_c82/ideal_steps.csv) · [C-78 수신 간격](../../assets/logs/pcb_design/2026-12-22_first_board/adc_response_c82/observed_spacing.csv). C-81은 J3 기준 입력의 상대 안정성 근거가 부족해 독립 대입을 생략했다. 전압·전류 100 ms와 온도 1초 평균은 유지한다. 모의 계산에서 온도 상승 방향은 2초 목표까지 25.46 ms가 남았다. H08 간섭 정량과 H09 실제 응답은 미결이다.
+
+다음은 H10 전원 전환·고장 조건표를 기존 실측 기록과 대조하고, 이미 확인한 조합과 검증이 필요한 조합을 구분하는 일이다. C-78 이후 보드 조작은 없었다. STM32 로컬 Debug는 AIR48 0·QUALITY 1·RAW 1이다. 마지막 ESP32 관측은 SENSOR·RESTART·구동 차단이며 MATCH 복귀와 소등은 미확인이다. MDD10A B+선은 연결된 상태다. 아래 회차의 다음 작업은 당시 기준이다.
+
 ## 12/28 · [C-80 J8 전압 전환과 J3·J4 전류 입력 비교](../../assets/logs/pcb_design/2026-12-22_first_board/adc_neighbors_c80/README.md)
 
 [당일 기록](../progress/2026-12-28_progress.md) · [전환 14건 재생](../../assets/logs/pcb_design/2026-12-22_first_board/adc_neighbors_c80/review.html). J8 상승 때의 J3·J4 하락은 드라이버 B+ 분리 상태에서도 관측됐다. J8이 낮은 상태로 J7만 상승할 때도 두 출력이 낮아졌다. J8 단독 영향은 미확인이다. ADC 순서와 평균을 유지하며 기존 주행·릴레이 시험을 반복하지 않는다.

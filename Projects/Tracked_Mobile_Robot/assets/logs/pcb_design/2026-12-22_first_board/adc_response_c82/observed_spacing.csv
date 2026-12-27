@@ -1,0 +1,4 @@
+message,frames,intervals,mcu_period_ms,pc_min_ms,pc_median_ms,pc_max_ms,pc_max_end_seq,max_until_join_ms
+K1,300,299,100,94,100,106,20,0
+CURRENT_ADC,300,299,100,99,100,101,22,13
+TEMP_AVG,30,29,1000,998,999,1000,30,7
