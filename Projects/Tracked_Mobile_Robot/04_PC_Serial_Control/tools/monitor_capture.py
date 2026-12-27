@@ -49,6 +49,46 @@ class Display:
         self.phase = "WAIT"
         self.last = None
         self.problem = ""
+        self.blocked = ""
+        self.current_age = self.pending_at = self.temp_at = self.boot = None
+        self.lock = threading.Lock()
+
+    def accept(self, monitor, at, line, received):
+        """Publish one consistent view of the parser, including failures with no new row."""
+        with self.lock:
+            before = monitor.issues
+            row = monitor.usb(at, line)
+            if monitor.adc is not None:
+                self.adc = monitor.adc.events
+            self.problem, self.boot = monitor.problem, monitor.boot
+            self.current_age = monitor.current_age
+            tag = line.partition(b",")[0]
+            if tag == b"CURRENT_ADC":
+                self.pending_at = received
+            if tag == b"ENC_SELF_TEST":
+                self.last = self.temp_at = self.pending_at = None
+                self.blocked = "restart" if self.boot > 1 else ""
+            elif monitor.adc is not None and monitor.adc.stopped:
+                self.blocked = "fault"
+            elif row:
+                self.rows.append(row)
+                # A late K1 completes the group but cannot make CURRENT_ADC younger.
+                self.last, self.blocked = self.pending_at, ""
+                if "temp_ms" in row:
+                    self.temp_at = self.last
+            elif monitor.issues != before and tag in (b"CURRENT_ADC", b"TEMP_AVG", b"K1"):
+                self.blocked = "invalid"
+            return row
+
+    def snapshot(self):
+        with self.lock:
+            now = time.monotonic()
+            age = None if self.last is None else (now - self.last) * 1000
+            temp_age = None if self.temp_at is None else (now - self.temp_at) * 1000
+            adc = [e for e in self.adc[-32:] if e["boot"] == self.boot]
+            return dict(rows=self.rows[-320:], adc=adc, phase=self.phase, age=age,
+                        temp_age=temp_age, blocked=self.blocked, current_age=self.current_age,
+                        problem=self.problem)
 
     def handler(self, html):
         view = self
@@ -58,9 +98,7 @@ class Display:
                 if self.path == "/":
                     body, mime = html.encode(), "text/html"
                 elif self.path == "/data":
-                    age = None if view.last is None else round((time.monotonic() - view.last)*1000)
-                    body = json.dumps(dict(rows=view.rows[-320:], adc=view.adc[-32:], phase=view.phase, age=age,
-                                           problem=view.problem), allow_nan=False).encode()
+                    body = json.dumps(view.snapshot(), allow_nan=False).encode()
                     mime = "application/json"
                 else:
                     return self.send_error(404)
@@ -105,7 +143,7 @@ def capture(fd, folder, monitor, display, duration=300, poll=poll_esp):
                     break
                 if not data:
                     break
-                at = stamp()
+                received, at = time.monotonic(), stamp()
                 raw.write(data)
                 print(at, len(data), file=chunks)
                 while not inbox.empty():
@@ -117,13 +155,9 @@ def capture(fd, folder, monitor, display, duration=300, poll=poll_esp):
                 for line in lines:
                     line_no += 1
                     print(at, line_no, file=timing)
-                    row = monitor.usb(at, line + b"\n")
-                    display.problem = monitor.problem
-                    if row:
-                        display.rows.append(row)
-                        display.last = time.monotonic()
-                        if len(display.rows) % 50 == 1:
-                            print(at, row, flush=True)
+                    row = display.accept(monitor, at, line + b"\n", received)
+                    if row and len(display.rows) % 50 == 1:
+                        print(at, row, flush=True)
         finally:
             stop.set()
             if buffer and monitor.adc is not None:

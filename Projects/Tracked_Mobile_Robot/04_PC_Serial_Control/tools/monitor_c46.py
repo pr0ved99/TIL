@@ -79,6 +79,7 @@ class Monitor:
     def reset(self):
         self.boot += 1
         self.previous = self.pending = self.temp = self.diag = self.sensor = None
+        self.latest_k1 = self.current_age = None
         self.gyros = deque(maxlen=4)
         self.web = self.zero = self.esp_boot = self.air_end = None
         self.known = deque(maxlen=12)
@@ -153,8 +154,11 @@ class Monitor:
         tag = raw.partition(b",")[0]
         try:
             if tag == b"ENC_SELF_TEST":
-                if self.previous or self.pending or self.sensor:
+                if (self.latest_k1 or self.pending or self.sensor or self.gyros or
+                        (self.adc and self.adc.events and self.adc.events[-1]["boot"] == self.boot)):
                     self.reset()
+            elif self.adc is not None and self.adc.stopped and tag in (b"CURRENT_ADC", b"TEMP_AVG", b"K1"):
+                raise ValueError("ADC stopped")
             elif tag == b"AIR48":
                 m = AIR48.fullmatch(raw)
                 require(m and self.air_end is None, "AIR48 event")
@@ -231,11 +235,23 @@ class Monitor:
     def block(self, at, raw):
         m, a = K1.fullmatch(raw), self.pending
         self.pending = None
-        require(m and a, "K1 frame")
+        require(m, "K1 frame")
         seq, ms, u, v = map(int, m.groups()[:4])
         state, reason = m[5].decode(), m[6].decode()
-        require((seq, ms) == (a["seq"], a["board_ms"]), "K1 key")
-        require(max(u, v) <= INPUT_MAX and (state, reason) in ALLOWED, "K1 range")
+        require(max(seq, ms) <= UINT32_MAX and max(u, v) <= INPUT_MAX and
+                (state, reason) in ALLOWED, "K1 range")
+        require(not a or (seq, ms) == (a["seq"], a["board_ms"]), "K1 key")
+        # Even when current is missing, K1 timestamps already seen are not new samples.
+        # Only a boot marker resets ordering. A uint32 rollover still advances.
+        if self.latest_k1:
+            step, delta = (elapsed(seq, self.latest_k1[0]), elapsed(ms, self.latest_k1[1]))
+            if not (0 < step < 2**31 and 0 < delta < 2**31):
+                self.known.clear()
+                raise ValueError("ADC order")
+            if self.current_age is not None:
+                self.current_age += delta
+        self.latest_k1 = seq, ms
+        require(a, "missing CURRENT_ADC")
         volts = tuple(float(a[f"pc{p}_pin_v"]) for p in (0, 1))
         require(all(0 < float(a[f"pc{p}_counts"]) < 4095 for p in (0, 1)), "current rail")
         if self.previous:
@@ -245,10 +261,8 @@ class Monitor:
                 self.fail("ADC continuity")
                 self.windows, self.partial = 0, True
                 self.known.clear()
-                if elapsed(ms, old_ms) >= 2**31 or elapsed(seq, old_seq) >= 2**31:
-                    self.reset()
-                    return
         self.previous = seq, ms, a["vrefint_cal_counts"]
+        self.current_age = 0
         self.known.append((seq, ms, u, v, state, reason))
         row = dict(pc_time=at, boot=self.boot, seq=seq, ms=ms, k1=state,
                    j7_v=u/1e6, j8_v=v/1e6, j3_v=volts[0], j4_v=volts[1])

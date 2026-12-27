@@ -1,5 +1,9 @@
 # 진행 기록
 
+## 12/28 · [C-84 센서 갱신 중단과 복구](../../04_PC_Serial_Control/docs/07_C46_Sensor_Monitor_ko.md)
+
+[당일 기록](2026-12-28_progress.md) · [모의 화면](../../assets/logs/pcb_design/2026-12-22_first_board/monitor_c84/simulation.html). 중복·역전 표본을 제외하고 USB 지연과 센서별 갱신 중단을 구분했다. PC 검사 265건 통과, 10개 보관 기록의 27,262행이 수정 전과 일치했다. 펌웨어·실물 변경 없음.
+
 ## 12/28 · [C-83 전원 전환과 고장 조건 14개 대조](../../assets/logs/pcb_design/2026-12-22_first_board/power_fault_c83/README.md)
 
 [당일 기록](2026-12-28_progress.md) · [전압 재생](../../assets/logs/pcb_design/2026-12-22_first_board/power_fault_c83/rails.csv) · [센서 기록](../../assets/logs/pcb_design/2026-12-22_first_board/power_fault_c83/sensors.csv). 전압 상태와 사유 15,773건 일치. 센서 분리 뒤에도 전압 환산은 가능했다. H10 전체 판정은 보류한다. 다음은 PC에서 채널별 갱신 중단과 복구 표시를 확인한다.

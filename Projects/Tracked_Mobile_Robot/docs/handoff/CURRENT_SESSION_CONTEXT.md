@@ -1,5 +1,11 @@
 # Current Session Context
 
+## 12/28 · [C-84 센서 갱신 중단과 복구](../../04_PC_Serial_Control/docs/07_C46_Sensor_Monitor_ko.md)
+
+[당일 기록](../progress/2026-12-28_progress.md) · [모의 화면](../../assets/logs/pcb_design/2026-12-22_first_board/monitor_c84/simulation.html). 중복·역전 표본의 재사용을 막고 USB 지연, ADC 수집 중단, 재기동과 채널별 복구를 구분했다. PC 검사 265건 통과. 10개 기록의 27,262행은 수정 전과 일치했다. 전류 센서가 정상 전압 범위로 떠 있을 때 물리적 단선은 판정할 수 없다.
+
+다음은 H11에 재사용할 정지·구동 기록과 빠진 근거를 구분한다. C-78 설치 뒤 추가 보드 조작은 없었다. STM32 로컬 Debug는 AIR48 0·QUALITY 1·RAW 1이다. 마지막 ESP32 관측은 SENSOR·RESTART·구동 차단이며 MATCH 복귀와 소등은 미확인이다. MDD10A B+선은 연결돼 있다. 아래 회차의 다음 작업은 당시 기준이다.
+
 ## 12/28 · [C-83 전원 전환과 고장 조건 14개 대조](../../assets/logs/pcb_design/2026-12-22_first_board/power_fault_c83/README.md)
 
 [당일 기록](../progress/2026-12-28_progress.md) · [전압 재생](../../assets/logs/pcb_design/2026-12-22_first_board/power_fault_c83/rails.csv) · [센서 분리 기록](../../assets/logs/pcb_design/2026-12-22_first_board/power_fault_c83/sensors.csv). 기존 USB·K1 전환과 공중 단측 시험 기록을 재사용한다. J7·J8 교환 모의에서 전단만 높던 1,936건이 모두 검토 대상으로 바뀌었다. C-34 전류 센서 플러그 분리 뒤에도 전압 환산은 가능했다. 환산 성공으로 센서 연결을 판단하지 않는다.
