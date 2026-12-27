@@ -45,6 +45,7 @@ def poll_esp(stop, inbox, folder):
 class Display:
     def __init__(self):
         self.rows = []
+        self.adc = []
         self.phase = "WAIT"
         self.last = None
         self.problem = ""
@@ -58,7 +59,7 @@ class Display:
                     body, mime = html.encode(), "text/html"
                 elif self.path == "/data":
                     age = None if view.last is None else round((time.monotonic() - view.last)*1000)
-                    body = json.dumps(dict(rows=view.rows[-320:], phase=view.phase, age=age,
+                    body = json.dumps(dict(rows=view.rows[-320:], adc=view.adc[-32:], phase=view.phase, age=age,
                                            problem=view.problem), allow_nan=False).encode()
                     mime = "application/json"
                 else:
@@ -80,6 +81,8 @@ def capture(fd, folder, monitor, display, duration=300, poll=poll_esp):
     """Only the USB reader updates the join. The HTTP worker never touches the serial port."""
     stop, inbox = threading.Event(), queue.SimpleQueue()
     worker = threading.Thread(target=poll, args=(stop, inbox, folder), daemon=True)
+    if monitor.adc is not None:
+        display.adc = monitor.adc.events
     with ((folder/"raw.bin").open("xb", buffering=0) as raw,
           (folder/"rx.time").open("x", buffering=1) as timing,
           gzip.open(folder/"reads.time.gz", "xt") as chunks):
@@ -123,6 +126,8 @@ def capture(fd, folder, monitor, display, duration=300, poll=poll_esp):
                             print(at, row, flush=True)
         finally:
             stop.set()
+            if buffer and monitor.adc is not None:
+                monitor.adc.feed(stamp(), buffer, monitor.boot, monitor.known)
             print("closed", stamp(), file=timing)
             display.phase = "END"
             worker.join(2)
@@ -149,7 +154,7 @@ def serve(folder, port, monitor, html, save, wait=600):
                 break
         finally:
             view.phase = "END"
-            if view.rows:
-                save(view.rows, folder/"monitor", monitor.gyro_records)
+            if view.rows or view.adc:
+                save(view.rows, folder/"monitor", monitor.gyro_records, monitor.adc)
             print(stamp(), "finished", len(view.rows), "rows", monitor.issues, "issues", flush=True)
             server.shutdown()

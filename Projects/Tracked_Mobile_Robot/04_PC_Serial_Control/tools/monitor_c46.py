@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 from statistics import mean
 
+from adc_quality import Reader
 from export_adc_blocks import CURRENT_SENSITIVITY_V_PER_A, load_ntc_table, ntc_temperature
 from export_current_adc import read_current
 from export_sensor_link import ALLOWED, K1, SENSOR, diagnostics
@@ -66,8 +67,9 @@ def add_temperatures(row, means):
 
 class Monitor:
     """One input stream. A malformed group never reuses values from a previous block."""
-    def __init__(self, isolated=False):
+    def __init__(self, isolated=False, adc=None):
         self.isolated = isolated
+        self.adc = adc
         self.boot = 0
         self.gyro_records = []
         self.issues = 0
@@ -146,6 +148,8 @@ class Monitor:
                     row[side + "_cps"] = m[side + "_cps"]
 
     def usb(self, at, raw):
+        if self.adc is not None:
+            self.adc.feed(at, raw, self.boot, self.known)
         tag = raw.partition(b",")[0]
         try:
             if tag == b"ENC_SELF_TEST":
@@ -301,7 +305,7 @@ class Monitor:
             row[f"j{i+3}_delta_a"] = round((v - self.zero[i])/CURRENT_SENSITIVITY_V_PER_A, 6)
 
 
-def replay(folder, isolated=False):
+def replay(folder, isolated=False, adc=None):
     raw = (folder/"raw.bin").read_bytes().split(b"\n")
     times = (folder/"rx.time").read_text().splitlines()
     require(times[0].startswith("opened ") and times[-1].startswith("closed ") and
@@ -314,7 +318,7 @@ def replay(folder, isolated=False):
     for line in (folder/"status.jsonl").read_text().splitlines():
         report = json.loads(line)
         events.append((report["local_time"], report))
-    monitor = Monitor(isolated)
+    monitor = Monitor(isolated, adc)
     rows = []
     for at, item in sorted(events, key=lambda x:pc_ms(x[0])):
         if isinstance(item, dict):
@@ -325,17 +329,22 @@ def replay(folder, isolated=False):
                 rows.append(row)
     if raw[-1] or monitor.pending:
         monitor.fail("trailing partial USB record")
-    require(rows, "no paired samples")
+    if raw[-1] and adc is not None:
+        adc.feed(times[-1].split()[1], raw[-1], monitor.boot, monitor.known)
+    require(rows or (adc is not None and adc.events), "no paired samples")
     return rows, monitor
 
 
-def page(data=None):
+def page(data=None, adc=None):
     text = json.dumps(data, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
     template = TEMPLATE.read_text(encoding="utf-8").replace("/*COLUMNS*/[]", json.dumps(COLUMNS))
-    return template.replace("/*RECORDS*/null", text)
+    events = json.dumps(adc.events if adc else [], separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
+    return template.replace("/*ADC*/[]", events).replace("/*RECORDS*/null", text)
 
 
-def save(rows, prefix, gyro_records):
+def save(rows, prefix, gyro_records, adc=None):
+    if adc is not None:
+        adc.save(prefix)
     if gyro_records:
         with prefix.with_name(prefix.name + "_gyro.csv").open("x", newline="", encoding="utf-8-sig") as out:
             writer = csv.writer(out)
@@ -346,7 +355,7 @@ def save(rows, prefix, gyro_records):
         writer.writeheader()
         writer.writerows(rows)
     with prefix.with_suffix(".html").open("x", encoding="utf-8") as out:
-        out.write(page(rows))
+        out.write(page(rows, adc))
 
 
 if __name__ == "__main__":
@@ -356,10 +365,13 @@ if __name__ == "__main__":
     p.add_argument("--live", action="store_true", help="new ST-LINK capture and localhost display")
     p.add_argument("--port", type=int, default=8746)
     args = p.parse_args()
+    adc = Reader()
     if args.live:
         from monitor_capture import serve
-        serve(args.folder, args.port, Monitor(args.isolated), page(), save)
+        serve(args.folder, args.port, Monitor(args.isolated, adc), page(), save)
     else:
-        data, audit = replay(args.folder, args.isolated)
-        save(data, args.folder / "monitor", audit.gyro_records)
+        data, audit = replay(args.folder, args.isolated, adc)
+        save(data, args.folder / "monitor", audit.gyro_records, adc)
         print(len(data), "rows,", audit.issues, "issues", audit.problem)
+        print(len(adc.events), "ADC diagnostic lines,", sum(e["kind"] != "summary" for e in adc.events),
+              "faults or malformed lines")

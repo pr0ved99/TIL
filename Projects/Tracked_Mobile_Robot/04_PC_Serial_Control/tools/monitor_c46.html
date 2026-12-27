@@ -24,6 +24,8 @@ tr:last-child>*{border-bottom:none}tfoot{margin-top:6px}.left{color:#006c86}.rig
 .chart{height:176px;width:100%;display:block;touch-action:pan-y}select,button{font:inherit;color:inherit;border-radius:6px;border:1px solid #cbdbe3;padding:5px 10px;background:white}
 button:enabled,select{cursor:pointer}button:enabled:hover{background:#e9f1f5}button:disabled{opacity:.45}
 .timeline{margin-top:14px;padding:12px 20px}input{flex:1;min-width:105px;accent-color:#007b83}footer{padding:15px 2px 0}
+#adcPanel{margin-top:14px}#adcPanel table{min-width:440px}#adcPanel td{font-size:14px}
+#adcPanel .scroll{overflow-x:auto}#adcEvents{margin-top:8px}#adcEvents ol{max-height:140px;overflow:auto;padding-left:25px}
 @media(max-width:850px){.grid{grid-template-columns:1fr}main,header>div{padding:12px}article{padding:14px}
 nav span{padding:7px 10px;font-size:12px}.tools{gap:8px}.metrics .big{font-size:21px}td{font-size:14px}h1{font-size:18px}header small{display:none}}
 </style>
@@ -53,6 +55,13 @@ nav span{padding:7px 10px;font-size:12px}.tools{gap:8px}.metrics .big{font-size:
 <select hidden id="events" aria-label="명령 번호 변경 시점"><option value="">명령 번호 변경</option></select><button id="play">재생</button><input id="seek" type="range" min="0" step="1" value="0" aria-label="기록 시점">
 <output id="stamp"></output><button id="csv">CSV 저장</button>
 </div><div class="row" style="margin-top:9px"><small id="link"></small><small class="push" id="count"></small></div></div>
+<article id="adcPanel" hidden>
+<div class="row"><h2>ADC 원시 범위</h2><span id="adcState"></span><small class="push" id="adcInfo"></small></div>
+<p class="sub" id="adcCoverage"></p>
+<div class="scroll"><table id="adcTable"><thead><tr><th>입력 · 200스캔</th><th>최솟값</th><th>최댓값</th><th>0 도달</th><th>4095 도달</th></tr></thead><tbody id="adcBody"></tbody></table></div>
+<p class="sub">수치는 ADC 카운트와 도달 횟수야. 전원 차단 시 J7·J8의 0은 정상일 수 있어.</p>
+<details id="adcEvents"><summary class="warn" id="adcCaption"></summary><ol id="adcList"></ol></details>
+</article>
 <footer class="sub">J3·J4 전류 센서 출력은 전압으로 기록해. 전류 변화는 같은 기동의 무전류 기준을 확보한 구간에서만 환산해. J5·J6은 1초 평균으로 추정한 모터 표면 온도야.<br>
 온도 칸에 마우스를 올리면 ADC 평균을 볼 수 있어. 새 평균이 1초 이상 없으면 ‘갱신 지연’으로 표시해.<br>
 그래프의 시간은 STM32 기동 후 경과 초야. 이 화면에서는 로봇을 조작할 수 없어.</footer>
@@ -60,6 +69,7 @@ nav span{padding:7px 10px;font-size:12px}.tools{gap:8px}.metrics .big{font-size:
 <script>
 "use strict";
 const records=/*RECORDS*/null;
+let diagnostics=/*ADC*/[];
 const columns=/*COLUMNS*/[];
 const $=id=>document.getElementById(id), put=(id,t)=>$(id).textContent=t, fmt=(v,n=0)=>Number.isFinite(v)?v.toFixed(n):"—";
 const replay=Array.isArray(records), palette=["#057b9a","#d16a23","#7651ae"];
@@ -137,8 +147,66 @@ function temperatureRow(r,extra){
  }
  return line
 }
+const adcPins={j3:"J3 왼쪽 전류",j4:"J4 오른쪽 전류",j5:"J5 왼쪽 온도",j6:"J6 오른쪽 온도",j7:"J7 전단",j8:"J8 후단",vrefint:"VREFINT"};
+const adcKey=r=>[r.boot,r.seq,r.ms].join("/");
+const byBlock=new Map(diagnostics.filter(e=>e.paired).map(e=>[adcKey(e),e]));
+function adcNotes(){
+ if(replay&&diagnostics.length){
+  const paired=data.filter(r=>byBlock.has(adcKey(r))).length;
+  put("adcCoverage","전체 평균 "+data.length+"건 중 진단과 연결 "+paired+"건 · 대응 진단 없음 "+(data.length-paired)+"건")
+ }
+ const notes=[];
+ for(const e of diagnostics){
+  const parts=[];
+  if(e.kind==="fault"){
+   parts.push("수집 중단 · "+e.reason);
+   if(e.ovr)parts.push("ADC 오버런");
+   if(e.dma_off)parts.push("DMA 꺼짐");
+   if(e.flags&4)parts.push("하드웨어 상태 미확인")
+  }else if(e.kind==="invalid")parts.push("진단 무효 · "+e.reason);
+  else{
+   if(!e.paired)parts.push("대응 평균 미확인");
+   if(e.missing)parts.push("순번 누락 "+e.missing+" · 미송신 "+e.skipped+" · 원인 미확인 "+e.unknown);
+   if(e.timing==="check")parts.push("IRQ 간격 확인 "+e.irq_delta_ms+" ms");
+   for(const p of Object.keys(adcPins)){
+    if(e[p+"_high"]||(!["j7","j8"].includes(p)&&e[p+"_low"]))parts.push(p.toUpperCase()+" 끝 코드 도달")
+   }
+  }
+  if(parts.length){
+   const li=document.createElement("li");
+   li.textContent="기동 "+e.boot+" · USB "+e.line+"행"+(e.seq==null?"":" · #"+e.seq)+" · "+parts.join(" · ");
+   notes.push(li)
+  }
+ }
+ $("adcEvents").hidden=!notes.length;
+ put("adcCaption",(replay?"전체 기록":"최근 진단 32행")+" 중 확인할 행 "+notes.length+"건");
+ $("adcList").replaceChildren(...notes.reverse())
+}
+function adcPanel(r){
+ $("adcPanel").hidden=!diagnostics.length;
+ if(!diagnostics.length)return;
+ const last=diagnostics.at(-1);
+ let a=replay?byBlock.get(adcKey(r)):last;
+ if(!replay&&(!online||!a.paired||a.boot!==r.boot||((r.ms-a.ms)>>>0)>100||((r.seq-a.seq)>>>0)>1))a=null;
+ const msg=last.kind==="fault"?"수집 중단 · "+last.reason:last.kind==="invalid"?"진단 무효 · "+last.reason:"";
+ const state=a?"순번 "+a.seq+" · "+fmt(a.ms/1000,3)+" s":replay?"이 시점의 진단 없음":"진단 대기";
+ badge("adcState",state+(msg?"　/　"+(replay?"마지막 기록 · ":"")+msg:""),msg?"warn":a?"ok":"quiet");
+ put("adcInfo",a?"DMA 절반 "+a.half+" · NDTR "+a.ndtr_before+" → "+a.ndtr_after+" · 미송신 누계 "+a.dropped:"");
+ $("adcTable").hidden=!a;
+ $("adcBody").replaceChildren();
+ if(!a)return;
+ for(const [p,name] of Object.entries(adcPins)){
+  const tr=$("adcBody").insertRow();
+  tr.append(document.createElement("th"));tr.firstChild.textContent=name;
+  for(const code of ["min","max","low","high"]){
+   const cell=tr.insertCell(),value=a[p+"_"+code];cell.textContent=value;
+   if(value&&(code==="high"||code==="low"&&p!=="j7"&&p!=="j8"))cell.className="warn"
+  }
+ }
+}
 function paint(){
  const r=(replay||online)&&data[i]||{}, ok=Number.isFinite(r.ms);
+ adcPanel(r);
  const extra=replay?0:Math.max(0,performance.now()-lastReceived);
  const net=Number.isFinite(r.tel_ms)&&r.tel_age_ms+extra<500;
  const problems=[];
@@ -185,7 +253,7 @@ function paint(){
    if(r.air_back)enc+="　/　PWM 종료 +"+r.air_back+"ms · "+r.air_bprev+"에서 1 감소 허용 · "+r.air_bcps+" CPS";
  }
  put("link","UART 누계 "+(r.err??"—")+"　/　USB 오류 "+(r.usb_err??"—")+"　/　대기열 누락 "+(r.lost??"—")+"　/　마지막 명령 번호 "+(m.last_seq??"—")+adc+enc);
- put("count",replay?"기동 구간 "+(r.boot??"—")+"　·　"+(i+1)+" / "+data.length+" 표본":"최근 "+data.length+" 표본");
+ put("count",replay?"기동 구간 "+(r.boot??"—")+"　·　"+(data.length?i+1:0)+" / "+data.length+" 표본":"최근 "+data.length+" 표본");
  put("stamp",ok?fmt(r.ms/1000,3)+" s":"—");
  $("seek").max=Math.max(0,data.length-1);$("seek").value=i;$("csv").disabled=!data.length;
  graph("chart1","legend1",$("sensor").value);graph("chart2","legend2",$("motion").value)
@@ -203,7 +271,8 @@ $("csv").onclick=()=>{
 };
 window.addEventListener("resize",paint);
 if(replay){
- put("mode","저장 기록 · C-73");
+ adcNotes();
+ put("mode",diagnostics.length?"저장 기록 · C-76":"저장 기록 · C-73");
  let prev;
  data.forEach((r,n)=>{
   if(r.last_seq===undefined)return;
@@ -215,7 +284,8 @@ if(replay){
  });
  $("events").onchange=e=>{if(e.target.value)jump(+e.target.value);e.target.selectedIndex=0};
  i=data.findLastIndex(r=>r.boot===data.at(-1).boot&&r.tel_age_ms<200&&r.gyro_ms!==undefined);
- if(i<0)i=data.length-1;
+ if(i<0)i=Math.max(0,data.length-1);
+ if(!data.length)$("seek").disabled=$("play").disabled=true;
  paint()
 }else{
  put("mode","실시간 · C-73");$("seek").hidden=$("play").hidden=true;put("csv","최근 구간 CSV");paint();
@@ -225,6 +295,8 @@ if(replay){
    const res=await fetch("/data",{cache:"no-store",signal:AbortSignal.timeout(750)});
    if(!res.ok)throw Error();
    const view=await res.json();data=view.rows;i=Math.max(0,data.length-1);
+   diagnostics=view.adc||[];adcNotes();
+   put("mode",diagnostics.length?"실시간 · C-76":"실시간 · C-73");
    online=view.phase==="USB"&&view.age!==null&&view.age<500;
    lastReceived=before-(view.age??0);
    status=view.phase==="END"?"기록 종료":view.phase==="WAIT"?"ST-LINK 연결 대기":"USB 표본 지연";

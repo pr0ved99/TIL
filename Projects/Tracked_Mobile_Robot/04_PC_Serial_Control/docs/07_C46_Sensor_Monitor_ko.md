@@ -4,6 +4,24 @@
 
 [시간과 단위 처리](../tools/monitor_c46.py) · [수신기](../tools/monitor_capture.py) · [표시 화면](../tools/monitor_c46.html) · [회귀 검사](../tests/test_monitor_c46.py)
 
+## C-76 · 100 ms 평균 안에서 ADC 끝값을 확인할 때
+
+[판독기](../tools/adc_quality.py) · [검사 사례](../tests/test_adc_quality_c76.py) · [전송 형식](../../assets/logs/pcb_design/2026-12-22_first_board/adc_budget_c75/README.md)
+
+STM32가 진단을 보낸 경우에만 **ADC 원시 범위**가 나타난다. J3~J8과 VREFINT 각각의 200스캔에서 최솟값, 최댓값, 0과 4095에 도달한 횟수를 표시한다. 같은 평균 2048이라도 일정한 입력과 양 끝에 한 번씩 도달한 입력은 이 표에서 구분된다. 전원이 꺼진 J7·J8에서 0이 관측될 수 있다. 어느 경우에도 횟수만으로 단선, 전기적 원인이나 지속 시간을 확정하지 않는다.
+
+아래의 기존 실행 방법을 그대로 쓴다. 새 진단이 있으면 저장 폴더의 `monitor_adc.csv`에 USB 수신 순서대로 보존한다. 화면의 CSV 버튼과 `monitor.csv`는 기존 평균과 상태를 다룬다. 재생 시 기동 구간·순번·STM32 시각이 모두 일치한 평균에만 표를 붙인다. 실시간 표에는 최근 정상 평균과 같은 순번 또는 한 블록 전까지의 진단을 그 순번과 함께 표시한다. 수신이 끊기거나 오류가 나면 표를 비운다. 확인 목록은 실시간 최근 32개 진단과 저장 기록 전체를 각각 대상으로 한다.
+
+| 진단 CSV | 읽는 법 |
+|---|---|
+| `summary` · `ADCQ1` | 채널별 `min/max/low/high`는 범위와 양 끝 횟수다. `paired=0`이면 대응 평균을 확인하지 못했다. `ndtr_before/after`는 읽기 전후 DMA 잔여 전송 수다. |
+| `missing/skipped/unknown` | 같은 기동의 유효한 두 요약 사이에서 빠진 순번 수, 그중 STM32 미송신 누계 증가분, 나머지 원인 미확인 수다. 최초 요약 앞이나 마지막 요약 뒤는 이 방법으로 계산하지 않는다. 대응 진단이 없는 평균 수는 재생 화면에 별도로 표시한다. |
+| `irq_delta_ms/timing` | 순번 증가량 × 100 ms와 다르면 `check`다. 기동 경계나 시간차만으로 누락 원인을 정하지 않는다. |
+| `fault` · `ADCF1` | 수집 중단 사유와 마지막 처리 순번, HAL ADC·DMA 오류, OVR·DMA 정지 관측값이다. 확인하지 못한 값은 비운다. |
+| `invalid` | 줄 끝, CRC, 형식, 범위, 순번 등의 검사에서 제외됐다. `line`과 `reason`으로 원본을 찾는다. 앞선 통계로 채우지 않는다. |
+
+[진단 추가 전 기록](../../assets/logs/pcb_design/2026-12-22_first_board/adc_diag_c76/before/README.md)처럼 기존 펌웨어의 기록에 새 진단이 없으면 진단 파일을 만들지 않는다. 기존 평균에서 순간값을 복원할 수 없다. 진단은 읽기 전용이며 구동 허용과 보호 판정에 쓰지 않는다.
+
 ## C-73 · 한쪽 온도가 보이지 않을 때
 
 [모의 기록 재생](../../assets/logs/pcb_design/2026-12-22_first_board/monitor_c73/simulation.html) · [재현에 사용한 USB 기록](../../assets/logs/pcb_design/2026-12-22_first_board/imu_c45/README.md) · [채널별 회귀 검사](../tests/test_monitor_c73.py)
