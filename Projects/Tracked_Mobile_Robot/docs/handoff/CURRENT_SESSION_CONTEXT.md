@@ -1,5 +1,11 @@
 # Current Session Context
 
+## 12/28 · [C-80 J8 전압 전환과 J3·J4 전류 입력 비교](../../assets/logs/pcb_design/2026-12-22_first_board/adc_neighbors_c80/README.md)
+
+[당일 기록](../progress/2026-12-28_progress.md) · [전환 14건 재생](../../assets/logs/pcb_design/2026-12-22_first_board/adc_neighbors_c80/review.html). J8 상승 때의 J3·J4 하락은 드라이버 B+ 분리 상태에서도 관측됐다. J8이 낮은 상태로 J7만 상승할 때도 두 출력이 낮아졌다. J8 단독 영향은 미확인이다. ADC 순서와 평균을 유지하며 기존 주행·릴레이 시험을 반복하지 않는다.
+
+C-78 이후 보드 조작은 없었다. STM32 로컬 Debug는 AIR48 0·QUALITY 1·RAW 1이다. 마지막 ESP32 관측은 SENSOR·RESTART·구동 차단이었고 MATCH 복귀와 소등은 미확인이다. 현재 MDD10A B+선은 연결된 상태다. 다음 후보는 보유 장비와 기존 자료로 J3 기준 입력의 상대 변동을 어디까지 확인할 수 있는지 검토하는 일이다. J8 독립 대입은 모터 공급과 분리된 시험망에 한해 검토한다. 아래 회차의 다음 작업은 당시 기준이다.
+
 ## 12/28 · [C-79 정지 상태 ADC 출력 변동과 설계 기준](../../assets/logs/pcb_design/2026-12-22_first_board/adc_noise_c79/README.md)
 
 [당일 기록](../progress/2026-12-28_progress.md) · [99행 계산표](../../assets/logs/pcb_design/2026-12-22_first_board/adc_noise_c79/comparison.csv). 정지 13구간과 공통 전압 4구간을 비교했다. 전압·전류 100 ms, 온도 1초 평균을 유지한다. 기존 설계에서 잡음만의 허용치가 확인되지 않았고 비교 기준도 부족해 [H08](../plans/2026-11-18_Detailed_Design_to_Final_Completion_Plan_ko.md#L336)을 보류했다. 같은 USB 정지 시험과 단측 공중 구동을 반복하지 않는다.

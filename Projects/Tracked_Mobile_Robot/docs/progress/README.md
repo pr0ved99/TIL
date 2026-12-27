@@ -1,5 +1,9 @@
 # 진행 기록
 
+## 12/28 · [C-80 J8 전압 전환과 J3·J4 전류 입력 비교](../../assets/logs/pcb_design/2026-12-22_first_board/adc_neighbors_c80/README.md)
+
+[당일 기록](2026-12-28_progress.md) · [전환 14건 재생](../../assets/logs/pcb_design/2026-12-22_first_board/adc_neighbors_c80/review.html). 구동하지 않은 네 기록에서 J8 상승 때 J3·J4가 함께 내려갔다. J8이 낮은 채 J7만 상승할 때도 같은 방향의 변화가 있었다. 현재 ADC 순서와 평균을 유지한다. 아래 회차의 다음 작업은 당시 기준이다.
+
 ## 12/28 · [C-79 정지 상태 ADC 출력 변동과 설계 기준](../../assets/logs/pcb_design/2026-12-22_first_board/adc_noise_c79/README.md)
 
 [당일 기록](2026-12-28_progress.md) · [99행 계산표](../../assets/logs/pcb_design/2026-12-22_first_board/adc_noise_c79/comparison.csv). 저전압 정지 9구간, 구동 직전 정지 4구간과 공통 전압 4구간을 대조했다. 전압·전류 100 ms와 온도 1초 평균을 유지한다. 잡음 단독 한도와 독립 기준값이 없어 H08 판정을 보류한다. 아래 회차의 다음 작업은 당시 기준이다.

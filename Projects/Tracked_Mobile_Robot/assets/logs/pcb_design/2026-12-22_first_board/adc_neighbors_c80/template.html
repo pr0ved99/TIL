@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C-80 · 전압 전환과 전류 센서 출력</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f6;color:#152c3a;font:16px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1050px;margin:24px auto;padding:0 20px}h1{font-size:clamp(22px,3vw,31px);margin:0;letter-spacing:-.04em}h2{font-size:16px;margin:0}p{margin:.4rem 0}header,.flex{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}.small{font-size:14px;color:#445f71}a{color:#125b85}section{background:white;border:1px solid #d1dde3;border-radius:14px;padding:18px;margin:16px 0}button{font:inherit;font-size:14px;color:#23445b;background:#fff;border:1px solid #bacbd4;border-radius:7px;cursor:pointer;padding:8px 13px}button[aria-pressed=true]{background:#113f5b;color:white;border-color:#113f5b}button:disabled{cursor:default;opacity:.4}button:hover:enabled{border-color:#0b3649}.buttons{display:flex;flex-wrap:wrap;gap:5px}#metrics{display:grid;grid-template-columns:repeat(4,1fr);background:#f3f7fa;border-radius:10px;padding:12px;margin-top:16px;gap:10px}b{display:block;font-size:clamp(17px,2vw,21px)}#metrics small{color:#465b6a}svg{display:block;width:100%;cursor:crosshair;touch-action:pan-y;overflow:visible}svg text{font:12px system-ui,sans-serif;fill:#456173}.legend{font-weight:650;font-size:14px}.legend span{margin-left:12px}#slider{width:100%;accent-color:#113f5b}#detail{min-height:2em;font-size:14px}hr{border:none;border-top:1px solid #d9e4eb;margin:14px 0}#note{margin-top:14px}#sub{margin:12px 0 0}footer{padding-bottom:15px}@media(max-width:650px){main{padding:0 10px;margin:12px auto}section{padding:12px}#metrics{grid-template-columns:1fr 1fr}button{padding:7px 9px}.legend span{margin:0 10px 0 0}#detail{min-height:5em}}
+</style>
+<main>
+<header><div><div class="small">RevA.3 1호　/　C-80　·　저장 기록 재생</div>
+<h1>전압이 바뀔 때 두 전류 센서는 어떻게 반응했나</h1></div>
+<a href="changes.csv">비교표 CSV</a></header>
+<p>J8이 상승한 네 기록에서 J3과 J4 출력이 모두 내려갔다. 모터 드라이버 B+선을 분리한 C-49c에서도 같은 방향으로 변했다.</p>
+<section>
+<div class="flex"><div id="cases" class="buttons" aria-label="기록"></div><div id="events" class="buttons" aria-label="구간"></div></div>
+<div id="sub" class="small"></div>
+<div id="metrics" aria-live="polite"></div>
+<p class="small">위 숫자는 색칠한 두 구간의 평균 차이 B − A다. 구간마다 100 ms 출력 20개를 사용했다.</p>
+<hr>
+<div class="flex"><h2>전압 입력 · V</h2><div class="legend"><span style="color:#5b53b0">J7 전단</span><span style="color:#147582">J8 후단</span></div></div>
+<svg id="rail" role="img" aria-label="J7·J8 입력 전압 추이"></svg>
+<div class="flex"><h2>센서 출력 − A 평균 · mV</h2><div class="legend"><span style="color:#1469bc">J3 왼쪽</span><span style="color:#b34911">J4 오른쪽</span></div></div>
+<svg id="sense" role="img" aria-label="J3·J4 센서별 첫 구간 평균 대비 전압 변화"></svg>
+<label class="small" for="slider">기준 블록 대비 시간(초) · 그래프나 슬라이더로 표본 선택</label>
+<input id="slider" type="range" min="0" step="1">
+<div id="detail"></div><p class="small" id="note"></p>
+</section>
+<footer class="small">0초는 STM32 전압 판정이 바뀐 블록이다. 각 채널은 순서대로 변환된다. 이 기록에는 고정된 독립 J3 기준값이 없어 ADC 간섭의 크기를 확정할 수 없다. <a href="windows.csv">구간별 평균</a> · <a href="README.md">근거와 한계</a></footer>
+</main>
+<script>
+'use strict';
+const data=__DATA__;
+const $=id=>document.getElementById(id);
+const labels={J8_up:'J8 상승',J8_down:'J8 하강',J7_up:'J7 상승',tail:'차단 후'};
+let trial='C-49c',eventKey='J8_up',trace,width;
+const signed=(x,n=3)=> (x<0?'−':'+')+Math.abs(x).toFixed(n);
+const has=(t,e)=>data.some(r=>r.trial===t&&r.event===e);
+const buttons=(target,items,active,enabled,onselect)=>{
+  const group=$(target);
+  if(!group.children.length)for(const [k,v] of Object.entries(items)){
+    const b=document.createElement('button'); b.textContent=v; b.dataset.key=k;
+    b.onclick=()=>onselect(k); group.append(b);
+  }
+  for(const b of group.children){
+    b.disabled=!enabled(b.dataset.key);
+    b.setAttribute('aria-pressed',String(active===b.dataset.key));
+  }
+};
+const left=40,right=14;
+const x=i=>left+(width-left-right)*(i+.5)/trace.samples.length;
+function plot(id,series,ticks,colors){
+  const svg=$(id), h=width<510?173:182, bottom=h-25, top=26;
+  const y=v=>bottom-(bottom-top)*(v-ticks[0])/(ticks.at(-1)-ticks[0]);
+  const n=trace.samples.length, step=x(1)-x(0);
+  svg.setAttribute('viewBox','0 0 '+width+' '+h);
+  let s='';
+  for(const [i,k,c] of [[0,'A','#e4effa'],[n-20,'B','#def4ef']]){
+    s+='<rect x="'+x(i-.5)+'" y="'+top+'" width="'+20*step+'" height="'+(bottom-top)+'" fill="'+c+'"/>';
+    s+='<text x="'+x(i+9.5)+'" y="16" text-anchor="middle">'+k+'</text>';
+  }
+  for(const t of ticks){
+    s+='<path d="M'+left+' '+y(t)+'H'+(width-right)+'" stroke="'+(t?'#d3dfe7':'#8395a4')+'"/><text x="'+(left-7)+'" y="'+(y(t)+4)+'" text-anchor="end">'+t+'</text>';
+  }
+  trace.samples.forEach((r,i)=>{
+    const offset=r[0]-trace.anchor_seq;
+    if(offset===0)s+='<path d="M'+x(i)+' '+top+'V'+bottom+'" stroke="#455b71" stroke-dasharray="4 4"/>';
+    if(offset%(width<470?20:10)===0)s+='<text x="'+x(i)+'" y="'+(h-6)+'" text-anchor="middle">'+(offset/10)+'</text>';
+  });
+  series.forEach(([column,origin],i)=>{
+    const pts=trace.samples.map((r,j)=>x(j)+','+y(r[column]-origin)).join(' ');
+    s+='<polyline fill="none" stroke="'+colors[i]+'" stroke-width="'+(i?1.8:2.2)+'" points="'+pts+'"/>';
+  });
+  svg.innerHTML=s+'<line y1="'+top+'" y2="'+bottom+'" stroke="#172b3a" stroke-width="1.3"/>';
+}
+function cursor(){
+  const i=Number($('slider').value), [seq,ms,a,b,c,d,v]=trace.samples[i];
+  for(const p of ['rail','sense']){
+    const mark=$(p).querySelector('line');
+    mark.setAttribute('x1',x(i));mark.setAttribute('x2',x(i));
+  }
+  $('detail').textContent=[seq+'번',ms+' ms',signed((seq-trace.anchor_seq)/10,1)+'초',
+    'J7 '+a.toFixed(4)+' V','J8 '+b.toFixed(4)+' V','J3 '+c.toFixed(3)+' mV',
+    'J4 '+d.toFixed(3)+' mV','VDDA 추정 '+v.toFixed(3)+' mV'].join('  ·  ');
+}
+function draw(){
+  width=Math.max(275,Math.round($('rail').getBoundingClientRect().width));
+  plot('rail',[[2,0],[3,0]],[0,3.5,7,10.5,14],['#5b53b0','#147582']);
+  plot('sense',[[4,trace.a.j3_mv],[5,trace.a.j4_mv]],[-2,-1,0,1,2],['#1469bc','#b34911']);
+  cursor();
+}
+function pick(){
+  if(!has(trial,eventKey))eventKey='J8_up';
+  trace=data.find(r=>r.trial===trial&&r.event===eventKey);
+  const {a,b}=trace;
+  buttons('cases',Object.fromEntries(data.map(r=>[r.trial,r.trial])),trial,()=>true,k=>{trial=k;pick()});
+  buttons('events',labels,eventKey,k=>has(trial,k),k=>{eventKey=k;pick()});
+  $('sub').textContent=(trial==='C-49c'?'드라이버 B+ 분리':'드라이버 B+ 연결')+'　·　기동 '+trace.boot+'　·　A '+a.first_seq+'~'+a.last_seq+'번　·　B '+b.first_seq+'~'+b.last_seq+'번';
+  $('metrics').innerHTML=[['J8 후단','j8_v','V'],['J3 왼쪽','j3_mv','mV'],['J4 오른쪽','j4_mv','mV'],['VDDA 추정','vdda_mv','mV']].map(([name,k,u])=>'<div><small>'+name+'</small><b>'+signed(b[k]-a[k],k==='j8_v'?4:3)+' '+u+'</b></div>').join('');
+  $('note').textContent=({J8_up:'전단이 높은 상태에서 양쪽 고전압이 처음 보고된 시점이다. 릴레이와 전원 상태도 함께 바뀌었다.',J8_down:'양쪽 고전압 판정에서 벗어난 첫 블록이다. B+가 연결된 세 기록에서는 B 구간에도 J8 전압이 남았다.',J7_up:'전단만 고전압으로 판정된 첫 블록이다. J8은 두 구간 모두 저전압이었다.',tail:'하강 기준 블록에서 1초와 6초 뒤 시작한 두 구간이다. C-65는 전단이 먼저 내려가 제외했다.'})[eventKey];
+  $('slider').max=trace.samples.length-1;$('slider').value=eventKey==='tail'?10:30;
+  draw();
+}
+for(const p of ['rail','sense'])$(p).onclick=e=>{
+  const box=$(p).getBoundingClientRect();
+  $('slider').value=Math.round(((e.clientX-box.left)*width/box.width-x(0))/(x(1)-x(0)));
+  cursor();
+};
+$('slider').oninput=cursor;window.addEventListener('resize',draw);pick();
+</script>
+</html>
