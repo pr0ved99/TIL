@@ -1,5 +1,9 @@
 # 진행 기록
 
+## 12/28 · [C-76 ADC 진단 판독기와 STM32 입력 가이드](../../03_Firmware/tests/adc_quality_c76/README.md)
+
+[당일 기록](2026-12-28_progress.md) · [모의 입력 비교](../../assets/logs/pcb_design/2026-12-22_first_board/adc_diag_c76/simulation.html) · [진단 CSV](../../04_PC_Serial_Control/docs/07_C46_Sensor_Monitor_ko.md). PC 검사 169건과 가이드 모의 실행 통과. 실제 STM32 입력과 USB 진단 실측은 남아 있다. 아래 회차의 다음 작업은 당시 기준이다.
+
 ## 12/28 · [C-75 ADC 순간값 진단 설계](../../assets/logs/pcb_design/2026-12-22_first_board/adc_budget_c75/README.md)
 
 [당일 기록](2026-12-28_progress.md) · [USB 전송량](../../assets/logs/pcb_design/2026-12-22_first_board/adc_budget_c75/traffic.csv) · [처리 비용 가정](../../assets/logs/pcb_design/2026-12-22_first_board/adc_budget_c75/cpu.csv). 기존 최대 671 B/100 ms에 요약 129 B를 추가하는 안이다. PC 모의 재생 17,039행이 원본과 일치했다. STM32 구현과 실측은 남아 있다. 아래 회차의 다음 작업은 당시 기준이다.

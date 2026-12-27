@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>궤도 로봇 · 센서 모니터</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f4f6;color:#152d3c;font:14px/1.5 "Noto Sans CJK KR",sans-serif;letter-spacing:-.02em}
+main,header>div{max-width:1296px;margin:auto;padding:20px 30px}header{background:#122c3c;color:white}
+header>div,.row,.tools,.key,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:21px}h2{font-size:16px}header small{color:#a9c7d6}
+small,.sub{font-size:12px;color:#526d7f}b,output,.num,td,.big{font-family:"DejaVu Sans Mono",monospace;font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+b{font-weight:600}.push{margin-left:auto}.mode{font-weight:700;color:#aff2df;background:#214654;border-radius:5px;padding:4px 10px}
+nav{background:white;border:1px solid #d9e4e9;border-radius:10px;gap:0;margin-bottom:14px}
+nav span{padding:11px 18px;border-right:1px solid #e1e8eb}nav span:last-child{border:0}
+.ok{color:#087967}.warn{color:#ab480d}.quiet{color:#627888}.alert{padding:9px 16px;background:#fff1df;border:1px solid #f6cf9f;color:#8e4118;border-radius:8px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}article,.timeline{border:1px solid #d8e3e8;background:white;border-radius:11px;padding:17px 21px;min-width:0}
+article .row{margin-bottom:11px}.stack{display:grid;gap:14px}.metrics{display:flex;justify-content:space-between;gap:8px}
+.metrics>div{flex:1}.metrics small{display:block}.metrics .big{font-size:clamp(18px,2.05vw,28px);font-weight:600}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}td,th{padding:6px 0;border-bottom:1px solid #e9eff1}
+td{font-size:16px}th{font-weight:500;color:#486275;font-size:13px}th:first-child{text-align:left}
+td.warn,td.quiet{font:600 13px/1.5 "Noto Sans CJK KR",sans-serif;letter-spacing:-.03em}
+tr:last-child>*{border-bottom:none}tfoot{margin-top:6px}.left{color:#006c86}.right{color:#af500b}
+.key{font-size:12px;gap:14px;padding:5px 0}.key span:before{content:"";display:inline-block;width:12px;height:3px;background:currentColor;vertical-align:middle;margin-right:5px}
+.chart{height:176px;width:100%;display:block;touch-action:pan-y}select,button{font:inherit;color:inherit;border-radius:6px;border:1px solid #cbdbe3;padding:5px 10px;background:white}
+button:enabled,select{cursor:pointer}button:enabled:hover{background:#e9f1f5}button:disabled{opacity:.45}
+.timeline{margin-top:14px;padding:12px 20px}input{flex:1;min-width:105px;accent-color:#007b83}footer{padding:15px 2px 0}
+#adcPanel{margin-top:14px}#adcPanel table{min-width:440px}#adcPanel td{font-size:14px}
+#adcPanel .scroll{overflow-x:auto}#adcEvents{margin-top:8px}#adcEvents ol{max-height:140px;overflow:auto;padding-left:25px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}main,header>div{padding:12px}article{padding:14px}
+nav span{padding:7px 10px;font-size:12px}.tools{gap:8px}.metrics .big{font-size:21px}td{font-size:14px}h1{font-size:18px}header small{display:none}}
+</style>
+<header><div>
+<svg width="38" height="34" viewBox="0 0 38 34" aria-hidden="true"><g stroke="#56d8c3" stroke-width="2.3" fill="none"><rect x="2" y="3" width="9" height="28" rx="4"/><rect x="27" y="3" width="9" height="28" rx="4"/><path d="M1 17h12l4-8 4 16 4-8h12"/></g></svg>
+<h1>궤도 로봇 센서 모니터</h1><small>PC 모의 시험</small>
+<span class="mode push" id="mode"></span><output id="clock"></output>
+</div></header>
+<main>
+<article id="demo"><div class="row"><h2>같은 평균, 다른 순간값</h2>
+<button onclick="jump(0)">① J3 양 끝 도달</button><button onclick="jump(1)">② J3 일정</button>
+<button onclick="jump(2)">③ J5·J6 끝값</button></div>
+<p class="sub">①과 ② 모두 J3 평균은 2048이야. 아래 ADC 원시 범위에서 0과 4095 도달 횟수를 비교해 봐.
+시각과 센서 입력은 모의 값이야. Wi-Fi와 자이로는 사용하지 않았어.</p></article>
+<nav><span id="usb"></span><span id="wifi"></span><span id="pair"></span><span id="stop"></span><span id="drive"></span></nav>
+<div class="alert" id="notice" role="status" hidden></div>
+<div class="grid">
+<article><div class="row"><h2>좌우 모터</h2><small class="push" id="tel"></small></div>
+<table><thead><tr><th>항목</th><th class="left">왼쪽 · M1</th><th class="right">오른쪽 · M2</th></tr></thead><tbody id="motors"></tbody></table>
+<p class="sub" style="margin-top:10px" id="basis"></p>
+</article>
+<div class="stack">
+<article><div class="row"><h2>K1 전압</h2><span class="push" id="k1"></span></div>
+<div class="metrics"><div><small>J7 전단 · V</small><span id="up" class="big"></span></div><div><small>J8 후단 · V</small><span id="down" class="big"></span></div><div><small>ADC 순번</small><span id="seq" class="big"></span></div></div></article>
+<article><div class="row"><h2>IMU 각속도</h2><small>°/s</small><span class="push" id="imu"></span></div>
+<div class="metrics"><div><small>X</small><span class="big" id="x"></span></div><div><small>Y</small><span class="big" id="y"></span></div><div><small>Z · 회전</small><span class="big" id="z"></span></div></div></article>
+</div>
+<article><div class="row"><h2>센서 추이</h2><select class="push" id="sensor" aria-label="센서 그래프 선택"></select></div><div class="key" id="legend1"></div><canvas id="chart1" class="chart" aria-label="센서 그래프"></canvas></article>
+<article><div class="row"><h2>움직임</h2><select class="push" id="motion" aria-label="움직임 그래프 선택"></select></div><div class="key" id="legend2"></div><canvas id="chart2" class="chart" aria-label="움직임 그래프"></canvas></article>
+</div>
+<div class="timeline"><div class="tools">
+<select hidden id="events" aria-label="명령 번호 변경 시점"><option value="">명령 번호 변경</option></select><button id="play">재생</button><input id="seek" type="range" min="0" step="1" value="0" aria-label="기록 시점">
+<output id="stamp"></output><button id="csv">CSV 저장</button>
+</div><div class="row" style="margin-top:9px"><small id="link"></small><small class="push" id="count"></small></div></div>
+<article id="adcPanel" hidden>
+<div class="row"><h2>ADC 원시 범위</h2><span id="adcState"></span><small class="push" id="adcInfo"></small></div>
+<p class="sub" id="adcCoverage"></p>
+<div class="scroll"><table id="adcTable"><thead><tr><th>입력 · 200스캔</th><th>최솟값</th><th>최댓값</th><th>0 도달</th><th>4095 도달</th></tr></thead><tbody id="adcBody"></tbody></table></div>
+<p class="sub">수치는 ADC 카운트와 도달 횟수야. 전원 차단 시 J7·J8의 0은 정상일 수 있어.</p>
+<details id="adcEvents"><summary class="warn" id="adcCaption"></summary><ol id="adcList"></ol></details>
+</article>
+<footer class="sub">J3·J4 전류 센서 출력은 전압으로 기록해. 전류 변화는 같은 기동의 무전류 기준을 확보한 구간에서만 환산해. J5·J6은 1초 평균으로 추정한 모터 표면 온도야.<br>
+온도 칸에 마우스를 올리면 ADC 평균을 볼 수 있어. 새 평균이 1초 이상 없으면 ‘갱신 지연’으로 표시해.<br>
+그래프의 시간은 STM32 기동 후 경과 초야. 이 화면에서는 로봇을 조작할 수 없어.</footer>
+</main>
+<script>
+"use strict";
+const records=[{"pc_time":"2026-12-28T00:00:00.458+09:00","boot":1,"seq":1,"ms":458,"k1":"PENDING","j7_v":0.011767,"j8_v":0.011767,"j3_v":1.656996,"j4_v":1.656996,"imu":"WAIT","usb_err":0,"issues":0},{"pc_time":"2026-12-28T00:00:00.558+09:00","boot":1,"seq":2,"ms":558,"k1":"BOTH_LOW","j7_v":0.011767,"j8_v":0.011767,"j3_v":1.656996,"j4_v":1.656996,"imu":"WAIT","usb_err":0,"issues":0},{"pc_time":"2026-12-28T00:00:00.658+09:00","boot":1,"seq":3,"ms":658,"k1":"BOTH_LOW","j7_v":0.011767,"j8_v":0.011767,"j3_v":1.656996,"j4_v":1.656996,"imu":"WAIT","usb_err":0,"issues":0},{"pc_time":"2026-12-28T00:00:00.758+09:00","boot":1,"seq":4,"ms":758,"k1":"BOTH_LOW","j7_v":0.011767,"j8_v":0.011767,"j3_v":1.656996,"j4_v":1.656996,"imu":"WAIT","usb_err":0,"issues":0},{"pc_time":"2026-12-28T00:00:00.858+09:00","boot":1,"seq":5,"ms":858,"k1":"BOTH_LOW","j7_v":0.011767,"j8_v":0.011767,"j3_v":1.656996,"j4_v":1.656996,"imu":"WAIT","usb_err":0,"issues":0},{"pc_time":"2026-12-28T00:00:00.958+09:00","boot":1,"seq":6,"ms":958,"k1":"BOTH_LOW","j7_v":0.011767,"j8_v":0.011767,"j3_v":1.656996,"j4_v":1.656996,"imu":"WAIT","usb_err":0,"issues":0},{"pc_time":"2026-12-28T00:00:01.058+09:00","boot":1,"seq":7,"ms":1058,"k1":"BOTH_LOW","j7_v":0.011767,"j8_v":0.011767,"j3_v":1.656996,"j4_v":1.656996,"imu":"WAIT","usb_err":0,"err":0,"irq":0,"waits":0,"lost":0,"issues":0},{"pc_time":"2026-12-28T00:00:01.158+09:00","boot":1,"seq":8,"ms":1158,"k1":"BOTH_LOW","j7_v":0.011767,"j8_v":0.011767,"j3_v":1.656996,"j4_v":1.656996,"imu":"WAIT","usb_err":0,"err":0,"irq":0,"waits":0,"lost":0,"issues":0},{"pc_time":"2026-12-28T00:00:01.258+09:00","boot":1,"seq":9,"ms":1258,"k1":"BOTH_LOW","j7_v":0.011767,"j8_v":0.011767,"j3_v":1.656996,"j4_v":1.656996,"imu":"WAIT","usb_err":0,"err":0,"irq":0,"waits":0,"lost":0,"issues":0},{"pc_time":"2026-12-28T00:00:01.358+09:00","boot":1,"seq":10,"ms":1358,"k1":"BOTH_LOW","j7_v":0.011767,"j8_v":0.011767,"j3_v":1.656996,"j4_v":1.656996,"temp_ms":1358,"j5_counts":2254.5,"j5_status":"ok","j5_c":19.7276,"j6_counts":1845.0,"j6_status":"ok","j6_c":30.3557,"imu":"WAIT","usb_err":0,"err":0,"irq":0,"waits":0,"lost":0,"issues":0}];
+let diagnostics=[{"pc_time":"2026-12-28T00:00:00.458+09:00","line":5,"boot":1,"kind":"summary","seq":1,"ms":458,"half":0,"scans":200,"ndtr_before":1400,"ndtr_after":1400,"dropped":0,"j7_min":2,"j7_max":2,"j7_low":0,"j7_high":0,"vrefint_min":1502,"vrefint_max":1502,"vrefint_low":0,"vrefint_high":0,"j8_min":2,"j8_max":2,"j8_low":0,"j8_high":0,"j3_min":0,"j3_max":4095,"j3_low":1,"j3_high":1,"j4_min":2048,"j4_max":2048,"j4_low":0,"j4_high":0,"j5_min":2050,"j5_max":2050,"j5_low":0,"j5_high":0,"j6_min":2050,"j6_max":2050,"j6_low":0,"j6_high":0,"paired":1},{"pc_time":"2026-12-28T00:00:00.558+09:00","line":10,"boot":1,"kind":"summary","seq":2,"ms":558,"half":1,"scans":200,"ndtr_before":2800,"ndtr_after":2800,"dropped":0,"j7_min":2,"j7_max":2,"j7_low":0,"j7_high":0,"vrefint_min":1502,"vrefint_max":1502,"vrefint_low":0,"vrefint_high":0,"j8_min":2,"j8_max":2,"j8_low":0,"j8_high":0,"j3_min":2048,"j3_max":2048,"j3_low":0,"j3_high":0,"j4_min":2048,"j4_max":2048,"j4_low":0,"j4_high":0,"j5_min":2050,"j5_max":2050,"j5_low":0,"j5_high":0,"j6_min":2050,"j6_max":2050,"j6_low":0,"j6_high":0,"paired":1,"irq_delta_ms":100,"timing":"ok","missing":0,"skipped":0,"unknown":0},{"pc_time":"2026-12-28T00:00:00.658+09:00","line":15,"boot":1,"kind":"summary","seq":3,"ms":658,"half":0,"scans":200,"ndtr_before":1400,"ndtr_after":1400,"dropped":0,"j7_min":2,"j7_max":2,"j7_low":0,"j7_high":0,"vrefint_min":1502,"vrefint_max":1502,"vrefint_low":0,"vrefint_high":0,"j8_min":2,"j8_max":2,"j8_low":0,"j8_high":0,"j3_min":2048,"j3_max":2048,"j3_low":0,"j3_high":0,"j4_min":2048,"j4_max":2048,"j4_low":0,"j4_high":0,"j5_min":4095,"j5_max":4095,"j5_low":0,"j5_high":200,"j6_min":0,"j6_max":0,"j6_low":200,"j6_high":0,"paired":1,"irq_delta_ms":100,"timing":"ok","missing":0,"skipped":0,"unknown":0},{"pc_time":"2026-12-28T00:00:00.758+09:00","line":20,"boot":1,"kind":"summary","seq":4,"ms":758,"half":1,"scans":200,"ndtr_before":2800,"ndtr_after":2800,"dropped":0,"j7_min":2,"j7_max":2,"j7_low":0,"j7_high":0,"vrefint_min":1502,"vrefint_max":1502,"vrefint_low":0,"vrefint_high":0,"j8_min":2,"j8_max":2,"j8_low":0,"j8_high":0,"j3_min":2048,"j3_max":2048,"j3_low":0,"j3_high":0,"j4_min":2048,"j4_max":2048,"j4_low":0,"j4_high":0,"j5_min":2050,"j5_max":2050,"j5_low":0,"j5_high":0,"j6_min":2050,"j6_max":2050,"j6_low":0,"j6_high":0,"paired":1,"irq_delta_ms":100,"timing":"ok","missing":0,"skipped":0,"unknown":0},{"pc_time":"2026-12-28T00:00:00.858+09:00","line":25,"boot":1,"kind":"summary","seq":5,"ms":858,"half":0,"scans":200,"ndtr_before":1400,"ndtr_after":1400,"dropped":0,"j7_min":2,"j7_max":2,"j7_low":0,"j7_high":0,"vrefint_min":1502,"vrefint_max":1502,"vrefint_low":0,"vrefint_high":0,"j8_min":2,"j8_max":2,"j8_low":0,"j8_high":0,"j3_min":2048,"j3_max":2048,"j3_low":0,"j3_high":0,"j4_min":2048,"j4_max":2048,"j4_low":0,"j4_high":0,"j5_min":2050,"j5_max":2050,"j5_low":0,"j5_high":0,"j6_min":2050,"j6_max":2050,"j6_low":0,"j6_high":0,"paired":1,"irq_delta_ms":100,"timing":"ok","missing":0,"skipped":0,"unknown":0},{"pc_time":"2026-12-28T00:00:00.958+09:00","line":30,"boot":1,"kind":"summary","seq":6,"ms":958,"half":1,"scans":200,"ndtr_before":2800,"ndtr_after":2800,"dropped":0,"j7_min":2,"j7_max":2,"j7_low":0,"j7_high":0,"vrefint_min":1502,"vrefint_max":1502,"vrefint_low":0,"vrefint_high":0,"j8_min":2,"j8_max":2,"j8_low":0,"j8_high":0,"j3_min":2048,"j3_max":2048,"j3_low":0,"j3_high":0,"j4_min":2048,"j4_max":2048,"j4_low":0,"j4_high":0,"j5_min":2050,"j5_max":2050,"j5_low":0,"j5_high":0,"j6_min":2050,"j6_max":2050,"j6_low":0,"j6_high":0,"paired":1,"irq_delta_ms":100,"timing":"ok","missing":0,"skipped":0,"unknown":0},{"pc_time":"2026-12-28T00:00:01.058+09:00","line":36,"boot":1,"kind":"summary","seq":7,"ms":1058,"half":0,"scans":200,"ndtr_before":1400,"ndtr_after":1400,"dropped":0,"j7_min":2,"j7_max":2,"j7_low":0,"j7_high":0,"vrefint_min":1502,"vrefint_max":1502,"vrefint_low":0,"vrefint_high":0,"j8_min":2,"j8_max":2,"j8_low":0,"j8_high":0,"j3_min":2048,"j3_max":2048,"j3_low":0,"j3_high":0,"j4_min":2048,"j4_max":2048,"j4_low":0,"j4_high":0,"j5_min":2050,"j5_max":2050,"j5_low":0,"j5_high":0,"j6_min":2050,"j6_max":2050,"j6_low":0,"j6_high":0,"paired":1,"irq_delta_ms":100,"timing":"ok","missing":0,"skipped":0,"unknown":0},{"pc_time":"2026-12-28T00:00:01.158+09:00","line":41,"boot":1,"kind":"summary","seq":8,"ms":1158,"half":1,"scans":200,"ndtr_before":2800,"ndtr_after":2800,"dropped":0,"j7_min":2,"j7_max":2,"j7_low":0,"j7_high":0,"vrefint_min":1502,"vrefint_max":1502,"vrefint_low":0,"vrefint_high":0,"j8_min":2,"j8_max":2,"j8_low":0,"j8_high":0,"j3_min":2048,"j3_max":2048,"j3_low":0,"j3_high":0,"j4_min":2048,"j4_max":2048,"j4_low":0,"j4_high":0,"j5_min":2050,"j5_max":2050,"j5_low":0,"j5_high":0,"j6_min":2050,"j6_max":2050,"j6_low":0,"j6_high":0,"paired":1,"irq_delta_ms":100,"timing":"ok","missing":0,"skipped":0,"unknown":0},{"pc_time":"2026-12-28T00:00:01.258+09:00","line":46,"boot":1,"kind":"summary","seq":9,"ms":1258,"half":0,"scans":200,"ndtr_before":1400,"ndtr_after":1400,"dropped":0,"j7_min":2,"j7_max":2,"j7_low":0,"j7_high":0,"vrefint_min":1502,"vrefint_max":1502,"vrefint_low":0,"vrefint_high":0,"j8_min":2,"j8_max":2,"j8_low":0,"j8_high":0,"j3_min":2048,"j3_max":2048,"j3_low":0,"j3_high":0,"j4_min":2048,"j4_max":2048,"j4_low":0,"j4_high":0,"j5_min":2050,"j5_max":2050,"j5_low":0,"j5_high":0,"j6_min":2050,"j6_max":2050,"j6_low":0,"j6_high":0,"paired":1,"irq_delta_ms":100,"timing":"ok","missing":0,"skipped":0,"unknown":0},{"pc_time":"2026-12-28T00:00:01.358+09:00","line":52,"boot":1,"kind":"summary","seq":10,"ms":1358,"half":1,"scans":200,"ndtr_before":2800,"ndtr_after":2800,"dropped":0,"j7_min":2,"j7_max":2,"j7_low":0,"j7_high":0,"vrefint_min":1502,"vrefint_max":1502,"vrefint_low":0,"vrefint_high":0,"j8_min":2,"j8_max":2,"j8_low":0,"j8_high":0,"j3_min":2048,"j3_max":2048,"j3_low":0,"j3_high":0,"j4_min":2048,"j4_max":2048,"j4_low":0,"j4_high":0,"j5_min":2050,"j5_max":2050,"j5_low":0,"j5_high":0,"j6_min":2050,"j6_max":2050,"j6_low":0,"j6_high":0,"paired":1,"irq_delta_ms":100,"timing":"ok","missing":0,"skipped":0,"unknown":0}];
+const columns=["pc_time", "boot", "seq", "ms", "k1", "j7_v", "j8_v", "j3_v", "j4_v", "zero3_v", "zero4_v", "j3_delta_a", "j4_delta_a", "temp_ms", "j5_c", "j6_c", "imu", "gyro_ms", "gyro_seq", "gyro_age_ms", "x_dps", "y_dps", "z_dps", "esp_boot", "pair", "mode", "drive", "state", "reason", "tel_ms", "tel_age_ms", "left_pwm_permille", "right_pwm_permille", "left_cps", "right_cps", "left_count", "right_count", "last_seq", "drop", "err", "irq", "waits", "lost", "usb_err", "issues", "air_base", "air_tag", "air_phase", "air_on", "air_off", "air_end", "air_reason", "air_pub", "air_dma", "air_ndtr", "air_sync", "air_valid", "air_sample", "air_prev", "air_count", "air_cps", "air_back", "air_bprev", "air_bcps", "air_delta", "j5_status", "j6_status", "j5_counts", "j6_counts"];
+const $=id=>document.getElementById(id), put=(id,t)=>$(id).textContent=t, fmt=(v,n=0)=>Number.isFinite(v)?v.toFixed(n):"—";
+const replay=Array.isArray(records), palette=["#057b9a","#d16a23","#7651ae"];
+let data=records||[], i=0, online=false, status="연결 대기", lastReceived=0, play=null;
+const views={
+ "센서 출력 · V":[["j3_v","왼쪽 J3"],["j4_v","오른쪽 J4"]],
+ "전류 변화 · A":[["j3_delta_a","왼쪽 J3"],["j4_delta_a","오른쪽 J4"]],
+ "표면 온도 · °C":[["j5_c","왼쪽 J5"],["j6_c","오른쪽 J6"]],
+ "전단·후단 · V":[["j7_v","전단 J7"],["j8_v","후단 J8"]],
+ "각속도 · °/s":[["x_dps","X"],["y_dps","Y"],["z_dps","Z"]],
+ "엔코더 · CPS":[["left_cps","왼쪽"],["right_cps","오른쪽"]],
+ "출력 · ‰":[["left_pwm_permille","왼쪽"],["right_pwm_permille","오른쪽"]]
+};
+for(const [n,v] of Object.keys(views).entries())$(n<4?"sensor":"motion").add(new Option(v,v));
+function badge(id,text,cls="quiet"){put(id,text);$(id).classList.remove("ok","quiet","warn");$(id).classList.add(cls)}
+function graph(canvas,legend,choice){
+ const keys=views[choice], c=$(canvas), w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;
+ c.width=w*d;c.height=h*d;
+ const ctx=c.getContext("2d");ctx.scale(d,d);ctx.font="11px monospace";
+ const colors=keys.map((_,n)=>palette[n]);
+ $(legend).replaceChildren(...keys.map(([k,name],n)=>{let s=document.createElement("span");s.style.color=colors[n];s.textContent=name;return s}));
+ if(!data.length||(!replay&&!online))return;
+ const group=data[i].boot, points=data.filter(r=>r.boot===group), values=points.flatMap(r=>keys.map(([k])=>r[k])).filter(Number.isFinite);
+ if(!values.length){ctx.fillStyle="#637986";ctx.fillText("표시할 기록이 없어",30,76);return}
+ const t0=points[0].ms, seconds=r=>((r.ms-t0)>>>0)/1000, span=seconds(points.at(-1))||.1;
+ const low=Math.min(...values), high=Math.max(...values);
+ const pad=Math.max((high-low)*.12,choice.endsWith(" V") ? .0005 : choice.startsWith("센서")||choice.startsWith("전류") ? .001 : .1);
+ const x=r=>68+(w-82)*seconds(r)/span,y=v=>10+(h-37)*(high+pad-v)/(high-low+2*pad);
+ const digits=(high-low)<.01?4:(high-low)<1?3:1;
+ for(let j=0;j<=4;j++){
+  const v=low-pad+(high-low+2*pad)*j/4,at=y(v);
+  ctx.fillStyle="#5f7687";ctx.textAlign="right";ctx.fillText(fmt(v,digits),61,at+4);
+  ctx.strokeStyle="#e1ebef";ctx.beginPath();ctx.moveTo(68,at);ctx.lineTo(w-14,at);ctx.stroke();
+  ctx.textAlign="center";ctx.fillText((t0/1000+span*j/4).toFixed(1),68+(w-82)*j/4,h-7)
+ }
+ keys.forEach(([k],n)=>{
+  ctx.strokeStyle=ctx.fillStyle=colors[n];ctx.lineWidth=1.65;ctx.beginPath();let prev;
+  for(const r of points){
+   if(!Number.isFinite(r[k]))continue;
+   const gap=prev?((r.ms-prev.ms)>>>0):Infinity;
+   if(gap>(k.endsWith("_c")?1000:100))ctx.moveTo(x(r),y(r[k]));else ctx.lineTo(x(r),y(r[k]));
+   if(k.endsWith("_c"))ctx.fillRect(x(r)-1.5,y(r[k])-1.5,3,3);
+   prev=r
+  }
+  ctx.stroke()
+ });
+ ctx.setLineDash([4,3]);ctx.lineWidth=1;ctx.strokeStyle="#263e4e";ctx.beginPath();ctx.moveTo(x(data[i]),5);ctx.lineTo(x(data[i]),h-24);ctx.stroke();
+ if(replay)c.onclick=e=>{const f=Math.max(0,Math.min(1,(e.offsetX-68)/(w-82)));jump(data.indexOf(points.find(r=>seconds(r)>=f*span)||points.at(-1)))}
+}
+// Stop at the newest complete window, including a window with a failed conversion.
+function temperatureRow(r,extra){
+ const line=document.createElement("tr");
+ line.append(document.createElement("th"));line.firstChild.textContent="J5 / J6 · °C";
+ let sample, delayed=false;
+ if(Number.isFinite(r.ms))for(let p=i;p>=0&&data[p].boot===r.boot;p--){
+  const row=data[p];
+  if(((r.ms-row.ms)>>>0)+extra>=1000){delayed=true;break}
+  if(row.temp_ms!==undefined){sample=row;break}
+ }
+ for(const key of ["j5","j6"]){
+  const cell=line.insertCell();
+  if(!sample){
+   cell.textContent=delayed?"갱신 지연":Number.isFinite(r.ms)?"수신 대기":"—";
+   cell.className=delayed?"warn":"quiet";
+   continue
+  }
+  const state=sample[key+"_status"], counts=sample[key+"_counts"];
+  if(Number.isFinite(counts))cell.title=key.toUpperCase()+" · ADC 평균 "+fmt(counts,2)+" 카운트";
+  if(Number.isFinite(sample[key+"_c"])&&(!state||state==="ok")){
+   cell.textContent=fmt(sample[key+"_c"],2);
+  }else{
+   cell.textContent=state==="outside_rt_table"?"환산 범위 밖":state==="adc_rail"?"ADC 한계":"값 없음";
+   cell.className="warn"
+  }
+ }
+ return line
+}
+const adcPins={j3:"J3 왼쪽 전류",j4:"J4 오른쪽 전류",j5:"J5 왼쪽 온도",j6:"J6 오른쪽 온도",j7:"J7 전단",j8:"J8 후단",vrefint:"VREFINT"};
+const adcKey=r=>[r.boot,r.seq,r.ms].join("/");
+const byBlock=new Map(diagnostics.filter(e=>e.paired).map(e=>[adcKey(e),e]));
+function adcNotes(){
+ if(replay&&diagnostics.length){
+  const paired=data.filter(r=>byBlock.has(adcKey(r))).length;
+  put("adcCoverage","전체 평균 "+data.length+"건 중 진단과 연결 "+paired+"건 · 대응 진단 없음 "+(data.length-paired)+"건")
+ }
+ const notes=[];
+ for(const e of diagnostics){
+  const parts=[];
+  if(e.kind==="fault"){
+   parts.push("수집 중단 · "+e.reason);
+   if(e.ovr)parts.push("ADC 오버런");
+   if(e.dma_off)parts.push("DMA 꺼짐");
+   if(e.flags&4)parts.push("하드웨어 상태 미확인")
+  }else if(e.kind==="invalid")parts.push("진단 무효 · "+e.reason);
+  else{
+   if(!e.paired)parts.push("대응 평균 미확인");
+   if(e.missing)parts.push("순번 누락 "+e.missing+" · 미송신 "+e.skipped+" · 원인 미확인 "+e.unknown);
+   if(e.timing==="check")parts.push("IRQ 간격 확인 "+e.irq_delta_ms+" ms");
+   for(const p of Object.keys(adcPins)){
+    if(e[p+"_high"]||(!["j7","j8"].includes(p)&&e[p+"_low"]))parts.push(p.toUpperCase()+" 끝 코드 도달")
+   }
+  }
+  if(parts.length){
+   const li=document.createElement("li");
+   li.textContent="기동 "+e.boot+" · USB "+e.line+"행"+(e.seq==null?"":" · #"+e.seq)+" · "+parts.join(" · ");
+   notes.push(li)
+  }
+ }
+ $("adcEvents").hidden=!notes.length;
+ put("adcCaption",(replay?"전체 기록":"최근 진단 32행")+" 중 확인할 행 "+notes.length+"건");
+ $("adcList").replaceChildren(...notes.reverse())
+}
+function adcPanel(r){
+ $("adcPanel").hidden=!diagnostics.length;
+ if(!diagnostics.length)return;
+ const last=diagnostics.at(-1);
+ let a=replay?byBlock.get(adcKey(r)):last;
+ if(!replay&&(!online||!a.paired||a.boot!==r.boot||((r.ms-a.ms)>>>0)>100||((r.seq-a.seq)>>>0)>1))a=null;
+ const msg=last.kind==="fault"?"수집 중단 · "+last.reason:last.kind==="invalid"?"진단 무효 · "+last.reason:"";
+ const state=a?"순번 "+a.seq+" · "+fmt(a.ms/1000,3)+" s":replay?"이 시점의 진단 없음":"진단 대기";
+ badge("adcState",state+(msg?"　/　"+(replay?"마지막 기록 · ":"")+msg:""),msg?"warn":a?"ok":"quiet");
+ put("adcInfo",a?"DMA 절반 "+a.half+" · NDTR "+a.ndtr_before+" → "+a.ndtr_after+" · 미송신 누계 "+a.dropped:"");
+ $("adcTable").hidden=!a;
+ $("adcBody").replaceChildren();
+ if(!a)return;
+ for(const [p,name] of Object.entries(adcPins)){
+  const tr=$("adcBody").insertRow();
+  tr.append(document.createElement("th"));tr.firstChild.textContent=name;
+  for(const code of ["min","max","low","high"]){
+   const cell=tr.insertCell(),value=a[p+"_"+code];cell.textContent=value;
+   if(value&&(code==="high"||code==="low"&&p!=="j7"&&p!=="j8"))cell.className="warn"
+  }
+ }
+}
+function paint(){
+ const r=(replay||online)&&data[i]||{}, ok=Number.isFinite(r.ms);
+ adcPanel(r);
+ const extra=replay?0:Math.max(0,performance.now()-lastReceived);
+ const net=Number.isFinite(r.tel_ms)&&r.tel_age_ms+extra<500;
+ const problems=[];
+ put("clock",ok?r.pc_time.slice(0,23).replace("T"," "):"");
+ badge("usb",replay?"USB · 저장 기록":online?"USB · 수신 중":status,ok?"ok":"warn");
+ badge("wifi",net?"Wi-Fi · 상태 수신":"Wi-Fi · 값 없음",net?"ok":"quiet");
+ // Board identity and the MCU stop latch are independent. Neither grants a trial.
+ const restart=net&&r.pair==="RESTART",air=net&&r.mode==="AIR048";
+ badge("pair",restart?"ESP32 · STM32 재기동 감지 (RESTART)":"보드 대조　"+(net?r.pair:"—"),restart?"warn":"quiet");
+ const stopText=!net?"S0 · 미확인":
+  r.reason==="ESTOP_ACTIVE"?"S0 잠금 신호 (ESTOP_ACTIVE)":
+  r.reason==="ESTOP_LATCHED"?"S0 해제 후 STM32 잠금 유지 (ESTOP_LATCHED)":
+  air&&r.state==="DISARMED"?"STM32 대기 (DISARMED)":
+  air?"STM32 · "+r.state+" / "+r.reason:"S0 잠금 미확인";
+ badge("stop",stopText,net&&r.reason!=="ESTOP_ACTIVE"&&r.state!=="DISARMED"?"warn":"quiet");
+ if(air&&(restart||r.state==="FAULT"))problems.push("구동 차단 · "+[restart?"보드 재기동 감지":"",r.state==="FAULT"?r.reason:""].filter(Boolean).join(" · "));
+ if(ok&&r.air_reason)badge("drive","STM 종료 · "+r.air_reason,r.air_reason==="done"?"quiet":"warn");
+ else if(net&&r.mode==="AIR048")badge("drive","공중 전용 · "+(r.left_pwm_permille||r.right_pwm_permille?"PWM 출력 중":"PWM 0"),"warn");
+ else badge("drive",!net?"구동 상태 미확인":r.drive===false?"구동 차단":r.drive===true?"구동 허용 보고":"구동 상태 미확인",net&&r.drive===false?"ok":"warn");
+ const key={BOTH_LOW:"전단·후단 저전압",J7_ONLY:"전단만 높음",BOTH_HIGH:"전단·후단 높음",PENDING:"판정 중"};
+ put("k1",key[r.k1]||r.k1||"—");put("up",fmt(r.j7_v,4));put("down",fmt(r.j8_v,4));put("seq",r.seq??"—");
+ badge("imu",(r.imu??"—")+"　#"+(r.gyro_seq??"—")+(r.gyro_age_ms===undefined?"":" · "+r.gyro_age_ms+" ms 전"),Number.isFinite(r.gyro_seq)?"ok":"quiet");
+ for(const axis of "xyz")put(axis,fmt(r[axis+"_dps"],3));
+ put("tel",net?"통신 표본 경과 약 "+Math.round(r.tel_age_ms+extra)+" ms":"ESP32 표본 없음");
+ const m=net?r:{};
+ const fields=[["속도 · CPS",m.left_cps,m.right_cps,0],["PWM · ‰",m.left_pwm_permille,m.right_pwm_permille,0],
+  ["누적 카운트",m.left_count,m.right_count],["J3 / J4 · V",r.j3_v,r.j4_v,5],
+  ["전류 변화 · A",m.j3_delta_a,m.j4_delta_a,4]];
+ $("motors").replaceChildren(...fields.map(([name,a,b,n])=>{
+  const line=document.createElement("tr");line.append(document.createElement("th"));line.firstChild.textContent=name;
+  for(const v of [a,b])line.insertCell().textContent=n===undefined?v??"—":fmt(v,n);return line
+ }),temperatureRow(r,extra));
+ put("basis",m.zero3_v?"무전류 기준　"+fmt(r.zero3_v,6)+" / "+fmt(r.zero4_v,6)+" V":"무전류 기준 미적용 · 센서 출력만 표시");
+ if(r.issues)problems.push("기록 불일치 누계 "+r.issues+"건");
+ if(r.lost||r.usb_err||r.drop)problems.push("누락 또는 전송 오류 감지");
+ if(ok&&r.imu!=="WAIT"&&r.gyro_ms===undefined)problems.push("자이로 갱신 확인 필요");
+ if(!replay&&!online&&data.length)problems.push(status+" · 최근 측정값을 숨겼어");
+ if(net&&(r.left_pwm_permille||r.right_pwm_permille||r.left_cps||r.right_cps))problems.push("출력 또는 속도 감지");
+ $("notice").hidden=!problems.length;put("notice",problems.join("　·　"));
+ const adc=ok&&r.air_sync!==undefined?"　/　종료 시 ADC 반영 "+r.air_pub+" · DMA 완료 "+r.air_dma+" · NDTR "+r.air_ndtr+" · 갱신 확인 "+r.air_sync+"회":"";
+ let enc="";
+ if(ok&&r.air_valid!==undefined){
+   enc=r.air_valid?"　/　종료 표본 "+r.air_sample+"ms · "+r.air_prev+" → "+r.air_count+" (Δ "+r.air_delta+") · "+r.air_cps+" CPS":"　/　종료 표본 무효";
+   if(r.air_back)enc+="　/　PWM 종료 +"+r.air_back+"ms · "+r.air_bprev+"에서 1 감소 허용 · "+r.air_bcps+" CPS";
+ }
+ put("link","UART 누계 "+(r.err??"—")+"　/　USB 오류 "+(r.usb_err??"—")+"　/　대기열 누락 "+(r.lost??"—")+"　/　마지막 명령 번호 "+(m.last_seq??"—")+adc+enc);
+ put("count",replay?"기동 구간 "+(r.boot??"—")+"　·　"+(data.length?i+1:0)+" / "+data.length+" 표본":"최근 "+data.length+" 표본");
+ put("stamp",ok?fmt(r.ms/1000,3)+" s":"—");
+ $("seek").max=Math.max(0,data.length-1);$("seek").value=i;$("csv").disabled=!data.length;
+ graph("chart1","legend1",$("sensor").value);graph("chart2","legend2",$("motion").value)
+}
+function pause(){clearInterval(play);play=null;put("play","재생")}
+function jump(at){pause();i=at;paint()}
+$("seek").oninput=e=>jump(+e.target.value);
+$("sensor").onchange=$("motion").onchange=paint;
+$("play").onclick=()=>{if(play)return pause();if(i>=data.length-1)i=0;
+ play=setInterval(()=>{if(i>=data.length-1)return pause();i++;paint()},100)};
+$("csv").onclick=()=>{
+ const cols=columns.length?columns:[...new Set(data.flatMap(Object.keys))],blob=new Blob(["\ufeff",cols.join(","),"\r\n",
+ data.map(r=>cols.map(k=>r[k]??"").join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="sensor-c46.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+};
+window.addEventListener("resize",paint);
+if(replay){
+ adcNotes();
+ put("mode",diagnostics.length?"모의 입력 · C-76":"저장 기록 · C-73");
+ let prev;
+ data.forEach((r,n)=>{
+  if(r.last_seq===undefined)return;
+  if(prev&&prev.boot===r.boot&&prev.esp_boot===r.esp_boot&&prev.last_seq!==r.last_seq){
+   $("events").add(new Option(r.pc_time.slice(11,23)+" · "+r.last_seq,n));
+   $("events").hidden=false
+  }
+  prev=r
+ });
+ $("events").onchange=e=>{if(e.target.value)jump(+e.target.value);e.target.selectedIndex=0};
+ i=data.findLastIndex(r=>r.boot===data.at(-1).boot&&r.tel_age_ms<200&&r.gyro_ms!==undefined);
+ if(i<0)i=Math.max(0,data.length-1);
+ if(!data.length)$("seek").disabled=$("play").disabled=true;
+ paint()
+}else{
+ put("mode","실시간 · C-73");$("seek").hidden=$("play").hidden=true;put("csv","최근 구간 CSV");paint();
+ async function update(){
+  try{
+   const before=performance.now();
+   const res=await fetch("/data",{cache:"no-store",signal:AbortSignal.timeout(750)});
+   if(!res.ok)throw Error();
+   const view=await res.json();data=view.rows;i=Math.max(0,data.length-1);
+   diagnostics=view.adc||[];adcNotes();
+   put("mode",diagnostics.length?"실시간 · C-76":"실시간 · C-73");
+   online=view.phase==="USB"&&view.age!==null&&view.age<500;
+   lastReceived=before-(view.age??0);
+   status=view.phase==="END"?"기록 종료":view.phase==="WAIT"?"ST-LINK 연결 대기":"USB 표본 지연";
+  }catch{online=false;status="기록기 연결 끊김"}
+  paint();setTimeout(update,220)
+ }
+ setInterval(()=>{if(online&&performance.now()-lastReceived>=500){online=false;status="USB 표본 지연";paint()}},80);
+ update()
+}
+</script>
+<script>
+ $("demo").after($("adcPanel"));
+ $("adcPanel").style.marginBottom="14px";
+ jump(0)
+</script>
+</html>
