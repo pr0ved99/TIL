@@ -1,5 +1,9 @@
 # 진행 기록
 
+## 12/27 저녁 · [C-71 전류 비교](../../assets/logs/pcb_design/2026-12-22_first_board/current_c71/README.md)
+
+[당일 기록](2026-12-27_progress.md) · 구동 직전 대비 평균 전류 변화는 구동 쪽 +210~237 mA, 반대쪽 절댓값 3 mA 이내였다. 고정 영점은 적용하지 않았다. 다음은 C-72 온도 자료 검토다.
+
 ## 12/27 마감 · [검증 67](../verification/67_RevA3_C69_2026-12-27_ko.md)
 
 [12/26 · 전원선 복원과 엔코더 교환](2026-12-26_progress.md) · [12/27 · 정지 판정과 첫 선택 확인](2026-12-27_progress.md) · [다음 작업](../handoff/NEXT_SESSION_START_PROMPT.md). 아래 회차의 다음 작업은 각 기록 당시 기준이다.
