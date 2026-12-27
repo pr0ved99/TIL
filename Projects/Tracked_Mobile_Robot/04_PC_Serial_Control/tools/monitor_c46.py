@@ -30,7 +30,8 @@ COLUMNS = ("pc_time boot seq ms k1 j7_v j8_v j3_v j4_v zero3_v zero4_v j3_delta_
            "esp_boot pair mode drive state reason tel_ms tel_age_ms left_pwm_permille right_pwm_permille "
            "left_cps right_cps left_count right_count last_seq drop err irq waits lost usb_err issues "
            "air_base air_tag air_phase air_on air_off air_end air_reason air_pub air_dma air_ndtr air_sync "
-           "air_valid air_sample air_prev air_count air_cps air_back air_bprev air_bcps air_delta").split()
+           "air_valid air_sample air_prev air_count air_cps air_back air_bprev air_bcps air_delta "
+           "j5_status j6_status j5_counts j6_counts").split()
 
 
 def elapsed(now, old):
@@ -44,6 +45,23 @@ def require(ok, name):
 
 def pc_ms(stamp):
     return round(datetime.fromisoformat(stamp).timestamp() * 1000)
+
+
+def add_temperatures(row, means):
+    """Keep both ADC means even when only one (or neither) converts to °C."""
+    row["temp_ms"] = row["ms"]
+    for channel, raw in zip(("j5", "j6"), means, strict=True):
+        counts = raw / 100
+        row[channel + "_counts"] = counts
+        if raw in (0, 409500):
+            row[channel + "_status"] = "adc_rail"
+            continue
+        celsius = ntc_temperature(counts, 10000, TABLE)
+        if celsius is None:
+            row[channel + "_status"] = "outside_rt_table"
+        else:
+            row[channel + "_status"] = "ok"
+            row[channel + "_c"] = round(celsius, 4)
 
 
 class Monitor:
@@ -168,11 +186,10 @@ class Monitor:
             elif tag == b"TEMP_AVG":
                 m = TEMP.fullmatch(raw)
                 require(self.pending and m and not self.temp, "TEMP_AVG")
-                seq, ms, l, r = map(int, m.groups())
+                seq, ms, left, right = map(int, m.groups())
                 require((seq, ms) == (self.pending["seq"], self.pending["board_ms"]), "TEMP key")
-                require(0 < l < 409500 and 0 < r < 409500, "TEMP rail")
-                self.temp = tuple(ntc_temperature(c/100, 10000, TABLE) for c in (l, r))
-                require(None not in self.temp, "TEMP range")
+                require(max(left, right) <= 409500, "TEMP ADC range")
+                self.temp = left, right
             elif tag == b"K1":
                 return self.block(at, raw)
             elif tag == b"IMU_GYRO" and raw != b"IMU_GYRO,TX_OK\r\n":
@@ -234,7 +251,7 @@ class Monitor:
         self.windows += 1
         if self.temp:
             if self.windows == 10:
-                row.update(temp_ms=ms, j5_c=round(self.temp[0], 4), j6_c=round(self.temp[1], 4))
+                add_temperatures(row, self.temp)
             elif not self.partial or seq == self.windows:
                 self.fail("short temperature window")
             self.partial, self.windows = False, 0
@@ -314,7 +331,8 @@ def replay(folder, isolated=False):
 
 def page(data=None):
     text = json.dumps(data, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
-    return TEMPLATE.read_text(encoding="utf-8").replace("/*RECORDS*/null", text)
+    template = TEMPLATE.read_text(encoding="utf-8").replace("/*COLUMNS*/[]", json.dumps(COLUMNS))
+    return template.replace("/*RECORDS*/null", text)
 
 
 def save(rows, prefix, gyro_records):

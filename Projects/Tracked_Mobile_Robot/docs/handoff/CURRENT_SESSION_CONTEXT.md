@@ -1,5 +1,11 @@
 # Current Session Context
 
+## 12/28 · [C-73 PC 모니터](../../04_PC_Serial_Control/docs/07_C46_Sensor_Monitor_ko.md)
+
+[모의 재생](../../assets/logs/pcb_design/2026-12-22_first_board/monitor_c73/simulation.html)에서 J5·J6가 각각 환산 범위를 벗어나거나 ADC 한계에 도달해도 같은 시점의 정상 값이 유지된다. PC 검사 131건과 [과거 기록 대조](../progress/2026-12-28_progress.md)를 마쳤다. 보드 설치 기준 C-67과 배선은 그대로다.
+
+다음 후보는 C-74다. 기존 USB 기록에서 여섯 입력의 수집률·누락·포화와 정지 중 잡음을 비교해 실측이 더 필요한 항목을 추린다. 아래 기록의 다음 작업은 당시 기준이다.
+
 ## 12/28 · [C-72 온도 환산 검토](../../assets/logs/pcb_design/2026-12-22_first_board/temperature_c72/README.md)
 
 9.94 kΩ 한 점 보정은 독립점에서 개선되지 않아 명목식을 유지했다. C-34 온도계 대조는 시각·위치가 달랐다. 실물 정확도와 열 보호 기준은 미확인이다. 보드와 PC 모니터는 변경하지 않았다.

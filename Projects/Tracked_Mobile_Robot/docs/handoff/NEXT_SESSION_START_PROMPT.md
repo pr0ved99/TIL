@@ -1,10 +1,10 @@
 # 다음 세션 시작 프롬프트
 
-## 12/28 · C-72 온도 검토 후 재개
+## 12/28 · C-73 PC 모니터 수정 후 재개
 
 [현재 상태](CURRENT_SESSION_CONTEXT.md) → [검증 67](../verification/67_RevA3_C69_2026-12-27_ko.md) → [일자별 계획](../plans/2026-11-27_TMR_Daily_Plan_ko.md)을 읽고 시작한다. C-67 설치 후 C-68 오른쪽과 C-69 왼쪽을 공중에서 따로 시험했다. 두 번 모두 선택한 쪽만 9%로 전진했고 정지 확인과 사용자 관찰이 일치했다. 오른쪽은 STM32 5초 출력을 확인했고 왼쪽은 구동 중 USB 원본이 없다.
 
-1. [C-72 온도 환산 검토](../../assets/logs/pcb_design/2026-12-22_first_board/temperature_c72/README.md)까지 마쳤다. 다음은 C-73 PC 모니터다. 한쪽 온도가 표 밖일 때 같은 시점의 반대쪽 온도와 전압·전류를 보존하고, 무효값과 오래된 표본을 구분한다. [재현 코드](../../assets/logs/pcb_design/2026-12-22_first_board/temperature_c72/replay_monitor.py)와 [판독기](../../04_PC_Serial_Control/tools/monitor_c46.py#L168-L175)부터 본다. 손상된 프레임과 순번·시각 불일치 거부는 유지한다.
+1. [C-73 PC 모니터](../../04_PC_Serial_Control/docs/07_C46_Sensor_Monitor_ko.md)까지 마쳤다. 다음 후보는 C-74다. 기존 USB 기록에서 여섯 입력의 수집률·누락·포화와 정지 중 잡음을 비교해 실측이 더 필요한 항목을 추린다. [C-71](../../assets/logs/pcb_design/2026-12-22_first_board/current_c71/README.md)과 [C-72](../../assets/logs/pcb_design/2026-12-22_first_board/temperature_c72/README.md)의 기준 구간을 활용한다. J3·J4 및 J7·J8은 100 ms, J5·J6은 1초 주기로 구분한다.
 2. 미기동이 재발하면 같은 기동의 JSON `start67`에서 `sent`·`tx`·`check`·`why`와 USB 최초 중단 사유를 대조한다. C-68과 C-69만으로 해결 여부를 단정하거나 단측 시험을 반복하지 않는다.
 3. MDD10A B+선은 와고에 체결돼 있다. C-60에서 엔코더 플러그를 교환한 뒤 왼쪽은 M1·J3·TIM3, 오른쪽은 M2·J4·TIM5로 확인했다. 두 보드의 설치 기준은 C-67 `39e3a544`다. 브라우저 제목은 C-48이다. 설치 당시 양쪽에 `TMR_AIR48_ENABLED=1`을 적용했다. ESP32 임시 CMake 정의는 제거했고 STM32 로컬 Debug 설정에는 남아 있다. 간헐적 미기동의 원인, 양쪽 동시 구동·후진과 지면 제동은 미확인이다. 과전류·과열 자동 차단은 없다.
 

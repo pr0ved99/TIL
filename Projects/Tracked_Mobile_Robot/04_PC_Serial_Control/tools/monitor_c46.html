@@ -18,6 +18,7 @@ article .row{margin-bottom:11px}.stack{display:grid;gap:14px}.metrics{display:fl
 .metrics>div{flex:1}.metrics small{display:block}.metrics .big{font-size:clamp(18px,2.05vw,28px);font-weight:600}
 table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}td,th{padding:6px 0;border-bottom:1px solid #e9eff1}
 td{font-size:16px}th{font-weight:500;color:#486275;font-size:13px}th:first-child{text-align:left}
+td.warn,td.quiet{font:600 13px/1.5 "Noto Sans CJK KR",sans-serif;letter-spacing:-.03em}
 tr:last-child>*{border-bottom:none}tfoot{margin-top:6px}.left{color:#006c86}.right{color:#af500b}
 .key{font-size:12px;gap:14px;padding:5px 0}.key span:before{content:"";display:inline-block;width:12px;height:3px;background:currentColor;vertical-align:middle;margin-right:5px}
 .chart{height:176px;width:100%;display:block;touch-action:pan-y}select,button{font:inherit;color:inherit;border-radius:6px;border:1px solid #cbdbe3;padding:5px 10px;background:white}
@@ -28,7 +29,7 @@ nav span{padding:7px 10px;font-size:12px}.tools{gap:8px}.metrics .big{font-size:
 </style>
 <header><div>
 <svg width="38" height="34" viewBox="0 0 38 34" aria-hidden="true"><g stroke="#56d8c3" stroke-width="2.3" fill="none"><rect x="2" y="3" width="9" height="28" rx="4"/><rect x="27" y="3" width="9" height="28" rx="4"/><path d="M1 17h12l4-8 4 16 4-8h12"/></g></svg>
-<h1>궤도 로봇 센서 모니터</h1><small>C-46　/　RevA.3　·　읽기 전용</small>
+<h1>궤도 로봇 센서 모니터</h1><small>RevA.3　·　읽기 전용</small>
 <span class="mode push" id="mode"></span><output id="clock"></output>
 </div></header>
 <main>
@@ -53,11 +54,13 @@ nav span{padding:7px 10px;font-size:12px}.tools{gap:8px}.metrics .big{font-size:
 <output id="stamp"></output><button id="csv">CSV 저장</button>
 </div><div class="row" style="margin-top:9px"><small id="link"></small><small class="push" id="count"></small></div></div>
 <footer class="sub">J3·J4 전류 센서 출력은 전압으로 기록해. 전류 변화는 같은 기동의 무전류 기준을 확보한 구간에서만 환산해. J5·J6은 1초 평균으로 추정한 모터 표면 온도야.<br>
-그래프의 시간은 STM32 기동 후 경과 초야. 신호가 없거나 오래된 칸은 — 로 표시해. 이 화면에서는 로봇을 조작할 수 없어.</footer>
+온도 칸에 마우스를 올리면 ADC 평균을 볼 수 있어. 새 평균이 1초 이상 없으면 ‘갱신 지연’으로 표시해.<br>
+그래프의 시간은 STM32 기동 후 경과 초야. 이 화면에서는 로봇을 조작할 수 없어.</footer>
 </main>
 <script>
 "use strict";
 const records=/*RECORDS*/null;
+const columns=/*COLUMNS*/[];
 const $=id=>document.getElementById(id), put=(id,t)=>$(id).textContent=t, fmt=(v,n=0)=>Number.isFinite(v)?v.toFixed(n):"—";
 const replay=Array.isArray(records), palette=["#057b9a","#d16a23","#7651ae"];
 let data=records||[], i=0, online=false, status="연결 대기", lastReceived=0, play=null;
@@ -93,17 +96,46 @@ function graph(canvas,legend,choice){
   ctx.textAlign="center";ctx.fillText((t0/1000+span*j/4).toFixed(1),68+(w-82)*j/4,h-7)
  }
  keys.forEach(([k],n)=>{
-  ctx.strokeStyle=colors[n];ctx.lineWidth=1.65;ctx.beginPath();let prev;
+  ctx.strokeStyle=ctx.fillStyle=colors[n];ctx.lineWidth=1.65;ctx.beginPath();let prev;
   for(const r of points){
    if(!Number.isFinite(r[k]))continue;
    const gap=prev?((r.ms-prev.ms)>>>0):Infinity;
    if(gap>(k.endsWith("_c")?1000:100))ctx.moveTo(x(r),y(r[k]));else ctx.lineTo(x(r),y(r[k]));
+   if(k.endsWith("_c"))ctx.fillRect(x(r)-1.5,y(r[k])-1.5,3,3);
    prev=r
   }
   ctx.stroke()
  });
  ctx.setLineDash([4,3]);ctx.lineWidth=1;ctx.strokeStyle="#263e4e";ctx.beginPath();ctx.moveTo(x(data[i]),5);ctx.lineTo(x(data[i]),h-24);ctx.stroke();
  if(replay)c.onclick=e=>{const f=Math.max(0,Math.min(1,(e.offsetX-68)/(w-82)));jump(data.indexOf(points.find(r=>seconds(r)>=f*span)||points.at(-1)))}
+}
+// Stop at the newest complete window, including a window with a failed conversion.
+function temperatureRow(r,extra){
+ const line=document.createElement("tr");
+ line.append(document.createElement("th"));line.firstChild.textContent="J5 / J6 · °C";
+ let sample, delayed=false;
+ if(Number.isFinite(r.ms))for(let p=i;p>=0&&data[p].boot===r.boot;p--){
+  const row=data[p];
+  if(((r.ms-row.ms)>>>0)+extra>=1000){delayed=true;break}
+  if(row.temp_ms!==undefined){sample=row;break}
+ }
+ for(const key of ["j5","j6"]){
+  const cell=line.insertCell();
+  if(!sample){
+   cell.textContent=delayed?"갱신 지연":Number.isFinite(r.ms)?"수신 대기":"—";
+   cell.className=delayed?"warn":"quiet";
+   continue
+  }
+  const state=sample[key+"_status"], counts=sample[key+"_counts"];
+  if(Number.isFinite(counts))cell.title=key.toUpperCase()+" · ADC 평균 "+fmt(counts,2)+" 카운트";
+  if(Number.isFinite(sample[key+"_c"])&&(!state||state==="ok")){
+   cell.textContent=fmt(sample[key+"_c"],2);
+  }else{
+   cell.textContent=state==="outside_rt_table"?"환산 범위 밖":state==="adc_rail"?"ADC 한계":"값 없음";
+   cell.className="warn"
+  }
+ }
+ return line
 }
 function paint(){
  const r=(replay||online)&&data[i]||{}, ok=Number.isFinite(r.ms);
@@ -130,19 +162,15 @@ function paint(){
  put("k1",key[r.k1]||r.k1||"—");put("up",fmt(r.j7_v,4));put("down",fmt(r.j8_v,4));put("seq",r.seq??"—");
  badge("imu",(r.imu??"—")+"　#"+(r.gyro_seq??"—")+(r.gyro_age_ms===undefined?"":" · "+r.gyro_age_ms+" ms 전"),Number.isFinite(r.gyro_seq)?"ok":"quiet");
  for(const axis of "xyz")put(axis,fmt(r[axis+"_dps"],3));
- let t={};
- if(ok)for(let p=i;p>=0&&data[p].boot===r.boot&&((r.ms-data[p].ms)>>>0)<1000;p--){
-  if(data[p].temp_ms!==undefined){t=data[p];break}
- }
  put("tel",net?"통신 표본 경과 약 "+Math.round(r.tel_age_ms+extra)+" ms":"ESP32 표본 없음");
  const m=net?r:{};
  const fields=[["속도 · CPS",m.left_cps,m.right_cps,0],["PWM · ‰",m.left_pwm_permille,m.right_pwm_permille,0],
   ["누적 카운트",m.left_count,m.right_count],["J3 / J4 · V",r.j3_v,r.j4_v,5],
-  ["전류 변화 · A",m.j3_delta_a,m.j4_delta_a,4],["J5 / J6 · °C",t.j5_c,t.j6_c,2]];
+  ["전류 변화 · A",m.j3_delta_a,m.j4_delta_a,4]];
  $("motors").replaceChildren(...fields.map(([name,a,b,n])=>{
   const line=document.createElement("tr");line.append(document.createElement("th"));line.firstChild.textContent=name;
   for(const v of [a,b])line.insertCell().textContent=n===undefined?v??"—":fmt(v,n);return line
- }));
+ }),temperatureRow(r,extra));
  put("basis",m.zero3_v?"무전류 기준　"+fmt(r.zero3_v,6)+" / "+fmt(r.zero4_v,6)+" V":"무전류 기준 미적용 · 센서 출력만 표시");
  if(r.issues)problems.push("기록 불일치 누계 "+r.issues+"건");
  if(r.lost||r.usb_err||r.drop)problems.push("누락 또는 전송 오류 감지");
@@ -169,13 +197,13 @@ $("sensor").onchange=$("motion").onchange=paint;
 $("play").onclick=()=>{if(play)return pause();if(i>=data.length-1)i=0;
  play=setInterval(()=>{if(i>=data.length-1)return pause();i++;paint()},100)};
 $("csv").onclick=()=>{
- const cols=[...new Set(data.flatMap(Object.keys))],blob=new Blob(["\ufeff",cols.join(","),"\r\n",
+ const cols=columns.length?columns:[...new Set(data.flatMap(Object.keys))],blob=new Blob(["\ufeff",cols.join(","),"\r\n",
  data.map(r=>cols.map(k=>r[k]??"").join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="sensor-c46.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 };
 window.addEventListener("resize",paint);
 if(replay){
- put("mode","저장 기록 · C-46");
+ put("mode","저장 기록 · C-73");
  let prev;
  data.forEach((r,n)=>{
   if(r.last_seq===undefined)return;
@@ -190,7 +218,7 @@ if(replay){
  if(i<0)i=data.length-1;
  paint()
 }else{
- put("mode","실시간 · C-46");$("seek").hidden=$("play").hidden=true;put("csv","최근 구간 CSV");paint();
+ put("mode","실시간 · C-73");$("seek").hidden=$("play").hidden=true;put("csv","최근 구간 CSV");paint();
  async function update(){
   try{
    const before=performance.now();

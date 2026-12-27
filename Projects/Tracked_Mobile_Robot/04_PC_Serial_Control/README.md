@@ -1,5 +1,7 @@
 # PC Serial Control
 
+**12/28 · [C-73 온도 채널별 표시와 CSV](docs/07_C46_Sensor_Monitor_ko.md)**　[모의 기록](../assets/logs/pcb_design/2026-12-22_first_board/monitor_c73/simulation.html)에서 순번 200과 220을 비교한다. 온도 한쪽이 환산되지 않아도 다른 쪽 온도와 같은 시점의 전압·전류를 보존한다.
+
 **12/27 · [검증 67](../docs/verification/67_RevA3_C69_2026-12-27_ko.md)**　[오른쪽 구동 재생](../assets/logs/pcb_design/2026-12-22_first_board/air_right_c68/monitor.html)과 [왼쪽 JSON](../assets/logs/pcb_design/2026-12-22_first_board/air_left_c69/README.md)의 자료 범위가 다르다. [대조 메시지와 정지 표본 읽기](docs/07_C46_Sensor_Monitor_ko.md)
 
 **12/26 · [C-52](../assets/logs/pcb_design/2026-12-22_first_board/air_left_c52/README.md)**　[재생](../assets/logs/pcb_design/2026-12-22_first_board/air_left_c52/monitor.html)에서 두 보드 일치와 STM32 정지 잠금, 재기동 후 차단을 따로 본다. [표시 해석](docs/07_C46_Sensor_Monitor_ko.md)

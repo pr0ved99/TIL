@@ -1,5 +1,9 @@
 # 진행 기록
 
+## 12/28 · [C-73 PC 모니터](../../04_PC_Serial_Control/docs/07_C46_Sensor_Monitor_ko.md)
+
+[당일 기록](2026-12-28_progress.md) · [모의 재생](../../assets/logs/pcb_design/2026-12-22_first_board/monitor_c73/simulation.html). 온도 환산 실패와 지연을 구분하고 같은 시각의 정상 채널을 보존했다. PC 검사 131건 통과. 아래 회차의 다음 작업은 당시 기준이다.
+
 ## 12/28 · [C-72 온도 환산 검토](../../assets/logs/pcb_design/2026-12-22_first_board/temperature_c72/README.md)
 
 [당일 기록](2026-12-28_progress.md) · 10 kΩ 명목식을 유지하고 전 범위 정확도 판정은 보류했다. 다음은 C-73 PC 모니터다. 한쪽 온도가 표 밖일 때 같은 시점의 반대쪽 온도와 전압·전류를 보존하고, 무효값과 오래된 표본을 구분한다.
