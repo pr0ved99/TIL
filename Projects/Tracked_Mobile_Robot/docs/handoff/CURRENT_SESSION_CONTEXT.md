@@ -4,7 +4,7 @@
 
 [기존 USB 기록](../../assets/logs/pcb_design/2026-12-22_first_board/adc_diag_c76/before/README.md) 300쌍을 보존했고 [PC 판독기](../../04_PC_Serial_Control/docs/07_C46_Sensor_Monitor_ko.md)와 [모의 입력 비교](../../assets/logs/pcb_design/2026-12-22_first_board/adc_diag_c76/simulation.html)를 준비했다. PC 검사 169건과 가이드 모의 실행 통과. STM32 사용자 입력은 `3d622cc2`에 반영됐다. [빌드 대조](../progress/2026-12-28_progress.md)에서 양쪽 SENSOR·DS1, STM32 진단 OFF를 확인했다. 설치 전 두 보드는 C-67 AIR048이었다.
 
-[저장 소스 대조](../../03_Firmware/tests/adc_quality_c76/check.py)를 마쳤다. 사용자가 양쪽 설치를 완료했다. [SENSOR 진단 OFF 실측](../../assets/logs/pcb_design/2026-12-22_first_board/adc_diag_c76/README.md)에서 MATCH·구동 차단과 전류·전압 300쌍, 온도 30건을 확인했다. 다음은 STM32만 `TMR_ADC_QUALITY_ENABLED=1`로 빌드해 대조한다. 양쪽 `TMR_AIR48_ENABLED`는 0으로 유지한다. 진단과 AIR048은 동시 사용을 금지했다. 구동을 끈 양쪽 SENSOR에서 진단 전후를 비교하기 전에는 실측 비용이나 H08 통과를 단정하지 않는다. 아래 기록의 다음 작업은 당시 기준이다.
+[진단 OFF·ON 실측](../../assets/logs/pcb_design/2026-12-22_first_board/adc_diag_c76/README.md)을 완료했다. 현재 두 보드는 SENSOR, STM32 진단 ON이다. 구동 차단 상태에서 각 30초 전류·전압 300쌍과 온도 30건, ON의 정상 진단 300건을 대조했다. 루프 최대 간격 1→3 ms, 엔코더 5 ms 유지, USB 누락 0건이다. ON에서 USART1 수신 오버런 누계가 처음부터 1로 일정했다. 진단과 AIR048은 동시에 켤 수 없다. 다음 후보는 H08에서 [기존 요약](../../assets/logs/pcb_design/2026-12-22_first_board/adc_diag_c76/summary_30s.csv)으로 판단할 범위와 추가 원시 표본이 필요한 범위를 분리하는 일이다. 아래 기록의 다음 작업은 당시 기준이다.
 
 ## 12/28 · [C-75 ADC 순간값 진단 설계](../../assets/logs/pcb_design/2026-12-22_first_board/adc_budget_c75/README.md)
 
