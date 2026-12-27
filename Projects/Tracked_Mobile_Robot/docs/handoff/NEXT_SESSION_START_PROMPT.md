@@ -1,10 +1,10 @@
 # 다음 세션 시작 프롬프트
 
-## 12/28 · C-76 센서 전용 USB 기록부터 재개
+## 12/28 · C-76 STM32 진단 ON 빌드 대조부터 재개
 
 [현재 상태](CURRENT_SESSION_CONTEXT.md) → [검증 67](../verification/67_RevA3_C69_2026-12-27_ko.md) → [일자별 계획](../plans/2026-11-27_TMR_Daily_Plan_ko.md)을 읽고 시작한다. C-67 설치 후 C-68 오른쪽과 C-69 왼쪽을 공중에서 따로 시험했다. 두 번 모두 선택한 쪽만 9%로 전진했고 정지 확인과 사용자 관찰이 일치했다. 오른쪽은 STM32 5초 출력을 확인했고 왼쪽은 구동 중 USB 원본이 없다.
 
-1. [C-76 가이드](../../03_Firmware/tests/adc_quality_c76/README.md)의 여섯 구간은 사용자 입력과 PC 대조를 마쳤다. 소스는 `3d622cc2`다. [양쪽 SENSOR 빌드](../progress/2026-12-28_progress.md)는 STM32 진단을 끈 구성이다. 설치·USB 기록을 우선 확인하고 완료한 조작은 반복하지 않는다. PC 판독기와 [모의 입력 비교](../../assets/logs/pcb_design/2026-12-22_first_board/adc_diag_c76/simulation.html)는 준비했다. 빌드와 설치는 사용자가 맡는다. 이후 구동을 끈 양쪽 SENSOR에서 STM32 진단 전후를 비교한다. [AIR048 30초](../../assets/logs/pcb_design/2026-12-22_first_board/adc_diag_c76/before/README.md)는 전환 전 참고값이다. 실제 루프·엔코더 지연과 [H08](../plans/2026-11-18_Detailed_Design_to_Final_Completion_Plan_ko.md#L336)은 미확인이다.
+1. [C-76 가이드](../../03_Firmware/tests/adc_quality_c76/README.md)의 여섯 구간은 사용자 입력과 PC 대조를 마쳤다. 소스는 `3d622cc2`다. [양쪽 SENSOR 빌드](../progress/2026-12-28_progress.md)는 STM32 진단을 끈 구성이다. 두 보드 설치와 [SENSOR 진단 OFF 실측](../../assets/logs/pcb_design/2026-12-22_first_board/adc_diag_c76/README.md)은 마쳤다. STM32 Debug의 `TMR_AIR48_ENABLED=0`을 유지하고 `TMR_ADC_QUALITY_ENABLED=1`을 추가한 사용자 빌드를 먼저 대조한다. ESP32는 SENSOR를 유지한다. PC 판독기와 [모의 입력 비교](../../assets/logs/pcb_design/2026-12-22_first_board/adc_diag_c76/simulation.html)는 준비했다. 빌드와 설치는 사용자가 맡는다. 이후 구동을 끈 양쪽 SENSOR에서 STM32 진단 전후를 비교한다. [AIR048 30초](../../assets/logs/pcb_design/2026-12-22_first_board/adc_diag_c76/before/README.md)는 전환 전 참고값이다. 실제 루프·엔코더 지연과 [H08](../plans/2026-11-18_Detailed_Design_to_Final_Completion_Plan_ko.md#L336)은 미확인이다.
 2. 미기동이 재발하면 같은 기동의 JSON `start67`에서 `sent`·`tx`·`check`·`why`와 USB 최초 중단 사유를 대조한다. C-68과 C-69만으로 해결 여부를 단정하거나 단측 시험을 반복하지 않는다.
 3. MDD10A B+선은 와고에 체결돼 있다. C-60에서 엔코더 플러그를 교환한 뒤 왼쪽은 M1·J3·TIM3, 오른쪽은 M2·J4·TIM5로 확인했다. 이전 C-67 `39e3a544` 설치판은 AIR048이었다. C-76 비교용으로 ESP32 임시 CMake 정의를 제거한 구성과 STM32 Debug의 `TMR_AIR48_ENABLED=0`을 사용한다. 간헐적 미기동의 원인, 양쪽 동시 구동·후진과 지면 제동은 미확인이다. 과전류·과열 자동 차단은 없다.
 

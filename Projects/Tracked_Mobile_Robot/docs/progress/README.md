@@ -2,7 +2,7 @@
 
 ## 12/28 · [C-76 ADC 진단 판독기와 STM32 입력 가이드](../../03_Firmware/tests/adc_quality_c76/README.md)
 
-[당일 기록](2026-12-28_progress.md) · [모의 입력 비교](../../assets/logs/pcb_design/2026-12-22_first_board/adc_diag_c76/simulation.html) · [진단 CSV](../../04_PC_Serial_Control/docs/07_C46_Sensor_Monitor_ko.md). 사용자 입력 대조, PC 검사 169건과 양쪽 SENSOR 빌드 확인을 마쳤다. 진단 OFF와 ON의 실측 비교가 남았다. 아래 회차의 다음 작업은 당시 기준이다.
+[당일 기록](2026-12-28_progress.md) · [모의 입력 비교](../../assets/logs/pcb_design/2026-12-22_first_board/adc_diag_c76/simulation.html) · [진단 CSV](../../04_PC_Serial_Control/docs/07_C46_Sensor_Monitor_ko.md). 사용자 입력 대조, PC 검사 169건과 양쪽 SENSOR 빌드 확인을 마쳤다. [SENSOR 진단 OFF 실측](../../assets/logs/pcb_design/2026-12-22_first_board/adc_diag_c76/README.md)에서 전류·전압 300쌍과 온도 30건을 대조했다. 진단 ON 비교가 남았다. 아래 회차의 다음 작업은 당시 기준이다.
 
 ## 12/28 · [C-75 ADC 순간값 진단 설계](../../assets/logs/pcb_design/2026-12-22_first_board/adc_budget_c75/README.md)
 
