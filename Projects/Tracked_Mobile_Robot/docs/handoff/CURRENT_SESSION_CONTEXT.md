@@ -1,5 +1,11 @@
 # Current Session Context
 
+## 12/28 · [C-86 구동 중 ADC 원시값의 저장 시점과 전송 부담](../../assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c86/README.md)
+
+[당일 기록](../progress/2026-12-28_progress.md) · [PWM 위치 모의 계산](../../assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c86/review.html) · [네 회차 대조](../../assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c86/replay.csv). C-78 고정 순번 201은 C-60·61·63·68의 PWM 시작보다 20~27초 빨랐다. PC에서 구동 중 22블록에 100쌍을 분산하면 PWM 주기의 두 지점에 표본이 몰리는 문제를 줄일 수 있음을 확인했다. 직전·구동·직후 코드 8,400 B, 기존 크기·속도 가정 시 전송 약 12초다. H11 독립 전류·전압 기준과 실제 처리 지연은 미확인이다.
+
+다음은 PC에서 정지 후 지연 전송 중 누락·재기동·지연이 생겨도 기존 제어·정지 결과가 보존되는지 모의하는 작업이다. RAW·QUALITY와 AIR48 동시 사용 금지와 기존 정지 판정을 유지한다. 동일한 단측 9% 실험은 반복하지 않는다. C-78 이후 실물 조작은 없었다. B+선 체결 상태로 STM32 로컬 Debug는 AIR48 0·QUALITY 1·RAW 1, ESP32 마지막 관측은 SENSOR·RESTART·구동 차단이다. MATCH 복귀·소등은 미확인이다. 아래 기록의 다음 작업은 당시 기준이다.
+
 ## 12/28 · [C-85 공중 단측 전진 전후의 센서와 통신 비교](../../assets/logs/pcb_design/2026-12-22_first_board/drive_windows_c85/README.md)
 
 [당일 기록](../progress/2026-12-28_progress.md) · [회차별 그래프](../../assets/logs/pcb_design/2026-12-22_first_board/drive_windows_c85/review.html) · [구간별 계산](../../assets/logs/pcb_design/2026-12-22_first_board/drive_windows_c85/windows.csv). C-60·61·63·68에서 같은 전원 상태의 정지·구동·정지 각 4초를 대조했다. 구동 쪽 ΔI +207.0~+234.9 mA, 100 ms 평균 입력의 표준편차 4.54~6.01배. 구동 HTTP 134건의 K1이 USB와 일치했다. C-61·63의 정지 미통과는 유지한다.

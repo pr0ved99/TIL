@@ -1,5 +1,9 @@
 # 진행 기록
 
+## 12/28 · [C-86 구동 중 ADC 원시값의 저장 시점과 전송 부담](../../assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c86/README.md)
+
+[당일 기록](2026-12-28_progress.md) · [PWM 위치 모의 계산](../../assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c86/review.html) · [네 회차 대조](../../assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c86/replay.csv). 구동 전에 끝난 고정 순번 저장의 한계를 확인했다. 7채널 200스캔을 100쌍으로 나눠 저장하는 안은 타이머 모형의 4,421개 시작 위치에서 모두 PWM 켜짐 구간을 포함했다. 펌웨어와 구동 차단은 그대로다. 다음은 PC에서 정지 후 지연 전송 중 누락·재기동·지연이 생겨도 기존 제어·정지 결과가 보존되는지 모의하는 작업이다.
+
 ## 12/28 · [C-85 공중 단측 전진 전후의 센서와 통신 비교](../../assets/logs/pcb_design/2026-12-22_first_board/drive_windows_c85/README.md)
 
 [당일 기록](2026-12-28_progress.md) · [회차별 그래프](../../assets/logs/pcb_design/2026-12-22_first_board/drive_windows_c85/review.html). 기존 네 회차에서 구동 쪽 전류 입력의 100 ms 평균 표준편차는 직전 정지의 4.54~6.01배였다. 출력 중 HTTP 134건의 전압이 USB와 일치했다. H11 전체 판정을 보류하고 구동 중 원시값과 독립 기준의 동기 측정 방법을 검토한다.
