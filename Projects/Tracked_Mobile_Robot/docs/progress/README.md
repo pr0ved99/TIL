@@ -2,7 +2,7 @@
 
 ## 12/28 · [C-87 정지 후 ADC 전송의 영향 검증](../../assets/logs/pcb_design/2026-12-22_first_board/drive_transfer_c87/README.md)
 
-[당일 기록](2026-12-28_progress.md) · [PC 제어 비교](../../assets/logs/pcb_design/2026-12-22_first_board/drive_transfer_c87/native.csv) · [C-68 재생](../../assets/logs/pcb_design/2026-12-22_first_board/drive_transfer_c87/replay.csv). 진단 한 줄을 마칠 여유가 없으면 미루는 방식으로 PC 모의 송신 대기가 원래 수준으로 돌아왔다. 정상과 오류 모두 기존 정지 결과를 보존했다. 다음은 구동 차단을 유지한 상태에서 C-86 저장과 C-87 지연 전송을 연결해 실제 코드의 처리 부담과 복원 결과를 확인하는 작업이다.
+[당일 기록](2026-12-28_progress.md) · [PC 제어 비교](../../assets/logs/pcb_design/2026-12-22_first_board/drive_transfer_c87/native.csv) · [C-68 재생](../../assets/logs/pcb_design/2026-12-22_first_board/drive_transfer_c87/replay.csv). 진단 한 줄을 마칠 여유가 없으면 미루는 방식으로 PC 모의 송신 대기가 원래 수준으로 돌아왔다. 정상과 오류 모두 기존 정지 결과를 보존했다. ADC 진단 개발은 C-87에서 마친다. 저장과 지연 전송을 통합하는 C-88은 보류한다.
 
 ## 12/28 · [C-86 구동 중 ADC 원시값의 저장 시점과 전송 부담](../../assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c86/README.md)
 
