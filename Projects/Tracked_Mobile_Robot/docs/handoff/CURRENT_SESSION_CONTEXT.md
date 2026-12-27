@@ -1,5 +1,11 @@
 # Current Session Context
 
+## 12/28 · [C-85 공중 단측 전진 전후의 센서와 통신 비교](../../assets/logs/pcb_design/2026-12-22_first_board/drive_windows_c85/README.md)
+
+[당일 기록](../progress/2026-12-28_progress.md) · [회차별 그래프](../../assets/logs/pcb_design/2026-12-22_first_board/drive_windows_c85/review.html) · [구간별 계산](../../assets/logs/pcb_design/2026-12-22_first_board/drive_windows_c85/windows.csv). C-60·61·63·68에서 같은 전원 상태의 정지·구동·정지 각 4초를 대조했다. 구동 쪽 ΔI +207.0~+234.9 mA, 100 ms 평균 입력의 표준편차 4.54~6.01배. 구동 HTTP 134건의 K1이 USB와 일치했다. C-61·63의 정지 미통과는 유지한다.
+
+동일한 공중 단측 시험은 반복하지 않는다. 다음은 H11에 남은 구동 중 원시값과 독립 기준의 동기 측정 방법 비교다. 현 RAW는 QUALITY에 의존하고 AIR48과 병용할 수 없다. 구동 차단을 유지한다. C-78 이후 보드 조작은 없었다. STM32 로컬 Debug는 AIR48 0·QUALITY 1·RAW 1, ESP32 마지막 관측은 SENSOR·RESTART·구동 차단이다. MATCH 복귀와 소등은 미확인이고 B+선은 연결돼 있다. 아래 기록의 다음 작업은 당시 기준이다.
+
 ## 12/28 · [C-84 센서 갱신 중단과 복구](../../04_PC_Serial_Control/docs/07_C46_Sensor_Monitor_ko.md)
 
 [당일 기록](../progress/2026-12-28_progress.md) · [모의 화면](../../assets/logs/pcb_design/2026-12-22_first_board/monitor_c84/simulation.html). 중복·역전 표본의 재사용을 막고 USB 지연, ADC 수집 중단, 재기동과 채널별 복구를 구분했다. PC 검사 265건 통과. 10개 기록의 27,262행은 수정 전과 일치했다. 전류 센서가 정상 전압 범위로 떠 있을 때 물리적 단선은 판정할 수 없다.

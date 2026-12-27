@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C-85 · 정지와 구동 중 센서 비교</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f6;color:#172e3c;font:15px/1.55 "Noto Sans CJK KR",sans-serif;letter-spacing:-.018em}
+header{background:#112f40;color:white}header>div,main{max-width:1112px;margin:auto;padding:22px 28px}
+header>div,.flex,nav,.group{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:21px}h2{font-size:16px}
+header small{color:#afcec9;letter-spacing:.06em}header b{color:#83ebe0}
+a{color:#126378}button{font:inherit;font-size:14px;cursor:pointer;color:inherit;border:1px solid #ccd9df;background:white;padding:7px 13px;border-radius:6px}
+button[aria-pressed=true]{background:#16485d;border-color:#16485d;color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid #e69740;outline-offset:2px}
+article{margin:16px 0;padding:18px 22px;border:1px solid #dce5e8;border-radius:10px;background:white}
+.flex{justify-content:space-between}.group,nav{gap:7px}.tag{margin-left:auto}
+#result{font-size:14px;color:#08685d}.warning{color:#994514!important}
+.hint,small,footer{font-size:13px;color:#4d6471}#finding{font-size:16px;margin:8px 0 3px}
+#plot{width:100%;display:block;min-width:670px}#plot text{font-size:13px;fill:#435b65;letter-spacing:0}
+output,td{font-variant-numeric:tabular-nums}#legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;font-weight:bold}
+#key{margin:14px 0 3px}#probe{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;background:#f3f7f8;padding:8px 12px;border-radius:6px;font-size:14px;gap:5px}
+input{width:100%;accent-color:#116d74;margin:7px 0 4px}#readings{font-weight:600}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+th,td{padding:8px 12px;text-align:right;border-bottom:1px solid #e1e9ec}th{font-weight:500;color:#566d78}
+th:first-child,td:first-child{text-align:left;padding-left:3px}td span{font-size:12px;color:#526976;margin-left:8px}
+td:nth-child(4),th:nth-child(4){background:#edf7f6}tr.emphasis td{font-weight:600;color:#0b665c}
+td:last-child,th:last-child{padding-right:3px}.links{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px}footer{padding-bottom:20px}
+@media(max-width:760px){body{font-size:14px}header>div,main{padding:14px}article{padding:13px}h1{font-size:17px}.tag{margin-left:0}button{font-size:13px;padding:6px 9px}.flex{gap:8px}#finding{font-size:15px}}
+</style>
+<header><div><b>REV A.3　/　C-85</b><h1>정지와 구동 중 센서 비교</h1><small class="tag">저장 기록　·　공중 단측 전진 9%</small></div></header>
+<main>
+<div class="flex"><nav id="runs" aria-label="시험 회차"></nav><b id="result"></b></div>
+<article>
+<div class="flex"><h2>구동 전 평균 대비 변화</h2><div class="group" id="metrics" role="group" aria-label="표시 항목"></div></div>
+<p id="finding" aria-live="polite"></p>
+<div id="key" class="flex"><div id="legend"></div><small id="period"></small></div>
+<div class="scroll"><svg id="plot" viewBox="0 0 980 282" role="img" aria-label="구동 시작 기준 시간에 따른 측정값 변화"></svg></div>
+<div id="probe"><output id="point"></output><output id="readings"></output></div>
+<input type="range" min="0" value="0" id="seek" aria-label="측정 표본 선택">
+<p class="hint">그래프나 슬라이더를 움직여 각 표본의 끝 시각을 볼 수 있어. 색칠한 구간은 각 4초이고 점선 사이가 PWM 출력 5초야.</p>
+</article>
+<article>
+<div class="flex"><h2>구간별 측정값</h2><small>전압·전류 입력 40개씩　/　온도 4개씩</small></div>
+<div class="scroll">
+<table><thead><tr><th>채널</th><th>단위</th><th>직전 평균</th><th>구동 평균</th><th>정지 후 평균</th><th>구동 − 직전</th><th>표준편차　직전 → 구동</th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+<p class="hint" style="margin-top:12px" id="bounds"></p>
+</article>
+<footer>
+<p id="coverage"></p>
+<p>전류 변화는 같은 채널의 직전 평균과 공칭 감도 44 mV/A로 계산했어. 전류 입력의 표준편차에는 실제 전류 변화도 포함돼. 구동 중 원시 파형과 독립 기준값은 없어.</p>
+<div class="links"><a href="README.md">분석 및 한계</a><a href="comparison.csv">회차별 비교 CSV</a><a href="windows.csv">구간별 통계 CSV</a></div>
+</footer>
+</main>
+<script>
+"use strict";
+const data=/*DATA*/[];
+const $=id=>document.getElementById(id);
+const groups=[
+ {title:"전류 변화",keys:["J3","J4"],unit:"mA",ticks:[-100,0,100,200,300,400],dec:1},
+ {title:"전단·후단",keys:["J7","J8"],unit:"mV",ticks:[-12,-8,-4,0,4,8],dec:2},
+ {title:"온도",keys:["J5","J6"],unit:"°C",ticks:[-.02,-.01,0,.01,.02],dec:3},
+ {title:"VDDA",keys:["VDDA"],unit:"mV",ticks:[-.8,-.4,0,.4,.8],dec:3}
+];
+const names={J3:"왼쪽 전류 입력",J4:"오른쪽 전류 입력",J5:"왼쪽 표면",J6:"오른쪽 표면",J7:"전단",J8:"후단",VDDA:"ADC 전원 추정"};
+const colors=["#066988","#bb5018"],sideName=r=>r.side==="L"?"왼쪽":"오른쪽";
+const sign=(n,d)=>(n>0?"+":"")+n.toFixed(d);
+const phases=["직전 정지","구동","정지 후"],plot=$("plot"),seek=$("seek");
+let run=data.at(-1), metric=groups[0], indices=[], target=2500;
+const x=t=>60+(t+5500)*900/17000;
+const y=v=>240-(v-metric.ticks[0])*204/(metric.ticks.at(-1)-metric.ticks[0]);
+const delta=(k,v)=>(v-run.signals[k].avg[0])/(metric.unit==="mA"?run.sensitivity:1);
+function draw(tag,attrs,text){
+ const e=document.createElementNS("http://www.w3.org/2000/svg",tag);
+ for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);
+ if(text!==undefined)e.textContent=text;
+ plot.append(e);
+}
+function line(x1,y1,x2,y2,stroke,dash="none"){
+ draw("line",{x1,y1,x2,y2,stroke,"stroke-dasharray":dash});
+}
+function position(index){
+ const i=indices[index],t=run.t[i];
+ seek.value=index;
+ $("point").textContent="표본 "+(run.first+i)+"　·　출력 시작 기준 "+sign(t/1000,3)+"초";
+ $("readings").textContent=metric.keys.map(k=>k+"　"+sign(delta(k,run.signals[k].series[i]),metric.dec)+" "+metric.unit).join("　　 ");
+ plot.querySelectorAll(".cursor").forEach(e=>e.remove());
+ draw("line",{class:"cursor",x1:x(t),x2:x(t),y1:30,y2:240,stroke:"#405360","stroke-width":1.2});
+ metric.keys.forEach((k,n)=>draw("circle",{class:"cursor",cx:x(t),cy:y(delta(k,run.signals[k].series[i])),r:4,stroke:"white",fill:colors[n]}));
+}
+function nearest(t){
+ target=t;
+ let index=0;
+ indices.forEach((i,j)=>{if(Math.abs(run.t[i]-t)<Math.abs(run.t[indices[index]]-t))index=j});
+ position(index);
+}
+function chart(){
+ plot.replaceChildren();
+ run.bands.forEach(([a,b],n)=>{
+  draw("rect",{x:x(a),y:36,width:x(b)-x(a),height:204,fill:n===1?"#d9f2eb":"#eff3f6"});
+  draw("text",{x:x((a+b)/2),y:22,"text-anchor":"middle"},phases[n]);
+ });
+ draw("text",{x:47,y:22,"text-anchor":"end"},metric.unit);
+ for(const tick of metric.ticks){
+  line(60,y(tick),960,y(tick),tick===0?"#8b9ca7":"#dbe5e9");
+  draw("text",{x:49,y:y(tick)+4,"text-anchor":"end"},tick);
+ }
+ for(const sec of [-5,-3,-1,0,1,3,5,7,9,11]){
+  if(sec===0||sec===5)line(x(sec*1000),30,x(sec*1000),241,"#4b6370","4 4");
+  draw("text",{x:x(sec*1000),y:264,"text-anchor":"middle"},sec===0?"0초 시작":sec===5?"5초 종료":sec);
+ }
+ indices=run.t.map((t,i)=>i).filter(i=>run.signals[metric.keys[0]].series[i]!==null);
+ seek.max=indices.length-1;
+ metric.keys.forEach((k,n)=>{
+  const points=indices.map(i=>[x(run.t[i]),y(delta(k,run.signals[k].series[i]))]);
+  draw("polyline",{points:points.join(" "),fill:"none",stroke:colors[n],"stroke-width":1.9});
+  if(indices.length<40)for(const [cx,cy] of points)draw("circle",{cx,cy,r:3,fill:colors[n]});
+ });
+ nearest(target);
+}
+function refresh(){
+ for(const [id,options,choice] of [["runs",data,run],["metrics",groups,metric]]){
+  [...$(id).children].forEach((b,i)=>b.setAttribute("aria-pressed",options[i]===choice));
+ }
+ const done=run.stop==="done", moving=run.side==="L"?"J3":"J4";
+ $("result").className=done?"":"warning";
+ $("result").textContent=done?"정지 판정 완료":"정지 판정 중단 · 종료 "+run.stopDt+" ms 후 reverse";
+ $("legend").replaceChildren(...metric.keys.map((k,n)=>{
+  const label=document.createElement("span");label.style.color=colors[n];label.textContent="● "+k+" "+names[k];return label
+ }));
+ $("period").textContent=metric.unit==="°C"?"1초 평균 · 표면 온도 추정":"100 ms 평균 · 순간 피크 미측정";
+ const parts=metric.keys.map(k=>k+" "+sign(delta(k,run.signals[k].avg[1]),metric.dec)+" "+metric.unit);
+ const sd=run.signals[moving].sd;
+ $("finding").textContent="구동 중 평균 변화　"+parts.join("　/　")+
+  (metric.unit==="mA"?"　·　"+moving+" 입력 표준편차 "+(sd[1]/sd[0]).toFixed(1)+"배":"");
+ $("rows").replaceChildren();
+ for(const [pin,name] of Object.entries(names)){
+  const {avg,sd}=run.signals[pin],temp=pin==="J5"||pin==="J6";
+  const tr=$("rows").insertRow();
+  tr.classList.toggle("emphasis",metric.keys.includes(pin));
+  const label=tr.insertCell(),detail=document.createElement("span");
+  label.textContent=pin;detail.textContent=name;label.append(detail);
+  for(const v of [temp?"°C":"mV",...avg.map(a=>a.toFixed(3)),sign(avg[1]-avg[0],3),
+       sd.slice(0,2).map(s=>s.toFixed(temp?4:3)).join(" → ")])tr.insertCell().textContent=v;
+ }
+ $("bounds").textContent="출력 시작 기준　"+run.bands.map(([a,b],n)=>phases[n]+" "+(a/1000).toFixed(3)+" ~ "+(b/1000).toFixed(3)+"초").join("　/　");
+ $("coverage").textContent=run.trial+" · "+sideName(run)+" 출력 5초 동안 ESP32에서 받은 PWM 상태 "+run.reports+"건의 전압 순번·시각·값이 모두 USB와 일치했어.";
+ chart();
+}
+function buttons(id,items,name,choose){
+ for(const item of items){
+  const b=document.createElement("button");b.textContent=name(item);
+  b.onclick=()=>{choose(item);refresh()};$(id).append(b);
+ }
+}
+buttons("runs",data,r=>r.trial+" · "+sideName(r),r=>run=r);
+buttons("metrics",groups,g=>g.title,g=>metric=g);
+seek.oninput=()=>nearest(run.t[indices[+seek.value]]);
+function inspect(e){
+ const rect=plot.getBoundingClientRect();
+ nearest((((e.clientX-rect.left)/rect.width)*980-60)*17000/900-5500);
+}
+plot.onpointermove=plot.onclick=inspect;
+refresh();
+</script>
+</html>
