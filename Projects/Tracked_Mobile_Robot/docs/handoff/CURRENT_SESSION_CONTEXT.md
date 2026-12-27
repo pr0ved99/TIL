@@ -1,5 +1,11 @@
 # Current Session Context
 
+## 12/28 · [C-79 정지 상태 ADC 출력 변동과 설계 기준](../../assets/logs/pcb_design/2026-12-22_first_board/adc_noise_c79/README.md)
+
+[당일 기록](../progress/2026-12-28_progress.md) · [99행 계산표](../../assets/logs/pcb_design/2026-12-22_first_board/adc_noise_c79/comparison.csv). 정지 13구간과 공통 전압 4구간을 비교했다. 전압·전류 100 ms, 온도 1초 평균을 유지한다. 기존 설계에서 잡음만의 허용치가 확인되지 않았고 비교 기준도 부족해 [H08](../plans/2026-11-18_Detailed_Design_to_Final_Completion_Plan_ko.md#L336)을 보류했다. 같은 USB 정지 시험과 단측 공중 구동을 반복하지 않는다.
+
+C-78 이후 보드 조작은 없었다. STM32 로컬 Debug는 AIR48 0·QUALITY 1·RAW 1이다. 마지막 ESP32 관측은 SENSOR·RESTART·구동 차단이었고 MATCH 복귀와 소등은 미확인이다. 다음 후보는 모터 공급과 분리된 조건에서 J8만 바꾸고 J3 기준 입력을 고정할 수 있는지 검토하는 일이다. 독립점 시험과 함께 기록할 조건을 먼저 정한다. 아래 회차의 다음 작업은 당시 기준이다.
+
 ## 12/28 · [C-78 정지 상태 원시 ADC 200스캔 복원](../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/README.md)
 
 [실측 그래프](../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/result/review.html) · [원시 CSV](../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/result/scans.csv) · [함수별 설명](../../03_Firmware/tests/adc_raw_c78/README.md). [당일 기록](../progress/2026-12-28_progress.md)에서 빌드와 설치, 40조각의 원시 블록 및 30초 연속성을 확인했다. J3·J4의 200개 표본은 각각 2039~2061·2041~2057코드다. 현재 정지 관측에는 200스캔 평균을 유지한다.

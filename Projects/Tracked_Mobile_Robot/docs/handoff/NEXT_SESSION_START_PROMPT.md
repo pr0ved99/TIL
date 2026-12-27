@@ -1,10 +1,10 @@
 # 다음 세션 시작 프롬프트
 
-## 12/28 · C-78 정지 상태 원시 ADC 200스캔 복원 완료
+## 12/28 · C-79 정지 상태 ADC 출력 변동과 설계 기준 대조 완료
 
 [현재 상태](CURRENT_SESSION_CONTEXT.md) → [검증 67](../verification/67_RevA3_C69_2026-12-27_ko.md) → [일자별 계획](../plans/2026-11-27_TMR_Daily_Plan_ko.md)을 읽고 시작한다. C-67 설치 후 C-68 오른쪽과 C-69 왼쪽을 공중에서 따로 시험했다. 두 번 모두 선택한 쪽만 9%로 전진했고 정지 확인과 사용자 관찰이 일치했다. 오른쪽은 STM32 5초 출력을 확인했고 왼쪽은 구동 중 USB 원본이 없다.
 
-1. [C-78 실측](../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/README.md)과 [함수별 가이드](../../03_Firmware/tests/adc_raw_c78/README.md)를 확인한다. STM32 `7fd89db1`의 로컬 Debug는 `TMR_AIR48_ENABLED=0`·`TMR_ADC_QUALITY_ENABLED=1`·`TMR_ADC_RAW_ENABLED=1`로 빌드·설치했다. 원시 200스캔·7채널 집계와 30초 통신을 검증했다. ESP32는 기존 SENSOR 앱의 RESTART·구동 차단 상태다. MATCH 복귀와 소등은 미확인이다. 다음 후보는 [H08](../plans/2026-11-18_Detailed_Design_to_Final_Completion_Plan_ko.md#L336)의 잡음 예산과 통계 조건을 기존 자료에서 대조하고, 입력 변화 시험이 필요한 항목만 구분하는 일이다. 빌드·설치·실물 조작은 사용자가 맡는다.
+1. [C-79 비교](../../assets/logs/pcb_design/2026-12-22_first_board/adc_noise_c79/README.md)와 [C-78 실측](../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/README.md), [함수별 가이드](../../03_Firmware/tests/adc_raw_c78/README.md)를 확인한다. STM32 `7fd89db1`의 로컬 Debug는 `TMR_AIR48_ENABLED=0`·`TMR_ADC_QUALITY_ENABLED=1`·`TMR_ADC_RAW_ENABLED=1`로 빌드·설치했다. 원시 200스캔·7채널 집계와 30초 통신을 검증했다. ESP32는 기존 SENSOR 앱의 RESTART·구동 차단 상태다. MATCH 복귀와 소등은 미확인이다. 현재 평균을 유지하며 [H08](../plans/2026-11-18_Detailed_Design_to_Final_Completion_Plan_ko.md#L336) 판정은 보류한다. 다음 후보는 모터 공급과 분리된 조건에서 J8만 바꾸고 J3 기준 입력을 고정할 수 있는지 검토하는 일이다. 독립점 시험과 함께 기록할 조건을 먼저 정한다. 빌드·설치·실물 조작은 사용자가 맡는다.
 2. 미기동이 재발하면 같은 기동의 JSON `start67`에서 `sent`·`tx`·`check`·`why`와 USB 최초 중단 사유를 대조한다. C-68과 C-69만으로 해결 여부를 단정하거나 단측 시험을 반복하지 않는다.
 3. MDD10A B+선은 와고에 체결돼 있다. C-60에서 엔코더 플러그를 교환한 뒤 왼쪽은 M1·J3·TIM3, 오른쪽은 M2·J4·TIM5로 확인했다. 이전 C-67 `39e3a544` 설치판은 AIR048이었다. C-76 비교용으로 ESP32 임시 CMake 정의를 제거한 구성과 STM32 Debug의 `TMR_AIR48_ENABLED=0`을 사용한다. 간헐적 미기동의 원인, 양쪽 동시 구동·후진과 지면 제동은 미확인이다. 과전류·과열 자동 차단은 없다.
 
