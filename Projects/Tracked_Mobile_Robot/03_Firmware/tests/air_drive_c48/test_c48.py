@@ -1,4 +1,5 @@
 """Native firmware with RAM register stubs. No device access or target toolchain."""
+from contextlib import contextmanager
 from pathlib import Path
 import os
 import sys
@@ -99,6 +100,13 @@ def build_bridge(gate, boot):
 
 @pytest.fixture
 def boards(driver, bridge, request):
+    with session(driver, bridge, getattr(request, "param", None) == "c51") as pair:
+        yield pair
+
+
+@contextmanager
+def session(driver, bridge, edge=False):
+    """Use the same pairing handshake for both sides of a host comparison."""
     with process(driver) as stm, process(bridge) as esp:
         assert esp(500) == ["\x18"]
         assert esp(600) == ["\x18", "DISARM,seq=70"]
@@ -106,7 +114,7 @@ def boards(driver, bridge, request):
         assert esp(610,ack) == ["PING,seq=71"]
         pong, = stm(70,"PING,seq=71")
         assert not esp(630,pong)
-        if getattr(request, "param", None) == "c51":
+        if edge:
             # Two forward left counts and one reverse right count on the J7 edge.
             for tick, op in enumerate("mmq", 80):
                 assert not stm(tick, op)
@@ -116,7 +124,7 @@ def boards(driver, bridge, request):
                 for reply in esp(t+550,line):
                     assert reply.startswith("E41,AIR048,")
                     stm(t+10,reply)
-        if getattr(request, "param", None) == "c51":
+        if edge:
             assert any("left_count=2,right_count=-1," in line and
                        "left_cps=0,right_cps=0," in line for line in rows)
         snap = old.snapshot(esp,860)

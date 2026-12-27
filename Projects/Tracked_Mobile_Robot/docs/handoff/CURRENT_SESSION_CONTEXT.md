@@ -1,5 +1,11 @@
 # Current Session Context
 
+## 12/28 · [C-87 정지 후 ADC 전송의 영향 검증](../../assets/logs/pcb_design/2026-12-22_first_board/drive_transfer_c87/README.md)
+
+[당일 기록](../progress/2026-12-28_progress.md) · [PC 제어 비교](../../assets/logs/pcb_design/2026-12-22_first_board/drive_transfer_c87/native.csv) · [C-68 재생](../../assets/logs/pcb_design/2026-12-22_first_board/drive_transfer_c87/replay.csv). PC 모형에서 원래 제어 결과와 정지 후 120조각 전송을 대조했다. 다음 ADC까지 17 ms 이하가 남으면 미뤄 최대 전류 송신 대기 42→26 ms. 실제 적용할 여유 시간은 미측정이다. 정지 회신 누락 시 진단을 전부 받아도 LINK_UNCONFIRMED다. C-68에 합성 기록을 넣은 네 경우 모두 원래 모니터 2,481행이 같았다.
+
+다음은 구동 차단을 유지한 상태에서 C-86 저장과 C-87 지연 전송을 연결해 실제 코드의 처리 부담과 복원 결과를 확인하는 작업이다. 실시간 판독기와 펌웨어는 변경하지 않았다. 동일 공중 단측 시험은 반복하지 않는다. B+선 체결, C-78 설치판 STM32 로컬 Debug AIR48 0·QUALITY 1·RAW 1과 ESP32 마지막 관측 SENSOR·RESTART·구동 차단 그대로다. MATCH 복귀와 소등, H11 독립 계측은 미확인이다. 아래 기록의 다음 작업은 당시 기준이다.
+
 ## 12/28 · [C-86 구동 중 ADC 원시값의 저장 시점과 전송 부담](../../assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c86/README.md)
 
 [당일 기록](../progress/2026-12-28_progress.md) · [PWM 위치 모의 계산](../../assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c86/review.html) · [네 회차 대조](../../assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c86/replay.csv). C-78 고정 순번 201은 C-60·61·63·68의 PWM 시작보다 20~27초 빨랐다. PC에서 구동 중 22블록에 100쌍을 분산하면 PWM 주기의 두 지점에 표본이 몰리는 문제를 줄일 수 있음을 확인했다. 직전·구동·직후 코드 8,400 B, 기존 크기·속도 가정 시 전송 약 12초다. H11 독립 전류·전압 기준과 실제 처리 지연은 미확인이다.

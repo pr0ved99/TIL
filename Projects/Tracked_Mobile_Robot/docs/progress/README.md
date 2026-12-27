@@ -1,5 +1,9 @@
 # 진행 기록
 
+## 12/28 · [C-87 정지 후 ADC 전송의 영향 검증](../../assets/logs/pcb_design/2026-12-22_first_board/drive_transfer_c87/README.md)
+
+[당일 기록](2026-12-28_progress.md) · [PC 제어 비교](../../assets/logs/pcb_design/2026-12-22_first_board/drive_transfer_c87/native.csv) · [C-68 재생](../../assets/logs/pcb_design/2026-12-22_first_board/drive_transfer_c87/replay.csv). 진단 한 줄을 마칠 여유가 없으면 미루는 방식으로 PC 모의 송신 대기가 원래 수준으로 돌아왔다. 정상과 오류 모두 기존 정지 결과를 보존했다. 다음은 구동 차단을 유지한 상태에서 C-86 저장과 C-87 지연 전송을 연결해 실제 코드의 처리 부담과 복원 결과를 확인하는 작업이다.
+
 ## 12/28 · [C-86 구동 중 ADC 원시값의 저장 시점과 전송 부담](../../assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c86/README.md)
 
 [당일 기록](2026-12-28_progress.md) · [PWM 위치 모의 계산](../../assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c86/review.html) · [네 회차 대조](../../assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c86/replay.csv). 구동 전에 끝난 고정 순번 저장의 한계를 확인했다. 7채널 200스캔을 100쌍으로 나눠 저장하는 안은 타이머 모형의 4,421개 시작 위치에서 모두 PWM 켜짐 구간을 포함했다. 펌웨어와 구동 차단은 그대로다. 다음은 PC에서 정지 후 지연 전송 중 누락·재기동·지연이 생겨도 기존 제어·정지 결과가 보존되는지 모의하는 작업이다.

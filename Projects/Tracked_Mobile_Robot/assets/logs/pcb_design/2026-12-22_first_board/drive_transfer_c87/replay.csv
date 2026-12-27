@@ -1,0 +1,5 @@
+scenario,packets,extra_B,span_ms,same_rows,same_issues,air_result,synthetic
+paced,120,21480,11900,2481,2,done,complete
+lag900,120,21480,12800,2481,2,done,complete
+cut,25,4475,2400,2481,2,done,incomplete
+middle_lost,119,21301,11900,2481,2,done,incomplete

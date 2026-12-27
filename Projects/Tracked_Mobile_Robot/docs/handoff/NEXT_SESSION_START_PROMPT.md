@@ -1,10 +1,10 @@
 # 다음 세션 시작 프롬프트
 
-## 12/28 · C-86 구동 중 ADC 저장 시점과 용량 검토 완료
+## 12/28 · C-87 정지 후 ADC 전송 PC 검증 완료
 
 [현재 상태](CURRENT_SESSION_CONTEXT.md) → [검증 67](../verification/67_RevA3_C69_2026-12-27_ko.md) → [일자별 계획](../plans/2026-11-27_TMR_Daily_Plan_ko.md)을 읽고 시작한다. C-67 설치 후 C-68 오른쪽과 C-69 왼쪽을 공중에서 따로 시험했다. 두 번 모두 선택한 쪽만 9%로 전진했고 정지 확인과 사용자 관찰이 일치했다. 오른쪽은 STM32 5초 출력을 확인했고 왼쪽은 구동 중 USB 원본이 없다.
 
-1. [C-86 검토](../../assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c86/README.md)와 [PWM 위치 모의 계산](../../assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c86/review.html)을 확인한다. 다음은 PC에서 정지 후 지연 전송 중 누락·재기동·지연이 생겨도 기존 제어·정지 결과가 보존되는지 모의하는 작업이다. 동일한 공중 단측 9% 시험은 반복하지 않는다. 기존 구동 차단을 유지한다. H11 독립 기준·실제 처리 지연은 미검증이다. C-81 독립 대입은 생략했고 H08 간섭 정량·H09 실측 응답·H10 역급전 및 고장 내성은 미결이다. [C-78 설치판](../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/README.md)은 STM32 `7fd89db1`의 로컬 Debug `TMR_AIR48_ENABLED=0`·`TMR_ADC_QUALITY_ENABLED=1`·`TMR_ADC_RAW_ENABLED=1`이다. ESP32는 마지막 관측 때 SENSOR·RESTART·구동 차단이었다. MATCH 복귀와 소등은 미확인이다. 빌드·설치·실물 조작은 사용자가 맡는다.
+1. [C-87 결과](../../assets/logs/pcb_design/2026-12-22_first_board/drive_transfer_c87/README.md)와 [C-86 저장 후보](../../assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c86/README.md)를 확인한다. 다음은 구동 차단을 유지한 상태에서 C-86 저장과 C-87 지연 전송을 연결해 실제 코드의 처리 부담과 복원 결과를 확인하는 작업이다. 진단 수신과 정지 확인은 따로 판단한다. 17 ms는 PC 모형 값이다. 동일한 공중 단측 9% 시험은 반복하지 않는다. 기존 구동 차단을 유지한다. H11 독립 기준·실제 처리 지연은 미검증이다. C-81 독립 대입은 생략했고 H08 간섭 정량·H09 실측 응답·H10 역급전 및 고장 내성은 미결이다. [C-78 설치판](../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/README.md)은 STM32 `7fd89db1`의 로컬 Debug `TMR_AIR48_ENABLED=0`·`TMR_ADC_QUALITY_ENABLED=1`·`TMR_ADC_RAW_ENABLED=1`이다. ESP32는 마지막 관측 때 SENSOR·RESTART·구동 차단이었다. MATCH 복귀와 소등은 미확인이다. 빌드·설치·실물 조작은 사용자가 맡는다.
 2. 미기동이 재발하면 같은 기동의 JSON `start67`에서 `sent`·`tx`·`check`·`why`와 USB 최초 중단 사유를 대조한다. C-68과 C-69만으로 해결 여부를 단정하거나 단측 시험을 반복하지 않는다.
 3. MDD10A B+선은 와고에 체결돼 있다. C-60에서 엔코더 플러그를 교환한 뒤 왼쪽은 M1·J3·TIM3, 오른쪽은 M2·J4·TIM5로 확인했다. 이전 C-67 `39e3a544` 설치판은 AIR048이었다. C-76 비교용으로 ESP32 임시 CMake 정의를 제거한 구성과 STM32 Debug의 `TMR_AIR48_ENABLED=0`을 사용한다. 간헐적 미기동의 원인, 양쪽 동시 구동·후진과 지면 제동은 미확인이다. 과전류·과열 자동 차단은 없다.
 
