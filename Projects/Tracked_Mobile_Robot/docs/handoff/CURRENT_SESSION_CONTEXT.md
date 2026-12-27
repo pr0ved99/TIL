@@ -2,9 +2,9 @@
 
 ## 12/28 · [C-76 ADC 진단 판독기와 STM32 입력 가이드](../../03_Firmware/tests/adc_quality_c76/README.md)
 
-[기존 USB 기록](../../assets/logs/pcb_design/2026-12-22_first_board/adc_diag_c76/before/README.md) 300쌍을 보존했고 [PC 판독기](../../04_PC_Serial_Control/docs/07_C46_Sensor_Monitor_ko.md)와 [모의 입력 비교](../../assets/logs/pcb_design/2026-12-22_first_board/adc_diag_c76/simulation.html)를 준비했다. PC 검사 169건과 가이드 모의 실행 통과. STM32 실제 소스와 빌드 설정은 사용자가 관리한다. 현재 설치 기준은 두 보드 모두 C-67 AIR048이다.
+[기존 USB 기록](../../assets/logs/pcb_design/2026-12-22_first_board/adc_diag_c76/before/README.md) 300쌍을 보존했고 [PC 판독기](../../04_PC_Serial_Control/docs/07_C46_Sensor_Monitor_ko.md)와 [모의 입력 비교](../../assets/logs/pcb_design/2026-12-22_first_board/adc_diag_c76/simulation.html)를 준비했다. PC 검사 169건과 가이드 모의 실행 통과. STM32 사용자 입력은 `3d622cc2`에 반영됐다. [빌드 대조](../progress/2026-12-28_progress.md)에서 양쪽 SENSOR·DS1, STM32 진단 OFF를 확인했다. 설치 전 두 보드는 C-67 AIR048이었다.
 
-다음은 사용자가 여섯 구간을 입력한 뒤 [검사기](../../03_Firmware/tests/adc_quality_c76/check.py)에 `--installed`를 붙여 두 파일을 대조하는 일이다. 진단과 AIR048은 동시 사용을 금지했다. 구동을 끈 양쪽 SENSOR에서 진단 전후를 비교하기 전에는 실측 비용이나 H08 통과를 단정하지 않는다. 아래 기록의 다음 작업은 당시 기준이다.
+[저장 소스 대조](../../03_Firmware/tests/adc_quality_c76/check.py)를 마쳤다. USB 기록에서 SENSOR·MATCH와 구동 차단을 확인한 구간부터 진단 OFF 기준으로 사용한다. 진단과 AIR048은 동시 사용을 금지했다. 구동을 끈 양쪽 SENSOR에서 진단 전후를 비교하기 전에는 실측 비용이나 H08 통과를 단정하지 않는다. 아래 기록의 다음 작업은 당시 기준이다.
 
 ## 12/28 · [C-75 ADC 순간값 진단 설계](../../assets/logs/pcb_design/2026-12-22_first_board/adc_budget_c75/README.md)
 
