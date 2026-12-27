@@ -117,7 +117,8 @@ HAL_StatusTypeDef HAL_UART_Transmit_IT(UART_HandleTypeDef *u, const uint8_t *p, 
     assert(running && !u->busy);
     if (u == &huart2) {
         if (mock_usb_fail && n >= 12 &&
-            (CASE("adcq_usb_fail") ? !memcmp(p, "ADCQ1,", 6) : !memcmp(p, "CURRENT_ADC,", 12))) {
+            (CASE("adcq_usb_fail") ? !memcmp(p, "ADCQ1,", 6) :
+             CASE("adcr_usb_fail") ? !memcmp(p, "ADCR1,", 6) : !memcmp(p, "CURRENT_ADC,", 12))) {
             --mock_usb_fail;
             return HAL_ERROR;
         }

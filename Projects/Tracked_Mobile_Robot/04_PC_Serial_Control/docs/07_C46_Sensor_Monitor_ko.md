@@ -4,6 +4,16 @@
 
 [시간과 단위 처리](../tools/monitor_c46.py) · [수신기](../tools/monitor_capture.py) · [표시 화면](../tools/monitor_c46.html) · [회귀 검사](../tests/test_monitor_c46.py)
 
+## C-78 · 100 ms 안에서 바뀐 순서를 확인할 때
+
+[채널별 모의 그래프](../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/simulation.html) · [저장 기록 판독기](../tools/adc_raw.py) · [송신 조건과 형식](../../03_Firmware/tests/adc_raw_c78/README.md)
+
+기존 수신기가 저장한 한 기동의 `raw.bin`을 사용한다. C-78 옵션이 켜진 STM32가 201번 블록을 한 번 복사한 뒤 201~240번 요약 다음에 한 조각씩 보낸다. 수신은 201번 전부터 240번 뒤까지 이어져야 한다. 포트를 다시 열거나 USB로 명령을 보낼 필요가 없다.
+
+프로젝트 폴더에서 `python3 -B 04_PC_Serial_Control/tools/adc_raw.py capture/raw.bin capture/review`를 실행한다. 경로는 실제 원본과 새 결과 폴더로 지정한다. 누락된 조각을 다른 기동의 기록이나 평균값으로 채우지 않는다. 기존 C-76 자료에는 순서가 남아 있지 않다.
+
+검증을 마치면 `scans.le16`에 2,800 B, `scans.csv`에 200행을 저장한다. `review.html`의 채널 선택과 슬라이더로 최대 변화가 나타난 두 스캔을 비교한다. 표준편차와 분포는 한 블록의 통계다. 40개 조각의 전송 시간과 100 ms의 측정 시간을 구분한다.
+
 ## C-76 · 100 ms 평균 안에서 ADC 끝값을 확인할 때
 
 [판독기](../tools/adc_quality.py) · [검사 사례](../tests/test_adc_quality_c76.py) · [전송 형식](../../assets/logs/pcb_design/2026-12-22_first_board/adc_budget_c75/README.md)

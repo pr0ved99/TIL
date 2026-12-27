@@ -136,9 +136,81 @@ static int adcq_format(char *line, size_t size)
   return tail == 7 && (size_t)tail < size - (size_t)n ? n + tail : -1;
 }
 
+#if TMR_ADC_RAW_ENABLED
+/* One snapshot per boot. Only the foreground loop accesses this storage. */
+enum {
+  ADCR_TARGET = 201U, ADCR_SCANS = 5U,
+  ADCR_WORDS = ADCR_SCANS * ADC_BENCH_CHANNELS,
+  ADCR_PARTS = ADC_BENCH_SCANS_PER_HALF / ADCR_SCANS
+};
+_Static_assert(ADCR_WORDS == 35 && ADCR_PARTS == 40, "ADCR1 wire shape");
+static struct {
+  uint16_t words[ADC_BENCH_HALF_SAMPLES];
+  uint32_t sums[ADC_BENCH_CHANNELS], ms, id;
+  unsigned part;
+  enum { ADCR_WAIT, ADCR_HELD, ADCR_DUE, ADCR_END } state;
+} s_adcr;
+
+/* Fixed width, most significant nibble first. */
+static void adcr_hex(char *dst, uint32_t x, unsigned width)
+{
+  while (width) {
+    dst[--width] = "0123456789ABCDEF"[x & 15U];
+    x >>= 4;
+  }
+}
+
+static int adcr_format(char *line, size_t size)
+{
+  unsigned part = s_adcr.part;
+  if (part >= ADCR_PARTS || size < 185U) return -1;
+  int n = snprintf(line, size, "ADCR1,%08lX,%08lX,%02X,%08lX,",
+      (unsigned long)ADCR_TARGET, (unsigned long)s_adcr.ms, part, (unsigned long)s_adcr.id);
+  if (n != 36) return -1;
+  for (unsigned i = 0; i < ADCR_WORDS; ++i) {
+    uint16_t v = s_adcr.words[part * ADCR_WORDS + i];
+    if (v > 4095U) return -1;
+    adcr_hex(line + n, v, 3U);
+    n += 3;
+  }
+  if (part == 0U) {
+    line[n++] = ',';
+    for (unsigned ch = 0; ch < ADC_BENCH_CHANNELS; ++ch) {
+      adcr_hex(line + n, s_adcr.sums[ch], 5U);
+      n += 5;
+    }
+  }
+  unsigned crc = adcq_crc(line, (size_t)n);
+  int tail = snprintf(line + n, size - (size_t)n, "*%04X\r\n", crc);
+  return tail == 7 ? n + tail : -1;
+}
+
+static void adcr_send(char *line, size_t size, uint32_t *errors)
+{
+  if (s_adcr.state != ADCR_DUE) return;
+  /* A new completion takes priority. Never catch up by bursting packets. */
+  if (s_adc_dma_completed_blocks != ADCR_TARGET + s_adcr.part) {
+    s_adcr.state = ADCR_END;
+    return;
+  }
+  int n = adcr_format(line, size);
+  if (n <= 0 || HAL_UART_Transmit_IT(&huart2, (uint8_t *)line, (uint16_t)n) != HAL_OK) {
+    ++*errors;
+    s_adcr.state = ADCR_END;
+    return;
+  }
+  s_adcr.state = ++s_adcr.part == ADCR_PARTS ? ADCR_END : ADCR_HELD;
+}
+#endif
+
 static void adcq_send(char *line, size_t size, uint32_t *errors)
 {
-  if (!s_adcq_pending) return;
+  if (!s_adcq_pending) {
+#if TMR_ADC_RAW_ENABLED
+    adcr_send(line, size, errors);
+#endif
+    return;
+  }
   int n = adcq_format(line, size);
   s_adcq_pending = false;
   if (n <= 0 || (size_t)n >= size ||
@@ -146,6 +218,13 @@ static void adcq_send(char *line, size_t size, uint32_t *errors)
     ++*errors;
     ++s_adcq_dropped;
   }
+#if TMR_ADC_RAW_ENABLED
+  if (s_adcq_fault.why || s_adcq_dropped || s_adcr.state == ADCR_DUE) {
+    s_adcr.state = ADCR_END;
+  } else if (s_adcr.state == ADCR_HELD) {
+    s_adcr.state = s_adcq_block.done.seq == ADCR_TARGET + s_adcr.part ? ADCR_DUE : ADCR_END;
+  }
+#endif
 }
 #endif
 
@@ -317,10 +396,20 @@ static void k1_service_poll(void)
   adcq_block_t q = {.done = done, .before = s_adcq_ndtr};
   uint32_t sum[ADC_BENCH_CHANNELS] = {0};
   uint32_t start = done.half * ADC_BENCH_HALF_SAMPLES;
+#if TMR_ADC_RAW_ENABLED
+  const bool capture = done.seq == ADCR_TARGET && s_adcr.state == ADCR_WAIT;
+  if (capture) s_adcr.id = 2166136261U;
+#endif
   for (unsigned ch = 0; ch < ADC_BENCH_CHANNELS; ++ch) q.rank[ch].lo = 4095U;
   for (uint32_t i = start; i < start + ADC_BENCH_HALF_SAMPLES; i += ADC_BENCH_CHANNELS) {
     for (unsigned ch = 0; ch < ADC_BENCH_CHANNELS; ++ch) {
       uint16_t value = s_adc_dma_raw[i + ch];
+#if TMR_ADC_RAW_ENABLED
+      if (capture) {
+        s_adcr.words[i - start + ch] = value;
+        s_adcr.id = (s_adcr.id ^ value) * 16777619U;
+      }
+#endif
       sum[ch] += value;
       adcq_observe(&q.rank[ch], value);
     }
@@ -371,6 +460,15 @@ static void k1_service_poll(void)
   s_current_adc.vrefint_x100 = block.vrefint_x100;
 
   bool valid = s_k1_voltage.state != K1_INVALID && s_k1_voltage.state != K1_STALE;
+#if TMR_ADC_RAW_ENABLED
+  if (!valid) {
+    s_adcr.state = ADCR_END;
+  } else if (capture) {
+    memcpy(s_adcr.sums, sum, sizeof sum);
+    s_adcr.ms = done.ms;
+    s_adcr.state = ADCR_HELD;
+  }
+#endif
   if (!valid || s_temp_adc.blocks == TEMP_BLOCKS_PER_WINDOW) {
     s_temp_adc.blocks = 0U;
     s_temp_adc.pc2_sum = 0U;

@@ -62,6 +62,15 @@ _Static_assert(TMR_ADC_QUALITY_ENABLED == 0 || TMR_ADC_QUALITY_ENABLED == 1,
 #error "ADC quality requires the drive-inhibited sensor link"
 #endif
 
+#ifndef TMR_ADC_RAW_ENABLED
+#define TMR_ADC_RAW_ENABLED 0
+#endif
+_Static_assert(TMR_ADC_RAW_ENABLED == 0 || TMR_ADC_RAW_ENABLED == 1,
+               "Invalid ADC raw setting");
+#if TMR_ADC_RAW_ENABLED && !TMR_ADC_QUALITY_ENABLED
+#error "ADCR1 requires ADC quality on the drive-inhibited sensor link"
+#endif
+
 _Static_assert(TMR_ADC_BENCH_ENABLED == 0U || TMR_ADC_BENCH_ENABLED == 1U,
                "Invalid ADC bench setting");
 _Static_assert(TMR_K1_RUNTIME_ENABLED == 0U || TMR_K1_RUNTIME_ENABLED == 1U,
