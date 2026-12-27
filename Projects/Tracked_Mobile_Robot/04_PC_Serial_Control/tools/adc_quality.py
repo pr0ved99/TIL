@@ -74,7 +74,8 @@ class Reader:
         if raw.startswith(b"ENC_SELF_TEST,") or (self.events and boot != self.events[-1]["boot"]):
             self.previous = None
             self.stopped = False
-        if not any(tag in raw for tag in TAGS):
+        # ADCR1 packs hexadecimal words, which can spell "ADCF1" inside a payload.
+        if raw.startswith(b"ADCR1,") or not any(tag in raw for tag in TAGS):
             return
         try:
             record = decode(raw)

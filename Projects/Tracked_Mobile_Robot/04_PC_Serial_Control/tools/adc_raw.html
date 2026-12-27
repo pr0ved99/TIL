@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C-78 · @SOURCE@ · ADC 한 블록</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f5;color:#162e39;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1100px;margin:auto;padding:28px 24px}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,34px);letter-spacing:-.04em}h2{font-size:18px}
+header{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap;margin-bottom:20px}
+strong{color:#146458;font-size:14px}small,p{font-size:14px;color:#435e6b}
+section{background:white;border:1px solid #d9e3e4;border-radius:14px;padding:20px;margin-bottom:16px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+button{font:inherit;background:#eef4f5;border:0;color:#274452;cursor:pointer;border-radius:7px;padding:6px 13px}
+button[aria-pressed=true]{background:#105a56;color:white}
+.charts{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px}
+svg{display:block;width:100%;margin-top:8px;overflow:visible}
+text{font:12px system-ui;fill:#476071}
+output{display:block;min-height:26px;font-weight:600;color:#125950}
+input{width:100%;accent-color:#136a65}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
+th,td{padding:8px;text-align:right;border-bottom:1px solid #e2e9eb}
+th{color:#476071;font-weight:500}td:first-child,th:first-child{text-align:left}
+tr.on{background:#e5f5ef;color:#0c4f46;font-weight:700}
+@media(max-width:760px){.charts{display:block}.charts article+article{margin-top:16px}section{padding:14px}main{padding:16px 10px}button{padding:5px 9px}}
+</style>
+<main>
+<header><div><strong>C-78　/　@SOURCE@</strong><h1>한 블록 안에서 본 ADC 변화</h1></div>
+<p id="block"></p></header>
+<section>
+<nav id="pins" aria-label="채널 선택"></nav>
+<div class="charts">
+<article><h2 id="title"></h2><p>가로축은 스캔 번호, 세로축은 ADC 코드</p>
+<svg id="trace" role="img" aria-label="스캔 순서에 따른 ADC 코드"></svg>
+<input aria-label="스캔 번호" id="cursor" type="range" min="0" max="199" value="0">
+<output id="point" for="cursor"></output></article>
+<article><h2>코드 분포</h2><p id="bins"></p>
+<svg id="hist" role="img" aria-label="ADC 코드별 빈도"></svg>
+<output id="peak"></output></article>
+</div>
+</section>
+<section><h2>7채널 통계</h2><div class="scroll"><table>
+<thead><tr><th>채널</th><th>평균</th><th>표준편차</th><th>최소</th><th>최대</th><th>최대 변화량</th><th>0 횟수</th><th>4095 횟수</th></tr></thead>
+<tbody id="metrics"></tbody></table></div></section>
+<p>스캔 간격 0.5 ms는 설정값이야. 일곱 채널은 한 스캔 안에서 순서대로 읽어.
+표준편차는 이 200개 표본 기준이고 최대 변화량은 연속한 두 값의 차이 중 절댓값이 가장 큰 값이야.</p>
+<p>전송 순서와 원시 합계, ADCQ1 범위·끝값 횟수, 전류·기준전압 평균과 J7·J8 환산값을 대조했어.
+이 한 구간으로 잡음의 원인이나 채널 간섭의 크기는 확정할 수 없어.</p>
+</main>
+<script>
+const data=@DATA@;
+const el=id=>document.getElementById(id), stats=data.stats, rows=data.rows;
+const names=['J7 전단','VREFINT','J8 후단','J3 전류','J4 전류','J5 온도','J6 온도'];
+let channel=3;
+el('block').textContent='순번 '+data.seq+'　·　블록 완료 '+data.ms+' ms　·　200 스캔';
+el('metrics').innerHTML=stats.map(s=>'<tr>'+[s.pin.toUpperCase(),s.avg.toFixed(3),s.sd.toFixed(3),s.low,s.high,s.max_step,s.zero,s.full].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+names.forEach((name,i)=>{
+  const b=document.createElement('button'); b.textContent=name;
+  b.onclick=()=>{channel=i; draw()}; el('pins').append(b)
+});
+function axes(id,low,high,first,last){
+  const svg=el(id), w=Math.max(234,Math.round(svg.clientWidth)), h=210;
+  svg.setAttribute('viewBox','0 0 '+w+' '+h);
+  const x=t=>43+(w-60)*t, y=n=>176-157*(n-low)/(high-low);
+  let str='';
+  for(const val of [...new Set([low,Math.round((low+high)/2),high])]){
+    str+='<path d="M43 '+y(val)+'H'+x(1)+'" stroke="#dfe7eb"/><text x="35" y="'+(y(val)+4)+'" text-anchor="end">'+val+'</text>'
+  }
+  str+='<text x="43" y="200">'+first+'</text><text x="'+x(1)+'" y="200" text-anchor="end">'+last+'</text>';
+  return {svg,x,y,str}
+}
+function draw(){
+  const s=stats[channel], values=rows.map(row=>row[channel]), i=+el('cursor').value;
+  [...el('pins').children].forEach((b,n)=>b.setAttribute('aria-pressed',String(n===channel)));
+  [...el('metrics').children].forEach((tr,n)=>tr.classList.toggle('on',n===channel));
+  el('title').textContent=names[channel]+'　·　100 ms';
+  const t=axes('trace',Math.max(0,s.low-1),Math.min(4095,s.high+1),0,199);
+  const points=values.map((v,n)=>t.x(n/199)+','+t.y(v)).join(' ');
+  t.svg.innerHTML=t.str+'<polyline points="'+points+'" fill="none" stroke="#0a7771" stroke-width="1.6"/><line x1="'+t.x(i/199)+'" x2="'+t.x(i/199)+'" y1="10" y2="178" stroke="#c05d2a"/><circle cx="'+t.x(i/199)+'" cy="'+t.y(values[i])+'" r="4" fill="#c05d2a"/>';
+  el('point').textContent='#'+i+'　·　'+(i/2).toFixed(1)+' ms　·　코드 '+values[i]+(i?'　·　직전 대비 '+(values[i]-values[i-1]):'');
+  const span=Math.ceil((s.high-s.low+1)/32), count=Array(Math.ceil((s.high-s.low+1)/span)).fill(0);
+  values.forEach(v=>count[Math.floor((v-s.low)/span)]++);
+  const h=axes('hist',0,Math.max(...count),s.low,s.high===s.low?'':s.high);
+  h.svg.innerHTML=h.str+count.map((v,k)=>{
+    const a=s.low+span*k,b=Math.min(s.high,a+span-1);
+    return '<rect fill="#497090" x="'+h.x(k/count.length)+'" width="'+Math.max(1,h.x(1/count.length)-44)+'" y="'+h.y(v)+'" height="'+(176-h.y(v))+'"><title>'+a+'~'+b+' · '+v+'회</title></rect>'
+  }).join('');
+  el('bins').textContent='막대당 '+span+'코드　·　세로축은 횟수';
+  el('peak').textContent=s.max_step?'최대 변화량 '+s.max_step+'　·　#'+(s.step_at-1)+' → #'+s.step_at:'모든 스캔에서 같은 값'
+}
+el('cursor').oninput=draw;
+window.addEventListener('resize',draw);
+draw()
+</script>
+</html>
