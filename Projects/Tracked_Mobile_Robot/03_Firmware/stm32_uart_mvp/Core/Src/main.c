@@ -53,6 +53,15 @@
 #define MOTOR_OUTPUT_PIN_TEST_ENABLED       0U
 #define MOTOR_FAULT_INJECTION_TEST_ENABLED  0U
 
+#ifndef TMR_ADC_QUALITY_ENABLED
+#define TMR_ADC_QUALITY_ENABLED 0
+#endif
+_Static_assert(TMR_ADC_QUALITY_ENABLED == 0 || TMR_ADC_QUALITY_ENABLED == 1,
+               "Invalid ADC quality setting");
+#if TMR_ADC_QUALITY_ENABLED && (TMR_AIR48_ENABLED || !TMR_K1_RUNTIME_ENABLED || !TMR_SENSOR_LINK_BENCH_ENABLED)
+#error "ADC quality requires the drive-inhibited sensor link"
+#endif
+
 _Static_assert(TMR_ADC_BENCH_ENABLED == 0U || TMR_ADC_BENCH_ENABLED == 1U,
                "Invalid ADC bench setting");
 _Static_assert(TMR_K1_RUNTIME_ENABLED == 0U || TMR_K1_RUNTIME_ENABLED == 1U,
@@ -1197,6 +1206,9 @@ static void link_diagnostics_process(void)
       voltage = !voltage;
       return;
     } else {
+#if TMR_ADC_QUALITY_ENABLED
+      adcq_send(line, sizeof line, &link_usb_errors);
+#endif
       return;
     }
 #else

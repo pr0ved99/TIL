@@ -33,6 +33,122 @@ static k1_completion_t k1_completion(void)
 static bool air48_channels_ok;
 #endif
 
+#if TMR_ADC_QUALITY_ENABLED
+_Static_assert(ADC_BENCH_CHANNELS == 7 && ADC_BENCH_SCANS_PER_HALF == 200,
+               "ADCQ1 requires 200 scans of seven ranks");
+
+typedef struct {
+  uint16_t lo, hi;
+  uint8_t low, high;
+} adcq_rank_t;
+
+typedef struct {
+  k1_completion_t done;
+  uint32_t before, after, scans;
+  adcq_rank_t rank[ADC_BENCH_CHANNELS];
+} adcq_block_t;
+
+static adcq_block_t s_adcq_block;
+static uint32_t s_adcq_ndtr, s_adcq_dropped;
+static bool s_adcq_pending;
+static struct {
+  const char *why;
+  uint32_t seq, ms, half, last, ndtr, adc, dma, flags;
+} s_adcq_fault;
+
+static void adcq_observe(adcq_rank_t *r, uint16_t value)
+{
+  if (value < r->lo) r->lo = value;
+  if (value > r->hi) r->hi = value;
+  if (value == 0U) ++r->low;
+  if (value == 4095U) ++r->high;
+}
+
+static void adcq_publish(const adcq_block_t *q)
+{
+  if (s_adcq_pending) ++s_adcq_dropped;
+  s_adcq_block = *q;
+  s_adcq_pending = true;
+}
+
+static void adcq_stop(uint32_t seq, uint32_t ms, const char *why)
+{
+  if (s_adcq_fault.why) return;
+  if (s_adcq_pending) ++s_adcq_dropped;
+  k1_completion_t done = k1_completion();
+  s_adcq_fault.why = why;
+  s_adcq_fault.seq = seq;
+  s_adcq_fault.ms = ms;
+  s_adcq_fault.last = s_k1_last_seq;
+  s_adcq_fault.half = (seq && done.seq == seq) ? done.half : 15U;
+  s_adcq_fault.adc = HAL_ADC_GetError(&hadc1);
+  s_adcq_fault.ndtr = 4095U;
+  s_adcq_fault.flags = 4U;
+  if (hadc1.DMA_Handle && hadc1.DMA_Handle->Instance) {
+    s_adcq_fault.flags = (__HAL_ADC_GET_FLAG(&hadc1, ADC_FLAG_OVR) != RESET ? 1U : 0U) |
+        ((hadc1.DMA_Handle->Instance->CR & DMA_SxCR_EN) ? 0U : 2U);
+    uint32_t n = __HAL_DMA_GET_COUNTER(hadc1.DMA_Handle);
+    if (n < 4095U) s_adcq_fault.ndtr = n;
+    s_adcq_fault.dma = HAL_DMA_GetError(hadc1.DMA_Handle);
+  }
+  s_adcq_pending = true;
+}
+
+static uint16_t adcq_crc(const char *data, size_t n)
+{
+  uint16_t crc = 0xFFFFU;
+  for (size_t i = 0; i < n; ++i) {
+    crc ^= (uint16_t)((uint16_t)(uint8_t)data[i] << 8);
+    for (unsigned bit = 0; bit < 8U; ++bit)
+      crc = (uint16_t)(((uint32_t)crc << 1) ^ ((crc & 0x8000U) ? 0x1021U : 0U));
+  }
+  return crc;
+}
+
+static int adcq_format(char *line, size_t size)
+{
+  int n;
+  if (s_adcq_fault.why) {
+    n = snprintf(line, size, "ADCF1,%08lX,%08lX,%lX,%08lX,%s,%03lX,%08lX,%08lX,%02lX,%08lX",
+        (unsigned long)s_adcq_fault.seq, (unsigned long)s_adcq_fault.ms,
+        (unsigned long)s_adcq_fault.half, (unsigned long)s_adcq_fault.last,
+        s_adcq_fault.why, (unsigned long)s_adcq_fault.ndtr, (unsigned long)s_adcq_fault.adc,
+        (unsigned long)s_adcq_fault.dma, (unsigned long)s_adcq_fault.flags,
+        (unsigned long)s_adcq_dropped);
+    if (n <= 0 || (size_t)n >= size) return -1;
+  } else {
+    const adcq_block_t *q = &s_adcq_block;
+    n = snprintf(line, size, "ADCQ1,%08lX,%08lX,%lX,%02lX,%03lX,%03lX,%08lX",
+        (unsigned long)q->done.seq, (unsigned long)q->done.ms, (unsigned long)q->done.half,
+        (unsigned long)q->scans, (unsigned long)q->before, (unsigned long)q->after,
+        (unsigned long)s_adcq_dropped);
+    if (n != 45 || (size_t)n >= size) return -1;
+    for (unsigned i = 0; i < ADC_BENCH_CHANNELS; ++i) {
+      const adcq_rank_t *r = &q->rank[i];
+      int added = snprintf(line + n, size - (size_t)n, ",%03X%03X%02X%02X",
+          (unsigned)r->lo, (unsigned)r->hi, (unsigned)r->low, (unsigned)r->high);
+      if (added != 11 || (size_t)added >= size - (size_t)n) return -1;
+      n += added;
+    }
+  }
+  unsigned crc = adcq_crc(line, (size_t)n);
+  int tail = snprintf(line + n, size - (size_t)n, "*%04X\r\n", crc);
+  return tail == 7 && (size_t)tail < size - (size_t)n ? n + tail : -1;
+}
+
+static void adcq_send(char *line, size_t size, uint32_t *errors)
+{
+  if (!s_adcq_pending) return;
+  int n = adcq_format(line, size);
+  s_adcq_pending = false;
+  if (n <= 0 || (size_t)n >= size ||
+      HAL_UART_Transmit_IT(&huart2, (uint8_t *)line, (uint16_t)n) != HAL_OK) {
+    ++*errors;
+    ++s_adcq_dropped;
+  }
+}
+#endif
+
 static void k1_stop_sampling(uint32_t seq, uint32_t now, const char *why)
 {
 #if TMR_AIR48_ENABLED
@@ -41,6 +157,9 @@ static void k1_stop_sampling(uint32_t seq, uint32_t now, const char *why)
   /* Stop the trigger. HAL_ADC_Stop_DMA can wait for a DMA abort, so keep
    * it off the control path. Nothing restarts TIM2 after a fault. */
   (void)HAL_TIM_Base_Stop(&htim2);
+#if TMR_ADC_QUALITY_ENABLED
+  adcq_stop(seq, now, why);
+#endif
   s_k1_voltage = k1_voltage_fault(&s_k1_monitor, seq, now, why);
   s_k1_stats.stopped = true;
   uart_mvp_queue_k1(&s_k1_monitor.last);
@@ -77,6 +196,9 @@ static bool k1_half_matches(uint32_t remaining, uint32_t half)
 static bool k1_half_readable(k1_completion_t done)
 {
   uint32_t remaining = __HAL_DMA_GET_COUNTER(hadc1.DMA_Handle);
+#if TMR_ADC_QUALITY_ENABLED
+  s_adcq_ndtr = remaining;
+#endif
   return k1_half_matches(remaining, done.half) && s_adc_dma_completed_blocks == done.seq;
 }
 
@@ -191,6 +313,24 @@ static void k1_service_poll(void)
     uart_mvp_note_boot(tag);
   }
 
+#if TMR_ADC_QUALITY_ENABLED
+  adcq_block_t q = {.done = done, .before = s_adcq_ndtr};
+  uint32_t sum[ADC_BENCH_CHANNELS] = {0};
+  uint32_t start = done.half * ADC_BENCH_HALF_SAMPLES;
+  for (unsigned ch = 0; ch < ADC_BENCH_CHANNELS; ++ch) q.rank[ch].lo = 4095U;
+  for (uint32_t i = start; i < start + ADC_BENCH_HALF_SAMPLES; i += ADC_BENCH_CHANNELS) {
+    for (unsigned ch = 0; ch < ADC_BENCH_CHANNELS; ++ch) {
+      uint16_t value = s_adc_dma_raw[i + ch];
+      sum[ch] += value;
+      adcq_observe(&q.rank[ch], value);
+    }
+    ++q.scans;
+  }
+  uint32_t up = sum[ADC_SLOT_PA4], ref = sum[ADC_SLOT_VREFINT];
+  uint32_t down = sum[ADC_SLOT_PB0];
+  uint32_t left = sum[ADC_SLOT_PC0], right = sum[ADC_SLOT_PC1];
+  uint32_t pc2 = sum[ADC_SLOT_PC2], pc3 = sum[ADC_SLOT_PC3];
+#else
   uint32_t up = 0U, down = 0U, ref = 0U;
   uint32_t left = 0U, right = 0U;
   uint32_t pc2 = 0U, pc3 = 0U;
@@ -205,6 +345,7 @@ static void k1_service_poll(void)
     pc2 += s_adc_dma_raw[i + ADC_SLOT_PC2];
     pc3 += s_adc_dma_raw[i + ADC_SLOT_PC3];
   }
+#endif
   if (k1_capture_error()) {
     k1_stop_sampling(done.seq, HAL_GetTick(), "adc_or_dma_error");
     return;
@@ -213,6 +354,10 @@ static void k1_service_poll(void)
     k1_stop_sampling(done.seq, HAL_GetTick(), "block_changed");
     return;
   }
+#if TMR_ADC_QUALITY_ENABLED
+  q.after = s_adcq_ndtr;
+  adcq_publish(&q);
+#endif
 
   const k1_voltage_block_t block = {
     .seq = done.seq, .board_ms = done.ms,
