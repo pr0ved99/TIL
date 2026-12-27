@@ -228,6 +228,10 @@ static void adcq_send(char *line, size_t size, uint32_t *errors)
 }
 #endif
 
+#if TMR_ADC_CAPTURE88_ENABLED
+#include "adc_capture88.inc"
+#endif
+
 static void k1_stop_sampling(uint32_t seq, uint32_t now, const char *why)
 {
 #if TMR_AIR48_ENABLED
@@ -419,6 +423,9 @@ static void k1_service_poll(void)
   uint32_t down = sum[ADC_SLOT_PB0];
   uint32_t left = sum[ADC_SLOT_PC0], right = sum[ADC_SLOT_PC1];
   uint32_t pc2 = sum[ADC_SLOT_PC2], pc3 = sum[ADC_SLOT_PC3];
+#if TMR_ADC_CAPTURE88_ENABLED
+  capture88_copy(done);
+#endif
 #else
   uint32_t up = 0U, down = 0U, ref = 0U;
   uint32_t left = 0U, right = 0U;

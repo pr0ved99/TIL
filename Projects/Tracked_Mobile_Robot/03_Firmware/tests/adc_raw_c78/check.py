@@ -24,7 +24,9 @@ def guide():
     text = (HERE / "README.md").read_text()
     sections = re.split(r"^## \d+\. ", text, flags=re.M)[1:]
     assert len(sections) == text.count("```c\n") == 4
-    before = {}
+    # The C-78 guide reconstructs its own saved revision. The runtime mocks
+    # and compiler checks below still use the working tree, including C-88.
+    before, reference = {}, {}
     for section in sections:
         intro, tail = section.split("```c\n")
         assert re.findall(r"^\*\*(.+?)\*\*", intro, re.M) == ["역할", "연결", "변경", "교체 범위"]
@@ -35,11 +37,13 @@ def guide():
         if name not in before:
             before[name] = subprocess.check_output(
                 ["git", "show", "5db4e267:./Src/"+name], cwd=CORE, text=True).splitlines(True)
+            reference[name] = subprocess.check_output(
+                ["git", "show", "7fd89db1:./Src/"+name], cwd=CORE, text=True)
         before[name][int(a)-1:int(b)] = [body]
-        now = (CORE / "Src" / name).read_text().splitlines(True)
+        now = reference[name].splitlines(True)
         assert "".join(now[int(actual[1])-1:int(actual[2])]) == body
     for name, lines in before.items():
-        assert (CORE / "Src" / name).read_text() == "".join(lines)
+        assert reference[name] == "".join(lines)
     for path in re.findall(r"\]\(([^#)]+)", text):
         assert (HERE / path).is_file(), path
 

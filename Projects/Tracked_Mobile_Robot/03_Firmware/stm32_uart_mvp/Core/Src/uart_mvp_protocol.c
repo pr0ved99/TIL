@@ -2265,6 +2265,20 @@ static bool link44_still(uint32_t now)
         dry44.left == s_encoder_sample.left_count && dry44.right == s_encoder_sample.right_count);
 }
 
+#if TMR_ADC_CAPTURE88_ENABLED
+/* Read-only: same lock, rails, encoder freshness and zero-output checks as DS1. */
+bool uart_mvp_capture88_context(capture88_context_t *ctx)
+{
+    uint32_t now = HAL_GetTick();
+    const sensor41_t *m = &pair41.msg;
+    if (dry44.active || !link44_still(now) || !m->stm || !m->esp || !m->round ||
+        now - pair41.confirmed_ms >= SENSOR41_EXPIRY) return false;
+    *ctx = (capture88_context_t){s_encoder_sample.left_count, s_encoder_sample.right_count,
+                                m->stm, m->esp, m->round, s_error_count};
+    return true;
+}
+#endif
+
 static void link44_end(void)
 {
     dry44.active = false;

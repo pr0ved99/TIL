@@ -71,6 +71,12 @@ _Static_assert(TMR_ADC_RAW_ENABLED == 0 || TMR_ADC_RAW_ENABLED == 1,
 #error "ADCR1 requires ADC quality on the drive-inhibited sensor link"
 #endif
 
+#if TMR_ADC_CAPTURE88_ENABLED && (TMR_ADC_CAPTURE88_ENABLED != 1 || !TMR_ADC_RAW_ENABLED || \
+    !TMR_ADC_QUALITY_ENABLED || TMR_AIR48_ENABLED || !TMR_K1_RUNTIME_ENABLED || \
+    !TMR_SENSOR_LINK_BENCH_ENABLED || !TMR_LINK_DIAGNOSTICS_ENABLED || !TMR_GYRO_STREAM_ENABLED)
+#error "C-88 requires the drive-inhibited C-78 sensor build"
+#endif
+
 _Static_assert(TMR_ADC_BENCH_ENABLED == 0U || TMR_ADC_BENCH_ENABLED == 1U,
                "Invalid ADC bench setting");
 _Static_assert(TMR_K1_RUNTIME_ENABLED == 0U || TMR_K1_RUNTIME_ENABLED == 1U,
@@ -1092,6 +1098,9 @@ static void link_diagnostics_process(void)
 #endif
   static uint32_t last_enc_ms, seq;
   uint32_t now = HAL_GetTick();
+#if TMR_ADC_CAPTURE88_ENABLED
+  capture88_watch(link_usb_errors, link_gyro_count && !link_error);
+#endif
 #if TMR_K1_RUNTIME_ENABLED
   typedef struct {
     char adc[224], k1[128];
@@ -1216,6 +1225,12 @@ static void link_diagnostics_process(void)
       return;
     } else {
 #if TMR_ADC_QUALITY_ENABLED
+#if TMR_ADC_CAPTURE88_ENABLED
+      if (!s_adcq_pending && s_adcr.state == ADCR_END) {
+        capture88_idle(line, sizeof line, &link_usb_errors);
+        return;
+      }
+#endif
       adcq_send(line, sizeof line, &link_usb_errors);
 #endif
       return;

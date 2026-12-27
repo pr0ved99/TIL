@@ -5,8 +5,19 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifndef TMR_ADC_CAPTURE88_ENABLED
+#define TMR_ADC_CAPTURE88_ENABLED 0
+#endif
+
 #if TMR_K1_RUNTIME_ENABLED
 #include "k1_voltage.h"
+#if TMR_ADC_CAPTURE88_ENABLED
+typedef struct {
+    int64_t left, right;
+    uint32_t stm, esp, round, errors;
+} capture88_context_t;
+bool uart_mvp_capture88_context(capture88_context_t *ctx);
+#endif
 void uart_mvp_note_boot(uint32_t tag);
 void uart_mvp_queue_k1(const k1_voltage_report_t *sample);
 int uart_mvp_format_k1(char *out, unsigned size, const k1_voltage_report_t *sample);
