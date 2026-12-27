@@ -1,5 +1,11 @@
 # Current Session Context
 
+## 12/28 · [C-75 ADC 순간값 진단 설계](../../assets/logs/pcb_design/2026-12-22_first_board/adc_budget_c75/README.md)
+
+기존 7개 기록에서 [100 ms 수신 최대](../../assets/logs/pcb_design/2026-12-22_first_board/adc_budget_c75/traffic.csv)는 671 B였다. 7채널 요약 129 B를 더하면 800 B로 USART2의 1,152 B 이내다. 모의 진단을 추가한 PC 재생 17,039행은 원본과 같았다. [추가 처리 시간](../../assets/logs/pcb_design/2026-12-22_first_board/adc_budget_c75/cpu.csv)은 가정별 계산이다. 설치 기준 C-67과 실물 상태는 그대로다.
+
+다음 후보 C-76은 구동을 끈 STM32 진단과 PC 판독기 구현이다. 펌웨어 반영 방식을 먼저 맞춘다. 실제 루프·엔코더 간격과 누락 여부를 확인하기 전에는 구동에 적용하지 않는다. H08은 열어 둔다. 아래 기록의 다음 작업은 당시 기준이다.
+
 ## 12/28 · [C-74 여섯 채널 수신과 정지 중 변동](../../assets/logs/pcb_design/2026-12-22_first_board/sensor_quality_c74/README.md)
 
 [수신 내역](../../assets/logs/pcb_design/2026-12-22_first_board/sensor_quality_c74/coverage.csv)에서 100 ms 전류 17,041개 중 전압이 대응하는 행은 17,039개다. 손상 두 건은 구동 구간 밖이다. [정지 비교](../../assets/logs/pcb_design/2026-12-22_first_board/sensor_quality_c74/stationary.html)에 따라 같은 회차의 구동 직전 전류 기준을 유지한다. 설치 기준은 C-67이며 실물 변경은 없다.

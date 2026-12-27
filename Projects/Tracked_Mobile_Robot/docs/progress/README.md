@@ -1,5 +1,9 @@
 # 진행 기록
 
+## 12/28 · [C-75 ADC 순간값 진단 설계](../../assets/logs/pcb_design/2026-12-22_first_board/adc_budget_c75/README.md)
+
+[당일 기록](2026-12-28_progress.md) · [USB 전송량](../../assets/logs/pcb_design/2026-12-22_first_board/adc_budget_c75/traffic.csv) · [처리 비용 가정](../../assets/logs/pcb_design/2026-12-22_first_board/adc_budget_c75/cpu.csv). 기존 최대 671 B/100 ms에 요약 129 B를 추가하는 안이다. PC 모의 재생 17,039행이 원본과 일치했다. STM32 구현과 실측은 남아 있다. 아래 회차의 다음 작업은 당시 기준이다.
+
 ## 12/28 · [C-74 여섯 채널 수신과 정지 중 변동](../../assets/logs/pcb_design/2026-12-22_first_board/sensor_quality_c74/README.md)
 
 [당일 기록](2026-12-28_progress.md) · [정지 구간 그래프](../../assets/logs/pcb_design/2026-12-22_first_board/sensor_quality_c74/stationary.html). 전류 17,041개 중 17,039개에 전압이 대응한다. 두 손상 행은 구동 구간 밖에 있었다. H08의 순간 포화와 인접 입력 영향은 미확인이다.
