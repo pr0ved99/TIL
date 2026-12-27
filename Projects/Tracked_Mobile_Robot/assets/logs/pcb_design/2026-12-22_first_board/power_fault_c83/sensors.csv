@@ -1,0 +1,3 @@
+segment,current_frames,temperature_frames,j3_first_100_mean_v,j3_last_100_mean_v,j4_first_100_mean_v,j4_last_100_mean_v,pc_replay_j5_outside,pc_replay_j6_outside
+part01,2401,240,1.658970,0.505637,1.656538,0.678561,181,0
+recheck,726,72,0.317997,0.502291,0.334214,0.672777,0,0

@@ -1,5 +1,9 @@
 # 진행 기록
 
+## 12/28 · [C-83 전원 전환과 고장 조건 14개 대조](../../assets/logs/pcb_design/2026-12-22_first_board/power_fault_c83/README.md)
+
+[당일 기록](2026-12-28_progress.md) · [전압 재생](../../assets/logs/pcb_design/2026-12-22_first_board/power_fault_c83/rails.csv) · [센서 기록](../../assets/logs/pcb_design/2026-12-22_first_board/power_fault_c83/sensors.csv). 전압 상태와 사유 15,773건 일치. 센서 분리 뒤에도 전압 환산은 가능했다. H10 전체 판정은 보류한다. 다음은 PC에서 채널별 갱신 중단과 복구 표시를 확인한다.
+
 ## 12/28 · [C-82 입력 전환 후 ADC 평균 반영 시간](../../assets/logs/pcb_design/2026-12-22_first_board/adc_response_c82/README.md)
 
 [당일 기록](2026-12-28_progress.md) · [실제 USB 수신 간격](../../assets/logs/pcb_design/2026-12-22_first_board/adc_response_c82/observed_spacing.csv). C-81은 J3 기준 입력의 상대 안정성 근거가 부족해 독립 대입을 생략했다. 전압·전류 100 ms와 온도 1초 평균은 유지한다. 모의 계산에서 온도 상승 방향은 2초 목표까지 25.46 ms가 남았다. H08 간섭 정량과 H09 실제 응답은 미결이다.
