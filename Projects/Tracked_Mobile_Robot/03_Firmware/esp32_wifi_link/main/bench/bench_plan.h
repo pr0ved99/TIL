@@ -1,6 +1,7 @@
 #ifndef TMR_BENCH_PLAN_H
 #define TMR_BENCH_PLAN_H
 
+#include "../../../shared/air48.h"
 #include "../../../shared/ground_pi.h"
 #include "../../../shared/motor_bench.h"
 #include "../../../shared/speed_modes.h"
@@ -24,6 +25,9 @@ typedef struct {
     char ctl;
     unsigned track_pair;
     motor_bench_t air;
+#if TMR_TRACK183_ENABLED
+    track183_plan_t track;
+#endif
 } dp_plan_t;
 
 static inline bool bench_plan_valid(dp_plan_t plan)

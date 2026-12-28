@@ -12,6 +12,10 @@ static struct {
     unsigned level[2], tel_level[2], tel_cut; /* 0 neither, 1 left, 2 right */
     bool ramp_ended;
     uint32_t split_tick, zero_tick;
+#elif TMR_TRACK183_ENABLED
+    track183_plan_t sent, echoed;
+    uint32_t echo_seq, echo_tick;
+    int previous[2];
 #elif TMR_MANUAL_ENABLED
     char sent[5];
     int previous_pm, requested_pm;
@@ -120,7 +124,32 @@ static bool air48_telemetry_locked(const stm_telemetry_t *t)
     if (t->encoder_arm_seq != dp.base + 1U || t->last_seq < dp.base + 1U ||
         t->last_seq > dp.base + preview_owner.echoes) return false;
     const uint32_t dt = t->t_ms - dp.start_tick;
-#if TMR_MANUAL_ENABLED
+#if TMR_TRACK183_ENABLED
+    if (!pwm) return !dp.air_motion && still;
+    if (dp.phase!=DP_KEEP1 || dt<400U || dt>INT32_MAX) return false;
+    const track183_plan_t *p=&link44.sent;
+    const int out[2]={t->left_pwm,t->right_pwm};
+    const int cps[2]={t->left_cps,t->right_cps};
+    const int64_t count[2]={t->left_count,t->right_count};
+    const int64_t origin[2]={link44.left,link44.right};
+    bool launch=p->boost_ms && dt<420U+p->boost_ms+20U;
+    bool previous=true, goal=true;
+    for (unsigned i=0;i<2;++i) {
+        int32_t displacement;
+        if (!g180_position(origin[i],count[i],&displacement) ||
+            cps[i]>=G179_MAX_CPS || cps[i]<=-G179_MAX_CPS ||
+            (p->text[1]=='A' && !p->sign[i] && (displacement || cps[i]))) return false;
+        if (out[i] && out[i]*p->sign[i]<=0) return false;
+        const int magnitude=out[i]*p->sign[i];
+        launch &= magnitude==(int)p->launch[i];
+        previous &= out[i]==link44.previous[i] && magnitude<=(int)p->cap[i] &&
+                    (!link44.echo_seq || t->last_seq<link44.echo_seq || t->t_ms-link44.echo_tick<20U ||
+                     strcmp(link44.echoed.text,p->text));
+        goal &= p->mode=='U' ? magnitude==(int)p->goal[i] :
+                (!p->sign[i] || (magnitude>0 && magnitude<=(int)p->cap[i]));
+    }
+    return launch || goal || (p->mode=='U' && previous);
+#elif TMR_MANUAL_ENABLED
     /* The first powered TEL must follow START. Later 0 CPS is a measurement.
      * Only the previous or most recently requested duty can be in flight. */
     if (!pwm) return !dp.air_motion && still;
@@ -255,6 +284,11 @@ static void link44_begin_locked(uint64_t now)
     link44.tel_cut = 0;
     link44.ramp_ended = false;
     link44.split_tick = link44.zero_tick = 0;
+#elif TMR_TRACK183_ENABLED
+    link44.sent=preview_owner.plan.track;
+    link44.echoed=(track183_plan_t){0};
+    link44.echo_seq=link44.echo_tick=0;
+    link44.previous[0]=link44.previous[1]=0;
 #elif TMR_MANUAL_ENABLED
     link44.previous_pm = link44.requested_pm = G179_START;
     link44.sent[0] = 0;
@@ -342,7 +376,11 @@ static void link44_reply_locked(const char *line, uint64_t now)
     }
 #if TMR_MANUAL_ENABLED
     /* Validate the duty actually sent, even if a new WS HOLD arrived. */
+#if TMR_TRACK183_ENABLED
+    const char *expected = dp.phase == DP_KEEP1 ? link44.sent.text : NULL;
+#else
     const char *expected = dp.phase == DP_KEEP1 ? link44.sent : NULL;
+#endif
 #else
 #if TMR_GROUND180_ENABLED
     char result[5];
@@ -384,6 +422,13 @@ static void link44_reply_locked(const char *line, uint64_t now)
     if (dp.phase == DP_SELECT) {
         sel67.check = (int)(tick - dp.last_ack_tick);
         memcpy(sel67.why, "accepted", sizeof "accepted");
+    }
+#endif
+#if TMR_TRACK183_ENABLED
+    if (dp.phase==DP_KEEP1 && strcmp(link44.sent.text,link44.echoed.text)) {
+        link44.echoed=link44.sent;
+        link44.echo_seq=dp.base+preview_owner.echoes;
+        link44.echo_tick=tick;
     }
 #endif
     dp.last_ack_tick = tick;
@@ -491,7 +536,16 @@ static void link44_tel_locked(const stm_telemetry_t *t, uint64_t now)
 #if TMR_AXIS_CONTROL_ENABLED
     if (t->left_pwm || t->right_pwm) {
         dp.air_motion = true;
-#if TMR_MANUAL_ENABLED
+#if TMR_TRACK183_ENABLED
+        const track183_plan_t *p=&preview_owner.plan.track;
+        link44.previous[0]=t->left_pwm;
+        link44.previous[1]=t->right_pwm;
+        preview_owner.adjustable=link44.echo_seq && t->last_seq>=link44.echo_seq &&
+            !strcmp(link44.echoed.text,p->text) &&
+            t->t_ms-dp.start_tick>=420U+p->boost_ms+140U &&
+            (p->mode!='U' || (t->left_pwm==p->sign[0]*(int)p->goal[0] &&
+                               t->right_pwm==p->sign[1]*(int)p->goal[1]));
+#elif TMR_MANUAL_ENABLED
         link44.previous_pm = -t->right_pwm;
 #elif TMR_GROUND180_ENABLED
         if (t->left_pwm)
@@ -567,7 +621,13 @@ static void link44_step_locked(void)
         (dp.phase != DP_KEEP1 || now - dp.sent_at >= keep_ms ||
          (TMR_DRIVE_LINK_ENABLED && dp.quiet && !dp.echoed))) {
         char line[LINK44_SIZE];
-#if TMR_MANUAL_ENABLED
+#if TMR_TRACK183_ENABLED
+        const char *action=NULL;
+        if (dp.phase==DP_KEEP1) {
+            link44.sent=preview_owner.plan.track;
+            action=link44.sent.text;
+        }
+#elif TMR_MANUAL_ENABLED
         const char *action = NULL;
         if (dp.phase == DP_KEEP1) {
             if (!g181_action(link44.sent, preview_owner.manual_pct)) {

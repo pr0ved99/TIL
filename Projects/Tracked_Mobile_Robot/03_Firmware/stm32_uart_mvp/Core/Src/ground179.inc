@@ -29,6 +29,8 @@ static struct {
 
 #if TMR_GROUND180_ENABLED
 #include "ground180.inc"
+#elif TMR_TRACK183_ENABLED
+#include "track183.inc"
 #elif TMR_MANUAL_ENABLED
 _Static_assert(G181_MAX * 10 <= MOTOR_OUTPUT_MAX_DUTY_PERMILLE, "manual PWM cap");
 
@@ -123,7 +125,12 @@ static const char *g179_observe(encoder_sample_t e, uint32_t now, bool pending_i
         return g179.good < 2U ? "no_start" : "launch_timeout";
     if (run && g179.pending && now - g179.pending_ms > 5U) return "rx_timeout";
 #endif
-#if TMR_AIR182_ENABLED
+#if TMR_TRACK183_ENABLED
+    if (run && trk.plan.text[1]=='A') {
+        for (unsigned i=0;i<2;++i)
+            if (!trk.plan.sign[i] && (raw[i]!=origin[i] || cps[i])) return "idle_moved";
+    }
+#elif TMR_AIR182_ENABLED
     /* With the chassis lifted, the unpowered left track must stay still. */
     if (raw[0] != origin[0] || cps[0]) return "idle_moved";
 #endif
@@ -169,7 +176,12 @@ static const char *g179_observe(encoder_sample_t e, uint32_t now, bool pending_i
     if (pos[0] >= pos[1] + G179_SKEW || pos[1] >= pos[0] + G179_SKEW) return "skew";
 #endif
     if (pending_irq) return NULL;
-#if TMR_GROUND180_ENABLED
+#if TMR_TRACK183_ENABLED
+    if (run) {
+        const char *failure=trk_update(now,window,dt);
+        if (failure) return failure;
+    }
+#elif TMR_GROUND180_ENABLED
     if (run) {
         const char *fault = g180_observe(e.sample_ms, now);
         if (fault) return fault;

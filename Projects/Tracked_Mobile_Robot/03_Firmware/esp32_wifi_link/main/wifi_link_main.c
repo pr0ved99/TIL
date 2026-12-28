@@ -2437,7 +2437,14 @@ static void preview_step(void)
     xSemaphoreTake(s_stm_lock, portMAX_DELAY);
     /* Reopening the page clears only a fully confirmed, retired session.
      * It never selects a plan or sends ARM. Old tickets cannot transfer. */
-    if (!TMR_DRIVE_LINK_ENABLED && preview_owner.finished && preview_owner.retired &&
+#if TMR_TRACK183_ENABLED
+    const bool reusable=pv_public.proof.stage==3 && !pair41.restart &&
+        pv_public.proof.stm==pair41.stm && s_stm_telemetry.last_seq==pv_public.proof.stop &&
+        !strcmp(s_stm_telemetry.state,"DISARMED");
+#else
+    const bool reusable=!TMR_DRIVE_LINK_ENABLED;
+#endif
+    if (reusable && preview_owner.finished && preview_owner.retired &&
         (dp.phase==DP_PASS || dp.phase==DP_ABORTED) && telemetry_is_stopped(&s_stm_telemetry) &&
         (preview_owner.dry44 ? dry44_inputs_locked(wifi_control_now()) :
          !strcmp(s_stm_telemetry.state,"DISARMED")) && s_stm_telemetry.encoder_valid &&
@@ -2446,6 +2453,11 @@ static void preview_step(void)
         if (old<preview_owner.invalid_through) old=preview_owner.invalid_through;
         memset(&dp,0,sizeof dp);
         memset(&pv_trace, 0, sizeof pv_trace);
+#if TMR_TRACK183_ENABLED
+        memset(&pv_public,0,sizeof pv_public);
+        memset(&sel67,0,sizeof sel67);
+        memset(&link44,0,sizeof link44);
+#endif
         memset(&pv_offers,0,sizeof pv_offers);
         memset(&preview_owner,0,sizeof preview_owner);
         preview_owner.invalid_through=old;

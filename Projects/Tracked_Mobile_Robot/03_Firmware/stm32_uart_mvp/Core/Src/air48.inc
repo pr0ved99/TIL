@@ -64,7 +64,9 @@ int air48_log(char *dst, unsigned size)
 {
     if (!air48.log_pending) return 0;
     air48.log_pending = false;
-#if TMR_MANUAL_ENABLED
+#if TMR_TRACK183_ENABLED
+    return trk_log(dst, size);
+#elif TMR_MANUAL_ENABLED
     return g181_log(dst, size);
 #elif TMR_GROUND180_ENABLED
     return g180_log(dst, size);
@@ -182,10 +184,17 @@ static const char *air48_guard(uint32_t *clock, bool tx_only)
 #if TMR_AIR182_ENABLED
     if (l) return "output";
 #endif
+#if TMR_TRACK183_ENABLED
+    const int r = run ? g179.axis[1].applied : 0;
+    motor_output_applied_t out = motor_output_get_applied();
+    if (out.left_signed_permille != l || out.right_signed_permille != r ||
+        !air48_pwm(trk_abs(l),trk_abs(r))) return "output";
+#else
     const int r = run ? -g179.axis[1].applied : 0;
     motor_output_applied_t out = motor_output_get_applied();
     if (out.left_signed_permille != l || out.right_signed_permille != r ||
         !air48_pwm((unsigned)l, (unsigned)-r)) return "output";
+#endif
     if (!active) return s_left_cps || s_right_cps ? "moving" : NULL;
     return g179_observe(e, now, pending);
 #else
@@ -343,7 +352,13 @@ static void air48_start(void)
         if (s_line_len || ring_buffer_available(&s_rx_rb)) return;
         int l = g179.axis[0].next, r = g179.axis[1].next;
         const uint32_t at = HAL_GetTick();
-#if TMR_MANUAL_ENABLED
+#if TMR_TRACK183_ENABLED
+        if (at - dry44.stamp >= LINK44_LEASE || at - air48.last_sample > 20U ||
+            at - g179.pending_ms >= 20U || !trk_write_ok(l,r)) {
+            air48_trip("track_write");
+            return;
+        }
+#elif TMR_MANUAL_ENABLED
         const int change = r - g179.axis[1].applied;
         if (at - dry44.stamp >= LINK44_LEASE || at - air48.last_sample > 20U ||
             l != manual_left_pm(r) || r < G181_MIN * 10 || r > G181_MAX * 10 ||
@@ -371,6 +386,8 @@ static void air48_start(void)
          * right zero would select forward and interrupt both channels. */
         HAL_StatusTypeDef status = motor_output_set_raw((uint16_t)l, GPIO_PIN_RESET,
                                                         (uint16_t)r, GPIO_PIN_RESET);
+#elif TMR_TRACK183_ENABLED
+        HAL_StatusTypeDef status = trk_write(l,r);
 #else
         HAL_StatusTypeDef status = motor_output_set_signed(l, -r);
 #endif
@@ -420,9 +437,14 @@ static void air48_start(void)
 #endif
 #if TMR_AXIS_CONTROL_ENABLED
     g179.window = air48.left_ms;
+#if TMR_TRACK183_ENABLED
+    const int l = trk_initial(0), r = trk_initial(1);
+    if (!trk_write_ok(l,r)) { air48_trip("track_start"); return; }
+#else
     const int l = TMR_AIR182_ENABLED ? 0 : G179_START, r = -G179_START;
+#endif
     g179.axis[0].applied = l;
-    g179.axis[1].applied = -r;
+    g179.axis[1].applied = TMR_TRACK183_ENABLED ? r : -r;
 #else
     bool left = air48.plan.side == 1U;
     int pm = (int)air48.plan.value;
@@ -434,8 +456,12 @@ static void air48_start(void)
     air48.on = now;
     air48.phase = A48_RUN;
     air48.baseline = air48.prev;
-    if (motor_output_set_signed(l, r) != HAL_OK ||
-        ring_buffer_available(&s_rx_rb)) {
+#if TMR_TRACK183_ENABLED
+    const HAL_StatusTypeDef started=trk_write(l,r);
+#else
+    const HAL_StatusTypeDef started=motor_output_set_signed(l,r);
+#endif
+    if (started != HAL_OK || ring_buffer_available(&s_rx_rb)) {
         air48_trip("write");
         return;
     }
@@ -473,13 +499,21 @@ static void link44_request(const char *line, size_t len, uint32_t now)
     if (initial) {
         link44_id_t id = {.esp=m->esp, .stm=m->stm, .offer=m->round};
         if (dry44.pending) why = "pending";
+#if TMR_TRACK183_ENABLED
+        else if (dry44.bound_esp && (dry44.bound_esp!=m->esp ||
+                 s_last_seq!=dry44.last_seq || air48.log_pending)) why="bound";
+#else
         else if (dry44.bound_esp) why = "bound";
+#endif
         else if (len != 85U || memcmp(line, "SEL," TMR_EXCHANGE ",", 8)) goto reject;
         else if (pair41.pending) why = "pair_pending";
         else if (!m->esp || !m->round) why = "no_pair";
         else if (now - m->ms >= SENSOR41_WAIT) why = "expired";
         else if (!link44_hex(line + 26, &id.session) ||
                  !link44_hex(line + 35, &id.base)) goto reject;
+#if TMR_TRACK183_ENABLED
+        else if (id.session<=dry44.last_session || id.offer<=dry44.last_offer) why="order";
+#endif
         else if (id.base <= s_last_seq) why = "sequence";
         else {
             memcpy(id.tag, line + 53, 14);
@@ -496,6 +530,9 @@ static void link44_request(const char *line, size_t len, uint32_t now)
             air67_decline(line, len, rx, now, why);
             goto reject;
         }
+#if TMR_TRACK183_ENABLED
+        dry44.index=0;
+#endif
         dry44.id = id;
         dry44.stamp = m->ms;
     } else if (dry44.pending || air48.phase == A48_DONE) goto reject;
@@ -504,8 +541,13 @@ static void link44_request(const char *line, size_t len, uint32_t now)
     const char *action = NULL;
 #if TMR_MANUAL_ENABLED
     if (index >= 4U) {
+#if TMR_TRACK183_ENABLED
+        if (!trk_keep(line,len,index)) goto reject;
+        action=trk.plan.text;
+#else
         if (!g181_keep(line, len, index)) goto reject;
         action = g179.reply;
+#endif
     } else if (!link44_match(line, len, &dry44.id, index, dry44.stamp, false)) goto reject;
 #else
     const bool confirm = air48.offered && !air48.confirmed;
@@ -513,6 +555,13 @@ static void link44_request(const char *line, size_t len, uint32_t now)
         goto reject;
 #endif
     if (!index) {
+#if TMR_TRACK183_ENABLED
+        memset(&trk,0,sizeof trk);
+        air48.on=air48.off=0;
+        dry44.last_session=dry44.id.session;
+        dry44.last_offer=dry44.id.offer;
+        dry44.last_seq=dry44.id.base+LINK44_SPAN-1U;
+#endif
         dry44.bound_esp = dry44.id.esp;
         dry44.errors = s_error_count;
         dry44.drops = ring_buffer_dropped(&s_rx_rb);
@@ -543,7 +592,9 @@ static void link44_request(const char *line, size_t len, uint32_t now)
         air48.since = now;
     } else if (index == 2U) {
         if (!s_encoder_sample.arm_valid || s_encoder_sample.arm_seq != s_encoder_arm_seq) goto reject;
-#if TMR_AXIS_CONTROL_ENABLED
+#if TMR_TRACK183_ENABLED
+        if (trk_write(0,0)!=HAL_OK || !air48_pwm(0,0)) goto reject;
+#elif TMR_AXIS_CONTROL_ENABLED
         /* Left forward and right reverse both use RESET. Settle at zero. */
         motor_output_stop_all();
         if (!air48_pwm(0, 0)) goto reject;

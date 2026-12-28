@@ -77,11 +77,19 @@ static void set_pwm(unsigned ch, unsigned value) {
 #if TMR_AIR182_ENABLED
     assert(ch!=1 || value==0); /* Check every CCR1 write, even between polls. */
 #endif
+#if TMR_TRACK183_ENABLED
+    assert(value<=900);
+#else
     assert(!value || (120 <= value && value <= 200 && value%10 == 0));
+#endif
     compare[ch]=value + (value && inject);
 }
 #define __HAL_TIM_GET_COMPARE(t,c) compare[c]
 ''')
+        if profile.name == "TRK183":
+            # Direction changes are allowed only with both simulated CCRs zero.
+            hal = hal.replace("assert(!running);", "assert(!running || (delay==1 && !compare[1] && !compare[2]));")
+            hal = hal.replace("assert(level == GPIO_PIN_RESET);", "assert(level == GPIO_PIN_RESET || level == GPIO_PIN_SET);")
         hal = hal.replace("assert((v) == 0U)", "set_pwm(c,v)")
         hal = hal.replace("assert(0); return HAL_ERROR;", "assert(t==&htim4); return HAL_OK;")
         (root/"ground_hal.c").write_text(hal)
@@ -99,7 +107,12 @@ def bridge(gate, profile):
     unit = (gate.parent/"gate.c").read_text().split("#define main read_c25")[0]
     esp = c25.pc.ESP.parent
     src = gate.parent/"manual.c"
-    src.write_text(unit + (old.HERE/"esp.c").read_text().replace("json[640]", "json[736]"))
+    host = (old.HERE/"esp.c").read_text().replace("json[640]", "json[736]")
+    if profile.name == "TRK183":
+        # Model wifi_ws_session_free after closing the owner, without freeing stack RAM.
+        host = host.replace("preview_closed_locked(1);",
+                            "preview_closed_locked(1); preview_owner.retired=true; s_sessions[0]=NULL;")
+    src.write_text(unit + host)
     exe = gate.parent/"manual"
     subprocess.run([*c25.FLAGS, profile.flag, "-Wno-unused-function", "-I", esp, "-I", c25.HERE,
                     src, *sorted(esp.glob("wifi_control_*.c")), "-o", exe], check=True)

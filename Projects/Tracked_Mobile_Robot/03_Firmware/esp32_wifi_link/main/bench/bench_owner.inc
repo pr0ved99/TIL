@@ -7,7 +7,9 @@ static struct {
     bool used, pending, live, stop_requested, finished, retired;
     bool dry44;
     unsigned echoes;
-#if TMR_MANUAL_ENABLED
+#if TMR_TRACK183_ENABLED
+    bool adjustable;
+#elif TMR_MANUAL_ENABLED
     unsigned manual_pct;
 #endif
     const char *loss;
@@ -102,7 +104,7 @@ static bool preview_queue_locked(wifi_ws_session_t *s, uint32_t boot, uint32_t s
     const uint64_t now = wifi_control_now();
     preview_owner.used = preview_owner.live = preview_owner.pending = true;
     preview_owner.dry44 = diagnostic;
-#if TMR_MANUAL_ENABLED
+#if TMR_MANUAL_ENABLED && !TMR_TRACK183_ENABLED
     preview_owner.manual_pct = G181_MIN;
 #endif
     preview_owner.plan = plan;
@@ -227,7 +229,11 @@ static bool pv_admit_locked(wifi_ws_session_t *session, const pv_message_t *msg)
         return preview_select_locked(session, msg->boot, msg->session, msg->request, msg->plan);
     }
     if (msg->plan.track_pair != preview_owner.plan.track_pair) return false;
-#if TMR_MANUAL_ENABLED
+#if TMR_TRACK183_ENABLED
+    const bool changed=strcmp(preview_owner.plan.track.text,msg->plan.track.text)!=0;
+    if (changed && (!preview_owner.adjustable || !dry44_inputs_locked(wifi_control_now()) ||
+                    !trk_change_ok(&preview_owner.plan.track,&msg->plan.track))) return false;
+#elif TMR_MANUAL_ENABLED
     /* A new click is valid only after TEL has shown the previous setting.
      * Never accumulate a sequence of increases while the operator waits. */
     if (msg->pct != preview_owner.manual_pct) {
@@ -239,7 +245,12 @@ static bool pv_admit_locked(wifi_ws_session_t *session, const pv_message_t *msg)
 #endif
     if (!preview_hold_locked(session, msg->boot, msg->session, msg->selection, msg->request))
         return false;
-#if TMR_MANUAL_ENABLED
+#if TMR_TRACK183_ENABLED
+    if (changed) {
+        preview_owner.plan.track=msg->plan.track;
+        preview_owner.adjustable=false;
+    }
+#elif TMR_MANUAL_ENABLED
     preview_owner.manual_pct = msg->pct;
 #endif
     return true;

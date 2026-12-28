@@ -5,7 +5,7 @@ typedef enum { PV_SELECT, PV_HOLD, PV_RELEASE, PV_LINK } pv_op_t;
 typedef struct {
     pv_op_t op;
     uint32_t boot, session, request, ticket, selection;
-#if TMR_MANUAL_ENABLED
+#if TMR_MANUAL_ENABLED && !TMR_TRACK183_ENABLED
     uint32_t pct;
 #endif
     dp_plan_t plan;
@@ -91,7 +91,15 @@ static bool parse_bench_ws_message(const uint8_t *data, size_t length, pv_messag
     if (msg.op != PV_RELEASE &&
         (!take_u32_field(&cursor, ",k=", &msg.ticket) || !msg.ticket)) return false;
     if (msg.op == PV_SELECT || msg.op == PV_LINK) {
-#if TMR_AXIS_CONTROL_ENABLED
+#if TMR_TRACK183_ENABLED
+        if (msg.op != PV_LINK || !take_literal(&cursor,",v=") ||
+            !trk_decode(cursor,strlen(cursor),&msg.plan.track)) return false;
+        if (!trk_start_valid(&msg.plan.track)) return false;
+        trk_tag(&msg.plan.track,msg.plan.air.tag);
+        msg.plan.target = !msg.plan.track.sign[0] ? DP_RIGHT :
+                          !msg.plan.track.sign[1] ? DP_LEFT : DP_BOTH;
+        cursor+=TRK_LEN;
+#elif TMR_AXIS_CONTROL_ENABLED
         if (msg.op != PV_LINK || !take_literal(&cursor, ",p=") || !link44_tag(cursor)) return false;
         msg.plan.target = TMR_AIR182_ENABLED ? DP_RIGHT : DP_BOTH;
         memcpy(msg.plan.air.tag, TMR_AXIS_TAG, sizeof TMR_AXIS_TAG);
@@ -114,7 +122,13 @@ static bool parse_bench_ws_message(const uint8_t *data, size_t length, pv_messag
     } else if (!take_u32_field(&cursor, ",sel=", &msg.selection) || !msg.selection) {
         return false;
     }
-#if TMR_MANUAL_ENABLED
+#if TMR_TRACK183_ENABLED
+    if (msg.op == PV_HOLD) {
+        if (!take_literal(&cursor,",v=") ||
+            !trk_decode(cursor,strlen(cursor),&msg.plan.track)) return false;
+        cursor+=TRK_LEN;
+    }
+#elif TMR_MANUAL_ENABLED
     if (msg.op == PV_HOLD && (!take_u32_field(&cursor, ",pct=", &msg.pct) ||
         msg.pct < G181_MIN || msg.pct > G181_MAX)) return false;
 #endif

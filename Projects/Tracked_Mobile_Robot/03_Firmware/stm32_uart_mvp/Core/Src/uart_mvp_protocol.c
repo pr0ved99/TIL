@@ -2347,7 +2347,7 @@ static void handle_line(const char *line, size_t line_len)
 #if TMR_K1_RUNTIME_ENABLED
 #if TMR_SENSOR_LINK_BENCH_ENABLED
     const char *comma = memchr(line, ',', line_len);
-    if (comma && (size_t)(comma - line) <= 5U &&
+    if (comma && (size_t)(comma - line) <= LINK44_ACTION_MAX &&
         line_len - (size_t)(comma - line) >= 5U && !memcmp(comma, "," TMR_EXCHANGE ",", 5)) {
         link44_request(line, line_len, HAL_GetTick());
         return;

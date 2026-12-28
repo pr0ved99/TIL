@@ -1,5 +1,7 @@
 #include "../../../shared/motor_bench.h"
-#if TMR_DRIVE_LINK_ENABLED
+#if TMR_TRACK183_ENABLED
+#include "track183.inc"
+#elif TMR_DRIVE_LINK_ENABLED
 #include "air48.inc"
 #else
 static const char PAGE[] =

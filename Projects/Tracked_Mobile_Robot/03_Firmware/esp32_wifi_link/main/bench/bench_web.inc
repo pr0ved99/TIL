@@ -203,7 +203,9 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
     int len=snprintf(dst,size,
         "{\"kind\":\"pv_state\",\"boot\":%" PRIu32 ",\"session\":%" PRIu32
         ",\"owner\":%" PRIu32 ",\"sel\":%" PRIu32 ",\"ticket\":%" PRIu32
-#if TMR_AIR182_ENABLED
+#if TMR_TRACK183_ENABLED
+        ",\"tx1\":true"
+#elif TMR_AIR182_ENABLED
         ",\"ar1\":true"
 #elif TMR_GROUND181_ENABLED
         ",\"gd4\":true"
@@ -231,7 +233,13 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
     if (dry && preview_owner.live && len > 0 && (size_t)len < size) {
         size_t room = size - (size_t)len + 1U;
         int more = snprintf(dst + len - 1, room,
+#if TMR_TRACK183_ENABLED
+            ",\"edit\":%s,\"plan\":\"%s\""
             ",\"tick\":%" PRIu32 ",\"counts\":[\"%" PRId64 "\",\"%" PRId64 "\"]}",
+            preview_owner.adjustable ? "true" : "false",preview_owner.plan.track.text,
+#else
+            ",\"tick\":%" PRIu32 ",\"counts\":[\"%" PRId64 "\",\"%" PRId64 "\"]}",
+#endif
             t->t_ms, t->left_count, t->right_count);
         if (more <= 0 || (size_t)more >= room) len = -1;
         else len += more - 1;

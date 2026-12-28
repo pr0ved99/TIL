@@ -45,11 +45,32 @@ COLUMNS = ("pc_time boot seq ms k1 j7_v j8_v j3_v j4_v zero3_v zero4_v j3_delta_
            "air_valid air_sample air_prev air_count air_cps air_back air_bprev air_bcps air_delta "
            "j5_status j6_status j5_counts j6_counts").split() + ["gd_" + field for field in GROUND_FIELDS] + [
     "gd_step_ms", "gd_steps", "gd_hit_l_pm", "gd_hit_r_pm", "gd_windows", "gd_outcome",
-    "gd_cut_on_hit", "gd_max_wait_ms", "gd_last_pm"]
+    "gd_cut_on_hit", "gd_max_wait_ms", "gd_last_pm", "gd_last_l_pm", "gd_last_r_pm"]
 
 
 def elapsed(now, old):
     return (now - old) & UINT32_MAX
+
+
+def track183(raw):
+    """Signed final output and net encoder deltas, scoped by the command base."""
+    m = re.fullmatch(
+        rb"TRK183,base=(\d{1,10}),phase=([1-5]),on=(\d{1,10}),off=(\d{1,10}),end=(\d{1,10}),"
+        rb"reason=([a-z_]{1,24}),changes=(\d{1,5}),l=(-?\d{1,3}),r=(-?\d{1,3}),"
+        rb"dl=(-?\d{1,4}),dr=(-?\d{1,4})\r\n", raw)
+    require(m, "TRK183 format")
+    base, phase, on, off, end, why, changes, lpm, rpm, dl, dr = (
+        v.decode() if i == 5 else int(v) for i, v in enumerate(m.groups()))
+    require(0 < base <= UINT32_MAX - 4095 and max(on, off, end) <= UINT32_MAX and
+            max(abs(lpm), abs(rpm)) <= 900 and max(abs(dl), abs(dr)) < 2100,
+            "TRK183 range")
+    if phase == 5:
+        require(off == end and (lpm or rpm), "TRK183 output")
+    else:
+        require(not any((changes, lpm, rpm, on, off, dl, dr)), "TRK183 before PWM")
+    return dict(gd_base=base, gd_phase=phase, gd_on=on, gd_off=off, gd_end=end,
+                gd_reason=why, gd_updates=changes, gd_last_l_pm=lpm, gd_last_r_pm=rpm,
+                gd_last_l_count=dl, gd_last_r_count=dr, gd_outcome="track183")
 
 
 def manual181(raw):
@@ -229,9 +250,9 @@ class Monitor:
                     msg.get("stm_stale") is not False or msg.get("startup_state") != "READY"):
                 return
             k, pair = msg["k1"], msg["pair41"]
-            if not k or not pair or k["valid"] is not True or pair["mode"] not in ("SENSOR", "AIR048", "GND179", "GND180", "GND181", "MAN181", "AIR182"):
+            if not k or not pair or k["valid"] is not True or pair["mode"] not in ("SENSOR", "AIR048", "GND179", "GND180", "GND181", "MAN181", "AIR182", "TRK183"):
                 return
-            if pair["mode"] in ("AIR048", "GND179", "GND180", "GND181", "MAN181", "AIR182") and pair["drive"] is not True:
+            if pair["mode"] in ("AIR048", "GND179", "GND180", "GND181", "MAN181", "AIR182", "TRK183") and pair["drive"] is not True:
                 return
             nums = ("boot_id", "stm_age_ms", "stm_t_ms", "last_seq", "drop", "left_pwm",
                     "right_pwm", "left_cps", "right_cps", "encoder_t_ms")
@@ -287,6 +308,13 @@ class Monitor:
                     self.reset()
             elif self.adc is not None and self.adc.stopped and tag in (b"CURRENT_ADC", b"TEMP_AVG", b"K1"):
                 raise ValueError("ADC stopped")
+            elif tag == b"TRK183":
+                summary = track183(raw)
+                prev = self.ground_end
+                require(not self.air_end and (not prev or
+                        (prev.get("gd_outcome") == "track183" and
+                         summary["gd_base"] >= prev["gd_base"] + 4096)), "TRK183 order")
+                self.ground_end = summary
             elif tag in (b"MAN181", b"AIR182"):
                 require(not self.air_end and not self.ground_end, "manual duplicate")
                 self.ground_end = manual181(raw)

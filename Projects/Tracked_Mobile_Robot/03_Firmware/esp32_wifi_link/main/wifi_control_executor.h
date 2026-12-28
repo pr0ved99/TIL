@@ -4,7 +4,11 @@
 #include "wifi_control_state.h"
 #include "wifi_control_ticket.h"
 
+#if defined(TMR_TRACK183_ENABLED) && TMR_TRACK183_ENABLED
+#define WIFI_CONTROL_UART_FRAME_SIZE 128U
+#else
 #define WIFI_CONTROL_UART_FRAME_SIZE 96U
+#endif
 /* ASCII CAN + LF: discard the pending STM line before a new stop command. */
 #define WIFI_CONTROL_UART_CANCEL "\x18\n"
 

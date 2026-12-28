@@ -9,7 +9,12 @@
 
 /* DS1 is an output-inhibited line protocol. Never pass a label to motor dispatch.
  * Only these two C-43 vectors are identifiers, never PWM setpoints. */
-enum { LINK44_SIZE = 96, LINK44_LEASE = 300, LINK44_SPAN = 4096,
+#if TMR_TRACK183_ENABLED
+#define LINK44_ACTION_MAX TRK_LEN
+#else
+#define LINK44_ACTION_MAX 5U
+#endif
+enum { LINK44_SIZE = TMR_TRACK183_ENABLED ? 128 : 96, LINK44_LEASE = 300, LINK44_SPAN = 4096,
        /* Reserve base + 4095 for DISARM. */
        LINK44_COUNT = TMR_MANUAL_ENABLED ? LINK44_SPAN - 1 :
                       (TMR_DRIVE_LINK_ENABLED ? 96 : 45) };
@@ -20,7 +25,9 @@ typedef struct {
 
 static inline bool link44_tag(const char *tag)
 {
-#if TMR_AXIS_CONTROL_ENABLED
+#if TMR_TRACK183_ENABLED
+    return trk_tag_valid(tag);
+#elif TMR_AXIS_CONTROL_ENABLED
     return !strcmp(tag, TMR_AXIS_TAG);
 #else
     return !strcmp(tag, "MXULF090050143") || !strcmp(tag, "MXURF090050167");
