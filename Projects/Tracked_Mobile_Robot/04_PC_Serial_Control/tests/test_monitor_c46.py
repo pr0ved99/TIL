@@ -406,3 +406,19 @@ def test_gnd180_end_and_mode():
     assert m.issues == 1
     m.reset()
     assert not m.ground_end
+
+
+@pytest.mark.parametrize("right,outcome", [(0, "limit"), (9, "found")])
+def test_gnd180_nine_steps(right, outcome):
+    halves = ["25:5:0"] * 16 + (["25:5:5"] if right else ["25:5:0"]) * 2
+    raw = ("GND180,base=72,phase=7,on=10,off=460,end=970,reason=done,"
+           f"step_ms=50,steps=9,l=1,r={right},dl=90,dr={10 if right else 0},"
+           "windows=" + "/".join(halves) + "\r\n").encode()
+    m = mon.Monitor()
+    m.usb(AT, raw)
+    assert m.ground_end["gd_outcome"] == outcome
+    assert m.ground_end["gd_hit_r_pm"] == (200 if right else 0)
+    assert m.ground_end["gd_step_ms"] == 50
+    m.reset()
+    m.usb(AT, raw.replace(b"step_ms=50,", b""))
+    assert not m.ground_end

@@ -15,7 +15,7 @@ import test_c48 as air
 from test_c48 import c25, gate, process, old, native_fixture
 
 FLAG = "-DTMR_GROUND180_ENABLED=1"
-TAG = "G180D120150120"
+TAG = "G180D120200050"
 SELECT = "BV,GD2_D,b=99,s=1,q=1,k=1,p=" + TAG
 
 
@@ -49,7 +49,7 @@ static TIM_HandleTypeDef htim4 = {.Instance=TIM4};
 static unsigned compare[3], inject;
 static void set_pwm(unsigned ch, unsigned value) {
     assert(ch==1 || ch==2);
-    assert(!value || (120 <= value && value <= 150 && value%10 == 0));
+    assert(!value || (120 <= value && value <= 200 && value%10 == 0));
     compare[ch]=value + (value && inject);
 }
 #define __HAL_TIM_GET_COMPARE(t,c) compare[c]
@@ -101,12 +101,12 @@ def exercise(boards, fault="", browser=None, settling=None):
     stm, esp = boards
     pending, feedback, q = None, [], 1
     writes, pwm = [], []
-    for t in range(320, 4100, 10):
+    for t in range(320, 4100, 5):
         now, outputs = t+550, []
-        if fault == "late" and stm.status[0] == "5" and t-int(stm.status[5]) in (60, 130, 200, 270) and t%100:
-            # Slip a half window by 10 ms without starving the 100 ms ADC or TEL.
+        if fault == "late" and stm.status[0] == "5" and t-int(stm.status[5]) in (25, 55, 85, 115, 145, 175, 205, 235, 265, 295, 325, 355) and t%100:
+            # Slip a half window by 5 ms without starving the 100 ms ADC or TEL.
             continue
-        if fault == "poll" and t in (880, 890):
+        if fault == "poll" and t in (880, 885, 890, 895):
             continue
         if t == 320:
             outputs += esp(now, browser[1] if browser else SELECT)
@@ -124,7 +124,7 @@ def exercise(boards, fault="", browser=None, settling=None):
             if sample["phase"] in ("LINK_OK", "LINK_LIMIT", "LINK_ABORTED", "LINK_UNCONFIRMED"):
                 assert stm.status[2:4] == ["0", "0"], stm.status
                 row, = stm(9200, "?")
-                assert row.startswith("GND180,")
+                assert row.startswith("GND180,") and ",step_ms=50," in row
                 log = dict(x.split("=") for x in row.split(",")[1:])
                 reader = Monitor()
                 reader.usb("test", (row+"\r\n").encode())
@@ -143,15 +143,15 @@ def exercise(boards, fault="", browser=None, settling=None):
                 continue
             if fault == "stop_tel" and old.STOP in writes and line.startswith("TEL,"):
                 continue
-            if fault == "corrupt" and ",R00A," in line:
-                line = line.replace(",R00A,", ",R40A,")
+            if fault == "corrupt" and ",R00N," in line:
+                line = line.replace(",R00N,", ",R90N,")
             outputs += esp(now, line)
         outputs += esp(now)
-        step = (0, 0) if fault else (4, 4)
+        step = (0, 0) if fault else (2, 2)
         if stm.status[0] == "5":
             elapsed = t - int(stm.status[5])
             if callable(fault): step = fault(elapsed, *map(int, stm.status[2:4]))
-            if fault == "partial" and elapsed == 120:
+            if fault == "partial" and elapsed == 50:
                 assert not stm(t-1, "c")
         feedback = []
         if settling and stm.status[0] == "6":
@@ -187,7 +187,7 @@ def exercise(boards, fault="", browser=None, settling=None):
             writes.append(pending)
         l, r = map(int, stm.status[2:4])
         if l or r:
-            assert 120 <= l <= 150 and -150 <= r <= -120 and not l%10 and not r%10
+            assert 120 <= l <= 200 and -200 <= r <= -120 and not l%10 and not r%10
             pwm.append((t, l, r))
     raise AssertionError((stm.status, esp.status, sample, writes[-2:]))
 
@@ -196,12 +196,12 @@ def test_full(boards):
     result, pwm, writes, log = exercise(boards)
     assert result["phase"] == "LINK_OK", (result, pwm[-2:], log)
     assert log["reason"] == "done" and writes[-1] == old.STOP and result["proof47"]["stage"] == 3
-    assert len(pwm) == 12 and int(log["off"])-int(log["on"]) == 120
-    assert result["hit"] == [1, 1] and log["windows"] == "60:24:24/60:24:24"
+    assert len(pwm) == 10 and int(log["off"])-int(log["on"]) == 50
+    assert result["hit"] == [1, 1] and log["windows"] == "25:10:10/25:10:10"
 
 
 @pytest.mark.parametrize("cmd", [air.select(), old.select(), "BV,GROUND", "BV,AIR",
-    SELECT.replace(TAG,"MXULF090050143"), SELECT.replace("D120","D200"),
+    SELECT.replace(TAG,"G180D120150120"), SELECT.replace(TAG,"MXULF090050143"), SELECT.replace("D120","D200"),
     SELECT.replace("D120","A120"), SELECT.replace("q=1","q=3"), SELECT+",D"])
 def test_wrong_browser(boards, cmd):
     stm, esp = boards
@@ -267,15 +267,15 @@ def test_page(boards, bridge, tmp_path, mode):
                 if x.get("phase")=="LINK_OK" and mode=="proof":
                     x["proof47"]["second"]+=1
                 return js(f"clock={t};feed({json.dumps(x)});sent.pop()||null")
-            load = {"limit": "none", "asymmetric": lambda t,l,r: (2, 2 if r<=-140 else 0)}.get(mode, "")
+            load = {"limit": "none", "asymmetric": lambda t,l,r: (1, 1 if r<=-200 else 0)}.get(mode, "")
             result, pwm, writes, log=exercise(boards,load,browser=(browser,choice))
             assert result["phase"] == ("LINK_LIMIT" if mode=="limit" else "LINK_OK")
             if mode=="limit":
                 assert js("result.textContent")=="상한 도달 · 좌 미확인 / 우 미확인 · 정지 확인"
                 assert js("record.hitPct")==[None,None]
             elif mode=="asymmetric":
-                assert js("result.textContent")=="기동 확인 · 좌 12% / 우 14% · 정지 확인"
-                assert js("record.hitPct")==[12,14]
+                assert js("result.textContent")=="기동 확인 · 좌 12% / 우 20% · 정지 확인"
+                assert js("record.hitPct")==[12,20]
             else:
                 assert js("result.textContent")==("기동 확인 · 좌 12% / 우 12% · 정지 확인" if mode=="full" else "정지 미확인")
             assert js("record.schema===180 && !save.disabled && record.events.length>20 && arm.disabled")
@@ -316,22 +316,22 @@ def test_mixed_versions(air_driver, air_bridge, driver, bridge, old_stm):
         assert stm.status[1:4] == ["0", "0", "0"]
 
 
-@pytest.mark.parametrize("lhs", range(5))
-@pytest.mark.parametrize("rhs", range(5))
+@pytest.mark.parametrize("lhs", range(10))
+@pytest.mark.parametrize("rhs", range(10))
 def test_all_onsets(boards, lhs, rhs):
-    # 0 never starts. 1..4 require the actual applied PWM, not elapsed time.
+    # 0 never starts. 1..9 require the actual applied PWM, not elapsed time.
     def load(t, l, r):
-        return tuple(2 if h and pm >= 110 + h * 10 else 0
+        return tuple(1 if h and pm >= 110 + h * 10 else 0
                      for h, pm in ((lhs, l), (rhs, -r)))
     x, pwm, writes, log = exercise(boards, load)
-    end = max(lhs or 4, rhs or 4)
+    end = max(lhs or 9, rhs or 9)
     assert x["phase"] == ("LINK_OK" if lhs and rhs else "LINK_LIMIT"), (log, x)
     assert x["hit"] == [lhs, rhs] and x["proof47"]["stage"] == 3
     assert log["reason"] == "done" and int(log["steps"]) == end
     assert [int(log["l"]), int(log["r"])] == [lhs, rhs]
-    assert int(log["off"]) - int(log["on"]) == end * 120
-    expect = [(110+10*min(i, lhs or 4), -110-10*min(i, rhs or 4))
-              for i in range(1, end+1) for _ in range(12)]
+    assert int(log["off"]) - int(log["on"]) == end * 50
+    expect = [(110+10*min(i, lhs or 9), -110-10*min(i, rhs or 9))
+              for i in range(1, end+1) for _ in range(10)]
     assert [(l, r) for _, l, r in pwm] == expect
     assert writes[-1] == old.STOP and writes.count(old.STOP) == 1
 
@@ -353,16 +353,16 @@ def test_cancel(boards, fault, reason):
         assert log["reason"] == reason, (fault, log)
     assert writes.count(old.STOP) == 1 and int(log["off"]) - int(log["on"]) <= 500
     if fault == "wire":
-        assert pwm and int(log["steps"]) < 4
+        assert pwm and int(log["steps"]) < 9
     if len(fault) == 1:
         assert pwm and int(log["off"]) == 901
 
 
 @pytest.mark.parametrize("load,reason", [
-    (lambda t,l,r: (10,10), "speed"),
+    (lambda t,l,r: (5,5), "speed"),
     (lambda t,l,r: (4,0), "skew"),
-    (lambda t,l,r: (2 if t<=120 else 0,0), "stalled"),
-    (lambda t,l,r: (0,2 if t<=120 else 1), "lost_motion"),
+    (lambda t,l,r: (1 if t<=50 else 0,0), "stalled"),
+    (lambda t,l,r: (0,1 if t<=50 or t%10 else 0), "lost_motion"),
 ])
 def test_guard(boards, load, reason):
     x, pwm, _, log = exercise(boards, load)
@@ -371,8 +371,8 @@ def test_guard(boards, load, reason):
 
 
 def test_short_twitch(boards):
-    x, _, _, log = exercise(boards, lambda t,l,r: (3, 3 if t<=60 or t>120 else 0))
-    assert x["hit"] == [1, 2] and log["windows"] == "60:18:18/60:18:0/60:18:18/60:18:18"
+    x, _, _, log = exercise(boards, lambda t,l,r: (2, 2 if t<=25 or t>50 else 0))
+    assert x["hit"] == [1, 2] and log["windows"] == "25:10:10/25:10:0/25:10:10/25:10:10"
 
 
 @pytest.mark.parametrize("edge", ["r", "o"])
@@ -382,5 +382,5 @@ def test_short_twitch(boards):
 def test_settling(boards, edge, times, why):
     result, pwm, _, log = exercise(boards, settling=dict.fromkeys(times, edge))
     assert log["reason"] == why, log
-    assert len(pwm) == 12
+    assert len(pwm) == 10
     assert (result["phase"] == "LINK_OK") == (why == "done")
