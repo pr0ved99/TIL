@@ -1,5 +1,7 @@
 # 지면 180 · USB 단독 설치
 
+현재 설치판은 [Z50 · USB 설치와 수신](usb_Z50/README.md)이다. 아래는 이전 두 설치판과 카펫 실측 기록이다.
+
 사용자가 STM32 Run과 ESP32 Flash 성공을 보고했다. [빌드 기록](../../../../docs/progress/2026-12-28_progress.md)의 펌웨어 커밋은 `93730f7d`다. 이 기록은 비상정지 상태에서 설치 후 수신한 값이다.
 
 - [첫 60초 집계](install.json) · 18시 01분 42.338초 KST 첫 응답부터 401건 모두 `GND180` · `MATCH` · `FAULT/ESTOP_ACTIVE` · `BOTH_LOW`였다. 좌우 PWM·CPS·엔코더 누계와 ESP32의 err·drop은 모두 0이었다. J7은 12.767~20.709 mV, J8은 10.001~15.531 mV였다.
