@@ -1,5 +1,7 @@
 # GND181 · 두 보드 설치와 USB 단독 확인
 
+설치 후 [카펫 우회전 1회](carpet_D/README.md)에서 양쪽 모두 기동했다. 두 번째 구간의 오른쪽 진행량이 3카운트에 그쳐 STM32가 200 ms에 출력을 종료했다. 아래는 설치 당시 기록이다.
+
 2026년 12월 28일 KST. 사용자가 STM32 Run과 ESP32 Flash 성공을 보고했다. 펌웨어와 PC 판독기는 `28c97c86`이다. [변경 이유와 함수별 코드](../../../../03_Firmware/tests/ground_hold_181/README.md) · [설치 전후 원본](install.zip) · [노트북 USB 로그 발췌](usb-kernel.log)
 
 ## 설치 후 확인
