@@ -361,3 +361,69 @@ def test_pwm_launch_then_live(boards):
     s,p,w,row=run(boards,v,changes={1400:value(launch=(135,140),ms=200,goals=(100,111))})
     assert s['reason']=='released' and p[0][1:]==(135,-140),(s,row)
     assert p[40][1:]==(100,-110) and p[-1][1:]==(100,-111)
+
+
+def test_wireless_history(boards, tmp_path):
+    from wifi183 import History
+    stm, esp = boards
+    plan = value()
+    _, pwm, _, end = run(boards, plan)
+    now = stm.ended + 550
+    history = History(tmp_path)
+    for page in range(6):
+        lines = esp(now, '@' + history.url.split('?')[1])
+        if not history.accept('\n'.join(lines)+'\n', 'mock'):
+            break
+    assert 0 < page < 5 and not history.errors, history.problem
+    assert not history.missing and history.rows[1]['stm_boot'] == 11
+    row = next(r for r in history.rows if r['ms'] == 1000)
+    assert (row['left_pwm_permille'], row['right_pwm_permille']) == pwm[0][1:]
+    assert row['j7_v'] == row['j8_v'] and row['j3_v'] > row['j4_v']
+    assert row['j5_counts'] == 2090 and row['j6_counts'] == 2100
+    assert row['adc_ms'] == row['ms'] and row['channels_ok'] == 1
+    file, = tmp_path.glob("trial-*.json")
+    saved = json.loads(file.read_text())
+    assert saved['esp_result']['requested']['wire'] == plan
+    assert saved['esp_result']['proof_stage'] == 3
+    import monitor_c46
+    assert saved['stm_result'] == monitor_c46.track183((end+'\r\n').encode())
+    assert history.rows[-1]['proof_stage'] == 3
+    assert len(esp(now, '@' + history.url.split('?')[1])) == 1
+    for query in ('x', 'boot=1&after=', 'boot=-1&after=2', 'boot=99&after=18446744073709551616',
+                  'boot=99&after=12345', 'boot=0&after=1&send=anything'):
+        assert esp(now, '@' + query) == ['BAD_QUERY']
+
+
+def test_wireless_overrun_and_independent_cursors(boards):
+    from wifi183 import History
+    _, esp = boards
+    observer = History()
+    def get(url):
+        return '\n'.join(esp(1350, '@'+url.split('?')[1]))+'\n'
+    initial = '\n'.join(esp(865, '@'))+'\n'
+    observer.accept(initial, 'mock')
+    for n in range(170):
+        esp(870+n, f'IMU_GYRO,rx_ms={400+n},seq={n},x_mrad_s=1,y_mrad_s=2,z_mrad_s=-3')
+    url = observer.url
+    page = get(url)
+    assert page == get(url) == get('/api/track183?boot=10&after=9999')
+    assert observer.accept(page, 'mock')
+    while observer.accept(get(observer.url), 'mock'):
+        pass
+    assert observer.missing == 10 and len(observer.gyros) == 160
+    assert not observer.errors and not observer.tel
+    esp(1355, 'D183,invalid,0000')
+    bad = esp(1360, '@'+observer.url.split('?')[1])
+    assert bad[-1].endswith(',X,crc')
+
+
+def test_monitor_poll_does_not_change_drive(boards):
+    # The event handler never creates a ticket or feeds the hold timer.
+    stm, esp = boards
+    def polled(t, op='.'):
+        assert esp(t, '@boot=99&after=0')[0].startswith('W183,1,99,')
+        return esp(t, op)
+    sample, pwm, _, end = run((stm, polled), value(), fault='expire')
+    assert pwm and pwm[-1][0] < 1300
+    assert sample['phase'] in ('LINK_ABORTED','LINK_UNCONFIRMED')
+    assert 'reason=' in end

@@ -68,6 +68,26 @@ static void pv_publish_locked(void)
         p->second = dp.last_tel_tick;
         p->stage = 3;
     }
+#if TMR_TRACK183_ENABLED
+    /* Log transitions and requested settings, never browser tickets. */
+    static uint32_t previous_base;
+    static unsigned previous_stage, previous_phase;
+    static char previous_plan[TRK_LEN + 1];
+    const char *plan = preview_owner.plan.track.text;
+    if (dp.base && (previous_base != dp.base || previous_stage != p->stage ||
+        previous_phase != dp.phase || strcmp(previous_plan, plan))) {
+        previous_base = dp.base;
+        previous_stage = p->stage;
+        previous_phase = dp.phase;
+        memcpy(previous_plan, plan, sizeof previous_plan);
+        history183_item_t *item = history183_next_locked();
+        int n = snprintf(item->text, sizeof item->text,
+            "P,%" PRIu32 ",%" PRIu32 ",%u,%u,%" PRIu32 ",%" PRIu32 ",%" PRIu32
+            ",%" PRIu32 ",%s,%s", p->stm, dp.base, (unsigned)dp.phase, p->stage,
+            p->stop, p->ack, p->first, p->second, plan, dp.failure ? dp.failure : "-");
+        if (n <= 0 || (size_t)n >= sizeof item->text) strcpy(item->text, "X,proof");
+    }
+#endif
 }
 
 static esp_err_t pv_receive(httpd_req_t *req, wifi_ws_session_t *s, const uint8_t *data, size_t n)

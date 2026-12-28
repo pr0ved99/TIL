@@ -418,6 +418,10 @@ static char s_tx_k1[128];
 static uint16_t s_tx_k1_len;
 static uint32_t s_tx_k1_ms;
 
+#if TMR_TRACK183_ENABLED
+#include "track183_tx.inc"
+#endif
+
 int uart_mvp_format_k1(char *out, unsigned size, const k1_voltage_report_t *sample)
 {
     if (!out || !size || !sample || !sample->reason) return -1;
@@ -582,6 +586,12 @@ static void uart_tx_poll(void){
     }
     else {
         length = pair41_offer((char *)s_tx_frame, sizeof s_tx_frame, now_ms);
+#if TMR_TRACK183_ENABLED
+        /* Monitoring never reserves a response slot or delays a queued control frame. */
+        if (!length && link_synced && !s_rx_desync_pending &&
+            s_rx_line_mode == UART_RX_COLLECT && !s_line_len && !ring_buffer_available(&s_rx_rb))
+            length = track183_take_monitor();
+#endif
         if (!length) return;
     }
 #else
@@ -2432,6 +2442,10 @@ void uart_mvp_init(UART_HandleTypeDef *huart){
     s_tx_tel_len = 0U;
 #if TMR_K1_RUNTIME_ENABLED
     memset(&pair41, 0, sizeof pair41);
+#if TMR_TRACK183_ENABLED
+    track_adc.len = track_end.len = 0U;
+    track_skipped = 0U;
+#endif
 #if TMR_SENSOR_LINK_BENCH_ENABLED
     memset(&dry44, 0, sizeof dry44);
 #endif

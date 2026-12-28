@@ -500,4 +500,15 @@ static void k1_service_poll(void)
   s_k1_last_ms = done.ms;
   ++s_k1_stats.processed;
   if (s_k1_voltage.state == K1_INVALID) ++s_k1_stats.invalid_blocks;
+#if TMR_TRACK183_ENABLED
+  if (valid) {
+    const bool full = s_temp_adc.blocks == TEMP_BLOCKS_PER_WINDOW;
+    const uint32_t n = TEMP_SAMPLES_PER_WINDOW;
+    uart_mvp_queue_track_adc(done.seq, done.ms, s_current_adc.pc0_x100,
+        s_current_adc.pc1_x100, block.vrefint_x100, s_k1_cal,
+        full ? (s_temp_adc.pc2_sum * 100U + n / 2U) / n : UINT32_MAX,
+        full ? (s_temp_adc.pc3_sum * 100U + n / 2U) / n : UINT32_MAX,
+        lag, air48_channels_ok);
+  }
+#endif
 }

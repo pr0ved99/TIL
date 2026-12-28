@@ -2,6 +2,24 @@
 #include "esp_host.c"
 #undef main
 
+#if defined(TMR_TRACK183_ENABLED) && TMR_TRACK183_ENABLED
+static const char *history_query;
+static int mock_get_query(char *buf, size_t size)
+{
+    if (strlen(history_query) >= size) return ESP_FAIL;
+    strcpy(buf, history_query);
+    return ESP_OK;
+}
+#define httpd_req_get_url_query_len(r) strlen(history_query)
+#define httpd_req_get_url_query_str(r,d,n) mock_get_query(d,n)
+#define httpd_resp_send(r,d,n) (assert(!mock_lock_depth),printf("%.*s",(n),(d)),ESP_OK)
+#undef httpd_resp_set_type
+#undef httpd_resp_set_hdr
+#define httpd_resp_set_type(r,t) ((void)(r))
+#define httpd_resp_set_hdr(r,k,v) ((void)(r))
+#include "bench/track183_http.inc"
+#endif
+
 int main(int argc, char **argv)
 {
     if (argc > 1) return old_main(argc, argv);
@@ -18,6 +36,14 @@ int main(int argc, char **argv)
         assert(sscanf(buf, "%" SCNu64 " %n", &mock_now_ms, &offset) == 1);
         char *op = buf + offset;
         unsigned before = mock_write_count;
+#if defined(TMR_TRACK183_ENABLED) && TMR_TRACK183_ENABLED
+        if (*op == '@') {
+            op[strcspn(op, "\n")] = 0;
+            history_query = op + 1;
+            if (history183_get(NULL) != ESP_OK) puts("BAD_QUERY");
+            assert(before == mock_write_count);
+        } else
+#endif
         if (*op == '?') {
             assert(pv_snapshot(s_sessions[op[1]=='2'], json, sizeof json) > 0);
             puts(json);

@@ -406,6 +406,10 @@ static int status_json(char *json, size_t capacity)
     return k1_append_json(json, capacity, offset + (size_t)more, &k1, uptime_ms, tel.t_ms, fresh);
 }
 
+#if TMR_TRACK183_ENABLED
+#include "bench/track183_history.inc"
+#endif
+
 static esp_err_t page_get(httpd_req_t *req)
 {
     ESP_ERROR_CHECK(httpd_resp_set_type(req, "text/html; charset=utf-8"));
@@ -900,6 +904,10 @@ static void server_stop(void)
 static esp_err_t room_csv_get(httpd_req_t *req);
 #endif
 
+#if TMR_TRACK183_ENABLED
+#include "bench/track183_http.inc"
+#endif
+
 static void server_start(uint16_t max_clients)
 {
     xSemaphoreTake(s_server_lock, portMAX_DELAY);
@@ -938,6 +946,12 @@ static void server_start(uint16_t max_clients)
 
     ESP_ERROR_CHECK(httpd_register_uri_handler(s_server, &page_uri));
     ESP_ERROR_CHECK(httpd_register_uri_handler(s_server, &status_uri));
+#if TMR_TRACK183_ENABLED
+    const httpd_uri_t history_uri = {
+        .uri = "/api/track183", .method = HTTP_GET, .handler = history183_get
+    };
+    ESP_ERROR_CHECK(httpd_register_uri_handler(s_server, &history_uri));
+#endif
     ESP_ERROR_CHECK(httpd_register_uri_handler(s_server, &ws_uri));
 
 #if TMR_ESP_DUTY_BENCH_ENABLED
@@ -2201,6 +2215,9 @@ static void k1_clear(void)
 {
     xSemaphoreTake(s_stm_lock, portMAX_DELAY);
     s_stm_k1 = (stm_k1_t){0};
+#if TMR_TRACK183_ENABLED
+    history183_line_locked("X,rx");
+#endif
 #if TMR_DRIVE_LINK_ENABLED
     preview_revoke_locked("k1_lost");
 #endif
@@ -2232,12 +2249,18 @@ static void stm_accept_k1(const char *line)
         if (!delta || delta > INT32_MAX || !dt || dt > INT32_MAX) {
             s_stm_k1.valid = false;
             s_stm_k1.reason = NULL;
+#if TMR_TRACK183_ENABLED
+            history183_line_locked("X,order");
+#endif
             xSemaphoreGive(s_stm_lock);
             return;
         }
         if (delta != 1U) next.reason = NULL;
     }
     s_stm_k1 = next;
+#if TMR_TRACK183_ENABLED
+    history183_line_locked(next.reason ? line : "X,gap");
+#endif
     xSemaphoreGive(s_stm_lock);
 }
 
@@ -2268,6 +2291,9 @@ static void stm_accept_gyro(const char *line)
     const uint32_t delta = gyro.rx_ms - s_stm_gyro.rx_ms;
     if (!s_stm_gyro.valid || (delta > 0U && delta <= INT32_MAX)) {
         s_stm_gyro = gyro;
+#if TMR_TRACK183_ENABLED
+        history183_line_locked(line);
+#endif
     }
     xSemaphoreGive(s_stm_lock);
 }
@@ -2568,6 +2594,12 @@ static void pair41_send(void)
 
 static void stm_uart_handle_line(const char *line)
 {
+#if TMR_TRACK183_ENABLED
+    if (!strncmp(line, "D183,", 5U) || !strncmp(line, "R183,", 5U)) {
+        history183_diag(line);
+        return;
+    }
+#endif
 #if TMR_ESP_DUTY_BENCH_ENABLED
     if (!strncmp(line, "S41", 3U)) {
         pair41_accept(line);
@@ -2644,6 +2676,9 @@ static void stm_uart_handle_line(const char *line)
     wifi_control_cleanup_locked();
 #endif
     const uint32_t count = ++s_stm_tel_count;
+#if TMR_TRACK183_ENABLED
+    history183_tel_locked(&parsed);
+#endif
     xSemaphoreGive(s_stm_lock);
 
     ESP_LOGI(TAG,

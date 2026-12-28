@@ -58,6 +58,10 @@ void air48_trip(const char *reason)
         s_reason = ROBOT_REASON_DISARM;
     }
     pair41_clear();
+#if TMR_TRACK183_ENABLED
+    /* Capture after the outputs are off, independently of the USB log reader. */
+    track183_queue_end(trk_log);
+#endif
 }
 
 int air48_log(char *dst, unsigned size)

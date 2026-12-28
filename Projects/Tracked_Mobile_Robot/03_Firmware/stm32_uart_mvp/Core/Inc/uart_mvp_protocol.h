@@ -19,6 +19,11 @@ typedef struct {
 bool uart_mvp_capture88_context(capture88_context_t *ctx);
 #endif
 void uart_mvp_note_boot(uint32_t tag);
+#if TMR_TRACK183_ENABLED
+void uart_mvp_queue_track_adc(uint32_t seq, uint32_t ms, uint32_t left, uint32_t right,
+                              uint32_t ref, unsigned cal, uint32_t temp_l, uint32_t temp_r,
+                              uint32_t lag, bool channels_ok);
+#endif
 void uart_mvp_queue_k1(const k1_voltage_report_t *sample);
 int uart_mvp_format_k1(char *out, unsigned size, const k1_voltage_report_t *sample);
 int uart_mvp_format_diag(char *out, unsigned size, uint32_t now);
