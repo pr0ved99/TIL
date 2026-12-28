@@ -1,5 +1,7 @@
 # Electrical Design
 
+**12/29 · [검증 69](../docs/verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　[배터리 단독 비교](../assets/logs/sensor_design/2026-12-29_sensor_link_183/wifi_carpet_12/README.md)의 E5V와 [이후 USB 인식](../assets/logs/sensor_design/2026-12-29_sensor_link_183/speed_8000_idle/README.md)은 서로 다른 시점이다. 현재 점퍼·전원선 연결은 실물 확인이 필요하다. 전장 설계 변경은 없다.
+
 **12/28 · [검증 68](../docs/verification/68_RevA3_ADC_C88_2026-12-28_ko.md)**　[전압 비교점](../assets/logs/pcb_design/2026-12-22_first_board/voltage_correction_check.csv), [전류 기준](../assets/logs/pcb_design/2026-12-22_first_board/current_c71/README.md), [온도 저항](../assets/logs/pcb_design/2026-12-22_first_board/temperature_c72/README.md)을 대조했다. 명목 환산식을 유지한다. 회로와 제조 자료는 그대로다.
 
 **12/27 · [검증 67](../docs/verification/67_RevA3_C69_2026-12-27_ko.md)**　[현재 K1 후단](KiCAD/TMR_Monitor_Shield_RevA/exports/RevA3_K1_preflight.html#mount)에는 MDD10A B+가 연결돼 있다. 엔코더 플러그 교환은 차체 만능기판에서 이뤄졌다. 쉴드 제조 자료에는 변경이 없다.

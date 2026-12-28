@@ -1,8 +1,14 @@
 # Current Session Context
 
-## 12/29 · TRK183 카펫 시험 후 전원 구성
+## 12/29 마감 · TRK183 설치 후 정지 확인
 
-**현재 JP5 E5V·JP1 개방·JP6 장착, XL4015 #1 보드용 2핀 두 개 연결, 두 USB 분리다. USB 전원을 추가하지 않는다.** 사용자가 S0·S1 종료를 보고했다. S0 잠금·좌우 0·후단 하강 도중 무선 수신이 끝났다. 최종 무전압은 원격으로 확인하지 못했다.
+- **구동 가능한 TRK183** · [새 목표 형식](../../03_Firmware/tests/track_183/speed_target_8000.md) `cc2eb395`. 두 보드 빌드·Run·Flash는 사용자 완료 보고. [PC 대조](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/speed_8000_idle/README.md)에서 ESP32 화면 28,290바이트가 BIN과 일치했다. 226건 모두 MATCH·ESTOP_ACTIVE·좌우 PWM 및 CPS 0, 마지막 35건 양쪽 저전압이다. 실제 소등·LiPo 분리와 JP5·보드 전원 플러그의 현재 상태는 미확인이다. 아래 E5V 구성은 특정 회차의 이력이다.
+- [검증 69](../verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md) · 이전 무선판의 카펫 고정 PWM 12회와 PI 4회. 15% 고정에서 양방향 회전이 이어졌다. 14% 좌회전은 오른쪽 +14%가 남은 채 누계가 4.2초 유지됐다. 기동 직후와 출력 종료를 구분한다.
+- **재개** · [회차표](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/rotation_series/trials.csv)와 [출력·누계](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/rotation_series/motion.csv)에서 15% 고정과 PI 13번의 첫 보정 전후를 비교한다. 13번의 STM32 종료 사유는 미확정이다. 실측 1,000 CPS·순변위 2,100카운트 차단을 유지했다. 8,000 CPS는 입력 상한이고 실물 고속 응답은 미검증이다. PC 판독기와 검사는 Codex가 맡는다.
+
+## 12/29 · TRK183 카펫 12% 비교 당시 전원 구성
+
+**이 회차에는 JP5 E5V·JP1 개방·JP6 장착, XL4015 #1 보드용 2핀 두 개 연결, 두 USB 분리 상태였다.** 사용자가 S0·S1 종료를 보고했다. S0 잠금·좌우 0·후단 하강 도중 무선 수신이 끝났다. 최종 무전압은 원격으로 확인하지 못했다.
 
 [공중 무선 기록](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/wifi_air_pivot_12/README.md)과 [배터리 단독 카펫 기록](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/wifi_carpet_12/README.md)에서 종료 보고와 정지 증거를 회수했다. 카펫 실물에서 보낸 설정은 공중·시간 제한 0초였다. 좌우 12%를 유지해도 1초 안에 엔코더가 멎었고 출력은 14.627초 후 키 해제로 종료됐다. 지면·2초 자동 종료는 미검증이다. 정체 상태를 길게 유지하지 않는다. 이후 설정을 정할 때 지면과 시간 제한을 명시적으로 대조한다.
 

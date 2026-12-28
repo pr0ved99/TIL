@@ -1,5 +1,7 @@
 # ESP32 Wi-Fi · STM UART 상태와 방향 제어
 
+**12/29 · [검증 69](../../docs/verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　[TRK183 화면](../tests/track_183/README.md)에서 좌우 목표·방향과 PWM·P·PI를 선택한다. [Wi-Fi 기록](../tests/track_183/wireless.md)은 STM32 종료 사유와 ESP32 정지 증거를 따로 보관한다. 첫 표본 기한은 DISARM 전송 후 1초다.
+
 **12/28 · [검증 68](../../docs/verification/68_RevA3_ADC_C88_2026-12-28_ko.md)**　[C-76](../../assets/logs/pcb_design/2026-12-22_first_board/adc_diag_c76/README.md)에서 ESP32를 SENSOR로 설치했다. STM32 C-78 설치 후 마지막 수신 구간은 RESTART·구동 차단이었다. C-88에서는 ESP32를 변경하지 않았다. 아래의 C-48 화면은 이전 AIR048 구성이다.
 
 **12/27 · [검증 67](../../docs/verification/67_RevA3_C69_2026-12-27_ko.md)**　화면 제목은 C-48이다. [첫 선택 진단](../tests/air_start_c67/README.md)에서 ESP32의 110 ms 전송 제한과 STM32의 150 ms 검사를 구분한다. 설치 후 ESP32 임시 정의를 제거했다.

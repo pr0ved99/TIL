@@ -1,5 +1,7 @@
 # PC Serial Control
 
+**12/29 · [검증 69](../docs/verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　[무선 기록기](tools/monitor_wifi183.md) · [전류와 회전 비교](../assets/logs/sensor_design/2026-12-29_sensor_link_183/rotation_series/README.md). TRK183의 새 V 형식은 10 CPS 단위로 수신해 실제 목표로 복원한다. PC 판독기와 검사는 Codex가 맡는다.
+
 **12/28 · [검증 68](../docs/verification/68_RevA3_ADC_C88_2026-12-28_ko.md)**　[C-78 실측 1,400개](../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/result/review.html)는 [adc_raw.py](tools/adc_raw.py)로 읽는다. C-88 모의 입력 4,200개는 [adc_capture88.py](tools/adc_capture88.py)에서 마지막 확인 줄까지 대조한다.
 
 **12/28 · [C-84 센서 갱신 중단과 복구](docs/07_C46_Sensor_Monitor_ko.md)**　[모의 화면](../assets/logs/pcb_design/2026-12-22_first_board/monitor_c84/simulation.html)에서 40번은 J5만, 80번은 J5·J6 모두 `STALE`이다. 중복·역전 표본으로 실시간 값과 CSV가 갱신되는 문제를 수정했다.

@@ -1,5 +1,7 @@
 # TRK183 · USB 없이 Wi-Fi로 주행 상태 기록하기
 
+**실물 후속 기록**　[배터리 단독 카펫 비교](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/wifi_carpet_12/README.md)와 [16회 판독](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/rotation_series/README.md)을 보존했다. 16회 중 6회만 STM32 종료 사유가 남았다. 이후 속도 목표 형식은 [V2](speed_target_8000.md)로 확장했다.
+
 2026-12-29 · [통합 시험](README.md) · [PC 실행과 재생](../../../04_PC_Serial_Control/tools/monitor_wifi183.md) · [판독기](../../../04_PC_Serial_Control/tools/wifi183.py) · [PC 검사](../../../04_PC_Serial_Control/tests/test_monitor_wifi183.py)
 
 **두 보드 설치와 [정지 상태 실측](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/wifi_idle/README.md) 완료.** 기존 두 프로젝트의 `TMR_TRACK183_ENABLED=1`을 사용한다. 추가 전처리 옵션은 없다. 이 변경은 데이터 경로만 다룬다. 보드 전원 공급 방식과 배선은 변경하지 않는다.

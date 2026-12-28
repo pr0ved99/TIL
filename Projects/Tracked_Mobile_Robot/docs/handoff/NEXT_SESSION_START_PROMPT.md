@@ -1,5 +1,13 @@
 # 다음 세션 시작 프롬프트
 
+## 12/29 마감 이후 시작점
+
+[현재 상태](CURRENT_SESSION_CONTEXT.md) → [검증 69](../verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md) → [카펫 16회](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/rotation_series/README.md)를 기준으로 시작한다. 아래 GND180은 과거 시험이다.
+
+1. **기존 자료부터 본다.** 15% 고정 좌·우회전과 PI 4회를 방향별로 구분하고 기동 250 ms가 끝나는 시점의 PWM·속도·전류 변화를 비교한다. 13번은 기동 15%에서 좌 7%·우 8.8%로 내려갔다. 오른쪽 전진이 끊기는 구간과 STM32 차단을 구분한다.
+2. 두 보드에 [TRK183 목표 확장판](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/speed_8000_idle/README.md)이 설치됐다. 8,000 CPS는 목표 입력 상한이다. 속도 1,000 CPS와 순변위 2,100카운트의 실측 차단은 유지했다. 기동 후의 실물 속도 응답은 새 설치판에서 미확인이다.
+3. PC 도구와 검사는 Codex가 맡는다. 추가 구동은 이번 마감에 포함하지 않는다. 실물 재개 전 [운용 기록](CURRENT_MVP_OPERATION_RUNBOOK_ko.md)에서 전원 방식과 화면 설정의 확인 범위를 먼저 본다.
+
 ## 12/28 · GND180 Z50 모니터링 · 5회차는 공중 시험
 
 [실측 5회와 원본](../../assets/logs/sensor_design/2026-12-28_sensor_link_180/Z50_D/README.md). JSON은 `surface`를 카펫으로 고정한다. 사용자 정정에 따라 5회차의 왼쪽 12%·오른쪽 17%는 **공중에서만** 관측한 값으로 구분했다. 305 ms에 출력을 종료한 뒤 125 ms에 `reverse`가 기록됐다.

@@ -1,5 +1,7 @@
 # 진행 기록
 
+**12/29 · [검증 69](../verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　[29일 실적](2026-12-29_progress.md) · [카펫 16회](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/rotation_series/README.md) · [목표 확장 후 설치 대조](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/speed_8000_idle/README.md). 28일 GND179~AIR182에서 29일 TRK183으로 이어졌다.
+
 **12/28 · [지면 우회전 179](../../03_Firmware/tests/ground_pi_179/README.md#check)**　[7건 분석](../../assets/logs/sensor_design/2026-12-28_sensor_link_179/README.md)과 두 보드의 PC 모의 검사 494건을 마쳤다. [당일 진행 기록](2026-12-28_progress.md)에서 사용자 빌드·설치·실측 상태를 확인한다.
 
 **[ADC 진단 마감 · 검증 68](../verification/68_RevA3_ADC_C88_2026-12-28_ko.md)**　[27일 저녁 전압·전류 검토](2026-12-27_progress.md)와 [28일 ADC 마감](2026-12-28_progress.md). ADC 진단 중 마지막 STM32 설치판은 C-78이다. C-88은 PC 검증에서 종료했다.

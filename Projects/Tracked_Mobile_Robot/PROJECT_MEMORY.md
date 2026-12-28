@@ -1,8 +1,15 @@
 # Tracked Mobile Robot Project Memory
 
+## 12/29 · 통합판의 현재 상태
+
+- [검증 69](docs/verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md) · [카펫 16회](assets/logs/sensor_design/2026-12-29_sensor_link_183/rotation_series/README.md)에서 15% 고정 PWM을 양방향 비교 기준으로 잡았다. 13~14% 좌회전은 오른쪽 전진이 먼저 멎었다. 방향·바닥을 바꿔도 성립하는 최솟값은 모른다. 기존 PI 4회와 기동 후 유지 출력을 먼저 비교한다.
+- [현재 설치판](assets/logs/sensor_design/2026-12-29_sensor_link_183/speed_8000_idle/README.md)은 구동 가능한 TRK183 `cc2eb395`다. 두 보드의 로컬 설정은 `TMR_TRACK183_ENABLED=1`이다. P·PI 목표 100~8,000 CPS, PWM 명령 최대 90%, 실측 절대 속도 1,000 CPS·순변위 2,100카운트 차단 유지. 새 설정으로 실물 속도 제어를 검증하지 않았다.
+- ESP32에서 첫 정지 표본은 DISARM 전송 뒤 1초 이내에 기다린다. 화면 `new_offer`와 STM32의 `stm_result.gd_reason`을 구분한다. 전원 전환을 추정하지 않는다. 카펫 12% 당시 E5V 구성이 이후 설치 때도 유지됐는지는 미확인이다.
+- PC 판독기와 PC 검사는 Codex가 직접 관리한다. 보드 소스 입력은 별도 지시가 없으면 사용자가 맡고, 변경 안내에 기존 코드·판단 근거·교체 코드를 적는다. 빌드·설치와 실물 조작은 사용자가 맡는다.
+
 ## 12/28 · ADC 진단 종료와 재개 원칙
 
-- [검증 68](docs/verification/68_RevA3_ADC_C88_2026-12-28_ko.md) · 마지막 STM32 설치는 [C-78](assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/README.md)이다. 로컬 Debug는 AIR48 0·QUALITY 1·RAW 1이다. C-76에서 SENSOR로 설치한 ESP32의 마지막 관측은 RESTART·구동 차단이었다. MATCH 복귀와 물리적 소등은 미확인이다. MDD10A B+선은 체결 상태다.
+- [검증 68](docs/verification/68_RevA3_ADC_C88_2026-12-28_ko.md) · 당시 STM32 설치는 [C-78](assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/README.md)이다. 로컬 Debug는 AIR48 0·QUALITY 1·RAW 1이다. C-76에서 SENSOR로 설치한 ESP32의 마지막 관측은 RESTART·구동 차단이었다. MATCH 복귀와 물리적 소등은 미확인이다. MDD10A B+선은 체결 상태다.
 - [C-88](assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c88/README.md)은 구동 차단용 소스와 PC 검증까지 마쳤다. 기본값 0, 보드 미설치다. 전압·전류 100 ms, 온도 1초 평균과 기존 환산식을 유지한다. 전류 변화는 같은 전원 조건에서 구동 직전을 기준으로 본다. 전체 정확도와 자동 보호는 검증하지 않았다.
 - 계획에 없던 진단은 재현된 문제를 구분하거나 합의한 목표에 꼭 필요한 경우에만 추가한다. 주행 제어 재개점은 [지면 우회전 기록](assets/logs/sensor_design/2026-12-21_sensor_link_178/README.md)의 출발과 회전 유지 조건 비교다. 공중 단측 시험을 반복하지 않는다.
 

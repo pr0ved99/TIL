@@ -1,10 +1,12 @@
 # Handoff Notes
 
+**12/29 · [검증 69](../verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　[현재 상태](CURRENT_SESSION_CONTEXT.md) · [다음 세션](NEXT_SESSION_START_PROMPT.md) · [운용 범위](CURRENT_MVP_OPERATION_RUNBOOK_ko.md). TRK183 설치 후 정지 대조를 마쳤다. 카펫 15%와 PI 첫 보정을 비교한다.
+
 ## 12/28 · ADC 진단 마감
 
 [재개점](NEXT_SESSION_START_PROMPT.md) · [현재 상태](CURRENT_SESSION_CONTEXT.md) · [운용 범위](CURRENT_MVP_OPERATION_RUNBOOK_ko.md) · [검증 68](../verification/68_RevA3_ADC_C88_2026-12-28_ko.md)
 
-마지막 설치판은 C-78 센서 전용이다. C-88 보드 설치 없이 진단을 마쳤다. 주행 제어를 재개할 때 [지면 회전의 출발과 유지](../../assets/logs/sensor_design/2026-12-21_sensor_link_178/README.md)를 구분한다.
+ADC 진단 당시에는 C-78 센서 전용판을 썼다. C-88 보드 설치 없이 진단을 마쳤다. 주행 제어를 재개할 때 [지면 회전의 출발과 유지](../../assets/logs/sensor_design/2026-12-21_sensor_link_178/README.md)를 구분한다.
 
 ## 12/27 · C-69 종료
 

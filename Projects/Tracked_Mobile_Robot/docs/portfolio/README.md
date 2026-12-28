@@ -1,5 +1,7 @@
 # Portfolio Notes
 
+**12/29 · [검증 69](../verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　[좌회전 14%와 15% 비교 그림](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/rotation_series/left_turn.png)과 [통합 시험 화면](../../03_Firmware/tests/track_183/preview.png). 그림은 실측, 화면은 오프라인 예시다. 8,000 CPS는 입력 범위다.
+
 **12/28 · [검증 68](../verification/68_RevA3_ADC_C88_2026-12-28_ko.md)**　[실측 원시 ADC](../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/result/review.html), [PC 모의 화면](../../assets/logs/pcb_design/2026-12-22_first_board/monitor_c84/simulation.html), [과거 구동과 정지 비교](../../assets/logs/pcb_design/2026-12-22_first_board/drive_windows_c85/review.html)로 자료의 출처를 구분한다. C-88의 4,200개 값은 PC 검증 자료다.
 
 **12/27 · [검증 67](../verification/67_RevA3_C69_2026-12-27_ko.md)**　[미기동 분석](../../assets/logs/pcb_design/2026-12-22_first_board/air_start_c66/README.md)과 [오른쪽 구동 재생](../../assets/logs/pcb_design/2026-12-22_first_board/air_right_c68/monitor.html), [왼쪽 JSON](../../assets/logs/pcb_design/2026-12-22_first_board/air_left_c69/README.md)을 함께 본다. 증상이 재현되지 않은 범위는 좌우 각 한 번이다.

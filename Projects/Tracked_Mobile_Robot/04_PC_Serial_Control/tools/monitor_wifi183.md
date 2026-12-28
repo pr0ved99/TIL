@@ -1,5 +1,7 @@
 # TRK183 무선 모니터와 기록기
 
+**12/29 · [목표 형식](../../03_Firmware/tests/track_183/speed_target_8000.md)**　`V`의 세 자리 속도 목표를 10배해 CPS로 복원한다. 기존 `T`의 속도는 실제 CPS, PWM은 ‰ 단위다. [카펫 16회](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/rotation_series/README.md)에서 화면의 `new_offer`만으로 차단 사유를 알 수 없었다. 시험별 JSON의 `stm_result.gd_reason`이 없으면 미확정으로 남긴다.
+
 [실행 파일](monitor_wifi183.py) · [판독기](wifi183.py) · [USB와 공유하는 화면](monitor_c46.html) · [모의 검사](../tests/test_monitor_wifi183.py)
 
 ESP32의 `GET /api/track183`만 조회한다. 노트북은 로봇과 같은 네트워크에 있어야 한다. ST-LINK 포트와 브라우저 조작 탭은 기록을 시작하는 데 필요하지 않다. 두 보드에 무선 기록용 TRK183이 설치돼 있어야 모든 자료가 채워진다. 기존 USB 기록은 계속 사용할 수 있다. 이 프로그램은 보드 전원 구성을 바꾸지 않는다.

@@ -1,8 +1,16 @@
 # Tracked Mobile Robot
 
+## 12/29 · TRK183 통합 주행 시험
+
+[카펫 회전과 차단 원인](docs/verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md) · [통합 시험 화면](03_Firmware/tests/track_183/README.md) · [설치 후 상태](assets/logs/sensor_design/2026-12-29_sensor_link_183/speed_8000_idle/README.md) · [진행 기록](docs/progress/2026-12-29_progress.md) · [다음 작업](docs/handoff/NEXT_SESSION_START_PROMPT.md)
+
+두 보드에 **구동 가능한 TRK183**을 설치했다. 한 화면에서 좌우 방향과 PWM·P·PI를 선택한다. 이번 카펫의 고정 PWM 15%에서는 좌회전 2회와 우회전 1회 모두 양쪽 궤도가 계속 움직였다. 다음은 기존 PI 기록에서 기동 후 출력이 얼마나 낮아졌는지 비교하는 일이다.
+
+이후 P·PI 목표를 100~8,000 CPS로 확장했다. 실측 1,000 CPS 또는 순변위 2,100카운트에서 차단한다. 설치 뒤 정지 상태 226건을 확인했고 새 목표 범위의 실물 속도 제어는 미검증이다.
+
 ## 12/28 · ADC 진단 마감과 주행 제어 재개점
 
-**마지막 설치판은 구동이 차단된 센서 전용 구성이다.** [C-78 실측](assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/README.md)에서 정지 중 ADC 1,400개를 복원했다. [C-88](assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c88/README.md)은 PC에서 4,200개를 대조했다. 기본값은 꺼져 있고 보드에는 설치하지 않았다.
+**ADC 진단 당시에는 구동을 차단한 센서 전용 구성을 사용했다.** [C-78 실측](assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/README.md)에서 정지 중 ADC 1,400개를 복원했다. [C-88](assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c88/README.md)은 PC에서 4,200개를 대조했다. 기본값은 꺼져 있고 보드에는 설치하지 않았다.
 
 [검증 68 · 계측값의 적용 범위](docs/verification/68_RevA3_ADC_C88_2026-12-28_ko.md) · [12/28 기록](docs/progress/2026-12-28_progress.md) · [재개점](docs/handoff/NEXT_SESSION_START_PROMPT.md) · [간트](docs/plans/2026-11-27_TMR_Project_Gantt_ko.md)
 

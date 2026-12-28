@@ -1,5 +1,7 @@
 # Firmware Safety Contract Tests
 
+**12/29 · [검증 69](../../docs/verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　[TRK183 검사](track_183/test_track183.py)와 [무선 모니터 검사](../../04_PC_Serial_Control/tests/test_monitor_wifi183.py)에서 속도 목표의 단위와 범위, 정지 조건을 확인했다. 새 목표판 PC 검사 127건 통과. 실물 고속 응답은 미검증이다.
+
 **12/28 · [검증 68](../../docs/verification/68_RevA3_ADC_C88_2026-12-28_ko.md)**　[C-76 요약](adc_quality_c76/README.md) · [C-78 원시 블록](adc_raw_c78/README.md) · [C-88 세 구간](adc_capture_c88/README.md). C-88은 PC에서 모의 입력으로 설정 8가지, 켬·끔 16쌍, 불완전한 입력 20건을 확인했다. 보드 실행 시간은 미측정이다.
 
 ## 12/26 · C-48 비상정지 잠금 유지 검사

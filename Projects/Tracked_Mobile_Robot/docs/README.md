@@ -1,5 +1,7 @@
 # 분야별 문서 색인
 
+**12/29 · [검증 69](verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　[29일 기록](progress/2026-12-29_progress.md) · [통합 주행 화면](../03_Firmware/tests/track_183/README.md) · [재개점](handoff/NEXT_SESSION_START_PROMPT.md). 카펫 16회와 이후의 목표 확장판 설치를 구분한다.
+
 **12/28 · [검증 68](verification/68_RevA3_ADC_C88_2026-12-28_ko.md)**　[당일 진행](progress/2026-12-28_progress.md) · [센서 모니터](../04_PC_Serial_Control/docs/07_C46_Sensor_Monitor_ko.md) · [재개 안내](handoff/NEXT_SESSION_START_PROMPT.md). 구동 차단 상태의 C-78 실측과 C-88 PC 검사를 구분한다.
 
 ## 12/27 · 엔코더 교환과 단측 전진·정지

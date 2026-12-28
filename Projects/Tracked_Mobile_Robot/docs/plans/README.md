@@ -1,5 +1,7 @@
 # 실행 계획
 
+**12/29 · [검증 69](../verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　[일자별 실적](2026-11-27_TMR_Daily_Plan_ko.md) · [간트](2026-11-27_TMR_Project_Gantt_ko.md). 15% 고정과 PI 기동 후 유지 출력을 방향별로 비교한다. 일정은 유지했다.
+
 ## 12/28 · ADC 진단 마감과 주행 제어 재개점
 
 [검증 68](../verification/68_RevA3_ADC_C88_2026-12-28_ko.md) · [일자별 실적과 조건](2026-11-27_TMR_Daily_Plan_ko.md) · [간트](2026-11-27_TMR_Project_Gantt_ko.md)

@@ -1,8 +1,16 @@
 # 현재 MVP 운용·재현 절차
 
-## 12/28 · 구동 차단 유지
+## 12/29 · 현재 운용 범위
 
-[마지막 STM32 설치판](../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/README.md)은 C-78 SENSOR이고, ESP32는 C-76에서 SENSOR로 설치했다. 마지막 수신 때 RESTART·양쪽 저전압·좌우 0이었다. 그 뒤 MATCH 복귀와 실제 소등은 확인하지 않았다. MDD10A B+선은 체결돼 있다.
+**두 보드는 구동 가능한 [TRK183](../../03_Firmware/tests/track_183/README.md)이다.** MDD10A B+ 체결 기록이 있다. 마지막 [설치 대조](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/speed_8000_idle/README.md)에서 양쪽 출력·속도 0과 저전압을 확인했다. Wi-Fi 종료나 저전압 표시는 실제 전원 분리의 증거로 쓰지 않는다.
+
+- [카펫 12%](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/wifi_carpet_12/README.md)는 E5V·XL4015 #1, 두 USB 분리 상태였다. 이후 설치 시 USB 장치가 보였으며 현재 JP5와 두 전원 플러그 상태는 미확인이다. 실물 재개 시 먼저 전원 구성을 확인한다. 과거 설정을 근거로 전원을 추가하지 않는다.
+- 시간 제한 0은 별도 초 제한이 없다는 뜻이다. 실물 바닥·방향과 화면의 환경·시간·기동·상한을 구분해 기록한다. 8,000 CPS와 90%는 설정 상한이다. 한쪽 절대 속도 1,000 CPS 또는 절대 순변위 2,100카운트에서 양쪽을 차단한다. 과전류·과열 자동 차단은 없다.
+- [무선 기록기](../../04_PC_Serial_Control/tools/monitor_wifi183.md)에서 STM32 종료 원인과 ESP32 정지 표본을 구분한다. [검증 69](../verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)의 실측 범위 안에서 비교한다. 아래의 과거 절차는 해당 설치판에 한정한다.
+
+## 12/28 · ADC 진단 당시의 구동 차단
+
+[진단 당시 STM32 설치판](../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/README.md)은 C-78 SENSOR이고, ESP32는 C-76에서 SENSOR로 설치했다. 마지막 수신 때 RESTART·양쪽 저전압·좌우 0이었다. 그 뒤 MATCH 복귀와 실제 소등은 확인하지 않았다. MDD10A B+선은 체결돼 있다.
 
 [C-88](../verification/68_RevA3_ADC_C88_2026-12-28_ko.md)은 PC 검증까지만 진행했다. 아래 12/27 공중 시험 절차는 과거 구성의 이력이다. 이번 마감에서는 보드 설정 변경·설치·통전·구동을 진행하지 않는다.
 
