@@ -1,0 +1,47 @@
+{
+  "stm32_uart_mvp.elf": {
+    "bytes": 1512508,
+    "modified": "2026-12-29T01:31:31.312+09:00",
+    "sha256": "6f33e3e850d32f13900b6adcf058f313b6542a8412ac9050f4243c3b016cbb54"
+  },
+  "esp32_wifi_link.bin": {
+    "bytes": 922432,
+    "modified": "2026-12-29T01:31:54.900+09:00",
+    "sha256": "9a279d8e657e1271a8815a59aa2f8bed21b185f711c82dd3ab2e6a0afe572dba"
+  },
+  "esp32_wifi_link.elf": {
+    "bytes": 9390164,
+    "modified": "2026-12-29T01:31:54.725+09:00",
+    "sha256": "2967bae4a0673b79992b5ebed9a85e797cbd9b9216342a145b4d40063952c7f1"
+  },
+  "page.html": {
+    "bytes": 27865,
+    "modified": "2026-12-29T01:33:17.440+09:00",
+    "sha256": "64b737633efef0a326442555f5d5f432e4d21f0a774a8c07f5b2da5f00e73e79",
+    "bin_offset": 82972
+  },
+  "local_defines": [
+    "TMR_TRACK183_ENABLED=1",
+    "TMR_AIR48_ENABLED=0"
+  ],
+  "esp_main_count": 6,
+  "stm32_size": [
+    "79276",
+    "172",
+    "19864"
+  ],
+  "esp_dram": [
+    [
+      ".dram0.data",
+      "0x3fc98600",
+      "0x50ad"
+    ],
+    [
+      ".dram0.bss",
+      "0x3fc9d6b0",
+      "0x10510"
+    ]
+  ],
+  "esp_factory_bytes": 1048576,
+  "esp_app_bytes_free": 126144
+}

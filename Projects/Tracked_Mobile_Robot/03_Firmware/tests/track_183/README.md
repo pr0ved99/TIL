@@ -2,9 +2,9 @@
 
 [화면 미리보기](preview.png) · [공통 계획](../../shared/track183.h) · [STM32 제어](../../stm32_uart_mvp/Core/Src/track183.inc) · [ESP32 화면](../../esp32_wifi_link/main/ui/track183.inc) · [PC 검사](test_track183.py)
 
-**최신 소스**　[무선 기록 변경과 함수별 코드](wireless.md) · [PC 모니터 실행 방법](../../../04_PC_Serial_Control/tools/monitor_wifi183.md). USB 없이 읽는 경로를 추가했다. PC 검사 610건 통과 후 현재 두 보드의 빌드·설치·실측이 남아 있다. 아래의 설치 기록은 변경 전 상태다.
+**최신 소스**　[무선 기록 변경과 함수별 코드](wireless.md) · [PC 모니터 실행 방법](../../../04_PC_Serial_Control/tools/monitor_wifi183.md). 두 보드 빌드·설치 후 [정지 상태 실측](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/wifi_idle/README.md)에서 USB와 Wi-Fi로 받은 전류 센서·전압·자이로 각 260건과 온도 26건이 일치했다. USB 판독 종료 후에도 Wi-Fi 수신이 이어졌다. 아래는 무선 변경 전 시험 기록이다.
 
-**2026-12-29 기준** [두 보드 빌드와 설치 후 준비 잠금](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/README.md)을 확인했다. [공중 오른쪽 단독 후진](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/air_right_12/README.md)에서 수동 PWM −12%를 2초간 적용해 실제 방향과 정지를 확인했다. [공중 좌 전진·우 후진 동시 구동](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/air_pivot_12/README.md)에서는 양쪽 모두 12%로 회전했고 두 회차 모두 정지 확인 기한을 넘겼다. 이후 [첫 정지 표본 기한을 1초로 변경](stop_window.md)했다. PC 검사 579건을 통과했고 변경한 ESP32의 빌드와 설치가 남았다.
+**2026-12-29 기준** [두 보드 빌드와 설치 후 준비 잠금](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/README.md)을 확인했다. [공중 오른쪽 단독 후진](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/air_right_12/README.md)에서 수동 PWM −12%를 2초간 적용해 실제 방향과 정지를 확인했다. [공중 좌 전진·우 후진 동시 구동](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/air_pivot_12/README.md)에서는 양쪽 모두 12%로 회전했고 두 회차 모두 정지 확인 기한을 넘겼다. 이후 [첫 정지 표본 기한을 1초로 변경](stop_window.md)했다. PC 검사 579건이 통과했다. 이 변경은 무선 기록 기능과 함께 설치했고 주행 후 실제 정지 판정은 아직 확인하지 않았다.
 
 한 번 설치한 TRK183으로 좌우의 시험 조합을 바꿀 수 있다. 예전에는 MAN181의 좌우 우회전과 AIR182의 오른쪽 후진이 서로 다른 빌드에 묶였다. 이제 한 화면에서 방향과 제어법을 고른다. 기존 시험 소스는 남겨 두며, 통합판은 옛 프로필의 자동 시험 순서를 모두 재현하는 기능까지 제공하지는 않는다.
 
