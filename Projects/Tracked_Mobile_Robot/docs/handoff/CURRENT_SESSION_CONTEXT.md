@@ -1,4 +1,11 @@
 # Current Session Context
+
+## 12/28 · [GND180 카펫 두 번째 시험](../../assets/logs/sensor_design/2026-12-28_sensor_link_180/carpet_D_02/README.md) · 좌우 편차로 중단
+
+사용자가 STM32 수정본 `7a806dba`를 빌드하고 Run했다. ESP32는 `93730f7d` 그대로다. 첫 PWM 조건을 통과했고 345 ms 뒤 좌 112·우 12의 차이 100으로 STM32가 `skew` 차단했다. 화면의 `new_offer`는 이후 재대조 표시다. 사용자는 왼쪽만 움직였다고 보고했다. 왼쪽은 상승 중 13%에서 처음 연속 진행했고 오른쪽은 18% 단계 도중 종료했다. 19·20%와 오른쪽 기동값은 미확인이다.
+
+다음은 기존 보호를 유지하면서 먼저 기동한 쪽의 선행을 줄일 측정 방식 검토다. 같은 조건의 재시험은 진행하지 않았다. 마지막 ESTOP_ACTIVE·출력과 속도 0, USB 수신 종료. J7 74 mV·J8 18 mV로 BOTH_LOW까지의 복귀는 기록되지 않았다. 아래는 이전 단계 기록이다.
+
 ## 12/28 · GND180 첫 출력 전 중단 · STM32 수정본 빌드 대기
 
 [시험 1회](../../assets/logs/sensor_design/2026-12-28_sensor_link_180/carpet_D/README.md)에서 400 ms 시점에 first_keep로 중단했다. 기동값은 없다. 중복 저장은 같은 시험이다. 실제 설치판은 `93730f7d`다. [수정본](../../03_Firmware/tests/ground_ramp_180/first_keep.md)은 사용자 요청에 따라 PC 검사를 생략했고 STM32만 변경했다. 다음은 사용자 STM32 Debug 빌드 후 air48.inc와 ground180.inc를 함께 커밋하는 일이다. 임시 빌드 옵션은 제외한다. 아래는 당시 기록이다.

@@ -1,8 +1,8 @@
 # GND180 · 카펫 우회전 기동 듀티 측정
 
-**첫 시험 후 STM32만 수정 · Debug 빌드 대기.** [첫 출력 전 중단 원인과 이번 교체 코드](first_keep.md) · [실측 자료](../../../assets/logs/sensor_design/2026-12-28_sensor_link_180/carpet_D/README.md)
+**STM32 수정본 설치 후 [두 번째 시험](../../../assets/logs/sensor_design/2026-12-28_sensor_link_180/carpet_D_02/README.md)에서 345 ms에 좌우 편차로 중단.** [첫 시험의 중단 원인과 STM32 교체 코드](first_keep.md) · [첫 시험 원본](../../../assets/logs/sensor_design/2026-12-28_sensor_link_180/carpet_D/README.md)
 
- 이 문서는 검토용이다. 같은 코드를 다시 입력할 필요가 없다. 현재 실물에 설치한 버전은 GND180 원본 `93730f7d`다. 아래 코드에는 STM32 후속 수정이 포함돼 있다. ESP32는 그대로 사용한다. 이번 20% 수정본은 사용자 요청으로 PC 검증을 생략했다. 이전 15% 버전의 통과 기록은 이 수정본에 적용되지 않는다. 사용자가 원본 두 보드를 빌드했다. [산출물 기록](../../../docs/progress/2026-12-28_progress.md)에서 파일별 식별값을 확인할 수 있다. [설치 후 비상정지 상태](../../../assets/logs/sensor_design/2026-12-28_sensor_link_180/README.md)를 확인했다. 카펫 기동값은 미확인이다.
+이 문서는 검토용이다. 같은 코드를 다시 입력할 필요가 없다. STM32는 `7a806dba`, ESP32는 `93730f7d`다. 아래 코드에는 STM32 후속 수정이 포함돼 있다. ESP32는 그대로 사용한다. 이번 20% 수정본은 사용자 요청으로 PC 검증을 생략했다. 이전 15% 버전의 통과 기록은 이 수정본에 적용되지 않는다. 사용자가 원본 두 보드를 빌드했다. [산출물 기록](../../../docs/progress/2026-12-28_progress.md)에서 파일별 식별값을 확인할 수 있다. [설치 후 비상정지 상태](../../../assets/logs/sensor_design/2026-12-28_sensor_link_180/README.md)를 확인했다. 상승 중 왼쪽은 13%에서 처음 통과했다. 오른쪽은 18% 도중 종료해 기동값이 미확인이다.
 
 [기동 판정 함수](../../stm32_uart_mvp/Core/Src/ground180.inc) · [입력과 종료 조건](#conditions) · [빌드 구성](#build) · [함수별 변경](#changes) · [PC 검사](ramp_cases.py)
 
