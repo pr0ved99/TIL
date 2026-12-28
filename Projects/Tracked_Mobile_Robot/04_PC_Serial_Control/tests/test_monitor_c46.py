@@ -225,7 +225,7 @@ def test_air48_signal_is_not_permission_or_automatic_zero():
     assert not m.air_end
 
 
-@pytest.mark.parametrize("mode", ["AIR048", "GND179"])
+@pytest.mark.parametrize("mode", ["AIR048", "GND179", "GND180"])
 def test_c52_separate_pair_and_stm_latch(tmp_path, monkeypatch, mode):
     monkeypatch.syspath_prepend(str(PC.parent / "03_Firmware/tests"))
     from esp_duty_browser_candidate.browser import Chrome
@@ -367,3 +367,42 @@ def test_gnd179_invalid(bad):
     row = b",".join(bad if t.startswith(field + b"=") else t for t in GD179[:-2].split(b","))
     m.usb(AT, row+b"\r\n")
     assert m.issues == 1 and m.ground_end is None
+
+
+@pytest.mark.parametrize("change", [
+    (b"steps=1", b"steps=4"), (b"l=1,", b"l=0,"),
+    (b"60:24:24", b"60:24:9"), (b"60:24:24", b"60:24:60"),
+    (b"off=79", b"off=10"), (b"60:", b"59:"), (b"dl=48", b"dl=10"),
+])
+def test_gnd180_reader_rejects(change):
+    row=(b"GND180,base=72,phase=7,on=4294967255,off=79,end=580,reason=done,"
+         b"steps=1,l=1,r=1,dl=48,dr=48,windows=60:24:24/60:24:24\r\n")
+    good, bad = mon.Monitor(), mon.Monitor()
+    good.usb("test", row)
+    assert good.ground_end["gd_outcome"] == "found"
+    bad.usb("test", row.replace(*change, 1))
+    assert bad.issues == 1 and not bad.ground_end
+
+
+def test_gnd180_end_and_mode():
+    m = mon.Monitor(True)
+    msg = json.loads((SOURCE / "run2/status.jsonl").read_text().splitlines()[0])
+    msg["local_time"] = AT
+    msg["pair41"].update(mode="GND180", drive=True)
+    m.status(msg)
+    raw = (b"GND180,base=72,phase=7,on=10,off=370,end=970,reason=done,"
+           b"steps=3,l=1,r=3,dl=72,dr=24,windows=60:12:0/60:12:0/60:12:0/"
+           b"60:12:0/60:12:12/60:12:12\r\n")
+    m.usb(AT, raw)
+    rows = stream(m, RAW[:1500])
+    assert m.issues == 0 and any(r.get("mode") == "GND180" for r in rows)
+    assert not m.reference and set(m.ground_end) <= set(mon.COLUMNS)
+    assert rows[-1]["gd_hit_l_pm"] == 120 and rows[-1]["gd_hit_r_pm"] == 140
+    assert all("gd_end" not in r for r in rows if r["ms"] < 970)
+    msg["pair41"]["drive"] = False
+    m.status(msg)
+    assert m.web is None
+    m.usb(AT, raw)
+    assert m.issues == 1
+    m.reset()
+    assert not m.ground_end

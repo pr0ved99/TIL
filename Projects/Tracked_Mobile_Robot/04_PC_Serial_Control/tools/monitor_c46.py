@@ -27,6 +27,10 @@ GROUND179 = re.compile(
     rb"GND179,base=(\d{1,10}),phase=([1-7]),on=(\d{1,10}),off=(\d{1,10}),end=(\d{1,10}),"
     rb"reason=([a-z_]{1,24}),updates=(\d{1,2}),first=(\d{1,3}),l=(\d{1,3}),r=(\d{1,3}),"
     rb"dl=(\d{1,4}),dr=(\d{1,4})\r\n")
+GROUND180 = re.compile(
+    rb"GND180,base=(\d{1,10}),phase=([1-7]),on=(\d{1,10}),off=(\d{1,10}),end=(\d{1,10}),"
+    rb"reason=([a-z_]{1,24}),steps=([0-4]),l=([0-4]),r=([0-4]),dl=(\d{1,4}),dr=(\d{1,4}),"
+    rb"windows=((?:\d{2}:\d{1,2}:\d{1,2}(?:/\d{2}:\d{1,2}:\d{1,2}){0,7})?)\r\n")
 GROUND_FIELDS = ("base phase on off end reason updates first_ms first_l_pm first_r_pm "
                  "last_l_count last_r_count").split()
 TABLE = load_ntc_table()
@@ -38,11 +42,48 @@ COLUMNS = ("pc_time boot seq ms k1 j7_v j8_v j3_v j4_v zero3_v zero4_v j3_delta_
            "left_cps right_cps left_count right_count last_seq drop err irq waits lost usb_err issues "
            "air_base air_tag air_phase air_on air_off air_end air_reason air_pub air_dma air_ndtr air_sync "
            "air_valid air_sample air_prev air_count air_cps air_back air_bprev air_bcps air_delta "
-           "j5_status j6_status j5_counts j6_counts").split() + ["gd_" + field for field in GROUND_FIELDS]
+           "j5_status j6_status j5_counts j6_counts").split() + ["gd_" + field for field in GROUND_FIELDS] + [
+    "gd_steps", "gd_hit_l_pm", "gd_hit_r_pm", "gd_windows", "gd_outcome"]
 
 
 def elapsed(now, old):
     return (now - old) & UINT32_MAX
+
+
+def ramp180(raw):
+    """Replay both half-windows. A completed stop can also be an exhausted ramp."""
+    m = GROUND180.fullmatch(raw)
+    require(m, "GND180 format")
+    base, phase, on, off, end, why, steps, left, right, dl, dr, trace = (
+        v.decode() if i in (5, 11) else int(v) for i, v in enumerate(m.groups()))
+    rows = [tuple(map(int, w.split(":"))) for w in trace.split("/") if w]
+    require(0 < base <= UINT32_MAX - 4095 and max(on, off, end) <= UINT32_MAX and
+            max(dl, dr) < 2100 and max(left, right) <= steps and
+            max(0, 2 * (steps - 1)) <= len(rows) <= 2 * steps, "GND180 range")
+    for dt, l, r in rows:
+        require(60 <= dt <= 80 and max(l, r) < dt, "GND180 window")
+    outcome = "aborted"
+    if why == "done":
+        duration = elapsed(off, on)
+        require(phase == 7 and steps and len(rows) == 2 * steps and
+                sum(row[0] for row in rows) <= duration <= 500 and
+                400 <= elapsed(end, off) < 3000 and abs(dl - dr) < 100, "GND180 done")
+        hits = [0, 0]
+        for step in range(1, steps + 1):
+            for i in range(2):
+                moving = all(row[i+1] * 60 >= 10 * row[0] for row in rows[2*step-2:2*step])
+                require(not hits[i] or moving, "GND180 lost motion")
+                if moving and not hits[i]:
+                    hits[i] = step
+            require(not all(hits) or step == steps, "GND180 extra step")
+        require(hits == [left, right] and (all(hits) or steps == 4), "GND180 hits")
+        require(all(sum(w[i] for w in rows) <= count + 4 for i, count in ((1, dl), (2, dr))),
+                "GND180 counts")
+        outcome = "found" if all(hits) else "limit"
+    return dict(gd_base=base, gd_phase=phase, gd_on=on, gd_off=off, gd_end=end, gd_reason=why,
+                gd_steps=steps, gd_hit_l_pm=110 + 10 * left if left else 0,
+                gd_hit_r_pm=110 + 10 * right if right else 0, gd_last_l_count=dl,
+                gd_last_r_count=dr, gd_windows=trace, gd_outcome=outcome)
 
 
 def require(ok, name):
@@ -107,9 +148,9 @@ class Monitor:
                     msg.get("stm_stale") is not False or msg.get("startup_state") != "READY"):
                 return
             k, pair = msg["k1"], msg["pair41"]
-            if not k or not pair or k["valid"] is not True or pair["mode"] not in ("SENSOR", "AIR048", "GND179"):
+            if not k or not pair or k["valid"] is not True or pair["mode"] not in ("SENSOR", "AIR048", "GND179", "GND180"):
                 return
-            if pair["mode"] in ("AIR048", "GND179") and pair["drive"] is not True:
+            if pair["mode"] in ("AIR048", "GND179", "GND180") and pair["drive"] is not True:
                 return
             nums = ("boot_id", "stm_age_ms", "stm_t_ms", "last_seq", "drop", "left_pwm",
                     "right_pwm", "left_cps", "right_cps", "encoder_t_ms")
@@ -165,6 +206,9 @@ class Monitor:
                     self.reset()
             elif self.adc is not None and self.adc.stopped and tag in (b"CURRENT_ADC", b"TEMP_AVG", b"K1"):
                 raise ValueError("ADC stopped")
+            elif tag == b"GND180":
+                require(not self.air_end and not self.ground_end, "GND180 duplicate")
+                self.ground_end = ramp180(raw)
             elif tag == b"GND179":
                 m = GROUND179.fullmatch(raw)
                 require(m and not self.air_end and not self.ground_end, "GND179 event")
