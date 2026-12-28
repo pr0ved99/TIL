@@ -1,10 +1,10 @@
 # Current Session Context
 
-## 12/29 · TRK183 통합 시험판 · 설치 후 준비 잠금 확인
+## 12/29 · TRK183 통합 시험판 · 공중 오른쪽 단독 후진 확인
 
 [진행 기록](../progress/2026-12-29_progress.md) · [설정 범위와 함수별 변경](../../03_Firmware/tests/track_183/README.md). 공중·지면과 좌우 방향, PWM·P·PI를 한 화면에서 고른다. 두 로컬 빌드 옵션은 `TMR_TRACK183_ENABLED=1`이다. PC 검사 570건 통과. 소스와 검사는 `b34c9f2f`다. [설치 후 실측](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/README.md)에서 147건 모두 MATCH·ESTOP_ACTIVE·양쪽 저전압·좌우 0이었고 실제 화면의 준비 잠금을 확인했다.
 
-다음 실물 비교 기준은 [AIR182 오른쪽 단독 후진 −12%](../../assets/logs/sensor_design/2026-12-28_sensor_link_182/README.md)다. MAN181에서 양쪽 동시 명령 시 오른쪽이 정체한 원인은 아직 모른다. TRK183의 구동은 미검증이며 PWM 90%는 명령 상한이다. 과전류·과열 자동 차단은 없다.
+[공중 오른쪽 단독 후진](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/air_right_12/README.md)은 우 −12%·2초, 좌 0%로 실제 방향과 정지를 확인했다. USB 종료 사유는 `time`, 화면은 `new_offer`와 정지 확인이다. 다음 비교는 공중에서 좌 +12%를 추가하고 우 −12%를 유지해 MAN181의 동시 구동 시 오른쪽 정체 여부를 확인하는 것이다. 지면·P·PI 구동과 PWM 상한 90%는 미검증이다. 과전류·과열 자동 차단은 없다.
 
 ## 12/28 · GND180 Z50 모니터링 · 5회차는 공중 시험
 
