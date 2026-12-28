@@ -1,0 +1,125 @@
+{
+  "source_commit": "29465adc8b39f63fa5949c6a54716786d8945929",
+  "operator_report": "STM32 Run 및 ESP32 Flash 성공",
+  "scope": "GND179 저전압 상태의 설치·잠금 대조만 확인. 실물 구동 및 플래시 전체 읽기 검증은 하지 않음.",
+  "page_sha256": "637e439d34be1b104ec6ff490e5cbf96cf052645f0df1c766d6e6dae01bbfb9c",
+  "page_bytes": 15196,
+  "browser": {
+    "title": "지면 179 · 제자리 우회전",
+    "armDisabled": true,
+    "checked": false,
+    "selection": "",
+    "sent": [
+      "HELLO"
+    ],
+    "shown": {
+      "result": "준비 잠금 · 전압과 통신 확인 중",
+      "k-state": "전단·후단 저전압",
+      "k-up": "0.016 V",
+      "k-down": "0.012 V",
+      "meters": "좌 / 우　0 / 0 ‰　 ·　 0 / 0 CPS",
+      "k-link": "기동 READY · err 0 · 지면 우회전 · GD1 · 양쪽 확인 · STM 2388923955 / ESP 2776967460",
+      "k-info": "BOTH_LOW · #11883"
+    },
+    "snapshot": {
+      "kind": "pv_state",
+      "boot": 2776967460,
+      "session": 1,
+      "owner": 0,
+      "sel": 0,
+      "ticket": 0,
+      "gd1": true,
+      "target": 0,
+      "phase": "WAIT",
+      "proposed": 0,
+      "index": 0,
+      "level": 0,
+      "miss": "0000000000000000",
+      "sides": 0,
+      "reason": "",
+      "fresh": true,
+      "left": 0,
+      "right": 0,
+      "lc": 0,
+      "rc": 0
+    }
+  },
+  "windows": [
+    {
+      "stage": "install",
+      "esp_boot": 2776967460,
+      "stm_session": 2388923955,
+      "first_wifi": "2026-12-28T16:18:35.234+09:00",
+      "last_wifi": "2026-12-28T16:18:53.794+09:00",
+      "wifi_status": 125,
+      "wifi_err": 0,
+      "wifi_drop": 0,
+      "paired_usb_rows": 186,
+      "first_seq": 228,
+      "last_seq": 413,
+      "period_ms": 100,
+      "all_paired": [
+        "MATCH",
+        "ESTOP_ACTIVE",
+        "BOTH_LOW",
+        "PWM=0/0",
+        "CPS=0/0",
+        "count=0/0",
+        "IMU=OK"
+      ],
+      "voltage_ranges_v": {
+        "j7_v": [
+          0.01371,
+          0.020065
+        ],
+        "j8_v": [
+          0.010649,
+          0.015946
+        ]
+      },
+      "live_issues_at_first_and_last": [
+        4,
+        4
+      ],
+      "full_replay_trailing_partial": true
+    },
+    {
+      "stage": "followup",
+      "esp_boot": 2776967460,
+      "stm_session": 2388923955,
+      "first_wifi": "2026-12-28T16:36:33.045+09:00",
+      "last_wifi": "2026-12-28T16:37:03.939+09:00",
+      "wifi_status": 207,
+      "wifi_err": 0,
+      "wifi_drop": 0,
+      "paired_usb_rows": 309,
+      "first_seq": 11020,
+      "last_seq": 11328,
+      "period_ms": 100,
+      "all_paired": [
+        "MATCH",
+        "ESTOP_ACTIVE",
+        "BOTH_LOW",
+        "PWM=0/0",
+        "CPS=0/0",
+        "count=0/0",
+        "IMU=OK"
+      ],
+      "voltage_ranges_v": {
+        "j7_v": [
+          0.012297,
+          0.02077
+        ],
+        "j8_v": [
+          0.011355,
+          0.015238
+        ]
+      },
+      "live_issues_at_first_and_last": [
+        4,
+        4
+      ],
+      "full_replay_trailing_partial": true
+    }
+  ]
+}
