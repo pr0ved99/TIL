@@ -1,0 +1,345 @@
+{
+  "esp_boot": 2577829898,
+  "stm_boot": 2739180002,
+  "base": 2087466738,
+  "events": [
+    {
+      "stream_id": 1917,
+      "esp_rx_ms": 48177,
+      "pc_time": "2026-12-29T01:42:38.455+09:00",
+      "esp_phase": 1,
+      "proof_stage": 0,
+      "esp_reason": "-",
+      "stop_seq": 0,
+      "ack_ms": 0,
+      "first_ms": 0,
+      "second_ms": 0,
+      "requested": {
+        "surface": "A",
+        "mode": "U",
+        "directions": "FR",
+        "launch_pm": [
+          0,
+          0
+        ],
+        "boost_ms": 0,
+        "cap_pm": [
+          120,
+          120
+        ],
+        "kp": 0,
+        "ki": 0,
+        "seconds": 0,
+        "targets": [
+          120,
+          120
+        ],
+        "wire": "TAUFR0000000001201200000000012012002EB"
+      }
+    },
+    {
+      "stream_id": 1920,
+      "esp_rx_ms": 48207,
+      "pc_time": "2026-12-29T01:42:38.455+09:00",
+      "esp_phase": 2,
+      "proof_stage": 0,
+      "esp_reason": "-",
+      "stop_seq": 0,
+      "ack_ms": 0,
+      "first_ms": 0,
+      "second_ms": 0,
+      "requested": {
+        "surface": "A",
+        "mode": "U",
+        "directions": "FR",
+        "launch_pm": [
+          0,
+          0
+        ],
+        "boost_ms": 0,
+        "cap_pm": [
+          120,
+          120
+        ],
+        "kp": 0,
+        "ki": 0,
+        "seconds": 0,
+        "targets": [
+          120,
+          120
+        ],
+        "wire": "TAUFR0000000001201200000000012012002EB"
+      }
+    },
+    {
+      "stream_id": 1921,
+      "esp_rx_ms": 48237,
+      "pc_time": "2026-12-29T01:42:38.604+09:00",
+      "esp_phase": 3,
+      "proof_stage": 0,
+      "esp_reason": "-",
+      "stop_seq": 0,
+      "ack_ms": 0,
+      "first_ms": 0,
+      "second_ms": 0,
+      "requested": {
+        "surface": "A",
+        "mode": "U",
+        "directions": "FR",
+        "launch_pm": [
+          0,
+          0
+        ],
+        "boost_ms": 0,
+        "cap_pm": [
+          120,
+          120
+        ],
+        "kp": 0,
+        "ki": 0,
+        "seconds": 0,
+        "targets": [
+          120,
+          120
+        ],
+        "wire": "TAUFR0000000001201200000000012012002EB"
+      }
+    },
+    {
+      "stream_id": 1923,
+      "esp_rx_ms": 48274,
+      "pc_time": "2026-12-29T01:42:38.604+09:00",
+      "esp_phase": 4,
+      "proof_stage": 0,
+      "esp_reason": "-",
+      "stop_seq": 0,
+      "ack_ms": 0,
+      "first_ms": 0,
+      "second_ms": 0,
+      "requested": {
+        "surface": "A",
+        "mode": "U",
+        "directions": "FR",
+        "launch_pm": [
+          0,
+          0
+        ],
+        "boost_ms": 0,
+        "cap_pm": [
+          120,
+          120
+        ],
+        "kp": 0,
+        "ki": 0,
+        "seconds": 0,
+        "targets": [
+          120,
+          120
+        ],
+        "wire": "TAUFR0000000001201200000000012012002EB"
+      }
+    },
+    {
+      "stream_id": 1926,
+      "esp_rx_ms": 48299,
+      "pc_time": "2026-12-29T01:42:38.604+09:00",
+      "esp_phase": 5,
+      "proof_stage": 0,
+      "esp_reason": "-",
+      "stop_seq": 0,
+      "ack_ms": 0,
+      "first_ms": 0,
+      "second_ms": 0,
+      "requested": {
+        "surface": "A",
+        "mode": "U",
+        "directions": "FR",
+        "launch_pm": [
+          0,
+          0
+        ],
+        "boost_ms": 0,
+        "cap_pm": [
+          120,
+          120
+        ],
+        "kp": 0,
+        "ki": 0,
+        "seconds": 0,
+        "targets": [
+          120,
+          120
+        ],
+        "wire": "TAUFR0000000001201200000000012012002EB"
+      }
+    },
+    {
+      "stream_id": 2051,
+      "esp_rx_ms": 51381,
+      "pc_time": "2026-12-29T01:42:41.745+09:00",
+      "esp_phase": 8,
+      "proof_stage": 1,
+      "esp_reason": "new_offer",
+      "stop_seq": 2087470833,
+      "ack_ms": 0,
+      "first_ms": 0,
+      "second_ms": 0,
+      "requested": {
+        "surface": "A",
+        "mode": "U",
+        "directions": "FR",
+        "launch_pm": [
+          0,
+          0
+        ],
+        "boost_ms": 0,
+        "cap_pm": [
+          120,
+          120
+        ],
+        "kp": 0,
+        "ki": 0,
+        "seconds": 0,
+        "targets": [
+          120,
+          120
+        ],
+        "wire": "TAUFR0000000001201200000000012012002EB"
+      }
+    },
+    {
+      "stream_id": 2052,
+      "esp_rx_ms": 51390,
+      "pc_time": "2026-12-29T01:42:41.745+09:00",
+      "gd_base": 2087466738,
+      "gd_phase": 5,
+      "gd_on": 53284,
+      "gd_off": 55949,
+      "gd_end": 55949,
+      "gd_reason": "distance",
+      "gd_updates": 0,
+      "gd_last_l_pm": 120,
+      "gd_last_r_pm": -120,
+      "gd_last_l_count": 2098,
+      "gd_last_r_count": -1945,
+      "gd_outcome": "track183"
+    },
+    {
+      "stream_id": 2054,
+      "esp_rx_ms": 51409,
+      "pc_time": "2026-12-29T01:42:41.745+09:00",
+      "esp_phase": 9,
+      "proof_stage": 2,
+      "esp_reason": "new_offer",
+      "stop_seq": 2087470833,
+      "ack_ms": 55990,
+      "first_ms": 0,
+      "second_ms": 0,
+      "requested": {
+        "surface": "A",
+        "mode": "U",
+        "directions": "FR",
+        "launch_pm": [
+          0,
+          0
+        ],
+        "boost_ms": 0,
+        "cap_pm": [
+          120,
+          120
+        ],
+        "kp": 0,
+        "ki": 0,
+        "seconds": 0,
+        "targets": [
+          120,
+          120
+        ],
+        "wire": "TAUFR0000000001201200000000012012002EB"
+      }
+    },
+    {
+      "stream_id": 2067,
+      "esp_rx_ms": 51760,
+      "pc_time": "2026-12-29T01:42:42.055+09:00",
+      "esp_phase": 11,
+      "proof_stage": 3,
+      "esp_reason": "new_offer",
+      "stop_seq": 2087470833,
+      "ack_ms": 55990,
+      "first_ms": 56234,
+      "second_ms": 56334,
+      "requested": {
+        "surface": "A",
+        "mode": "U",
+        "directions": "FR",
+        "launch_pm": [
+          0,
+          0
+        ],
+        "boost_ms": 0,
+        "cap_pm": [
+          120,
+          120
+        ],
+        "kp": 0,
+        "ki": 0,
+        "seconds": 0,
+        "targets": [
+          120,
+          120
+        ],
+        "wire": "TAUFR0000000001201200000000012012002EB"
+      }
+    }
+  ],
+  "wifi_missing_total": 20285,
+  "invalid_total": 1,
+  "wifi_before_start": 19321,
+  "wifi_gap": 964,
+  "esp_result": {
+    "esp_phase": 11,
+    "proof_stage": 3,
+    "esp_reason": "new_offer",
+    "stop_seq": 2087470833,
+    "ack_ms": 55990,
+    "first_ms": 56234,
+    "second_ms": 56334,
+    "requested": {
+      "surface": "A",
+      "mode": "U",
+      "directions": "FR",
+      "launch_pm": [
+        0,
+        0
+      ],
+      "boost_ms": 0,
+      "cap_pm": [
+        120,
+        120
+      ],
+      "kp": 0,
+      "ki": 0,
+      "seconds": 0,
+      "targets": [
+        120,
+        120
+      ],
+      "wire": "TAUFR0000000001201200000000012012002EB"
+    }
+  },
+  "stm_result": {
+    "gd_base": 2087466738,
+    "gd_phase": 5,
+    "gd_on": 53284,
+    "gd_off": 55949,
+    "gd_end": 55949,
+    "gd_reason": "distance",
+    "gd_updates": 0,
+    "gd_last_l_pm": 120,
+    "gd_last_r_pm": -120,
+    "gd_last_l_count": 2098,
+    "gd_last_r_count": -1945,
+    "gd_outcome": "track183"
+  }
+}
