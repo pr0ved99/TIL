@@ -33,13 +33,14 @@ enum { G179_START = 120, G179_CAP = 100, G179_GOAL = 400,
 #define TMR_SELECT "BV,GD2_D"
 #define TMR_HOLD "BV,GD2_HOLD"
 #define TMR_PAIR_DRIVE "true"
-#define TMR_PIVOT_TAG "G180D120200050"
+#define TMR_PIVOT_TAG "G180D120200Z50"
 enum { G180_STEP = 10, G180_CAP = 200, G180_HALF_MS = 25, G180_MIN = 5,
        G180_LEVELS = 9, G180_LIMIT_MS = 500, G180_LEVEL_MS = 2 * G180_HALF_MS };
 _Static_assert(sizeof(TMR_PIVOT_TAG) == 15 && G179_START + (G180_LEVELS - 1) * G180_STEP == G180_CAP &&
                G180_LEVELS <= 9 && G180_LEVEL_MS * G180_LEVELS < G180_LIMIT_MS, "GD2 ramp");
 
-/* P = active, Z = last levels after zero, R = first qualifying levels.
+/* Z50 profile. P/Z carry the last powered levels, R the first hits.
+ * Unequal P levels mean the LOWER side has already been set to zero.
  * A single altered level or kind must also fail the check character. */
 static inline void g180_action(char out[5], char kind, unsigned left, unsigned right)
 {

@@ -15,7 +15,7 @@ import test_c48 as air
 from test_c48 import c25, gate, process, old, native_fixture
 
 FLAG = "-DTMR_GROUND180_ENABLED=1"
-TAG = "G180D120200050"
+TAG = "G180D120200Z50"
 SELECT = "BV,GD2_D,b=99,s=1,q=1,k=1,p=" + TAG
 
 
@@ -124,7 +124,7 @@ def exercise(boards, fault="", browser=None, settling=None):
             if sample["phase"] in ("LINK_OK", "LINK_LIMIT", "LINK_ABORTED", "LINK_UNCONFIRMED"):
                 assert stm.status[2:4] == ["0", "0"], stm.status
                 row, = stm(9200, "?")
-                assert row.startswith("GND180,") and ",step_ms=50," in row
+                assert row.startswith("GND180,") and ",step_ms=50,cut=1," in row
                 log = dict(x.split("=") for x in row.split(",")[1:])
                 reader = Monitor()
                 reader.usb("test", (row+"\r\n").encode())
@@ -187,7 +187,10 @@ def exercise(boards, fault="", browser=None, settling=None):
             writes.append(pending)
         l, r = map(int, stm.status[2:4])
         if l or r:
-            assert 120 <= l <= 200 and -200 <= r <= -120 and not l%10 and not r%10
+            assert (l == 0 or 120 <= l <= 200) and (r == 0 or -200 <= r <= -120)
+            assert not l % 10 and not r % 10
+            if pwm:
+                assert not (pwm[-1][1] == 0 and l or pwm[-1][2] == 0 and r)
             pwm.append((t, l, r))
     raise AssertionError((stm.status, esp.status, sample, writes[-2:]))
 
@@ -201,6 +204,7 @@ def test_full(boards):
 
 
 @pytest.mark.parametrize("cmd", [air.select(), old.select(), "BV,GROUND", "BV,AIR",
+    SELECT.replace(TAG,"G180D120200050"),
     SELECT.replace(TAG,"G180D120150120"), SELECT.replace(TAG,"MXULF090050143"), SELECT.replace("D120","D200"),
     SELECT.replace("D120","A120"), SELECT.replace("q=1","q=3"), SELECT+",D"])
 def test_wrong_browser(boards, cmd):
@@ -210,6 +214,7 @@ def test_wrong_browser(boards, cmd):
 
 
 @pytest.mark.parametrize("a,b", [("GD2","AS1"),("GD2","DS1"),("D120","D200"),("D120","A120"),
+                                  (TAG,"G180D120200050"),
                                   ("GD2","GD1"),(TAG,"MXULF090050143")])
 def test_wrong_wire(boards, a, b):
     stm, esp = boards
@@ -241,9 +246,9 @@ def test_page(boards, bridge, tmp_path, mode):
         assert js("peer.onopen();sent.pop()")=="HELLO"
         assert js("document.documentElement.scrollWidth<=innerWidth")
         snap=old.snapshot(esp,861)
-        assert snap["gd2"] is True
+        assert snap["gd2z"] is True
         if mode=="old_page":
-            del snap["gd2"]
+            snap["gd2"] = snap.pop("gd2z")
             js("air.click();side.value='D';side.onchange()")
             js(f"feed({json.dumps(snap)})")
             assert js("arm.disabled && !sent.length")
@@ -274,11 +279,11 @@ def test_page(boards, bridge, tmp_path, mode):
                 assert js("result.textContent")=="상한 도달 · 좌 미확인 / 우 미확인 · 정지 확인"
                 assert js("record.hitPct")==[None,None]
             elif mode=="asymmetric":
-                assert js("result.textContent")=="기동 확인 · 좌 12% / 우 20% · 정지 확인"
+                assert js("result.textContent")=="개별 기동 확인 · 좌 12% / 우 20% · 정지 확인"
                 assert js("record.hitPct")==[12,20]
             else:
-                assert js("result.textContent")==("기동 확인 · 좌 12% / 우 12% · 정지 확인" if mode=="full" else "정지 미확인")
-            assert js("record.schema===180 && !save.disabled && record.events.length>20 && arm.disabled")
+                assert js("result.textContent")==("개별 기동 확인 · 좌 12% / 우 12% · 정지 확인" if mode=="full" else "정지 미확인")
+            assert js("record.schema===180 && record.cutOnHit && !save.disabled && record.events.length>20 && arm.disabled")
             return
         if mode=="keyup": key("keyUp")
         if mode=="space": key("keyDown","Space")
@@ -330,7 +335,7 @@ def test_all_onsets(boards, lhs, rhs):
     assert log["reason"] == "done" and int(log["steps"]) == end
     assert [int(log["l"]), int(log["r"])] == [lhs, rhs]
     assert int(log["off"]) - int(log["on"]) == end * 50
-    expect = [(110+10*min(i, lhs or 9), -110-10*min(i, rhs or 9))
+    expect = [(0 if lhs and i > lhs else 110+10*i, 0 if rhs and i > rhs else -110-10*i)
               for i in range(1, end+1) for _ in range(10)]
     assert [(l, r) for _, l, r in pwm] == expect
     assert writes[-1] == old.STOP and writes.count(old.STOP) == 1
@@ -360,19 +365,32 @@ def test_cancel(boards, fault, reason):
 
 @pytest.mark.parametrize("load,reason", [
     (lambda t,l,r: (5,5), "speed"),
-    (lambda t,l,r: (4,0), "skew"),
-    (lambda t,l,r: (1 if t<=50 else 0,0), "stalled"),
-    (lambda t,l,r: (0,1 if t<=50 or t%10 else 0), "lost_motion"),
+    # Repeated half-window twitches never qualify, but still add up to 100.
+    (lambda t,l,r: (4 if (t - 1) % 50 < 25 else 0, 0), "skew"),
 ])
 def test_guard(boards, load, reason):
     x, pwm, _, log = exercise(boards, load)
     assert log["reason"] == reason and x["phase"] not in ("LINK_OK", "LINK_LIMIT"), (log,x)
-    assert len(pwm) <= 25
+    assert len(pwm) <= 45
 
 
 def test_short_twitch(boards):
     x, _, _, log = exercise(boards, lambda t,l,r: (2, 2 if t<=25 or t>50 else 0))
-    assert x["hit"] == [1, 2] and log["windows"] == "25:10:10/25:10:0/25:10:10/25:10:10"
+    assert x["hit"] == [1, 2] and log["windows"] == "25:10:10/25:10:0/25:0:10/25:0:10"
+
+
+@pytest.mark.parametrize("first", [0, 1])
+def test_leading_track_goes_to_zero(boards, first):
+    # At 400 CPS, holding the first track would trip skew before step 9.
+    def load(t, l, r):
+        left, right = (l, -r) if first == 0 else (-r, l)
+        deltas = (2 if left >= 130 else 0, 1 if right == 200 else 0)
+        return deltas if first == 0 else deltas[::-1]
+    x, pwm, _, log = exercise(boards, load)
+    assert x["phase"] == "LINK_OK" and x["hit"] == ([2, 9] if first == 0 else [9, 2])
+    assert len(pwm) == 90 and log["steps"] == "9"
+    assert all(pair[1 + first] == 0 for pair in pwm[20:])
+    assert log["dl" if first == 0 else "dr"] == "20"
 
 
 @pytest.mark.parametrize("edge", ["r", "o"])

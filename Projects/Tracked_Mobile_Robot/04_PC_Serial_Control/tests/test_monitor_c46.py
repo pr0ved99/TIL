@@ -422,3 +422,18 @@ def test_gnd180_nine_steps(right, outcome):
     m.reset()
     m.usb(AT, raw.replace(b"step_ms=50,", b""))
     assert not m.ground_end
+
+
+@pytest.mark.parametrize("coast", [0, 2])
+def test_gnd180_cut_only_after_first_hit(coast):
+    raw = (f"GND180,base=72,phase=7,on=10,off=110,end=610,reason=done,"
+           f"step_ms=50,cut=1,steps=2,l=1,r=2,dl={10+coast},dr=10,"
+           f"windows=25:5:0/25:5:0/25:{coast}:5/25:0:5\r\n").encode()
+    result = mon.ramp180(raw)
+    assert result["gd_cut_on_hit"] and result["gd_outcome"] == "found"
+    assert (result["gd_hit_l_pm"], result["gd_hit_r_pm"]) == (120, 130)
+    # Older trials hold the first duty. A stopped track must still fail.
+    for bad in (raw.replace(b"cut=1,", b""), raw.replace(b"cut=1", b"cut=2"),
+                raw.replace(b"25:5:0", b"25:4:0", 1)):
+        with pytest.raises(ValueError):
+            mon.ramp180(bad)

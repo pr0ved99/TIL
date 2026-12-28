@@ -4,7 +4,7 @@ static const char PAGE[] =
     "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n"
     "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none';connect-src 'self';style-src 'unsafe-inline';script-src 'unsafe-inline'\">\n"
 #if TMR_GROUND180_ENABLED
-    "<title>지면 180 · 우회전 기동 듀티 측정</title>\n"
+    "<title>지면 180 · Z50 · 좌우 기동 듀티 측정</title>\n"
 #elif TMR_GROUND179_ENABLED
     "<title>지면 179 · 제자리 우회전</title>\n"
 #else
@@ -24,14 +24,14 @@ static const char PAGE[] =
     "</style>\n"
     "<main>\n"
 #if TMR_GROUND180_ENABLED
-    "<header>TRACKED MOBILE ROBOT　 /　 지면 180　 /　 GD2</header>\n"
+    "<header>TRACKED MOBILE ROBOT　 /　 지면 180　 /　 GD2 · Z50</header>\n"
 #elif TMR_GROUND179_ENABLED
     "<header>TRACKED MOBILE ROBOT　 /　 지면 179　 /　 GD1</header>\n"
 #else
     "<header>TRACKED MOBILE ROBOT　 /　 C-48　 /　 AS1</header>\n"
 #endif
 #if TMR_GROUND180_ENABLED
-    "<h1>우회전 기동 듀티 측정</h1>\n"
+    "<h1>우회전 방향 · 좌우 개별 기동 측정</h1>\n"
 #elif TMR_GROUND179_ENABLED
     "<h1>제자리 우회전</h1>\n"
 #else
@@ -40,7 +40,7 @@ static const char PAGE[] =
 #include "k1_panel.inc"
     "<article>\n"
 #if TMR_GROUND180_ENABLED
-    "<div class=\"row\"><strong>12 → 20% · 50 ms마다 1%p</strong><small>양쪽 기동 시 즉시 출력 종료 · 1회</small></div>\n"
+    "<div class=\"row\"><strong>12 → 20% · 단계당 약 50 ms</strong><small>먼저 기동한 축은 0% 유지 · 1회</small></div>\n"
 #elif TMR_GROUND179_ENABLED
     "<div class=\"row\"><strong>출발 12% · PI 상한 10% · 최대 5초</strong><small>좌 +400 / 우 −400 CPS · 1회</small></div>\n"
 #else
@@ -60,7 +60,7 @@ static const char PAGE[] =
     "<button id=\"arm\" disabled>준비</button>\n"
     "</div>\n"
 #if TMR_GROUND180_ENABLED
-    "<p>준비 후 D를 한 번 눌러 유지하세요. 기동한 쪽은 고정하고 나머지만 올립니다. 양쪽 기동이나 상한 도달 시 출력을 끕니다. 키를 놓거나 창을 벗어나면 중단을 요청합니다.</p>\n"
+    "<p>D를 유지하는 동안 먼저 기동한 쪽의 출력을 끄고 다른 쪽만 올립니다. 한쪽만 구동할 때 차체가 이동할 수 있습니다. 두 값 확인 또는 상한에서 종료합니다. 보호 조건이 걸리면 더 일찍 끝납니다. 키를 놓거나 창을 벗어나면 중단을 요청합니다.</p>\n"
 #elif TMR_GROUND179_ENABLED
     "<p>준비 후 D를 새로 눌러 유지하세요. 키를 놓거나 창을 벗어나면 중단을 요청합니다.</p>\n"
 #else
@@ -138,7 +138,7 @@ static const char PAGE[] =
     "  if(now()-at>=20)return;\n"
     "  begin=now();live=true;\n"
 #if TMR_GROUND180_ENABLED
-    "  record={schema:180,profile:tags.D,surface:'carpet',levelsPm:[120,130,140,150,160,170,180,190,200],halfMs:25,minCount:5,utc:new Date().toISOString(),...epoch,events:[]};\n"
+    "  record={schema:180,profile:tags.D,cutOnHit:true,surface:'carpet',levelsPm:[120,130,140,150,160,170,180,190,200],halfMs:25,minCount:5,utc:new Date().toISOString(),...epoch,events:[]};\n"
 #elif TMR_GROUND179_ENABLED
     "  record={schema:179,profile:tags.D,surface:'carpet',goal:[400,-400],start:[120,-120],utc:new Date().toISOString(),...epoch,events:[]};\n"
 #else
@@ -204,7 +204,7 @@ static const char PAGE[] =
     "  if(x.source==='STM_UART'||x.source==='ESP_ONLY'){k1Panel.update(x);return}\n"
     "  if(done||!['pv_state','pv_ack'].includes(x.kind))return;\n"
 #if TMR_GROUND180_ENABLED
-    "  if(x.kind==='pv_state'&&(x.gd2!==true||x.gd1===true))return lost();\n"
+    "  if(x.kind==='pv_state'&&(x.gd2z!==true||x.gd2===true||x.gd1===true))return lost();\n"
 #elif TMR_GROUND179_ENABLED
     "  if(x.kind==='pv_state'&&x.gd1!==true)return lost();\n"
 #endif
@@ -253,7 +253,7 @@ static const char PAGE[] =
     "      const duty=x.hit.map(i=>i?record.levelsPm[i-1]/10:null);\n"
     "      record.hitPct=duty;\n"
     "      const fmt=v=>v===null?'미확인':v+'%';\n"
-    "      return finish((x.phase==='LINK_OK'?'기동 확인':'상한 도달')+' · 좌 '+fmt(duty[0])+' / 우 '+fmt(duty[1])+' · 정지 확인');\n"
+    "      return finish((x.phase==='LINK_OK'?'개별 기동 확인':'상한 도달')+' · 좌 '+fmt(duty[0])+' / 우 '+fmt(duty[1])+' · 정지 확인');\n"
     "    }\n"
 #endif
     "    return finish(x.phase==='LINK_OK'?'완료 · 정지 확인':'중단 · 정지 확인 · '+x.reason);\n"

@@ -342,7 +342,15 @@ static void air48_start(void)
             return;
         }
 #endif
-        if (motor_output_set_signed(l, -r) != HAL_OK || ring_buffer_available(&s_rx_rb)) {
+#if TMR_GROUND180_ENABLED
+        /* Preserve the two DIR levels established for the pivot. Signed
+         * right zero would select forward and interrupt both channels. */
+        HAL_StatusTypeDef status = motor_output_set_raw((uint16_t)l, GPIO_PIN_RESET,
+                                                        (uint16_t)r, GPIO_PIN_RESET);
+#else
+        HAL_StatusTypeDef status = motor_output_set_signed(l, -r);
+#endif
+        if (status != HAL_OK || ring_buffer_available(&s_rx_rb)) {
             air48_trip("write");
             return;
         }

@@ -16,6 +16,14 @@ static void g180_begin(uint32_t at)
     for (unsigned i = 0; i < 2; ++i) g180.anchor[i] = g179.axis[i].progress;
 }
 
+/* A hit is final for this selection. The next write removes that PWM.
+ * During the pending interval the previous pair is still being checked. */
+static int g180_duty(unsigned axis, unsigned level)
+{
+    if (g180.hit[axis] && g180.hit[axis] < level) return 0;
+    return G179_START + (int)(level - 1U) * G180_STEP;
+}
+
 /* Never issue a queued increase after a fault, stale count or incomplete RX. */
 static bool g180_can_write(uint32_t at, int left, int right)
 {
@@ -23,12 +31,15 @@ static bool g180_can_write(uint32_t at, int left, int right)
     if (dry44.index <= g180.keep || at - g179.pending_ms > 5U || at - air48.on >= G180_LIMIT_MS ||
         g179.updates >= G180_LEVELS - 1U || g180.halves != (g179.updates + 1U) * 2U)
         return false;
+    const unsigned level = g179.updates + 1U;
     for (unsigned i = 0; i < 2; ++i) {
-        int expected = g179.axis[i].applied + (g180.hit[i] ? 0 : G180_STEP);
-        if (request[i] != expected || expected < G179_START || expected > G180_CAP)
+        if (g180.hit[i] > level || g179.axis[i].applied != g180_duty(i, level) ||
+            request[i] != g180_duty(i, level + 1U) ||
+            (g180.hit[i] ? request[i] != 0 : request[i] != g179.axis[i].applied + G180_STEP) ||
+            request[i] < 0 || request[i] > G180_CAP)
             return false;
     }
-    return !g180.hit[0] || !g180.hit[1];
+    return left || right;
 }
 
 static bool g180_moving(unsigned n, unsigned i)
@@ -49,7 +60,10 @@ static const char *g180_observe(uint32_t sample, uint32_t now)
     for (unsigned i = 0; i < 2; ++i) {
         uint32_t count = g179.axis[i].progress - g180.anchor[i];
         if (count * 1000U >= G179_MAX_CPS * dt) return "speed";
-        if (g180.hit[i] && !count) return "stalled";
+        /* Still log coast counts. Direction, distance, speed and skew
+         * remain guarded on both tracks even with one compare at zero. */
+        if (g179.axis[i].applied != g180_duty(i, g179.updates + 1U))
+            return "ramp_state";
         g180.counts[n][i] = (unsigned char)count;
         g180.anchor[i] = g179.axis[i].progress;
     }
@@ -60,9 +74,8 @@ static const char *g180_observe(uint32_t sample, uint32_t now)
 
     unsigned level = g179.updates + 1U;
     for (unsigned i = 0; i < 2; ++i) {
-        if (g180_moving(n - 1U, i) && g180_moving(n, i)) {
-            if (!g180.hit[i]) g180.hit[i] = level;
-        } else if (g180.hit[i]) return "lost_motion";
+        if (!g180.hit[i] && g180_moving(n - 1U, i) && g180_moving(n, i))
+            g180.hit[i] = level;
     }
     if ((g180.hit[0] && g180.hit[1]) || level == G180_LEVELS) {
         motor_output_stop_all();
@@ -71,7 +84,7 @@ static const char *g180_observe(uint32_t sample, uint32_t now)
         return NULL;
     }
     for (unsigned i = 0; i < 2; ++i)
-        g179.axis[i].next = g179.axis[i].applied + (g180.hit[i] ? 0 : G180_STEP);
+        g179.axis[i].next = g180_duty(i, level + 1U);
     g179.pending_ms = sample;
     g179.pending = true;
     return NULL;
@@ -81,8 +94,9 @@ static const char *g180_observe(uint32_t sample, uint32_t now)
  * After power-off the pair is historical, not an instruction to reapply it. */
 static const char *g180_levels(char kind)
 {
-    const unsigned l = 1U + (unsigned)(g179.axis[0].applied - G179_START) / G180_STEP;
-    const unsigned r = 1U + (unsigned)(g179.axis[1].applied - G179_START) / G180_STEP;
+    const unsigned level = g179.updates + 1U;
+    const unsigned l = g179.axis[0].applied ? level : g180.hit[0];
+    const unsigned r = g179.axis[1].applied ? level : g180.hit[1];
     g180_action(g180.offer, kind, l, r);
     return g180.offer;
 }
@@ -92,10 +106,11 @@ static int g180_log(char *dst, unsigned size)
 {
     int used = snprintf(dst, size,
         "GND180,base=%lu,phase=%u,on=%lu,off=%lu,end=%lu,reason=%s,"
-        "step_ms=50,steps=%u,l=%u,r=%u,dl=%lu,dr=%lu,windows=",
+        "step_ms=50,cut=1,steps=%u,l=%u,r=%u,dl=%lu,dr=%lu,windows=",
         (unsigned long)dry44.id.base, air48.end_phase, (unsigned long)air48.on,
         (unsigned long)air48.off, (unsigned long)air48.end_ms, air48.reason,
-        g179.axis[0].applied ? g179.updates + 1U : 0U, g180.hit[0], g180.hit[1],
+        (g179.axis[0].applied || g179.axis[1].applied) ? g179.updates + 1U : 0U,
+        g180.hit[0], g180.hit[1],
         (unsigned long)g179.axis[0].progress, (unsigned long)g179.axis[1].progress);
     if (used < 0 || (unsigned)used >= size) return -1;
     for (unsigned n = 0; n < g180.halves; ++n) {

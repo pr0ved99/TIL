@@ -9,9 +9,9 @@ static struct {
     bool coasting;
 #if TMR_PIVOT_ENABLED
 #if TMR_GROUND180_ENABLED
-    unsigned level[2], tel_level[2];
+    unsigned level[2], tel_level[2], tel_cut; /* 0 neither, 1 left, 2 right */
     bool ramp_ended;
-    uint32_t last_pwm_tick, zero_tick;
+    uint32_t last_pwm_tick, split_tick, zero_tick;
 #else
     bool regulating;
 #endif
@@ -33,6 +33,35 @@ static bool g180_pwm_allowed(unsigned pm, unsigned previous, unsigned echoed, ui
     unsigned level = (pm - G179_START) / G180_STEP + 1U;
     return level >= previous && level <= echoed + 1U &&
            dt >= 400U + (level - 1U) * G180_LEVEL_MS;
+}
+
+/* A TEL can precede the first ECHO of a new level. One zero is legal
+ * only after its last powered level and two intervals of progress.
+ * The following P/Z must confirm that exact cut, in the same direction. */
+static bool g180_pair_allowed(const stm_telemetry_t *t, uint32_t dt, uint64_t l, uint64_t r)
+{
+    if (t->left_pwm < 0 || t->right_pwm > 0 || t->right_pwm < -G180_CAP) return false;
+    const unsigned pm[2] = {(unsigned)t->left_pwm, (unsigned)-t->right_pwm};
+    for (unsigned i = 0; i < 2; ++i) {
+        if (pm[i] && !g180_pwm_allowed(pm[i], link44.tel_level[i], link44.level[i], dt))
+            return false;
+    }
+    if (pm[0] && pm[1]) {
+        if (pm[0] != pm[1] || link44.tel_cut) return false;
+        if (link44.level[0] == link44.level[1]) return true;
+        /* STM sends ECHO before a queued TEL. Only an earlier sample at
+         * or below the last common duty can predate this transition. */
+        const unsigned level = (pm[0] - G179_START) / G180_STEP + 1U;
+        return dt <= link44.split_tick - dp.start_tick &&
+            level <= link44.level[0] && level <= link44.level[1];
+    }
+    const unsigned cut = pm[0] ? 1U : 0U;
+    const unsigned active = 1U - cut;
+    if (!pm[active] || !link44.level[cut] ||
+        (link44.tel_cut && link44.tel_cut != cut + 1U) ||
+        link44.level[cut] > link44.level[active]) return false;
+    const unsigned level = (pm[active] - G179_START) / G180_STEP + 1U;
+    return level > link44.level[cut] && (cut ? r : l) >= 2U * G180_MIN;
 }
 
 static bool g180_reply_locked(const char *line, size_t len, uint32_t tick, char action[5])
@@ -57,6 +86,8 @@ static bool g180_reply_locked(const char *line, size_t len, uint32_t tick, char 
             dt >= 600U + steps * G180_LEVEL_MS;
     }
     const unsigned prior = link44.level[0] > link44.level[1] ? link44.level[0] : link44.level[1];
+    if ((link44.tel_cut == 1U && (l >= r || l != link44.level[0])) ||
+        (link44.tel_cut == 2U && (r >= l || r != link44.level[1]))) return false;
     unsigned pair[2] = {l, r};
     for (unsigned i = 0; i < 2; ++i) {
         if (!pair[i] || pair[i] < link44.level[i] || pair[i] > link44.level[i] + 1U ||
@@ -106,9 +137,7 @@ static bool air48_telemetry_locked(const stm_telemetry_t *t)
             (!link44.ramp_ended || dt <= link44.zero_tick - dp.start_tick) &&
             dt < 400U + 20U + G180_LIMIT_MS && t->left_cps >= 0 && t->right_cps <= 0 &&
             l >= link44.seen_l && r >= link44.seen_r &&
-            t->left_pwm > 0 && t->right_pwm < 0 && t->right_pwm >= -G180_CAP &&
-            g180_pwm_allowed((unsigned)t->left_pwm, link44.tel_level[0], link44.level[0], dt) &&
-            g180_pwm_allowed((unsigned)-t->right_pwm, link44.tel_level[1], link44.level[1], dt);
+            g180_pair_allowed(t, dt, l, r);
     }
     if (dt < 400U + 2U * G180_HALF_MS || dt >= 3500U ||
         l + 4U < link44.seen_l || r + 4U < link44.seen_r ||
@@ -206,8 +235,9 @@ static void link44_begin_locked(uint64_t now)
 #if TMR_GROUND180_ENABLED
     link44.level[0] = link44.level[1] = 0;
     link44.tel_level[0] = link44.tel_level[1] = 0;
+    link44.tel_cut = 0;
     link44.ramp_ended = false;
-    link44.last_pwm_tick = link44.zero_tick = 0;
+    link44.last_pwm_tick = link44.split_tick = link44.zero_tick = 0;
 #else
     link44.regulating = false;
 #endif
@@ -334,6 +364,8 @@ static void link44_reply_locked(const char *line, uint64_t now)
     if (dp.quiet) dp.echoed = true;
 #if TMR_GROUND180_ENABLED
     if (report && !rest) {
+        if (link44.level[0] == link44.level[1] && result[1] != result[2])
+            link44.split_tick = tick;
         link44.level[0] = (unsigned)(result[1] - '0');
         link44.level[1] = (unsigned)(result[2] - '0');
         if (result[0] == 'Z' && !link44.ramp_ended) {
@@ -426,8 +458,12 @@ static void link44_tel_locked(const stm_telemetry_t *t, uint64_t now)
     if (t->left_pwm || t->right_pwm) {
         dp.air_motion = true;
 #if TMR_GROUND180_ENABLED
-        link44.tel_level[0] = (unsigned)(t->left_pwm - G179_START) / G180_STEP + 1U;
-        link44.tel_level[1] = (unsigned)(-t->right_pwm - G179_START) / G180_STEP + 1U;
+        if (t->left_pwm)
+            link44.tel_level[0] = (unsigned)(t->left_pwm - G179_START) / G180_STEP + 1U;
+        else link44.tel_cut = 1U;
+        if (t->right_pwm)
+            link44.tel_level[1] = (unsigned)(-t->right_pwm - G179_START) / G180_STEP + 1U;
+        else link44.tel_cut = 2U;
         link44.last_pwm_tick = t->t_ms;
 #else
         if (t->left_pwm <= G179_CAP) link44.regulating = true;
