@@ -2,13 +2,15 @@
 
 ## 12/28 주행 제어 재개 · [지면 우회전 179 입력 안내](../../03_Firmware/tests/ground_pi_179/README.md)
 
-[기존 7건 분석](../../assets/logs/sensor_design/2026-12-28_sensor_link_179/README.md)과 PC 모니터 반영을 마쳤다. 새 제어는 카펫 D 1회, 출발 12%와 첫 두 PI 기본값 완화를 비교할 후보로 한정했다. 실제 기동·유지 성능은 미검증이다. 아래 ADC 마감 당시의 설치판과 배선 상태를 유지한다.
+[카펫 D 1회](../../assets/logs/sensor_design/2026-12-28_sensor_link_179/carpet_D/README.md)에서 출발 12%로 479 ms 뒤 좌 123·우 23카운트, 차이 100으로 STM32가 양쪽 출력을 차단했다. 사용자는 왼쪽만 조금 움직이고 오른쪽은 거의 움직이지 않았다고 보고했다. 첫 PI에 진입하지 않아 유지 성능은 미검증이다.
 
 **소스와 구성**　두 보드의 저장본 15개와 안내서 74개 블록이 일치했고 [PC 검사](../../03_Firmware/tests/ground_pi_179/check.py) 494건을 통과했다. [임시 설정](../../03_Firmware/tests/ground_pi_179/README.md#check)으로 STM32 Debug와 ESP32 main의 전처리 결과 GND179·GD1·G179D12040005S를 대조했다. STM32의 ADC 품질·원시 기록은 각각 0이며 일반 센서 관측을 유지한다. 기존 설정은 로컬 `~/.local/state/tmr/gnd179-build-P3mkiH34/`에 보관했다.
 
 **빌드 확인**　[빌드 근거](../../assets/logs/sensor_design/2026-12-28_sensor_link_179/build.json)에서 두 보드의 GND179·GD1과 시험 식별자, ESP32 화면 15,196바이트를 확인했다. 소스는 `29465adc`로 커밋했다. 임시 빌드 설정은 로컬에만 있다.
 
-**다음 작업**　USB 단독으로 STM32와 ESP32 설치 후 양쪽 GND179·MATCH, S0 잠금, 저전압과 좌우 출력·속도 0, 화면의 준비 잠금을 대조한다. 설치 전 관측은 SENSOR·RESTART였다. 아직 지면 구동 결과는 없다.
+**설치와 종료 상태**　[두 보드 GND179 설치 확인](../../assets/logs/sensor_design/2026-12-28_sensor_link_179/README.md)에서 USB 단독 MATCH·저전압·준비 잠금을 확인했다. 이후 지면 시험의 화면은 정지 미확인, 정지 회신은 2단계였다. 이후 양쪽 PWM·속도 0과 ESTOP_ACTIVE를 확인했고 사용자는 S0 잠금·S1 OFF를 보고했다. 마지막 USB는 J7 53.302 mV·J8 17.061 mV, UNRESOLVED로 양쪽 저전압 재진입은 미확인이다.
+
+**다음 작업**　보호 한도와 PI를 유지한다. 우측 진행이 급감한 원인을 무전원 상태의 좌우 궤도·구동계 간섭과 카펫 접지 차이부터 구분한다. 같은 조건의 자동 재시도는 없다.
 
 ## 12/28 마감 · [ADC 진단 종료](../verification/68_RevA3_ADC_C88_2026-12-28_ko.md)
 
