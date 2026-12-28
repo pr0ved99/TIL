@@ -1,0 +1,10 @@
+body pre.cube-md-c,
+body pre.cube-md-c > code {
+    background-color: #2F2F2F;
+    color: #D9E8F7;
+    font-family: "DejaVu Sans Mono", monospace;
+    font-size: 13.3px;
+    line-height: 20px;
+    font-weight: normal;
+    font-style: normal;
+}

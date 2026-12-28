@@ -36,6 +36,7 @@ types = """<?xml version="1.0" encoding="utf-8"?>
   <Default Extension="vsixmanifest" ContentType="text/xml"/>
   <Default Extension="json" ContentType="application/json"/>
   <Default Extension="js" ContentType="application/javascript"/>
+  <Default Extension="css" ContentType="text/css"/>
   <Default Extension="py" ContentType="text/plain"/>
   <Default Extension="md" ContentType="text/markdown"/>
 </Types>
@@ -43,6 +44,6 @@ types = """<?xml version="1.0" encoding="utf-8"?>
 with ZipFile(target, 'w', ZIP_DEFLATED) as archive:
     archive.writestr('extension.vsixmanifest', manifest)
     archive.writestr('[Content_Types].xml', types)
-    for name in ('package.json', 'extension.js', 'regions.py', 'README.md'):
+    for name in ('package.json', 'extension.js', 'markdown.js', 'preview.css', 'regions.py', 'README.md'):
         archive.write(root / name, 'extension/' + name)
 print(target)

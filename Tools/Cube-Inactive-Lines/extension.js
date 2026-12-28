@@ -5,6 +5,65 @@ const { execFile } = require('node:child_process');
 const { homedir } = require('node:os');
 const path = require('node:path');
 const { window, workspace } = vscode;
+const { inMarkdownRoots, cBlocks, tokens, palette, extendPreview } = require('./markdown');
+
+function markdownEnabled(uri) {
+    if (!workspace.isTrusted || uri?.scheme !== 'file') return false;
+    const folder = workspace.getWorkspaceFolder(uri);
+    if (!folder) return false;
+    const roots = workspace.getConfiguration('cubeInactiveLines', uri).get('markdownRoots', []);
+    return inMarkdownRoots(folder.uri.fsPath, uri.fsPath, roots);
+}
+
+function markdownEditor(context) {
+    const create = options => window.createTextEditorDecorationType({
+        rangeBehavior: vscode.DecorationRangeBehavior.ClosedClosed, ...options
+    });
+    const decorations = { block: create({ isWholeLine: true, backgroundColor: '#2F2F2F' }) };
+    for (const [key, [color, fontWeight = 'normal', fontStyle = 'normal']] of Object.entries(palette)) {
+        decorations[key] = create({ color, fontWeight, fontStyle });
+    }
+    const painted = new WeakSet();
+    function paint(editor) {
+        const doc = editor.document;
+        const enabled = doc.languageId === 'markdown' && markdownEnabled(doc.uri);
+        if (!enabled && !painted.has(editor)) return;
+        const ranges = Object.fromEntries(Object.keys(decorations).map(k => [k, []]));
+        if (enabled) {
+            const text = doc.getText();
+            const range = (from, to) => new vscode.Range(doc.positionAt(from), doc.positionAt(to));
+            for (const [from, to] of cBlocks(text)) {
+                ranges.block.push(range(from, to - 1));
+                for (const t of tokens(text.slice(from, to))) {
+                    ranges[t.kind].push(range(from + t.start, from + t.end));
+                }
+            }
+            painted.add(editor);
+        } else {
+            painted.delete(editor);
+        }
+        for (const [key, decoration] of Object.entries(decorations)) {
+            editor.setDecorations(decoration, ranges[key]);
+        }
+    }
+    let timer;
+    const refresh = () => window.visibleTextEditors.forEach(paint);
+    context.subscriptions.push(
+        ...Object.values(decorations),
+        window.onDidChangeVisibleTextEditors(refresh),
+        workspace.onDidChangeConfiguration(e => {
+            if (e.affectsConfiguration('cubeInactiveLines.markdownRoots')) refresh();
+        }),
+        workspace.onDidChangeTextDocument(e => {
+            if (!e.contentChanges.length || e.document.languageId !== 'markdown') return;
+            clearTimeout(timer);
+            timer = setTimeout(refresh, 180);
+        }),
+        { dispose: () => clearTimeout(timer) }
+    );
+    refresh();
+    return refresh;
+}
 
 function projectFor(doc) {
     if (doc.uri.scheme !== 'file' || doc.languageId !== 'c') return;
@@ -27,6 +86,7 @@ function projectFor(doc) {
 }
 
 function activate(context) {
+    const refreshMarkdown = markdownEditor(context);
     const shade = window.createTextEditorDecorationType({
         isWholeLine: true,
         backgroundColor: '#1E1E1E',
@@ -101,7 +161,10 @@ function activate(context) {
 
     context.subscriptions.push(
         shade, log,
-        vscode.commands.registerCommand('cubeInactiveLines.refresh', () => refresh()),
+        vscode.commands.registerCommand('cubeInactiveLines.refresh', () => {
+            refresh();
+            refreshMarkdown();
+        }),
         window.onDidChangeVisibleTextEditors(() => refresh()),
         workspace.onDidChangeConfiguration(e => {
             if (e.affectsConfiguration('cubeInactiveLines')) refresh();
@@ -119,6 +182,7 @@ function activate(context) {
         { dispose: () => { for (const doc of pending.keys()) cancel(doc); } }
     );
     refresh();
+    return { extendMarkdownIt: md => extendPreview(md, markdownEnabled) };
 }
 
 module.exports = { activate };
