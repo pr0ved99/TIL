@@ -63,6 +63,40 @@ def test_recovery_and_multipage():
     assert len(t["events"]) == 2 and t["esp_result"]["requested"]["seconds"] == 5
 
 
+@pytest.mark.parametrize("body,targets", [
+    (PLAN, [120, 120]),
+    ("TGIFR12012025090090010020000300500", [300, 500]),
+    ("VGIFR12012025090090010020000300500", [3000, 5000]),
+    ("VGIFR12012025090090010020000800010", [8000, 100]),
+    ("VAPXR00012025000090010000000000800", [0, 8000]),
+])
+def test_saved_targets_keep_wire_units_and_decode_cps(tmp_path, body, targets):
+    wire = body + crc(body)
+    h = History(tmp_path)
+    h.accept(page(PROOF.replace(PLAN + crc(PLAN), wire)), AT)
+    assert not h.errors, h.problem
+    saved = json.loads((tmp_path / "trial-22-55-70.json").read_text())
+    request = saved["esp_result"]["requested"]
+    assert request["wire"] == wire
+    assert request["targets"] == targets
+    assert request["cap_pm"] == [int(body[14:17]), int(body[17:20])]
+
+
+@pytest.mark.parametrize("body", [
+    "VAUFR00000000012012000000005120120",  # PWM cannot use V
+    "VGIFR12012025090090010020000009500",  # 90 CPS
+    "VGIFR12012025090090010020000801500",  # 8,010 CPS
+    "VAPXR00012025000090010000000010800",  # disabled side has a target
+    "VAPXX00000025000000010000000000000",  # no active side
+])
+def test_invalid_speed_plan_is_not_saved(tmp_path, body):
+    assert len(body) == 34
+    h = History(tmp_path)
+    h.accept(page(PROOF.replace(PLAN + crc(PLAN), body + crc(body)), tel()), AT)
+    assert h.errors == 1 and not h.trials and not list(tmp_path.glob("trial-*.json"))
+    assert h.rows[-1]["ms"] == 100
+
+
 def test_gaps_boot_and_reset(tmp_path):
     h = History(tmp_path)
     h.accept(page(K, ADC, GYRO, tel(), END), AT)

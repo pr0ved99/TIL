@@ -87,13 +87,19 @@ def adc(fields):
 
 
 def settings(plan):
-    require(re.fullmatch(r"T[AG][UPI][XFR]{2}[0-9]{29}[A-F0-9]{4}", plan)
+    require(re.fullmatch(r"(?:T[AG][UPI]|V[AG][PI])[XFR]{2}[0-9]{29}[A-F0-9]{4}", plan)
             and crc(plan[:34]) == plan[34:], "plan")
+    targets = [int(plan[28:31]), int(plan[31:34])]
+    if plan[0] == "V":
+        require(plan[3:5] != "XX" and all(
+            (v == 0 if d == "X" else 10 <= v <= 800)
+            for d, v in zip(plan[3:5], targets)), "speed targets")
+        targets = [v * 10 for v in targets]
     return dict(surface=plan[1], mode=plan[2], directions=plan[3:5],
                 launch_pm=[int(plan[5:8]), int(plan[8:11])], boost_ms=int(plan[11:14]),
                 cap_pm=[int(plan[14:17]), int(plan[17:20])], kp=int(plan[20:23]),
                 ki=int(plan[23:26]), seconds=int(plan[26:28]),
-                targets=[int(plan[28:31]), int(plan[31:34])], wire=plan)
+                targets=targets, wire=plan)
 
 
 def proof(fields):
