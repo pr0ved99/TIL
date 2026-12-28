@@ -1,10 +1,12 @@
 # Current Session Context
 
-## 12/29 · TRK183 통합 시험판 · 공중 오른쪽 단독 후진 확인
+## 12/29 · TRK183 공중 동시 구동 확인 · 화면 정지 판정 검토
 
 [진행 기록](../progress/2026-12-29_progress.md) · [설정 범위와 함수별 변경](../../03_Firmware/tests/track_183/README.md). 공중·지면과 좌우 방향, PWM·P·PI를 한 화면에서 고른다. 두 로컬 빌드 옵션은 `TMR_TRACK183_ENABLED=1`이다. PC 검사 570건 통과. 소스와 검사는 `b34c9f2f`다. [설치 후 실측](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/README.md)에서 147건 모두 MATCH·ESTOP_ACTIVE·양쪽 저전압·좌우 0이었고 실제 화면의 준비 잠금을 확인했다.
 
-[공중 오른쪽 단독 후진](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/air_right_12/README.md)은 우 −12%·2초, 좌 0%로 실제 방향과 정지를 확인했다. USB 종료 사유는 `time`, 화면은 `new_offer`와 정지 확인이다. 다음 비교는 공중에서 좌 +12%를 추가하고 우 −12%를 유지해 MAN181의 동시 구동 시 오른쪽 정체 여부를 확인하는 것이다. 지면·P·PI 구동과 PWM 상한 90%는 미검증이다. 과전류·과열 자동 차단은 없다.
+[공중 오른쪽 단독 후진](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/air_right_12/README.md)은 우 −12%·2초, 좌 0%로 실제 방향과 정지를 확인했다. USB 종료 사유는 `time`, 화면은 `new_offer`와 정지 확인이다. [공중 좌 +12%·우 −12% 두 회차](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/air_pivot_12/README.md)에서는 오른쪽 정체가 재현되지 않았다. 두 JSON 모두 실제 5초 설정이고 각각 2,725 ms와 2,661 ms에 왼쪽 순변위 제한으로 종료됐다. 두 줄 고정 화면 `0f635de3`이 ESP32에 반영됐다.
+
+두 회차 모두 ESP32가 DISARM 회신까지 받고 ‘정지 미확인’으로 끝났다. 이후 PC에서 좌우 출력·속도 0과 누계 유지를 확인했다. 마지막 상태는 S0 잠금·양쪽 저전압이다. 다음은 구동과 차단 조건을 그대로 두고 TRK183에서 정지 표본을 기다리는 시간만 검토하는 일이다. 지면·P·PI 구동과 PWM 상한 90%는 미검증이다. 과전류·과열 자동 차단은 없다.
 
 ## 12/28 · GND180 Z50 모니터링 · 5회차는 공중 시험
 
