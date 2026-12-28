@@ -10,7 +10,7 @@
 
 **설치와 종료 상태**　[두 보드 GND179 설치 확인](../../assets/logs/sensor_design/2026-12-28_sensor_link_179/README.md)에서 USB 단독 MATCH·저전압·준비 잠금을 확인했다. 이후 지면 시험의 화면은 정지 미확인, 정지 회신은 2단계였다. 이후 양쪽 PWM·속도 0과 ESTOP_ACTIVE를 확인했고 사용자는 S0 잠금·S1 OFF를 보고했다. 마지막 USB는 J7 53.302 mV·J8 17.061 mV, UNRESOLVED로 양쪽 저전압 재진입은 미확인이다.
 
-**다음 작업**　보호 한도와 PI를 유지한다. [174의 동일 하중 비교](../../assets/logs/sensor_design/2026-12-21_sensor_link_174/README.md)에서 좌우 처짐이 모두 11 mm였다. 장력 재측정·조정은 생략한다. 지면 제자리 회전 때 양쪽이 연속으로 기동하지 못한 구간을 우선 검토한다. 같은 조건의 자동 재시도는 없다.
+**다음 작업**　보호 한도와 PI를 유지한다. [174의 동일 하중 비교](../../assets/logs/sensor_design/2026-12-21_sensor_link_174/README.md)에서 좌우 처짐이 모두 11 mm였다. 장력 재측정·조정은 생략한다. [10월 카펫 우회전](../../assets/logs/sensor_design/2026-12-28_sensor_link_179/carpet_history.md)은 20%를 유지했으나 현재 속도·진행량 차이 한도를 넘었다. 보호 범위 안에서 양축이 함께 출발해 PI 전환까지 회전을 유지할 수 있는지가 남은 문제다. 같은 조건의 자동 재시도는 없다.
 
 ## 12/28 마감 · [ADC 진단 종료](../verification/68_RevA3_ADC_C88_2026-12-28_ko.md)
 
