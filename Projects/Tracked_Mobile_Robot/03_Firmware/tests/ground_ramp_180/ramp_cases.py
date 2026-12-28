@@ -103,11 +103,19 @@ def exercise(boards, fault="", browser=None, settling=None):
     stm, esp = boards
     pending, feedback, q = None, [], 1
     writes, pwm = [], []
+    half_start = None
     for t in range(320, 4100, 5):
         now, outputs = t+550, []
-        if fault == "late" and stm.status[0] == "5" and t-int(stm.status[5]) in (25, 55, 85, 115, 145, 175, 205, 235, 265, 295, 325, 355) and t%100:
-            # Slip a half window by 5 ms without starving the 100 ms ADC or TEL.
-            continue
+        if fault == "late" and stm.status[0] == "5":
+            # Delay each half by one poll. A mandatory 100 ms ADC/TEL tick
+            # shifts the following boundary, so rebase on the actual sample.
+            if half_start is None:
+                half_start = int(stm.status[5])
+            # Service the deadline itself. The timeout runs in the foreground.
+            if t - half_start == 25 and t % 100 and t - int(stm.status[5]) < 500:
+                continue
+            if t - half_start >= 25:
+                half_start = t
         if fault == "poll" and t in (880, 885, 890, 895):
             continue
         if t == 320:
@@ -363,6 +371,8 @@ def test_cancel(boards, fault, reason):
     if reason:
         assert log["reason"] == reason, (fault, log)
     assert writes.count(old.STOP) == 1 and int(log["off"]) - int(log["on"]) <= 500
+    if fault == "late":
+        assert int(log["off"]) - int(log["on"]) == 500
     if fault == "wire":
         assert pwm and int(log["steps"]) < 9
     if M50 and fault == "partial":
