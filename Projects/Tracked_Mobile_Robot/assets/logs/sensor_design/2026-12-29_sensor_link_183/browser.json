@@ -1,0 +1,31 @@
+{
+  "url": "http://192.168.0.17/",
+  "title": "TRK183 · 궤도 주행 시험",
+  "readyText": "준비 잠금",
+  "armDisabled": true,
+  "phase": "WAIT",
+  "tx1": true,
+  "feed": {
+    "mode": "TRK183",
+    "state": "MATCH",
+    "stm": 143503008,
+    "ms": 148307,
+    "age_ms": 72,
+    "drive": true
+  },
+  "state": "ESTOP_ACTIVE",
+  "k1": {
+    "seq": 1481,
+    "ms": 148335,
+    "age_ms": 22,
+    "valid": true,
+    "j7_uv": 18067,
+    "j8_uv": 13006,
+    "state": "BOTH_LOW",
+    "reason": "-"
+  },
+  "frames": [
+    "HELLO"
+  ],
+  "time": "2026-12-29T00:26:23.912953+09:00"
+}

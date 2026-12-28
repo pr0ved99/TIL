@@ -1,10 +1,10 @@
 # Current Session Context
 
-## 12/29 · TRK183 통합 시험판 소스 반영 · 두 보드 빌드 전
+## 12/29 · TRK183 통합 시험판 · 설치 후 준비 잠금 확인
 
-[진행 기록](../progress/2026-12-29_progress.md) · [설정 범위와 함수별 변경](../../03_Firmware/tests/track_183/README.md). 공중·지면과 좌우 방향, PWM·P·PI를 한 화면에서 고른다. 두 로컬 빌드 옵션은 `TMR_TRACK183_ENABLED=1`이다. PC 검사 570건 통과. 다음은 사용자 STM32 Debug와 ESP32 빌드 후 두 산출물 대조다. 두 빌드가 확인되면 로컬 옵션을 제외하고 소스와 검사를 함께 커밋한다.
+[진행 기록](../progress/2026-12-29_progress.md) · [설정 범위와 함수별 변경](../../03_Firmware/tests/track_183/README.md). 공중·지면과 좌우 방향, PWM·P·PI를 한 화면에서 고른다. 두 로컬 빌드 옵션은 `TMR_TRACK183_ENABLED=1`이다. PC 검사 570건 통과. 소스와 검사는 `b34c9f2f`다. [설치 후 실측](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/README.md)에서 147건 모두 MATCH·ESTOP_ACTIVE·양쪽 저전압·좌우 0이었고 실제 화면의 준비 잠금을 확인했다.
 
-가장 최근 실물 기록은 [AIR182 오른쪽 단독 후진 −12%](../../assets/logs/sensor_design/2026-12-28_sensor_link_182/README.md)다. MAN181에서 양쪽 동시 명령 시 오른쪽이 정체한 원인은 아직 모른다. TRK183은 실물 미검증이며 PWM 90%는 명령 상한이다. 과전류·과열 자동 차단은 없다.
+다음 실물 비교 기준은 [AIR182 오른쪽 단독 후진 −12%](../../assets/logs/sensor_design/2026-12-28_sensor_link_182/README.md)다. MAN181에서 양쪽 동시 명령 시 오른쪽이 정체한 원인은 아직 모른다. TRK183의 구동은 미검증이며 PWM 90%는 명령 상한이다. 과전류·과열 자동 차단은 없다.
 
 ## 12/28 · GND180 Z50 모니터링 · 5회차는 공중 시험
 

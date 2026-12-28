@@ -1,0 +1,47 @@
+{
+  "revision": "b34c9f2f",
+  "local_defines": [
+    "TMR_TRACK183_ENABLED=1",
+    "TMR_AIR48_ENABLED=0"
+  ],
+  "esp_main_sources": 6,
+  "stm32_motor_output_set_raw_cmp_900": 2,
+  "GET /": {
+    "bytes": 27796,
+    "sha256": "5615d1bc6351f29235cfc3929bf1a744bfae828688f66c048fa0f9afe8156cce",
+    "esp32_wifi_link.bin_offset": 82640
+  },
+  "stm32_uart_mvp.elf": {
+    "bytes": 1510564,
+    "sha256": "df621e45f9fc30d06393fddcbb84169755828dde1b6bcfd84a9ff4c31ca6d18d",
+    "modified": "2026-12-29T00:23:39.343+09:00",
+    "tags": {
+      "41,TRK183,": true,
+      ",TX1,": true,
+      "41,AIR182,": false,
+      "41,MAN181,": false
+    }
+  },
+  "esp32_wifi_link.bin": {
+    "bytes": 919808,
+    "sha256": "2cc68696e5e054253afcb8cafa8d64fbedfe90262c176e193887225b02e8d4f6",
+    "modified": "2026-12-29T00:24:01.141+09:00",
+    "tags": {
+      "41,TRK183,": true,
+      ",TX1,": true,
+      "41,AIR182,": false,
+      "41,MAN181,": false
+    }
+  },
+  "esp32_wifi_link.elf": {
+    "bytes": 9377384,
+    "sha256": "f9fbc28c9ab55a6581f7c92f46f2f988ad6d77e2a5f32d897036e7023d0f307f",
+    "modified": "2026-12-29T00:24:00.960+09:00",
+    "tags": {
+      "41,TRK183,": true,
+      ",TX1,": true,
+      "41,AIR182,": false,
+      "41,MAN181,": false
+    }
+  }
+}
