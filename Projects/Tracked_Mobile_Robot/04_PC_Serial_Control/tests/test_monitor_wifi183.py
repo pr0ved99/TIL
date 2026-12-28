@@ -1,0 +1,239 @@
+"""Read-only Wi-Fi recorder, loss boundaries and browser replay on the PC."""
+import csv
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import json
+from pathlib import Path
+import subprocess
+import sys
+from threading import Thread
+import time
+from zipfile import ZipFile
+
+import pytest
+
+PC = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PC/"tools"))
+import monitor_c46 as mon
+import monitor_wifi183 as live
+from wifi183 import History, crc, COLUMNS
+
+AT = "2026-12-29T01:29:30.230+09:00"
+K = "K1,seq=1,ms=100,valid=1,j7_uv=2000,j8_uv=1300,state=BOTH_LOW,reason=-"
+GYRO = "IMU_GYRO,rx_ms=95,seq=55,x_mrad_s=1,y_mrad_s=2,z_mrad_s=-3"
+
+
+def tel(ms=100, stm=55, enc=1, pair="MATCH"):
+    return (f"T,{stm},READY,{pair},{ms},FAULT,ESTOP_ACTIVE,1,100,0,0,"
+            f"{enc},{ms},0,0,0,-9223372036854775808,1,0,7")
+
+
+def seal(text):
+    return text + "," + crc(text)
+
+
+ADC = seal("D183,55,1,100,204800,204700,150000,1500,210000,209000,2,1,3,4,0")
+END = seal("R183,55,TRK183,base=70,phase=5,on=20,off=90,end=90,reason=distance,"
+           "changes=0,l=120,r=-120,dl=2099,dr=-1872")
+PLAN = "TAUFR00000000012012000000005120120"
+PROOF = f"P,55,70,11,3,4165,111,222,322,{PLAN}{crc(PLAN)},new_offer"
+
+
+def page(*rows, start=1, boot=22, now=120, last=None, rx=110, first=1):
+    if last is None:
+        last = start+len(rows)-1
+    return f"W183,1,{boot},{now},{first},{last}\n" + "".join(
+        f"{i},{rx},{row}\n" for i, row in enumerate(rows, start))
+
+
+def test_recovery_and_multipage():
+    h = History()
+    assert h.accept(page(K, GYRO, tel(), last=6), AT)
+    assert h.url == "/api/track183?boot=22&after=3"
+    assert "j3_v" not in h.rows[0]
+    assert live.consume(h, {"error":"timeout"}) == (False, "timeout")
+    assert not h.accept(page(ADC, END, PROOF, start=4), AT)
+    assert not h.accept(page(ADC, END, PROOF, start=4), AT)
+    r, = h.rows
+    assert not h.missing and not h.errors
+    assert r["j3_v"] > r["j4_v"] and r["j5_c"] < r["j6_c"]
+    assert r["right_count"] == "-9223372036854775808" and r["z_dps"] < 0
+    assert r["gd_reason"] == "distance" and r["proof_stage"] == 3
+    assert r["esp_reason"] == "new_offer" and "j3_delta_a" not in r
+    t, = h.trials.values()
+    assert len(t["events"]) == 2 and t["esp_result"]["requested"]["seconds"] == 5
+
+
+def test_gaps_boot_and_reset(tmp_path):
+    h = History(tmp_path)
+    h.accept(page(K, ADC, GYRO, tel(), END), AT)
+    h.accept(page(tel(200), start=10, first=10, now=225, rx=220), AT)
+    assert h.missing == 4 and h.segment == 2
+    h.accept(page(tel(3, 56), start=11, now=300, rx=280), AT)
+    assert h.segment == 3
+    h.accept(page(tel(), END, boot=99), AT)
+    assert h.segment == 4 and h.cursor == 2
+    assert len(list(tmp_path.glob("trial-*.json"))) == 2
+    for r in h.rows[1:]:
+        assert not ({"j7_v","j3_v","gyro_ms"} & r.keys())
+    assert "gd_reason" not in h.rows[1] and "gd_reason" not in h.rows[2]
+
+
+@pytest.mark.parametrize("text", [ADC[:-2]+"ZZ", END+"9", PROOF[:-7]+",", "X,crc",
+                                 "X,size", "K1,", "T,11", "IMU_GYRO,NaN", "D183,", "R183"])
+def test_bad_events_advance_and_never_fake_measurements(text):
+    h = History()
+    h.accept(page(K, ADC, GYRO, tel(), text, tel(150, enc=0)), AT)
+    assert h.errors == 1 and h.cursor == 6 and not h.trials
+    assert not ({"j7_v", "left_cps", "gyro_ms", "j4_v"} & h.rows[-1].keys())
+
+
+@pytest.mark.parametrize("broken", ["", "W183,1,33,10,1,1\n", page(tel())[:-1],
+                                    page(tel(), rx=130), page(tel(), tel()).replace("2,110,", "3,110,"),
+                                    page(tel(), boot=42).replace("W183,1,", "W183,2,")])
+def test_bad_page_does_not_advance(broken):
+    h = History()
+    h.accept(page(tel()), AT)
+    before = h.url
+    with pytest.raises(ValueError):
+        h.accept(broken, AT)
+    assert h.url == before
+
+
+def test_clocks_and_stale():
+    h = History()
+    view = live.WirelessDisplay()
+    h.accept(page(tel(4294967240), K, ADC, tel()), AT)
+    assert h.segment == 1 and "j3_v" in h.rows[-1]
+    view.update(h, time.monotonic()-.6)
+    h.accept(page(start=5, now=130), AT)
+    view.update(h, time.monotonic())
+    assert view.snapshot()["age"] >= 600
+    h.accept(page(tel(400), start=5, now=450, rx=430), AT)
+    assert "j3_v" not in h.rows[-1] and "j7_v" not in h.rows[-1]
+    h.accept(page(start=1, boot=39), AT)
+    view.update(h, time.monotonic())
+    assert view.snapshot()["age"] is None
+
+
+def test_critical_voltage_and_mismatched_sequences():
+    h = History()
+    h.accept(page(K.replace("seq=1","seq=3"), ADC, tel()), AT)
+    assert "j7_v" in h.rows[0] and "j3_v" not in h.rows[0]
+    h.accept(page("K1,seq=4,ms=200,valid=0,j7_uv=4294967295,j8_uv=4294967295,"
+                  "state=INVALID,reason=missed_block", tel(210), start=4), AT)
+    assert h.rows[-1]["k1_reason"] == "missed_block"
+    assert "j7_v" not in h.rows[-1]
+
+
+def test_local_http_record_and_offline_replay(tmp_path):
+    paths = []
+    class FakeESP(BaseHTTPRequestHandler):
+        def do_GET(self):
+            paths.append(self.path)
+            body = page(K, GYRO, ADC, tel(), PROOF, END) if len(paths)==1 else page(start=7)
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(body.encode())
+    with HTTPServer(("127.0.0.1", 0), FakeESP) as server:
+        Thread(target=server.serve_forever, daemon=True).start()
+        cmd = [sys.executable, str(PC/"tools/monitor_wifi183.py")]
+        try:
+            subprocess.run([*cmd, str(tmp_path/"live"), "--host", f"127.0.0.1:{server.server_port}",
+                            "--duration", "1", "--port", "0"], check=True, timeout=6)
+        finally:
+            server.shutdown()
+    assert paths[0] == "/api/track183?boot=0&after=0"
+    assert set(paths[1:]) == {"/api/track183?boot=22&after=6"}
+    subprocess.run([*cmd, str(tmp_path/"offline"), "--replay",
+                    str(tmp_path/"live/wire.jsonl")], check=True)
+    for name in ("monitor.csv", "monitor_gyro.csv", "monitor.html", "trial-22-55-70.json"):
+        assert (tmp_path/"live"/name).read_bytes() == (tmp_path/"offline"/name).read_bytes()
+    with (tmp_path/"offline/monitor.csv").open(encoding="utf-8-sig") as stream:
+        row, = csv.DictReader(stream)
+        assert row["esp_reason"] == "new_offer" and row["gd_reason"] == "distance"
+
+
+def test_real_usb_temperature_and_current_conversions():
+    # Repackage the archived ADC fields only. No claim of a wireless bench test.
+    archive = PC.parent/"assets/logs/sensor_design/2026-12-29_sensor_link_183/air_pivot_12/capture.zip"
+    with ZipFile(archive) as z:
+        data = z.read("raw.bin").splitlines(keepends=True)
+    usb = mon.Monitor()
+    complete = {}
+    for line in data:
+        row = usb.usb(AT, line)
+        if line.startswith(b"CURRENT_ADC,"):
+            current = [int(f.split(b"=")[1]) for f in line.split(b",")[1:-1]]
+        if line.startswith(b"TEMP_AVG,"):
+            temp = [int(f.split(b"=")[1]) for f in line.split(b",")[3:-1]]
+            complete[current[0]] = (current, temp)
+        if row and "temp_ms" in row and row["seq"] in complete:
+            current, temp = complete[row["seq"]]
+            if row["ms"] != current[1]:
+                continue
+            d = seal("D183,55,"+",".join(map(str, [*current,*temp,1,1,0,0,0])))
+            k = K.replace("seq=1",f'seq={current[0]}').replace("ms=100",f'ms={current[1]}')
+            h = History()
+            h.accept(page(k, d, tel(row["ms"])), AT)
+            assert not h.errors
+            for key in ("j3_v","j4_v","j5_c","j6_c"):
+                assert h.rows[-1][key] == row[key]
+            return
+    pytest.fail("no complete USB window")
+
+
+def test_chrome(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(PC.parent/"03_Firmware/tests"))
+    from esp_duty_browser_candidate.browser import Chrome
+    h = History()
+    h.accept(page(K, GYRO, tel(), ADC, END, PROOF), AT)
+    with Chrome(tmp_path) as chrome:
+        chrome.page(mon.page(h.rows, columns=COLUMNS))
+        text = chrome.evaluate("document.body.innerText")
+        assert "무선 기록" in text and "distance" in text and "정지 표본 확인" in text
+        assert "new_offer" in text and "ESTOP_ACTIVE" in text
+        assert "센서 출력만 표시" in text
+
+
+@pytest.mark.parametrize("armed,reference,estimate", [(False,True,True), (True,True,False), (False,False,False)])
+def test_same_boot_reference_only(armed, reference, estimate):
+    h = History(idle_reference=reference)
+    for n in range(1, 102):
+        ms = n*100
+        k = K.replace("seq=1", f"seq={n}").replace("ms=100", f"ms={ms}")
+        v = 204800 if n <= 100 else 210000
+        d = seal(f"D183,55,{n},{ms},{v},204700,150000,1500,210000,209000,2,1,3,4,0")
+        t = tel(ms)
+        if armed or n > 100:
+            t = t.replace("FAULT,ESTOP_ACTIVE", "ARMED,NONE")
+        h.accept(page(k, t, d, start=h.cursor+1, now=ms+5, rx=ms), AT)
+    assert not h.errors and ("j3_delta_a" in h.rows[-1]) == estimate
+    if estimate:
+        assert h.rows[-1]["j3_delta_a"] > 0 and h.rows[-1]["j4_delta_a"] == 0
+    h.accept(page(K, tel(), ADC, boot=24), AT)
+    assert "j3_delta_a" not in h.rows[-1]
+
+
+def test_corrupt_proof_never_shows_confirmed():
+    h = History()
+    h.accept(page(tel(), PROOF.replace(",222,322,", ",222,323,"), tel(200)), AT)
+    assert h.errors == 1 and "proof_stage" not in h.rows[-1] and not h.trials
+
+
+def test_wifi_browser_expires_independent_of_usb(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(PC.parent/"03_Firmware/tests"))
+    from esp_duty_browser_candidate.browser import Chrome
+    h = History()
+    h.accept(page(K, GYRO, ADC, tel()), AT)
+    mock = """<script>
+    window.view = {phase:"WIFI",age:50,rows:%s};
+    window.fetch = async path => ({ok:path==="/data",json:async()=>view});
+    </script>""" % json.dumps(h.rows)
+    with Chrome(tmp_path) as chrome:
+        chrome.page(mon.page(columns=COLUMNS).replace("</style>", "</style>"+mock))
+        assert chrome.evaluate('online && $("up").textContent==="0.0020"')
+        view = chrome.evaluate("""(()=>{
+            lastReceived=performance.now()-550; paint();
+            return [online,$("up").textContent,$("stop").textContent,$("usb").textContent]
+        })()""")
+        assert view == [False, "—", "S0 · 미확인", "무선 기록 표본 지연"]

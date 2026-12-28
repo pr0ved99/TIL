@@ -63,8 +63,8 @@ nav span{padding:7px 10px;font-size:12px}.tools{gap:8px}.metrics .big{font-size:
 <details id="adcEvents"><summary class="warn" id="adcCaption"></summary><ol id="adcList"></ol></details>
 </article>
 <footer class="sub">J3·J4 전류 센서 출력은 전압으로 기록해. 전류 변화는 같은 기동의 무전류 기준을 확보한 구간에서만 환산해. J5·J6은 1초 평균으로 추정한 모터 표면 온도야.<br>
-온도는 1초 미만의 평균만 표시해. STM32에서 유효한 전류 표본이 0.5초, 온도가 3초 이상 갱신되지 않으면 STALE로 표시해.<br>
-PC가 0.5초 이상 새 USB 표본을 받지 못하면 실시간 값을 숨겨. 온도 칸에 마우스를 올리면 ADC 평균을 볼 수 있어.<br>
+온도는 1초 이내에 받은 평균만 표시해. 3초 이상 갱신되지 않으면 STALE로 표시해.<br>
+PC가 0.5초 이상 새 표본을 받지 못하면 실시간 값을 숨겨. 온도 칸에 마우스를 올리면 ADC 평균을 볼 수 있어.<br>
 그래프의 시간은 STM32 기동 후 경과 초야. 이 화면에서는 로봇을 조작할 수 없어.</footer>
 </main>
 <script>
@@ -72,6 +72,7 @@ PC가 0.5초 이상 새 USB 표본을 받지 못하면 실시간 값을 숨겨. 
 const records=/*RECORDS*/null;
 let diagnostics=/*ADC*/[];
 const columns=/*COLUMNS*/[];
+const radio=columns.includes("stream_id"), source=radio?"무선 기록":"USB";
 const $=id=>document.getElementById(id), put=(id,t)=>$(id).textContent=t, fmt=(v,n=0)=>Number.isFinite(v)?v.toFixed(n):"—";
 const replay=Array.isArray(records), palette=["#057b9a","#d16a23","#7651ae"];
 let data=records||[], i=0, online=false, status="연결 대기", lastReceived=0, play=null;
@@ -222,13 +223,13 @@ function adcPanel(r){
 function paint(){
  const extra=replay?0:Math.max(0,performance.now()-lastReceived);
  nextExpiry=500;
- if(online&&extra>=500){online=false;status="USB 표본 지연"}
+ if(online&&extra>=500){online=false;status=source+" 표본 지연"}
  const r=(replay||online)&&data[i]||{}, ok=Number.isFinite(r.ms);
  adcPanel(r);
  const net=Number.isFinite(r.tel_ms)&&within(r.tel_age_ms,500,extra);
  const problems=[];
  put("clock",ok?r.pc_time.slice(0,23).replace("T"," "):"");
- badge("usb",replay?"USB · 저장 기록":online?"USB · 수신 중":status,ok?"ok":"warn");
+ badge("usb",replay?source+" · 저장 기록":online?source+" · 수신 중":status,ok?"ok":"warn");
  badge("wifi",net?"Wi-Fi · 상태 수신":"Wi-Fi · 값 없음",net?"ok":"quiet");
  // Board identity and the MCU stop latch are independent. Neither grants a trial.
  const restart=net&&r.pair==="RESTART",trial=net&&["TRK183","AIR182","MAN181","GND181","GND180","GND179","AIR048"].includes(r.mode);
@@ -273,21 +274,29 @@ function paint(){
  else if(net&&r.mode==="AIR048")badge("drive","공중 전용 · "+(r.left_pwm_permille||r.right_pwm_permille?"PWM 출력 중":"PWM 0"),"warn");
  else badge("drive",!net?"구동 상태 미확인":r.drive===false?"구동 차단":r.drive===true?"구동 허용 보고":"구동 상태 미확인",net&&r.drive===false?"ok":"warn");
  const key={BOTH_LOW:"전단·후단 저전압",J7_ONLY:"전단만 높음",BOTH_HIGH:"전단·후단 높음",PENDING:"판정 중"};
- put("k1",key[r.k1]||r.k1||"—");put("up",fmt(r.j7_v,4));put("down",fmt(r.j8_v,4));put("seq",r.seq??"—");
+ const volts=!radio||within(r.k1_age_ms,300,extra), current=!radio||within(r.adc_age_ms,300,extra);
+ put("k1",volts?key[r.k1]||r.k1||"—":"—");put("up",volts?fmt(r.j7_v,4):"—");put("down",volts?fmt(r.j8_v,4):"—");put("seq",volts?r.seq??"—":"—");
  const gyro=within(r.gyro_age_ms,300,extra);
  badge("imu",gyro?r.imu+"　#"+r.gyro_seq+" · "+Math.round(r.gyro_age_ms+extra)+" ms 전":r.imu==="OK"?"자이로 갱신 지연":r.imu??"—",gyro?"ok":"quiet");
  for(const axis of "xyz")put(axis,gyro?fmt(r[axis+"_dps"],3):"—");
  put("tel",net?"통신 표본 경과 약 "+Math.round(r.tel_age_ms+extra)+" ms":"ESP32 표본 없음");
  const m=net?r:{};
  const fields=[["속도 · CPS",m.left_cps,m.right_cps,0],["PWM · ‰",m.left_pwm_permille,m.right_pwm_permille,0],
-  ["누적 카운트",m.left_count,m.right_count],["J3 / J4 · V",r.j3_v,r.j4_v,5],
-  ["전류 변화 · A",m.j3_delta_a,m.j4_delta_a,4]];
+  ["누적 카운트",m.left_count,m.right_count],["J3 / J4 · V",current?r.j3_v:null,current?r.j4_v:null,5],
+  ["전류 변화 · A",current?m.j3_delta_a:null,current?m.j4_delta_a:null,4]];
  $("motors").replaceChildren(...fields.map(([name,a,b,n])=>{
   const line=document.createElement("tr");line.append(document.createElement("th"));line.firstChild.textContent=name;
   for(const v of [a,b])line.insertCell().textContent=n===undefined?v??"—":fmt(v,n);return line
  }),temperatureRow(r,extra));
  put("basis",m.zero3_v?"무전류 기준　"+fmt(r.zero3_v,6)+" / "+fmt(r.zero4_v,6)+" V":"무전류 기준 미적용 · 센서 출력만 표시");
  if(r.issues)problems.push("기록 불일치 누계 "+r.issues+"건");
+ if(r.wifi_missing)problems.push("무선 기록 누락 "+r.wifi_missing+"건");
+ if(r.diag_skipped)problems.push("STM32 진단 전송 생략 "+r.diag_skipped+"건");
+ if(r.channels_ok===0)problems.push("센서 입력 점검");
+ if(radio&&ok&&!volts)problems.push("K1 갱신 지연");
+ if(radio&&ok&&!current)problems.push("전류 표본 대기");
+ if(radio&&ok&&r.left_cps===undefined)problems.push("엔코더 표본 미확인");
+ if(radio&&ok&&r.k1_reason&&r.j7_v===undefined)problems.push("K1 "+r.k1_reason);
  if(r.lost||r.usb_err||r.drop)problems.push("누락 또는 전송 오류 감지");
  if(ok&&r.imu!=="WAIT"&&!gyro)problems.push("자이로 갱신 확인 필요");
  if(!replay&&!online&&data.length)problems.push(status+" · 최근 측정값을 숨겼어");
@@ -299,7 +308,11 @@ function paint(){
    enc=r.air_valid?"　/　종료 표본 "+r.air_sample+"ms · "+r.air_prev+" → "+r.air_count+" (Δ "+r.air_delta+") · "+r.air_cps+" CPS":"　/　종료 표본 무효";
    if(r.air_back)enc+="　/　PWM 종료 +"+r.air_back+"ms · "+r.air_bprev+"에서 1 감소 허용 · "+r.air_bcps+" CPS";
  }
- put("link","UART 누계 "+(r.err??"—")+"　/　USB 오류 "+(r.usb_err??"—")+"　/　대기열 누락 "+(r.lost??"—")+"　/　마지막 명령 번호 "+(m.last_seq??"—")+adc+enc);
+ const proof=r.esp_phase===12?"정지 미확인":["확인 전","정지 명령","회신 수신","정지 표본 확인"][r.proof_stage]??"—";
+ put("link",radio?"무선 #"+(r.stream_id??"—")+" · STM "+(r.stm_boot??"—")+" · ESP "+(r.esp_boot??"—")+
+   " · UART 오류 "+(r.err??"—")+" · ADC 처리 지연 "+(current?r.adc_lag_ms??"—":"—")+" ms · ESP "+proof+
+   (r.esp_reason&&r.esp_reason!=="-"?" ("+r.esp_reason+")":""):
+   "UART 누계 "+(r.err??"—")+"　/　USB 오류 "+(r.usb_err??"—")+"　/　대기열 누락 "+(r.lost??"—")+"　/　마지막 명령 번호 "+(m.last_seq??"—")+adc+enc);
  put("count",replay?"기동 구간 "+(r.boot??"—")+"　·　"+(data.length?i+1:0)+" / "+data.length+" 표본":"최근 "+data.length+" 표본");
  put("stamp",ok?fmt(r.ms/1000,3)+" s":"—");
  $("seek").max=Math.max(0,data.length-1);$("seek").value=i;$("csv").disabled=!data.length;
@@ -319,7 +332,7 @@ $("csv").onclick=()=>{
 window.addEventListener("resize",paint);
 if(replay){
  adcNotes();
- put("mode","저장 기록 · C-84");
+ put("mode",radio?"저장 기록 · TRK183":"저장 기록 · C-84");
  let prev;
  data.forEach((r,n)=>{
   if(r.last_seq===undefined)return;
@@ -335,7 +348,7 @@ if(replay){
  if(!data.length)$("seek").disabled=$("play").disabled=true;
  paint()
 }else{
- put("mode","실시간 · C-84");$("seek").hidden=$("play").hidden=true;put("csv","최근 구간 CSV");paint();
+ put("mode",radio?"실시간 · TRK183":"실시간 · C-84");$("seek").hidden=$("play").hidden=true;put("csv","최근 구간 CSV");paint();
  async function update(){
   try{
    const before=performance.now();
@@ -343,14 +356,14 @@ if(replay){
    if(!res.ok)throw Error();
    const view=await res.json();data=view.rows;i=Math.max(0,data.length-1);
    diagnostics=view.adc||[];adcNotes();
-   online=view.phase==="USB"&&!view.blocked&&data.length>0&&Number.isFinite(view.age)&&view.age>=0;
+   online=view.phase===(radio?"WIFI":"USB")&&!view.blocked&&data.length>0&&Number.isFinite(view.age)&&view.age>=0;
    lastReceived=before-(view.age??0);
    tempLag=Number.isFinite(view.temp_age)?Math.max(0,view.temp_age-view.age):0;
    const invalid={"ADC order":"표본 중복 또는 순서 역전","current rail":"전류 입력 ADC 한계",
      "missing CURRENT_ADC":"전류 표본 누락"}[view.problem]??"ADC 표본 무효";
    const reason={fault:"ADC 수집 중단",restart:"STM32 재기동 · 새 표본 대기",
      invalid:view.current_age>=500?"전류 표본 갱신 중단 · STALE":invalid};
-   status=view.phase==="END"?"기록 종료":view.phase==="WAIT"?"ST-LINK 연결 대기":
+   status=radio?view.problem||"무선 표본 대기":view.phase==="END"?"기록 종료":view.phase==="WAIT"?"ST-LINK 연결 대기":
      reason[view.blocked]??(data.length?"USB 표본 지연":"첫 표본 대기");
   }catch{online=false;status="기록기 연결 끊김"}
   paint();setTimeout(update,220)

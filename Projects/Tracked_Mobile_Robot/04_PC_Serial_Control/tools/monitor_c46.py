@@ -531,14 +531,14 @@ def replay(folder, isolated=False, adc=None):
     return rows, monitor
 
 
-def page(data=None, adc=None):
+def page(data=None, adc=None, *, columns=COLUMNS):
     text = json.dumps(data, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
-    template = TEMPLATE.read_text(encoding="utf-8").replace("/*COLUMNS*/[]", json.dumps(COLUMNS))
+    template = TEMPLATE.read_text(encoding="utf-8").replace("/*COLUMNS*/[]", json.dumps(columns))
     events = json.dumps(adc.events if adc else [], separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
     return template.replace("/*ADC*/[]", events).replace("/*RECORDS*/null", text)
 
 
-def save(rows, prefix, gyro_records, adc=None):
+def save(rows, prefix, gyro_records, adc=None, *, columns=COLUMNS):
     if adc is not None:
         adc.save(prefix)
     if gyro_records:
@@ -547,11 +547,11 @@ def save(rows, prefix, gyro_records, adc=None):
             writer.writerow(("pc_time", "boot", "rx_ms", "seq", "x_mrad_s", "y_mrad_s", "z_mrad_s"))
             writer.writerows(gyro_records)
     with prefix.with_suffix(".csv").open("x", newline="", encoding="utf-8-sig") as out:
-        writer = csv.DictWriter(out, fieldnames=COLUMNS)
+        writer = csv.DictWriter(out, fieldnames=columns)
         writer.writeheader()
         writer.writerows(rows)
     with prefix.with_suffix(".html").open("x", encoding="utf-8") as out:
-        out.write(page(rows, adc))
+        out.write(page(rows, adc, columns=columns))
 
 
 if __name__ == "__main__":
