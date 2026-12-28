@@ -1,0 +1,42 @@
+{
+  "name": "cube-inactive-lines",
+  "displayName": "Cube Inactive Lines",
+  "publisher": "til-local",
+  "description": "Shade skipped C preprocessor branches across the editor using local libclang.",
+  "version": "1.0.0",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other"],
+  "main": "./extension.js",
+  "extensionKind": ["workspace"],
+  "activationEvents": ["onLanguage:c", "onStartupFinished"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": false },
+    "virtualWorkspaces": { "supported": false }
+  },
+  "contributes": {
+    "commands": [
+      { "command": "cubeInactiveLines.refresh", "title": "Cube Inactive Lines: Refresh" }
+    ],
+    "configuration": {
+      "title": "Cube Inactive Lines",
+      "properties": {
+        "cubeInactiveLines.projects": {
+          "type": "array",
+          "scope": "resource",
+          "default": [],
+          "description": "C projects to highlight. Paths are relative to the workspace folder. An empty list disables highlighting.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["root", "database"],
+            "properties": {
+              "root": { "type": "string", "description": "Project directory." },
+              "database": { "type": "string", "description": "Path to compile_commands.json. A leading ~/ is supported." },
+              "fallback": { "type": "string", "description": "Optional source file including headers and .inc files with no database entry." }
+            }
+          }
+        }
+      }
+    }
+  }
+}
