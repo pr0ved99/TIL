@@ -17,8 +17,8 @@ typedef struct {
 
 static inline bool link44_tag(const char *tag)
 {
-#if TMR_GROUND179_ENABLED
-    return !strcmp(tag, G179_TAG);
+#if TMR_PIVOT_ENABLED
+    return !strcmp(tag, TMR_PIVOT_TAG);
 #else
     return !strcmp(tag, "MXULF090050143") || !strcmp(tag, "MXURF090050167");
 #endif

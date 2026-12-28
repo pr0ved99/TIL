@@ -3,7 +3,9 @@ static const char PAGE[] =
     "<html lang=\"ko\"><meta charset=\"utf-8\">\n"
     "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n"
     "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none';connect-src 'self';style-src 'unsafe-inline';script-src 'unsafe-inline'\">\n"
-#if TMR_GROUND179_ENABLED
+#if TMR_GROUND180_ENABLED
+    "<title>지면 180 · 우회전 기동 듀티 측정</title>\n"
+#elif TMR_GROUND179_ENABLED
     "<title>지면 179 · 제자리 우회전</title>\n"
 #else
     "<title>C-48 · 공중 단측 전진</title>\n"
@@ -21,37 +23,45 @@ static const char PAGE[] =
     "p{margin:12px 0}#meters{font-variant-numeric:tabular-nums}small{color:#4e6373}footer{padding-top:16px}\n"
     "</style>\n"
     "<main>\n"
-#if TMR_GROUND179_ENABLED
+#if TMR_GROUND180_ENABLED
+    "<header>TRACKED MOBILE ROBOT　 /　 지면 180　 /　 GD2</header>\n"
+#elif TMR_GROUND179_ENABLED
     "<header>TRACKED MOBILE ROBOT　 /　 지면 179　 /　 GD1</header>\n"
 #else
     "<header>TRACKED MOBILE ROBOT　 /　 C-48　 /　 AS1</header>\n"
 #endif
-#if TMR_GROUND179_ENABLED
+#if TMR_GROUND180_ENABLED
+    "<h1>우회전 기동 듀티 측정</h1>\n"
+#elif TMR_GROUND179_ENABLED
     "<h1>제자리 우회전</h1>\n"
 #else
     "<h1>공중 단측 전진</h1>\n"
 #endif
 #include "k1_panel.inc"
     "<article>\n"
-#if TMR_GROUND179_ENABLED
+#if TMR_GROUND180_ENABLED
+    "<div class=\"row\"><strong>12 → 20% · 50 ms마다 1%p</strong><small>양쪽 기동 시 즉시 출력 종료 · 1회</small></div>\n"
+#elif TMR_GROUND179_ENABLED
     "<div class=\"row\"><strong>출발 12% · PI 상한 10% · 최대 5초</strong><small>좌 +400 / 우 −400 CPS · 1회</small></div>\n"
 #else
     "<div class=\"row\"><strong>고정 듀티 9% · 전진 5초</strong><small>한 번 기동할 때 한쪽만 시험</small></div>\n"
 #endif
-#if TMR_GROUND179_ENABLED
+#if TMR_PIVOT_ENABLED
     "<label><input type=\"checkbox\" id=\"air\" autocomplete=\"off\"> 카펫 시험 구역을 비웠고 궤도 밖에서 즉시 차단할 수 있습니다.</label>\n"
 #else
     "<label><input type=\"checkbox\" id=\"air\" autocomplete=\"off\"> 차체를 고정했고 두 궤도 주변이 비어 있습니다.</label>\n"
 #endif
     "<div class=\"row\">\n"
-#if TMR_GROUND179_ENABLED
+#if TMR_PIVOT_ENABLED
     "<select id=\"side\" aria-label=\"방향 확인\" autocomplete=\"off\"><option value=\"\">방향 확인</option><option value=\"D\">왼쪽 전진 · 오른쪽 후진</option></select>\n"
 #else
     "<select id=\"side\" aria-label=\"시험할 궤도\" autocomplete=\"off\"><option value=\"\">궤도 선택</option><option value=\"L\">왼쪽만</option><option value=\"R\">오른쪽만</option></select>\n"
 #endif
     "<button id=\"arm\" disabled>준비</button>\n"
     "</div>\n"
-#if TMR_GROUND179_ENABLED
+#if TMR_GROUND180_ENABLED
+    "<p>준비 후 D를 한 번 눌러 유지하세요. 기동한 쪽은 고정하고 나머지만 올립니다. 양쪽 기동이나 상한 도달 시 출력을 끕니다. 키를 놓거나 창을 벗어나면 중단을 요청합니다.</p>\n"
+#elif TMR_GROUND179_ENABLED
     "<p>준비 후 D를 새로 눌러 유지하세요. 키를 놓거나 창을 벗어나면 중단을 요청합니다.</p>\n"
 #else
     "<p>준비 후 W를 새로 눌러 유지하세요. 키를 놓거나 창을 벗어나면 중단을 요청합니다.</p>\n"
@@ -71,7 +81,9 @@ static const char PAGE[] =
     "const stop=get('stop'), result=get('result'), save=get('save'), now=()=>performance.now();\n"
     "const ws=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/ws');\n"
     "const positive=v=>Number.isInteger(v)&&v>0&&v<=0xffffffff;\n"
-#if TMR_GROUND179_ENABLED
+#if TMR_GROUND180_ENABLED
+    "const tags={D:'" TMR_PIVOT_TAG "'};\n"
+#elif TMR_GROUND179_ENABLED
     "const tags={D:'G179D12040005S'};\n"
 #else
     "const tags={L:'MXULF090050143',R:'MXURF090050167'};\n"
@@ -125,13 +137,17 @@ static const char PAGE[] =
     "  if(!held||live||ending||done||!prepared||!ready()||!positive(view.k44))return;\n"
     "  if(now()-at>=20)return;\n"
     "  begin=now();live=true;\n"
-#if TMR_GROUND179_ENABLED
+#if TMR_GROUND180_ENABLED
+    "  record={schema:180,profile:tags.D,surface:'carpet',levelsPm:[120,130,140,150,160,170,180,190,200],halfMs:25,minCount:5,utc:new Date().toISOString(),...epoch,events:[]};\n"
+#elif TMR_GROUND179_ENABLED
     "  record={schema:179,profile:tags.D,surface:'carpet',goal:[400,-400],start:[120,-120],utc:new Date().toISOString(),...epoch,events:[]};\n"
 #else
     "  record={schema:48,utc:new Date().toISOString(),...epoch,events:[]};\n"
 #endif
     "  result.textContent='시험 요청 전송';\n"
-#if TMR_GROUND179_ENABLED
+#if TMR_GROUND180_ENABLED
+    "  send('GD2_D',',k='+view.k44+',p='+tags[epoch.side]);\n"
+#elif TMR_GROUND179_ENABLED
     "  send('GD1_D',',k='+view.k44+',p='+tags[epoch.side]);\n"
 #else
     "  send('AS1_W',',k='+view.k44+',p='+tags[epoch.side]);\n"
@@ -141,7 +157,7 @@ static const char PAGE[] =
     "  if(arm.disabled||!air.checked||!tags[side.value]||pressed||!ready())return;\n"
     "  epoch={boot:view.boot,session:view.session,side:side.value};\n"
     "  air.disabled=side.disabled=arm.disabled=true;stop.disabled=false;prepared=now()+5000;\n"
-#if TMR_GROUND179_ENABLED
+#if TMR_PIVOT_ENABLED
     "  result.textContent='우회전 선택 · D 입력 대기';\n"
 #else
     "  result.textContent=(epoch.side==='L'?'왼쪽':'오른쪽')+' 선택 · W 입력 대기';\n"
@@ -150,7 +166,7 @@ static const char PAGE[] =
     "stop.onclick=()=>cancel('button');air.onchange=side.onchange=draw;\n"
     "window.addEventListener('keydown',e=>{\n"
     "  if(e.code==='Space'){e.preventDefault();cancel('space');return}\n"
-#if TMR_GROUND179_ENABLED
+#if TMR_PIVOT_ENABLED
     "  if(!e.isTrusted||e.code!=='KeyD'||e.repeat||pressed)return;\n"
 #else
     "  if(!e.isTrusted||e.code!=='KeyW'||e.repeat||pressed)return;\n"
@@ -161,7 +177,7 @@ static const char PAGE[] =
     "  held=true;start();\n"
     "});\n"
     "window.addEventListener('keyup',e=>{\n"
-#if TMR_GROUND179_ENABLED
+#if TMR_PIVOT_ENABLED
     "  if(e.code==='KeyD'){pressed=false;cancel('keyup');draw()}\n"
 #else
     "  if(e.code==='KeyW'){pressed=false;cancel('keyup');draw()}\n"
@@ -187,7 +203,9 @@ static const char PAGE[] =
     "  if(!x||typeof x!=='object')return lost();\n"
     "  if(x.source==='STM_UART'||x.source==='ESP_ONLY'){k1Panel.update(x);return}\n"
     "  if(done||!['pv_state','pv_ack'].includes(x.kind))return;\n"
-#if TMR_GROUND179_ENABLED
+#if TMR_GROUND180_ENABLED
+    "  if(x.kind==='pv_state'&&(x.gd2!==true||x.gd1===true))return lost();\n"
+#elif TMR_GROUND179_ENABLED
     "  if(x.kind==='pv_state'&&x.gd1!==true)return lost();\n"
 #endif
     "  tick();\n"
@@ -207,7 +225,7 @@ static const char PAGE[] =
     "  }\n"
     "  if(x.phase==='WAIT'&&awaiting===1)return;\n"
     "  if(x.drive!==true||x.owner!==epoch.session||x.sel!==1||x.ticket!==0||\n"
-#if TMR_GROUND179_ENABLED
+#if TMR_PIVOT_ENABLED
     "      x.target!==0||!Number.isInteger(x.echoes)||x.echoes<0||x.echoes>96)return lost();\n"
 #else
     "      x.target!==(epoch.side==='L'?1:2)||!Number.isInteger(x.echoes)||x.echoes<0||x.echoes>96)return lost();\n"
@@ -218,23 +236,39 @@ static const char PAGE[] =
     "    if(!ending)stopAt=now();\n"
     "    ending=true;result.textContent='출력 종료 · 정지 확인 중';return;\n"
     "  }\n"
+#if TMR_GROUND180_ENABLED
+    "  if(x.phase==='LINK_OK'||x.phase==='LINK_LIMIT'||x.phase==='LINK_ABORTED'){\n"
+#else
     "  if(x.phase==='LINK_OK'||x.phase==='LINK_ABORTED'){\n"
+#endif
     "    const p=x.proof47,u=v=>Number.isInteger(v)&&v>=0&&v<=0xffffffff;\n"
     "    if(!p||p.stage!==3||!positive(p.stm)||!positive(p.stop)||![p.ack,p.first,p.second].every(u)||\n"
     "       ((p.first-p.ack)>>>0)>=400||((p.second-p.first)>>>0)!==100||\n"
     "       x.left!==0||x.right!==0||x.lc!==0||x.rc!==0)return finish('정지 미확인');\n"
     "    get('detail').textContent='DISARM #'+p.stop+' · 회신과 정지 표본 2건 확인';\n"
+#if TMR_GROUND180_ENABLED
+    "    if(x.phase!=='LINK_ABORTED'){\n"
+    "      if(!Array.isArray(x.hit)||x.hit.length!==2||!x.hit.every(i=>u(i)&&i<=record.levelsPm.length)||\n"
+    "         (x.phase==='LINK_OK')!==x.hit.every(Boolean))return finish('측정값 오류 · 정지 확인');\n"
+    "      const duty=x.hit.map(i=>i?record.levelsPm[i-1]/10:null);\n"
+    "      record.hitPct=duty;\n"
+    "      const fmt=v=>v===null?'미확인':v+'%';\n"
+    "      return finish((x.phase==='LINK_OK'?'기동 확인':'상한 도달')+' · 좌 '+fmt(duty[0])+' / 우 '+fmt(duty[1])+' · 정지 확인');\n"
+    "    }\n"
+#endif
     "    return finish(x.phase==='LINK_OK'?'완료 · 정지 확인':'중단 · 정지 확인 · '+x.reason);\n"
     "  }\n"
     "  if(x.phase!=='LINK'||!x.fresh)return cancel('state');\n"
     "  if(ending)return;\n"
-#if TMR_GROUND179_ENABLED
+#if TMR_PIVOT_ENABLED
     "  result.textContent='우회전 시험 · D 유지';\n"
 #else
     "  result.textContent=(epoch.side==='L'?'왼쪽':'오른쪽')+' 전진 시험 · W 유지';\n"
 #endif
     "  get('detail').textContent='STM32 회신 '+x.echoes+'건';\n"
-#if TMR_GROUND179_ENABLED
+#if TMR_GROUND180_ENABLED
+    "  if(!awaiting&&held&&positive(x.k44)&&now()-sentAt>=75)send('GD2_HOLD',',k='+x.k44+',sel=1');\n"
+#elif TMR_GROUND179_ENABLED
     "  if(!awaiting&&held&&positive(x.k44)&&now()-sentAt>=75)send('GD1_HOLD',',k='+x.k44+',sel=1');\n"
 #else
     "  if(!awaiting&&held&&positive(x.k44)&&now()-sentAt>=75)send('AS1_HOLD',',k='+x.k44+',sel=1');\n"
@@ -244,7 +278,9 @@ static const char PAGE[] =
     "  if(!done||!record)return;\n"
     "  const a=document.createElement('a');\n"
     "  a.href=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}));\n"
-#if TMR_GROUND179_ENABLED
+#if TMR_GROUND180_ENABLED
+    "  a.download='TMR_G180_'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);\n"
+#elif TMR_GROUND179_ENABLED
     "  a.download='TMR_G179_'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);\n"
 #else
     "  a.download='TMR_C48_'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);\n"

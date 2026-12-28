@@ -1,4 +1,4 @@
-/* GD1. Included only in the voltage-guarded dispatcher, never the duty bench.
+/* GD1 / GD2. Included only in the voltage-guarded dispatcher, never the duty bench.
  * Counts, speeds and PWM below are magnitudes along the commanded pivot. */
 _Static_assert(G179_START <= MOTOR_OUTPUT_MAX_DUTY_PERMILLE &&
                G179_CAP == GROUND_PI_MAX_PM && G179_GOAL == GROUND_TURN_CPS &&
@@ -17,6 +17,9 @@ static struct {
     bool seen, pending;
 } g179;
 
+#if TMR_GROUND180_ENABLED
+#include "ground180.inc"
+#else
 /* Fixed-point PI in 0.000001 permille. Same gains, anti-windup and cap
  * as the 400 CPS loop. Only the first two feedforward values differ. */
 static int g179_pi(g179_axis_t *a, uint32_t dt, unsigned n)
@@ -38,6 +41,7 @@ static int g179_pi(g179_axis_t *a, uint32_t dt, unsigned n)
     if (raw < 500000) return 0;
     return raw >= cap * 1000 ? G179_CAP : (raw + 500000) / 1000000;
 }
+#endif
 
 /* A bounded settling excursion is allowed only after BOTH outputs read zero. */
 static bool g179_settling(g179_axis_t *a, uint32_t pos, uint32_t ms, uint32_t now)
@@ -69,8 +73,14 @@ static const char *g179_observe(encoder_sample_t e, uint32_t now, bool pending_i
     const uint32_t tick = air48.left_ms, dt = tick - g179.window;
     const bool window = moving && dt;
     if (window && (e.sample_ms != tick || dt < 100U || dt > 120U)) return "window";
+#if TMR_GROUND180_ENABLED
+    if (run && now - air48.on >= G180_LIMIT_MS) return "ramp_timeout";
+    if (run && g179.pending && now - g179.pending_ms > 5U &&
+        dry44.index == g180.keep) return "ramp_keep";
+#else
     if (run && !g179.updates && now - air48.on >= GROUND_BOOST_MS)
         return g179.good < 2U ? "no_start" : "launch_timeout";
+#endif
     if (run && g179.pending && now - g179.pending_ms > 5U) return "rx_timeout";
     if (pending_irq) {
         air48.waiting_irq = true;
@@ -103,6 +113,12 @@ static const char *g179_observe(encoder_sample_t e, uint32_t now, bool pending_i
     }
     if (pos[0] >= pos[1] + G179_SKEW || pos[1] >= pos[0] + G179_SKEW) return "skew";
     if (pending_irq) return NULL;
+#if TMR_GROUND180_ENABLED
+    if (run) {
+        const char *fault = g180_observe(e.sample_ms, now);
+        if (fault) return fault;
+    }
+#else
     if (run && window) {
         /* The first window can include time before PWM. Do not count it. */
         if (g179.good >= 2U) {
@@ -119,6 +135,7 @@ static const char *g179_observe(encoder_sample_t e, uint32_t now, bool pending_i
             g179.seen = true;
         }
     }
+#endif
     if (window) g179.window = tick;
     if (coast) {
         if (changed) {

@@ -11,6 +11,9 @@ typedef struct {
     uint32_t base, offer, next;
     int admit, tx, rx, check;
     bool sent;
+#if TMR_GROUND180_ENABLED
+    unsigned hit[2]; /* one-based GD2 levels, zero for no qualifying pair */
+#endif
     char why[19];
     const char *pair;
 } sel67_t;
@@ -189,6 +192,10 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
             phase = pv_public.phase == DP_UNCONFIRMED ? "LINK_UNCONFIRMED" :
                 (!pv_public.reason && (TMR_DRIVE_LINK_ENABLED ? dp.calculated : preview_owner.echoes == LINK44_COUNT) ?
                  "LINK_OK" : "LINK_ABORTED");
+#if TMR_GROUND180_ENABLED
+            if (!strcmp(phase, "LINK_OK") && !(sel67.hit[0] && sel67.hit[1]))
+                phase = "LINK_LIMIT";
+#endif
         } else phase = preview_owner.live && pv_public.phase < DP_STOP ? "LINK" : "LINK_STOP";
     }
     const char *reason=pv_public.reason ? pv_public.reason :
@@ -196,7 +203,9 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
     int len=snprintf(dst,size,
         "{\"kind\":\"pv_state\",\"boot\":%" PRIu32 ",\"session\":%" PRIu32
         ",\"owner\":%" PRIu32 ",\"sel\":%" PRIu32 ",\"ticket\":%" PRIu32
-#if TMR_GROUND179_ENABLED
+#if TMR_GROUND180_ENABLED
+        ",\"gd2\":true"
+#elif TMR_GROUND179_ENABLED
         ",\"gd1\":true"
 #endif
         ",\"target\":%u,\"phase\":\"%s\",\"proposed\":%d,\"index\":%u,\"level\":%d,\"miss\":\"%08" PRIx32 "%08" PRIx32 "\",\"sides\":%u,\"reason\":\"%s\",\"fresh\":%s,"
@@ -313,6 +322,14 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
             "\"why\":\"%s\",\"next\":%" PRIu32 ",\"pair\":\"%s\"}}",
             d.base, d.offer, d.admit, d.tx, d.sent ? "true" : "false",
             d.rx, d.check, d.why, d.next, d.pair ? d.pair : "");
+        if (more <= 0 || (size_t)more >= room) return -1;
+        len += more - 1;
+    }
+#endif
+#if TMR_GROUND180_ENABLED
+    if (report47 && d.base && len > 1 && (size_t)len < size) {
+        size_t room = size - (size_t)len + 1U;
+        int more = snprintf(dst + len - 1, room, ",\"hit\":[%u,%u]}", d.hit[0], d.hit[1]);
         if (more <= 0 || (size_t)more >= room) return -1;
         len += more - 1;
     }

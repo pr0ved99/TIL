@@ -21,7 +21,7 @@ static struct {
     int32_t back_cps, end_cps;
     bool end_valid;
 } air48;
-#if TMR_GROUND179_ENABLED
+#if TMR_PIVOT_ENABLED
 #include "ground179.inc"
 #endif
 
@@ -64,7 +64,9 @@ int air48_log(char *dst, unsigned size)
 {
     if (!air48.log_pending) return 0;
     air48.log_pending = false;
-#if TMR_GROUND179_ENABLED
+#if TMR_GROUND180_ENABLED
+    return g180_log(dst, size);
+#elif TMR_GROUND179_ENABLED
     return snprintf(dst, size,
         "GND179,base=%lu,phase=%u,on=%lu,off=%lu,end=%lu,reason=%s,"
         "updates=%u,first=%lu,l=%u,r=%u,dl=%lu,dr=%lu\r\n",
@@ -172,7 +174,7 @@ static const char *air48_guard(uint32_t *clock, bool tx_only)
     if (armed && (!e.arm_valid || e.arm_seq != s_encoder_arm_seq) &&
         !(air48.phase == A48_ARM && !e.arm_valid && now - air48.since < 20U))
         return "encoder_arm";
-#if TMR_GROUND179_ENABLED
+#if TMR_PIVOT_ENABLED
     const bool run = active && air48.phase == A48_RUN;
     const int l = run ? g179.axis[0].applied : 0;
     const int r = run ? -g179.axis[1].applied : 0;
@@ -292,31 +294,45 @@ static void link44_poll(uint32_t now)
 static void air48_start(void)
 {
     uint32_t now = HAL_GetTick();
-#if TMR_GROUND179_ENABLED
+#if TMR_PIVOT_ENABLED
     if (dry44.active && air48.phase == A48_RUN && g179.pending) {
         const char *why = air48_guard(&now, false);
         if (why) { air48_trip(why); return; }
+        if (!g179.pending || air48.phase != A48_RUN) return;
         if (now - air48.on >= G179_SECONDS * 1000U) { link44_poll(now); return; }
         if (s_line_len || ring_buffer_available(&s_rx_rb)) return;
         int l = g179.axis[0].next, r = g179.axis[1].next;
         const uint32_t at = HAL_GetTick();
+#if TMR_GROUND180_ENABLED
+        /* Never increase on the same KEEP that authorized the last write. */
+        if (dry44.index == g180.keep && at - g179.pending_ms <= 5U) return;
+        if (!g180_can_write(at, l, r)) {
+            air48_trip("ramp_deadline");
+            return;
+        }
+#else
         if (at - g179.pending_ms > 5U || at - air48.on >= G179_SECONDS * 1000U ||
             (!g179.updates && at - air48.on >= GROUND_BOOST_MS) ||
             l <= 0 || r <= 0 || l > G179_CAP || r > G179_CAP) {
             air48_trip("pi_deadline");
             return;
         }
+#endif
         if (motor_output_set_signed(l, -r) != HAL_OK || ring_buffer_available(&s_rx_rb)) {
             air48_trip("write");
             return;
         }
         g179.axis[0].applied = l;
         g179.axis[1].applied = r;
+#if TMR_GROUND180_ENABLED
+        g180_begin(at);
+#else
         if (g179.updates == 0U) {
             g179.first_ms = at - air48.on;
             g179.first[0] = (unsigned)l;
             g179.first[1] = (unsigned)r;
         }
+#endif
         ++g179.updates;
         g179.pending = false;
         link44_poll(HAL_GetTick());
@@ -335,7 +351,7 @@ static void air48_start(void)
         air48_trip("first_keep");
         return;
     }
-#if TMR_GROUND179_ENABLED
+#if TMR_PIVOT_ENABLED
     g179.window = air48.left_ms;
     g179.axis[0].applied = g179.axis[1].applied = G179_START;
     const int l = G179_START, r = -G179_START;
@@ -343,6 +359,9 @@ static void air48_start(void)
     bool left = air48.plan.side == 1U;
     int pm = (int)air48.plan.value;
     const int l = left ? pm : 0, r = left ? 0 : pm;
+#endif
+#if TMR_GROUND180_ENABLED
+    g180_begin(now);
 #endif
     air48.on = now;
     air48.phase = A48_RUN;
@@ -396,7 +415,7 @@ static void link44_request(const char *line, size_t len, uint32_t now)
         else if (id.base <= s_last_seq) why = "sequence";
         else {
             memcpy(id.tag, line + 53, 14);
-#if TMR_GROUND179_ENABLED
+#if TMR_PIVOT_ENABLED
             if (!link44_tag(id.tag)) goto reject;
             air48.plan = (motor_bench_t){.run=G179_SECONDS};
 #else
@@ -424,8 +443,11 @@ static void link44_request(const char *line, size_t len, uint32_t now)
         dry44.drops = ring_buffer_dropped(&s_rx_rb);
         dry44.left = s_encoder_sample.left_count;
         dry44.right = s_encoder_sample.right_count;
-#if TMR_GROUND179_ENABLED
+#if TMR_PIVOT_ENABLED
         memset(&g179, 0, sizeof g179);
+#if TMR_GROUND180_ENABLED
+        memset(&g180, 0, sizeof g180);
+#endif
 #endif
         air48.prev = air48.plan.side == 1U ? dry44.left : dry44.right;
         air48.last_sample = s_encoder_sample.sample_ms;
@@ -446,7 +468,7 @@ static void link44_request(const char *line, size_t len, uint32_t now)
         air48.since = now;
     } else if (index == 2U) {
         if (!s_encoder_sample.arm_valid || s_encoder_sample.arm_seq != s_encoder_arm_seq) goto reject;
-#if TMR_GROUND179_ENABLED
+#if TMR_PIVOT_ENABLED
         /* Left forward and right reverse both use RESET. Settle at zero. */
         motor_output_stop_all();
         if (!air48_pwm(0, 0)) goto reject;
@@ -457,11 +479,24 @@ static void link44_request(const char *line, size_t len, uint32_t now)
     } else if (index == 3U) {
         air48.phase = A48_REST;
         air48.since = now;
+#if TMR_GROUND180_ENABLED
+    } else if (air48.phase == A48_RUN) {
+        action = g180_levels('P');
+#endif
     } else if (air48.phase == A48_COAST) {
         if (confirm) air48.confirmed = true;
         if (!air48.offered && now - air48.still >= 200U) {
             air48.offered = true;
+#if TMR_GROUND180_ENABLED
+            g180_action(g180.offer, 'R', g180.hit[0], g180.hit[1]);
+            action = g180.offer;
+#else
             action = "REST";
+#endif
+#if TMR_GROUND180_ENABLED
+        } else if (!air48.offered) {
+            action = g180_levels('Z');
+#endif
         } else if (air48.confirmed && now - air48.still >= 400U) {
             air48.phase = A48_DONE;
             action = "DONE";

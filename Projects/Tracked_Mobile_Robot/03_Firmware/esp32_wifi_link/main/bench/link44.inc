@@ -7,8 +7,14 @@ static struct {
     int64_t left, right;
 #if TMR_DRIVE_LINK_ENABLED
     bool coasting;
-#if TMR_GROUND179_ENABLED
+#if TMR_PIVOT_ENABLED
+#if TMR_GROUND180_ENABLED
+    unsigned level[2], tel_level[2];
+    bool ramp_ended;
+    uint32_t last_pwm_tick, zero_tick;
+#else
     bool regulating;
+#endif
     uint32_t seen_l, seen_r;
 #else
     int64_t peak;
@@ -18,11 +24,59 @@ static struct {
 } link44;
 
 #if TMR_DRIVE_LINK_ENABLED
+#if TMR_GROUND180_ENABLED
+/* TEL can skip a 50 ms pulse. Every increase requires a fresh KEEP,
+ * whose ECHO carries the previous pair. Check that sequence independently. */
+static bool g180_pwm_allowed(unsigned pm, unsigned previous, unsigned echoed, uint32_t dt)
+{
+    if (pm < G179_START || pm > G180_CAP || (pm - G179_START) % G180_STEP) return false;
+    unsigned level = (pm - G179_START) / G180_STEP + 1U;
+    return level >= previous && level <= echoed + 1U &&
+           dt >= 400U + (level - 1U) * G180_LEVEL_MS;
+}
+
+static bool g180_reply_locked(const char *line, size_t len, uint32_t tick, char action[5])
+{
+    const size_t pos = sizeof("ECHO," TMR_EXCHANGE ",") - 1U + 5U * 9U + sizeof(TMR_PIVOT_TAG);
+    if (len < pos + 4U) return false;
+    const char kind = line[pos];
+    if (kind != 'P' && kind != 'Z' && kind != 'R') return false;
+    unsigned l = (unsigned)(line[pos + 1U] - '0'), r = (unsigned)(line[pos + 2U] - '0');
+    if (l > G180_LEVELS || r > G180_LEVELS) return false;
+    g180_action(action, kind, l, r);
+    if (!air48_match(action, line, len, &link44.id, preview_owner.echoes, tick, true))
+        return false;
+
+    const uint32_t dt = tick - dp.start_tick;
+    if (kind == 'R') {
+        unsigned steps = !l || !r ? G180_LEVELS : (l > r ? l : r);
+        return link44.ramp_ended && dp.air_motion && link44.coasting &&
+            telemetry_is_stopped(&s_stm_telemetry) &&
+            (l ? l : G180_LEVELS) == link44.level[0] &&
+            (r ? r : G180_LEVELS) == link44.level[1] &&
+            dt >= 600U + steps * G180_LEVEL_MS;
+    }
+    const unsigned prior = link44.level[0] > link44.level[1] ? link44.level[0] : link44.level[1];
+    unsigned pair[2] = {l, r};
+    for (unsigned i = 0; i < 2; ++i) {
+        if (!pair[i] || pair[i] < link44.level[i] || pair[i] > link44.level[i] + 1U ||
+            pair[i] < link44.tel_level[i] ||
+            ((link44.ramp_ended || link44.level[i] < prior) && pair[i] != link44.level[i]))
+            return false;
+    }
+    const unsigned last = l > r ? l : r;
+    if (kind == 'P')
+        return !link44.ramp_ended && !link44.coasting &&
+            dt >= 400U + (last - 1U) * G180_LEVEL_MS && dt < 420U + G180_LIMIT_MS;
+    return dt >= 400U + last * G180_LEVEL_MS;
+}
+#endif
+
 /* Observe only a powered-to-zero transition in the selected run.
  * The STM32 checks each individual count. The ESP32 sees 100 ms TEL. */
 static bool air48_telemetry_locked(const stm_telemetry_t *t)
 {
-#if TMR_GROUND179_ENABLED
+#if TMR_PIVOT_ENABLED
     const bool pwm = t->left_pwm || t->right_pwm;
     const bool still = !pwm && !t->left_cps && !t->right_cps &&
         t->left_count == link44.left && t->right_count == link44.right;
@@ -32,7 +86,13 @@ static bool air48_telemetry_locked(const stm_telemetry_t *t)
     if (!t->encoder_arm_valid) return !dp.witnessed && dp.phase <= DP_KEEP1 && still;
     if (t->encoder_arm_seq != dp.base + 1U || t->last_seq < dp.base + 1U ||
         t->last_seq > dp.base + preview_owner.echoes) return false;
+#if TMR_GROUND180_ENABLED
+    /* A short first pulse may start and end between two TEL reports. */
+    if (!pwm && !dp.air_motion && (!link44.level[0] ||
+        t->t_ms - dp.start_tick < 400U + G180_LEVEL_MS)) return still;
+#else
     if (!pwm && !dp.air_motion) return still;
+#endif
     if (t->left_count < link44.left || t->right_count > link44.right) return false;
     const uint64_t l = (uint64_t)t->left_count - (uint64_t)link44.left;
     const uint64_t r = (uint64_t)link44.right - (uint64_t)t->right_count;
@@ -40,6 +100,22 @@ static bool air48_telemetry_locked(const stm_telemetry_t *t)
     if (l >= G179_DISTANCE || r >= G179_DISTANCE || l >= r + G179_SKEW ||
         r >= l + G179_SKEW || t->left_cps >= G179_MAX_CPS || t->right_cps <= -G179_MAX_CPS)
         return false;
+#if TMR_GROUND180_ENABLED
+    if (pwm) {
+        return dp.phase == DP_KEEP1 && !dp.quiet && !link44.coasting &&
+            (!link44.ramp_ended || dt <= link44.zero_tick - dp.start_tick) &&
+            dt < 400U + 20U + G180_LIMIT_MS && t->left_cps >= 0 && t->right_cps <= 0 &&
+            l >= link44.seen_l && r >= link44.seen_r &&
+            t->left_pwm > 0 && t->right_pwm < 0 && t->right_pwm >= -G180_CAP &&
+            g180_pwm_allowed((unsigned)t->left_pwm, link44.tel_level[0], link44.level[0], dt) &&
+            g180_pwm_allowed((unsigned)-t->right_pwm, link44.tel_level[1], link44.level[1], dt);
+    }
+    if (dt < 400U + 2U * G180_HALF_MS || dt >= 3500U ||
+        l + 4U < link44.seen_l || r + 4U < link44.seen_r ||
+        (dp.quiet && (t->left_cps || t->right_cps))) return false;
+    return (t->left_cps >= 0 && t->right_cps <= 0) ||
+           (t->t_ms - link44.last_pwm_tick < 500U && t->left_cps >= -40 && t->right_cps <= 40);
+#else
     if (pwm) {
         if (dp.phase != DP_KEEP1 || dp.quiet || link44.coasting || dt < 400U ||
             dt >= 5400U || t->left_cps < 0 || t->right_cps > 0 ||
@@ -55,6 +131,7 @@ static bool air48_telemetry_locked(const stm_telemetry_t *t)
     if (dp.quiet && (t->left_cps || t->right_cps)) return false;
     return (t->left_cps >= 0 && t->right_cps <= 0) ||
            (dt < 5900U && t->left_cps >= -40 && t->right_cps <= 40);
+#endif
 #else
     const bool left = link44.id.tag[3] == 'L';
     int pwm = left ? t->left_pwm : t->right_pwm;
@@ -125,8 +202,15 @@ static void link44_begin_locked(uint64_t now)
     link44.right = t->right_count;
 #if TMR_DRIVE_LINK_ENABLED
     link44.coasting = false;
-#if TMR_GROUND179_ENABLED
+#if TMR_PIVOT_ENABLED
+#if TMR_GROUND180_ENABLED
+    link44.level[0] = link44.level[1] = 0;
+    link44.tel_level[0] = link44.tel_level[1] = 0;
+    link44.ramp_ended = false;
+    link44.last_pwm_tick = link44.zero_tick = 0;
+#else
     link44.regulating = false;
+#endif
     link44.seen_l = link44.seen_r = 0;
 #else
     link44.peak = 0;
@@ -202,9 +286,17 @@ static void link44_reply_locked(const char *line, uint64_t now)
         cancel_bench_trial("sel_reject");
         return;
     }
+#if TMR_GROUND180_ENABLED
+    char result[5];
+    const bool report = dp.phase == DP_KEEP1 && !dp.quiet &&
+        len >= 8 && link44_hex(line + len - 8, &tick) &&
+        g180_reply_locked(line, len, tick, result);
+    const bool rest = report && result[0] == 'R';
+#else
     bool rest = dp.phase == DP_KEEP1 && !dp.quiet && dp.air_motion &&
         len >= 8 && link44_hex(line + len - 8, &tick) &&
         air48_match("REST", line, len, &link44.id, preview_owner.echoes, tick, true);
+#endif
     bool done = dp.phase == DP_KEEP1 && dp.echoed && dp.quiet &&
         len >= 8 && link44_hex(line + len - 8, &tick) &&
         air48_match("DONE", line, len, &link44.id, preview_owner.echoes, tick, true);
@@ -215,7 +307,11 @@ static void link44_reply_locked(const char *line, uint64_t now)
          dp.last_tel_tick - tick >= WIFI_CONTROL_STM_CLOCK_SLOP_MS) ||
         (
 #if TMR_DRIVE_LINK_ENABLED
+#if TMR_GROUND180_ENABLED
+         !report && !done &&
+#else
          !rest && !done &&
+#endif
 #endif
          !link44_match(line, len, &link44.id, preview_owner.echoes, tick, true))) {
         cancel_bench_trial("link_reply");
@@ -236,9 +332,32 @@ static void link44_reply_locked(const char *line, uint64_t now)
     if (preview_owner.echoes == 2U) dp.arm_tick = tick;
     if (preview_owner.echoes == 4U) dp.start_at = now;
     if (dp.quiet) dp.echoed = true;
-    if (rest) dp.quiet = true;
+#if TMR_GROUND180_ENABLED
+    if (report && !rest) {
+        link44.level[0] = (unsigned)(result[1] - '0');
+        link44.level[1] = (unsigned)(result[2] - '0');
+        if (result[0] == 'Z' && !link44.ramp_ended) {
+            link44.ramp_ended = true;
+            link44.zero_tick = tick;
+        }
+        if (!link44.ramp_ended) link44.last_pwm_tick = tick;
+    }
+#endif
+    if (rest) {
+#if TMR_GROUND180_ENABLED
+        sel67.hit[0] = (unsigned)(result[1] - '0');
+        sel67.hit[1] = (unsigned)(result[2] - '0');
+#endif
+        dp.quiet = true;
+    }
     if (done) {
-        if (tick - dp.start_tick < 5800U || !telemetry_is_stopped(&s_stm_telemetry)) {
+#if TMR_GROUND180_ENABLED
+        const unsigned last = link44.level[0] > link44.level[1] ? link44.level[0] : link44.level[1];
+        const uint32_t earliest = 800U + 2U * G180_HALF_MS * last;
+#else
+        const uint32_t earliest = 5800U;
+#endif
+        if (tick - dp.start_tick < earliest || !telemetry_is_stopped(&s_stm_telemetry)) {
             cancel_bench_trial("early_done");
             return;
         }
@@ -303,10 +422,21 @@ static void link44_tel_locked(const stm_telemetry_t *t, uint64_t now)
         return;
     }
 #if TMR_DRIVE_LINK_ENABLED
-#if TMR_GROUND179_ENABLED
+#if TMR_PIVOT_ENABLED
     if (t->left_pwm || t->right_pwm) {
         dp.air_motion = true;
+#if TMR_GROUND180_ENABLED
+        link44.tel_level[0] = (unsigned)(t->left_pwm - G179_START) / G180_STEP + 1U;
+        link44.tel_level[1] = (unsigned)(-t->right_pwm - G179_START) / G180_STEP + 1U;
+        link44.last_pwm_tick = t->t_ms;
+#else
         if (t->left_pwm <= G179_CAP) link44.regulating = true;
+#endif
+#if TMR_GROUND180_ENABLED
+    } else if (link44.level[0] && t->t_ms - dp.start_tick >= 400U + G180_LEVEL_MS) {
+        dp.air_motion = true;
+        link44.coasting = true;
+#endif
     } else if (dp.air_motion) {
         link44.coasting = true;
     }
@@ -351,9 +481,17 @@ static void link44_step_locked(void)
         link44_begin_locked(now);
     }
     link44_check_locked(now);
+    /* Shorten only the launch exchange. Preserve the independent browser lease. */
+#if TMR_GROUND180_ENABLED
+    const uint64_t since = now - dp.start_at;
+    const unsigned keep_ms = dp.phase == DP_KEEP1 && !link44.ramp_ended &&
+        since >= 300U && since < 950U ? 25U : 90U;
+#else
+    const unsigned keep_ms = 120U;
+#endif
     if (dp.phase < DP_STOP && !dp.waiting &&
         (!TMR_DRIVE_LINK_ENABLED || dp.phase != DP_KEEP1 || dp.witnessed) &&
-        (dp.phase != DP_KEEP1 || now - dp.sent_at >= 120U ||
+        (dp.phase != DP_KEEP1 || now - dp.sent_at >= keep_ms ||
          (TMR_DRIVE_LINK_ENABLED && dp.quiet && !dp.echoed))) {
         char line[LINK44_SIZE];
         const char *action = TMR_DRIVE_LINK_ENABLED && dp.quiet && !dp.echoed ? "REST" : NULL;
