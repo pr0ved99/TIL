@@ -6,7 +6,9 @@
 
 **소스와 구성**　두 보드의 저장본 15개와 안내서 74개 블록이 일치했고 [PC 검사](../../03_Firmware/tests/ground_pi_179/check.py) 494건을 통과했다. [임시 설정](../../03_Firmware/tests/ground_pi_179/README.md#check)으로 STM32 Debug와 ESP32 main의 전처리 결과 GND179·GD1·G179D12040005S를 대조했다. STM32의 ADC 품질·원시 기록은 각각 0이며 일반 센서 관측을 유지한다. 기존 설정은 로컬 `~/.local/state/tmr/gnd179-build-P3mkiH34/`에 보관했다.
 
-**다음 작업**　사용자가 두 보드 Build를 마치면 새 ELF·BIN과 실제 컴파일 옵션을 대조한다. 확인 후 두 보드 소스를 함께 커밋하고 임시 빌드 옵션과 기존의 무관한 변경은 제외한다. GND179 설치와 실물 시험은 아직 진행하지 않았다.
+**빌드 확인**　[빌드 근거](../../assets/logs/sensor_design/2026-12-28_sensor_link_179/build.json)에서 두 보드의 GND179·GD1과 시험 식별자, ESP32 화면 15,196바이트를 확인했다. 소스는 `29465adc`로 커밋했다. 임시 빌드 설정은 로컬에만 있다.
+
+**다음 작업**　USB 단독으로 STM32와 ESP32 설치 후 양쪽 GND179·MATCH, S0 잠금, 저전압과 좌우 출력·속도 0, 화면의 준비 잠금을 대조한다. 설치 전 관측은 SENSOR·RESTART였다. 아직 지면 구동 결과는 없다.
 
 ## 12/28 마감 · [ADC 진단 종료](../verification/68_RevA3_ADC_C88_2026-12-28_ko.md)
 

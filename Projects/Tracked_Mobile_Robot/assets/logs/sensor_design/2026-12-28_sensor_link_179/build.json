@@ -1,0 +1,97 @@
+{
+  "scope": "User builds only. Local files, no device readback or motion test.",
+  "profile": "GND179",
+  "tag": "G179D12040005S",
+  "loaded_markers": [
+    "41,GND179,",
+    ",GD1,",
+    "G179D12040005S"
+  ],
+  "source_files": {
+    "shared/air48.h": "5903897161f65bf37740381986f789729d9795bbd438e14c61531e006f90a33b",
+    "shared/link44.h": "b246a8d57edecfe26c0ebbb373b210e3f2da2fefec3ff67d6e5957b92140570e",
+    "stm32_uart_mvp/Core/Src/ground179.inc": "a28591145e07d5a1b9888660bf40455d4b0864fe1dbae035223c43c490dfe383",
+    "stm32_uart_mvp/Core/Src/air48.inc": "0ee6cfcef733675d3c598bc4e8b53ef6712cfaf6e8e22826872358ba2bb52dd3",
+    "esp32_wifi_link/main/bench/bench_ws_parser.inc": "838f0cf3095104a3083c3926a072b85c42de8bc93c6fe04b68e4277322278630",
+    "esp32_wifi_link/main/bench/link44.inc": "d5a1b3f5d336bfb890cc7eba13fd1b67c78c5f88e027e706b43515706d313608",
+    "esp32_wifi_link/main/bench/bench_web.inc": "116e5bd101c586c71c97d5f40f8ffb2bab64c57909fcf30a54adebc9fd647a40",
+    "esp32_wifi_link/main/ui/air48.inc": "54499b120937547215e14347d5138ddba4797016c5fb0d9bf2b0ce3965f2fdf9",
+    "esp32_wifi_link/main/ui/k1_panel.inc": "bb1bea002d95388a59cb3aac2e6fbcb6fc6be2684ad218b31772bf4c40739aae",
+    "stm32_uart_mvp/Core/Src/k1_runtime.inc": "ccfe0f195b7c96c1afb5fb9810c07ea70ad09e2681a8976f8bcccaaa568fd302",
+    "stm32_uart_mvp/Core/Src/main.c": "5bea620435040cebf636c6dd1ba1c6adeb4d99e121cd29afef0b28311616964e",
+    "stm32_uart_mvp/Core/Src/uart_mvp_protocol.c": "1e4fab5f9e9a4b552d45200a773a79b963ea2b906bb58ba1652ba8b0ca33f510",
+    "esp32_wifi_link/main/bench/bench_owner.inc": "0872458083cee7cdcf2f4036eeb3103ccec178cc202ceb555bec06415666f615",
+    "esp32_wifi_link/main/wifi_link_main.c": "696639e055b9b4a9a6d636f132f1b7b1518cbc2444636170cceda1e9fd140c24",
+    "esp32_wifi_link/main/ui/duty_page.inc": "16f6aa98c63139c1cc8095871c81e7b80cbb9ab3a5ab1330bb703d88da386f95"
+  },
+  "stm32": {
+    "config": "Debug",
+    "defines": [
+      "TMR_ADC_QUALITY_ENABLED=0",
+      "TMR_ADC_RAW_ENABLED=0",
+      "TMR_AIR48_ENABLED=0",
+      "TMR_GROUND179_ENABLED=1"
+    ],
+    "elf": {
+      "sha256": "78c6aa47c5847437064b02a274c12203bd0e666719bb63284bd3438295ca0bcd",
+      "bytes": 1500152,
+      "mtime": "2026-12-28T15:49:41+09:00"
+    },
+    "symbols": [
+      "g179_observe",
+      "g179_pi",
+      "g179_settling",
+      "estop_enforce_latch",
+      "motor_output_stop_all",
+      "air48_trip"
+    ],
+    "objects": {
+      "main.o": {
+        "sha256": "45b36ca384d28bcca7a691446d0307cbd4c59df80350b5ea338c33c87045a122",
+        "bytes": 1290448,
+        "mtime": "2026-12-28T15:49:40+09:00"
+      },
+      "uart_mvp_protocol.o": {
+        "sha256": "85ac387b36642a9ae6d3aec10db09d8290f04f1aab412fd3ae8a6cd3801d59c5",
+        "bytes": 1325832,
+        "mtime": "2026-12-28T15:49:40+09:00"
+      }
+    },
+    "ground179_dependency_confirmed": true
+  },
+  "esp32": {
+    "defines": [
+      "TMR_AIR48_ENABLED=0",
+      "TMR_GROUND179_ENABLED=1"
+    ],
+    "elf": {
+      "sha256": "a84044fa2a9248a06d17cd7961b0e56ef2c56cc09a5539cc65f85aa7b909da1a",
+      "bytes": 9355048,
+      "mtime": "2026-12-28T15:49:41+09:00"
+    },
+    "app_bin": {
+      "sha256": "bf11e4b56a5ddd1d56a5ee692b940b8526ff83d46a1b5c85acdcaded544d92e4",
+      "bytes": 905392,
+      "mtime": "2026-12-28T15:49:41+09:00"
+    },
+    "object": {
+      "sha256": "9d4a80add29dda28bc08e030b2bb4cd7bd536f546011cf2bbfd849f7259089aa",
+      "bytes": 724044,
+      "mtime": "2026-12-28T15:49:29+09:00"
+    },
+    "page": {
+      "matches_source": true,
+      "bytes": 15196,
+      "sha256": "637e439d34be1b104ec6ff490e5cbf96cf052645f0df1c766d6e6dae01bbfb9c",
+      "markers": [
+        "KeyD",
+        "GD1_D",
+        "GD1_HOLD",
+        "schema:179"
+      ],
+      "KeyW": false
+    }
+  },
+  "source_commit": "29465adc8b39f63fa5949c6a54716786d8945929",
+  "source_sha256_base": "03_Firmware"
+}
