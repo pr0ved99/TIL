@@ -4,11 +4,24 @@
 
 [7건의 근거와 계산](../../../assets/logs/sensor_design/2026-12-28_sensor_link_179/README.md) · [교체 순서](#order) · [STM32 제어](#file3) · [ESP32 수신](#file5) · [시험 화면](#file8) · [이름만 바꾸는 파일](#macro) · [저장 후 확인](#check)
 
+> **읽는 법**　각 번호의 **기존 코드**는 Git `05da6cbb`에서 가져온 비교용 원문이야. **변경 판단**에서 그 동작을 유지하거나 바꾸는 이유를 확인하고, **교체 코드 · 입력용** 아래의 코드만 입력해. 새 파일인 [5번](#file3)은 기존 지면 제어와 공중 정지 판정에서 관련 구간 세 곳을 발췌했어. 발췌한 곳은 수정 대상이 아니야.
+
 ## 왜 이 제어를 시험하나
 
 - [기존 7건](../../../assets/logs/sensor_design/2026-12-28_sensor_link_179/counts.csv) 중 6건은 PI 출력 보고 전에 끝났어. 그중 기동 미확인 4건은 첫 출력 보고 뒤 왼쪽 누계가 늘지 않았어. 먼저 두 축이 함께 출발하는지 확인해야 해.
 - 카펫 20% 한 건은 기동에 성공했어. 340 ms의 진행 방향 속력 700 / 410 CPS를 기존 식에 넣으면 첫 보정은 좌 43 / 우 78‰야. 다음 구간은 양쪽 100‰까지 올랐지만 회전이 멎었어. 부하와 마찰, 관성, 최소 유지 출력의 영향은 따로 확인되지 않았어.
 - 이번 **비교 후보**는 카펫 한 곳, 좌 전진과 우 후진, 출발 120‰, 목표 속력 각 400 CPS, PI 상한 100‰, 출력 최대 5초야. 이전 20% 시험과 비교하면 출발값과 PI 기본값이 함께 달라져. 같은 속력을 넣은 계산으로 보정 효과를 비교하고, 실제 기동 결과와는 구분해. 자동 증량이나 반복은 없어.
+
+### 왜 출발과 첫 보정을 따로 바꾸나
+
+| 판단할 점 | 기존 근거 | 이번 선택과 한계 |
+|---|---|---|
+| 출발할 때 얼마를 줄까 | [카펫 9%·10%는 네 번 모두 첫 PI 보고가 없었어](../../../assets/logs/sensor_design/2026-12-21_sensor_link_178/README.md). 15%에서 출발한 과거 기록은 바닥이 불분명해. | 10%와 15% 사이의 12%를 첫 비교값으로 골랐어. 출발에 필요한 최솟값은 아직 몰라. |
+| 왜 20%를 그대로 쓰지 않을까 | PI 상한이 10%라 출발 20%에서는 보정에 들어갈 때 최소 10%p가 떨어져. [엔코더 시각 340 ms의 PWM 보고값](../../../assets/logs/sensor_design/2026-12-21_sensor_link_177/timeline.csv)은 좌 +4.3%·우 −7.8%였어. | 출발 12%면 상한 때문에 반드시 줄어드는 폭이 2%p로 작아져. 속력 오차에 따라 실제 감소 폭은 더 클 수 있어. |
+| 첫 보정의 기본값은 왜 100 → 89.549 → 79.098‰일까 | [400 CPS에 대응하는 기본값](../../shared/ground_pi.def#L4-L4)은 79.098‰야. 여기서 속력 초과에 따른 보정량을 빼면 첫 구간부터 더 낮아져. | 상한 100‰에서 시작해 두 번째에 두 값의 중간값을 쓰고 세 번째부터 기존 식으로 돌아가. P·I 이득과 상한을 고정해 같은 속력에서 기본값이 만든 차이를 계산할 수 있어. |
+| 왜 기존 공중 제어와 분리할까 | [단측 검사](../../stm32_uart_mvp/Core/Src/air48.inc#L162-L172)는 반대쪽이 움직이면 중단해. | 지면에서는 왼쪽 전진과 오른쪽 후진을 함께 검사해. 통신·전압·정지 확인 절차는 재사용하고 단측 검사는 공중 모드에 남겨. |
+
+다른 모드의 명령을 거부하고 표본 누락 때 중단하는 코드는 새 구동 경로에 넣은 예방 조치야. 과거 7건이 이런 이유로 멈췄다는 증거는 없어.
 
 ## 판정과 데이터 흐름
 
@@ -61,6 +74,16 @@
 
 ## 1. 빌드 선택과 G179_TAG
 
+**기존 코드**　공중 옵션이 켜지면 AIR048, 꺼지면 SENSOR로 두 보드의 이름과 명령을 정했어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　지면 우회전을 AIR048로 보내면 상대가 단측 전진을 예상해도 모드가 일치해 보여. 지면에 별도 이름을 주고 두 구동 옵션이 동시에 켜진 구성은 빌드에서 걸러야 해. 둘 다 끄면 구동 차단 상태인 SENSOR를 유지해.
+
+### 교체 코드 · 입력용
+
 **역할**　두 보드가 같은 시험 유형과 고정 상수를 쓰게 해.
 
 **연결**　sensor_pair.h와 link44.h가 보드 이름, 명령 이름과 시험 식별자를 읽어.
@@ -98,6 +121,16 @@ _Static_assert(sizeof(G179_TAG) == 15, "GD1 selection size");
 
 ## 2. air48_match
 
+**기존 코드**　REST·DONE 원문을 대조하는 함수는 공중 빌드에서만 컴파일됐어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　지면에서도 다른 시험의 정지 회신을 받아들이면 안 돼. 기존 함수가 세션·순번·시각까지 재구성하므로 같은 대조 방식을 두 구동 모드에서 쓸 수 있어.
+
+### 교체 코드 · 입력용
+
 **역할**　보관한 세션과 순번으로 예상 줄을 다시 만들어 수신 줄과 대조해.
 
 **연결**　STM32의 link44_request와 ESP32의 link44_reply_locked가 REST와 DONE을 검사해.
@@ -111,6 +144,16 @@ _Static_assert(sizeof(G179_TAG) == 15, "GD1 selection size");
 ```
 
 ## 3. link44_tag
+
+**기존 코드**　좌우 공중 전진 9%를 나타내는 두 문자열만 허용했어.
+
+```c
+    return !strcmp(tag, "MXULF090050143") || !strcmp(tag, "MXURF090050167");
+```
+
+**변경 판단**　우회전에서는 두 축의 방향과 출력이 함께 달라져. 고정 태그 하나를 양쪽에서 확인하면 한쪽 펌웨어만 바뀌거나 출발값을 바꾼 요청을 시작 전에 걸러낼 수 있어.
+
+### 교체 코드 · 입력용
 
 **역할**　한 번의 시험에서 허용하는 태그를 판별해.
 
@@ -130,6 +173,16 @@ _Static_assert(sizeof(G179_TAG) == 15, "GD1 selection size");
 
 ## 4. LINK44_COUNT
 
+**기존 코드**　공중 구동에는 최대 96회, 센서 통신 확인에는 45회 교환 한도를 뒀어.
+
+```c
+enum { LINK44_SIZE = 96, LINK44_COUNT = TMR_AIR48_ENABLED ? 96 : 45, LINK44_LEASE = 300, LINK44_SPAN = 4096 };
+```
+
+**변경 판단**　지면에서도 준비, 최대 5초의 구동, 감속과 정지 확인까지 교환이 이어져. 45회에서 잘리면 정상 절차도 중간에 끝날 수 있어. 구동에 쓰던 96회 한도를 공유하고 각 명령의 유효 시간은 300 ms로 유지해.
+
+### 교체 코드 · 입력용
+
 **역할**　교환 번호와 프레임 길이 한도를 정해.
 
 **연결**　link44_format과 두 보드의 진행 검사가 같은 상한을 읽어.
@@ -147,6 +200,63 @@ enum { LINK44_SIZE = 96, LINK44_COUNT = TMR_DRIVE_LINK_ENABLED ? 96 : 45, LINK44
 # STM32 / ground179.inc
 
 ## 5. g179_axis_t · g179_pi · g179_settling · g179_observe
+
+**기존 코드**　이번에 만드는 `ground179.inc`에는 교체할 원문이 없어. 아래 세 곳은 기동, PI 계산, 정지 판정을 설계할 때 참고한 기존 코드야.
+
+비교용 발췌 · [uart_mvp_protocol.c 1534~1541행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1534-L1541)　기존 지면 제어도 양쪽에 연속 두 구간의 기동 근거가 있어야 PI로 넘겼어. 새 g179_observe는 두 축의 기동 확인과 첫 보정 적용 시각을 구분해.
+
+```c
+        if (!t->side[0].rolling || !t->side[1].rolling ||
+            t->side[0].good < 2U || t->side[1].good < 2U ||
+            in->sample_ms != encoder_clocks.tim3_ms) return;
+
+        const speed_loop_config_t cfg = {.arm_seq=s->arm, .kp_milli=speed_kp_milli(s->ctl.mode), .cap_pm=GROUND_PI_MAX_PM};
+        speed_result_t first = trial_profile.start_pm ?
+            speed_loop_attach_pivot(&s->loop, cfg, trial_profile.start_pm, in, encoder_clocks, now) :
+            speed_loop_attach(&s->loop, cfg, s->target, true, in, encoder_clocks, now);
+```
+
+비교용 발췌 · [speed_controller.c 239~246행](../../stm32_uart_mvp/Core/Src/speed_controller.c#L239-L246)　기존 PI는 [두 축의 기본값](../../stm32_uart_mvp/Core/Src/speed_controller.c#L224-L225)을 정한 뒤 각각 P와 I를 계산했어. 새 g179_pi는 첫 두 구간의 기본값만 높이고, 속력 오차에 따른 보정은 첫 구간부터 적용해.
+
+```c
+    int32_t next_integral[2];
+    for (unsigned i = 0; i < 2; ++i) {
+        int64_t error_cps = ((int64_t)(i ? right_goal_cps : goal_cps) - measured_cps[i]) * direction;
+        int64_t base_plus_p = ((i ? right_base : base) + error_cps * speed_kp_milli(ctl->mode)) * 1000;
+        /* Check the actual side target before I can mask a nonpositive P. */
+        if (base_plus_p < SCALE / 2) return reset_speed_control(ctl, SPEED_LOOP_NONPOSITIVE);
+        int64_t integral = ctl->integral[i];
+        int64_t candidate_i = integral + KI_MILLI * error_cps * elapsed_ms;
+```
+
+비교용 발췌 · [air48.inc 177~196행](../../stm32_uart_mvp/Core/Src/air48.inc#L177-L196)　기존 공중 정지 판정은 한 축의 이전 카운트와 되돌림 시각을 보관했어. 새 g179_settling은 오른쪽 후진까지 진행 방향을 맞춘 뒤 축마다 감소량을 따로 검사해.
+
+```c
+    if (air48.phase != A48_COAST || air48.offered) {
+        if (cps < 0 || count < air48.prev) return "reverse";
+    } else {
+        /* Both PWM values were verified zero above. A single settling
+         * excursion may delay REST, never start or prolong powered motion. */
+        const uint32_t age = now - air48.off;
+        if (count < air48.prev) {
+            const uint32_t before = air48.last_sample - air48.off;
+            const uint32_t after = e.sample_ms - air48.off;
+            if (!before || before >= after || after > age ||
+                age > (air48.back_ms ? 200U : 100U) ||
+                (uint64_t)air48.prev - (uint64_t)count != 1U) return "reverse";
+            if (!air48.back_ms) {
+                air48.back_ms = after;
+                air48.back_prev = air48.prev;
+                air48.back_cps = cps;
+            }
+        }
+        if (air48.back_ms && (count > air48.prev ||
+            (uint64_t)air48.back_prev - (uint64_t)count > 4U)) return "reverse";
+```
+
+**변경 판단**　7건 중 6건에서 첫 PI 보고가 없었으니 기동 확인을 독립적으로 남겨야 해. 20% 한 건은 첫 PI에서 출력이 급감했어. 처음 두 구간의 기본값만 조정하면 기존 이득과 상한을 유지한 채 급감 폭을 비교할 수 있어. 공중 시험의 정지 검사는 양쪽에 각각 적용하고 한쪽이라도 조건을 벗어나면 전체를 중단해.
+
+### 교체 코드 · 입력용
 
 **역할**　두 축의 진행량을 같은 방향으로 환산하고 출발, 속도 보정, 출력 종료 뒤 정지를 판정해.
 
@@ -299,6 +409,17 @@ static const char *g179_observe(encoder_sample_t e, uint32_t now, bool pending_i
 
 ## 6. link44_request · ZERO
 
+**기존 코드**　ARM 표본 확인 뒤 좌우에 0을 전달했어. [부호 해석](../../stm32_uart_mvp/Core/Src/motor_output.c#L195-L218)에서 0은 양쪽 모두 전진 방향으로 처리돼.
+
+```c
+        if (!s_encoder_sample.arm_valid || s_encoder_sample.arm_seq != s_encoder_arm_seq ||
+            motor_output_set_signed(0, 0) != HAL_OK) goto reject;
+```
+
+**변경 판단**　오른쪽은 우회전 시작과 함께 후진해야 해. 0을 전진으로 처리하면 첫 출력 직전에 DIR을 다시 바꾸고 대기하게 돼. [왼쪽 전진과 오른쪽 후진](../../stm32_uart_mvp/Core/Src/motor_output.c#L10-L13)은 모두 DIR이 RESET이야. 두 DIR이 RESET인 [정지 상태](../../stm32_uart_mvp/Core/Src/motor_output.c#L36-L54)를 먼저 만들면 방향 전환을 첫 PWM 쓰기에서 분리할 수 있어.
+
+### 교체 코드 · 입력용
+
 **역할**　ARM 이후 새 엔코더 표본과 무출력 상태를 확인해.
 
 **연결**　ARM 순번이 일치하면 ZERO로 전환하고 다음 START가 정지 대기를 시작해.
@@ -320,6 +441,17 @@ static const char *g179_observe(encoder_sample_t e, uint32_t now, bool pending_i
 
 ## 7. link44_request · 원점
 
+**기존 코드**　양쪽 원점을 저장하고 실제로 추적할 한쪽만 골라 직전 누계로 썼어.
+
+```c
+        dry44.right = s_encoder_sample.right_count;
+        air48.prev = air48.plan.side == 1U ? dry44.left : dry44.right;
+```
+
+**변경 판단**　좌우 원점은 재사용할 수 있어도 새 제어기의 적분값과 미적용 PWM까지 남아 있으면 첫 보정의 근거가 달라져. 선택을 수락한 시점에 두 축의 제어 이력을 함께 비워.
+
+### 교체 코드 · 입력용
+
 **역할**　선택을 수락할 때 현재 좌우 누계를 기준점으로 잡아.
 
 **연결**　s_encoder_sample의 누계와 새 제어 상태를 g179_observe가 함께 사용해.
@@ -337,6 +469,26 @@ static const char *g179_observe(encoder_sample_t e, uint32_t now, bool pending_i
 ```
 
 ## 8. link44_request · 첫 요청
+
+**기존 코드**　선택 메시지가 SEL,AS1으로 시작하는지 확인하고 공중 모터 계획으로 해석했어.
+
+```c
+        else if (len != 85U || memcmp(line, "SEL,AS1,", 8)) goto reject;
+        else if (pair41.pending) why = "pair_pending";
+        else if (!m->esp || !m->round) why = "no_pair";
+        else if (now - m->ms >= SENSOR41_WAIT) why = "expired";
+        else if (!link44_hex(line + 26, &id.session) ||
+                 !link44_hex(line + 35, &id.base)) goto reject;
+        else if (id.base <= s_last_seq) why = "sequence";
+        else {
+            memcpy(id.tag, line + 53, 14);
+            if (!link44_tag(id.tag) || !motor_bench_decode(id.tag, &air48.plan)) goto reject;
+        }
+```
+
+**변경 판단**　GD1에는 공중의 좌·우 선택과 속도 단계가 없어. 보드·세션 검사는 그대로 거치고 정해진 우회전 태그가 맞을 때만 고정 실행 시간을 사용해.
+
+### 교체 코드 · 입력용
 
 **역할**　요청이 현재 보드와 회차에 속하는지 확인해 상태 전환을 허용해.
 
@@ -367,6 +519,16 @@ static const char *g179_observe(encoder_sample_t e, uint32_t now, bool pending_i
 
 ## 9. air67_decline
 
+**기존 코드**　거절 사유를 보낼 때도 요청의 첫 여덟 바이트를 SEL,AS1과 비교했어.
+
+```c
+    if (s_tx_fault || s_tx_count || len != 85U || memcmp(line, "SEL,AS1,", 8)) return;
+```
+
+**변경 판단**　선택부만 바꾸면 정상 형식의 GD1 요청을 거절했을 때 N67 사유가 빠져. 이러면 시간 초과와 명시적 거절을 구분하기 어려워.
+
+### 교체 코드 · 입력용
+
 **역할**　첫 선택을 거절한 이유를 원래 요청에 묶어 회신해.
 
 **연결**　link44_request가 넘긴 원문과 시각을 검증하고 N67을 ESP32로 돌려줘.
@@ -380,6 +542,42 @@ static const char *g179_observe(encoder_sample_t e, uint32_t now, bool pending_i
 ```
 
 ## 10. air48_start
+
+**기존 코드**　정지 대기와 첫 KEEP을 확인한 뒤 선택한 쪽에 고정 PWM을 한 번 썼어. RUN에 들어가면 이 함수의 시작 조건을 통과하지 못했어.
+
+```c
+static void air48_start(void)
+{
+    uint32_t now = HAL_GetTick();
+    if (!dry44.active || air48.phase != A48_REST || now - air48.since < 400U) return;
+    if (dry44.index <= 4U || now - dry44.stamp >= 220U || dry44.pending ||
+        s_line_len || ring_buffer_available(&s_rx_rb)) {
+        air48_trip("first_keep");
+        return;
+    }
+    const char *why = air48_guard(&now, false);
+    if (why) { air48_trip(why); return; }
+    if (now - dry44.stamp >= 220U || ring_buffer_available(&s_rx_rb)) {
+        air48_trip("first_keep");
+        return;
+    }
+    bool left = air48.plan.side == 1U;
+    int pm = (int)air48.plan.value;
+    air48.on = now;
+    air48.phase = A48_RUN;
+    air48.baseline = air48.prev;
+    if (motor_output_set_signed(left ? pm : 0, left ? 0 : pm) != HAL_OK ||
+        ring_buffer_available(&s_rx_rb)) {
+        air48_trip("write");
+        return;
+    }
+    link44_poll(HAL_GetTick());
+}
+```
+
+**변경 판단**　PI는 주행 중에도 출력이 바뀌어. 수신이 끝나는 지점에서만 예약값을 반영해야 대기 중인 정지 요청과 오래된 속도 표본을 먼저 검사할 수 있어. 5 ms는 [누계 게시 주기](../../stm32_uart_mvp/Core/Src/main.c#L308-L331) 한 번에 해당하는 제한으로 정했어. 실제 보드의 처리 여유는 측정 전이야.
+
+### 교체 코드 · 입력용
 
 **역할**　수신 큐를 처리한 뒤 새 PWM 한 쌍을 적용하는 유일한 경로야.
 
@@ -459,6 +657,17 @@ static void air48_start(void)
 
 ## 11. air48_guard · 공중 분기 종료
 
+**기존 코드**　단측 검사에 문제가 없으면 NULL을 반환하면서 함수가 끝났어.
+
+```c
+    return NULL;
+}
+```
+
+**변경 판단**　12번에서 여는 모드 분기를 여기서 닫아야 이후의 출력 종료 시각 검사인 link44_poll을 지면과 공중이 함께 사용해. 이 위치의 수정은 12번과 한 쌍이야.
+
+### 교체 코드 · 입력용
+
 **역할**　선택한 모드의 상태가 유효한지 검사해.
 
 **연결**　두 모드가 같은 호출부에 오류 또는 NULL을 반환해.
@@ -474,6 +683,17 @@ static void air48_start(void)
 ```
 
 ## 12. air48_guard · 지면 분기
+
+**기존 코드**　공통 ARM 검사 다음에 한쪽을 고르고 [반대쪽의 누계나 속도가 변하면 중단](../../stm32_uart_mvp/Core/Src/air48.inc#L162-L172)했어.
+
+```c
+        return "encoder_arm";
+    const bool left = air48.plan.side == 1U;
+```
+
+**변경 판단**　우회전은 좌우가 함께 움직여야 하므로 기존 검사에선 정상 움직임도 오류가 돼. 공통 검사를 유지하면서 두 축의 방향, 명령과 타이머 비교값, 진행량을 각각 대조해야 해.
+
+### 교체 코드 · 입력용
 
 **역할**　센서, 시간, 출력과 엔코더를 검증해 오류 이유를 돌려줘.
 
@@ -499,6 +719,36 @@ static void air48_start(void)
 ```
 
 ## 13. air48_log
+
+**기존 코드**　공중 종료 기록에는 한쪽의 이전·최종 카운트, 되돌림과 ADC 관련 진단값이 담겼어.
+
+```c
+int air48_log(char *dst, unsigned size)
+{
+    if (!air48.log_pending) return 0;
+    air48.log_pending = false;
+    char prev[21], count[21], back_prev[21];
+    i64_to_decimal(air48.end_prev, prev);
+    i64_to_decimal(air48.end_count, count);
+    i64_to_decimal(air48.back_prev, back_prev);
+    return snprintf(dst, size,
+        "AIR48,base=%lu,tag=%s,phase=%u,on=%lu,off=%lu,end=%lu,reason=%s,"
+        "pub=%lu,dma=%lu,ndtr=%lu,sync=%lu,"
+        "valid=%u,sample=%lu,prev=%s,count=%s,cps=%ld,back=%lu,bprev=%s,bcps=%ld\r\n",
+        (unsigned long)dry44.id.base, dry44.id.tag, air48.end_phase,
+        (unsigned long)air48.on, (unsigned long)air48.off,
+        (unsigned long)air48.end_ms, air48.reason,
+        (unsigned long)air48.end_adc.published, (unsigned long)air48.end_adc.completed,
+        (unsigned long)air48.end_adc.remaining, (unsigned long)air48.syncs,
+        (unsigned)air48.end_valid, (unsigned long)air48.end_sample,
+        prev, count, (long)air48.end_cps, (unsigned long)air48.back_ms,
+        back_prev, (long)air48.back_cps);
+}
+```
+
+**변경 판단**　지면에서 먼저 구분할 것은 PI에 도달했는지와 도달한 뒤 양쪽 출력이 어떻게 달라졌는지야. 새 요약에 첫 적용 시각과 두 값을 넣어. 기존 공중 로그의 세부 DMA 정보는 지면 요약에 들어가지 않으므로 이 한 줄만으로 입력 오류의 세부 원인까지 알 수는 없어.
+
+### 교체 코드 · 입력용
 
 **역할**　종료 원인과 마지막 제어 상태를 USB에 한 번 남겨.
 
@@ -544,6 +794,16 @@ int air48_log(char *dst, unsigned size)
 
 ## 14. air48 상태 선언과 포함 위치
 
+**기존 코드**　공통 시험 상태인 air48 구조체 선언이 여기에서 끝났어.
+
+```c
+} air48;
+```
+
+**변경 판단**　새 관찰 함수는 이 구조체와 UART 파일의 내부 변수들을 읽어. 선언 뒤, 호출부 앞에 포함하면 새 전역 인터페이스를 열거나 같은 상태를 두 벌로 둘 필요가 없어.
+
+### 교체 코드 · 입력용
+
 **역할**　현재 시험 단계와 정지 판정 시각을 한 번만 보관해.
 
 **연결**　공통 상태 선언 직후에 포함해야 g179_observe가 air48을 보고 뒤의 air48_guard가 함수를 호출할 수 있어.
@@ -564,6 +824,29 @@ int air48_log(char *dst, unsigned size)
 # ESP32 / bench/bench_ws_parser.inc
 
 ## 15. parse_bench_ws_message
+
+**기존 코드**　선택 메시지에서 공중 태그를 해석하거나 방향·시간·출발값을 따로 받는 기존 지면 계획을 만들었어.
+
+```c
+    if (msg.op == PV_SELECT || msg.op == PV_LINK) {
+        if (air || msg.op == PV_LINK) {
+            if (msg.op == PV_LINK && (strncmp(cursor, ",p=", 3) || !link44_tag(cursor + 3)))
+                return false;
+            motor_bench_t p;
+            if (!take_literal(&cursor,",p=") || strlen(cursor)!=MOTOR_BENCH_TAG_LEN ||
+                !motor_bench_decode(cursor,&p)) return false;
+            const int first = motor_bench_level(p,1);
+            const uint16_t level = (uint16_t)(first < 0 ? -first : first);
+            msg.plan = (dp_plan_t){.mode=DP_DOWN, .target=(dp_target_t)p.side,
+                .direction=first<0 ? -1 : 1, .low=level, .high=level, .step=1, .air=p};
+            if (!bench_plan_valid(msg.plan)) return false;
+            cursor += MOTOR_BENCH_TAG_LEN;
+        } else if (!parse_ground_selection(&cursor, &msg.plan)) return false;
+```
+
+**변경 판단**　이번 비교는 카펫 D 한 조건으로 고정했어. 정상 화면에 선택지를 숨겨도 예전 탭은 다른 계획을 보낼 수 있으므로 수신부에서도 전용 요청과 정확한 태그를 요구해.
+
+### 교체 코드 · 입력용
 
 **역할**　브라우저 프레임의 형식, 순번, 표와 시험 계획을 읽어.
 
@@ -599,6 +882,18 @@ int air48_log(char *dst, unsigned size)
 
 ## 16. parse_ground_selection · 끝
 
+**기존 코드**　기존 지면 계획 파서가 끝난 뒤 공통 웹소켓 파서가 바로 이어졌어.
+
+```c
+}
+
+static bool parse_bench_ws_message(const uint8_t *data, size_t length, pv_message_t *out)
+```
+
+**변경 판단**　17번의 조건을 공통 파서 앞에서 닫아야 GD1에서도 세션·순번과 RELEASE를 검사할 수 있어.
+
+### 교체 코드 · 입력용
+
 **역할**　이전 선택형 계획을 검사하고 성공 여부를 돌려줘.
 
 **연결**　바로 다음 parse_bench_ws_message는 모든 모드에 필요해.
@@ -615,6 +910,17 @@ static bool parse_bench_ws_message(const uint8_t *data, size_t length, pv_messag
 ```
 
 ## 17. parse_ground_selection · 시작
+
+**기존 코드**　가변형 지면 계획을 읽는 함수가 항상 정의돼 있었어.
+
+```c
+static bool parse_ground_selection(const char **cursor, dp_plan_t *plan)
+{
+```
+
+**변경 판단**　GD1은 고정 태그만 허용해서 이 함수를 부르지 않아. 새 모드에서 불필요한 파서를 제외하면 사용하지 않는 정적 함수 경고도 피할 수 있어.
+
+### 교체 코드 · 입력용
 
 **역할**　이전 지면 시험의 목표와 출발값을 읽어 계획을 만들어.
 
@@ -635,6 +941,28 @@ static bool parse_ground_selection(const char **cursor, dp_plan_t *plan)
 # ESP32 / bench/link44.inc
 
 ## 18. link44_step_locked
+
+**기존 코드**　공중에서만 ARM 표본을 확인하고, 정지 제안을 받으면 다음 유지 주기 전에 REST를 회신했어.
+
+```c
+        (!TMR_AIR48_ENABLED || dp.phase != DP_KEEP1 || dp.witnessed) &&
+        (dp.phase != DP_KEEP1 || now - dp.sent_at >= 120U ||
+         (TMR_AIR48_ENABLED && dp.quiet && !dp.echoed))) {
+        char line[LINK44_SIZE];
+        const char *action = TMR_AIR48_ENABLED && dp.quiet && !dp.echoed ? "REST" : NULL;
+        int n = link44_format(action, line, sizeof line, &link44.id, preview_owner.echoes,
+                            dp.last_ack_tick, false);
+        dp.waiting = true;
+        dp.sent_at = now;
+        xSemaphoreGive(s_stm_lock);
+        bool sent = n > 0 && preview_write(STM_UART_PORT, line, n) == n;
+        xSemaphoreTake(s_stm_lock, portMAX_DELAY);
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　지면도 ARM이 실제 반영됐는지 확인해야 해. 정지 제안 뒤 120 ms 간격만 기다리면 회신에 쓸 시간이 줄어들어. 첫 전송 여부도 함께 남겨야 통신 중단 지점을 알 수 있어.
+
+### 교체 코드 · 입력용
 
 **역할**　보낼 단계와 시점을 정하고 잠금을 놓은 동안 요청 한 줄을 전송해.
 
@@ -661,6 +989,24 @@ static bool parse_ground_selection(const char **cursor, dp_plan_t *plan)
 ```
 
 ## 19. link44_tel_locked · 누계
+
+**기존 코드**　PWM이 사라지면 선택한 궤도 하나의 최고 누계만 보관했어.
+
+```c
+#if TMR_AIR48_ENABLED
+    if (t->left_pwm || t->right_pwm) {
+        dp.air_motion = true;
+    } else if (dp.air_motion) {
+        int64_t count = link44.id.tag[3] == 'L' ? t->left_count : t->right_count;
+        if (!link44.coasting || count > link44.peak) link44.peak = count;
+        link44.coasting = true;
+    }
+#endif
+```
+
+**변경 판단**　오른쪽은 후진할수록 원래 카운트가 줄어들어. 각 축을 진행 방향으로 환산한 뒤 따로 최고점을 남겨야 한쪽의 되돌림을 놓치지 않아. PI 진입 이후에 출발 출력이 다시 나타나는 경우도 구분해.
+
+### 교체 코드 · 입력용
 
 **역할**　검증을 통과한 TEL에서 다음 대조에 필요한 운동 이력을 저장해.
 
@@ -699,6 +1045,16 @@ static bool parse_ground_selection(const char **cursor, dp_plan_t *plan)
 
 ## 20. link44_tel_locked · 정지
 
+**기존 코드**　공중일 때만 정지 단계의 TEL을 별도 판정 함수로 보내고 ARM 표본 관측 여부를 남겼어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　구동을 끝내면 전압 조건이나 ARM 상태가 바뀔 수 있어. 이때는 구동 유지 검사를 계속하기보다 정지 전용 기준으로 후속 표본을 검사해야 해.
+
+### 교체 코드 · 입력용
+
 **역할**　들어온 텔레메트리를 현재 단계에 맞게 처리해.
 
 **연결**　정지 단계의 TEL을 air48_stopped_locked로 전달해.
@@ -713,6 +1069,16 @@ static bool parse_ground_selection(const char **cursor, dp_plan_t *plan)
 
 ## 21. air48_stopped_locked
 
+**기존 코드**　DISARM 회신 이후 정지한 표본 두 개를 대조하는 함수가 공중 빌드에서만 정의됐어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　양쪽 PWM이 0이어도 궤도가 아직 돌 수 있어. 20번의 호출부와 같은 조건으로 이 함수를 포함해 양측의 속도와 누계를 다시 확인해.
+
+### 교체 코드 · 입력용
+
 **역할**　DISARM 수신 확인 뒤 정지 표본 두 개를 대조해.
 
 **연결**　link44_tel_locked가 보낸 표본으로 정지 증거 단계를 갱신해.
@@ -726,6 +1092,33 @@ static bool parse_ground_selection(const char **cursor, dp_plan_t *plan)
 ```
 
 ## 22. link44_reply_locked · 순서
+
+**기존 코드**　공중에서만 REST·DONE을 일반 회신과 구분하고 첫 선택 시각과 ARM·START 진행을 기록했어.
+
+```c
+#if TMR_AIR48_ENABLED
+         !rest && !done &&
+#endif
+         !link44_match(line, len, &link44.id, preview_owner.echoes, tick, true))) {
+        cancel_bench_trial("link_reply");
+        return;
+    }
+#if TMR_AIR48_ENABLED
+    if (dp.phase == DP_SELECT) {
+        sel67.check = (int)(tick - dp.last_ack_tick);
+        memcpy(sel67.why, "accepted", sizeof "accepted");
+    }
+#endif
+    dp.last_ack_tick = tick;
+    dp.waiting = false;
+    if (dp.phase == DP_KEEP1) ++dp.keeps;
+    else dp.phase = (dp_phase_t)(dp.phase + 1);
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　구동 시간이 끝났다는 사실만으로 정지를 확정할 수 없어. 정지 교환의 순서와 실행 시간을 확인한 뒤 별도 DISARM 절차로 넘어가야 해.
+
+### 교체 코드 · 입력용
 
 **역할**　회신 원문과 순번, 시각을 확인하고 다음 요청 단계를 결정해.
 
@@ -758,6 +1151,16 @@ static bool parse_ground_selection(const char **cursor, dp_plan_t *plan)
 
 ## 23. link44_reply_locked · 거절
 
+**기존 코드**　선택 거절 메시지인 N67을 해석하는 분기가 공중에서만 열렸어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　STM32가 보낸 거절을 현재 요청과 대조해야 시작 전에 거절된 시험과 회전 도중 멎은 시험을 구분할 수 있어. STM32의 9번과 함께 바꿔.
+
+### 교체 코드 · 입력용
+
 **역할**　선택 거절과 정상 응답을 구분하고 회신 순서를 확인해.
 
 **연결**　UART가 보낸 줄과 현재 시험 정보를 비교해 취소 이유 또는 다음 상태를 남겨.
@@ -771,6 +1174,16 @@ static bool parse_ground_selection(const char **cursor, dp_plan_t *plan)
 ```
 
 ## 24. link44_check_locked
+
+**기존 코드**　전체 회신 횟수와 START 이후 유지 시간의 상한을 공중에서만 적용했어.
+
+```c
+    if (TMR_AIR48_ENABLED && (preview_owner.echoes >= LINK44_COUNT ||
+```
+
+**변경 판단**　짧은 응답은 계속 오더라도 종료 단계에 도달하지 못할 수 있어. 지면도 별도의 전체 기한으로 묶어. 이 기한은 모터의 5초 출력 제한을 늘리지 않아.
+
+### 교체 코드 · 입력용
 
 **역할**　통신 기한과 세션 유효성을 반복 확인해.
 
@@ -786,6 +1199,16 @@ static bool parse_ground_selection(const char **cursor, dp_plan_t *plan)
 
 ## 25. link44_begin_locked · 시각
 
+**기존 코드**　공중 요청에서만 페어링 제안이 들어온 뒤 선택을 수락하기까지의 경과 시간을 기록했어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　사용자 입력 때 남은 시간과 실제 UART 전송 때 남은 시간을 비교하려면 두 시점이 모두 필요해. 69번의 송신 시각과 함께 읽어.
+
+### 교체 코드 · 입력용
+
 **역할**　시작 시각과 선택 요청 당시 조건을 보존해.
 
 **연결**　브라우저 요청 시각과 직전 회신으로 sel67을 만들어 종료 JSON에 넘겨.
@@ -799,6 +1222,19 @@ static bool parse_ground_selection(const char **cursor, dp_plan_t *plan)
 ```
 
 ## 26. link44_begin_locked · 상태
+
+**기존 코드**　시작 시 감속 여부와 한 축의 최고 누계만 초기화했어.
+
+```c
+#if TMR_AIR48_ENABLED
+    link44.coasting = false;
+    link44.peak = 0;
+#endif
+```
+
+**변경 판단**　지난 진행량이나 PI 진입 표시가 남으면 정상 출발도 후퇴 또는 재출발로 판단할 수 있어. 양쪽 원점이 정해질 때 새 상태도 초기화해.
+
+### 교체 코드 · 입력용
 
 **역할**　시험 한 건의 소유권과 기준점을 정해.
 
@@ -822,6 +1258,16 @@ static bool parse_ground_selection(const char **cursor, dp_plan_t *plan)
 
 ## 27. link44_valid_locked
 
+**기존 코드**　공중 이외의 모드에서는 좌우 누계가 처음과 같아야만 유효했어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　정지 통신 검사 기준으로는 지면에서 첫 카운트가 들어오는 순간 실패해. 구동 중에는 방향·속도·한도를 모두 검사하는 함수로 넘겨.
+
+### 교체 코드 · 입력용
+
 **역할**　현재 보드, 세션, 태그와 수신 상태를 함께 검증해.
 
 **연결**　link44_check_locked와 link44_tel_locked가 호출해 승인 여부를 받아.
@@ -835,6 +1281,17 @@ static bool parse_ground_selection(const char **cursor, dp_plan_t *plan)
 ```
 
 ## 28. air48_telemetry_locked · 공중 분기 종료
+
+**기존 코드**　단측 감속 중에 짧은 역방향 속도를 허용하는 식이 함수의 마지막이었어.
+
+```c
+    return cps >= 0 || (dp.phase == DP_KEEP1 && elapsed < 5900U && cps >= -40);
+}
+```
+
+**변경 판단**　우회전에서 오른쪽의 음수 속도는 구동 중에도 정상이야. 단측 전진 기준이 지면 판정에 섞이지 않도록 29번의 분기를 여기서 닫아.
+
+### 교체 코드 · 입력용
 
 **역할**　수신한 TEL의 운동 상태를 대조해.
 
@@ -851,6 +1308,21 @@ static bool parse_ground_selection(const char **cursor, dp_plan_t *plan)
 ```
 
 ## 29. air48_telemetry_locked · 지면 분기
+
+**기존 코드**　공중은 [한쪽만 90‰이고 반대쪽은 정지](../../esp32_wifi_link/main/bench/link44.inc#L20-L32)했는지 검사했어.
+
+```c
+#if TMR_AIR48_ENABLED
+/* Observe only a powered-to-zero transition in the selected AS1 run.
+ * The STM32 checks each individual count. The ESP32 sees 100 ms TEL. */
+static bool air48_telemetry_locked(const stm_telemetry_t *t)
+{
+    const bool left = link44.id.tag[3] == 'L';
+```
+
+**변경 판단**　지면의 정상 출발은 +120 / −120‰이고 이후 보정값도 서로 달라질 수 있어. 출발·보정·감속 순서와 두 부호를 검사해야 정상 회전과 잘못된 재출력을 구분해. ESP32는 약 100 ms마다 보고를 받으므로 짧은 변화는 STM32가 확인해.
+
+### 교체 코드 · 입력용
 
 **역할**　보고된 방향, PWM, 속도와 시간 순서가 선택한 시험과 맞는지 검사해.
 
@@ -905,6 +1377,19 @@ static bool air48_telemetry_locked(const stm_telemetry_t *t)
 
 ## 30. link44 상태
 
+**기존 코드**　감속 중인지와 한 궤도의 최고 누계를 저장했어.
+
+```c
+#if TMR_AIR48_ENABLED
+    bool coasting;
+    int64_t peak;
+#endif
+```
+
+**변경 판단**　지면은 한쪽만 멎거나 한쪽만 되돌아갈 수 있어. 축별 최고 진행량 두 개와 공통 PI 진입 여부를 보관해야 19번과 29번의 대조가 가능해.
+
+### 교체 코드 · 입력용
+
 **역할**　시험 식별자와 텔레메트리 대조 기준을 보관해.
 
 **연결**　link44_begin_locked가 초기화하고 link44_tel_locked가 갱신해.
@@ -931,6 +1416,20 @@ static bool air48_telemetry_locked(const stm_telemetry_t *t)
 
 ## 31. pv_snapshot · 시작 기록
 
+**기존 코드**　공중 모드에서만 잠금을 잡은 동안 sel67을 복사하고, 잠금을 푼 뒤 복사본을 JSON에 넣었어.
+
+```c
+#if TMR_AIR48_ENABLED
+    const sel67_t d = sel67;
+#endif
+    xSemaphoreGive(s_stm_lock);
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　지면에서도 선택 접수와 UART 송신 사이의 지연을 추적해야 해. 두 조건을 같이 바꿔야 일관된 한 시점의 값으로 기록하고 문자열을 만드는 동안에는 다른 처리를 막지 않아.
+
+### 교체 코드 · 입력용
+
 **역할**　종료 기록을 읽을 때 같은 시점의 진단과 정지 증거를 묶어.
 
 **연결**　잠금 안에서 sel67을 복사하고 잠금 해제 뒤 요청자 JSON에 붙여.
@@ -948,6 +1447,17 @@ static bool air48_telemetry_locked(const stm_telemetry_t *t)
 ```
 
 ## 32. pv_snapshot · 화면 식별
+
+**기존 코드**　pv_state에 소유자, 선택 번호, 승인 번호와 대상은 담았지만 지면 시험을 뜻하는 표식은 없었어.
+
+```c
+        ",\"owner\":%" PRIu32 ",\"sel\":%" PRIu32 ",\"ticket\":%" PRIu32
+        ",\"target\":%u,\"phase\":\"%s\",\"proposed\":%d,\"index\":%u,\"level\":%d,\"miss\":\"%08" PRIx32 "%08" PRIx32 "\",\"sides\":%u,\"reason\":\"%s\",\"fresh\":%s,"
+```
+
+**변경 판단**　공중과 지면 모두 drive가 참일 수 있어. 지면 상태에만 gd1을 붙여야 38번에서 현재 탭에 맞는 상태인지 구분할 수 있어.
+
+### 교체 코드 · 입력용
 
 **역할**　현재 웹 세션과 시험 상태를 JSON으로 직렬화해.
 
@@ -967,6 +1477,16 @@ static bool air48_telemetry_locked(const stm_telemetry_t *t)
 
 ## 33. pv_snapshot · 종료
 
+**기존 코드**　완료 판정에 공중은 dp.calculated를, 그 외에는 회신 45회 충족 여부를 썼어.
+
+```c
+                (!pv_public.reason && (TMR_AIR48_ENABLED ? dp.calculated : preview_owner.echoes == LINK44_COUNT) ?
+```
+
+**변경 판단**　회신 횟수만으로는 양쪽 궤도가 정지했는지 알 수 없어. 지면도 DONE을 확인하고 별도 정지 절차까지 마쳐야 완료를 표시하도록 구동 경로를 공유해.
+
+### 교체 코드 · 입력용
+
 **역할**　브라우저로 보낼 현재 진행과 종료 상태를 확정해.
 
 **연결**　시험 상태와 계산 완료 여부를 읽고 LINK_OK 또는 중단 상태를 반환해.
@@ -980,6 +1500,18 @@ static bool air48_telemetry_locked(const stm_telemetry_t *t)
 ```
 
 ## 34. SEL67_LIMIT · sel67_t
+
+**기존 코드**　공중 선택에서만 제안의 유효 시간 중 40 ms를 남겨 두고 선택 이력을 선언했어.
+
+```c
+enum { SEL67_LIMIT = SENSOR41_WAIT - (TMR_AIR48_ENABLED ? 40 : 0) };
+_Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　화면에서 제때 수락해도 UART로 보내기 직전에 기한을 넘길 수 있어. 기존 40 ms 여유와 이력을 그대로 써서 25번의 접수와 69번의 송신을 같은 기준으로 검사해.
+
+### 교체 코드 · 입력용
 
 **역할**　선택 승인 번호의 사용 가능 시간과 시작 기록 형식을 정해.
 
@@ -1001,6 +1533,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 
 ## 35. PAGE · save.onclick
 
+**기존 코드**　저장하는 파일명이 항상 TMR_C48_로 시작했어.
+
+```c
+    "  a.download='TMR_C48_'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);\n"
+```
+
+**변경 판단**　공중과 지면은 목표와 정상 출력의 부호가 달라. 파일을 고를 때부터 구분할 수 있게 지면에만 별도 접두어를 붙여. 파일 안의 시험 조건은 39번에서 확인해.
+
+### 교체 코드 · 입력용
+
 **역할**　브라우저가 가지고 있는 한 시험의 이력을 JSON 파일로 저장해.
 
 **연결**　종료한 record를 직렬화해 다운로드 링크에 연결해.
@@ -1018,6 +1560,18 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 ```
 
 ## 36. PAGE · ws.onmessage · 유지
+
+**기존 코드**　화면은 W 유지를 요청하고 승인 번호가 들어오면 AS1_HOLD를 보냈어.
+
+```c
+    "  result.textContent=(epoch.side==='L'?'왼쪽':'오른쪽')+' 전진 시험 · W 유지';\n"
+    "  get('detail').textContent='STM32 회신 '+x.echoes+'건';\n"
+    "  if(!awaiting&&held&&positive(x.k44)&&now()-sentAt>=75)send('AS1_HOLD',',k='+x.k44+',sel=1');\n"
+```
+
+**변경 판단**　시작만 지면 명령으로 바꾸면 유지 단계에서 상대가 공중 명령을 받게 돼. 화면의 키 안내와 유지 명령을 함께 바꾸고 회신 대기와 전송 간격은 그대로 둬.
+
+### 교체 코드 · 입력용
 
 **역할**　유효한 상태와 새 승인 번호가 도착하면 유지 메시지를 한 번 보내.
 
@@ -1043,6 +1597,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 
 ## 37. PAGE · ws.onmessage · 대상
 
+**기존 코드**　선택한 쪽에 따라 회신의 target이 왼쪽 1 또는 오른쪽 2인지 확인했어.
+
+```c
+    "      x.target!==(epoch.side==='L'?1:2)||!Number.isInteger(x.echoes)||x.echoes<0||x.echoes>96)return lost();\n"
+```
+
+**변경 판단**　지면 우회전은 [두 축을 뜻하는 DP_BOTH](../../esp32_wifi_link/main/bench/bench_plan.h#L17-L17)를 사용해. 기존 식은 D도 오른쪽 단측으로 해석해 정상 회신인 0을 거절해. 대상만 바꾸고 회신 수 검사는 유지해.
+
+### 교체 코드 · 입력용
+
 **역할**　현재 세션과 목표를 매 상태마다 대조해.
 
 **연결**　선택 회신의 target과 echoes가 맞을 때만 기록과 정지 검사로 넘어가.
@@ -1061,6 +1625,17 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 
 ## 38. PAGE · ws.onmessage · 유형
 
+**기존 코드**　완료 전 pv_state와 pv_ack는 모두 종류를 확인한 뒤 수신 시각을 갱신했어.
+
+```c
+    "  if(done||!['pv_state','pv_ack'].includes(x.kind))return;\n"
+    "  tick();\n"
+```
+
+**변경 판단**　32번에서 지면 표식을 붙이는 메시지는 pv_state야. 그 상태를 확인하기 전에 수신 시각을 갱신하면 잘못된 화면의 연결도 유효해 보일 수 있어. 공통 ACK에는 이 표식을 요구하지 않아.
+
+### 교체 코드 · 입력용
+
 **역할**　수신한 웹소켓 상태를 현재 화면에 반영해.
 
 **연결**　pv_snapshot의 식별자를 검사한 뒤에만 화면의 보드 상태를 갱신해.
@@ -1078,6 +1653,36 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 ```
 
 ## 39. PAGE · start · arm.onclick · keydown · keyup
+
+**기존 코드**　공중 시험은 새 W 입력에서 시작해 W를 놓으면 취소했고 단측 시험 조건을 JSON에 남겼어.
+
+```c
+    "  record={schema:48,utc:new Date().toISOString(),...epoch,events:[]};\n"
+    "  result.textContent='시험 요청 전송';\n"
+    "  send('AS1_W',',k='+view.k44+',p='+tags[epoch.side]);\n"
+    "}\n"
+    "arm.onclick=()=>{\n"
+    "  if(arm.disabled||!air.checked||!tags[side.value]||pressed||!ready())return;\n"
+    "  epoch={boot:view.boot,session:view.session,side:side.value};\n"
+    "  air.disabled=side.disabled=arm.disabled=true;stop.disabled=false;prepared=now()+5000;\n"
+    "  result.textContent=(epoch.side==='L'?'왼쪽':'오른쪽')+' 선택 · W 입력 대기';\n"
+    "};\n"
+    "stop.onclick=()=>cancel('button');air.onchange=side.onchange=draw;\n"
+    "window.addEventListener('keydown',e=>{\n"
+    "  if(e.code==='Space'){e.preventDefault();cancel('space');return}\n"
+    "  if(!e.isTrusted||e.code!=='KeyW'||e.repeat||pressed)return;\n"
+    "  pressed=true;\n"
+    "  if(e.ctrlKey||e.altKey||e.shiftKey||e.metaKey||document.hidden||\n"
+    "     !document.hasFocus()||!prepared||now()>=prepared||!ready()||live||done)return draw();\n"
+    "  held=true;start();\n"
+    "});\n"
+    "window.addEventListener('keyup',e=>{\n"
+    "  if(e.code==='KeyW'){pressed=false;cancel('keyup');draw()}\n"
+```
+
+**변경 판단**　사용자가 누르는 키, 시작 요청, 취소할 키가 모두 같은 동작을 가리켜야 해. D로 세 곳을 맞추고 JSON에 출발값과 PI 목표를 구분해 남겨. 누른 채 준비하거나 자동 반복으로 다시 시작하는 동작은 계속 거부해.
+
+### 교체 코드 · 입력용
 
 **역할**　준비와 새 키 입력을 구분하고 사용자가 유지하는 동안 한 번만 시작해.
 
@@ -1133,6 +1738,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 
 ## 40. PAGE · tags
 
+**기존 코드**　L과 R을 각각 왼쪽·오른쪽 단측 태그에 연결했어.
+
+```c
+    "const tags={L:'MXULF090050143',R:'MXURF090050167'};\n"
+```
+
+**변경 판단**　한쪽 전진과 두 축 우회전은 다른 명령이야. D 하나를 3번에서 허용한 고정 태그와 일치시키면 화면과 수신부가 서로 다른 계획을 선택할 여지가 줄어들어.
+
+### 교체 코드 · 입력용
+
 **역할**　허용하는 키와 시험 태그를 정해.
 
 **연결**　방향 선택을 draw와 start가 태그로 변환해.
@@ -1150,6 +1765,26 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 ```
 
 ## 41. PAGE · header와 입력
+
+**기존 코드**　공중 고정을 확인하고 전진시킬 궤도 하나를 선택하는 화면이었어.
+
+```c
+    "<header>TRACKED MOBILE ROBOT　 /　 C-48　 /　 AS1</header>\n"
+    "<h1>공중 단측 전진</h1>\n"
+#include "k1_panel.inc"
+    "<article>\n"
+    "<div class=\"row\"><strong>고정 듀티 9% · 전진 5초</strong><small>한 번 기동할 때 한쪽만 시험</small></div>\n"
+    "<label><input type=\"checkbox\" id=\"air\" autocomplete=\"off\"> 차체를 고정했고 두 궤도 주변이 비어 있습니다.</label>\n"
+    "<div class=\"row\">\n"
+    "<select id=\"side\" aria-label=\"시험할 궤도\" autocomplete=\"off\"><option value=\"\">궤도 선택</option><option value=\"L\">왼쪽만</option><option value=\"R\">오른쪽만</option></select>\n"
+    "<button id=\"arm\" disabled>준비</button>\n"
+    "</div>\n"
+    "<p>준비 후 W를 새로 눌러 유지하세요. 키를 놓거나 창을 벗어나면 중단을 요청합니다.</p>\n"
+```
+
+**변경 판단**　지면에서는 양쪽이 반대 방향으로 움직여. 준비하기 전에 바닥 조건과 두 방향, 출발 12%와 보정 상한 10%의 차이를 볼 수 있어야 해. 체크는 사용자의 확인만 기록하며 실제 바닥을 감지하지 않아.
+
+### 교체 코드 · 입력용
 
 **역할**　현재 방향과 출력 한도를 보여 주고 사용자의 확인을 받아.
 
@@ -1199,6 +1834,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 
 ## 42. PAGE · title
 
+**기존 코드**　브라우저 탭 제목이 공중 단측 시험으로 고정돼 있었어.
+
+```c
+    "<title>C-48 · 공중 단측 전진</title>\n"
+```
+
+**변경 판단**　같은 주소에서 빌드에 따라 동작이 달라져. 탭을 전환할 때도 지면 시험을 식별할 수 있게 해. 실제 수신 데이터는 38번에서 다시 확인해.
+
+### 교체 코드 · 입력용
+
 **역할**　브라우저 탭에 시험 종류를 표시해.
 
 **연결**　ESP32의 HTTP 응답을 읽은 브라우저가 탭 이름을 보여 줘.
@@ -1221,6 +1866,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 
 ## 43. k1Panel.update · 문구
 
+**기존 코드**　대조 결과 문구는 공중 시험과 센서 전용 상태만 구분했어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　전압 대조가 같아도 준비 뒤 실행되는 동작은 달라. 지면에서 확인된 모드를 우회전으로 명시하고, 준비 가능 여부는 별도 검사에 맡겨.
+
+### 교체 코드 · 입력용
+
 **역할**　보드 대조와 데이터 신선도 결과를 표시해.
 
 **연결**　대조 상태와 표시 이름을 읽어 link.textContent를 갱신해.
@@ -1237,6 +1892,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 
 ## 44. k1Panel.update · 모드
 
+**기존 코드**　공중 빌드에서는 AIR048과 구동 플래그를 확인하고 나머지는 센서 모드로 대조했어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　지면의 두 보드가 모두 GND179로 합의했는지 표시해야 해. 이름과 구동 플래그를 함께 대조하면 센서 전용 응답이나 공중 시험 응답을 지면과 일치한다고 표시하지 않아.
+
+### 교체 코드 · 입력용
+
 **역할**　수신한 보드 대조 상태가 이 화면과 맞는지 확인해.
 
 **연결**　ESP32 상태의 mode와 drive를 읽어 보드 표시를 정해.
@@ -1252,6 +1917,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 ```
 
 ## 45. K1 패널 제목
+
+**기존 코드**　전압 패널 자체의 제목은 공중 C-48 또는 센서 C-41 중 하나였어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　탭 제목이 가려진 상태에서도 전압을 보고 있는 시험을 구분할 수 있게 해. 이 제목은 빌드에서 정해지고 현재 통신 상태는 44번에서 따로 판단해.
+
+### 교체 코드 · 입력용
 
 **역할**　전단·후단 전압을 읽기 전용으로 표시해.
 
@@ -1279,6 +1954,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 
 ## 46. k1_service_poll
 
+**기존 코드**　두 전류·두 온도 입력의 평균이 ADC 양 끝에 붙었는지 매 블록 검사하는 코드는 공중에서만 실행됐어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　온도 보고는 1초 간격이라 그 보고만 기다리면 입력 이상을 늦게 발견할 수 있어. 지면에서도 100 ms 블록마다 네 입력의 범위를 확인해. 이 검사는 실제 과전류·과열 차단 기능을 제공하지 않아.
+
+### 교체 코드 · 입력용
+
 **역할**　완료한 DMA 반쪽을 처리하고 전압·전류·온도를 게시해.
 
 **연결**　ADC 합계 검사 결과를 구동 직전 검사에 넘겨.
@@ -1293,6 +1978,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 
 ## 47. k1_stop_sampling
 
+**기존 코드**　ADC 수집이 중단될 때 구동 시험을 즉시 취소하는 호출은 공중에만 있었어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　수집이 멎으면 새 전압과 센서 표본이 오지 않아. 다음 표본을 기다리지 않고 오류를 발견한 곳에서 지면 구동도 중단해야 해.
+
+### 교체 코드 · 입력용
+
 **역할**　ADC 실패를 기록하고 샘플링을 중단해.
 
 **연결**　ADC 오류를 air48_trip에 즉시 넘겨.
@@ -1306,6 +2001,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 ```
 
 ## 48. air48_channels_ok
+
+**기존 코드**　채널 검사 결과를 담는 air48_channels_ok를 공중 빌드에만 선언했어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　46번이 값을 쓰고 54번이 읽어. 두 곳이 지면에서도 같은 결과를 보려면 저장 공간도 같은 조건에서 선언해야 해.
+
+### 교체 코드 · 입력용
 
 **역할**　직전 전류·온도 채널의 유효 여부를 보관해.
 
@@ -1325,6 +2030,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 
 ## 49. main · 수신 이후
 
+**기존 코드**　공중이 아닌 K1 구성은 UART 처리와 센서 처리 뒤에 k1_service_poll을 호출했어.
+
+```c
+#if TMR_K1_RUNTIME_ENABLED && !TMR_AIR48_ENABLED
+```
+
+**변경 판단**　50번에서 지면의 정기 갱신을 수신 앞으로 옮겨. 이 자리는 기존 센서용 호출만 남겨야 같은 루프에서 정기 갱신을 두 번 예약하지 않아. DMA 완료 시 추가 확인은 54번에서 맡아.
+
+### 교체 코드 · 입력용
+
 **역할**　일반 모드에서 K1 샘플을 갱신해.
 
 **연결**　UART와 자이로 처리 뒤 센서 전용일 때 k1_service_poll을 불러.
@@ -1338,6 +2053,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 ```
 
 ## 50. main · 수신 직전
+
+**기존 코드**　UART 처리 전에 중단 조건과 K1을 확인하고 최근 자이로 시각을 저장하는 순서는 공중에만 적용됐어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　명령을 받아 출력을 결정한 뒤에 새 전압을 확인하면 한 번 전의 표본을 쓸 수 있어. 지면도 우선 중단 검사와 센서 갱신을 거친 다음 수신 처리를 시작해.
+
+### 교체 코드 · 입력용
 
 **역할**　주 루프에서 긴급 정지와 입력 갱신을 먼저 처리해.
 
@@ -1353,6 +2078,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 
 ## 51. main · 초기화
 
+**기존 코드**　센서 통신을 쓰고 공중 옵션이 꺼져 있으면 출력을 0으로 두고 TIM4 모터 초기화를 건너뛰었어.
+
+```c
+#if TMR_SENSOR_LINK_BENCH_ENABLED && !TMR_AIR48_ENABLED
+```
+
+**변경 판단**　지면도 센서 통신을 사용해서 기존 조건으로는 PWM 초기화를 건너뛰어. 명시적으로 선택된 두 구동 모드만 초기화 경로를 사용하고 기본 SENSOR는 계속 출력을 차단해.
+
+### 교체 코드 · 입력용
+
 **역할**　빌드에 맞게 모터 출력 주변장치를 초기화해.
 
 **연결**　전원 투입 시 선택된 모드를 보고 정지 전용 경로 또는 PWM 초기화 경로로 들어가.
@@ -1366,6 +2101,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 ```
 
 ## 52. link_diagnostics_process · 이벤트
+
+**기존 코드**　진단 송신 순서 중 air48_log를 읽어 내는 부분은 공중에만 포함됐어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　13번에서 지면 종료 기록을 만들어도 이 호출이 빠지면 USB로 나가지 않아. 기존 송신 순서를 이용해 첫 PI와 중단 사유를 PC까지 전달해.
+
+### 교체 코드 · 입력용
 
 **역할**　USB 기록 중 종료 원인을 한 번 전달해.
 
@@ -1381,6 +2126,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 
 ## 53. link_diagnostics_process · 버퍼
 
+**기존 코드**　구동용 진단 버퍼는 공중에서 352바이트, 나머지는 256바이트였어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　지면도 구동 기록과 기존 진단 줄을 같은 버퍼로 보내. 이미 쓰는 구동용 크기를 공유하는 선택이야. 256바이트에서 실제 잘림이 발생했다는 근거는 없어.
+
+### 교체 코드 · 입력용
+
 **역할**　USB로 진단 줄을 순서대로 전송해.
 
 **연결**　air48_log가 채울 버퍼를 확보하고 USB 송신부가 읽어.
@@ -1394,6 +2149,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 ```
 
 ## 54. air48_adc_snapshot · air48_capture
+
+**기존 코드**　DMA 완료 순번과 읽을 수 있는 반쪽, ADC 오류와 자이로 시각을 대조하는 함수는 공중에만 있었어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　일반 갱신과 출력 판단 사이에 DMA가 완료될 수 있어. 새 블록 하나는 즉시 반영하고 누락·표본 불일치 또는 자이로 경과 300 ms 이상이면 지면에서도 중단해야 해.
+
+### 교체 코드 · 입력용
 
 **역할**　현재 ADC 진행과 자이로 상태를 확인해.
 
@@ -1409,6 +2174,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 
 ## 55. encoder_sample_and_publish
 
+**기존 코드**　좌우 엔코더 시각을 구동 검사에 전달하는 호출은 공중에만 있었어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　누계는 약 5 ms마다, 속도는 약 100 ms마다 바뀌어. 좌우 표본의 시각이 어긋나면 같은 구간의 속력 차이로 볼 수 없어서 PI에 쓰기 전에 두 시각을 대조해.
+
+### 교체 코드 · 입력용
+
 **역할**　두 축의 누계와 최근 속도를 게시해.
 
 **연결**　TIM3과 TIM5의 시각을 air48_encoder_time으로 넘겨.
@@ -1422,6 +2197,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 ```
 
 ## 56. main · C-88 설정
+
+**기존 코드**　C-88 원시 기록 구성 검사에서 공중 구동 조합을 직접 금지했어.
+
+```c
+    !TMR_ADC_QUALITY_ENABLED || TMR_AIR48_ENABLED || !TMR_K1_RUNTIME_ENABLED || \
+```
+
+**변경 판단**　C-88은 구동을 차단한 상태에서만 확인한 진단이야. 57번의 품질 설정 검사와 별개로 이 구성의 제약도 지면까지 명시해. 두 줄에 걸친 조건이므로 바깥 줄과의 연결은 유지해.
+
+### 교체 코드 · 입력용
 
 **역할**　원시 데이터 저장에 필요한 설정을 검사해.
 
@@ -1437,6 +2222,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 
 ## 57. main · ADC 품질 설정
 
+**기존 코드**　ADC 품질 진단과 공중 모드를 함께 켜면 빌드를 거부했어. 원시 기록도 품질 진단에 의존해.
+
+```c
+#if TMR_ADC_QUALITY_ENABLED && (TMR_AIR48_ENABLED || !TMR_K1_RUNTIME_ENABLED || !TMR_SENSOR_LINK_BENCH_ENABLED)
+```
+
+**변경 판단**　구동 중에 진단까지 돌릴 때의 처리 시간은 검증하지 않았어. 지면에서도 이 조합을 빌드 단계에서 걸러. 46번의 일반 채널 검사는 계속 필요해.
+
+### 교체 코드 · 입력용
+
 **역할**　빌드 조합이 센서 전용 조건을 지키는지 확인해.
 
 **연결**　전처리기가 ADC 품질과 구동 선택을 읽고 충돌하면 빌드를 중단해.
@@ -1450,6 +2245,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 ```
 
 ## 58. main · air48_port.h
+
+**기존 코드**　air48_port.h와 K1·센서 통신 필수 설정 검사를 공중일 때만 포함했어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　지면에서도 같은 인터페이스로 센서와 출력을 대조해. 필요한 선언을 가져오면서 필수 관측 경로가 빠진 구성도 시작 전에 걸러야 해.
+
+### 교체 코드 · 입력용
 
 **역할**　주 루프와 UART가 교환할 형식과 호출을 선언해.
 
@@ -1469,6 +2274,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 
 ## 59. uart_mvp_process
 
+**기존 코드**　수신 큐를 처리한 뒤 air48_start를 부르는 코드는 공중에서만 실행됐어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　지면의 관찰 함수는 PWM 두 값을 예약만 해. 10번에서 바꾼 적용 함수를 이 위치에서 호출해야 앞서 도착한 중단 요청을 처리하고 남은 유효한 예약만 반영해.
+
+### 교체 코드 · 입력용
+
 **역할**　수신 명령과 송신 처리를 주 루프에 연결해.
 
 **연결**　process_rx 다음에 air48_start가 현재 출력을 결정해.
@@ -1482,6 +2297,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 ```
 
 ## 60. link44_request · 포함 분기
+
+**기존 코드**　공중에는 air48.inc를 포함하고 나머지는 센서 통신 확인용 요청 처리기로 보냈어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　지면 명령은 8번에서 선택하고 12번에서 두 축을 검사해. 공통 구동 처리기를 포함해야 이 함수들이 실제 UART 요청에 연결돼. 센서 전용의 통신 검사는 유지해.
+
+### 교체 코드 · 입력용
 
 **역할**　시험 패킷을 담당할 구현을 선택해.
 
@@ -1497,6 +2322,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 
 ## 61. uart_tx_poll
 
+**기존 코드**　구동 검사인 link44_poll을 마친 뒤 현재 시각을 다시 읽는 코드는 공중에서만 실행됐어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　54번이 새 ADC 블록을 처리하는 사이에 시간이 지날 수 있어. 검사 전 시각과 새로 게시된 시각이 뒤집히지 않도록 후속 송신 판단에 쓸 시간을 갱신해.
+
+### 교체 코드 · 입력용
+
 **역할**　보내기 전에 제어 상태와 기한을 다시 확인해.
 
 **연결**　link44_poll이 ADC까지 갱신할 수 있어 송신 판단에 새 시각을 써.
@@ -1510,6 +2345,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 ```
 
 ## 62. uart_mvp_queue_k1
+
+**기존 코드**　공중 시험에서만 각 K1 표본의 전압과 순번·시각을 검사하고 실행 중 이탈하면 시험을 중단했어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　BOTH_HIGH라는 분류만으로는 전단과 후단이 얼마나 다른지 알 수 없어. 지면에도 [두 전압 각각 10~16 V, 차이 100 mV 이하](../../shared/air48.h#L28-L32)와 연속 표본 조건을 적용해.
+
+### 교체 코드 · 입력용
 
 **역할**　K1 관측값을 전송 대기열과 구동 조건에 반영해.
 
@@ -1525,6 +2370,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 
 ## 63. link44_poll · 전압 상태
 
+**기존 코드**　두 전압이 구동 범위에 있었는지와 마지막 표본의 순번·시각을 공중에서만 보관했어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　이전 표본이 있어야 62번이 순번 누락이나 100 ms 주기 이탈을 구분할 수 있어. 기록과 검사를 같은 모드에서 포함해야 해.
+
+### 교체 코드 · 입력용
+
 **역할**　마지막 승인 전압과 블록 순번을 보관해.
 
 **연결**　uart_mvp_queue_k1이 갱신하고 air48_guard가 읽어.
@@ -1538,6 +2393,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 ```
 
 ## 64. UART 설정 검사
+
+**기존 코드**　공중 설정에서만 구동용 선언을 읽고 센서 통신·자이로·진단을 요구하거나 별도 출력 시험 및 오류 주입 조합을 거부했어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　지면도 공통 UART 경로에서 명령과 정지 회신을 검사해. 다른 시험이 응답을 바꾸거나 출력을 따로 쓸 수 있는 구성은 컴파일 단계에서 제외해야 해.
+
+### 교체 코드 · 입력용
 
 **역할**　기존 구동 시험이나 오류 주입과 전용 통신의 동시 선택을 막아.
 
@@ -1557,6 +2422,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 
 ## 65. pv_admit_locked
 
+**기존 코드**　공중 시험에서는 RELEASE 이외의 요청 번호가 직전 번호보다 정확히 1 커야 했어.
+
+```c
+    if (TMR_AIR48_ENABLED && msg->op != PV_RELEASE &&
+```
+
+**변경 판단**　요청을 놓치거나 같은 명령이 다시 온 상태에서 지면 동작을 이어가지 않도록 해. 중단 요청은 이 연속성 검사에서 계속 제외하고 기존 해제 함수가 검증해.
+
+### 교체 코드 · 입력용
+
 **역할**　웹 세션의 요청 순번과 사용 가능한 승인 번호를 검사해.
 
 **연결**　브라우저 요청을 받아 preview 소유권을 승인하거나 거절해.
@@ -1570,6 +2445,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 ```
 
 ## 66. dry44_inputs_locked
+
+**기존 코드**　공중은 최신 전압·엔코더와 DISARMED 상태 등을 확인했어. 센서 전용 검사는 비상 정지와 양쪽 저전압을 전제로 했어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　지면 구동에는 양쪽 전압이 유효하고 새 명령 전 좌우 출력과 속도가 0이어야 해. 공통 구동 검사를 사용해 시작 전과 이미 실행 중인 세션을 구분해.
+
+### 교체 코드 · 입력용
 
 **역할**　최신 보드 짝, 전압, 운동 상태를 확인해.
 
@@ -1589,6 +2474,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 
 ## 67. pair41_accept
 
+**기존 코드**　첫 회신 전 새 페어링 제안으로 실패하면 다음 순번과 대조 결과를 공중에서만 기록했어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　지면에서도 첫 회신이 없었던 이유를 좁혀야 해. new_offer가 발생한 경우에만 그 직후 제안을 남기면 31번의 시작 이력에서 요청과 새 제안의 순서를 대조할 수 있어.
+
+### 교체 코드 · 입력용
+
 **역할**　보드 짝 확인 줄을 검증하고 회차를 갱신해.
 
 **연결**　새 제안이 진행 중인 선택을 끊었다면 세션 정보와 사유를 저장해.
@@ -1602,6 +2497,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 ```
 
 ## 68. preview_step
+
+**기존 코드**　공중 이외의 구성에서는 종료 확인을 마친 세션을 화면 재접속 뒤 조건에 따라 정리하고 새 선택을 받을 수 있었어.
+
+```c
+    if (!TMR_AIR48_ENABLED && preview_owner.finished && preview_owner.retired &&
+```
+
+**변경 판단**　한 번의 기동에서 한 번의 우회전만 비교하려고 해. 지면에서 페이지를 다시 열어도 이전 완료 상태가 자동으로 지워지지 않게 해.
+
+### 교체 코드 · 입력용
 
 **역할**　시험 종료 뒤 세션을 어떻게 처리할지 결정해.
 
@@ -1617,6 +2522,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 
 ## 69. preview_write
 
+**기존 코드**　공중의 첫 선택을 UART로 쓰기 직전에 제안 경과 시간을 다시 재고 기한이 지나면 송신을 취소했어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　접수 이후 대기 때문에 유효 시간이 소진될 수 있어. 34번의 송신 여유를 여기서 다시 확인하고 기한 초과를 sel_window로 남겨야 전송 전 취소를 구분할 수 있어.
+
+### 교체 코드 · 입력용
+
 **역할**　UART에 쓰기 직전 소유권과 송신 기한을 검사해.
 
 **연결**　SEL 송신 조건과 승인 번호가 발행된 뒤 지난 시간을 확인하고 진단 시각을 기록해.
@@ -1630,6 +2545,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 ```
 
 ## 70. stm_accept_k1
+
+**기존 코드**　형식을 읽은 K1 표본이 무효이거나 전압과 순번·시각이 조건을 벗어나면 공중 모드만 요청을 바로 취소했어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　한 건이 빠진 뒤 다시 정상 전압이 와도 빠진 구간의 상태는 확인할 수 없어. 지면도 표본을 받는 순간 불연속을 검사해 이전 허가가 이어지지 않게 해.
+
+### 교체 코드 · 입력용
 
 **역할**　파싱한 전압을 검사하고 최신 표본으로 게시해.
 
@@ -1645,6 +2570,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 
 ## 71. k1_clear
 
+**기존 코드**　K1 정보를 비울 때 공중에서는 k1_lost로 요청까지 취소했어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　파싱에 실패하면 70번의 새 표본 검사에 도달하지 못해. 이 경로에서도 지면 요청을 취소해야 마지막 정상 전압을 근거로 동작을 이어가지 않아.
+
+### 교체 코드 · 입력용
+
 **역할**　손실된 K1 관측을 무효화해.
 
 **연결**　수신 오류가 오면 시험 소유권과 보드 짝을 취소해.
@@ -1659,6 +2594,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 
 ## 72. ws_broadcast
 
+**기존 코드**　웹소켓 송신 버퍼를 공중에서는 736바이트, 나머지에서는 640바이트로 잡았어.
+
+```c
+            char control[TMR_AIR48_ENABLED ? 736 : 640];
+```
+
+**변경 판단**　지면도 시작 시각과 정지 증거를 같은 응답에 싣고 gd1까지 추가해. 기존 구동용 크기를 사용해 기록 공간을 확보해. 작은 버퍼에서 이미 문제가 발생했다는 뜻은 아니야.
+
+### 교체 코드 · 입력용
+
 **역할**　웹소켓에 현재 상태를 방송해.
 
 **연결**　wifi_control_snapshot이 채운 버퍼를 연결된 탭에 보내.
@@ -1672,6 +2617,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 ```
 
 ## 73. ESP32 설정 검사
+
+**기존 코드**　공중에서만 전용 통신 처리와 시험 기능을 요구하고 UART 일부 전송 시험을 금지했어.
+
+```c
+#if TMR_AIR48_ENABLED && (!TMR_C41_SENSOR_ONLY || !TMR_ESP_DUTY_BENCH_ENABLED || WIFI_UART_PARTIAL_TEST_MODE)
+```
+
+**변경 판단**　지면에서도 두 보드가 동일한 형식으로 명령과 회신을 교환해야 해. 전용 처리기가 없거나 일부 전송을 주입하는 빌드는 64번의 STM32 조건에 맞춰 ESP32에서도 제외해.
+
+### 교체 코드 · 입력용
 
 **역할**　전용 UART 처리와 오류 주입의 조합을 제한해.
 
@@ -1690,6 +2645,16 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 # ESP32 / ui/duty_page.inc
 
 ## 74. PAGE · 포함 분기
+
+**기존 코드**　웹 페이지를 고르는 곳에서 공중 빌드만 ui/air48.inc를 사용했어.
+
+```c
+#if TMR_AIR48_ENABLED
+```
+
+**변경 판단**　35~42번의 지면 화면은 그 파일 안에 있어. 마지막으로 페이지 선택 조건도 바꿔야 GD1이 준비된 보드에서 D 전용 화면을 실제로 제공해.
+
+### 교체 코드 · 입력용
 
 **역할**　HTTP로 보낼 단일 페이지를 선택해.
 
@@ -1711,7 +2676,7 @@ _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
 
 | 확인 | 통과 기준 |
 |---|---|
-| [문서 복원](check.py) | 이 디렉터리에서 `python3 -B check.py --guide-only`가 교체 범위, 설명 네 항목, 본문 링크와 15개 파일의 [해시](hashes.txt)를 모두 확인해. |
+| [문서 복원](check.py) | 이 디렉터리에서 `python3 -B check.py --guide-only`가 기존 코드 73곳과 비교용 발췌 3곳을 Git `05da6cbb`와 대조해. 변경 판단과 설명 네 항목의 유무, 교체 범위, 본문 링크와 복원한 파일 15개의 [해시](hashes.txt)도 확인해. |
 | [제어 모의 검사](pivot_cases.py) | `python3 -B check.py --focused`가 임시 복사본에서 [가상 타이머와 엔코더](stm.c), UART 두 방향과 브라우저를 확인해. 양쪽 400 CPS를 주면 출력 크기 120 → 100 → 90 → 79‰, 5초 뒤 0, 회신과 정지 표본 두 건이 필요해. |
 | 전체 PC 검사 | `python3 -B check.py`로 기존 SENSOR, 공중 구동, 정지, PC 모니터 회귀 검사를 포함해. 보드 버전 혼합과 재전송은 거부하고 수신 중단 시 출력은 0으로 돌아가야 해. |
 | 사용자가 입력한 뒤 | `python3 -B check.py --installed`는 디스크의 소스를 대조한 후 PC 검사만 해. 이름의 installed는 파일 반영 상태를 뜻해. 실제 보드에 무엇이 설치됐는지는 알 수 없어. |

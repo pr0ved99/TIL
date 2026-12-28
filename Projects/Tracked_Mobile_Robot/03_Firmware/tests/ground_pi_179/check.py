@@ -1,6 +1,7 @@
 """Read-only GD1 guide check. Exercise host copies only, no MCU builds or device I/O."""
 import argparse
 import difflib
+from functools import lru_cache
 import hashlib
 import os
 from pathlib import Path
@@ -16,16 +17,41 @@ BASE = "05da6cbb"
 NEW = "stm32_uart_mvp/Core/Src/ground179.inc"
 
 
+@lru_cache(None)
+def original(path):
+    return tuple(subprocess.check_output(
+        ["git", "show", BASE + ":./" + path], cwd=FW, text=True).splitlines(True))
+
+
+def check_before(history, path, start, end, number):
+    labels = re.findall(r"^\*\*(.+?)\*\*[^\S\n]+\S", history, re.M)
+    assert labels == ["기존 코드", "변경 판단"], f"Missing explanation at {number}"
+    before, reason = history.split("**변경 판단**")
+    blocks = re.findall(r"^```c\n(.*?)^```\n", before, re.M | re.S)
+    assert "```" not in reason and len(blocks) == before.count("```c\n")
+    if path == NEW:
+        refs = re.findall(r"^비교용 발췌 · \[[^\]]+\]\(\.\./\.\./([^#]+)#L(\d+)-L(\d+)\)", before, re.M)
+        assert len(refs) == 3, "Expected excerpts for start, PI and settling"
+    else:
+        refs = [(path, start, end)]
+    assert len(blocks) == len(refs), f"Incorrect original block count at {number}"
+    for block, (file, first, last) in zip(blocks, refs):
+        source = original(file)
+        assert 1 <= int(first) <= int(last) <= len(source)
+        assert block == "".join(source[int(first)-1:int(last)]), (number, file, first, last)
+
+
 def render():
     hashes = dict(line.split(maxsplit=1)[::-1] for line in (HERE/"hashes.txt").read_text().splitlines())
     assert len(hashes) == 15 and NEW in hashes
     doc = (HERE/"README.md").read_text()
     sections = re.split(r"^## (\d+)\. ", doc, flags=re.M)[1:]
-    assert len(sections) == 2 * doc.count("```c\n") == 148
+    assert len(sections) == 2 * doc.count("### 교체 코드 · 입력용\n") == 148
     lines, limit = {}, {}
     for index, (num, section) in enumerate(zip(sections[::2], sections[1::2]), 1):
         assert int(num) == index
-        note, code = section.split("```c\n")
+        history, replacement = section.split("### 교체 코드 · 입력용\n\n")
+        note, code = replacement.split("```c\n")
         text = code.split("```", 1)[0]
         assert text.endswith("\n")
         assert re.findall(r"^\*\*(.+?)\*\*", note, re.M) == ["역할", "연결", "변경", "교체 범위"]
@@ -38,10 +64,10 @@ def render():
             assert (a, b) == (c, d)
             start, end = int(a), int(b)
         assert path in hashes and 1 <= start <= end < limit.get(path, 100000)
+        check_before(history, path, start, end, index)
         limit[path] = start
         if path not in lines:
-            lines[path] = [""] if path == NEW else subprocess.check_output(
-                ["git", "show", BASE+":./"+path], cwd=FW, text=True).splitlines(True)
+            lines[path] = [""] if path == NEW else list(original(path))
         assert end <= len(lines[path])
         lines[path][start-1:end] = [text]
     for link in re.findall(r"\]\(([^#)]+)", doc):
