@@ -4,7 +4,7 @@ _Static_assert(G180_CAP <= MOTOR_OUTPUT_MAX_DUTY_PERMILLE &&
                G180_LIMIT_MS <= GROUND_BOOST_MS, "GD2 output bounds");
 static struct {
     uint32_t start, anchor_ms, anchor[2];
-    unsigned hit[2], halves, keep;
+    unsigned hit[2], halves, keep, start_rx_index;
     unsigned char dt[2 * G180_LEVELS], counts[2 * G180_LEVELS][2];
     char offer[5];
 } g180;

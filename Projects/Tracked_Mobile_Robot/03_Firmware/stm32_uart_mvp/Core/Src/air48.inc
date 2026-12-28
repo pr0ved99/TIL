@@ -289,6 +289,30 @@ static void link44_poll(uint32_t now)
     }
 }
 
+#if TMR_GROUND180_ENABLED
+/* KEEP may straddle the end of the 400 ms zero-output interval. Return
+ * to the UART loop at PWM 0. Fit inside the ESP's 420 + 500 ms envelope.
+ * Never renew the deadline or accept a partial line as a fresh KEEP. */
+static bool g180_start_ready(uint32_t now)
+{
+    if (dry44.index <= 4U || now - dry44.stamp >= 220U) {
+        air48_trip(dry44.index <= 4U ? "start_missing" : "start_stale");
+        return false;
+    }
+    if (s_line_len || ring_buffer_available(&s_rx_rb))
+        g180.start_rx_index = dry44.index;
+    /* After observing incoming bytes, require a validated next request.
+     * Cancellation or a malformed request terminates the active session. */
+    const bool receiving = dry44.index <= g180.start_rx_index;
+    if (now - air48.since >= 420U) {
+        air48_trip(receiving ? "start_rx" :
+                   dry44.pending ? "start_reply" : "start_late");
+        return false;
+    }
+    return !receiving && !dry44.pending;
+}
+#endif
+
 /* Only after the RX queue has been serviced. A partial frame vetoes
  * the first write. ZERO has already settled both direction pins at PWM 0. */
 static void air48_start(void)
@@ -340,17 +364,26 @@ static void air48_start(void)
     }
 #endif
     if (!dry44.active || air48.phase != A48_REST || now - air48.since < 400U) return;
+#if TMR_GROUND180_ENABLED
+    if (!g180_start_ready(now)) return;
+#else
     if (dry44.index <= 4U || now - dry44.stamp >= 220U || dry44.pending ||
         s_line_len || ring_buffer_available(&s_rx_rb)) {
         air48_trip("first_keep");
         return;
     }
+#endif
     const char *why = air48_guard(&now, false);
     if (why) { air48_trip(why); return; }
+#if TMR_GROUND180_ENABLED
+    now = HAL_GetTick();
+    if (!g180_start_ready(now)) return;
+#else
     if (now - dry44.stamp >= 220U || ring_buffer_available(&s_rx_rb)) {
         air48_trip("first_keep");
         return;
     }
+#endif
 #if TMR_PIVOT_ENABLED
     g179.window = air48.left_ms;
     g179.axis[0].applied = g179.axis[1].applied = G179_START;
