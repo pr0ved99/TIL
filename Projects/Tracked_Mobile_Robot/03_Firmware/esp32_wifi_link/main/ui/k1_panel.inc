@@ -17,6 +17,8 @@
     "<div class=\"k-top\"><strong>K1 전압 관측 · 지면 180</strong><span>읽기 전용 · 구동 허가와 별개</span></div>\n"
 #elif TMR_GROUND179_ENABLED
     "<div class=\"k-top\"><strong>K1 전압 관측 · 지면 179</strong><span>읽기 전용 · 구동 허가와 별개</span></div>\n"
+#elif TMR_AIR182_ENABLED
+    "<div class=\"k-top\"><strong>K1 전압 관측 · AIR182</strong><span>읽기 전용 · 구동 허가와 별개</span></div>\n"
 #elif TMR_AIR48_ENABLED
     "<div class=\"k-top\"><strong>K1 전압 관측 · C-48</strong><span>읽기 전용 · 구동 허가와 별개</span></div>\n"
 #else
@@ -67,6 +69,8 @@
     "    if(p&&p.mode==='GND180'&&p.drive===true){\n"
 #elif TMR_GROUND179_ENABLED
     "    if(p&&p.mode==='GND179'&&p.drive===true){\n"
+#elif TMR_AIR182_ENABLED
+    "    if(p&&p.mode==='AIR182'&&p.drive===true){\n"
 #elif TMR_AIR48_ENABLED
     "    if(p&&p.mode==='AIR048'&&p.drive===true){\n"
 #else
@@ -92,6 +96,8 @@
     "      link.textContent+=' · 지면 우회전 · GD2 · '+(Object.hasOwn(labels,name)?labels[name]:'대기');\n"
 #elif TMR_GROUND179_ENABLED
     "      link.textContent+=' · 지면 우회전 · GD1 · '+(Object.hasOwn(labels,name)?labels[name]:'대기');\n"
+#elif TMR_AIR182_ENABLED
+    "      link.textContent+=' · 공중 오른쪽 후진 · AR1 · '+(Object.hasOwn(labels,name)?labels[name]:'대기');\n"
 #elif TMR_AIR48_ENABLED
     "      link.textContent+=' · 공중 전용 · AS1 · '+(Object.hasOwn(labels,name)?labels[name]:'대기');\n"
 #else

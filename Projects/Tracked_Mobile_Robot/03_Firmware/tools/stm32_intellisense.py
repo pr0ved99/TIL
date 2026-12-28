@@ -18,13 +18,14 @@ def inc_contexts(src, uart_args):
 
     gd2 = "-DTMR_GROUND180_ENABLED=1" in uart_args
     pivot = gd2 or "-DTMR_GROUND181_ENABLED=1" in uart_args or "-DTMR_GROUND179_ENABLED=1" in uart_args
-    drive = pivot or "-DTMR_AIR48_ENABLED=1" in uart_args
+    axes = pivot or "-DTMR_AIR182_ENABLED=1" in uart_args
+    drive = axes or "-DTMR_AIR48_ENABLED=1" in uart_args
     parent = "uart_mvp_protocol.c"
     previous = ""
     for enabled, child, header, guard in (
         (drive, "air48.inc", "uart_before_air48.h",
          "#if TMR_K1_RUNTIME_ENABLED && TMR_SENSOR_LINK_BENCH_ENABLED\n#if TMR_DRIVE_LINK_ENABLED"),
-        (pivot, "ground179.inc", "air48_before_ground179.h", "#if TMR_PIVOT_ENABLED"),
+        (axes, "ground179.inc", "air48_before_ground179.h", "#if TMR_AXIS_CONTROL_ENABLED"),
         (gd2, "ground180.inc", "ground179_before_ground180.h", "#if TMR_GROUND180_ENABLED"),
     ):
         if not enabled:

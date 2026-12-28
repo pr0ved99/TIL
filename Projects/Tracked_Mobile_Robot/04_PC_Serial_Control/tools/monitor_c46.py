@@ -55,25 +55,28 @@ def elapsed(now, old):
 def manual181(raw):
     """USB summary only. A cancel does not prove a physical stop."""
     m = re.fullmatch(
-        rb"MAN181,base=(\d{1,10}),phase=([1-5]),on=(\d{1,10}),off=(\d{1,10}),end=(\d{1,10}),"
+        rb"(?:MAN181|AIR182),base=(\d{1,10}),phase=([1-5]),on=(\d{1,10}),off=(\d{1,10}),end=(\d{1,10}),"
         rb"reason=([a-z_]{1,24}),changes=(\d{1,4}),last_pm=(\d{1,3}),"
         rb"dl=(-?\d{1,4}),dr=(-?\d{1,4})\r\n", raw)
-    require(m, "MAN181 format")
+    require(m, "manual format")
+    reverse = raw.startswith(b"AIR182,")
     base, phase, on, off, end, why, changes, pm, left, right = m.groups()
     base, phase, on, off, end, changes, pm, left, right = map(
         int, (base, phase, on, off, end, changes, pm, left, right))
     require(0 < base <= UINT32_MAX - 4095 and max(on, off, end) <= UINT32_MAX and
             why != b"done" and changes <= 4090 and max(abs(left), abs(right)) < 2100,
-            "MAN181 range")
+            "manual range")
+    if reverse:
+        require(left == 0, "AIR182 idle track")
     if phase == 5:
         require(off == end and 120 <= pm <= 200 and pm % 10 == 0 and
                 changes >= (pm - 120) // 10 and (changes - pm // 10) % 2 == 0,
-                "MAN181 output")
+                "manual output")
     else:
-        require(not any((changes, pm, on, off, left, right)), "MAN181 before PWM")
+        require(not any((changes, pm, on, off, left, right)), "manual before PWM")
     return dict(gd_base=base, gd_phase=phase, gd_on=on, gd_off=off, gd_end=end,
                 gd_reason=why.decode(), gd_updates=changes, gd_last_pm=pm,
-                gd_last_l_count=left, gd_last_r_count=right, gd_outcome="manual")
+                gd_last_l_count=left, gd_last_r_count=right, gd_outcome="air_reverse" if reverse else "manual")
 
 
 def fixed181(raw):
@@ -226,9 +229,9 @@ class Monitor:
                     msg.get("stm_stale") is not False or msg.get("startup_state") != "READY"):
                 return
             k, pair = msg["k1"], msg["pair41"]
-            if not k or not pair or k["valid"] is not True or pair["mode"] not in ("SENSOR", "AIR048", "GND179", "GND180", "GND181", "MAN181"):
+            if not k or not pair or k["valid"] is not True or pair["mode"] not in ("SENSOR", "AIR048", "GND179", "GND180", "GND181", "MAN181", "AIR182"):
                 return
-            if pair["mode"] in ("AIR048", "GND179", "GND180", "GND181", "MAN181") and pair["drive"] is not True:
+            if pair["mode"] in ("AIR048", "GND179", "GND180", "GND181", "MAN181", "AIR182") and pair["drive"] is not True:
                 return
             nums = ("boot_id", "stm_age_ms", "stm_t_ms", "last_seq", "drop", "left_pwm",
                     "right_pwm", "left_cps", "right_cps", "encoder_t_ms")
@@ -284,8 +287,8 @@ class Monitor:
                     self.reset()
             elif self.adc is not None and self.adc.stopped and tag in (b"CURRENT_ADC", b"TEMP_AVG", b"K1"):
                 raise ValueError("ADC stopped")
-            elif tag == b"MAN181":
-                require(not self.air_end and not self.ground_end, "MAN181 duplicate")
+            elif tag in (b"MAN181", b"AIR182"):
+                require(not self.air_end and not self.ground_end, "manual duplicate")
                 self.ground_end = manual181(raw)
             elif tag == b"GND181":
                 require(not self.air_end and not self.ground_end, "GND181 duplicate")

@@ -231,7 +231,7 @@ function paint(){
  badge("usb",replay?"USB · 저장 기록":online?"USB · 수신 중":status,ok?"ok":"warn");
  badge("wifi",net?"Wi-Fi · 상태 수신":"Wi-Fi · 값 없음",net?"ok":"quiet");
  // Board identity and the MCU stop latch are independent. Neither grants a trial.
- const restart=net&&r.pair==="RESTART",trial=net&&["MAN181","GND181","GND180","GND179","AIR048"].includes(r.mode);
+ const restart=net&&r.pair==="RESTART",trial=net&&["AIR182","MAN181","GND181","GND180","GND179","AIR048"].includes(r.mode);
  badge("pair",restart?"ESP32 · STM32 재기동 감지 (RESTART)":"보드 대조　"+(net?r.pair:"—"),restart?"warn":"quiet");
  const stopText=!net?"S0 · 미확인":
   r.reason==="ESTOP_ACTIVE"?"S0 잠금 신호 (ESTOP_ACTIVE)":
@@ -240,7 +240,11 @@ function paint(){
   trial?"STM32 · "+r.state+" / "+r.reason:"S0 잠금 미확인";
  badge("stop",stopText,net&&r.reason!=="ESTOP_ACTIVE"&&r.state!=="DISARMED"?"warn":"quiet");
  if(trial&&(restart||r.state==="FAULT"))problems.push("구동 차단 · "+[restart?"보드 재기동 감지":"",r.state==="FAULT"?r.reason:""].filter(Boolean).join(" · "));
- if(ok&&r.gd_outcome==="manual"){
+ if(ok&&r.gd_outcome==="air_reverse"){
+   badge("drive","오른쪽 후진 종료 · "+r.gd_reason+" · 마지막 −"+r.gd_last_pm/10+"% · 후진 순변위 "+r.gd_last_r_count+"카운트",r.gd_reason==="cancel"?"quiet":"warn");
+ }
+ else if(net&&r.mode==="AIR182")badge("drive","공중 후진 · 좌 "+r.left_pwm_permille/10+"% / 우 "+r.right_pwm_permille/10+"%","warn");
+ else if(ok&&r.gd_outcome==="manual"){
    badge("drive","수동 출력 종료 · "+r.gd_reason+" · 변경 "+r.gd_updates+"회 · 마지막 "+r.gd_last_pm/10+"%",r.gd_reason==="cancel"?"quiet":"warn");
  }
  else if(net&&r.mode==="MAN181")badge("drive","수동 · 좌 "+r.left_pwm_permille/10+"% / 우 "+r.right_pwm_permille/10+"%","warn");

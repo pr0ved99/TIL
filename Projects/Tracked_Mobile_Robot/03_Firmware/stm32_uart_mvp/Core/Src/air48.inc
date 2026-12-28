@@ -21,7 +21,7 @@ static struct {
     int32_t back_cps, end_cps;
     bool end_valid;
 } air48;
-#if TMR_PIVOT_ENABLED
+#if TMR_AXIS_CONTROL_ENABLED
 #include "ground179.inc"
 #endif
 
@@ -64,7 +64,7 @@ int air48_log(char *dst, unsigned size)
 {
     if (!air48.log_pending) return 0;
     air48.log_pending = false;
-#if TMR_GROUND181_ENABLED
+#if TMR_MANUAL_ENABLED
     return g181_log(dst, size);
 #elif TMR_GROUND180_ENABLED
     return g180_log(dst, size);
@@ -176,9 +176,12 @@ static const char *air48_guard(uint32_t *clock, bool tx_only)
     if (armed && (!e.arm_valid || e.arm_seq != s_encoder_arm_seq) &&
         !(air48.phase == A48_ARM && !e.arm_valid && now - air48.since < 20U))
         return "encoder_arm";
-#if TMR_PIVOT_ENABLED
+#if TMR_AXIS_CONTROL_ENABLED
     const bool run = active && air48.phase == A48_RUN;
     const int l = run ? g179.axis[0].applied : 0;
+#if TMR_AIR182_ENABLED
+    if (l) return "output";
+#endif
     const int r = run ? -g179.axis[1].applied : 0;
     motor_output_applied_t out = motor_output_get_applied();
     if (out.left_signed_permille != l || out.right_signed_permille != r ||
@@ -284,7 +287,7 @@ static void link44_poll(uint32_t now)
         air48_trip(why);
         return;
     }
-#if !TMR_GROUND181_ENABLED
+#if !TMR_MANUAL_ENABLED
     if (air48.phase == A48_RUN && now - air48.on >= air48.plan.run * 1000U) {
         motor_output_stop_all();
         air48.off = air48.still = HAL_GetTick();
@@ -293,7 +296,7 @@ static void link44_poll(uint32_t now)
 #endif
 }
 
-#if TMR_GROUND180_ENABLED || TMR_GROUND181_ENABLED
+#if TMR_GROUND180_ENABLED || TMR_MANUAL_ENABLED
 /* KEEP may straddle the end of the 400 ms zero-output interval. Return
  * to the UART loop at PWM 0. Fit inside the ESP's 420 + 500 ms envelope.
  * Never renew the deadline or accept a partial line as a fresh KEEP. */
@@ -303,7 +306,7 @@ static bool pivot_start_ready(uint32_t now)
         air48_trip(dry44.index <= 4U ? "start_missing" : "start_stale");
         return false;
     }
-#if TMR_GROUND181_ENABLED
+#if TMR_MANUAL_ENABLED
     unsigned *rx_index = &g179.start_rx_index;
 #else
     unsigned *rx_index = &g180.start_rx_index;
@@ -327,12 +330,12 @@ static bool pivot_start_ready(uint32_t now)
 static void air48_start(void)
 {
     uint32_t now = HAL_GetTick();
-#if TMR_PIVOT_ENABLED
+#if TMR_AXIS_CONTROL_ENABLED
     if (dry44.active && air48.phase == A48_RUN && g179.pending) {
         const char *why = air48_guard(&now, false);
         if (why) { air48_trip(why); return; }
         if (!g179.pending || air48.phase != A48_RUN) return;
-#if TMR_GROUND181_ENABLED
+#if TMR_MANUAL_ENABLED
         if (dry44.pending) return;
 #else
         if (now - air48.on >= G179_SECONDS * 1000U) { link44_poll(now); return; }
@@ -340,10 +343,10 @@ static void air48_start(void)
         if (s_line_len || ring_buffer_available(&s_rx_rb)) return;
         int l = g179.axis[0].next, r = g179.axis[1].next;
         const uint32_t at = HAL_GetTick();
-#if TMR_GROUND181_ENABLED
-        const int change = l - g179.axis[0].applied;
+#if TMR_MANUAL_ENABLED
+        const int change = r - g179.axis[1].applied;
         if (at - dry44.stamp >= LINK44_LEASE || at - air48.last_sample > 20U ||
-            l != r || l < G181_MIN * 10 || l > G181_MAX * 10 ||
+            l != manual_left_pm(r) || r < G181_MIN * 10 || r > G181_MAX * 10 ||
             (change != 10 && change != -10)) {
             air48_trip("manual_write");
             return;
@@ -395,7 +398,7 @@ static void air48_start(void)
     }
 #endif
     if (!dry44.active || air48.phase != A48_REST || now - air48.since < 400U) return;
-#if TMR_GROUND180_ENABLED || TMR_GROUND181_ENABLED
+#if TMR_GROUND180_ENABLED || TMR_MANUAL_ENABLED
     if (!pivot_start_ready(now)) return;
 #else
     if (dry44.index <= 4U || now - dry44.stamp >= 220U || dry44.pending ||
@@ -406,7 +409,7 @@ static void air48_start(void)
 #endif
     const char *why = air48_guard(&now, false);
     if (why) { air48_trip(why); return; }
-#if TMR_GROUND180_ENABLED || TMR_GROUND181_ENABLED
+#if TMR_GROUND180_ENABLED || TMR_MANUAL_ENABLED
     now = HAL_GetTick();
     if (!pivot_start_ready(now)) return;
 #else
@@ -415,10 +418,11 @@ static void air48_start(void)
         return;
     }
 #endif
-#if TMR_PIVOT_ENABLED
+#if TMR_AXIS_CONTROL_ENABLED
     g179.window = air48.left_ms;
-    g179.axis[0].applied = g179.axis[1].applied = G179_START;
-    const int l = G179_START, r = -G179_START;
+    const int l = TMR_AIR182_ENABLED ? 0 : G179_START, r = -G179_START;
+    g179.axis[0].applied = l;
+    g179.axis[1].applied = -r;
 #else
     bool left = air48.plan.side == 1U;
     int pm = (int)air48.plan.value;
@@ -479,9 +483,9 @@ static void link44_request(const char *line, size_t len, uint32_t now)
         else if (id.base <= s_last_seq) why = "sequence";
         else {
             memcpy(id.tag, line + 53, 14);
-#if TMR_PIVOT_ENABLED
+#if TMR_AXIS_CONTROL_ENABLED
             if (!link44_tag(id.tag)) goto reject;
-#if !TMR_GROUND181_ENABLED
+#if !TMR_MANUAL_ENABLED
             air48.plan = (motor_bench_t){.run=G179_SECONDS};
 #endif
 #else
@@ -498,7 +502,7 @@ static void link44_request(const char *line, size_t len, uint32_t now)
     unsigned index = dry44.index;
     if (now == dry44.stamp || now - dry44.stamp >= LINK44_LEASE) goto reject;
     const char *action = NULL;
-#if TMR_GROUND181_ENABLED
+#if TMR_MANUAL_ENABLED
     if (index >= 4U) {
         if (!g181_keep(line, len, index)) goto reject;
         action = g179.reply;
@@ -514,7 +518,7 @@ static void link44_request(const char *line, size_t len, uint32_t now)
         dry44.drops = ring_buffer_dropped(&s_rx_rb);
         dry44.left = s_encoder_sample.left_count;
         dry44.right = s_encoder_sample.right_count;
-#if TMR_PIVOT_ENABLED
+#if TMR_AXIS_CONTROL_ENABLED
         memset(&g179, 0, sizeof g179);
 #if TMR_GROUND180_ENABLED
         memset(&g180, 0, sizeof g180);
@@ -539,7 +543,7 @@ static void link44_request(const char *line, size_t len, uint32_t now)
         air48.since = now;
     } else if (index == 2U) {
         if (!s_encoder_sample.arm_valid || s_encoder_sample.arm_seq != s_encoder_arm_seq) goto reject;
-#if TMR_PIVOT_ENABLED
+#if TMR_AXIS_CONTROL_ENABLED
         /* Left forward and right reverse both use RESET. Settle at zero. */
         motor_output_stop_all();
         if (!air48_pwm(0, 0)) goto reject;
@@ -554,7 +558,7 @@ static void link44_request(const char *line, size_t len, uint32_t now)
     } else if (air48.phase == A48_RUN) {
         action = g180_levels('P');
 #endif
-#if !TMR_GROUND181_ENABLED
+#if !TMR_MANUAL_ENABLED
     } else if (air48.phase == A48_COAST) {
         if (confirm) air48.confirmed = true;
         if (!air48.offered && now - air48.still >= 200U) {

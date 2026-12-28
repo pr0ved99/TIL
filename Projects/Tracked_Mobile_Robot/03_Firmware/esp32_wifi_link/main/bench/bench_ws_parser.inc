@@ -5,7 +5,7 @@ typedef enum { PV_SELECT, PV_HOLD, PV_RELEASE, PV_LINK } pv_op_t;
 typedef struct {
     pv_op_t op;
     uint32_t boot, session, request, ticket, selection;
-#if TMR_GROUND181_ENABLED
+#if TMR_MANUAL_ENABLED
     uint32_t pct;
 #endif
     dp_plan_t plan;
@@ -27,7 +27,7 @@ static bool take_u32_field(const char **cursor, const char *name, uint32_t *valu
     return wifi_command_parse_u32(cursor, value);
 }
 
-#if !TMR_PIVOT_ENABLED
+#if !TMR_AXIS_CONTROL_ENABLED
 static bool parse_ground_selection(const char **cursor, dp_plan_t *plan)
 {
     uint32_t goal_cps, seconds, limit;
@@ -91,11 +91,11 @@ static bool parse_bench_ws_message(const uint8_t *data, size_t length, pv_messag
     if (msg.op != PV_RELEASE &&
         (!take_u32_field(&cursor, ",k=", &msg.ticket) || !msg.ticket)) return false;
     if (msg.op == PV_SELECT || msg.op == PV_LINK) {
-#if TMR_PIVOT_ENABLED
+#if TMR_AXIS_CONTROL_ENABLED
         if (msg.op != PV_LINK || !take_literal(&cursor, ",p=") || !link44_tag(cursor)) return false;
-        msg.plan.target = DP_BOTH;
-        memcpy(msg.plan.air.tag, TMR_PIVOT_TAG, sizeof TMR_PIVOT_TAG);
-        cursor += sizeof TMR_PIVOT_TAG - 1U;
+        msg.plan.target = TMR_AIR182_ENABLED ? DP_RIGHT : DP_BOTH;
+        memcpy(msg.plan.air.tag, TMR_AXIS_TAG, sizeof TMR_AXIS_TAG);
+        cursor += sizeof TMR_AXIS_TAG - 1U;
 #else
         if (air || msg.op == PV_LINK) {
             if (msg.op == PV_LINK && (strncmp(cursor, ",p=", 3) || !link44_tag(cursor + 3)))
@@ -114,7 +114,7 @@ static bool parse_bench_ws_message(const uint8_t *data, size_t length, pv_messag
     } else if (!take_u32_field(&cursor, ",sel=", &msg.selection) || !msg.selection) {
         return false;
     }
-#if TMR_GROUND181_ENABLED
+#if TMR_MANUAL_ENABLED
     if (msg.op == PV_HOLD && (!take_u32_field(&cursor, ",pct=", &msg.pct) ||
         msg.pct < G181_MIN || msg.pct > G181_MAX)) return false;
 #endif

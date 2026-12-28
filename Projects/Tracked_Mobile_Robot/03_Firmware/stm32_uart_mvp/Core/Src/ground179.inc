@@ -1,9 +1,9 @@
-/* GD1 PI, GD2 ramp, GD4 manual duty. Only the voltage-guarded dispatcher. */
+/* GD1 PI, GD2 ramp, GD4 / AR1 manual duty. Only the voltage-guarded dispatcher. */
 _Static_assert(G179_START <= MOTOR_OUTPUT_MAX_DUTY_PERMILLE &&
                G179_CAP == GROUND_PI_MAX_PM && G179_GOAL == GROUND_TURN_CPS &&
                G179_SECONDS == GROUND_TURN_SECONDS, "GD1 profile");
 
-#if TMR_GROUND180_ENABLED || TMR_GROUND181_ENABLED
+#if TMR_GROUND180_ENABLED || TMR_MANUAL_ENABLED
 typedef int32_t g179_pos_t;
 #else
 typedef uint32_t g179_pos_t;
@@ -21,7 +21,7 @@ static struct {
     uint32_t window, pending_ms, first_ms;
     unsigned good, updates, first[2];
     bool seen, pending;
-#if TMR_GROUND181_ENABLED
+#if TMR_MANUAL_ENABLED
     unsigned start_rx_index;
     char reply[5];
 #endif
@@ -29,14 +29,14 @@ static struct {
 
 #if TMR_GROUND180_ENABLED
 #include "ground180.inc"
-#elif TMR_GROUND181_ENABLED
-_Static_assert(G181_MAX * 10 <= MOTOR_OUTPUT_MAX_DUTY_PERMILLE, "GD4 PWM cap");
+#elif TMR_MANUAL_ENABLED
+_Static_assert(G181_MAX * 10 <= MOTOR_OUTPUT_MAX_DUTY_PERMILLE, "manual PWM cap");
 
 /* Accept an absolute, checked pair only in a live KEEP. Repeated requests
  * hold the same level. Only air48_start may write after draining RX. */
 static bool g181_keep(const char *line, size_t len, unsigned index)
 {
-    if (len < 5U || line[0] != 'D' || line[1] < '0' || line[1] > '9' ||
+    if (len < 5U || line[0] != TMR_MANUAL_KEY || line[1] < '0' || line[1] > '9' ||
         line[2] < '0' || line[2] > '9') return false;
     const unsigned pct = 10U * (unsigned)(line[1] - '0') + (unsigned)(line[2] - '0');
     if (!g181_action(g179.reply, pct) ||
@@ -44,9 +44,10 @@ static bool g181_keep(const char *line, size_t len, unsigned index)
         return false;
     if (air48.phase == A48_REST) return pct == G181_MIN;
     if (air48.phase != A48_RUN) return false;
-    const int pm = (int)pct * 10, change = pm - g179.axis[0].applied;
+    const int pm = (int)pct * 10, change = pm - g179.axis[1].applied;
     if (change < -10 || change > 10) return false;
-    g179.axis[0].next = g179.axis[1].next = pm;
+    g179.axis[0].next = manual_left_pm(pm);
+    g179.axis[1].next = pm;
     g179.pending = change != 0;
     return true;
 }
@@ -55,11 +56,11 @@ static bool g181_keep(const char *line, size_t len, unsigned index)
 static int g181_log(char *dst, unsigned size)
 {
     return snprintf(dst, size,
-        "MAN181,base=%lu,phase=%u,on=%lu,off=%lu,end=%lu,reason=%s,"
+        TMR_PAIR_NAME ",base=%lu,phase=%u,on=%lu,off=%lu,end=%lu,reason=%s,"
         "changes=%u,last_pm=%d,dl=%ld,dr=%ld\r\n",
         (unsigned long)dry44.id.base, air48.end_phase, (unsigned long)air48.on,
         (unsigned long)air48.off, (unsigned long)air48.end_ms, air48.reason,
-        g179.updates, g179.axis[0].applied,
+        g179.updates, g179.axis[1].applied,
         (long)g179.axis[0].progress, (long)g179.axis[1].progress);
 }
 #else
@@ -101,7 +102,7 @@ static bool g179_settling(g179_axis_t *a, uint32_t pos, uint32_t ms, uint32_t no
 }
 #endif
 
-/* In GD4, slow, zero, reverse and unequal counts are observations.
+/* In manual mode a slow or stationary driven track is an observation.
  * Every profile still checks the encoder sample, travel and absolute speed. */
 static const char *g179_observe(encoder_sample_t e, uint32_t now, bool pending_irq)
 {
@@ -122,13 +123,17 @@ static const char *g179_observe(encoder_sample_t e, uint32_t now, bool pending_i
         return g179.good < 2U ? "no_start" : "launch_timeout";
     if (run && g179.pending && now - g179.pending_ms > 5U) return "rx_timeout";
 #endif
+#if TMR_AIR182_ENABLED
+    /* With the chassis lifted, the unpowered left track must stay still. */
+    if (raw[0] != origin[0] || cps[0]) return "idle_moved";
+#endif
     if (pending_irq) {
         air48.waiting_irq = true;
         air48.wait_seq = air48_seq;
     }
     for (unsigned i = 0; i < 2; ++i) {
         g179_axis_t *a = &g179.axis[i];
-#if TMR_GROUND180_ENABLED || TMR_GROUND181_ENABLED
+#if TMR_GROUND180_ENABLED || TMR_MANUAL_ENABLED
         if (!g180_position(i ? raw[i] : origin[i], i ? origin[i] : raw[i], &pos[i]))
             return "distance";
 #else
@@ -160,7 +165,7 @@ static const char *g179_observe(encoder_sample_t e, uint32_t now, bool pending_i
         a->progress = pos[i];
         a->cps = (int32_t)cps[i];
     }
-#if !TMR_GROUND181_ENABLED
+#if !TMR_MANUAL_ENABLED
     if (pos[0] >= pos[1] + G179_SKEW || pos[1] >= pos[0] + G179_SKEW) return "skew";
 #endif
     if (pending_irq) return NULL;

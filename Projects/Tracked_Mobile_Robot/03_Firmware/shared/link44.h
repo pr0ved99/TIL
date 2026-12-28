@@ -11,7 +11,7 @@
  * Only these two C-43 vectors are identifiers, never PWM setpoints. */
 enum { LINK44_SIZE = 96, LINK44_LEASE = 300, LINK44_SPAN = 4096,
        /* Reserve base + 4095 for DISARM. */
-       LINK44_COUNT = TMR_GROUND181_ENABLED ? LINK44_SPAN - 1 :
+       LINK44_COUNT = TMR_MANUAL_ENABLED ? LINK44_SPAN - 1 :
                       (TMR_DRIVE_LINK_ENABLED ? 96 : 45) };
 typedef struct {
     uint32_t esp, stm, session, base, offer;
@@ -20,8 +20,8 @@ typedef struct {
 
 static inline bool link44_tag(const char *tag)
 {
-#if TMR_PIVOT_ENABLED
-    return !strcmp(tag, TMR_PIVOT_TAG);
+#if TMR_AXIS_CONTROL_ENABLED
+    return !strcmp(tag, TMR_AXIS_TAG);
 #else
     return !strcmp(tag, "MXULF090050143") || !strcmp(tag, "MXURF090050167");
 #endif
