@@ -237,3 +237,32 @@ def test_wifi_browser_expires_independent_of_usb(tmp_path, monkeypatch):
             return [online,$("up").textContent,$("stop").textContent,$("usb").textContent]
         })()""")
         assert view == [False, "—", "S0 · 미확인", "무선 기록 표본 지연"]
+
+
+def test_late_attach_is_distinct_from_loss_and_boot_counter(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(PC.parent/"03_Firmware/tests"))
+    from esp_duty_browser_candidate.browser import Chrome
+    h = History()
+    def diag(tag, n):
+        return seal(f"D183,{tag},1,100,204800,204700,150000,1500,210000,209000,2,1,3,4,{n}")
+    h.accept(page(K, GYRO, tel(), diag(55, 246), start=2251, first=2251), AT)
+    initial = h.rows[0]
+    assert h.segment == 1 and initial["wifi_before_start"] == initial["wifi_missing"] == 2250
+    assert initial["wifi_gap"] == initial["diag_increase"] == 0
+    h.accept(page(K, GYRO, tel(), diag(55, 249), start=2257, first=2257), AT)
+    assert h.rows[1]["wifi_gap"] == 2 and h.rows[1]["diag_increase"] == 3
+    h.accept(page(K, GYRO, tel(stm=77), diag(77, 0), boot=100, start=3, first=3), AT)
+    assert h.rows[-1]["diag_increase"] == 0 and h.rows[-1]["wifi_gap"] == 4
+    with Chrome(tmp_path) as chrome:
+        chrome.page(mon.page(h.rows, columns=COLUMNS))
+        assert chrome.evaluate('jump(0); $("notice").textContent') == "구동 차단 · ESTOP_ACTIVE"
+        assert "2250건" in chrome.evaluate('$("link").textContent')
+        msg = chrome.evaluate('jump(1); $("notice").textContent')
+        assert "누락 2건" in msg and "생략 증가 3건" in msg
+
+
+def test_first_empty_page_still_starts_observation():
+    h = History()
+    h.accept(page(), AT)
+    h.accept(page(tel(), start=41, first=41), AT)
+    assert h.before_start == 0 and h.rows[-1]["wifi_gap"] == 40

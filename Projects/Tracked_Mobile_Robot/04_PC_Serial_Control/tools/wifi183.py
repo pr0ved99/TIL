@@ -12,7 +12,8 @@ from monitor_c46 import elapsed, require, UINT32_MAX
 COLUMNS = mon.COLUMNS + (
     "source stream_id esp_rx_ms stm_boot startup command_age_ms encoder_valid encoder_ms "
     "tel_count adc_ms adc_lag_ms channels_ok diag_skipped wifi_missing proof_stage "
-    "esp_phase esp_reason trial_base k1_reason k1_age_ms adc_age_ms"
+    "esp_phase esp_reason trial_base k1_reason k1_age_ms adc_age_ms "
+    "wifi_before_start wifi_gap diag_increase"
 ).split()
 U64 = (1 << 64) - 1
 INVALID_K1 = re.compile(
@@ -113,6 +114,8 @@ class History:
         self.folder = folder
         self.idle_reference = idle_reference
         self.esp = None
+        self.before_start = 0
+        self.diag_baseline = None
         self.cursor = self.uptime = self.segment = self.missing = self.errors = 0
         self.rows, self.gyros, self.trials = [], [], {}
         self.problem = ""
@@ -138,7 +141,12 @@ class History:
         if new:
             if self.esp is not None:
                 self.reset()
-            self.esp, self.cursor = boot, 0
+                self.cursor = 0
+            elif records:
+                # The first response may already be a full ring. Only later
+                # discontinuities represent events lost during observation.
+                self.before_start = self.cursor = self.missing = records[0][0] - 1
+            self.esp = boot
         self.uptime = now
         for idx, rx, text in records:
             if idx <= self.cursor:
@@ -198,6 +206,9 @@ class History:
         elif kind == "D183":
             stm, key, values = adc(fields)
             self.identity(stm)
+            if self.diag_baseline is None or self.diag_baseline[0] != stm:
+                self.diag_baseline = (stm, values["diag_skipped"])
+            values["diag_increase"] = elapsed(values["diag_skipped"], self.diag_baseline[1])
             self.blocks.append((rx, key, values))
         elif kind == "IMU_GYRO":
             m = mon.GYRO.fullmatch((text+"\r\n").encode())
@@ -224,6 +235,8 @@ class History:
                                                 base=base, events=[]))
         trial["events"].append(dict(stream_id=self.cursor, esp_rx_ms=rx, pc_time=stamp, **record))
         trial["wifi_missing_total"], trial["invalid_total"] = self.missing, self.errors
+        trial["wifi_before_start"] = self.before_start
+        trial["wifi_gap"] = self.missing - self.before_start
         if "gd_end" in record:
             trial["stm_result"] = record
         else:
@@ -262,7 +275,8 @@ class History:
     def join(self):
         # A low-priority D183 may arrive just after TEL. Replace the latest
         # snapshot without advancing its clock or copying a newer K1 backwards.
-        row = dict(self.tel, stm_boot=self.stm, wifi_missing=self.missing, issues=self.errors)
+        row = dict(self.tel, stm_boot=self.stm, wifi_missing=self.missing, issues=self.errors,
+                   wifi_before_start=self.before_start, wifi_gap=self.missing-self.before_start)
         ms, rx = row["ms"], row["esp_rx_ms"]
         for at, seq, tick, volts in reversed(self.k1):
             age = elapsed(ms, tick)

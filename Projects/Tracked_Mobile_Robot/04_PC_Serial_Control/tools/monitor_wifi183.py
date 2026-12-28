@@ -69,7 +69,8 @@ def capture(history, view, host, duration):
             changed = (history.esp, history.segment, problem, history.missing, history.errors)
             if changed != state:
                 print(entry["at"], "esp", history.esp, "segment", history.segment,
-                      "missing", history.missing, "invalid", history.errors, problem, flush=True)
+                      "before_start", history.before_start, "missing", history.missing-history.before_start,
+                      "invalid", history.errors, problem, flush=True)
                 state = changed
             interval = 0.5 if problem else 0.025 if more else 0.15
             time.sleep(max(0.01, interval-(time.monotonic()-sent)))
@@ -117,7 +118,8 @@ def main():
                 server.shutdown()
     mon.save(history.rows, args.folder/"monitor", history.gyros, columns=COLUMNS)
     print("TEL", len(history.rows), "trials", len(history.trials),
-          "missing", history.missing, "invalid", history.errors, flush=True)
+          "before_start", history.before_start, "missing", history.missing-history.before_start,
+          "invalid", history.errors, flush=True)
 
 
 if __name__ == "__main__":

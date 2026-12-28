@@ -290,8 +290,8 @@ function paint(){
  }),temperatureRow(r,extra));
  put("basis",m.zero3_v?"무전류 기준　"+fmt(r.zero3_v,6)+" / "+fmt(r.zero4_v,6)+" V":"무전류 기준 미적용 · 센서 출력만 표시");
  if(r.issues)problems.push("기록 불일치 누계 "+r.issues+"건");
- if(r.wifi_missing)problems.push("무선 기록 누락 "+r.wifi_missing+"건");
- if(r.diag_skipped)problems.push("STM32 진단 전송 생략 "+r.diag_skipped+"건");
+ if(r.wifi_gap)problems.push("기록 중 무선 누락 "+r.wifi_gap+"건");
+ if(r.diag_increase)problems.push("STM32 진단 전송 생략 증가 "+r.diag_increase+"건");
  if(r.channels_ok===0)problems.push("센서 입력 점검");
  if(radio&&ok&&!volts)problems.push("K1 갱신 지연");
  if(radio&&ok&&!current)problems.push("전류 표본 대기");
@@ -311,7 +311,8 @@ function paint(){
  const proof=r.esp_phase===12?"정지 미확인":["확인 전","정지 명령","회신 수신","정지 표본 확인"][r.proof_stage]??"—";
  put("link",radio?"무선 #"+(r.stream_id??"—")+" · STM "+(r.stm_boot??"—")+" · ESP "+(r.esp_boot??"—")+
    " · UART 오류 "+(r.err??"—")+" · ADC 처리 지연 "+(current?r.adc_lag_ms??"—":"—")+" ms · ESP "+proof+
-   (r.esp_reason&&r.esp_reason!=="-"?" ("+r.esp_reason+")":""):
+   (r.esp_reason&&r.esp_reason!=="-"?" ("+r.esp_reason+")":"")+
+   " · 조회 전 보존 범위 밖 "+(r.wifi_before_start??"—")+"건 · 진단 생략 누계 "+(r.diag_skipped??"—")+"건":
    "UART 누계 "+(r.err??"—")+"　/　USB 오류 "+(r.usb_err??"—")+"　/　대기열 누락 "+(r.lost??"—")+"　/　마지막 명령 번호 "+(m.last_seq??"—")+adc+enc);
  put("count",replay?"기동 구간 "+(r.boot??"—")+"　·　"+(data.length?i+1:0)+" / "+data.length+" 표본":"최근 "+data.length+" 표본");
  put("stamp",ok?fmt(r.ms/1000,3)+" s":"—");
