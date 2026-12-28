@@ -1,6 +1,6 @@
 # GND180 · 첫 출력을 허용할 때 UART 처리가 겹친 경우
 
-**STM32만 반영했다. 직접 입력할 필요가 없다.** 기존 93730f7d와 비교한 문서다. [시험 기록](../../../assets/logs/sensor_design/2026-12-28_sensor_link_180/carpet_D/README.md)에서 첫 PWM 이전에 멈췄고, 기동 듀티 표본은 없다. 마지막으로 확인한 KEEP은 중단 30 ms 전에 수락됐다. 기존 first_keep 하나로는 미완성 수신과 회신 대기를 분리할 수 없다.
+**당시 STM32 수정본 `7a806dba`의 기록이다.** 현재 설치된 [Z50 변경](cut_on_hit.md)에 이 수정이 포함돼 있다. 다시 입력할 필요가 없다. 기존 93730f7d와 비교한 문서다. [시험 기록](../../../assets/logs/sensor_design/2026-12-28_sensor_link_180/carpet_D/README.md)에서 첫 PWM 이전에 멈췄고, 기동 듀티 표본은 없다. 마지막으로 확인한 KEEP은 중단 30 ms 전에 수락됐다. 기존 first_keep 하나로는 미완성 수신과 회신 대기를 분리할 수 없다.
 
 출발 전 400 ms는 유지한다. ESP32에서 허용하는 출력 관측 구간은 START부터 920 ms 미만이다. 기존 출력 기한 500 ms를 그대로 두고 첫 쓰기 시점을 400 ms 이상 420 ms 미만으로 한정했다. 대기는 주 루프에 제어를 돌려주는 방식이며 그동안 PWM은 0이다. D 해제·통신 이상·비상정지와 기존 보호 조건이 우선한다. 이미 시험이 끝났다면 다시 시작하지 않는다.
 
@@ -27,7 +27,7 @@ static struct {
 
 **변경**　start_rx_index를 추가해 수신 도중에 관측한 순번과 이후 수락한 순번을 비교한다.
 
-**교체 범위**　[반영 후 stm32_uart_mvp/Core/Src/ground180.inc 3~8행](../../stm32_uart_mvp/Core/Src/ground180.inc#L3-L8)　기존 3~8행만 교체한다. 앞뒤 코드는 유지한다.
+**교체 범위**　[반영 후 stm32_uart_mvp/Core/Src/ground180.inc 3~8행](https://github.com/pr0ved99/TIL/blob/7a806dba2eec6c486cc61bc07a23f18fc44df572/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground180.inc#L3-L8)　기존 3~8행만 교체한다. 앞뒤 코드는 유지한다.
 
 ```c
 _Static_assert(G180_CAP <= MOTOR_OUTPUT_MAX_DUTY_PERMILLE &&
@@ -139,7 +139,7 @@ static void air48_start(void)
 
 **변경**　수신 중이었으면 다음 유효한 KEEP이 수락돼야 하고, 회신이 송신 큐에서 빠져야 한다. 누락·만료는 즉시 중단한다. START 후 420 ms에 도달하면 출력 없이 중단한다. 이후 듀티 단계와 ESP32 코드는 유지한다.
 
-**교체 범위**　[반영 후 stm32_uart_mvp/Core/Src/air48.inc 292~408행](../../stm32_uart_mvp/Core/Src/air48.inc#L292-L408)　기존 292~375행만 교체한다. 앞뒤 코드는 유지한다.
+**교체 범위**　[반영 후 stm32_uart_mvp/Core/Src/air48.inc 292~408행](https://github.com/pr0ved99/TIL/blob/7a806dba2eec6c486cc61bc07a23f18fc44df572/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L292-L408)　기존 292~375행만 교체한다. 앞뒤 코드는 유지한다.
 
 ```c
 #if TMR_GROUND180_ENABLED
