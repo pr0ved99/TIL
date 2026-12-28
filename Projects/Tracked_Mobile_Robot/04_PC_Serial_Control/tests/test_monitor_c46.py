@@ -225,12 +225,13 @@ def test_air48_signal_is_not_permission_or_automatic_zero():
     assert not m.air_end
 
 
-def test_c52_separate_pair_and_stm_latch(tmp_path, monkeypatch):
+@pytest.mark.parametrize("mode", ["AIR048", "GND179"])
+def test_c52_separate_pair_and_stm_latch(tmp_path, monkeypatch, mode):
     monkeypatch.syspath_prepend(str(PC.parent / "03_Firmware/tests"))
     from esp_duty_browser_candidate.browser import Chrome
 
     def row(pair, state, reason, age=40):
-        return dict(boot=1, ms=100, pc_time=AT, mode="AIR048", pair=pair,
+        return dict(boot=1, ms=100, pc_time=AT, mode=mode, pair=pair,
                     state=state, reason=reason, tel_ms=100, tel_age_ms=age,
                     left_pwm_permille=0, right_pwm_permille=0)
 
@@ -329,3 +330,40 @@ def test_c62_full_width_and_invalid_encoder():
         m.usb(AT, msg)
         assert m.issues == 0 and m.air_end["air_prev"] == "9223372036854775807"
         assert m.air_end.get("air_delta") == ("-18446744073709551615" if valid else None)
+
+
+GD179 = (b"GND179,base=72,phase=7,on=10,off=5010,end=5620,reason=done,"
+         b"updates=47,first=340,l=64,r=99,dl=2010,dr=2000\r\n")
+
+
+def test_gnd179_end_and_mode():
+    m = mon.Monitor(True)
+    msg = json.loads((SOURCE / "run2/status.jsonl").read_text().splitlines()[0])
+    msg["local_time"] = AT
+    msg["pair41"].update(mode="GND179", drive=True)
+    m.status(msg)
+    m.usb(AT, GD179)
+    rows = stream(m, RAW[:1500])
+    assert m.issues == 0 and any(r.get("mode") == "GND179" for r in rows)
+    assert not m.reference and not m.air_end
+    assert rows[-1]["gd_first_l_pm"] == 64 and rows[-1]["gd_first_r_pm"] == 99
+    assert rows[-1]["gd_reason"] == "done" and set(m.ground_end) <= set(mon.COLUMNS)
+    assert all("gd_end" not in r for r in rows if r["ms"] < 5620)
+    msg["pair41"]["drive"] = False
+    m.status(msg)
+    assert m.web is None
+    m.reset()
+    assert not m.ground_end
+    m.usb(AT, b"GND179,base=72,phase=5,on=5,off=505,end=505,reason=no_start,"
+              b"updates=0,first=0,l=0,r=0,dl=5,dr=6\r\n")
+    assert m.ground_end["gd_reason"] == "no_start" and m.issues == 0
+
+
+@pytest.mark.parametrize("bad", [b"phase=6", b"first=500", b"updates=0", b"l=101",
+                                 b"dr=2100", b"off=110", b"base=4294967296"])
+def test_gnd179_invalid(bad):
+    m = mon.Monitor()
+    field = bad.split(b"=")[0]
+    row = b",".join(bad if t.startswith(field + b"=") else t for t in GD179[:-2].split(b","))
+    m.usb(AT, row+b"\r\n")
+    assert m.issues == 1 and m.ground_end is None

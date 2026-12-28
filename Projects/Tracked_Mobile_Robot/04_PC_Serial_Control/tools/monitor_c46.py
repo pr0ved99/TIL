@@ -23,6 +23,12 @@ AIR48 = re.compile(rb"AIR48,base=(\d{1,10}),tag=(MXULF090050143|MXURF090050167),
                    rb"(?:,pub=(\d{1,10}),dma=(\d{1,10}),ndtr=(\d{1,10}),sync=(\d{1,10})"
                    rb"(?:,valid=([01]),sample=(\d{1,10}),prev=(-?\d{1,20}),count=(-?\d{1,20}),"
                    rb"cps=(-?\d{1,10}),back=(\d{1,3}),bprev=(-?\d{1,20}),bcps=(-?\d{1,10}))?)?\r\n")
+GROUND179 = re.compile(
+    rb"GND179,base=(\d{1,10}),phase=([1-7]),on=(\d{1,10}),off=(\d{1,10}),end=(\d{1,10}),"
+    rb"reason=([a-z_]{1,24}),updates=(\d{1,2}),first=(\d{1,3}),l=(\d{1,3}),r=(\d{1,3}),"
+    rb"dl=(\d{1,4}),dr=(\d{1,4})\r\n")
+GROUND_FIELDS = ("base phase on off end reason updates first_ms first_l_pm first_r_pm "
+                 "last_l_count last_r_count").split()
 TABLE = load_ntc_table()
 TEMPLATE = Path(__file__).with_name("monitor_c46.html")
 BASELINE_BLOCKS = 100  # C-31 uses a 10-second no-current interval per channel and boot.
@@ -32,7 +38,7 @@ COLUMNS = ("pc_time boot seq ms k1 j7_v j8_v j3_v j4_v zero3_v zero4_v j3_delta_
            "left_cps right_cps left_count right_count last_seq drop err irq waits lost usb_err issues "
            "air_base air_tag air_phase air_on air_off air_end air_reason air_pub air_dma air_ndtr air_sync "
            "air_valid air_sample air_prev air_count air_cps air_back air_bprev air_bcps air_delta "
-           "j5_status j6_status j5_counts j6_counts").split()
+           "j5_status j6_status j5_counts j6_counts").split() + ["gd_" + field for field in GROUND_FIELDS]
 
 
 def elapsed(now, old):
@@ -81,7 +87,7 @@ class Monitor:
         self.previous = self.pending = self.temp = self.diag = self.sensor = None
         self.latest_k1 = self.current_age = None
         self.gyros = deque(maxlen=4)
-        self.web = self.zero = self.esp_boot = self.air_end = None
+        self.web = self.zero = self.esp_boot = self.air_end = self.ground_end = None
         self.known = deque(maxlen=12)
         self.reference = []
         self.windows = 0
@@ -101,9 +107,9 @@ class Monitor:
                     msg.get("stm_stale") is not False or msg.get("startup_state") != "READY"):
                 return
             k, pair = msg["k1"], msg["pair41"]
-            if not k or not pair or k["valid"] is not True or pair["mode"] not in ("SENSOR", "AIR048"):
+            if not k or not pair or k["valid"] is not True or pair["mode"] not in ("SENSOR", "AIR048", "GND179"):
                 return
-            if pair["mode"] == "AIR048" and pair["drive"] is not True:
+            if pair["mode"] in ("AIR048", "GND179") and pair["drive"] is not True:
                 return
             nums = ("boot_id", "stm_age_ms", "stm_t_ms", "last_seq", "drop", "left_pwm",
                     "right_pwm", "left_cps", "right_cps", "encoder_t_ms")
@@ -159,9 +165,24 @@ class Monitor:
                     self.reset()
             elif self.adc is not None and self.adc.stopped and tag in (b"CURRENT_ADC", b"TEMP_AVG", b"K1"):
                 raise ValueError("ADC stopped")
+            elif tag == b"GND179":
+                m = GROUND179.fullmatch(raw)
+                require(m and not self.air_end and not self.ground_end, "GND179 event")
+                values = [v.decode() if i == 5 else int(v) for i, v in enumerate(m.groups())]
+                base, phase, on, off, end, why, n, first, left, right, dl, dr = values
+                require(base and max(base, on, off, end) <= UINT32_MAX and
+                        n <= 47 and max(dl, dr) < 2100, "GND179 range")
+                require((not n and first == left == right == 0) or
+                        (n and phase >= 5 and 300 <= first < 500 and
+                         0 < min(left, right) <= max(left, right) <= 100), "GND179 PI")
+                if why == "done":
+                    require(phase == 7 and n and 5000 <= elapsed(off, on) <= 5020 and
+                            400 <= elapsed(end, off) < 3000 and abs(dl - dr) < 100,
+                            "GND179 done")
+                self.ground_end = dict(zip(("gd_" + k for k in GROUND_FIELDS), values, strict=True))
             elif tag == b"AIR48":
                 m = AIR48.fullmatch(raw)
-                require(m and self.air_end is None, "AIR48 event")
+                require(m and not self.air_end and not self.ground_end, "AIR48 event")
                 base, phase, on, off, end = (int(m[i]) for i in (1, 3, 4, 5, 6))
                 require(base and max(base, on, off, end) <= UINT32_MAX, "AIR48 range")
                 event = dict(air_base=base, air_tag=m[2].decode(), air_phase=phase,
@@ -292,6 +313,8 @@ class Monitor:
             row.update({name:self.diag[name] for name in ("err", "irq", "waits", "lost")})
         if self.air_end and elapsed(ms, self.air_end["air_end"]) < 0x80000000:
             row.update(self.air_end)
+        if self.ground_end and elapsed(ms, self.ground_end["gd_end"]) < 0x80000000:
+            row.update(self.ground_end)
         self.telemetry(row)
         self.current(row, volts)
         row["issues"] = self.issues
