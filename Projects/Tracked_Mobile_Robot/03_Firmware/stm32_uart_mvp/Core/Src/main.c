@@ -1091,7 +1091,9 @@ static void link_measure_gaps(void)
 
 static void link_diagnostics_process(void)
 {
-#if TMR_DRIVE_LINK_ENABLED
+#if TMR_GROUND180_ENABLED
+  static char line[400];  /* Signed M50 log, up to 18 half-windows. */
+#elif TMR_DRIVE_LINK_ENABLED
   static char line[352];
 #else
   static char line[256];

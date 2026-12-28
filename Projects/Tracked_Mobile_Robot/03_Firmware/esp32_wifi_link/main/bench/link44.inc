@@ -11,11 +11,11 @@ static struct {
 #if TMR_GROUND180_ENABLED
     unsigned level[2], tel_level[2], tel_cut; /* 0 neither, 1 left, 2 right */
     bool ramp_ended;
-    uint32_t last_pwm_tick, split_tick, zero_tick;
+    uint32_t split_tick, zero_tick;
 #else
     bool regulating;
-#endif
     uint32_t seen_l, seen_r;
+#endif
 #else
     int64_t peak;
 #endif
@@ -35,10 +35,9 @@ static bool g180_pwm_allowed(unsigned pm, unsigned previous, unsigned echoed, ui
            dt >= 400U + (level - 1U) * G180_LEVEL_MS;
 }
 
-/* A TEL can precede the first ECHO of a new level. One zero is legal
- * only after its last powered level and two intervals of progress.
- * The following P/Z must confirm that exact cut, in the same direction. */
-static bool g180_pair_allowed(const stm_telemetry_t *t, uint32_t dt, uint64_t l, uint64_t r)
+/* A TEL can precede ECHO. A track can roll back after its hit, so net
+ * travel cannot prove the hit. The next P/Z must confirm the cut level. */
+static bool g180_pair_allowed(const stm_telemetry_t *t, uint32_t dt)
 {
     if (t->left_pwm < 0 || t->right_pwm > 0 || t->right_pwm < -G180_CAP) return false;
     const unsigned pm[2] = {(unsigned)t->left_pwm, (unsigned)-t->right_pwm};
@@ -61,7 +60,7 @@ static bool g180_pair_allowed(const stm_telemetry_t *t, uint32_t dt, uint64_t l,
         (link44.tel_cut && link44.tel_cut != cut + 1U) ||
         link44.level[cut] > link44.level[active]) return false;
     const unsigned level = (pm[active] - G179_START) / G180_STEP + 1U;
-    return level > link44.level[cut] && (cut ? r : l) >= 2U * G180_MIN;
+    return level > link44.level[cut];
 }
 
 static bool g180_reply_locked(const char *line, size_t len, uint32_t tick, char action[5])
@@ -117,34 +116,33 @@ static bool air48_telemetry_locked(const stm_telemetry_t *t)
     if (!t->encoder_arm_valid) return !dp.witnessed && dp.phase <= DP_KEEP1 && still;
     if (t->encoder_arm_seq != dp.base + 1U || t->last_seq < dp.base + 1U ||
         t->last_seq > dp.base + preview_owner.echoes) return false;
+    const uint32_t dt = t->t_ms - dp.start_tick;
 #if TMR_GROUND180_ENABLED
     /* A short first pulse may start and end between two TEL reports. */
     if (!pwm && !dp.air_motion && (!link44.level[0] ||
-        t->t_ms - dp.start_tick < 400U + G180_LEVEL_MS)) return still;
-#else
-    if (!pwm && !dp.air_motion) return still;
-#endif
-    if (t->left_count < link44.left || t->right_count > link44.right) return false;
-    const uint64_t l = (uint64_t)t->left_count - (uint64_t)link44.left;
-    const uint64_t r = (uint64_t)link44.right - (uint64_t)t->right_count;
-    const uint32_t dt = t->t_ms - dp.start_tick;
-    if (l >= G179_DISTANCE || r >= G179_DISTANCE || l >= r + G179_SKEW ||
-        r >= l + G179_SKEW || t->left_cps >= G179_MAX_CPS || t->right_cps <= -G179_MAX_CPS)
+        dt < 400U + G180_LEVEL_MS)) return still;
+    int32_t l, r;
+    if (!g180_position(link44.left, t->left_count, &l) ||
+        !g180_position(t->right_count, link44.right, &r) ||
+        l >= r + G179_SKEW || r >= l + G179_SKEW ||
+        t->left_cps >= G179_MAX_CPS || t->left_cps <= -G179_MAX_CPS ||
+        t->right_cps >= G179_MAX_CPS || t->right_cps <= -G179_MAX_CPS)
         return false;
-#if TMR_GROUND180_ENABLED
     if (pwm) {
         return dp.phase == DP_KEEP1 && !dp.quiet && !link44.coasting &&
             (!link44.ramp_ended || dt <= link44.zero_tick - dp.start_tick) &&
-            dt < 400U + 20U + G180_LIMIT_MS && t->left_cps >= 0 && t->right_cps <= 0 &&
-            l >= link44.seen_l && r >= link44.seen_r &&
-            g180_pair_allowed(t, dt, l, r);
+            dt < 400U + 20U + G180_LIMIT_MS && g180_pair_allowed(t, dt);
     }
-    if (dt < 400U + 2U * G180_HALF_MS || dt >= 3500U ||
-        l + 4U < link44.seen_l || r + 4U < link44.seen_r ||
-        (dp.quiet && (t->left_cps || t->right_cps))) return false;
-    return (t->left_cps >= 0 && t->right_cps <= 0) ||
-           (t->t_ms - link44.last_pwm_tick < 500U && t->left_cps >= -40 && t->right_cps <= 40);
+    return dt >= 400U + G180_LEVEL_MS && dt < 3500U &&
+        (!dp.quiet || (!t->left_cps && !t->right_cps));
 #else
+    if (!pwm && !dp.air_motion) return still;
+    if (t->left_count < link44.left || t->right_count > link44.right) return false;
+    const uint64_t l = (uint64_t)t->left_count - (uint64_t)link44.left;
+    const uint64_t r = (uint64_t)link44.right - (uint64_t)t->right_count;
+    if (l >= G179_DISTANCE || r >= G179_DISTANCE || l >= r + G179_SKEW ||
+        r >= l + G179_SKEW || t->left_cps >= G179_MAX_CPS || t->right_cps <= -G179_MAX_CPS)
+        return false;
     if (pwm) {
         if (dp.phase != DP_KEEP1 || dp.quiet || link44.coasting || dt < 400U ||
             dt >= 5400U || t->left_cps < 0 || t->right_cps > 0 ||
@@ -237,11 +235,11 @@ static void link44_begin_locked(uint64_t now)
     link44.tel_level[0] = link44.tel_level[1] = 0;
     link44.tel_cut = 0;
     link44.ramp_ended = false;
-    link44.last_pwm_tick = link44.split_tick = link44.zero_tick = 0;
+    link44.split_tick = link44.zero_tick = 0;
 #else
     link44.regulating = false;
-#endif
     link44.seen_l = link44.seen_r = 0;
+#endif
 #else
     link44.peak = 0;
 #endif
@@ -372,7 +370,6 @@ static void link44_reply_locked(const char *line, uint64_t now)
             link44.ramp_ended = true;
             link44.zero_tick = tick;
         }
-        if (!link44.ramp_ended) link44.last_pwm_tick = tick;
     }
 #endif
     if (rest) {
@@ -464,7 +461,6 @@ static void link44_tel_locked(const stm_telemetry_t *t, uint64_t now)
         if (t->right_pwm)
             link44.tel_level[1] = (unsigned)(-t->right_pwm - G179_START) / G180_STEP + 1U;
         else link44.tel_cut = 2U;
-        link44.last_pwm_tick = t->t_ms;
 #else
         if (t->left_pwm <= G179_CAP) link44.regulating = true;
 #endif
@@ -476,12 +472,14 @@ static void link44_tel_locked(const stm_telemetry_t *t, uint64_t now)
     } else if (dp.air_motion) {
         link44.coasting = true;
     }
+#if !TMR_GROUND180_ENABLED
     if (dp.air_motion) {
         const uint32_t l = (uint32_t)((uint64_t)t->left_count - (uint64_t)link44.left);
         const uint32_t r = (uint32_t)((uint64_t)link44.right - (uint64_t)t->right_count);
         if (l > link44.seen_l) link44.seen_l = l;
         if (r > link44.seen_r) link44.seen_r = r;
     }
+#endif
 #else
     if (t->left_pwm || t->right_pwm) {
         dp.air_motion = true;

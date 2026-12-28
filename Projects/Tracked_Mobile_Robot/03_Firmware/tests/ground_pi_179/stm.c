@@ -24,7 +24,7 @@ int main(void)
     assert(motor_output_init(&htim4) == HAL_OK);
     k1_service_start();
     running = 1;
-    char buf[352];
+    char buf[400];
     int64_t count[2] = {0}, prev[2] = {0};
     int cps[2] = {0};
     while (fgets(buf, sizeof buf, stdin)) {
@@ -58,10 +58,10 @@ int main(void)
         } else if (*op == '$') feed("\x18\nDISARM,seq=4167\n");
         else if (*op >= 'A' && *op <= 'Z') feed(op);
         if (*op == '.' || *op == '#') {
-            unsigned step[2] = {0};
-            if (op[1] != '\n') assert(sscanf(op+1,"%u,%u",step,step+1)==2);
+            int step[2] = {0};
+            if (op[1] != '\n') assert(sscanf(op+1,"%d,%d",step,step+1)==2);
             for (unsigned i=0; i<2; ++i) {
-                if (compare[i+1]) count[i] += i ? -(int)step[i] : (int)step[i];
+                if (compare[i+1] || step[i] < 0) count[i] += i ? -step[i] : step[i];
                 if (!(ms%100)) {
                     cps[i] = (int)(count[i]-prev[i])*10;
                     prev[i] = count[i];

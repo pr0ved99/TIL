@@ -29,8 +29,9 @@ GROUND179 = re.compile(
     rb"dl=(\d{1,4}),dr=(\d{1,4})\r\n")
 GROUND180 = re.compile(
     rb"GND180,base=(\d{1,10}),phase=([1-7]),on=(\d{1,10}),off=(\d{1,10}),end=(\d{1,10}),"
-    rb"reason=([a-z_]{1,24}),(?:step_ms=50,(?:cut=1,)?)?steps=([0-9]),l=([0-9]),r=([0-9]),dl=(\d{1,4}),dr=(\d{1,4}),"
-    rb"windows=((?:\d{2}:\d{1,2}:\d{1,2}(?:/\d{2}:\d{1,2}:\d{1,2}){0,17})?)\r\n")
+    rb"reason=([a-z_]{1,24}),(?:step_ms=50,(?:cut=1,(?:m50=1,wait=(\d{1,3}),)?)?)?"
+    rb"steps=([0-9]),l=([0-9]),r=([0-9]),dl=(-?\d{1,4}),dr=(-?\d{1,4}),"
+    rb"windows=((?:\d{2}:-?\d{1,2}:-?\d{1,2}(?:/\d{2}:-?\d{1,2}:-?\d{1,2}){0,17})?)\r\n")
 GROUND_FIELDS = ("base phase on off end reason updates first_ms first_l_pm first_r_pm "
                  "last_l_count last_r_count").split()
 TABLE = load_ntc_table()
@@ -44,7 +45,7 @@ COLUMNS = ("pc_time boot seq ms k1 j7_v j8_v j3_v j4_v zero3_v zero4_v j3_delta_
            "air_valid air_sample air_prev air_count air_cps air_back air_bprev air_bcps air_delta "
            "j5_status j6_status j5_counts j6_counts").split() + ["gd_" + field for field in GROUND_FIELDS] + [
     "gd_step_ms", "gd_steps", "gd_hit_l_pm", "gd_hit_r_pm", "gd_windows", "gd_outcome",
-    "gd_cut_on_hit"]
+    "gd_cut_on_hit", "gd_max_wait_ms"]
 
 
 def elapsed(now, old):
@@ -55,17 +56,25 @@ def ramp180(raw):
     """Replay both half-windows. A completed stop can also be an exhausted ramp."""
     m = GROUND180.fullmatch(raw)
     require(m, "GND180 format")
-    base, phase, on, off, end, why, steps, left, right, dl, dr, trace = (
-        v.decode() if i in (5, 11) else int(v) for i, v in enumerate(m.groups()))
+    base, phase, on, off, end, why, wait, steps, left, right, dl, dr, trace = m.groups()
+    base, phase, on, off, end, steps, left, right, dl, dr = map(
+        int, (base, phase, on, off, end, steps, left, right, dl, dr))
+    why, trace = why.decode(), trace.decode()
+    signed = wait is not None
+    if signed:
+        wait = int(wait)
+        require(wait < 500 and (steps >= 2 or not wait), "M50 update delay")
+    else:
+        require(b"-" not in raw, "unsigned GND180 counts")
     # The original 15% guide omitted the step length. Never infer it from a hit.
     half, minimum, levels = (25, 5, 9) if b",step_ms=50," in raw else (60, 10, 4)
     cut_on_hit = b",cut=1," in raw
     rows = [tuple(map(int, w.split(":"))) for w in trace.split("/") if w]
     require(0 < base <= UINT32_MAX - 4095 and max(on, off, end) <= UINT32_MAX and
-            max(dl, dr) < 2100 and max(left, right) <= steps <= levels and
+            max(abs(dl), abs(dr)) < 2100 and max(left, right) <= steps <= levels and
             max(0, 2 * (steps - 1)) <= len(rows) <= 2 * steps, "GND180 range")
     for dt, l, r in rows:
-        require(half <= dt <= half + 20 and max(l, r) < dt, "GND180 window")
+        require(half <= dt <= half + 20 and max(abs(l), abs(r)) < dt, "GND180 window")
     outcome = "aborted"
     if why == "done":
         duration = elapsed(off, on)
@@ -85,13 +94,18 @@ def ramp180(raw):
                     hits[i] = step
             require(not all(hits) or step == steps, "GND180 extra step")
         require(hits == [left, right] and (all(hits) or steps == levels), "GND180 hits")
-        require(all(sum(w[i] for w in rows) <= count + 4 for i, count in ((1, dl), (2, dr))),
-                "GND180 counts")
+        if signed:
+            # Intervals between steps and travel after PWM zero are not in windows.
+            require(sum(row[0] for row in rows) + wait <= duration, "M50 elapsed")
+        else:
+            require(all(sum(w[i] for w in rows) <= count + 4 for i, count in ((1, dl), (2, dr))),
+                    "GND180 counts")
         outcome = "found" if all(hits) else "limit"
     return dict(gd_base=base, gd_phase=phase, gd_on=on, gd_off=off, gd_end=end, gd_reason=why,
                 gd_step_ms=2 * half, gd_steps=steps, gd_hit_l_pm=110 + 10 * left if left else 0,
                 gd_hit_r_pm=110 + 10 * right if right else 0, gd_last_l_count=dl,
-                gd_last_r_count=dr, gd_windows=trace, gd_outcome=outcome, gd_cut_on_hit=cut_on_hit)
+                gd_last_r_count=dr, gd_windows=trace, gd_outcome=outcome, gd_cut_on_hit=cut_on_hit,
+                gd_max_wait_ms=wait)
 
 
 def require(ok, name):

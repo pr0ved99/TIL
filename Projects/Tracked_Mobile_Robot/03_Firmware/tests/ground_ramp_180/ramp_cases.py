@@ -15,7 +15,9 @@ import test_c48 as air
 from test_c48 import c25, gate, process, old, native_fixture
 
 FLAG = "-DTMR_GROUND180_ENABLED=1"
-TAG = "G180D120200Z50"
+# check.py --from-guide reconstructs the archived Z50 sources.
+M50 = '"G180D120200M50"' in (TESTS.parent/"shared/air48.h").read_text()
+TAG = "G180D120200M50" if M50 else "G180D120200Z50"
 SELECT = "BV,GD2_D,b=99,s=1,q=1,k=1,p=" + TAG
 
 
@@ -204,6 +206,7 @@ def test_full(boards):
 
 
 @pytest.mark.parametrize("cmd", [air.select(), old.select(), "BV,GROUND", "BV,AIR",
+    SELECT.replace(TAG,"G180D120200Z50" if M50 else "G180D120200M50"),
     SELECT.replace(TAG,"G180D120200050"),
     SELECT.replace(TAG,"G180D120150120"), SELECT.replace(TAG,"MXULF090050143"), SELECT.replace("D120","D200"),
     SELECT.replace("D120","A120"), SELECT.replace("q=1","q=3"), SELECT+",D"])
@@ -214,6 +217,7 @@ def test_wrong_browser(boards, cmd):
 
 
 @pytest.mark.parametrize("a,b", [("GD2","AS1"),("GD2","DS1"),("D120","D200"),("D120","A120"),
+                                  (TAG,"G180D120200Z50" if M50 else "G180D120200M50"),
                                   (TAG,"G180D120200050"),
                                   ("GD2","GD1"),(TAG,"MXULF090050143")])
 def test_wrong_wire(boards, a, b):
@@ -246,9 +250,10 @@ def test_page(boards, bridge, tmp_path, mode):
         assert js("peer.onopen();sent.pop()")=="HELLO"
         assert js("document.documentElement.scrollWidth<=innerWidth")
         snap=old.snapshot(esp,861)
-        assert snap["gd2z"] is True
+        flag = "gd2m" if M50 else "gd2z"
+        assert snap[flag] is True
         if mode=="old_page":
-            snap["gd2"] = snap.pop("gd2z")
+            snap["gd2z" if M50 else "gd2"] = snap.pop(flag)
             js("air.click();side.value='D';side.onchange()")
             js(f"feed({json.dumps(snap)})")
             assert js("arm.disabled && !sent.length")
@@ -342,12 +347,13 @@ def test_all_onsets(boards, lhs, rhs):
 
 
 @pytest.mark.parametrize("fault,reason", [
-    ("!", "estop"), ("r", "reverse"), ("o", "reverse"), ("u", "usb_loss"),
+    ("!", "estop"), ("u", "usb_loss"),
+    *([] if M50 else [("r", "reverse"), ("o", "reverse")]),
     ("g", "gyro_fault"), ("e", "uart"), ("x", "adc_channel"), ("b", "adc_hw"),
     ("p", "output"), ("write", "output"), ("v", "voltage"), ("n", "encoder"),
-    ("late", "ramp_timeout"), ("poll", "poll_gap"), ("wire", "ramp_keep"), ("replay", "request"),
+    ("late", "ramp_timeout"), ("poll", "poll_gap"), ("wire", None if M50 else "ramp_keep"), ("replay", "request"),
     ("release", "cancel"), ("expire", None), ("drop", None), ("lost_rest", None),
-    ("stop_ack", "done"), ("stop_tel", "done"), ("partial", "rx_timeout"), ("corrupt", None),
+    ("stop_ack", "done"), ("stop_tel", "done"), ("partial", None if M50 else "rx_timeout"), ("corrupt", None),
 ])
 def test_cancel(boards, fault, reason):
     x, pwm, writes, log = exercise(boards, fault)
@@ -359,6 +365,8 @@ def test_cancel(boards, fault, reason):
     assert writes.count(old.STOP) == 1 and int(log["off"]) - int(log["on"]) <= 500
     if fault == "wire":
         assert pwm and int(log["steps"]) < 9
+    if M50 and fault == "partial":
+        assert log["reason"] not in ("done", "rx_timeout") and log["steps"] == "1"
     if len(fault) == 1:
         assert pwm and int(log["off"]) == 901
 
@@ -399,6 +407,22 @@ def test_leading_track_goes_to_zero(boards, first):
     ([120], "reverse"), ([40, 210], "reverse")])
 def test_settling(boards, edge, times, why):
     result, pwm, _, log = exercise(boards, settling=dict.fromkeys(times, edge))
+    if M50:
+        why = "done"
     assert log["reason"] == why, log
     assert len(pwm) == 10
     assert (result["phase"] == "LINK_OK") == (why == "done")
+
+
+@pytest.mark.skipif(not M50, reason="signed M50 intervals")
+@pytest.mark.parametrize("side", [0, 1])
+def test_signed_travel_does_not_qualify(boards, side):
+    def load(t, l, r):
+        step = (1 if t <= 50 else -1, -1 if t <= 100 else 1)
+        return step if side == 0 else step[::-1]
+    result, pwm, _, log = exercise(boards, load)
+    assert result["phase"] == "LINK_OK" and log["reason"] == "done"
+    assert result["hit"] == ([1, 3] if side == 0 else [3, 1])
+    assert all(pair[1 + side] == 0 for pair in pwm[10:])
+    assert log["m50"] == "1" and "-" in log["windows"]
+    assert int(log["dl"]) < 0 and int(log["dr"]) < 0

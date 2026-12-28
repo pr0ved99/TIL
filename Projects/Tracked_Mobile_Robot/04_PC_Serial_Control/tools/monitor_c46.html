@@ -244,7 +244,8 @@ function paint(){
    const pct=pm=>pm?pm/10+"%":"미확인";
    const found=r.gd_cut_on_hit?"개별 기동 확인":"양쪽 기동";
    const status=r.gd_outcome==="found"?found:r.gd_outcome==="limit"?"상한 도달":"중단 · "+r.gd_reason;
-   badge("drive",status+" · 좌 "+pct(r.gd_hit_l_pm)+" / 우 "+pct(r.gd_hit_r_pm),r.gd_outcome==="found"?"quiet":"warn");
+   const wait=Number.isInteger(r.gd_max_wait_ms)?" · 갱신 대기 최대 "+r.gd_max_wait_ms+" ms":"";
+   badge("drive",status+" · 좌 "+pct(r.gd_hit_l_pm)+" / 우 "+pct(r.gd_hit_r_pm)+wait,r.gd_outcome==="found"?"quiet":"warn");
  }
  else if(ok&&r.gd_reason)badge("drive","우회전 STM 종료 · "+r.gd_reason+(r.gd_updates?" · 첫 PI "+r.gd_first_ms+" ms · "+r.gd_first_l_pm+" / −"+r.gd_first_r_pm+" ‰":" · 첫 PI 없음"),r.gd_reason==="done"?"quiet":"warn");
  else if(net&&r.mode==="GND180")badge("drive","우회전 기동 듀티 측정 · "+(r.left_pwm_permille||r.right_pwm_permille?"PWM 출력 중":"PWM 0"),"warn");

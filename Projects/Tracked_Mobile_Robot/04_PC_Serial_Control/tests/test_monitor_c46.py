@@ -437,3 +437,19 @@ def test_gnd180_cut_only_after_first_hit(coast):
                 raw.replace(b"25:5:0", b"25:4:0", 1)):
         with pytest.raises(ValueError):
             mon.ramp180(bad)
+
+
+def test_m50_signed_counts_and_delay():
+    # The right track rolls back at 12%, then starts at 13%. The last
+    # position is a net displacement, not the sum of positive increments.
+    raw = (b"GND180,base=72,phase=7,on=10,off=116,end=616,reason=done,"
+           b"step_ms=50,cut=1,m50=1,wait=6,steps=2,l=1,r=2,dl=-2,dr=0,"
+           b"windows=25:5:-5/25:5:-5/25:-6:5/25:-6:5\r\n")
+    result = mon.ramp180(raw)
+    assert result["gd_max_wait_ms"] == 6 and result["gd_last_l_count"] == -2
+    assert result["gd_outcome"] == "found" and result["gd_hit_r_pm"] == 130
+    for bad in (raw.replace(b"m50=1,wait=6,", b""), raw.replace(b"r=2,", b"r=1,"),
+                raw.replace(b"wait=6", b"wait=7"), raw.replace(b":-6:", b":-25:"),
+                raw.replace(b"dr=0", b"dr=98")):
+        with pytest.raises(ValueError):
+            mon.ramp180(bad)

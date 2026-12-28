@@ -19,6 +19,31 @@ def baseline(path):
                                    cwd=FW, text=True).splitlines(True)
 
 
+def check_m50():
+    """Replay the Z50-to-M50 changes in memory, including the PC reader."""
+    doc = (HERE / "m50.md").read_text()
+    parts = re.split(r"^## \d+\. ", doc, flags=re.M)[1:]
+    assert len(parts) == 23
+    files = {}
+    for part in parts:
+        assert re.findall(r"^\*\*(.+?)\*\*", part, re.M) == [
+            "기존 코드", "변경 판단", "역할", "연결", "변경", "교체 범위"]
+        rev, name, a, b = re.search(
+            r"/blob/([0-9a-f]{40})/Projects/Tracked_Mobile_Robot/([^#]+)#L(\d+)-L(\d+)", part).groups()
+        path, x, y = re.search(r"\]\(\.\./\.\./\.\./([^#]+)#L(\d+)-L(\d+)\)", part).groups()
+        assert name == path and rev == "224adcfd85775becc0ef58f84e2ae7eada2ab495"
+        if name not in files:
+            files[name] = subprocess.check_output(
+                ["git", "show", rev + ":./" + name], cwd=FW.parent, text=True).splitlines(True)
+        before, after = re.findall(r"^```\w+\n(.*?)^```\n", part, re.M | re.S)
+        assert before == "".join(files[name][int(a)-1:int(b)]), name
+        assert after == "".join((FW.parent/name).read_text().splitlines(True)[int(x)-1:int(y)]), name
+        files[name][int(a)-1:int(b)] = after.splitlines(True)
+    for name, lines in files.items():
+        assert "".join(lines) == (FW.parent/name).read_text(), name
+    print(f"M50 guide matches {len(files)} files in {len(parts)} blocks")
+
+
 def check(installed):
     doc = (HERE / "README.md").read_text()
     for link in re.findall(r"\]\((\.\./[^#)]+|[a-z_]+\.py)", doc):
@@ -78,6 +103,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--from-guide", action="store_true", help="run PC tests from the guide in a temporary directory")
     args = parser.parse_args()
-    files = check(not args.from_guide)
     if args.from_guide:
-        simulate(files)
+        simulate(check(False))
+    else:
+        check_m50()

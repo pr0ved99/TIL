@@ -328,8 +328,8 @@ static void air48_start(void)
         int l = g179.axis[0].next, r = g179.axis[1].next;
         const uint32_t at = HAL_GetTick();
 #if TMR_GROUND180_ENABLED
-        /* Never increase on the same KEEP that authorized the last write. */
-        if (dry44.index == g180.keep && at - g179.pending_ms <= 5U) return;
+        /* Keep polling the guards until a new KEEP arrives. No lease renewal here. */
+        if (dry44.index == g180.keep) return;
         if (!g180_can_write(at, l, r)) {
             air48_trip("ramp_deadline");
             return;
@@ -357,6 +357,8 @@ static void air48_start(void)
         g179.axis[0].applied = l;
         g179.axis[1].applied = r;
 #if TMR_GROUND180_ENABLED
+        uint32_t wait = at - g179.pending_ms;
+        if (wait > g180.max_wait_ms) g180.max_wait_ms = wait;
         g180_begin(at);
 #else
         if (g179.updates == 0U) {

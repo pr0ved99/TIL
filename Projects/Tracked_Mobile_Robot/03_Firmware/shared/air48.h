@@ -1,6 +1,9 @@
 #ifndef TMR_AIR48_H
 #define TMR_AIR48_H
 
+#include <stdbool.h>
+#include <stdint.h>
+
 /* Explicit build option. No browser, UART command or persisted setting can enable it. */
 #ifndef TMR_AIR48_ENABLED
 #define TMR_AIR48_ENABLED 0
@@ -33,13 +36,24 @@ enum { G179_START = 120, G179_CAP = 100, G179_GOAL = 400,
 #define TMR_SELECT "BV,GD2_D"
 #define TMR_HOLD "BV,GD2_HOLD"
 #define TMR_PAIR_DRIVE "true"
-#define TMR_PIVOT_TAG "G180D120200Z50"
+#define TMR_PIVOT_TAG "G180D120200M50"
 enum { G180_STEP = 10, G180_CAP = 200, G180_HALF_MS = 25, G180_MIN = 5,
        G180_LEVELS = 9, G180_LIMIT_MS = 500, G180_LEVEL_MS = 2 * G180_HALF_MS };
 _Static_assert(sizeof(TMR_PIVOT_TAG) == 15 && G179_START + (G180_LEVELS - 1) * G180_STEP == G180_CAP &&
                G180_LEVELS <= 9 && G180_LEVEL_MS * G180_LEVELS < G180_LIMIT_MS, "GD2 ramp");
 
-/* Z50 profile. P/Z carry the last powered levels, R the first hits.
+/* M50 only. Subtract in the unsigned domain to handle extreme raw counts
+ * without signed overflow. Orient the right track by swapping the inputs. */
+static inline bool g180_position(int64_t from, int64_t to, int32_t *pos)
+{
+    uint64_t distance = to < from ? (uint64_t)from - (uint64_t)to :
+                                    (uint64_t)to - (uint64_t)from;
+    if (distance >= G179_DISTANCE) return false;
+    *pos = to < from ? -(int32_t)distance : (int32_t)distance;
+    return true;
+}
+
+/* M50 profile. P/Z carry the last powered levels, R the first hits.
  * Unequal P levels mean the LOWER side has already been set to zero.
  * A single altered level or kind must also fail the check character. */
 static inline void g180_action(char out[5], char kind, unsigned left, unsigned right)
@@ -73,8 +87,6 @@ _Static_assert(sizeof(G179_TAG) == 15, "GD1 selection size");
 #define TMR_PAIR_DRIVE "false"
 #endif
 
-#include <stdbool.h>
-#include <stdint.h>
 static inline bool air48_voltage(uint32_t a, uint32_t b)
 {
     return a >= 10000000U && a <= 16000000U && b >= 10000000U && b <= 16000000U &&

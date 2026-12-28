@@ -1,11 +1,12 @@
-/* GD2 shares GD1's direction, encoder window, skew and settling guards.
- * A level contains two separate forward-progress intervals per track. */
+/* M50 logs signed travel. Only two positive intervals qualify as a hit. */
 _Static_assert(G180_CAP <= MOTOR_OUTPUT_MAX_DUTY_PERMILLE &&
                G180_LIMIT_MS <= GROUND_BOOST_MS, "GD2 output bounds");
 static struct {
-    uint32_t start, anchor_ms, anchor[2];
+    uint32_t start, anchor_ms, max_wait_ms;
+    int32_t anchor[2];
     unsigned hit[2], halves, keep, start_rx_index;
-    unsigned char dt[2 * G180_LEVELS], counts[2 * G180_LEVELS][2];
+    uint8_t dt[2 * G180_LEVELS];
+    int8_t counts[2 * G180_LEVELS][2];
     char offer[5];
 } g180;
 
@@ -28,7 +29,8 @@ static int g180_duty(unsigned axis, unsigned level)
 static bool g180_can_write(uint32_t at, int left, int right)
 {
     const int request[2] = {left, right};
-    if (dry44.index <= g180.keep || at - g179.pending_ms > 5U || at - air48.on >= G180_LIMIT_MS ||
+    if (dry44.index <= g180.keep || at - dry44.stamp >= LINK44_LEASE ||
+        at - air48.last_sample > 20U || at - air48.on >= G180_LIMIT_MS ||
         g179.updates >= G180_LEVELS - 1U || g180.halves != (g179.updates + 1U) * 2U)
         return false;
     const unsigned level = g179.updates + 1U;
@@ -44,7 +46,8 @@ static bool g180_can_write(uint32_t at, int left, int right)
 
 static bool g180_moving(unsigned n, unsigned i)
 {
-    return g180.counts[n][i] * G180_HALF_MS >= G180_MIN * g180.dt[n];
+    int count = g180.counts[n][i];
+    return count > 0 && count * G180_HALF_MS >= G180_MIN * g180.dt[n];
 }
 
 static const char *g180_observe(uint32_t sample, uint32_t now)
@@ -56,15 +59,16 @@ static const char *g180_observe(uint32_t sample, uint32_t now)
     if (sample - g180.start > now - g180.start) return NULL;
     uint32_t dt = sample - g180.anchor_ms;
     if (dt < G180_HALF_MS) return NULL;
-    if (dt > G180_HALF_MS + 20U || now - sample > 5U) return "ramp_sample";
+    /* air48_guard already checks the current sample age and poll interval. */
+    if (dt > G180_HALF_MS + 20U) return "ramp_sample";
     for (unsigned i = 0; i < 2; ++i) {
-        uint32_t count = g179.axis[i].progress - g180.anchor[i];
-        if (count * 1000U >= G179_MAX_CPS * dt) return "speed";
-        /* Still log coast counts. Direction, distance, speed and skew
-         * remain guarded on both tracks even with one compare at zero. */
+        int32_t count = g179.axis[i].progress - g180.anchor[i];
+        /* Positions are bounded to +/-2099. A valid half has |count| < dt <= 45. */
+        uint32_t magnitude = (uint32_t)(count < 0 ? -count : count);
+        if (magnitude * 1000U >= G179_MAX_CPS * dt) return "speed";
         if (g179.axis[i].applied != g180_duty(i, g179.updates + 1U))
             return "ramp_state";
-        g180.counts[n][i] = (unsigned char)count;
+        g180.counts[n][i] = (int8_t)count;
         g180.anchor[i] = g179.axis[i].progress;
     }
     g180.dt[n] = (unsigned char)dt;
@@ -106,16 +110,17 @@ static int g180_log(char *dst, unsigned size)
 {
     int used = snprintf(dst, size,
         "GND180,base=%lu,phase=%u,on=%lu,off=%lu,end=%lu,reason=%s,"
-        "step_ms=50,cut=1,steps=%u,l=%u,r=%u,dl=%lu,dr=%lu,windows=",
+        "step_ms=50,cut=1,m50=1,wait=%lu,steps=%u,l=%u,r=%u,dl=%ld,dr=%ld,windows=",
         (unsigned long)dry44.id.base, air48.end_phase, (unsigned long)air48.on,
         (unsigned long)air48.off, (unsigned long)air48.end_ms, air48.reason,
+        (unsigned long)g180.max_wait_ms,
         (g179.axis[0].applied || g179.axis[1].applied) ? g179.updates + 1U : 0U,
         g180.hit[0], g180.hit[1],
-        (unsigned long)g179.axis[0].progress, (unsigned long)g179.axis[1].progress);
+        (long)g179.axis[0].progress, (long)g179.axis[1].progress);
     if (used < 0 || (unsigned)used >= size) return -1;
     for (unsigned n = 0; n < g180.halves; ++n) {
-        int add = snprintf(dst + used, size - used, "%s%u:%u:%u", n ? "/" : "",
-            (unsigned)g180.dt[n], (unsigned)g180.counts[n][0], (unsigned)g180.counts[n][1]);
+        int add = snprintf(dst + used, size - used, "%s%u:%d:%d", n ? "/" : "",
+            (unsigned)g180.dt[n], (int)g180.counts[n][0], (int)g180.counts[n][1]);
         if (add < 0 || (unsigned)add >= size - used) return -1;
         used += add;
     }

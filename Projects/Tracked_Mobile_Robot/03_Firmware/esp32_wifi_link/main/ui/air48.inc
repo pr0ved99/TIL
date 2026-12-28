@@ -4,7 +4,7 @@ static const char PAGE[] =
     "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n"
     "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none';connect-src 'self';style-src 'unsafe-inline';script-src 'unsafe-inline'\">\n"
 #if TMR_GROUND180_ENABLED
-    "<title>지면 180 · Z50 · 좌우 기동 듀티 측정</title>\n"
+    "<title>지면 180 · M50 · 좌우 기동 듀티 측정</title>\n"
 #elif TMR_GROUND179_ENABLED
     "<title>지면 179 · 제자리 우회전</title>\n"
 #else
@@ -24,7 +24,7 @@ static const char PAGE[] =
     "</style>\n"
     "<main>\n"
 #if TMR_GROUND180_ENABLED
-    "<header>TRACKED MOBILE ROBOT　 /　 지면 180　 /　 GD2 · Z50</header>\n"
+    "<header>TRACKED MOBILE ROBOT　 /　 지면 180　 /　 GD2 · M50</header>\n"
 #elif TMR_GROUND179_ENABLED
     "<header>TRACKED MOBILE ROBOT　 /　 지면 179　 /　 GD1</header>\n"
 #else
@@ -41,6 +41,7 @@ static const char PAGE[] =
     "<article>\n"
 #if TMR_GROUND180_ENABLED
     "<div class=\"row\"><strong>12 → 20% · 단계당 약 50 ms</strong><small>먼저 기동한 축은 0% 유지 · 1회</small></div>\n"
+    "<p><strong>최대 500 ms · 역회전 자동 중단 없음</strong><br>새 KEEP을 기다리는 동안 기존 출력이 유지될 수 있습니다. 역방향 이동은 기동에 포함하지 않습니다.</p>\n"
 #elif TMR_GROUND179_ENABLED
     "<div class=\"row\"><strong>출발 12% · PI 상한 10% · 최대 5초</strong><small>좌 +400 / 우 −400 CPS · 1회</small></div>\n"
 #else
@@ -204,7 +205,7 @@ static const char PAGE[] =
     "  if(x.source==='STM_UART'||x.source==='ESP_ONLY'){k1Panel.update(x);return}\n"
     "  if(done||!['pv_state','pv_ack'].includes(x.kind))return;\n"
 #if TMR_GROUND180_ENABLED
-    "  if(x.kind==='pv_state'&&(x.gd2z!==true||x.gd2===true||x.gd1===true))return lost();\n"
+    "  if(x.kind==='pv_state'&&(x.gd2m!==true||x.gd2z===true||x.gd2===true||x.gd1===true))return lost();\n"
 #elif TMR_GROUND179_ENABLED
     "  if(x.kind==='pv_state'&&x.gd1!==true)return lost();\n"
 #endif
