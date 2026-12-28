@@ -203,7 +203,9 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
     int len=snprintf(dst,size,
         "{\"kind\":\"pv_state\",\"boot\":%" PRIu32 ",\"session\":%" PRIu32
         ",\"owner\":%" PRIu32 ",\"sel\":%" PRIu32 ",\"ticket\":%" PRIu32
-#if TMR_GROUND180_ENABLED
+#if TMR_GROUND181_ENABLED
+        ",\"gd3\":true"
+#elif TMR_GROUND180_ENABLED
         ",\"gd2m\":true"
 #elif TMR_GROUND179_ENABLED
         ",\"gd1\":true"

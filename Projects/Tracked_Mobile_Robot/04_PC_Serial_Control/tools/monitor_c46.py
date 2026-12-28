@@ -52,6 +52,38 @@ def elapsed(now, old):
     return (now - old) & UINT32_MAX
 
 
+def fixed181(raw):
+    """Recheck the actual elapsed sample times, including the last short interval."""
+    m = re.fullmatch(
+        rb"GND181,base=(\d{1,10}),phase=([1-7]),on=(\d{1,10}),off=(\d{1,10}),end=(\d{1,10}),"
+        rb"reason=([a-z_]{1,24}),dl=(-?\d{1,4}),dr=(-?\d{1,4}),"
+        rb"windows=((?:\d{1,3}:-?\d{1,4}:-?\d{1,4}(?:/\d{1,3}:-?\d{1,4}:-?\d{1,4}){0,4})?)\r\n", raw)
+    require(m, "GND181 format")
+    base, phase, on, off, end, why, dl, dr, trace = m.groups()
+    base, phase, on, off, end, dl, dr = map(int, (base, phase, on, off, end, dl, dr))
+    require(base and max(base, on, off, end) <= UINT32_MAX and
+            max(abs(dl), abs(dr)) < 2100, "GND181 range")
+    rows = [list(map(int, w.split(b":"))) for w in trace.split(b"/") if w]
+    total = elapsed(off, on)
+    if why == b"done":
+        require(phase == 7 and 500 <= total <= 520 and len(rows) == 5 and
+                400 <= elapsed(end, off) < 3000 and abs(dl - dr) < 100, "GND181 stop")
+    prev = l = r = 0
+    for n, (ms, a, b) in enumerate(rows, 1):
+        dt = ms - prev
+        require(phase >= 5 and 60 <= dt <= 140 and abs(ms - n * 100) <= 20 and
+                ms <= total and max(abs(a), abs(b)) < 4200, "GND181 interval")
+        l, r, prev = l + a, r + b, ms
+        require(max(abs(l), abs(r)) < 2100 and abs(l - r) < 100, "GND181 travel")
+        if why == b"done" or n < len(rows):
+            require(all(50 * dt <= x * 1000 < 1000 * dt for x in (a, b)), "GND181 speed")
+    return dict(gd_base=base, gd_phase=phase, gd_on=on, gd_off=off, gd_end=end,
+                gd_reason=why.decode(), gd_last_l_count=dl, gd_last_r_count=dr,
+                gd_step_ms=100, gd_steps=len(rows), gd_windows=trace.decode(),
+                gd_outcome="sustained" if why == b"done" else "fixed_abort")
+
+
+
 def ramp180(raw):
     """Replay both half-windows. A completed stop can also be an exhausted ramp."""
     m = GROUND180.fullmatch(raw)
@@ -170,9 +202,9 @@ class Monitor:
                     msg.get("stm_stale") is not False or msg.get("startup_state") != "READY"):
                 return
             k, pair = msg["k1"], msg["pair41"]
-            if not k or not pair or k["valid"] is not True or pair["mode"] not in ("SENSOR", "AIR048", "GND179", "GND180"):
+            if not k or not pair or k["valid"] is not True or pair["mode"] not in ("SENSOR", "AIR048", "GND179", "GND180", "GND181"):
                 return
-            if pair["mode"] in ("AIR048", "GND179", "GND180") and pair["drive"] is not True:
+            if pair["mode"] in ("AIR048", "GND179", "GND180", "GND181") and pair["drive"] is not True:
                 return
             nums = ("boot_id", "stm_age_ms", "stm_t_ms", "last_seq", "drop", "left_pwm",
                     "right_pwm", "left_cps", "right_cps", "encoder_t_ms")
@@ -228,6 +260,9 @@ class Monitor:
                     self.reset()
             elif self.adc is not None and self.adc.stopped and tag in (b"CURRENT_ADC", b"TEMP_AVG", b"K1"):
                 raise ValueError("ADC stopped")
+            elif tag == b"GND181":
+                require(not self.air_end and not self.ground_end, "GND181 duplicate")
+                self.ground_end = fixed181(raw)
             elif tag == b"GND180":
                 require(not self.air_end and not self.ground_end, "GND180 duplicate")
                 self.ground_end = ramp180(raw)

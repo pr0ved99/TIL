@@ -64,7 +64,9 @@ int air48_log(char *dst, unsigned size)
 {
     if (!air48.log_pending) return 0;
     air48.log_pending = false;
-#if TMR_GROUND180_ENABLED
+#if TMR_GROUND181_ENABLED
+    return g181_log(dst, size);
+#elif TMR_GROUND180_ENABLED
     return g180_log(dst, size);
 #elif TMR_GROUND179_ENABLED
     return snprintf(dst, size,
@@ -289,21 +291,26 @@ static void link44_poll(uint32_t now)
     }
 }
 
-#if TMR_GROUND180_ENABLED
+#if TMR_GROUND180_ENABLED || TMR_GROUND181_ENABLED
 /* KEEP may straddle the end of the 400 ms zero-output interval. Return
  * to the UART loop at PWM 0. Fit inside the ESP's 420 + 500 ms envelope.
  * Never renew the deadline or accept a partial line as a fresh KEEP. */
-static bool g180_start_ready(uint32_t now)
+static bool pivot_start_ready(uint32_t now)
 {
     if (dry44.index <= 4U || now - dry44.stamp >= 220U) {
         air48_trip(dry44.index <= 4U ? "start_missing" : "start_stale");
         return false;
     }
+#if TMR_GROUND181_ENABLED
+    unsigned *rx_index = &g179.start_rx_index;
+#else
+    unsigned *rx_index = &g180.start_rx_index;
+#endif
     if (s_line_len || ring_buffer_available(&s_rx_rb))
-        g180.start_rx_index = dry44.index;
+        *rx_index = dry44.index;
     /* After observing incoming bytes, require a validated next request.
      * Cancellation or a malformed request terminates the active session. */
-    const bool receiving = dry44.index <= g180.start_rx_index;
+    const bool receiving = dry44.index <= *rx_index;
     if (now - air48.since >= 420U) {
         air48_trip(receiving ? "start_rx" :
                    dry44.pending ? "start_reply" : "start_late");
@@ -318,7 +325,7 @@ static bool g180_start_ready(uint32_t now)
 static void air48_start(void)
 {
     uint32_t now = HAL_GetTick();
-#if TMR_PIVOT_ENABLED
+#if TMR_GROUND179_ENABLED || TMR_GROUND180_ENABLED
     if (dry44.active && air48.phase == A48_RUN && g179.pending) {
         const char *why = air48_guard(&now, false);
         if (why) { air48_trip(why); return; }
@@ -374,8 +381,8 @@ static void air48_start(void)
     }
 #endif
     if (!dry44.active || air48.phase != A48_REST || now - air48.since < 400U) return;
-#if TMR_GROUND180_ENABLED
-    if (!g180_start_ready(now)) return;
+#if TMR_GROUND180_ENABLED || TMR_GROUND181_ENABLED
+    if (!pivot_start_ready(now)) return;
 #else
     if (dry44.index <= 4U || now - dry44.stamp >= 220U || dry44.pending ||
         s_line_len || ring_buffer_available(&s_rx_rb)) {
@@ -385,20 +392,27 @@ static void air48_start(void)
 #endif
     const char *why = air48_guard(&now, false);
     if (why) { air48_trip(why); return; }
-#if TMR_GROUND180_ENABLED
+#if TMR_GROUND180_ENABLED || TMR_GROUND181_ENABLED
     now = HAL_GetTick();
-    if (!g180_start_ready(now)) return;
+    if (!pivot_start_ready(now)) return;
 #else
     if (now - dry44.stamp >= 220U || ring_buffer_available(&s_rx_rb)) {
         air48_trip("first_keep");
         return;
     }
 #endif
-#if TMR_PIVOT_ENABLED
+#if TMR_GROUND181_ENABLED
+    g179.window = air48.left_ms;
+    g179.axis[0].applied = G181_LEFT;
+    g179.axis[1].applied = G181_RIGHT;
+    const int l = G181_LEFT, r = -G181_RIGHT;
+#elif TMR_PIVOT_ENABLED
     g179.window = air48.left_ms;
     g179.axis[0].applied = g179.axis[1].applied = G179_START;
     const int l = G179_START, r = -G179_START;
-#else
+
+
+    #else
     bool left = air48.plan.side == 1U;
     int pm = (int)air48.plan.value;
     const int l = left ? pm : 0, r = left ? 0 : pm;

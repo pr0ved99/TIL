@@ -117,7 +117,23 @@ static bool air48_telemetry_locked(const stm_telemetry_t *t)
     if (t->encoder_arm_seq != dp.base + 1U || t->last_seq < dp.base + 1U ||
         t->last_seq > dp.base + preview_owner.echoes) return false;
     const uint32_t dt = t->t_ms - dp.start_tick;
-#if TMR_GROUND180_ENABLED
+#if TMR_GROUND181_ENABLED
+    if (!pwm && !dp.air_motion) return still;
+    int32_t l, r;
+    if (!g180_position(link44.left, t->left_count, &l) ||
+        !g180_position(t->right_count, link44.right, &r) ||
+        l >= r + G179_SKEW || r >= l + G179_SKEW ||
+        t->left_cps >= G179_MAX_CPS || t->left_cps <= -G179_MAX_CPS ||
+        t->right_cps >= G179_MAX_CPS || t->right_cps <= -G179_MAX_CPS)
+        return false;
+    if (pwm)
+        return dp.phase == DP_KEEP1 && !dp.quiet && !link44.coasting &&
+            dt >= 400U && dt < 420U + G181_LIMIT_MS + 20U &&
+            t->left_pwm == G181_LEFT && t->right_pwm == -G181_RIGHT &&
+            t->left_cps >= 0 && t->right_cps <= 0;
+    return dt >= 400U + G181_LIMIT_MS && dt < 3500U &&
+        (!dp.quiet || (!t->left_cps && !t->right_cps));
+#elif TMR_GROUND180_ENABLED
     /* A short first pulse may start and end between two TEL reports. */
     if (!pwm && !dp.air_motion && (!link44.level[0] ||
         dt < 400U + G180_LEVEL_MS)) return still;
@@ -323,6 +339,9 @@ static void link44_reply_locked(const char *line, uint64_t now)
 #else
     bool rest = dp.phase == DP_KEEP1 && !dp.quiet && dp.air_motion &&
         len >= 8 && link44_hex(line + len - 8, &tick) &&
+#if TMR_GROUND181_ENABLED
+        link44.coasting && tick - dp.start_tick >= 600U + G181_LIMIT_MS &&
+#endif
         air48_match("REST", line, len, &link44.id, preview_owner.echoes, tick, true);
 #endif
     bool done = dp.phase == DP_KEEP1 && dp.echoed && dp.quiet &&
@@ -380,7 +399,9 @@ static void link44_reply_locked(const char *line, uint64_t now)
         dp.quiet = true;
     }
     if (done) {
-#if TMR_GROUND180_ENABLED
+#if TMR_GROUND181_ENABLED
+        const uint32_t earliest = 800U + G181_LIMIT_MS;
+#elif TMR_GROUND180_ENABLED
         const unsigned last = link44.level[0] > link44.level[1] ? link44.level[0] : link44.level[1];
         const uint32_t earliest = 800U + 2U * G180_HALF_MS * last;
 #else
@@ -461,7 +482,7 @@ static void link44_tel_locked(const stm_telemetry_t *t, uint64_t now)
         if (t->right_pwm)
             link44.tel_level[1] = (unsigned)(-t->right_pwm - G179_START) / G180_STEP + 1U;
         else link44.tel_cut = 2U;
-#else
+#elif TMR_GROUND179_ENABLED
         if (t->left_pwm <= G179_CAP) link44.regulating = true;
 #endif
 #if TMR_GROUND180_ENABLED
@@ -472,7 +493,7 @@ static void link44_tel_locked(const stm_telemetry_t *t, uint64_t now)
     } else if (dp.air_motion) {
         link44.coasting = true;
     }
-#if !TMR_GROUND180_ENABLED
+#if TMR_GROUND179_ENABLED
     if (dp.air_motion) {
         const uint32_t l = (uint32_t)((uint64_t)t->left_count - (uint64_t)link44.left);
         const uint32_t r = (uint32_t)((uint64_t)link44.right - (uint64_t)t->right_count);

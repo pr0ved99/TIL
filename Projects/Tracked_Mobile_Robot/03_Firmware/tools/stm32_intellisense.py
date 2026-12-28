@@ -17,7 +17,7 @@ def inc_contexts(src, uart_args):
     yield "main.c", "k1_runtime.inc", "k1_runtime_context.h", prefix
 
     gd2 = "-DTMR_GROUND180_ENABLED=1" in uart_args
-    pivot = gd2 or "-DTMR_GROUND179_ENABLED=1" in uart_args
+    pivot = gd2 or "-DTMR_GROUND181_ENABLED=1" in uart_args or "-DTMR_GROUND179_ENABLED=1" in uart_args
     drive = pivot or "-DTMR_AIR48_ENABLED=1" in uart_args
     parent = "uart_mvp_protocol.c"
     previous = ""
