@@ -1,4 +1,7 @@
 # Current Session Context
+## 12/28 · GND180 첫 출력 전 중단 · STM32 수정본 빌드 대기
+
+[시험 1회](../../assets/logs/sensor_design/2026-12-28_sensor_link_180/carpet_D/README.md)에서 400 ms 시점에 first_keep로 중단했다. 기동값은 없다. 중복 저장은 같은 시험이다. 실제 설치판은 `93730f7d`다. [수정본](../../03_Firmware/tests/ground_ramp_180/first_keep.md)은 사용자 요청에 따라 PC 검사를 생략했고 STM32만 변경했다. 다음은 사용자 STM32 Debug 빌드 후 air48.inc와 ground180.inc를 함께 커밋하는 일이다. 임시 빌드 옵션은 제외한다. 아래는 당시 기록이다.
 
 ## 12/28 · [GND180 카펫 기동 듀티 측정](../../03_Firmware/tests/ground_ramp_180/README.md) · 설치 완료, 카펫 측정 전
 

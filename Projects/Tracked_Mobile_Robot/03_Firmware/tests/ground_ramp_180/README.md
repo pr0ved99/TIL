@@ -1,6 +1,8 @@
 # GND180 · 카펫 우회전 기동 듀티 측정
 
-**두 보드 소스 반영 완료.** 이 문서는 검토용이다. 같은 코드를 다시 입력할 필요가 없다. 현재 실물에 설치한 버전은 GND180이다. 이번 20% 수정본은 사용자 요청으로 PC 검증을 생략했다. 이전 15% 버전의 통과 기록은 이 수정본에 적용되지 않는다. 사용자가 두 보드를 빌드했다. [산출물 기록](../../../docs/progress/2026-12-28_progress.md)에서 파일별 식별값을 확인할 수 있다. [설치 후 비상정지 상태](../../../assets/logs/sensor_design/2026-12-28_sensor_link_180/README.md)를 확인했다. 카펫 기동값은 미확인이다.
+**첫 시험 후 STM32만 수정 · Debug 빌드 대기.** [첫 출력 전 중단 원인과 이번 교체 코드](first_keep.md) · [실측 자료](../../../assets/logs/sensor_design/2026-12-28_sensor_link_180/carpet_D/README.md)
+
+ 이 문서는 검토용이다. 같은 코드를 다시 입력할 필요가 없다. 현재 실물에 설치한 버전은 GND180 원본 `93730f7d`다. 아래 코드에는 STM32 후속 수정이 포함돼 있다. ESP32는 그대로 사용한다. 이번 20% 수정본은 사용자 요청으로 PC 검증을 생략했다. 이전 15% 버전의 통과 기록은 이 수정본에 적용되지 않는다. 사용자가 원본 두 보드를 빌드했다. [산출물 기록](../../../docs/progress/2026-12-28_progress.md)에서 파일별 식별값을 확인할 수 있다. [설치 후 비상정지 상태](../../../assets/logs/sensor_design/2026-12-28_sensor_link_180/README.md)를 확인했다. 카펫 기동값은 미확인이다.
 
 [기동 판정 함수](../../stm32_uart_mvp/Core/Src/ground180.inc) · [입력과 종료 조건](#conditions) · [빌드 구성](#build) · [함수별 변경](#changes) · [PC 검사](ramp_cases.py)
 
@@ -45,7 +47,7 @@
 
 두 로컬 설정의 `TMR_GROUND179_ENABLED=1` 한 항목을 `TMR_GROUND180_ENABLED=1`로 교체했다. [STM32 Debug](../../stm32_uart_mvp/.cproject)와 [ESP32 main](../../esp32_wifi_link/main/CMakeLists.txt)에만 임시 적용하며 Git 커밋에서 제외한다. 공중 모드와 ADC 진단은 끈 상태다. 별도 선택이 없는 저장소 기본값은 SENSOR다.
 
-1. CubeIDE에서 `stm32_uart_mvp`를 새로고침하고 Debug로 Build Project, ESP-IDF에서 `esp32_wifi_link`를 기존 빌드 경로로 Build한다. 이 단계는 완료했다. 설정이나 코드가 바뀌지 않았다면 다시 빌드할 필요가 없다.
+1. CubeIDE에서 `stm32_uart_mvp`를 새로고침하고 Debug로 Build Project, ESP-IDF에서 `esp32_wifi_link`를 기존 빌드 경로로 Build한다. 최초 설치판은 이 단계를 마쳤다. 첫 시험 후 변경은 STM32만 해당한다. CubeIDE에서 F5 후 Debug Build가 필요하다.
 2. 두 빌드 모두 `GND180`·`GD2`·`G180D120200050`에 맞고 ESP 화면이 ‘지면 180’인지 결과물에서 대조한다. 이전 설정이 남으면 설치를 보류한다. 이번 산출물은 세 식별자가 일치하고 ESP32 BIN에서 화면 제목도 확인했다. USB 단독 설치 후 실제 ESP32에서 같은 화면을 받았다.
 3. [PC 모의 시험](ramp_cases.py)은 각 축의 기동 단계 아홉 개와 무반응을 조합한 100건, 정지 근거 누락, 입출력 이상, 브라우저 동작 등을 검사한다. 기대한 단계 순서, 두 PWM 종료, USB 재계산과 화면 결과가 모두 맞아야 통과다. [문서 대조](check.py)는 변경 전 코드와 교체 블록을 조립해 실제 저장본을 비교한다. 이번 수정본에는 실행하지 않았다.
 
@@ -239,7 +241,7 @@ static inline bool link44_tag(const char *tag)
 
 **연결**　air48_start가 기준을 저장하고 쓰기를 검사한다. g179_observe가 새 표본을 전달하고 air48_log가 종료 후 기록을 꺼낸다.
 
-**변경**　두 구간을 통과한 축의 듀티를 고정한다. 나머지 축만 다음 단계로 예약한다. 양쪽 확인 또는 아홉 단계 소진이면 PWM을 끄고 최대 열여덟 구간을 USB에 남긴다.
+**변경**　start_rx_index가 첫 출력 전 미완성 요청을 본 시점의 순번을 보관한다. 두 구간을 통과한 축의 듀티를 고정한다. 나머지 축만 다음 단계로 예약한다. 양쪽 확인 또는 아홉 단계 소진이면 PWM을 끄고 최대 열여덟 구간을 USB에 남긴다.
 
 **교체 범위**　[`stm32_uart_mvp/Core/Src/ground180.inc` 반영 후 1~110행](../../stm32_uart_mvp/Core/Src/ground180.inc#L1-L110)　빈 파일 기준 1~1행 전체를 아래 내용으로 만든다.
 
@@ -250,7 +252,7 @@ _Static_assert(G180_CAP <= MOTOR_OUTPUT_MAX_DUTY_PERMILLE &&
                G180_LIMIT_MS <= GROUND_BOOST_MS, "GD2 output bounds");
 static struct {
     uint32_t start, anchor_ms, anchor[2];
-    unsigned hit[2], halves, keep;
+    unsigned hit[2], halves, keep, start_rx_index;
     unsigned char dt[2 * G180_LEVELS], counts[2 * G180_LEVELS][2];
     char offer[5];
 } g180;
@@ -745,7 +747,7 @@ static int g179_pi(g179_axis_t *a, uint32_t dt, unsigned n)
 
 **변경**　GD2 선택 때 측정 상태를 지운다. 0 출력에서 방향을 맞추고 KEEP 회신에 적용 중인 단계와 출력 종료 시 마지막 단계를 구분해 보내고, 정숙 200 ms에 측정 결과를 보낸다. REST 요청과 DONE 순서는 유지한다.
 
-**교체 범위**　[`stm32_uart_mvp/Core/Src/air48.inc` 반영 후 412~506행](../../stm32_uart_mvp/Core/Src/air48.inc#L412-L506)　기존 393~471행을 교체하고 범위 밖은 유지한다.
+**교체 범위**　[`stm32_uart_mvp/Core/Src/air48.inc` 반영 후 445~539행](../../stm32_uart_mvp/Core/Src/air48.inc#L445-L539)　기존 393~471행을 교체하고 범위 밖은 유지한다.
 
 ```c
         else if (now - m->ms >= SENSOR41_WAIT) why = "expired";
@@ -845,11 +847,13 @@ static int g179_pi(g179_axis_t *a, uint32_t dt, unsigned n)
     if (index) {
 ```
 
-## 7. air48.inc · air48_start
+## 7. air48.inc · g180_start_ready · air48_start
 
-**기존 코드**　[air48.inc 292~356행](https://github.com/pr0ved99/TIL/blob/496ef20c07ff6768df1ebeb33c0cc5b06b6639f2/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L292-L356)　기동 후 새 PI 쌍을 적용하고 첫 PI 시점과 두 값을 저장했다.
+**기존 코드**　[air48.inc 290~356행](https://github.com/pr0ved99/TIL/blob/496ef20c07ff6768df1ebeb33c0cc5b06b6639f2/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L290-L356)　기동 후 새 PI 쌍을 적용하고 첫 PI 시점과 두 값을 저장했다.
 
 ```c
+/* Only after the RX queue has been serviced. A partial frame vetoes
+ * the first write. ZERO has already settled both direction pins at PWM 0. */
 static void air48_start(void)
 {
     uint32_t now = HAL_GetTick();
@@ -917,7 +921,7 @@ static void air48_start(void)
 }
 ```
 
-**변경 판단**　증량을 예약한 뒤에도 취소·불완전한 수신·시간 초과가 생길 수 있다.
+**변경 판단**　첫 시험에서 정상 KEEP을 다섯 번 수락한 뒤 400 ms 경계에서 first_keep로 중단했다. 수신 중이거나 회신을 아직 보내지 못했다면 PWM 0에서만 처리를 마칠 시간을 준다. 증량을 예약한 뒤에도 취소·불완전한 수신·시간 초과를 감시한다.
 
 ### 교체 코드 · 반영본
 
@@ -925,11 +929,37 @@ static void air48_start(void)
 
 **연결**　정지와 통신을 air48_guard로 다시 점검하고 motor_output_set_signed에 부호를 붙여 전달한다.
 
-**변경**　GD2는 각 단계 전에 새 KEEP과 5 ms 기한을 확인한다. 첫 출력과 이후 정상 갱신마다 g180_begin으로 기준을 다시 잡는다.
+**변경**　GD2의 g180_start_ready는 첫 출력 직전 수신과 회신 대기를 420 ms 미만까지 허용한다. 미완성 수신을 본 경우 유효한 다음 KEEP이 필요하다. 이후 증량 전에는 새 KEEP과 5 ms 기한을 확인한다. 첫 출력과 이후 정상 갱신마다 g180_begin으로 기준을 다시 잡는다.
 
-**교체 범위**　[`stm32_uart_mvp/Core/Src/air48.inc` 반영 후 294~375행](../../stm32_uart_mvp/Core/Src/air48.inc#L294-L375)　기존 292~356행을 교체하고 범위 밖은 유지한다.
+**교체 범위**　[`stm32_uart_mvp/Core/Src/air48.inc` 반영 후 292~408행](../../stm32_uart_mvp/Core/Src/air48.inc#L292-L408)　기존 290~356행을 교체하고 범위 밖은 유지한다.
 
 ```c
+#if TMR_GROUND180_ENABLED
+/* KEEP may straddle the end of the 400 ms zero-output interval. Return
+ * to the UART loop at PWM 0. Fit inside the ESP's 420 + 500 ms envelope.
+ * Never renew the deadline or accept a partial line as a fresh KEEP. */
+static bool g180_start_ready(uint32_t now)
+{
+    if (dry44.index <= 4U || now - dry44.stamp >= 220U) {
+        air48_trip(dry44.index <= 4U ? "start_missing" : "start_stale");
+        return false;
+    }
+    if (s_line_len || ring_buffer_available(&s_rx_rb))
+        g180.start_rx_index = dry44.index;
+    /* After observing incoming bytes, require a validated next request.
+     * Cancellation or a malformed request terminates the active session. */
+    const bool receiving = dry44.index <= g180.start_rx_index;
+    if (now - air48.since >= 420U) {
+        air48_trip(receiving ? "start_rx" :
+                   dry44.pending ? "start_reply" : "start_late");
+        return false;
+    }
+    return !receiving && !dry44.pending;
+}
+#endif
+
+/* Only after the RX queue has been serviced. A partial frame vetoes
+ * the first write. ZERO has already settled both direction pins at PWM 0. */
 static void air48_start(void)
 {
     uint32_t now = HAL_GetTick();
@@ -979,17 +1009,26 @@ static void air48_start(void)
     }
 #endif
     if (!dry44.active || air48.phase != A48_REST || now - air48.since < 400U) return;
+#if TMR_GROUND180_ENABLED
+    if (!g180_start_ready(now)) return;
+#else
     if (dry44.index <= 4U || now - dry44.stamp >= 220U || dry44.pending ||
         s_line_len || ring_buffer_available(&s_rx_rb)) {
         air48_trip("first_keep");
         return;
     }
+#endif
     const char *why = air48_guard(&now, false);
     if (why) { air48_trip(why); return; }
+#if TMR_GROUND180_ENABLED
+    now = HAL_GetTick();
+    if (!g180_start_ready(now)) return;
+#else
     if (now - dry44.stamp >= 220U || ring_buffer_available(&s_rx_rb)) {
         air48_trip("first_keep");
         return;
     }
+#endif
 #if TMR_PIVOT_ENABLED
     g179.window = air48.left_ms;
     g179.axis[0].applied = g179.axis[1].applied = G179_START;
