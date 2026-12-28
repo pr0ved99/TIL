@@ -1,0 +1,43 @@
+{
+  "revision": "b10204ab",
+  "local_defines": [
+    "TMR_AIR182_ENABLED=1",
+    "TMR_AIR48_ENABLED=0"
+  ],
+  "stm32_uart_mvp.elf": {
+    "size": 1500476,
+    "sha256": "edbcffeda897eedd9309527db2511be61e521a1dc69cf321802f66f40f5e0a09",
+    "modified": "2026-12-28T23:33:46.616+09:00",
+    "tags": {
+      "AIR182": true,
+      "A182S120200RGT": true,
+      "AR1": true,
+      "MAN181": false,
+      "G181D120200MAN": false
+    }
+  },
+  "esp32_wifi_link.bin": {
+    "size": 906880,
+    "sha256": "6780ec40d52ad220d4ef05a52afad97644991deaf33637ceec7a486eafdba8de",
+    "modified": "2026-12-28T23:34:10.214+09:00",
+    "tags": {
+      "AIR182": true,
+      "A182S120200RGT": true,
+      "AR1": true,
+      "MAN181": false,
+      "G181D120200MAN": false
+    }
+  },
+  "esp32_wifi_link.elf": {
+    "size": 9356332,
+    "sha256": "a997c3e82d2a6863735ee9c0146e7ea5d32ac96a8af3deb9966c9597eadd0b7d",
+    "modified": "2026-12-28T23:34:10.020+09:00",
+    "tags": {
+      "AIR182": true,
+      "A182S120200RGT": true,
+      "AR1": true,
+      "MAN181": false,
+      "G181D120200MAN": false
+    }
+  }
+}
