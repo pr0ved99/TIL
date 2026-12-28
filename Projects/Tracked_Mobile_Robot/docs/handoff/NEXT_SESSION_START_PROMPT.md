@@ -1,5 +1,9 @@
 # 다음 세션 시작 프롬프트
 
+## 12/28 · 지면 우회전 179 사용자 입력 대기
+
+[7건 검토](../../assets/logs/sensor_design/2026-12-28_sensor_link_179/README.md) 완료. 사용자가 [함수별 안내](../../03_Firmware/tests/ground_pi_179/README.md)에 맞춰 두 보드 코드를 입력한다. `확인해봐`가 오면 저장 파일과 설정을 다시 읽고 PC에서 `python3 -B 03_Firmware/tests/ground_pi_179/check.py --installed`로 대조한다. 사용자가 직접 입력할 부분은 대신 수정하지 않는다. 아래 1번은 완료했고 실제 설치판은 2번과 같다.
+
 ## 12/28 마감 · 주행 제어 재개점
 
 [현재 상태](CURRENT_SESSION_CONTEXT.md) · [검증 68](../verification/68_RevA3_ADC_C88_2026-12-28_ko.md) · [일자별 계획](../plans/2026-11-27_TMR_Daily_Plan_ko.md)
