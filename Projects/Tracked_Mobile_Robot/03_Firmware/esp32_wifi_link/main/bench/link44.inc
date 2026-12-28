@@ -487,12 +487,13 @@ static void link44_reply_locked(const char *line, uint64_t now)
 static void air48_stopped_locked(const stm_telemetry_t *t, uint64_t now)
 {
     if (dp.phase != DP_STOP_TEL) return;
+    const uint32_t limit = stop_timeout_ms();
     bool previous = dp.have_zero;
     dp.have_zero = false;
     if (pair41.restart || !t->valid || !t->encoder_valid || t->encoder_arm_valid ||
         t->t_ms - t->encoder_t_ms > 20U || t->last_seq != bench_command_sequence() ||
-        t->t_ms - dp.last_ack_tick >= stop_timeout_ms() ||
-        t->encoder_t_ms - dp.last_ack_tick >= stop_timeout_ms() ||
+        t->t_ms - dp.last_ack_tick >= limit ||
+        t->encoder_t_ms - dp.last_ack_tick >= limit ||
         !telemetry_is_stopped(t) || (strcmp(t->state, "DISARMED") && strcmp(t->state, "FAULT")))
         return;
     if (t->err != dp.err || t->drop != dp.drop || strcmp(t->state, "DISARMED"))
@@ -504,6 +505,11 @@ static void air48_stopped_locked(const stm_telemetry_t *t, uint64_t now)
         dp.phase = DP_ABORTED;  /* terminal link state, result also requires DONE */
         return;
     }
+#if TMR_TRACK183_ENABLED
+    /* A broken pair cannot restart in the extra 100 ms. */
+    if (now - dp.sent_at >= TRK183_FIRST_ZERO_MS ||
+        t->t_ms - dp.last_ack_tick >= TRK183_FIRST_ZERO_MS) return;
+#endif
     dp.zero_left = t->left_count;
     dp.zero_right = t->right_count;
     dp.have_zero = true;

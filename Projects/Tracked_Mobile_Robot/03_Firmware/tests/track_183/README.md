@@ -2,7 +2,7 @@
 
 [화면 미리보기](preview.png) · [공통 계획](../../shared/track183.h) · [STM32 제어](../../stm32_uart_mvp/Core/Src/track183.inc) · [ESP32 화면](../../esp32_wifi_link/main/ui/track183.inc) · [PC 검사](test_track183.py)
 
-**2026-12-29 기준** 두 보드의 소스와 로컬 빌드 옵션에 반영했다. PC에서 570건을 확인했다. [두 보드 빌드와 설치 후 준비 잠금](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/README.md)을 확인했다. [공중 오른쪽 단독 후진](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/air_right_12/README.md)에서 수동 PWM −12%를 2초간 적용해 실제 방향과 정지를 확인했다. [공중 좌 전진·우 후진 동시 구동](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/air_pivot_12/README.md)에서는 양쪽 모두 12%로 회전했고 두 회차 모두 정지 확인 기한을 넘겼다.
+**2026-12-29 기준** [두 보드 빌드와 설치 후 준비 잠금](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/README.md)을 확인했다. [공중 오른쪽 단독 후진](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/air_right_12/README.md)에서 수동 PWM −12%를 2초간 적용해 실제 방향과 정지를 확인했다. [공중 좌 전진·우 후진 동시 구동](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/air_pivot_12/README.md)에서는 양쪽 모두 12%로 회전했고 두 회차 모두 정지 확인 기한을 넘겼다. 이후 [첫 정지 표본 기한을 1초로 변경](stop_window.md)했다. PC 검사 579건을 통과했고 변경한 ESP32의 빌드와 설치가 남았다.
 
 한 번 설치한 TRK183으로 좌우의 시험 조합을 바꿀 수 있다. 예전에는 MAN181의 좌우 우회전과 AIR182의 오른쪽 후진이 서로 다른 빌드에 묶였다. 이제 한 화면에서 방향과 제어법을 고른다. 기존 시험 소스는 남겨 두며, 통합판은 옛 프로필의 자동 시험 순서를 모두 재현하는 기능까지 제공하지는 않는다.
 
@@ -49,9 +49,9 @@
 
 PC 기준은 두 상태 기계와 실제 브라우저 코드를 연결한 검사에서 좌우 명령의 부호 및 크기가 모의 CCR과 맞고, 잘못된 설정은 거부되며, 통신 단절·S0·전압 이상 뒤 출력이 0이고, 정지 증거가 없을 때 성공을 표시하지 않는 것이다. 설정 손상·방향 전환·90.1% 초과·기동과 유지 분리·다음 세션도 포함한다.
 
-- [통합판 63건](test_track183.py), 기존 수동·지면 348건, 공중·PC 모니터 159건 통과. 아래는 03_Firmware에서 실행한 PC 검사 묶음이다.
+- [통합판 72건](test_track183.py), 기존 수동·지면 348건, 공중·PC 모니터 159건 통과. 아래는 03_Firmware에서 실행한 PC 검사 묶음이다.
 - 사용자 빌드 후 두 산출물과 ESP32가 제공하는 실제 화면을 대조했다. TRK183·MATCH와 저전압·비상정지 상태의 준비 잠금을 확인했다. 오른쪽 단독 후진은 시간 제한으로 끝났다. 화면의 `new_offer`만으로는 종료 원인을 판정할 수 없어 STM32 USB의 `reason=time`과 대조했다. 공중 동시 구동은 두 회차 모두 왼쪽 순변위 제한(`distance`)으로 끝났다. 이후 PC에서 좌우 속도 0을 확인했지만 화면은 ‘정지 미확인’이었다. 지면과 P·PI는 실물 미검증이다.
-- TRK183의 ESP32는 [DISARM 전송 후 300 ms 안에 첫 유효 정지 표본을 받아야 전체 기한을 500 ms로 늘린다](../../esp32_wifi_link/main/bench/bench_trial.inc#L419-L432). 브라우저가 1.2초까지 기다려도 ESP32에서 먼저 미확인으로 끝나면 그 결과를 표시한다.
+- TRK183의 ESP32는 [DISARM 전송 시점부터](../../esp32_wifi_link/main/bench/bench_trial.inc#L419-L445) 회신 300 ms, 첫 유효 정지 표본 1,000 ms를 기한으로 삼는다. 첫 표본이 있으면 100 ms 뒤의 같은 누계를 확인하기 위해 총 1,100 ms까지 허용한다. 기한에 도달하면 미확인이다. [함수별 변경과 PC 재생 결과](stop_window.md)에 경계 조건을 기록했다.
 - 로컬 옵션은 두 프로젝트에서 TMR_AIR182_ENABLED=1을 TMR_TRACK183_ENABLED=1로 교체했다. 다른 로컬 설정은 유지했다. STM32는 motor_output.c까지 동일한 옵션으로 다시 컴파일해야 한다. 기존 설정 복원 방법은 아래 마지막 두 블록의 기존 코드다.
 
 ```sh
@@ -60,7 +60,7 @@ python3 -m pytest -q -p no:cacheprovider tests/manual_181/test_manual.py tests/g
 python3 -m pytest -q -p no:cacheprovider tests/air_drive_c48/test_c48.py ../04_PC_Serial_Control/tests/test_monitor_c46.py
 ```
 
-K1 상태 칸 수정 후 TRK183 PC 검사 64건이 통과했다. 이 화면 수정은 위 실측 이후 변경이며 ESP32 빌드와 설치가 남았다.
+K1 상태 두 줄 고정은 공중 동시 구동 때 ESP32가 제공한 HTML 27,864바이트와 빌드 파일을 대조해 설치를 확인했다.
 
 ## 코드 대조 방법
 

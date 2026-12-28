@@ -374,7 +374,7 @@ static const char PAGE[] =
     "  if(x.phase==='LINK_OK'||x.phase==='LINK_ABORTED'){\n"
     "    const p=x.proof47,u=n=>Number.isInteger(n)&&n>=0&&n<=4294967295;\n"
     "    if(!p||p.stage!==3||!positive(p.stm)||!positive(p.stop)||![p.ack,p.first,p.second].every(u)||\n"
-    "       ((p.first-p.ack)>>>0)>=400||((p.second-p.first)>>>0)!==100||!zero(x))return finish('정지 미확인');\n"
+    "       ((p.first-p.ack)>>>0)>=1000||((p.second-p.first)>>>0)!==100||!zero(x))return finish('정지 미확인');\n"
     "    const why=x.reason==='released'&&record.stopInput?record.stopInput:x.reason;\n"
     "    return finish('종료 · '+why+' · 정지 확인',true);\n"
     "  }\n"

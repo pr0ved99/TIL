@@ -24,10 +24,12 @@ def value(mode='U', dirs='FR', goals=(120,140), launch=(0,0), ms=0, cap=(900,900
     return body+f'{binascii.crc_hqx(body.encode(),65535):04X}'
 
 
-def run(boards, v, *, stop=1900, changes=None, motion=(0,0), fault='', browser=None):
+def run(boards, v, *, stop=1900, changes=None, motion=(0,0), fault='', browser=None,
+        coast_ms=0):
     stm, esp = boards
     pending, feedback, q = None, [], 1
     writes, pwm = [], []
+    disarm_at = None
     for t in range(320, stop + 2000, 5):
         now, outputs = t+550, []
         if t == 320:
@@ -63,6 +65,15 @@ def run(boards, v, *, stop=1900, changes=None, motion=(0,0), fault='', browser=N
         for line in feedback:
             if fault=='drop' and t>=900 and line.startswith('ECHO,'):
                 continue
+            if disarm_at is not None:
+                if fault=='stop_ack' and line.startswith('ACK,'):
+                    continue
+                if line.startswith('TEL,') and t-disarm_at < coast_ms:
+                    # The drive is off but the speed window still reports motion.
+                    line=line.replace('right_cps=0,','right_cps=-20,')
+                elif fault=='count_change' and line.startswith('TEL,') and t-disarm_at>=1000:
+                    assert 'left_count=0,' in line
+                    line=line.replace('left_count=0,','left_count=1,')
             outputs+=esp(now,line)
         outputs+=esp(now)
         step = motion if stm.status[:2]==['5','1'] else (0,0)
@@ -79,6 +90,7 @@ def run(boards, v, *, stop=1900, changes=None, motion=(0,0), fault='', browser=N
         assert len(wire)<=1
         pending=wire[0] if wire else None
         if pending: writes.append(pending)
+        if pending==old.STOP: disarm_at=t
         l,r=map(int,stm.status[2:4])
         if l or r: pwm.append((t,l,r))
     pytest.fail(str((sample,stm.status,writes[-3:])))
@@ -125,6 +137,34 @@ def test_timer(boards):
     assert 'reason=time,' in row and 990<=p[-1][0]-p[0][0]<=1000,(s,row)
 
 
+@pytest.mark.parametrize('coast_ms,confirmed', [(400,True),(900,True),(1000,False),(1500,False)])
+def test_zero_window(boards,coast_ms,confirmed):
+    stm,_=boards
+    s,p,w,_=run(boards,value(),coast_ms=coast_ms)
+    assert w.count(old.STOP)==1 and p[-1][0]<=1905
+    proof=s['proof47']
+    if confirmed:
+        assert s['phase']=='LINK_ABORTED' and proof['stage']==3
+        assert 300<proof['first']-proof['ack']<1000
+        assert proof['second']-proof['first']==100
+    else:
+        assert s['phase']=='LINK_UNCONFIRMED' and proof['stage']==2
+        assert 1000<=stm.ended-1900<=1050
+
+
+def test_missing_disarm_ack_still_expires_at_300_ms(boards):
+    stm,_=boards
+    s,p,w,_=run(boards,value(),fault='stop_ack')
+    assert w.count(old.STOP)==1 and p[-1][0]<=1905
+    assert s['phase']=='LINK_UNCONFIRMED' and s['proof47']['stage']==1
+    assert 300<=stm.ended-1900<=350
+
+
+def test_late_second_sample_must_keep_encoder_counts(boards):
+    s,_,_,_=run(boards,value(),coast_ms=900,fault='count_change')
+    assert s['phase']=='LINK_UNCONFIRMED' and s['proof47']['stage']==2
+
+
 def test_no_feedback(boards):
     s,p,w,row=run(boards,value(mode='I',goals=(400,400),launch=(120,120),ms=150,kp=100,ki=200))
     assert 'reason=feedback,' in row,(s,row)
@@ -135,7 +175,7 @@ def test_exclusive(profile):
         assert syntax(profile,[f'-DTMR_{other}_ENABLED=1']).returncode
 
 
-@pytest.mark.parametrize('event', ('keyup','blur','stale','space','proof'))
+@pytest.mark.parametrize('event', ('keyup','blur','stale','space','proof','coast','late'))
 def test_page(bridge,boards,tmp_path,event):
     page=c25.invoke(bridge,"","page")
     mock="""<script>
@@ -173,6 +213,9 @@ def test_page(bridge,boards,tmp_path,event):
         def browser(t,x):
             if event=='proof' and x.get('phase')=='LINK_ABORTED':
                 x['proof47']['second']+=1
+            if event=='late' and x.get('phase')=='LINK_ABORTED':
+                proof=x['proof47']
+                proof.update(first=proof['ack']+1000,second=proof['ack']+1100)
             js(f"clock={t};feed({json.dumps(x)})")
             if x.get('kind')=='pv_state':
                 if t==1150:
@@ -183,9 +226,9 @@ def test_page(bridge,boards,tmp_path,event):
                     if event=='space': key('Space')
                     else: key('KeyG',False)
             return js('sent.shift()||null')
-        s,p,w,row=run(boards,plan,browser=(browser,cmd))
+        s,p,w,row=run(boards,plan,browser=(browser,cmd),coast_ms=900 if event=='coast' else 0)
         assert (130,-130) in {(l,r) for _,l,r in p}
-        assert js("record.stopConfirmed")== (event!='proof'),(s,js("record.result"))
+        assert js("record.stopConfirmed")== (event not in ('proof','late')),(s,js("record.result"))
         assert js("!el('save').disabled && arm.disabled")
 
 

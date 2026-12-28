@@ -416,9 +416,20 @@ static void keep_due(uint64_t now)
     if (since>=220U || dp.keeps>=4090U) cancel_bench_trial("keep_late");
 }
 
+#if TMR_TRACK183_ENABLED
+enum { TRK183_FIRST_ZERO_MS = 1000U };
+#endif
+
 static uint32_t stop_timeout_ms(void)
 {
-    return dp.phase == DP_STOP_TEL && dp.off_seen ? 500U : WIFI_CONTROL_STOP_CONFIRM_MS;
+    if (dp.phase != DP_STOP_TEL) return WIFI_CONTROL_STOP_CONFIRM_MS;
+#if TMR_TRACK183_ENABLED
+    /* Both deadlines run from the DISARM write. Allow one more TEL period
+     * only to complete a pair that started inside the first second. */
+    return TRK183_FIRST_ZERO_MS + (dp.have_zero ? 100U : 0U);
+#else
+    return dp.off_seen ? 500U : WIFI_CONTROL_STOP_CONFIRM_MS;
+#endif
 }
 
 static void check_bench_deadlines(uint64_t now)
