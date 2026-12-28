@@ -1,0 +1,38 @@
+{
+  "stm32_uart_mvp.elf": {
+    "size": 1500036,
+    "sha256": "a153f57fb82ac124e6339da09c59860ab26cab48df16088a74c38c63f2d08f8d",
+    "modified": "2026-12-28T22:54:21.498134+09:00",
+    "tags": {
+      "MAN181": true,
+      "G181D120200MAN": true,
+      "G181D120140500": false,
+      "GD4": true,
+      "MAN181,base=": true,
+      "GD4_HOLD": true
+    }
+  },
+  "esp32_wifi_link.bin": {
+    "size": 906848,
+    "sha256": "2be34278b2f2ca10c9d2fcb98b64b755c2174b060339aa4f2a904f39a80d95e6",
+    "modified": "2026-12-28T22:54:43.487420+09:00",
+    "tags": {
+      "MAN181": true,
+      "G181D120200MAN": true,
+      "G181D120140500": false,
+      "GD4": true,
+      "MAN181,base=": false,
+      "GD4_HOLD": true
+    },
+    "page": {
+      "length": 16919,
+      "sha256": "a9ea60f52aff4e7ebfe2f6ff3db281c32217f0de4b421202d18cf30dd6b6d81d",
+      "offset": 82604
+    }
+  },
+  "esp32_wifi_link.elf": {
+    "size": 9356164,
+    "sha256": "1dcc4560ad6a3ab13dc3b7ae3851d9d48b91ab556db299746922dfb1537c6901"
+  },
+  "revision": "8c327f80"
+}
