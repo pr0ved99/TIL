@@ -64,7 +64,10 @@ toolchain 경로를 선택한다. 이 profile을 일반 `esp-idf\export.ps1`로 
 
 ## Ubuntu · STM32용 VS Code IntelliSense 갱신
 
-[stm32_intellisense.py](stm32_intellisense.py)는 CubeIDE의 기존 `Debug/**/subdir.mk`에서 C 소스와 옵션을 읽는다. [main.c](../stm32_uart_mvp/Core/Src/main.c)에 포함되는 [k1_runtime.inc](../stm32_uart_mvp/Core/Src/k1_runtime.inc)를 따로 열 때도 ADC 슬롯과 전역 변수의 형식을 알 수 있게 `main.c`의 헤더부터 `USER CODE END PV` 앞까지를 편집기 전용 헤더로 저장한다. 이 헤더는 해당 .inc 파일의 편집기 명령에만 포함된다.
+[stm32_intellisense.py](stm32_intellisense.py)는 CubeIDE의 기존 `Debug/**/subdir.mk`에서 C 소스와 옵션을 읽는다. VS Code에서 `.inc`를 따로 열어도 상위 파일에서 선언한 형식과 변수가 보이도록 각 파일의 편집기 명령에만 전용 헤더를 넣는다.
+
+- `k1_runtime.inc`는 `main.c`의 헤더부터 `USER CODE END PV` 앞까지 읽는다.
+- 구동 모드에서는 `uart_mvp_protocol.c → air48.inc → ground179.inc → ground180.inc` 순서로 각 `#include` 앞의 선언을 이어 붙인다. AIR48은 첫 번째, GND179는 두 번째, GND180은 세 번째 `.inc`까지 등록한다. GND180에서도 `ground179.inc`의 공통 코드를 사용한다.
 
 TIL을 열어 둔 Ubuntu에서 CubeIDE 도구 경로, 빌드 옵션, 소스 목록, 또는 위 선언부가 바뀌면 TIL 루트에서 다시 실행한다. 아래 명령은 현재 설치된 CubeIDE 2.1.1 기준이다. 보드 빌드나 플래시는 실행하지 않는다.
 
@@ -73,8 +76,8 @@ python3 -B Projects/Tracked_Mobile_Robot/03_Firmware/tools/stm32_intellisense.py
   --compiler /opt/st/stm32cubeide_2.1.1/plugins/*gnu-tools-for-stm32*/tools/bin/arm-none-eabi-gcc
 ```
 
-로컬 `.vscode/tmr-stm32/` 안의 두 파일만 갱신한다. 새 작업 공간에서는 다음 설정을 기존 항목에 합친다. 이 노트북의 TIL 폴더에는 적용했다.
+로컬 `.vscode/tmr-stm32/` 안에 `compile_commands.json`과 편집기 전용 헤더를 생성한다. 새 작업 공간에서는 다음 설정을 기존 항목에 합친다. 이 노트북의 TIL 폴더에는 적용했다.
 
-- [파일 연결](https://code.visualstudio.com/docs/languages/overview)에 따라 `.vscode/settings.json`의 `files.associations`에서 `**/stm32_uart_mvp/Core/Src/k1_runtime.inc`를 `c`로 지정한다.
+- [파일 연결](https://code.visualstudio.com/docs/languages/overview)에 따라 `.vscode/settings.json`의 `files.associations`에서 `**/stm32_uart_mvp/Core/Src/*.inc`를 `c`로 지정한다.
 - [C/C++ 설정](https://code.visualstudio.com/docs/cpp/customize-cpp-settings)의 `compileCommands` 배열에 `${workspaceFolder}/.vscode/tmr-stm32/compile_commands.json`을 넣는다. 이 PC의 `ros2` 구성은 기존 ROS 헤더 경로를 유지하고 `compilerPath`와 `intelliSenseMode`의 고정값을 해제했다. C/C++ 확장이 STM32 항목에는 Arm GCC를, 기본 구성에는 기존 호스트 GCC를 선택하는지 확인한다.
-- 빨간 밑줄이 남으면 저장 후 VS Code의 `Developer: Reload Window`로 캐시된 분석을 갱신한다. 진단 기능을 끄거나 코드에 가짜 선언을 추가할 필요가 없다.
+- 빨간 밑줄이 남으면 저장 후 VS Code의 `Developer: Reload Window`로 캐시된 분석을 갱신한다. 로컬 확장의 이전 배경색만 남으면 `Cube Inactive Lines: Refresh`를 실행한다.
