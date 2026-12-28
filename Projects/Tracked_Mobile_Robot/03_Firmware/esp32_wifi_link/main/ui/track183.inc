@@ -39,6 +39,7 @@ static const char PAGE[] =
     ":disabled:is(input,select){color:#768593;background:#eef2f6}\n"
     "aside label>select{display:inline-block;width:auto;vertical-align:middle;margin:0;padding:5px}\n"
     "#trace{background:linear-gradient(transparent 49%,#3b556a 50%,transparent 51%)}\n"
+    "#k-link{height:2.8em;height:2lh;overflow:auto;scrollbar-width:thin}\n"
     "@media(min-width:801px){\n"
     "header{padding:10px 0}h1{font-size:21px}\n"
     "main #k1{display:grid;grid-template-columns:2fr 3fr;align-items:center;gap:3px 10px;padding:10px 16px;margin-bottom:12px}\n"

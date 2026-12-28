@@ -59,6 +59,8 @@ python3 -m pytest -q -p no:cacheprovider tests/manual_181/test_manual.py tests/g
 python3 -m pytest -q -p no:cacheprovider tests/air_drive_c48/test_c48.py ../04_PC_Serial_Control/tests/test_monitor_c46.py
 ```
 
+K1 상태 칸 수정 후 TRK183 PC 검사 64건이 통과했다. 이 화면 수정은 위 실측 이후 변경이며 ESP32 빌드와 설치가 남았다.
+
 ## 코드 대조 방법
 
 기준은 4af29c01이다. 두 빌드 옵션은 작업 직전의 로컬 파일이 기준이다. 아래에는 23개 파일의 49개 변경 블록을 담았다. 같은 파일에서는 원래 행이 밀리지 않게 아래쪽부터 싣는다. 기존 코드와 교체 코드를 각각 펼칠 수 있다. 새 파일은 기존 동작의 분기 위치와 새 전체 본문을 함께 제공한다.
@@ -2593,7 +2595,7 @@ static const char PAGE[] =
 
 ### 18.1　PAGE · sync · readPlan · encode · candidate · start · cancel · tick · ws.onmessage
 
-기존 파일 없음 · [track183.inc 반영 후 1~394행](../../../03_Firmware/esp32_wifi_link/main/ui/track183.inc#L1-L394)
+기존 파일 없음 · [track183.inc 반영 후 1~395행](../../../03_Firmware/esp32_wifi_link/main/ui/track183.inc#L1-L395)
 
 <details>
 <summary>기존 코드</summary>
@@ -2609,9 +2611,9 @@ static const char PAGE[] =
 
 **연결**　기존 K1 패널을 포함하고 웹소켓에서 ESP32와 TX1을 교환한다.
 
-**변경**　좌우 조합과 제어법을 바꿀 때마다 소스를 수정하던 문제를 해결한다. 설정을 불러와도 확인란은 해제한다. 응답 지연·창 이탈·키 해제 시 유지 요청을 끊으며 정지 증거가 없으면 다음 시험을 허용하지 않는다.
+**변경**　좌우 조합과 제어법을 바꿀 때마다 소스를 수정하던 문제를 해결한다. 기존에는 기동 번호가 표시될 때 K1 상태 문구가 한 줄에서 두 줄로 늘어나 시험 설정이 밀렸다. 상태 칸을 두 줄 높이로 고정하고 그보다 긴 내용은 칸 안에서 스크롤할 수 있게 했다. 설정을 불러와도 확인란은 해제한다. 응답 지연·창 이탈·키 해제 시 유지 요청을 끊으며 정지 증거가 없으면 다음 시험을 허용하지 않는다.
 
-**교체 범위**　새 파일 전체를 추가한다. [track183.inc 반영 후 1~394행](../../../03_Firmware/esp32_wifi_link/main/ui/track183.inc#L1-L394)
+**교체 범위**　새 파일 전체를 추가한다. [track183.inc 반영 후 1~395행](../../../03_Firmware/esp32_wifi_link/main/ui/track183.inc#L1-L395)
 
 ```c
 static const char PAGE[] =
@@ -2655,6 +2657,7 @@ static const char PAGE[] =
     ":disabled:is(input,select){color:#768593;background:#eef2f6}\n"
     "aside label>select{display:inline-block;width:auto;vertical-align:middle;margin:0;padding:5px}\n"
     "#trace{background:linear-gradient(transparent 49%,#3b556a 50%,transparent 51%)}\n"
+    "#k-link{height:2.8em;height:2lh;overflow:auto;scrollbar-width:thin}\n"
     "@media(min-width:801px){\n"
     "header{padding:10px 0}h1{font-size:21px}\n"
     "main #k1{display:grid;grid-template-columns:2fr 3fr;align-items:center;gap:3px 10px;padding:10px 16px;margin-bottom:12px}\n"

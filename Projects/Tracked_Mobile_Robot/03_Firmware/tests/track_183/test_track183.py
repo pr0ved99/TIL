@@ -269,6 +269,27 @@ def test_reader_multiple():
     assert m.issues==2 and m.ground_end['gd_base']==4168
 
 
+def test_k1_status_keeps_two_lines(bridge, tmp_path):
+    page = c25.invoke(bridge, "", "page")
+    with c25.Chrome(tmp_path) as c:
+        c.page(page.replace("<script>", "<script>window.WebSocket=class{};</script><script>", 1))
+        for width in (1163, 820, 360):
+            c.resize(width, 820)
+            heights, top, line = c.evaluate("""(() => {
+              const link = el('k-link'), heights = [], top = [];
+              for (const text of ['기동 상태 대기',
+                '기동 READY · err 0 · TRK183 · 양쪽 확인 · STM 1540720444 / ESP 1645723157',
+                '기동 READY · 최근 사유 ' + '연결 확인 중 '.repeat(14), '상태 갱신 대기']) {
+                link.textContent = text;
+                heights.push(link.getBoundingClientRect().height);
+                top.push(el('setup').getBoundingClientRect().top);
+              }
+              return [heights, top, parseFloat(getComputedStyle(link).lineHeight)];
+            })()""")
+            assert len(set(top)) == 1, (width, top)
+            assert heights == pytest.approx([2 * line] * 4, abs=0.1)
+
+
 def test_browser_plan(bridge,tmp_path):
     page=c25.invoke(bridge,"","page")
     with c25.Chrome(tmp_path) as c:
