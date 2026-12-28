@@ -70,9 +70,11 @@ Apply these rules:
   one corrected replacement block instead of serial micro-fixes.
 - A successful static test or build is not board-runtime or electrical evidence. State the evidence boundary explicitly before moving to flash, power, or hardware work.
 - Hardware power, rewiring, flashing, and physical measurements are performed by the user. Give the exact preconditions, expected observation, stop conditions, and PASS criteria before asking the user to act.
+- Codex owns PC readers and PC tests. Implement, update, and run them directly, including host-side
+  tests under `03_Firmware/tests`. Report the results and limitations. Keep these out of the user's
+  manual firmware edits, even when the user asks to type the firmware from a Markdown guide.
 - The user also performs **both STM32 and ESP32 firmware builds**. Do not run a build or flash on their behalf
-  unless they explicitly delegate it again. Codex may maintain and run the Python contract tests; the user
-  need not retype repetitive validation code.
+  unless they explicitly delegate it again.
 
 ## Bench Workflow
 
