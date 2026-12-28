@@ -5,6 +5,9 @@ typedef enum { PV_SELECT, PV_HOLD, PV_RELEASE, PV_LINK } pv_op_t;
 typedef struct {
     pv_op_t op;
     uint32_t boot, session, request, ticket, selection;
+#if TMR_GROUND181_ENABLED
+    uint32_t pct;
+#endif
     dp_plan_t plan;
 } pv_message_t;
 
@@ -111,6 +114,10 @@ static bool parse_bench_ws_message(const uint8_t *data, size_t length, pv_messag
     } else if (!take_u32_field(&cursor, ",sel=", &msg.selection) || !msg.selection) {
         return false;
     }
+#if TMR_GROUND181_ENABLED
+    if (msg.op == PV_HOLD && (!take_u32_field(&cursor, ",pct=", &msg.pct) ||
+        msg.pct < G181_MIN || msg.pct > G181_MAX)) return false;
+#endif
     if (*cursor) return false;
     *out = msg;
     return true;

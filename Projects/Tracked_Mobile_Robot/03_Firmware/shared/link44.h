@@ -9,7 +9,10 @@
 
 /* DS1 is an output-inhibited line protocol. Never pass a label to motor dispatch.
  * Only these two C-43 vectors are identifiers, never PWM setpoints. */
-enum { LINK44_SIZE = 96, LINK44_COUNT = TMR_DRIVE_LINK_ENABLED ? 96 : 45, LINK44_LEASE = 300, LINK44_SPAN = 4096 };
+enum { LINK44_SIZE = 96, LINK44_LEASE = 300, LINK44_SPAN = 4096,
+       /* Reserve base + 4095 for DISARM. */
+       LINK44_COUNT = TMR_GROUND181_ENABLED ? LINK44_SPAN - 1 :
+                      (TMR_DRIVE_LINK_ENABLED ? 96 : 45) };
 typedef struct {
     uint32_t esp, stm, session, base, offer;
     char tag[15];

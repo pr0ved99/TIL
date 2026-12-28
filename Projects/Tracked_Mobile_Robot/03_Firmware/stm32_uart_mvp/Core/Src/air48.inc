@@ -284,11 +284,13 @@ static void link44_poll(uint32_t now)
         air48_trip(why);
         return;
     }
+#if !TMR_GROUND181_ENABLED
     if (air48.phase == A48_RUN && now - air48.on >= air48.plan.run * 1000U) {
         motor_output_stop_all();
         air48.off = air48.still = HAL_GetTick();
         air48.phase = A48_COAST;
     }
+#endif
 }
 
 #if TMR_GROUND180_ENABLED || TMR_GROUND181_ENABLED
@@ -325,16 +327,28 @@ static bool pivot_start_ready(uint32_t now)
 static void air48_start(void)
 {
     uint32_t now = HAL_GetTick();
-#if TMR_GROUND179_ENABLED || TMR_GROUND180_ENABLED
+#if TMR_PIVOT_ENABLED
     if (dry44.active && air48.phase == A48_RUN && g179.pending) {
         const char *why = air48_guard(&now, false);
         if (why) { air48_trip(why); return; }
         if (!g179.pending || air48.phase != A48_RUN) return;
+#if TMR_GROUND181_ENABLED
+        if (dry44.pending) return;
+#else
         if (now - air48.on >= G179_SECONDS * 1000U) { link44_poll(now); return; }
+#endif
         if (s_line_len || ring_buffer_available(&s_rx_rb)) return;
         int l = g179.axis[0].next, r = g179.axis[1].next;
         const uint32_t at = HAL_GetTick();
-#if TMR_GROUND180_ENABLED
+#if TMR_GROUND181_ENABLED
+        const int change = l - g179.axis[0].applied;
+        if (at - dry44.stamp >= LINK44_LEASE || at - air48.last_sample > 20U ||
+            l != r || l < G181_MIN * 10 || l > G181_MAX * 10 ||
+            (change != 10 && change != -10)) {
+            air48_trip("manual_write");
+            return;
+        }
+#elif TMR_GROUND180_ENABLED
         /* Keep polling the guards until a new KEEP arrives. No lease renewal here. */
         if (dry44.index == g180.keep) return;
         if (!g180_can_write(at, l, r)) {
@@ -367,7 +381,7 @@ static void air48_start(void)
         uint32_t wait = at - g179.pending_ms;
         if (wait > g180.max_wait_ms) g180.max_wait_ms = wait;
         g180_begin(at);
-#else
+#elif TMR_GROUND179_ENABLED
         if (g179.updates == 0U) {
             g179.first_ms = at - air48.on;
             g179.first[0] = (unsigned)l;
@@ -401,18 +415,11 @@ static void air48_start(void)
         return;
     }
 #endif
-#if TMR_GROUND181_ENABLED
-    g179.window = air48.left_ms;
-    g179.axis[0].applied = G181_LEFT;
-    g179.axis[1].applied = G181_RIGHT;
-    const int l = G181_LEFT, r = -G181_RIGHT;
-#elif TMR_PIVOT_ENABLED
+#if TMR_PIVOT_ENABLED
     g179.window = air48.left_ms;
     g179.axis[0].applied = g179.axis[1].applied = G179_START;
     const int l = G179_START, r = -G179_START;
-
-
-    #else
+#else
     bool left = air48.plan.side == 1U;
     int pm = (int)air48.plan.value;
     const int l = left ? pm : 0, r = left ? 0 : pm;
@@ -474,7 +481,9 @@ static void link44_request(const char *line, size_t len, uint32_t now)
             memcpy(id.tag, line + 53, 14);
 #if TMR_PIVOT_ENABLED
             if (!link44_tag(id.tag)) goto reject;
+#if !TMR_GROUND181_ENABLED
             air48.plan = (motor_bench_t){.run=G179_SECONDS};
+#endif
 #else
             if (!link44_tag(id.tag) || !motor_bench_decode(id.tag, &air48.plan)) goto reject;
 #endif
@@ -487,13 +496,18 @@ static void link44_request(const char *line, size_t len, uint32_t now)
         dry44.stamp = m->ms;
     } else if (dry44.pending || air48.phase == A48_DONE) goto reject;
     unsigned index = dry44.index;
-    const bool confirm = air48.offered && !air48.confirmed;
-    if (now == dry44.stamp || now - dry44.stamp >= LINK44_LEASE ||
-        !air48_match(confirm ? "REST" : NULL, line, len, &dry44.id, index, dry44.stamp, false)) {
-        if (initial) air67_decline(line, len, rx, now, "offer");
-        goto reject;
-    }
+    if (now == dry44.stamp || now - dry44.stamp >= LINK44_LEASE) goto reject;
     const char *action = NULL;
+#if TMR_GROUND181_ENABLED
+    if (index >= 4U) {
+        if (!g181_keep(line, len, index)) goto reject;
+        action = g179.reply;
+    } else if (!link44_match(line, len, &dry44.id, index, dry44.stamp, false)) goto reject;
+#else
+    const bool confirm = air48.offered && !air48.confirmed;
+    if (!air48_match(confirm ? "REST" : NULL, line, len, &dry44.id, index, dry44.stamp, false))
+        goto reject;
+#endif
     if (!index) {
         dry44.bound_esp = dry44.id.esp;
         dry44.errors = s_error_count;
@@ -540,6 +554,7 @@ static void link44_request(const char *line, size_t len, uint32_t now)
     } else if (air48.phase == A48_RUN) {
         action = g180_levels('P');
 #endif
+#if !TMR_GROUND181_ENABLED
     } else if (air48.phase == A48_COAST) {
         if (confirm) air48.confirmed = true;
         if (!air48.offered && now - air48.still >= 200U) {
@@ -558,6 +573,7 @@ static void link44_request(const char *line, size_t len, uint32_t now)
             air48.phase = A48_DONE;
             action = "DONE";
         }
+#endif
     }
     s_last_seq = dry44.id.base + index;
     if (index) {

@@ -36,7 +36,7 @@ enum { G179_START = 120, G179_CAP = 100, G179_GOAL = 400,
        G179_SECONDS = 5, G179_MAX_CPS = 1000, G179_DISTANCE = 2100, G179_SKEW = 100 };
 #endif
 #if TMR_GROUND180_ENABLED || TMR_GROUND181_ENABLED
-/* GD2 and GD3. Subtract in the unsigned domain to handle extreme raw counts
+/* GD2 and GD4. Subtract in the unsigned domain to handle extreme raw counts
  * without signed overflow. Orient the right track by swapping the inputs. */
 static inline bool g180_position(int64_t from, int64_t to, int32_t *pos)
 {
@@ -49,17 +49,28 @@ static inline bool g180_position(int64_t from, int64_t to, int32_t *pos)
 #endif
 
 #if TMR_GROUND181_ENABLED
-#define TMR_PAIR_NAME "GND181"
-#define TMR_EXCHANGE "GD3"
-#define TMR_SELECT "BV,GD3_D"
-#define TMR_HOLD "BV,GD3_HOLD"
+#define TMR_PAIR_NAME "MAN181"
+#define TMR_EXCHANGE "GD4"
+#define TMR_SELECT "BV,GD4_D"
+#define TMR_HOLD "BV,GD4_HOLD"
 #define TMR_PAIR_DRIVE "true"
-#define TMR_PIVOT_TAG "G181D120140500"
-enum { G181_LEFT = 120, G181_RIGHT = 140, G181_STEP_MS = 100,
-       G181_STEPS = 5, G181_LIMIT_MS = G181_STEP_MS * G181_STEPS,
-       G181_MIN_CPS = 50 };
-_Static_assert(sizeof(TMR_PIVOT_TAG) == 15 && G181_LEFT == 120 && G181_RIGHT == 140 &&
-               G181_LIMIT_MS == 500 && G181_STEPS == 5, "GD3 selection");
+#define TMR_PIVOT_TAG "G181D120200MAN"
+enum { G181_MIN = 12,
+       G181_MAX = 20 };
+_Static_assert(sizeof(TMR_PIVOT_TAG) == 15 && G181_MIN * 10 == G179_START &&
+               G181_MAX == 20, "GD4 manual range");
+
+/* D12A .. D20I. Only commands from the current session may use these. */
+static inline bool g181_action(char out[5], unsigned pct)
+{
+    if (pct < G181_MIN || pct > G181_MAX) return false;
+    out[0] = 'D';
+    out[1] = (char)('0' + pct / 10U);
+    out[2] = (char)('0' + pct % 10U);
+    out[3] = (char)('A' + pct - G181_MIN);
+    out[4] = 0;
+    return true;
+}
 #elif TMR_GROUND180_ENABLED
 #define TMR_PAIR_NAME "GND180"
 #define TMR_EXCHANGE "GD2"

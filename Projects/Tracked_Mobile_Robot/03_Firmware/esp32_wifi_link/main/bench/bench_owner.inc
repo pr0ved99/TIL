@@ -7,6 +7,9 @@ static struct {
     bool used, pending, live, stop_requested, finished, retired;
     bool dry44;
     unsigned echoes;
+#if TMR_GROUND181_ENABLED
+    unsigned manual_pct;
+#endif
     const char *loss;
 } preview_owner;
 
@@ -99,6 +102,9 @@ static bool preview_queue_locked(wifi_ws_session_t *s, uint32_t boot, uint32_t s
     const uint64_t now = wifi_control_now();
     preview_owner.used = preview_owner.live = preview_owner.pending = true;
     preview_owner.dry44 = diagnostic;
+#if TMR_GROUND181_ENABLED
+    preview_owner.manual_pct = G181_MIN;
+#endif
     preview_owner.plan = plan;
     preview_owner.boot = boot;
     preview_owner.session = session;
@@ -221,5 +227,20 @@ static bool pv_admit_locked(wifi_ws_session_t *session, const pv_message_t *msg)
         return preview_select_locked(session, msg->boot, msg->session, msg->request, msg->plan);
     }
     if (msg->plan.track_pair != preview_owner.plan.track_pair) return false;
-    return preview_hold_locked(session, msg->boot, msg->session, msg->selection, msg->request);
+#if TMR_GROUND181_ENABLED
+    /* A new click is valid only after TEL has shown the previous setting.
+     * Never accumulate a sequence of increases while the operator waits. */
+    if (msg->pct != preview_owner.manual_pct) {
+        const int pm = (int)preview_owner.manual_pct * 10;
+        if (msg->pct + 1U < preview_owner.manual_pct || msg->pct > preview_owner.manual_pct + 1U ||
+            s_stm_telemetry.left_pwm != pm || s_stm_telemetry.right_pwm != -pm ||
+            !dry44_inputs_locked(wifi_control_now())) return false;
+    }
+#endif
+    if (!preview_hold_locked(session, msg->boot, msg->session, msg->selection, msg->request))
+        return false;
+#if TMR_GROUND181_ENABLED
+    preview_owner.manual_pct = msg->pct;
+#endif
+    return true;
 }

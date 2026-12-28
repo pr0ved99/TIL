@@ -204,7 +204,7 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
         "{\"kind\":\"pv_state\",\"boot\":%" PRIu32 ",\"session\":%" PRIu32
         ",\"owner\":%" PRIu32 ",\"sel\":%" PRIu32 ",\"ticket\":%" PRIu32
 #if TMR_GROUND181_ENABLED
-        ",\"gd3\":true"
+        ",\"gd4\":true"
 #elif TMR_GROUND180_ENABLED
         ",\"gd2m\":true"
 #elif TMR_GROUND179_ENABLED
@@ -224,6 +224,17 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
         if (more <= 0 || (size_t)more >= room) len = -1;
         else len += more - 1;
     }
+#if TMR_GROUND181_ENABLED
+    /* Keep the terminal proof small. Active snapshots retain exact 64-bit counts. */
+    if (dry && preview_owner.live && len > 0 && (size_t)len < size) {
+        size_t room = size - (size_t)len + 1U;
+        int more = snprintf(dst + len - 1, room,
+            ",\"tick\":%" PRIu32 ",\"counts\":[\"%" PRId64 "\",\"%" PRId64 "\"]}",
+            t->t_ms, t->left_count, t->right_count);
+        if (more <= 0 || (size_t)more >= room) len = -1;
+        else len += more - 1;
+    }
+#endif
     if (!dry && preview_owner.plan.air.tag[0] && len>0 && (size_t)len<size) {
         const motor_bench_t p = preview_owner.plan.air;
         int more = snprintf(dst+len-1,size-(size_t)len+1,

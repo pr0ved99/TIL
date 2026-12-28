@@ -1,4 +1,4 @@
-/* GD1 PI, GD2 ramp, GD3 fixed pulse. Only the voltage-guarded dispatcher. */
+/* GD1 PI, GD2 ramp, GD4 manual duty. Only the voltage-guarded dispatcher. */
 _Static_assert(G179_START <= MOTOR_OUTPUT_MAX_DUTY_PERMILLE &&
                G179_CAP == GROUND_PI_MAX_PM && G179_GOAL == GROUND_TURN_CPS &&
                G179_SECONDS == GROUND_TURN_SECONDS, "GD1 profile");
@@ -22,75 +22,45 @@ static struct {
     unsigned good, updates, first[2];
     bool seen, pending;
 #if TMR_GROUND181_ENABLED
-    unsigned start_rx_index, intervals;
-    uint32_t elapsed[G181_STEPS];
-    int32_t last[2], delta[G181_STEPS][2];
+    unsigned start_rx_index;
+    char reply[5];
 #endif
 } g179;
 
 #if TMR_GROUND180_ENABLED
 #include "ground180.inc"
 #elif TMR_GROUND181_ENABLED
-_Static_assert(G181_LEFT <= MOTOR_OUTPUT_MAX_DUTY_PERMILLE &&
-               G181_RIGHT <= MOTOR_OUTPUT_MAX_DUTY_PERMILLE &&
-               G181_LIMIT_MS <= GROUND_BOOST_MS, "GD3 output bounds");
+_Static_assert(G181_MAX * 10 <= MOTOR_OUTPUT_MAX_DUTY_PERMILLE, "GD4 PWM cap");
 
-/* The wall clock ends PWM even if the latest encoder sample is older.
- * Use the actual sample intervals for the rate, never pad a missing one. */
-static const char *g181_observe(uint32_t sample, uint32_t now)
+/* Accept an absolute, checked pair only in a live KEEP. Repeated requests
+ * hold the same level. Only air48_start may write after draining RX. */
+static bool g181_keep(const char *line, size_t len, unsigned index)
 {
-    const unsigned n = g179.intervals;
-    const uint32_t age = now - air48.on;
-    if (n >= G181_STEPS) return "hold_state";
-    if (age < (n + 1U) * G181_STEP_MS) return NULL;
-    const bool last = age >= G181_LIMIT_MS;
-    if (last) motor_output_stop_all();
-    const uint32_t stamp = sample - air48.on;
-    const uint32_t dt = stamp - (n ? g179.elapsed[n - 1U] : 0U);
-    if (stamp > age || now - sample > 20U || dt < 60U || dt > 140U ||
-        age > (n + 1U) * G181_STEP_MS + 20U ||
-        last != (n + 1U == G181_STEPS)) return "hold_sample";
-
-    g179.elapsed[n] = stamp;
-    ++g179.intervals;
-    for (unsigned i = 0; i < 2; ++i) {
-        g179.delta[n][i] = g179.axis[i].progress - g179.last[i];
-        g179.last[i] = g179.axis[i].progress;
-    }
-    for (unsigned i = 0; i < 2; ++i) {
-        const int32_t count = g179.delta[n][i];
-        if (count < 0) return i ? "reverse_r" : "reverse_l";
-        if (!count) return i ? "stalled_r" : "stalled_l";
-        if (count * 1000 < G181_MIN_CPS * (int32_t)dt)
-            return i ? "slow_r" : "slow_l";
-        if (count * 1000 >= G179_MAX_CPS * (int32_t)dt) return "speed";
-    }
-    if (last) {
-        air48.off = air48.still = HAL_GetTick();
-        air48.phase = A48_COAST;
-    }
-    return NULL;
+    if (len < 5U || line[0] != 'D' || line[1] < '0' || line[1] > '9' ||
+        line[2] < '0' || line[2] > '9') return false;
+    const unsigned pct = 10U * (unsigned)(line[1] - '0') + (unsigned)(line[2] - '0');
+    if (!g181_action(g179.reply, pct) ||
+        !air48_match(g179.reply, line, len, &dry44.id, index, dry44.stamp, false))
+        return false;
+    if (air48.phase == A48_REST) return pct == G181_MIN;
+    if (air48.phase != A48_RUN) return false;
+    const int pm = (int)pct * 10, change = pm - g179.axis[0].applied;
+    if (change < -10 || change > 10) return false;
+    g179.axis[0].next = g179.axis[1].next = pm;
+    g179.pending = change != 0;
+    return true;
 }
 
-/* Each triple contains end time from PWM on, left and right increments. */
+/* Final summary. The continuous TEL stream is the applied-duty trace. */
 static int g181_log(char *dst, unsigned size)
 {
-    int used = snprintf(dst, size,
-        "GND181,base=%lu,phase=%u,on=%lu,off=%lu,end=%lu,reason=%s,"
-        "dl=%ld,dr=%ld,windows=",
+    return snprintf(dst, size,
+        "MAN181,base=%lu,phase=%u,on=%lu,off=%lu,end=%lu,reason=%s,"
+        "changes=%u,last_pm=%d,dl=%ld,dr=%ld\r\n",
         (unsigned long)dry44.id.base, air48.end_phase, (unsigned long)air48.on,
         (unsigned long)air48.off, (unsigned long)air48.end_ms, air48.reason,
+        g179.updates, g179.axis[0].applied,
         (long)g179.axis[0].progress, (long)g179.axis[1].progress);
-    if (used < 0 || (unsigned)used >= size) return -1;
-    for (unsigned n = 0; n < g179.intervals; ++n) {
-        int add = snprintf(dst + used, size - used, "%s%lu:%ld:%ld", n ? "/" : "",
-            (unsigned long)g179.elapsed[n], (long)g179.delta[n][0], (long)g179.delta[n][1]);
-        if (add < 0 || (unsigned)add >= size - used) return -1;
-        used += add;
-    }
-    if (size - used < 3U) return -1;
-    memcpy(dst + used, "\r\n", 3U);
-    return used + 2;
 }
 #else
 /* Fixed-point PI in 0.000001 permille. Same gains, anti-windup and cap
@@ -131,8 +101,8 @@ static bool g179_settling(g179_axis_t *a, uint32_t pos, uint32_t ms, uint32_t no
 }
 #endif
 
-/* Called from the RX and TX guards. Stage at most one pair per joint
- * encoder window. Only the foreground after RX may commit PWM. */
+/* In GD4, slow, zero, reverse and unequal counts are observations.
+ * Every profile still checks the encoder sample, travel and absolute speed. */
 static const char *g179_observe(encoder_sample_t e, uint32_t now, bool pending_irq)
 {
     const bool run = air48.phase == A48_RUN, coast = air48.phase >= A48_COAST;
@@ -173,9 +143,7 @@ static const char *g179_observe(encoder_sample_t e, uint32_t now, bool pending_i
         if (air48.last_sample == e.sample_ms &&
             (pos[i] != a->progress || cps[i] != a->cps)) return "sample";
         if (pending_irq) continue;
-#if TMR_GROUND181_ENABLED
-        if (run && cps[i] < 0) return i ? "reverse_r" : "reverse_l";
-#elif TMR_GROUND179_ENABLED
+#if TMR_GROUND179_ENABLED
         if (coast && !air48.offered) {
             if (!g179_settling(a, pos[i], e.sample_ms, now)) return "reverse";
         } else if (pos[i] < a->progress || cps[i] < 0) return "reverse";
@@ -183,26 +151,25 @@ static const char *g179_observe(encoder_sample_t e, uint32_t now, bool pending_i
         if (window) {
             int32_t delta = (int32_t)pos[i] - (int32_t)a->anchor;
             if (delta * 1000 / (int32_t)dt != cps[i]) return "window";
+#if TMR_GROUND179_ENABLED
             if (run && g179.good >= 2U && (!delta || !cps[i])) return "stalled";
+#endif
             a->anchor = pos[i];
         } else if (moving && cps[i] != a->cps) return "window";
         if (pos[i] != a->progress || cps[i]) changed = true;
         a->progress = pos[i];
         a->cps = (int32_t)cps[i];
     }
+#if !TMR_GROUND181_ENABLED
     if (pos[0] >= pos[1] + G179_SKEW || pos[1] >= pos[0] + G179_SKEW) return "skew";
+#endif
     if (pending_irq) return NULL;
-#if TMR_GROUND181_ENABLED
-    if (run) {
-        const char *fault = g181_observe(e.sample_ms, now);
-        if (fault) return fault;
-    }
-#elif TMR_GROUND180_ENABLED
+#if TMR_GROUND180_ENABLED
     if (run) {
         const char *fault = g180_observe(e.sample_ms, now);
         if (fault) return fault;
     }
-#else
+#elif TMR_GROUND179_ENABLED
     if (run && window) {
         /* The first window can include time before PWM. Do not count it. */
         if (g179.good >= 2U) {

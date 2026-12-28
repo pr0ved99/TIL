@@ -12,6 +12,9 @@ static struct {
     unsigned level[2], tel_level[2], tel_cut; /* 0 neither, 1 left, 2 right */
     bool ramp_ended;
     uint32_t split_tick, zero_tick;
+#elif TMR_GROUND181_ENABLED
+    char sent[5];
+    int previous_pm, requested_pm;
 #else
     bool regulating;
     uint32_t seen_l, seen_r;
@@ -118,21 +121,19 @@ static bool air48_telemetry_locked(const stm_telemetry_t *t)
         t->last_seq > dp.base + preview_owner.echoes) return false;
     const uint32_t dt = t->t_ms - dp.start_tick;
 #if TMR_GROUND181_ENABLED
-    if (!pwm && !dp.air_motion) return still;
+    /* The first powered TEL must follow START. Later 0 CPS is a measurement.
+     * Only the previous or most recently requested duty can be in flight. */
+    if (!pwm) return !dp.air_motion && still;
     int32_t l, r;
     if (!g180_position(link44.left, t->left_count, &l) ||
         !g180_position(t->right_count, link44.right, &r) ||
-        l >= r + G179_SKEW || r >= l + G179_SKEW ||
         t->left_cps >= G179_MAX_CPS || t->left_cps <= -G179_MAX_CPS ||
         t->right_cps >= G179_MAX_CPS || t->right_cps <= -G179_MAX_CPS)
         return false;
-    if (pwm)
-        return dp.phase == DP_KEEP1 && !dp.quiet && !link44.coasting &&
-            dt >= 400U && dt < 420U + G181_LIMIT_MS + 20U &&
-            t->left_pwm == G181_LEFT && t->right_pwm == -G181_RIGHT &&
-            t->left_cps >= 0 && t->right_cps <= 0;
-    return dt >= 400U + G181_LIMIT_MS && dt < 3500U &&
-        (!dp.quiet || (!t->left_cps && !t->right_cps));
+    const int pm = t->left_pwm;
+    return dp.phase == DP_KEEP1 && dt >= 400U && dt <= INT32_MAX &&
+        pm >= G181_MIN * 10 && pm <= G181_MAX * 10 && pm % 10 == 0 &&
+        t->right_pwm == -pm && (pm == link44.previous_pm || pm == link44.requested_pm);
 #elif TMR_GROUND180_ENABLED
     /* A short first pulse may start and end between two TEL reports. */
     if (!pwm && !dp.air_motion && (!link44.level[0] ||
@@ -252,6 +253,9 @@ static void link44_begin_locked(uint64_t now)
     link44.tel_cut = 0;
     link44.ramp_ended = false;
     link44.split_tick = link44.zero_tick = 0;
+#elif TMR_GROUND181_ENABLED
+    link44.previous_pm = link44.requested_pm = G179_START;
+    link44.sent[0] = 0;
 #else
     link44.regulating = false;
     link44.seen_l = link44.seen_r = 0;
@@ -286,9 +290,13 @@ static void link44_check_locked(uint64_t now)
         check_bench_deadlines(now);
         return;
     }
+#if TMR_GROUND181_ENABLED
+    if (preview_owner.echoes >= LINK44_COUNT) cancel_bench_trial("sequence");
+#else
     if (TMR_DRIVE_LINK_ENABLED && (preview_owner.echoes >= LINK44_COUNT ||
         (dp.phase == DP_KEEP1 && now - dp.start_at >= 8000U)))
         cancel_bench_trial("trial_timeout");
+#endif
     else if (preview_owner.stop_requested || !preview_permitted_locked(now))
         cancel_bench_trial(preview_owner.loss ? preview_owner.loss : "manual_stop");
     else if (now < link44.checked || now < dp.last_tel_at || !link44_valid_locked(now))
@@ -330,6 +338,10 @@ static void link44_reply_locked(const char *line, uint64_t now)
         cancel_bench_trial("sel_reject");
         return;
     }
+#if TMR_GROUND181_ENABLED
+    /* Validate the duty actually sent, even if a new WS HOLD arrived. */
+    const char *expected = dp.phase == DP_KEEP1 ? link44.sent : NULL;
+#else
 #if TMR_GROUND180_ENABLED
     char result[5];
     const bool report = dp.phase == DP_KEEP1 && !dp.quiet &&
@@ -339,19 +351,20 @@ static void link44_reply_locked(const char *line, uint64_t now)
 #else
     bool rest = dp.phase == DP_KEEP1 && !dp.quiet && dp.air_motion &&
         len >= 8 && link44_hex(line + len - 8, &tick) &&
-#if TMR_GROUND181_ENABLED
-        link44.coasting && tick - dp.start_tick >= 600U + G181_LIMIT_MS &&
-#endif
         air48_match("REST", line, len, &link44.id, preview_owner.echoes, tick, true);
 #endif
     bool done = dp.phase == DP_KEEP1 && dp.echoed && dp.quiet &&
         len >= 8 && link44_hex(line + len - 8, &tick) &&
         air48_match("DONE", line, len, &link44.id, preview_owner.echoes, tick, true);
 #endif
+#endif
     if (!dp.waiting || len < 8 || !link44_hex(line + len - 8, &tick) ||
         tick == dp.last_ack_tick || tick - dp.last_ack_tick >= LINK44_LEASE ||
         (tick - dp.last_tel_tick >= WIFI_CONTROL_STM_CLOCK_SLOP_MS &&
          dp.last_tel_tick - tick >= WIFI_CONTROL_STM_CLOCK_SLOP_MS) ||
+#if TMR_GROUND181_ENABLED
+        !air48_match(expected, line, len, &link44.id, preview_owner.echoes, tick, true)) {
+#else
         (
 #if TMR_DRIVE_LINK_ENABLED
 #if TMR_GROUND180_ENABLED
@@ -361,6 +374,7 @@ static void link44_reply_locked(const char *line, uint64_t now)
 #endif
 #endif
          !link44_match(line, len, &link44.id, preview_owner.echoes, tick, true))) {
+#endif
         cancel_bench_trial("link_reply");
         return;
     }
@@ -378,6 +392,7 @@ static void link44_reply_locked(const char *line, uint64_t now)
     ++preview_owner.echoes;
     if (preview_owner.echoes == 2U) dp.arm_tick = tick;
     if (preview_owner.echoes == 4U) dp.start_at = now;
+#if !TMR_GROUND181_ENABLED
     if (dp.quiet) dp.echoed = true;
 #if TMR_GROUND180_ENABLED
     if (report && !rest) {
@@ -399,9 +414,7 @@ static void link44_reply_locked(const char *line, uint64_t now)
         dp.quiet = true;
     }
     if (done) {
-#if TMR_GROUND181_ENABLED
-        const uint32_t earliest = 800U + G181_LIMIT_MS;
-#elif TMR_GROUND180_ENABLED
+#if TMR_GROUND180_ENABLED
         const unsigned last = link44.level[0] > link44.level[1] ? link44.level[0] : link44.level[1];
         const uint32_t earliest = 800U + 2U * G180_HALF_MS * last;
 #else
@@ -414,6 +427,7 @@ static void link44_reply_locked(const char *line, uint64_t now)
         dp.calculated = true;
         dp.phase = DP_STOP;
     }
+#endif
     if (preview_owner.echoes == 4U) dp.start_tick = tick;
 #else
     if (++preview_owner.echoes == LINK44_COUNT) dp.phase = DP_STOP;
@@ -475,7 +489,9 @@ static void link44_tel_locked(const stm_telemetry_t *t, uint64_t now)
 #if TMR_PIVOT_ENABLED
     if (t->left_pwm || t->right_pwm) {
         dp.air_motion = true;
-#if TMR_GROUND180_ENABLED
+#if TMR_GROUND181_ENABLED
+        link44.previous_pm = t->left_pwm;
+#elif TMR_GROUND180_ENABLED
         if (t->left_pwm)
             link44.tel_level[0] = (unsigned)(t->left_pwm - G179_START) / G180_STEP + 1U;
         else link44.tel_cut = 1U;
@@ -549,7 +565,19 @@ static void link44_step_locked(void)
         (dp.phase != DP_KEEP1 || now - dp.sent_at >= keep_ms ||
          (TMR_DRIVE_LINK_ENABLED && dp.quiet && !dp.echoed))) {
         char line[LINK44_SIZE];
+#if TMR_GROUND181_ENABLED
+        const char *action = NULL;
+        if (dp.phase == DP_KEEP1) {
+            if (!g181_action(link44.sent, preview_owner.manual_pct)) {
+                cancel_bench_trial("manual_range");
+                return;
+            }
+            action = link44.sent;
+            link44.requested_pm = (int)preview_owner.manual_pct * 10;
+        }
+#else
         const char *action = TMR_DRIVE_LINK_ENABLED && dp.quiet && !dp.echoed ? "REST" : NULL;
+#endif
         int n = link44_format(action, line, sizeof line, &link44.id, preview_owner.echoes,
                             dp.last_ack_tick, false);
         dp.waiting = true;

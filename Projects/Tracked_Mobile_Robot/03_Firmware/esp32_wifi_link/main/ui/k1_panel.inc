@@ -62,7 +62,7 @@
     "    const p=data.pair41;\n"
     "    let wait=1000;\n"
 #if TMR_GROUND181_ENABLED
-    "    if(p&&p.mode==='GND181'&&p.drive===true){\n"
+    "    if(p&&p.mode==='MAN181'&&p.drive===true){\n"
 #elif TMR_GROUND180_ENABLED
     "    if(p&&p.mode==='GND180'&&p.drive===true){\n"
 #elif TMR_GROUND179_ENABLED
@@ -87,7 +87,7 @@
     "      }\n"
     "      const name=p.state==='MATCH'&&!match?'STALE':p.state;\n"
 #if TMR_GROUND181_ENABLED
-    "      link.textContent+=' · 지면 우회전 · GD3 · '+(Object.hasOwn(labels,name)?labels[name]:'대기');\n"
+    "      link.textContent+=' · 수동 우회전 · GD4 · '+(Object.hasOwn(labels,name)?labels[name]:'대기');\n"
 #elif TMR_GROUND180_ENABLED
     "      link.textContent+=' · 지면 우회전 · GD2 · '+(Object.hasOwn(labels,name)?labels[name]:'대기');\n"
 #elif TMR_GROUND179_ENABLED
