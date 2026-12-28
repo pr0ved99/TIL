@@ -92,7 +92,7 @@
 #endif
 
 #include "../../../shared/air48.h"
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
 #include "air48_port.h"
 #if !TMR_K1_RUNTIME_ENABLED || !TMR_SENSOR_LINK_BENCH_ENABLED || TMR_DUTY_BENCH_ENABLED || \
     !TMR_GYRO_STREAM_ENABLED || !TMR_LINK_DIAGNOSTICS_ENABLED || \
@@ -364,7 +364,7 @@ static struct {
     bool active, low;
 } dry44;
 static void link44_poll(uint32_t now);
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
 static bool air48_high;
 static uint32_t air48_seq, air48_ms;
 #endif
@@ -437,7 +437,7 @@ int uart_mvp_format_k1(char *out, unsigned size, const k1_voltage_report_t *samp
 void uart_mvp_queue_k1(const k1_voltage_report_t *sample)
 {
 #if TMR_SENSOR_LINK_BENCH_ENABLED
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
     const bool high = sample && sample->state == K1_BOTH_HIGH &&
         air48_voltage(sample->j7_uv, sample->j8_uv);
     if (dry44.active) {
@@ -522,7 +522,7 @@ static void uart_tx_poll(void){
     uint32_t now_ms = HAL_GetTick();
 #if TMR_K1_RUNTIME_ENABLED && TMR_SENSOR_LINK_BENCH_ENABLED
     link44_poll(now_ms);
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
     /* The guard can publish a newly completed K1 block. */
     now_ms = HAL_GetTick();
 #endif
@@ -2246,7 +2246,7 @@ static void handle_estop_reset(uint32_t command_seq)
 }
 
 #if TMR_K1_RUNTIME_ENABLED && TMR_SENSOR_LINK_BENCH_ENABLED
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
 #include "air48.inc"
 #else
 /* Link diagnostics run only with S0 physically locked and the two rails low. */
@@ -2706,7 +2706,7 @@ void uart_mvp_process(void){
     }
 #else
     (void)process_rx(UART_RX_POLL_BYTE_BUDGET);
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
     air48_start();
 #endif
 #endif

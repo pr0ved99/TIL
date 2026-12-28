@@ -11,7 +11,9 @@
     "@media(max-width:620px){#k1{padding:14px}#k1 .k-grid{grid-template-columns:1fr 1fr}#k1 .k-cell:last-child{grid-column:1/-1;border:0;padding:10px 0 0;border-top:1px solid #d8e3e9}}\n"
     "</style>\n"
     "<div id=\"k1\" role=\"group\" aria-label=\"K1 전압 관측\">\n"
-#if TMR_AIR48_ENABLED
+#if TMR_GROUND179_ENABLED
+    "<div class=\"k-top\"><strong>K1 전압 관측 · 지면 179</strong><span>읽기 전용 · 구동 허가와 별개</span></div>\n"
+#elif TMR_AIR48_ENABLED
     "<div class=\"k-top\"><strong>K1 전압 관측 · C-48</strong><span>읽기 전용 · 구동 허가와 별개</span></div>\n"
 #else
     "<div class=\"k-top\"><strong>K1 전압 관측 · C-41</strong><span>읽기 전용 · 구동 허가와 별개</span></div>\n"
@@ -55,7 +57,9 @@
     "      (startupWhy&&startupWhy!=='-'?' · 최근 사유 '+startupWhy:'');\n"
     "    const p=data.pair41;\n"
     "    let wait=1000;\n"
-#if TMR_AIR48_ENABLED
+#if TMR_GROUND179_ENABLED
+    "    if(p&&p.mode==='GND179'&&p.drive===true){\n"
+#elif TMR_AIR48_ENABLED
     "    if(p&&p.mode==='AIR048'&&p.drive===true){\n"
 #else
     "    if(p&&p.mode==='SENSOR'&&p.drive===false){\n"
@@ -74,7 +78,9 @@
     "        match=pairEnd>now;if(match)wait=pairEnd-now;\n"
     "      }\n"
     "      const name=p.state==='MATCH'&&!match?'STALE':p.state;\n"
-#if TMR_AIR48_ENABLED
+#if TMR_GROUND179_ENABLED
+    "      link.textContent+=' · 지면 우회전 · GD1 · '+(Object.hasOwn(labels,name)?labels[name]:'대기');\n"
+#elif TMR_AIR48_ENABLED
     "      link.textContent+=' · 공중 전용 · AS1 · '+(Object.hasOwn(labels,name)?labels[name]:'대기');\n"
 #else
     "      link.textContent+=' · 센서 전용 · 구동 차단 · '+(Object.hasOwn(labels,name)?labels[name]:'대기');\n"

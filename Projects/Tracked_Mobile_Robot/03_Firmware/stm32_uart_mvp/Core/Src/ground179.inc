@@ -1,0 +1,134 @@
+/* GD1. Included only in the voltage-guarded dispatcher, never the duty bench.
+ * Counts, speeds and PWM below are magnitudes along the commanded pivot. */
+_Static_assert(G179_START <= MOTOR_OUTPUT_MAX_DUTY_PERMILLE &&
+               G179_CAP == GROUND_PI_MAX_PM && G179_GOAL == GROUND_TURN_CPS &&
+               G179_SECONDS == GROUND_TURN_SECONDS, "GD1 profile");
+
+typedef struct {
+    uint32_t progress, anchor, peak, back;
+    int32_t cps, integral;
+    int applied, next;
+} g179_axis_t;
+
+static struct {
+    g179_axis_t axis[2];
+    uint32_t window, pending_ms, first_ms;
+    unsigned good, updates, first[2];
+    bool seen, pending;
+} g179;
+
+/* Fixed-point PI in 0.000001 permille. Same gains, anti-windup and cap
+ * as the 400 CPS loop. Only the first two feedforward values differ. */
+static int g179_pi(g179_axis_t *a, uint32_t dt, unsigned n)
+{
+    const int32_t base = ground_base_milli(G179_GOAL);
+    const int32_t cap = G179_CAP * 1000;
+    if (base <= 0 || base > cap || dt < 100U || dt > 120U ||
+        a->cps <= 0 || a->cps >= G179_MAX_CPS) return 0;
+    const int32_t ff = n == 0 ? cap : n == 1 ? (cap + base) / 2 : base;
+    const int32_t err = G179_GOAL - a->cps;
+    const int32_t p = (ff + 100 * err) * 1000;
+    if (p < 500000) return 0;
+    int32_t sum = a->integral + 200 * err * (int32_t)dt;
+    if (sum < -10000000) sum = -10000000;
+    if (sum > 12000000) sum = 12000000;
+    if (!((err > 0 && p + sum >= cap * 1000) || (err < 0 && p + sum < 500000)))
+        a->integral = sum;
+    int32_t raw = p + a->integral;
+    if (raw < 500000) return 0;
+    return raw >= cap * 1000 ? G179_CAP : (raw + 500000) / 1000000;
+}
+
+/* A bounded settling excursion is allowed only after BOTH outputs read zero. */
+static bool g179_settling(g179_axis_t *a, uint32_t pos, uint32_t ms, uint32_t now)
+{
+    if (pos < a->progress) {
+        uint32_t before = air48.last_sample - air48.off, after = ms - air48.off;
+        if (!before || before >= after || after > now - air48.off ||
+            now - air48.off > (a->back ? 200U : 100U) || a->progress - pos != 1U)
+            return false;
+        if (!a->back) {
+            a->back = after;
+            a->peak = a->progress;
+        }
+    }
+    return !a->back || (pos <= a->progress && a->peak - pos <= 4U);
+}
+
+/* Called from the RX and TX guards. Stage at most one pair per joint
+ * encoder window. Only the foreground after RX may commit PWM. */
+static const char *g179_observe(encoder_sample_t e, uint32_t now, bool pending_irq)
+{
+    const bool run = air48.phase == A48_RUN, coast = air48.phase >= A48_COAST;
+    const bool moving = run || coast;
+    const int64_t raw[2] = {e.left_count, e.right_count};
+    const int64_t origin[2] = {dry44.left, dry44.right};
+    const int64_t cps[2] = {s_left_cps, -(int64_t)s_right_cps};
+    uint32_t pos[2];
+    bool changed = false;
+    const uint32_t tick = air48.left_ms, dt = tick - g179.window;
+    const bool window = moving && dt;
+    if (window && (e.sample_ms != tick || dt < 100U || dt > 120U)) return "window";
+    if (run && !g179.updates && now - air48.on >= GROUND_BOOST_MS)
+        return g179.good < 2U ? "no_start" : "launch_timeout";
+    if (run && g179.pending && now - g179.pending_ms > 5U) return "rx_timeout";
+    if (pending_irq) {
+        air48.waiting_irq = true;
+        air48.wait_seq = air48_seq;
+    }
+    for (unsigned i = 0; i < 2; ++i) {
+        g179_axis_t *a = &g179.axis[i];
+        if (i ? raw[i] > origin[i] : raw[i] < origin[i]) return "reverse";
+        const uint64_t distance = i ? (uint64_t)origin[i] - (uint64_t)raw[i] :
+                                      (uint64_t)raw[i] - (uint64_t)origin[i];
+        if (distance >= G179_DISTANCE) return "distance";
+        pos[i] = (uint32_t)distance;
+        if (!moving && (pos[i] || cps[i])) return "not_still";
+        if (cps[i] >= G179_MAX_CPS || cps[i] <= -G179_MAX_CPS) return "speed";
+        if (air48.last_sample == e.sample_ms &&
+            (pos[i] != a->progress || cps[i] != a->cps)) return "sample";
+        if (pending_irq) continue;
+        if (coast && !air48.offered) {
+            if (!g179_settling(a, pos[i], e.sample_ms, now)) return "reverse";
+        } else if (pos[i] < a->progress || cps[i] < 0) return "reverse";
+        if (window) {
+            int32_t delta = (int32_t)pos[i] - (int32_t)a->anchor;
+            if (delta * 1000 / (int32_t)dt != cps[i]) return "window";
+            if (run && g179.good >= 2U && (!delta || !cps[i])) return "stalled";
+            a->anchor = pos[i];
+        } else if (moving && cps[i] != a->cps) return "window";
+        if (pos[i] != a->progress || cps[i]) changed = true;
+        a->progress = pos[i];
+        a->cps = (int32_t)cps[i];
+    }
+    if (pos[0] >= pos[1] + G179_SKEW || pos[1] >= pos[0] + G179_SKEW) return "skew";
+    if (pending_irq) return NULL;
+    if (run && window) {
+        /* The first window can include time before PWM. Do not count it. */
+        if (g179.good >= 2U) {
+            if (g179.pending) return "rx_timeout";
+            for (unsigned i = 0; i < 2; ++i) {
+                g179_axis_t *a = &g179.axis[i];
+                a->next = g179_pi(a, dt, g179.updates);
+                if (!a->next || a->next > G179_CAP) return "pi";
+            }
+            g179.pending = true;
+            g179.pending_ms = tick;
+        } else {
+            g179.good = g179.seen && cps[0] && cps[1] ? g179.good + 1U : 0U;
+            g179.seen = true;
+        }
+    }
+    if (window) g179.window = tick;
+    if (coast) {
+        if (changed) {
+            if (air48.offered) return "moved_after_rest";
+            air48.still = now;
+        }
+        if (air48.still - air48.off >= 1600U) return "coast";
+        if (!air48.confirmed && now - air48.still >= 400U) return "quiet_timeout";
+    }
+    air48.last_sample = e.sample_ms;
+    air48.poll = now;
+    return NULL;
+}

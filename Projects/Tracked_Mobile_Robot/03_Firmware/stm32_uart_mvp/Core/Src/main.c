@@ -44,7 +44,7 @@
 /* Output-shaft count, calibrated with STM32 quadrature x4 decoding. */
 #define ENCODER_COUNTS_PER_OUTPUT_REV       1560U
 #include "../../../shared/air48.h"
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
 #include "air48_port.h"
 #if !TMR_K1_RUNTIME_ENABLED || !TMR_SENSOR_LINK_BENCH_ENABLED
 #error "AS1 requires the guarded sensor link"
@@ -58,7 +58,7 @@
 #endif
 _Static_assert(TMR_ADC_QUALITY_ENABLED == 0 || TMR_ADC_QUALITY_ENABLED == 1,
                "Invalid ADC quality setting");
-#if TMR_ADC_QUALITY_ENABLED && (TMR_AIR48_ENABLED || !TMR_K1_RUNTIME_ENABLED || !TMR_SENSOR_LINK_BENCH_ENABLED)
+#if TMR_ADC_QUALITY_ENABLED && (TMR_DRIVE_LINK_ENABLED || !TMR_K1_RUNTIME_ENABLED || !TMR_SENSOR_LINK_BENCH_ENABLED)
 #error "ADC quality requires the drive-inhibited sensor link"
 #endif
 
@@ -72,7 +72,7 @@ _Static_assert(TMR_ADC_RAW_ENABLED == 0 || TMR_ADC_RAW_ENABLED == 1,
 #endif
 
 #if TMR_ADC_CAPTURE88_ENABLED && (TMR_ADC_CAPTURE88_ENABLED != 1 || !TMR_ADC_RAW_ENABLED || \
-    !TMR_ADC_QUALITY_ENABLED || TMR_AIR48_ENABLED || !TMR_K1_RUNTIME_ENABLED || \
+    !TMR_ADC_QUALITY_ENABLED || TMR_DRIVE_LINK_ENABLED || !TMR_K1_RUNTIME_ENABLED || \
     !TMR_SENSOR_LINK_BENCH_ENABLED || !TMR_LINK_DIAGNOSTICS_ENABLED || !TMR_GYRO_STREAM_ENABLED)
 #error "C-88 requires the drive-inhibited C-78 sensor build"
 #endif
@@ -327,7 +327,7 @@ static void encoder_sample_and_publish(void){
     valid = encoder_speed_snapshot(&s_encoder_tim3, raw3, &left_raw_count) &&
         encoder_speed_snapshot(&s_encoder_tim5, raw5, &right_count) &&
         left_raw_count != INT64_MIN;
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
     air48_encoder_time(now_ms, s_encoder_tim3.last_sample_ms, s_encoder_tim5.last_sample_ms);
 #endif
 #if TMR_DUTY_BENCH_ENABLED
@@ -995,7 +995,7 @@ static const char *imu_poll_gyro(uint32_t *last_report_ms)
 #if TMR_GYRO_STREAM_ENABLED
 static const char *link_error;
 
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
 static uint32_t air48_gyro_ms;
 
 /* Read NDTR before the completion counter, as in k1_half_readable(). */
@@ -1091,7 +1091,7 @@ static void link_measure_gaps(void)
 
 static void link_diagnostics_process(void)
 {
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
   static char line[352];
 #else
   static char line[256];
@@ -1135,7 +1135,7 @@ static void link_diagnostics_process(void)
   if (HAL_UART_GetState(&huart2) != HAL_UART_STATE_READY) {
     return;
   }
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
   int event = air48_log(line, sizeof line);
   if (event) {
     if (event < 0 || (size_t)event >= sizeof line ||
@@ -1477,7 +1477,7 @@ int main(void)
   }
   Error_Handler();
 #endif
-#if TMR_SENSOR_LINK_BENCH_ENABLED && !TMR_AIR48_ENABLED
+#if TMR_SENSOR_LINK_BENCH_ENABLED && !TMR_DRIVE_LINK_ENABLED
   motor_output_stop_all();
 #else
   if (motor_output_init(&htim4) != HAL_OK){
@@ -1573,7 +1573,7 @@ int main(void)
 #if TMR_LINK_DIAGNOSTICS_ENABLED
     link_measure_gaps();
 #endif
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
     air48_preempt();
     k1_service_poll();
     air48_gyro_ms = gyro_last_report_ms;
@@ -1582,7 +1582,7 @@ int main(void)
 #if TMR_GYRO_STREAM_ENABLED
     link_sensor_process(&gyro_last_report_ms);
 #endif
-#if TMR_K1_RUNTIME_ENABLED && !TMR_AIR48_ENABLED
+#if TMR_K1_RUNTIME_ENABLED && !TMR_DRIVE_LINK_ENABLED
     k1_service_poll();
 #endif
 #if TMR_LINK_DIAGNOSTICS_ENABLED

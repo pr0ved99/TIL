@@ -24,6 +24,7 @@ static bool take_u32_field(const char **cursor, const char *name, uint32_t *valu
     return wifi_command_parse_u32(cursor, value);
 }
 
+#if !TMR_GROUND179_ENABLED
 static bool parse_ground_selection(const char **cursor, dp_plan_t *plan)
 {
     uint32_t goal_cps, seconds, limit;
@@ -60,6 +61,7 @@ static bool parse_ground_selection(const char **cursor, dp_plan_t *plan)
     return bench_plan_valid(*plan);
 }
 
+#endif
 static bool parse_bench_ws_message(const uint8_t *data, size_t length, pv_message_t *out)
 {
     if (!data || !out || !length || length > WIFI_COMMAND_MAX_FRAME_SIZE) return false;
@@ -86,6 +88,12 @@ static bool parse_bench_ws_message(const uint8_t *data, size_t length, pv_messag
     if (msg.op != PV_RELEASE &&
         (!take_u32_field(&cursor, ",k=", &msg.ticket) || !msg.ticket)) return false;
     if (msg.op == PV_SELECT || msg.op == PV_LINK) {
+#if TMR_GROUND179_ENABLED
+        if (msg.op != PV_LINK || !take_literal(&cursor, ",p=") || !link44_tag(cursor)) return false;
+        msg.plan.target = DP_BOTH;
+        memcpy(msg.plan.air.tag, G179_TAG, sizeof G179_TAG);
+        cursor += sizeof G179_TAG - 1U;
+#else
         if (air || msg.op == PV_LINK) {
             if (msg.op == PV_LINK && (strncmp(cursor, ",p=", 3) || !link44_tag(cursor + 3)))
                 return false;
@@ -99,6 +107,7 @@ static bool parse_bench_ws_message(const uint8_t *data, size_t length, pv_messag
             if (!bench_plan_valid(msg.plan)) return false;
             cursor += MOTOR_BENCH_TAG_LEN;
         } else if (!parse_ground_selection(&cursor, &msg.plan)) return false;
+#endif
     } else if (!take_u32_field(&cursor, ",sel=", &msg.selection) || !msg.selection) {
         return false;
     }

@@ -4,9 +4,9 @@ typedef struct {
     uint32_t stm, stop, ack, first, second;
 } stop_evidence47_t;
 
-enum { SEL67_LIMIT = SENSOR41_WAIT - (TMR_AIR48_ENABLED ? 40 : 0) };
+enum { SEL67_LIMIT = SENSOR41_WAIT - (TMR_DRIVE_LINK_ENABLED ? 40 : 0) };
 _Static_assert(SEL67_LIMIT > WS_PERIOD_MS, "selection window");
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
 typedef struct {
     uint32_t base, offer, next;
     int admit, tx, rx, check;
@@ -187,7 +187,7 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
         ticket = 0;
         if (preview_owner.finished) {
             phase = pv_public.phase == DP_UNCONFIRMED ? "LINK_UNCONFIRMED" :
-                (!pv_public.reason && (TMR_AIR48_ENABLED ? dp.calculated : preview_owner.echoes == LINK44_COUNT) ?
+                (!pv_public.reason && (TMR_DRIVE_LINK_ENABLED ? dp.calculated : preview_owner.echoes == LINK44_COUNT) ?
                  "LINK_OK" : "LINK_ABORTED");
         } else phase = preview_owner.live && pv_public.phase < DP_STOP ? "LINK" : "LINK_STOP";
     }
@@ -196,6 +196,9 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
     int len=snprintf(dst,size,
         "{\"kind\":\"pv_state\",\"boot\":%" PRIu32 ",\"session\":%" PRIu32
         ",\"owner\":%" PRIu32 ",\"sel\":%" PRIu32 ",\"ticket\":%" PRIu32
+#if TMR_GROUND179_ENABLED
+        ",\"gd1\":true"
+#endif
         ",\"target\":%u,\"phase\":\"%s\",\"proposed\":%d,\"index\":%u,\"level\":%d,\"miss\":\"%08" PRIx32 "%08" PRIx32 "\",\"sides\":%u,\"reason\":\"%s\",\"fresh\":%s,"
         "\"left\":%" PRIi32 ",\"right\":%" PRIi32 ",\"lc\":%" PRIi32 ",\"rc\":%" PRIi32 "}",
         s_boot_id,s->id,preview_owner.session,preview_owner.selection,ticket,(unsigned)preview_owner.plan.target,phase,
@@ -297,11 +300,11 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
     const bool report47 = dry && s->id == preview_owner.session &&
                           (preview_owner.finished || pv_public.proof.stage);
     const stop_evidence47_t proof = pv_public.proof;
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
     const sel67_t d = sel67;
 #endif
     xSemaphoreGive(s_stm_lock);
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
     if (report47 && d.base && len > 1 && (size_t)len < size) {
         size_t room = size - (size_t)len + 1U;
         int more = snprintf(dst + len - 1, room,

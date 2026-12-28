@@ -5,18 +5,57 @@ static struct {
     link44_id_t id;
     uint32_t selection;
     int64_t left, right;
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
     bool coasting;
+#if TMR_GROUND179_ENABLED
+    bool regulating;
+    uint32_t seen_l, seen_r;
+#else
     int64_t peak;
+#endif
 #endif
     uint64_t checked;
 } link44;
 
-#if TMR_AIR48_ENABLED
-/* Observe only a powered-to-zero transition in the selected AS1 run.
+#if TMR_DRIVE_LINK_ENABLED
+/* Observe only a powered-to-zero transition in the selected run.
  * The STM32 checks each individual count. The ESP32 sees 100 ms TEL. */
 static bool air48_telemetry_locked(const stm_telemetry_t *t)
 {
+#if TMR_GROUND179_ENABLED
+    const bool pwm = t->left_pwm || t->right_pwm;
+    const bool still = !pwm && !t->left_cps && !t->right_cps &&
+        t->left_count == link44.left && t->right_count == link44.right;
+    if (!strcmp(t->state, "DISARMED"))
+        return !dp.witnessed && (dp.phase <= DP_ARM ||
+            dp.arm_tick - t->t_ms < WIFI_CONTROL_TEL_MS) && still;
+    if (!t->encoder_arm_valid) return !dp.witnessed && dp.phase <= DP_KEEP1 && still;
+    if (t->encoder_arm_seq != dp.base + 1U || t->last_seq < dp.base + 1U ||
+        t->last_seq > dp.base + preview_owner.echoes) return false;
+    if (!pwm && !dp.air_motion) return still;
+    if (t->left_count < link44.left || t->right_count > link44.right) return false;
+    const uint64_t l = (uint64_t)t->left_count - (uint64_t)link44.left;
+    const uint64_t r = (uint64_t)link44.right - (uint64_t)t->right_count;
+    const uint32_t dt = t->t_ms - dp.start_tick;
+    if (l >= G179_DISTANCE || r >= G179_DISTANCE || l >= r + G179_SKEW ||
+        r >= l + G179_SKEW || t->left_cps >= G179_MAX_CPS || t->right_cps <= -G179_MAX_CPS)
+        return false;
+    if (pwm) {
+        if (dp.phase != DP_KEEP1 || dp.quiet || link44.coasting || dt < 400U ||
+            dt >= 5400U || t->left_cps < 0 || t->right_cps > 0 ||
+            l < link44.seen_l || r < link44.seen_r) return false;
+        if (t->left_pwm == G179_START && t->right_pwm == -G179_START)
+            return !link44.regulating && dt < 920U;
+        return dp.air_motion && dt >= 700U && t->left_pwm > 0 && t->left_pwm <= G179_CAP &&
+            t->right_pwm < 0 && t->right_pwm >= -G179_CAP &&
+            t->left_cps > 0 && t->right_cps < 0 && l && r;
+    }
+    if (!link44.regulating || dt < 5400U || dt >= 8000U ||
+        l + 4U < link44.seen_l || r + 4U < link44.seen_r) return false;
+    if (dp.quiet && (t->left_cps || t->right_cps)) return false;
+    return (t->left_cps >= 0 && t->right_cps <= 0) ||
+           (dt < 5900U && t->left_cps >= -40 && t->right_cps <= 40);
+#else
     const bool left = link44.id.tag[3] == 'L';
     int pwm = left ? t->left_pwm : t->right_pwm;
     int cps = left ? t->left_cps : t->right_cps;
@@ -41,6 +80,7 @@ static bool air48_telemetry_locked(const stm_telemetry_t *t)
         (uint64_t)link44.peak - (uint64_t)count > 4U) return false;
     if (dp.quiet && cps) return false;
     return cps >= 0 || (dp.phase == DP_KEEP1 && elapsed < 5900U && cps >= -40);
+#endif
 }
 #endif
 
@@ -52,7 +92,7 @@ static bool link44_valid_locked(uint64_t now)
         link44.selection == preview_owner.selection && link44.id.base == dp.base &&
         !strcmp(link44.id.tag, preview_owner.plan.air.tag) &&
         dp.drop == t->drop && dp.err == t->err &&
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
         air48_telemetry_locked(t);
 #else
         link44.left == t->left_count && link44.right == t->right_count;
@@ -83,9 +123,14 @@ static void link44_begin_locked(uint64_t now)
     link44.selection = preview_owner.selection;
     link44.left = t->left_count;
     link44.right = t->right_count;
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
     link44.coasting = false;
+#if TMR_GROUND179_ENABLED
+    link44.regulating = false;
+    link44.seen_l = link44.seen_r = 0;
+#else
     link44.peak = 0;
+#endif
 #endif
     link44.checked = now;
     dp.base = base;
@@ -95,7 +140,7 @@ static void link44_begin_locked(uint64_t now)
     dp.last_tel_tick = t->t_ms;
     dp.last_ack_tick = pair41.ms;
     dp.phase = DP_SELECT;
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
     const uint64_t queued = preview_owner.queued_at_ms;
     sel67 = (sel67_t){.base=base, .offer=pair41.round,
         .admit=queued >= pair41.received && queued - pair41.received < SENSOR41_WAIT ?
@@ -113,7 +158,7 @@ static void link44_check_locked(uint64_t now)
         check_bench_deadlines(now);
         return;
     }
-    if (TMR_AIR48_ENABLED && (preview_owner.echoes >= LINK44_COUNT ||
+    if (TMR_DRIVE_LINK_ENABLED && (preview_owner.echoes >= LINK44_COUNT ||
         (dp.phase == DP_KEEP1 && now - dp.start_at >= 8000U)))
         cancel_bench_trial("trial_timeout");
     else if (preview_owner.stop_requested || !preview_permitted_locked(now))
@@ -137,7 +182,7 @@ static void link44_reply_locked(const char *line, uint64_t now)
     }
     const size_t len = strlen(line);
     uint32_t tick;
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
     if (!strncmp(line, "N67,", 4)) {
         uint32_t rx, checked;
         const size_t text = 108U;
@@ -169,14 +214,14 @@ static void link44_reply_locked(const char *line, uint64_t now)
         (tick - dp.last_tel_tick >= WIFI_CONTROL_STM_CLOCK_SLOP_MS &&
          dp.last_tel_tick - tick >= WIFI_CONTROL_STM_CLOCK_SLOP_MS) ||
         (
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
          !rest && !done &&
 #endif
          !link44_match(line, len, &link44.id, preview_owner.echoes, tick, true))) {
         cancel_bench_trial("link_reply");
         return;
     }
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
     if (dp.phase == DP_SELECT) {
         sel67.check = (int)(tick - dp.last_ack_tick);
         memcpy(sel67.why, "accepted", sizeof "accepted");
@@ -186,7 +231,7 @@ static void link44_reply_locked(const char *line, uint64_t now)
     dp.waiting = false;
     if (dp.phase == DP_KEEP1) ++dp.keeps;
     else dp.phase = (dp_phase_t)(dp.phase + 1);
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
     ++preview_owner.echoes;
     if (preview_owner.echoes == 2U) dp.arm_tick = tick;
     if (preview_owner.echoes == 4U) dp.start_at = now;
@@ -206,7 +251,7 @@ static void link44_reply_locked(const char *line, uint64_t now)
 #endif
 }
 
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
 /* After DISARM the relay may be open or S0 latched. Require two actual
  * post-ACK still samples in one epoch, without requiring BOTH_HIGH. */
 static void air48_stopped_locked(const stm_telemetry_t *t, uint64_t now)
@@ -243,7 +288,7 @@ static void link44_tel_locked(const stm_telemetry_t *t, uint64_t now)
 {
     link44_check_locked(now);
     if (!bench_trial_active()) return;
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
     if (dp.phase >= DP_STOP) {
         air48_stopped_locked(t, now);
         return;
@@ -257,7 +302,21 @@ static void link44_tel_locked(const stm_telemetry_t *t, uint64_t now)
         cancel_bench_trial("link_tel");
         return;
     }
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
+#if TMR_GROUND179_ENABLED
+    if (t->left_pwm || t->right_pwm) {
+        dp.air_motion = true;
+        if (t->left_pwm <= G179_CAP) link44.regulating = true;
+    } else if (dp.air_motion) {
+        link44.coasting = true;
+    }
+    if (dp.air_motion) {
+        const uint32_t l = (uint32_t)((uint64_t)t->left_count - (uint64_t)link44.left);
+        const uint32_t r = (uint32_t)((uint64_t)link44.right - (uint64_t)t->right_count);
+        if (l > link44.seen_l) link44.seen_l = l;
+        if (r > link44.seen_r) link44.seen_r = r;
+    }
+#else
     if (t->left_pwm || t->right_pwm) {
         dp.air_motion = true;
     } else if (dp.air_motion) {
@@ -265,6 +324,7 @@ static void link44_tel_locked(const stm_telemetry_t *t, uint64_t now)
         if (!link44.coasting || count > link44.peak) link44.peak = count;
         link44.coasting = true;
     }
+#endif
 #endif
     dp.last_tel_tick = t->t_ms;
     dp.last_tel_at = now;
@@ -292,11 +352,11 @@ static void link44_step_locked(void)
     }
     link44_check_locked(now);
     if (dp.phase < DP_STOP && !dp.waiting &&
-        (!TMR_AIR48_ENABLED || dp.phase != DP_KEEP1 || dp.witnessed) &&
+        (!TMR_DRIVE_LINK_ENABLED || dp.phase != DP_KEEP1 || dp.witnessed) &&
         (dp.phase != DP_KEEP1 || now - dp.sent_at >= 120U ||
-         (TMR_AIR48_ENABLED && dp.quiet && !dp.echoed))) {
+         (TMR_DRIVE_LINK_ENABLED && dp.quiet && !dp.echoed))) {
         char line[LINK44_SIZE];
-        const char *action = TMR_AIR48_ENABLED && dp.quiet && !dp.echoed ? "REST" : NULL;
+        const char *action = TMR_DRIVE_LINK_ENABLED && dp.quiet && !dp.echoed ? "REST" : NULL;
         int n = link44_format(action, line, sizeof line, &link44.id, preview_owner.echoes,
                             dp.last_ack_tick, false);
         dp.waiting = true;
@@ -304,7 +364,7 @@ static void link44_step_locked(void)
         xSemaphoreGive(s_stm_lock);
         bool sent = n > 0 && preview_write(STM_UART_PORT, line, n) == n;
         xSemaphoreTake(s_stm_lock, portMAX_DELAY);
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
         if (dp.phase == DP_SELECT) sel67.sent = sent;
 #endif
         if (!sent) cancel_bench_trial("short_write");

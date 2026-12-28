@@ -262,7 +262,7 @@ static bool wifi_command_parse(
 
 #include "k1_telemetry.inc"
 #include "../../shared/sensor_pair.h"
-#if TMR_AIR48_ENABLED && (!TMR_C41_SENSOR_ONLY || !TMR_ESP_DUTY_BENCH_ENABLED || WIFI_UART_PARTIAL_TEST_MODE)
+#if TMR_DRIVE_LINK_ENABLED && (!TMR_C41_SENSOR_ONLY || !TMR_ESP_DUTY_BENCH_ENABLED || WIFI_UART_PARTIAL_TEST_MODE)
 #error "AS1 requires the exclusive link-only dispatcher and no fault injection"
 #endif
 
@@ -853,7 +853,7 @@ static void ws_broadcast(void *arg)
 #if TMR_ESP_DUTY_BENCH_ENABLED
             if (!send_status) continue;
 #endif
-            char control[TMR_AIR48_ENABLED ? 736 : 640];
+            char control[TMR_DRIVE_LINK_ENABLED ? 736 : 640];
             const int length = wifi_control_snapshot(session, control, sizeof(control));
             if (length < 0) result = ESP_FAIL;
             else {
@@ -2201,7 +2201,7 @@ static void k1_clear(void)
 {
     xSemaphoreTake(s_stm_lock, portMAX_DELAY);
     s_stm_k1 = (stm_k1_t){0};
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
     preview_revoke_locked("k1_lost");
 #endif
     pair41_drop_locked("RX");
@@ -2217,7 +2217,7 @@ static void stm_accept_k1(const char *line)
     }
     next.received_ms = (uint64_t)esp_timer_get_time() / 1000U;
     xSemaphoreTake(s_stm_lock, portMAX_DELAY);
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
     if (!next.valid || strcmp(next.state, "BOTH_HIGH") ||
         !air48_voltage(next.j7_uv, next.j8_uv) || !s_stm_k1.state ||
         next.seq - s_stm_k1.seq != 1U || next.ms - s_stm_k1.ms != 100U)
@@ -2291,7 +2291,7 @@ static int preview_write(int port, const char *line, int n)
          bool commit = preview_permitted_locked(now) &&
             (!preview_owner.dry44 || (!preview_owner.stop_requested && dry44_inputs_locked(now)));
         if (!commit) dp.failure = preview_owner.loss;
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
         if (commit && preview_owner.dry44 && dp.phase == DP_SELECT) {
             const uint64_t age = now - pair41.received;
             sel67.tx = now >= pair41.received && age <= INT32_MAX ? (int)age : -1;
@@ -2437,7 +2437,7 @@ static void preview_step(void)
     xSemaphoreTake(s_stm_lock, portMAX_DELAY);
     /* Reopening the page clears only a fully confirmed, retired session.
      * It never selects a plan or sends ARM. Old tickets cannot transfer. */
-    if (!TMR_AIR48_ENABLED && preview_owner.finished && preview_owner.retired &&
+    if (!TMR_DRIVE_LINK_ENABLED && preview_owner.finished && preview_owner.retired &&
         (dp.phase==DP_PASS || dp.phase==DP_ABORTED) && telemetry_is_stopped(&s_stm_telemetry) &&
         (preview_owner.dry44 ? dry44_inputs_locked(wifi_control_now()) :
          !strcmp(s_stm_telemetry.state,"DISARMED")) && s_stm_telemetry.encoder_valid &&
@@ -2502,7 +2502,7 @@ static void pair41_accept(const char *line)
         reason = "STALE";
     else if (pair41.round == UINT32_MAX) reason = "EXHAUSTED";
 
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
     if (!sel67.pair && !preview_owner.echoes && dp.failure &&
         !strcmp(dp.failure, "new_offer")) {
         sel67.next = ok ? in.round : 0U;

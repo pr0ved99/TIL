@@ -52,7 +52,7 @@ static bool dry44_inputs_locked(uint64_t now)
 {
     const stm_telemetry_t *t = &s_stm_telemetry;
     const stm_k1_t *k = &s_stm_k1;
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
     if (!wifi_control_ready_locked() || pair41.restart || !t->valid || now < t->rx_ms ||
         now - t->rx_ms >= WIFI_CONTROL_TEL_MS || !t->encoder_valid ||
         t->t_ms - t->encoder_t_ms > 20U || t->vx_mmps || t->w_mradps ||
@@ -205,7 +205,7 @@ static bool pv_take_ticket_locked(wifi_ws_session_t *session, const pv_message_t
 
 static bool pv_admit_locked(wifi_ws_session_t *session, const pv_message_t *msg)
 {
-    if (TMR_AIR48_ENABLED && msg->op != PV_RELEASE &&
+    if (TMR_DRIVE_LINK_ENABLED && msg->op != PV_RELEASE &&
         (session->last_request_id == UINT32_MAX || msg->request != session->last_request_id + 1U))
         return false;
     if (msg->op == PV_RELEASE) {

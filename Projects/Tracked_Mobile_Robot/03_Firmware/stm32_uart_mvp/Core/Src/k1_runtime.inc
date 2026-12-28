@@ -29,7 +29,7 @@ static k1_completion_t k1_completion(void)
   return done;
 }
 
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
 static bool air48_channels_ok;
 #endif
 
@@ -234,7 +234,7 @@ static void adcq_send(char *line, size_t size, uint32_t *errors)
 
 static void k1_stop_sampling(uint32_t seq, uint32_t now, const char *why)
 {
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
   air48_trip(why);
 #endif
   /* Stop the trigger. HAL_ADC_Stop_DMA can wait for a DMA abort, so keep
@@ -486,7 +486,7 @@ static void k1_service_poll(void)
     s_temp_adc.pc3_sum += pc3;
     ++s_temp_adc.blocks;
   }
-#if TMR_AIR48_ENABLED
+#if TMR_DRIVE_LINK_ENABLED
   /* Check every block, not just the once-per-second temperature report.
    * Rail/open screening is not a calibrated current or thermal cutout. */
   const uint32_t channels[] = {left, right, pc2, pc3};
