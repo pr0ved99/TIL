@@ -1,0 +1,43 @@
+{
+  "revision": "cc2eb395d35dd349bce6ea222e1f91cd03accefb",
+  "local_defines": [
+    "TMR_TRACK183_ENABLED=1",
+    "TMR_AIR48_ENABLED=0"
+  ],
+  "stm32_uart_mvp.elf": {
+    "bytes": 1513128,
+    "sha256": "2855f304f62949f605a1d4f012c1cad79abc0d870f14d06ee895016592e2803c",
+    "modified_kst": "2026-12-29T02:44:52.101+09:00"
+  },
+  "esp32_wifi_link.elf": {
+    "bytes": 9390772,
+    "sha256": "a8a62edbbad626fac6e7b10042c90f4a4b7bfdeb64d87b87e7a7c38cc6f5b580",
+    "modified_kst": "2026-12-29T02:46:17.299+09:00"
+  },
+  "esp32_wifi_link.bin": {
+    "bytes": 923040,
+    "sha256": "9dc2683bc323668127faba69b1195b6c999686250afd7d9c2d280097a2398468",
+    "modified_kst": "2026-12-29T02:46:17.465+09:00",
+    "page_offset": 82976
+  },
+  "live.html": {
+    "bytes": 28290,
+    "sha256": "0ce7082d8bbc04b1cf67193072c31673b6c08510f723ee6d2015770f66b530d0",
+    "modified_kst": "2026-12-29T02:46:59.688+09:00"
+  },
+  "track183.h": {
+    "bytes": 4508,
+    "sha256": "28551a4ac9a62f35f429a74a972eb4812a18cac2d8d3d2b60710da13e13edcb5",
+    "modified_kst": "2026-12-29T02:38:44.368+09:00"
+  },
+  "03_Firmware/stm32_uart_mvp/Core/Src/track183.inc": {
+    "bytes": 5358,
+    "sha256": "e4fedfa059d4a172ec3ab05cb93d75c9df51b8c30c7dc80fabb9796ca8e94a6c",
+    "modified_kst": "2026-12-29T02:39:15.234+09:00"
+  },
+  "03_Firmware/esp32_wifi_link/main/ui/track183.inc": {
+    "bytes": 25825,
+    "sha256": "35c0ad851cdf3318c1d7fa011c7761e0a5a3d7830987e1144556c9ed57397728",
+    "modified_kst": "2026-12-29T02:40:19.106+09:00"
+  }
+}
