@@ -1,5 +1,11 @@
 # Current Session Context
 
+## 12/29 · TRK183 통합 시험판 소스 반영 · 두 보드 빌드 전
+
+[진행 기록](../progress/2026-12-29_progress.md) · [설정 범위와 함수별 변경](../../03_Firmware/tests/track_183/README.md). 공중·지면과 좌우 방향, PWM·P·PI를 한 화면에서 고른다. 두 로컬 빌드 옵션은 `TMR_TRACK183_ENABLED=1`이다. PC 검사 570건 통과. 다음은 사용자 STM32 Debug와 ESP32 빌드 후 두 산출물 대조다. 두 빌드가 확인되면 로컬 옵션을 제외하고 소스와 검사를 함께 커밋한다.
+
+가장 최근 실물 기록은 [AIR182 오른쪽 단독 후진 −12%](../../assets/logs/sensor_design/2026-12-28_sensor_link_182/README.md)다. MAN181에서 양쪽 동시 명령 시 오른쪽이 정체한 원인은 아직 모른다. TRK183은 실물 미검증이며 PWM 90%는 명령 상한이다. 과전류·과열 자동 차단은 없다.
+
 ## 12/28 · GND180 Z50 모니터링 · 5회차는 공중 시험
 
 [실측 5회와 원본](../../assets/logs/sensor_design/2026-12-28_sensor_link_180/Z50_D/README.md). JSON은 `surface`를 카펫으로 고정한다. 사용자 정정에 따라 5회차의 왼쪽 12%·오른쪽 17%는 **공중에서만** 관측한 값으로 구분했다. 305 ms에 출력을 종료한 뒤 125 ms에 `reverse`가 기록됐다.
