@@ -1,0 +1,6 @@
+run,surface,source,usb_end_kst,base,phase,on_ms,off_ms,end_ms,output_ms,reason,L_hit_pct,R_hit_pct,L_progress,R_progress,json,stop_stage
+1,carpet,setup,18:51:14.484,3016183318,5,37285,37374,37374,89,reverse,12,,15,3,TMR_G180_1798451482906.json,2
+2,carpet,setup,18:52:23.755,1199987123,5,23690,23830,23830,140,reverse,13,,24,1,TMR_G180_1798451546884.json,3
+3,carpet,setup,18:52:54.509,2712552906,5,20185,20245,20245,60,rx_timeout,,,9,4,TMR_G180_1798451578931.json,3
+4,carpet,setup,18:53:37.031,625138873,5,23185,23339,23339,154,reverse,13,,23,2,TMR_G180_1798451620955.json,3
+5,air,operator,18:54:26.759,3313566784,6,15172,15477,15602,305,reverse,12,17,30,34,TMR_G180_1798451670590.json,3

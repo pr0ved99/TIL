@@ -1,6 +1,6 @@
 # GND180 · 카펫 우회전 기동 듀티 측정
 
-**현재 설치판은 Z50 · 소스 `51ad0d4d`**. [이번 변경의 기존 코드·판단·교체 범위](cut_on_hit.md)와 [USB 설치 기록](../../../assets/logs/sensor_design/2026-12-28_sensor_link_180/usb_Z50/README.md)을 확인한다. 두 보드 빌드와 설치를 마쳤다. Z50 카펫 기동과 실제 차단 시점은 미측정이다. 아래 코드는 반영본이라 다시 입력하지 않는다.
+**현재 설치판은 Z50 · 소스 `51ad0d4d`**. [이번 변경의 기존 코드·판단·교체 범위](cut_on_hit.md)와 [USB 설치 기록](../../../assets/logs/sensor_design/2026-12-28_sensor_link_180/usb_Z50/README.md)을 확인한다. 두 보드 빌드와 설치를 마쳤다. [Z50 실측 5회](../../../assets/logs/sensor_design/2026-12-28_sensor_link_180/Z50_D/README.md) 중 5회차의 오른쪽 17%는 공중에서 관측했다. 카펫에서는 오른쪽 기동값이 미확인이다. 아래 코드는 반영본이라 다시 입력하지 않는다.
 
 [기동 판정](../../stm32_uart_mvp/Core/Src/ground180.inc) · [종료 조건](#conditions) · [빌드](#build) · [전체 함수별 변경](#changes) · [모의 시험 코드](ramp_cases.py)
 
