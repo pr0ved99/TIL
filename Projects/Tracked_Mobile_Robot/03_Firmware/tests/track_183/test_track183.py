@@ -346,8 +346,56 @@ def test_browser_plan(bridge,tmp_path):
         js("el('dutyR').value=90.1;sync()")
         assert js("plan===null && arm.disabled")
         js("el('mode').value='I';el('boost').value=250;sync()")
-        assert js("encode(plan)")==value(mode='I',surface='A',dirs='XR',goals=(0,400),
-                ms=250,launch=(0,120),kp=100,ki=200)
+        assert js("encode(plan)")==speed_plan("I",(0,400),surface="A",dirs="XR")
+        js("el('speedR').value=8000;sync()")
+        assert js("encode(plan)")==speed_plan("I",(0,8000),surface="A",dirs="XR")
+        for n in ("", "90", "105", "8001", "8010"):
+            js(f"el('speedR').value='{n}';sync()")
+            assert js("plan===null && arm.disabled")
+
+
+def speed_plan(mode, goals, *, surface="G", dirs="FR", kp=100, ki=200):
+    # Generate a V plan independently of the page. Include invalid boundary cases.
+    assert all(g % 10 == 0 for g in goals)
+    old_frame = value(mode=mode, surface=surface, dirs=dirs, ms=250,
+                      goals=tuple(g//10 for g in goals), launch=(120,120),
+                      kp=kp, ki=ki if mode=="I" else 0)
+    body = "V" + old_frame[1:34]
+    return body + f"{binascii.crc_hqx(body.encode(),65535):04X}"
+
+
+@pytest.mark.parametrize("mode", ["P","I"])
+def test_speed_wire_and_limits(boards,mode):
+    from wifi183 import settings
+    v = speed_plan(mode,(8000,3000),kp=300,ki=500)
+    assert settings(v)["targets"] == [8000,3000]
+    final = speed_plan(mode,(7900,3010),kp=300,ki=500)
+    s,p,w,_ = run(boards,v,motion=(1,2),changes={1300:final})
+    assert s["reason"] == "released" and any("V2" in x for x in w)
+    assert p[0][1:] == (120,-120)
+    assert p[-1][1] == 900 and -900 <= p[-1][2] < 0
+
+
+@pytest.mark.parametrize("n", [0,90,8010,9990])
+def test_speed_reject(boards,n):
+    v = speed_plan("I",(n,400))
+    assert boards[1](870,"BV,TX1_RUN,b=99,s=1,q=1,k=1,v="+v) == ["WS 0"]
+
+
+@pytest.mark.parametrize("step,why", [(5,"speed"),(4,"distance"),(0,"feedback")])
+def test_speed_guard(boards,step,why):
+    v = speed_plan("I",(8000,8000))
+    s,p,w,row = run(boards,v,motion=(step,step),stop=3800)
+    assert p and "reason="+why+"," in row, (s,row)
+
+
+@pytest.mark.parametrize("next_plan", [
+    value(mode="P", goals=(300, 500), launch=(120, 120), ms=250, kp=100),
+    speed_plan("P", (8000, 500)),
+])
+def test_live_speed_rejects_format_change_or_large_step(boards, next_plan):
+    with pytest.raises(AssertionError, match="WS 0"):
+        run(boards, speed_plan("P", (300, 500)), motion=(1, 2), changes={1300: next_plan})
 
 
 def test_start_and_wake_zero_track(boards):
@@ -363,11 +411,14 @@ def test_pwm_launch_then_live(boards):
     assert p[40][1:]==(100,-110) and p[-1][1:]==(100,-111)
 
 
-def test_wireless_history(boards, tmp_path):
+@pytest.mark.parametrize("plan,motion,targets", [
+    (value(), (0, 0), [120, 140]),
+    (speed_plan("I", (8000, 100)), (1, 2), [8000, 100]),
+])
+def test_wireless_history(boards, tmp_path, plan, motion, targets):
     from wifi183 import History
     stm, esp = boards
-    plan = value()
-    _, pwm, _, end = run(boards, plan)
+    _, pwm, _, end = run(boards, plan, motion=motion)
     now = stm.ended + 550
     history = History(tmp_path)
     for page in range(6):
@@ -384,6 +435,7 @@ def test_wireless_history(boards, tmp_path):
     file, = tmp_path.glob("trial-*.json")
     saved = json.loads(file.read_text())
     assert saved['esp_result']['requested']['wire'] == plan
+    assert saved['esp_result']['requested']['targets'] == targets
     assert saved['esp_result']['proof_stage'] == 3
     import monitor_c46
     assert saved['stm_result'] == monitor_c46.track183((end+'\r\n').encode())

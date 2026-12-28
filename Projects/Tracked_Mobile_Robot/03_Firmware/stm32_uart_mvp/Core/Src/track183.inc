@@ -41,26 +41,38 @@ static int trk_initial(unsigned i)
     return p->sign[i]*(int)(p->boost_ms ? p->launch[i] : p->goal[i]);
 }
 
-/* Same fixed-point units as g179_pi. Compute from a complete speed window,
- * without integrating at rest or against an output limit. */
+/* TRK183 only. Retain the original three calibration points.
+ * No high-speed feedforward data: hold the 500 CPS baseline above it. */
+static int trk_base_milli(unsigned goal)
+{
+    if (goal >= 500U) return ground_base_milli(500);
+    const int lo = goal < 300U ? 0 : (goal < 400U ? 300 : 400);
+    const int hi = lo ? lo + 100 : 300;
+    const int a = lo ? ground_base_milli(lo) : 0;
+    const int b = ground_base_milli(hi);
+    return a + ((b-a)*((int)goal-lo) + (hi-lo)/2)/(hi-lo);
+}
+
+/* Form the PI sum in 64 bits. Narrow only after the limits apply. */
 static int trk_regulate(unsigned i, int cps, unsigned dt)
 {
     const track183_plan_t *p=&trk.plan;
-    const int err=(int)p->goal[i]-cps;
-    const int ff=ground_base_milli((int)p->goal[i]);
-    const int cap=(int)p->cap[i]*1000000;
-    const int base=(ff+(int)p->kp*err)*1000;
+    const int64_t err=(int64_t)p->goal[i]-cps;
+    const int ff=trk_base_milli(p->goal[i]);
+    const int64_t cap=(int64_t)p->cap[i]*1000000;
+    const int64_t base=(ff+p->kp*err)*1000;
     if (p->mode=='I') {
-        int sum=trk.integral[i]+(int)p->ki*err*(int)dt;
+        int64_t sum=trk.integral[i]+p->ki*err*dt;
         const int high=p->goal[i]==400 ? 12000000 : 10000000;
         if (sum>high) sum=high;
         if (sum< -10000000) sum= -10000000;
         if (!((err>0 && base+sum>=cap) || (err<0 && base+sum<500000)))
-            trk.integral[i]=sum;
+            trk.integral[i]=(int)sum;
     }
-    const int command=base+trk.integral[i];
+    const int64_t command=base+trk.integral[i];
     if (command<500000) return 0;
-    return command>=cap ? (int)p->cap[i] : (command+500000)/1000000;
+    if (command>=cap) return (int)p->cap[i];
+    return (int)((command+500000)/1000000);
 }
 
 static const char *trk_update(uint32_t now, bool window, uint32_t dt)

@@ -37,8 +37,10 @@ static inline unsigned trk_num(const char *p)
 
 static inline bool trk_decode(const char *s, size_t n, track183_plan_t *out)
 {
-    if (n != TRK_LEN || s[0] != 'T' || (s[1] != 'A' && s[1] != 'G') ||
+    if (n != TRK_LEN || (s[0]!='T' && s[0]!='V') || (s[1] != 'A' && s[1] != 'G') ||
         (s[2] != 'U' && s[2] != 'P' && s[2] != 'I')) return false;
+    const bool scaled = s[0]=='V';
+    if (scaled && s[2]=='U') return false;
     for (unsigned i=5; i<TRK_BODY; ++i)
         if (s[i] < '0' || s[i] > '9') return false;
     char crc[5];
@@ -64,6 +66,10 @@ static inline bool trk_decode(const char *s, size_t n, track183_plan_t *out)
             (!!t.boost_ms != !!t.launch[i])) return false;
         if (t.mode=='U') {
             if (t.goal[i]>t.cap[i]) return false;
+        } else if (scaled) {
+            /* V carries 10 CPS per unit. All callers use actual CPS. */
+            if (t.goal[i]<10U || t.goal[i]>800U) return false;
+            t.goal[i]*=10U;
         } else if (t.goal[i]!=300 && t.goal[i]!=400 && t.goal[i]!=500) return false;
     }
     if (!t.goal[0] && !t.goal[1]) return false;
@@ -81,7 +87,8 @@ static inline bool trk_start_valid(const track183_plan_t *p)
 
 static inline void trk_tag(const track183_plan_t *t, char tag[15])
 {
-    snprintf(tag,15,"T183%.4sV1%.4s",t->text+1,t->text+TRK_BODY);
+    const char version = t->text[0]=='V' ? '2' : '1';
+    snprintf(tag,15,"T183%.4sV%c%.4s",t->text+1,version,t->text+TRK_BODY);
 }
 
 static inline bool trk_tag_valid(const char *tag)
@@ -89,7 +96,8 @@ static inline bool trk_tag_valid(const char *tag)
     return strlen(tag)==14 && !memcmp(tag,"T183",4) &&
         (tag[4]=='A'||tag[4]=='G') && (tag[5]=='U'||tag[5]=='P'||tag[5]=='I') &&
         (tag[6]=='F'||tag[6]=='R'||tag[6]=='X') && (tag[7]=='F'||tag[7]=='R'||tag[7]=='X') &&
-        (tag[6]!='X'||tag[7]!='X') && !memcmp(tag+8,"V1",2) &&
+        (tag[6]!='X'||tag[7]!='X') &&
+        (!memcmp(tag+8,"V1",2) || (tag[5]!='U' && !memcmp(tag+8,"V2",2))) &&
         strspn(tag+10,"0123456789ABCDEF")==4;
 }
 
@@ -100,7 +108,8 @@ static inline bool trk_change_ok(const track183_plan_t *a, const track183_plan_t
         const int delta=(int)b->goal[i]-(int)a->goal[i];
         int magnitude=delta<0?-delta:delta;
         if (a->mode=='U' ? (magnitude!=0 && magnitude!=1 && magnitude!=5 &&
-                             magnitude!=10 && magnitude!=50) : magnitude>100) return false;
+                             magnitude!=10 && magnitude!=50) :
+            (magnitude!=0 && magnitude!=10 && magnitude!=50 &&  magnitude!=100)) return false;
     }
     return true;
 }
