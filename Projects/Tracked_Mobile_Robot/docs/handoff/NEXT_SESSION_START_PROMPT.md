@@ -2,7 +2,7 @@
 
 ## 12/28 · GND180 사용자 빌드 대기
 
-[함수별 교체 안내](../../03_Firmware/tests/ground_ramp_180/README.md)와 두 보드 소스는 반영했다. 저장본은 `python3 -B 03_Firmware/tests/ground_ramp_180/check.py`로 대조한다. [현재 진행 기록](../progress/2026-12-28_progress.md) 기준 STM32 Debug와 ESP32 main의 로컬 임시 설정은 GND180이다. 사용자 빌드 결과부터 확인한다. 현재 설치판은 GND179다. 아래 항목은 이전 ADC 진단 마감 당시 기록이다.
+[함수별 교체 안내](../../03_Firmware/tests/ground_ramp_180/README.md)와 두 보드 소스는 반영했다. 상한 20% 수정본은 G180D120200050이다. 사용자 요청으로 PC 검증은 생략했다. [현재 진행 기록](../progress/2026-12-28_progress.md) 기준 STM32 Debug와 ESP32 main의 로컬 임시 설정은 GND180이다. 사용자 빌드 결과부터 확인한다. 현재 설치판은 GND179다. 아래 항목은 이전 ADC 진단 마감 당시 기록이다.
 
 ## 12/28 마감 · 주행 제어 재개점
 

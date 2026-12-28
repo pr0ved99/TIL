@@ -1,8 +1,12 @@
 # GND180 · 카펫 우회전 기동 듀티 측정
 
-**두 보드 소스 반영 완료.** 이 문서는 검토용이다. 같은 코드를 다시 입력할 필요가 없다. 현재 실물에 설치한 버전은 GND179다. GND180은 PC 모의 시험까지 진행했으며 카펫 기동값은 미측정이다.
+**두 보드 소스 반영 완료.** 이 문서는 검토용이다. 같은 코드를 다시 입력할 필요가 없다. 현재 실물에 설치한 버전은 GND179다. 이번 20% 수정본은 사용자 요청으로 PC 검증을 생략했다. 이전 15% 버전의 통과 기록은 이 수정본에 적용되지 않는다. 보드 빌드와 카펫 기동값은 미확인이다.
 
 [기동 판정 함수](../../stm32_uart_mvp/Core/Src/ground180.inc) · [입력과 종료 조건](#conditions) · [빌드 구성](#build) · [함수별 변경](#changes) · [PC 검사](ramp_cases.py)
+
+## D를 유지하면 어떻게 동작하나
+
+준비 후 D를 한 번 새로 누르고 유지하면 출력 시작 뒤 아직 기동하지 않은 쪽만 `12 → 13 → 14 → 15 → 16 → 17 → 18 → 19 → 20%` 순서로 올라간다. 단계마다 키를 다시 누를 필요가 없다. 각 단계는 명목 50 ms다. 양쪽 기동이 확인되거나 20% 관찰이 끝나면 키를 계속 누르고 있어도 PWM은 0으로 돌아간다. 키를 놓으면 중단을 요청한다. 보호 조건이나 통신 지연에 따라 20% 전에 종료될 수 있다.
 
 ## 무엇을 측정하나
 
@@ -12,26 +16,27 @@
 
 | 선택 | 판단 근거 |
 |---|---|
-| 12 → 13 → 14 → 15% | 마지막 12%를 같은 방향으로 비교하고 한 단계씩 올린다. [과거 20% 카펫 기록](../../../assets/logs/sensor_design/2026-12-28_sensor_link_179/carpet_history.md)에서 1,020 CPS와 진행량 차이 111·113을 보았다. 15%는 이번 탐색의 잠정 상한이다. |
-| 명목 60 ms 두 번 | 한 번에 튄 카운트를 제외한다. 100 ms 속력 표본이 두 단계를 걸칠 수 있어 각 단계의 실제 시간과 엔코더 누계로 판정한다. |
-| 매 구간 60 ms당 10카운트 이상 | 약 167 CPS에 해당하는 임시 기준이다. 12%에서 관측된 우측 초반의 짧은 반응을 가려내기 위한 값이다. 기존 100 ms 로그로 당시의 60 ms 두 구간을 확정할 수는 없다. |
-| 최대 네 단계, 명목 480 ms | 기존 500 ms 기동 기한 안에 둔다. 주 루프는 500 ms에 도달한 것을 확인하면 중단한다. 실물의 최악 지연은 측정 전이다. |
+| 12~20%, 1%p 간격 | 마지막 12%를 같은 방향으로 비교하고 한 단계씩 올린다. [과거 20% 카펫 기록](../../../assets/logs/sensor_design/2026-12-28_sensor_link_179/carpet_history.md)에서 1,020 CPS와 진행량 차이 111·113을 보았다. 20%는 사용자가 정한 탐색 상한이다. 기존 보호 한도는 유지한다. |
+| 명목 25 ms 두 번 | 한 번에 튄 카운트를 제외한다. 100 ms 속력 표본이 두 단계를 걸칠 수 있어 각 단계의 실제 시간과 엔코더 누계로 판정한다. |
+| 매 구간 25 ms당 5카운트 이상 | 200 CPS에 해당하는 임시 기준이다. 12%에서 관측된 우측 초반의 짧은 반응을 가려내기 위한 값이다. 기존 100 ms 로그로 당시의 25 ms 두 구간을 확정할 수는 없다. |
+| 최대 아홉 단계, 명목 450 ms | 기존의 단계당 120 ms로는 9단계에 1,080 ms가 걸려 500 ms 기동 기한을 넘는다. 구간을 줄였으므로 관성이나 순간 반응의 영향을 더 받을 수 있다. 주 루프는 500 ms에 도달한 것을 확인하면 중단한다. 실물의 최악 지연은 측정 전이다. |
 
 <a id="conditions"></a>
 ## 입력과 종료 조건
 
 - 공통 준비, 전압 대조, 새 D 입력과 일회용 승인, SEL → ARM → ZERO → START → KEEP, 정지 상태 400 ms 대기는 유지한다. 출력은 왼쪽 전진과 오른쪽 후진이다. 브라우저가 듀티나 시간을 보내지 않는다.
-- `g180_begin`은 적용 시각, 두 진행량과 직전 수신 번호를 저장한다. `g180_moving`은 `카운트 증가량 × 60 ≥ 10 × 실제 경과 ms`를 각 구간에 적용한다. 한쪽이 먼저 통과하면 그 듀티를 고정하고 다음 구간에서도 두 축을 계속 검사한다.
-- `g180_observe`는 미확인 축만 10‰ 올리도록 예약한다. `g180_can_write`가 새 KEEP, 5 ms 이내의 갱신, 적용 순서와 상한을 검사한다. 수신을 비운 뒤 `air48_start`만 출력을 쓴다. 90 ms는 ESP32가 다음 KEEP을 시도하는 간격이다. 브라우저가 키를 놓거나 초점을 잃으면 중단을 요청한다.
-- 양쪽 기동 확인 또는 4단계 소진 시 두 PWM을 즉시 0으로 만들고 정지 관찰로 넘어간다. PI 전환과 자동 반복이 없다. 예를 들어 좌 12%, 우 14%가 필요하다고 가정하면 `+12/−12 → +12/−13 → +12/−14 → 0/0` 순서다.
+- `g180_begin`은 적용 시각, 두 진행량과 직전 수신 번호를 저장한다. `g180_moving`은 `카운트 증가량 × 25 ≥ 5 × 실제 경과 ms`를 각 구간에 적용한다. 한쪽이 먼저 통과하면 그 듀티를 고정하고 다음 구간에서도 두 축을 계속 검사한다.
+- `g180_observe`는 미확인 축만 10‰ 올리도록 예약한다. `g180_can_write`가 새 KEEP, 5 ms 이내의 갱신, 적용 순서와 상한을 검사한다. 수신을 비운 뒤 `air48_start`만 출력을 쓴다. ESP32는 시작 전후에 25 ms 간격으로 KEEP 전송을 시도하고 그 외에는 90 ms를 쓴다. 실제 수신 지연은 미확인이다. 브라우저가 키를 놓거나 초점을 잃으면 중단을 요청한다.
+- 양쪽 기동 확인 또는 9단계 소진 시 두 PWM을 즉시 0으로 만들고 정지 관찰로 넘어간다. PI 전환과 자동 반복이 없다. 예를 들어 좌 12%, 우 14%가 필요하다고 가정하면 `+12/−12 → +12/−13 → +12/−14 → 0/0` 순서다.
 - **중단 조건**에는 S0, 전압·센서 유효성·통신·출력 대조 이상, 역방향, 1,000 CPS, 2,100카운트, 좌우 차이 100카운트 도달이 포함된다. 이미 통과한 축이 한 구간 동안 멎으면 `stalled`, 다음 단계의 연속 진행 기준을 잃으면 `lost_motion`으로 끝난다. 시간 초과는 `ramp_timeout`, 다음 단계에 필요한 KEEP이 없으면 `ramp_keep`이다. 상한까지 가기 전에 끝날 수 있다. **과전류·과열 자동 차단은 없다.** 이 문서는 통전이나 실물 구동 지시를 포함하지 않는다.
-- STM32가 PWM 0 이후 정숙 200 ms를 보아야 `RlrX`를 보낸다. `l`과 `r`은 각각 0 미확인, 1~4는 12~15%다. `X`는 A에서 `5×l+r`만큼 이동한 문자다. ESP32는 마지막 PWM·시각·세션을 대조하고 REST로 회신한다. STM32가 400 ms 정숙과 회신을 확인하면 DONE, 이후 ESP32는 DISARM 회신과 100 ms 간격 정지 표본 두 개를 별도로 요구한다.
-- `g180_log`의 USB `windows`는 `경과ms:좌증분:우증분`을 순서대로 기록한다. [PC 판독기](../../../04_PC_Serial_Control/tools/monitor_c46.py)는 완료 건의 각 단계와 기동 판정을 재계산한다. `l/r`은 단계 번호, PC의 `gd_hit_l_pm/gd_hit_r_pm`은 크기 ‰, JSON의 `hitPct`는 크기 %다. 미확인은 USB와 CSV에서 0, 최종 JSON `hitPct`에서는 `null`이다. 오류나 정지 미확인으로 끝난 JSON에는 최종 `hitPct`가 없을 수 있다.
+- 100 ms TEL 사이에 두 단계가 들어갈 수 있다. `g180_levels`가 KEEP 회신에 구동 중의 실제 적용 단계 `PlrX` 또는 출력 종료 후의 마지막 단계 `ZlrX`를 담는다. ESP32는 회신의 단계 순서와 TEL에서 관측된 값을 각각 저장한다. 증량에는 새 KEEP이 필요하다.
+- STM32가 PWM 0 이후 정숙 200 ms를 보아야 `RlrX`를 보낸다. `l`과 `r`은 각각 0 미확인, 1~9는 12~20%다. `X`는 A에서 `(종류의 ASCII 값 + 3×l + 7×r) mod 23`만큼 이동한 검산 문자다. ESP32는 마지막 PWM·시각·세션을 대조하고 REST로 회신한다. STM32가 400 ms 정숙과 회신을 확인하면 DONE, 이후 ESP32는 DISARM 회신과 100 ms 간격 정지 표본 두 개를 별도로 요구한다.
+- `g180_log`의 USB `step_ms=50` 형식에서 `windows`는 `경과ms:좌증분:우증분`을 순서대로 기록한다. [PC 판독기](../../../04_PC_Serial_Control/tools/monitor_c46.py)는 완료 건의 각 단계와 기동 판정을 재계산한다. `l/r`은 단계 번호, PC의 `gd_hit_l_pm/gd_hit_r_pm`은 크기 ‰, JSON의 `hitPct`는 크기 %다. 미확인은 USB와 CSV에서 0, 최종 JSON `hitPct`에서는 `null`이다. 오류나 정지 미확인으로 끝난 JSON에는 최종 `hitPct`가 없을 수 있다.
 
 | 결과 | 해석 |
 |---|---|
 | `LINK_OK` | 양쪽 모두 기준 통과, 정지 증거 충족 |
-| `LINK_LIMIT` | 15%까지 탐색한 축 중 미확인이 남음, 정지 증거 충족 |
+| `LINK_LIMIT` | 20%까지 탐색한 축 중 미확인이 남음, 정지 증거 충족 |
 | `LINK_ABORTED` | 중단 후 정지 증거 충족. USB에 남은 단계는 참고용 |
 | `LINK_UNCONFIRMED` 또는 증거 누락 | 정지 미확인. 측정 성공으로 쓰지 않음 |
 
@@ -41,15 +46,15 @@
 두 로컬 설정의 `TMR_GROUND179_ENABLED=1` 한 항목을 `TMR_GROUND180_ENABLED=1`로 교체했다. [STM32 Debug](../../stm32_uart_mvp/.cproject)와 [ESP32 main](../../esp32_wifi_link/main/CMakeLists.txt)에만 임시 적용하며 Git 커밋에서 제외한다. 공중 모드와 ADC 진단은 끈 상태다. 별도 선택이 없는 저장소 기본값은 SENSOR다.
 
 1. CubeIDE에서 `stm32_uart_mvp`를 새로고침하고 Debug로 Build Project, ESP-IDF에서 `esp32_wifi_link`를 기존 빌드 경로로 Build한다. 지금은 빌드까지만 진행한다.
-2. 두 빌드 모두 `GND180`·`GD2`·`G180D120150120`에 맞고 ESP 화면이 ‘지면 180’인지 결과물에서 대조한다. 이전 설정이 남으면 설치를 보류한다. 빌드·설치·실측은 서로 다른 확인 단계다.
-3. [PC 모의 시험](ramp_cases.py)은 각 축의 기동 단계 네 개와 무반응을 조합한 25건, 정지 근거 누락, 입출력 이상, 브라우저 동작 등을 검사한다. 기대한 단계 순서, 두 PWM 종료, USB 재계산과 화면 결과가 모두 맞아야 통과다. [문서 대조](check.py)는 변경 전 코드와 교체 블록을 조립해 실제 저장본을 비교한다. `--from-guide`를 주면 임시 폴더에서 문서만으로 10개 파일을 복원해 GND180 모의 검사 90건을 실행한다.
+2. 두 빌드 모두 `GND180`·`GD2`·`G180D120200050`에 맞고 ESP 화면이 ‘지면 180’인지 결과물에서 대조한다. 이전 설정이 남으면 설치를 보류한다. 빌드·설치·실측은 서로 다른 확인 단계다.
+3. [PC 모의 시험](ramp_cases.py)은 각 축의 기동 단계 아홉 개와 무반응을 조합한 100건, 정지 근거 누락, 입출력 이상, 브라우저 동작 등을 검사한다. 기대한 단계 순서, 두 PWM 종료, USB 재계산과 화면 결과가 모두 맞아야 통과다. [문서 대조](check.py)는 변경 전 코드와 교체 블록을 조립해 실제 저장본을 비교한다. 이번 수정본에는 실행하지 않았다.
 
 <a id="changes"></a>
 ## 함수별 변경을 읽는 법
 
 기준은 `496ef20c`다. 파일마다 기존 행 번호가 큰 부분부터 배치했다. **기존 코드** 링크는 기준 커밋, **교체 범위** 링크는 반영한 저장본을 가리킨다. 두 범위의 첫 행과 마지막 행을 모두 포함한다. 새 파일만 빈 파일 전체에 해당한다.
 
-## 1. air48.h · 모드 선택과 g180_rest
+## 1. air48.h · 모드 선택과 g180_action
 
 **기존 코드**　[air48.h 12~43행](https://github.com/pr0ved99/TIL/blob/496ef20c07ff6768df1ebeb33c0cc5b06b6639f2/Projects/Tracked_Mobile_Robot/03_Firmware/shared/air48.h#L12-L43)　기존 모드는 센서 관측, 공중 구동, 지면 PI를 선택했다.
 
@@ -96,9 +101,9 @@ _Static_assert(sizeof(G179_TAG) == 15, "GD1 selection size");
 
 **연결**　브라우저의 선택, UART 쌍 확인, STM32 응답 생성과 ESP32 검산이 같은 정의를 읽는다.
 
-**변경**　한 모드만 켤 수 있다. GD2의 태그에 시작·상한·단계 시간을 고정한다. g180_rest가 두 단계 번호와 검산 문자를 네 글자에 담는다.
+**변경**　한 모드만 켤 수 있다. GD2의 태그에 시작·상한·단계 시간을 고정한다. g180_action가 두 단계 번호와 검산 문자를 네 글자에 담는다.
 
-**교체 범위**　[`shared/air48.h` 반영 후 12~72행](../../shared/air48.h#L12-L72)　기존 12~43행을 교체하고 범위 밖은 유지한다.
+**교체 범위**　[`shared/air48.h` 반영 후 12~73행](../../shared/air48.h#L12-L73)　기존 12~43행을 교체하고 범위 밖은 유지한다.
 
 ```c
 #ifndef TMR_GROUND179_ENABLED
@@ -125,19 +130,20 @@ enum { G179_START = 120, G179_CAP = 100, G179_GOAL = 400,
 #define TMR_SELECT "BV,GD2_D"
 #define TMR_HOLD "BV,GD2_HOLD"
 #define TMR_PAIR_DRIVE "true"
-#define TMR_PIVOT_TAG "G180D120150120"
-enum { G180_STEP = 10, G180_CAP = 150, G180_HALF_MS = 60, G180_MIN = 10,
-       G180_LEVELS = 4, G180_LIMIT_MS = 500 };
-_Static_assert(sizeof(TMR_PIVOT_TAG) == 15 && G179_START + 3 * G180_STEP == G180_CAP &&
-               2 * G180_HALF_MS * G180_LEVELS < G180_LIMIT_MS, "GD2 ramp");
+#define TMR_PIVOT_TAG "G180D120200050"
+enum { G180_STEP = 10, G180_CAP = 200, G180_HALF_MS = 25, G180_MIN = 5,
+       G180_LEVELS = 9, G180_LIMIT_MS = 500, G180_LEVEL_MS = 2 * G180_HALF_MS };
+_Static_assert(sizeof(TMR_PIVOT_TAG) == 15 && G179_START + (G180_LEVELS - 1) * G180_STEP == G180_CAP &&
+               G180_LEVELS <= 9 && G180_LEVEL_MS * G180_LEVELS < G180_LIMIT_MS, "GD2 ramp");
 
-/* 0 means not observed. The letter detects a single corrupt result digit. */
-static inline void g180_rest(char out[5], unsigned left, unsigned right)
+/* P = active, Z = last levels after zero, R = first qualifying levels.
+ * A single altered level or kind must also fail the check character. */
+static inline void g180_action(char out[5], char kind, unsigned left, unsigned right)
 {
-    out[0] = 'R';
+    out[0] = kind;
     out[1] = (char)('0' + left);
     out[2] = (char)('0' + right);
-    out[3] = (char)('A' + 5U * left + right);
+    out[3] = (char)('A' + ((unsigned)kind + 3U * left + 7U * right) % 23U);
     out[4] = 0;
 }
 #elif TMR_GROUND179_ENABLED
@@ -202,7 +208,7 @@ static inline bool link44_tag(const char *tag)
 }
 ```
 
-## 3. ground180.inc · g180_begin · g180_can_write · g180_moving · g180_observe · g180_log
+## 3. ground180.inc · g180_begin · g180_can_write · g180_moving · g180_observe · g180_levels · g180_log
 
 **기존 코드**　[기존 g179_observe 106~121행 비교용](https://github.com/pr0ved99/TIL/blob/496ef20c07ff6768df1ebeb33c0cc5b06b6639f2/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L106-L121)　기존에는 아래 비교 코드가 속도 창으로 출발을 확인하고 다음 PI 출력 두 개를 계산했다. 이 파일은 새로 만든다.
 
@@ -229,13 +235,13 @@ static inline bool link44_tag(const char *tag)
 
 ### 교체 코드 · 반영본
 
-**역할**　단계별 시작점, 증분, 기동한 축과 종료 증거를 보관한다. 다섯 함수의 개별 기준은 위 입력과 종료 조건에 설명했다.
+**역할**　단계별 시작점, 증분, 기동한 축과 종료 증거를 보관한다. 여섯 함수의 개별 기준은 위 입력과 종료 조건에 설명했다.
 
 **연결**　air48_start가 기준을 저장하고 쓰기를 검사한다. g179_observe가 새 표본을 전달하고 air48_log가 종료 후 기록을 꺼낸다.
 
-**변경**　두 구간을 통과한 축의 듀티를 고정한다. 나머지 축만 다음 단계로 예약한다. 양쪽 확인 또는 네 단계 소진이면 PWM을 끄고 최대 여덟 구간을 USB에 남긴다.
+**변경**　두 구간을 통과한 축의 듀티를 고정한다. 나머지 축만 다음 단계로 예약한다. 양쪽 확인 또는 아홉 단계 소진이면 PWM을 끄고 최대 열여덟 구간을 USB에 남긴다.
 
-**교체 범위**　[`stm32_uart_mvp/Core/Src/ground180.inc` 반영 후 1~100행](../../stm32_uart_mvp/Core/Src/ground180.inc#L1-L100)　빈 파일 기준 1~1행 전체를 아래 내용으로 만든다.
+**교체 범위**　[`stm32_uart_mvp/Core/Src/ground180.inc` 반영 후 1~110행](../../stm32_uart_mvp/Core/Src/ground180.inc#L1-L110)　빈 파일 기준 1~1행 전체를 아래 내용으로 만든다.
 
 ```c
 /* GD2 shares GD1's direction, encoder window, skew and settling guards.
@@ -245,7 +251,7 @@ _Static_assert(G180_CAP <= MOTOR_OUTPUT_MAX_DUTY_PERMILLE &&
 static struct {
     uint32_t start, anchor_ms, anchor[2];
     unsigned hit[2], halves, keep;
-    unsigned char dt[8], counts[8][2];
+    unsigned char dt[2 * G180_LEVELS], counts[2 * G180_LEVELS][2];
     char offer[5];
 } g180;
 
@@ -317,12 +323,22 @@ static const char *g180_observe(uint32_t sample, uint32_t now)
     return NULL;
 }
 
+/* Report the checked pair on KEEP even between two 100 ms TEL frames.
+ * After power-off the pair is historical, not an instruction to reapply it. */
+static const char *g180_levels(char kind)
+{
+    const unsigned l = 1U + (unsigned)(g179.axis[0].applied - G179_START) / G180_STEP;
+    const unsigned r = 1U + (unsigned)(g179.axis[1].applied - G179_START) / G180_STEP;
+    g180_action(g180.offer, kind, l, r);
+    return g180.offer;
+}
+
 /* Emit only after stop. Each triple is elapsed ms, left counts, right counts. */
 static int g180_log(char *dst, unsigned size)
 {
     int used = snprintf(dst, size,
         "GND180,base=%lu,phase=%u,on=%lu,off=%lu,end=%lu,reason=%s,"
-        "steps=%u,l=%u,r=%u,dl=%lu,dr=%lu,windows=",
+        "step_ms=50,steps=%u,l=%u,r=%u,dl=%lu,dr=%lu,windows=",
         (unsigned long)dry44.id.base, air48.end_phase, (unsigned long)air48.on,
         (unsigned long)air48.off, (unsigned long)air48.end_ms, air48.reason,
         g179.axis[0].applied ? g179.updates + 1U : 0U, g180.hit[0], g180.hit[1],
@@ -727,9 +743,9 @@ static int g179_pi(g179_axis_t *a, uint32_t dt, unsigned n)
 
 **연결**　검증된 UART 요청이 들어오면 세션 상태를 갱신하고 link44_format이 ECHO를 만든다.
 
-**변경**　GD2 선택 때 측정 상태를 지운다. 0 출력에서 방향을 맞추고 정숙 200 ms에 측정 결과를 보낸다. REST 요청과 DONE 순서는 유지한다.
+**변경**　GD2 선택 때 측정 상태를 지운다. 0 출력에서 방향을 맞추고 KEEP 회신에 적용 중인 단계와 출력 종료 시 마지막 단계를 구분해 보내고, 정숙 200 ms에 측정 결과를 보낸다. REST 요청과 DONE 순서는 유지한다.
 
-**교체 범위**　[`stm32_uart_mvp/Core/Src/air48.inc` 반영 후 412~498행](../../stm32_uart_mvp/Core/Src/air48.inc#L412-L498)　기존 393~471행을 교체하고 범위 밖은 유지한다.
+**교체 범위**　[`stm32_uart_mvp/Core/Src/air48.inc` 반영 후 412~506행](../../stm32_uart_mvp/Core/Src/air48.inc#L412-L506)　기존 393~471행을 교체하고 범위 밖은 유지한다.
 
 ```c
         else if (now - m->ms >= SENSOR41_WAIT) why = "expired";
@@ -802,15 +818,23 @@ static int g179_pi(g179_axis_t *a, uint32_t dt, unsigned n)
     } else if (index == 3U) {
         air48.phase = A48_REST;
         air48.since = now;
+#if TMR_GROUND180_ENABLED
+    } else if (air48.phase == A48_RUN) {
+        action = g180_levels('P');
+#endif
     } else if (air48.phase == A48_COAST) {
         if (confirm) air48.confirmed = true;
         if (!air48.offered && now - air48.still >= 200U) {
             air48.offered = true;
 #if TMR_GROUND180_ENABLED
-            g180_rest(g180.offer, g180.hit[0], g180.hit[1]);
+            g180_action(g180.offer, 'R', g180.hit[0], g180.hit[1]);
             action = g180.offer;
 #else
             action = "REST";
+#endif
+#if TMR_GROUND180_ENABLED
+        } else if (!air48.offered) {
+            action = g180_levels('Z');
 #endif
         } else if (air48.confirmed && now - air48.still >= 400U) {
             air48.phase = A48_DONE;
@@ -1404,7 +1428,7 @@ static sel67_t sel67;
         const char *action = TMR_DRIVE_LINK_ENABLED && dp.quiet && !dp.echoed ? "REST" : NULL;
 ```
 
-**변경 판단**　단계 길이와 같아 송신 주기가 조금만 밀려도 새 KEEP이 단계보다 늦을 수 있다.
+**변경 판단**　120 ms는 새 단계 길이 50 ms를 초과한다. 새 KEEP이 도착해야 다음 단계로 넘어갈 수 있다.
 
 ### 교체 코드 · 반영본
 
@@ -1412,17 +1436,23 @@ static sel67_t sel67;
 
 **연결**　UART 작업이 호출하며 STM32가 유효한 번호를 확인해야 다음 단계로 올라간다.
 
-**변경**　GD2에서만 요청 간격을 90 ms로 설정해 스케줄링 여유를 둔다. 대기 중 중복 요청은 보내지 않는다.
+**변경**　GD2 기동 구간은 25 ms, 나머지는 90 ms로 설정한다. 대기 중 중복 요청은 보내지 않는다.
 
-**교체 범위**　[`esp32_wifi_link/main/bench/link44.inc` 반영 후 427~438행](../../esp32_wifi_link/main/bench/link44.inc#L427-L438)　기존 350~359행을 교체하고 범위 밖은 유지한다.
+**교체 범위**　[`esp32_wifi_link/main/bench/link44.inc` 반영 후 480~497행](../../esp32_wifi_link/main/bench/link44.inc#L480-L497)　기존 350~359행을 교체하고 범위 밖은 유지한다.
 
 ```c
         preview_permitted_locked(now);
         link44_begin_locked(now);
     }
     link44_check_locked(now);
-    /* Allow a fresh KEEP inside each 120 ms GD2 level with a 20 ms pump. */
-    const unsigned keep_ms = TMR_GROUND180_ENABLED ? 90U : 120U;
+    /* Shorten only the launch exchange. Preserve the independent browser lease. */
+#if TMR_GROUND180_ENABLED
+    const uint64_t since = now - dp.start_at;
+    const unsigned keep_ms = dp.phase == DP_KEEP1 && !link44.ramp_ended &&
+        since >= 300U && since < 950U ? 25U : 90U;
+#else
+    const unsigned keep_ms = 120U;
+#endif
     if (dp.phase < DP_STOP && !dp.waiting &&
         (!TMR_DRIVE_LINK_ENABLED || dp.phase != DP_KEEP1 || dp.witnessed) &&
         (dp.phase != DP_KEEP1 || now - dp.sent_at >= keep_ms ||
@@ -1465,7 +1495,7 @@ static sel67_t sel67;
 
 **변경**　좌우 듀티의 절댓값을 1~4단계로 바꾸고 마지막 PWM 시각을 저장한다.
 
-**교체 범위**　[`esp32_wifi_link/main/bench/link44.inc` 반영 후 376~398행](../../esp32_wifi_link/main/bench/link44.inc#L376-L398)　기존 305~321행을 교체하고 범위 밖은 유지한다.
+**교체 범위**　[`esp32_wifi_link/main/bench/link44.inc` 반영 후 424~451행](../../esp32_wifi_link/main/bench/link44.inc#L424-L451)　기존 305~321행을 교체하고 범위 밖은 유지한다.
 
 ```c
 #if TMR_DRIVE_LINK_ENABLED
@@ -1473,11 +1503,16 @@ static sel67_t sel67;
     if (t->left_pwm || t->right_pwm) {
         dp.air_motion = true;
 #if TMR_GROUND180_ENABLED
-        link44.level[0] = (unsigned)(t->left_pwm - G179_START) / G180_STEP + 1U;
-        link44.level[1] = (unsigned)(-t->right_pwm - G179_START) / G180_STEP + 1U;
+        link44.tel_level[0] = (unsigned)(t->left_pwm - G179_START) / G180_STEP + 1U;
+        link44.tel_level[1] = (unsigned)(-t->right_pwm - G179_START) / G180_STEP + 1U;
         link44.last_pwm_tick = t->t_ms;
 #else
         if (t->left_pwm <= G179_CAP) link44.regulating = true;
+#endif
+#if TMR_GROUND180_ENABLED
+    } else if (link44.level[0] && t->t_ms - dp.start_tick >= 400U + G180_LEVEL_MS) {
+        dp.air_motion = true;
+        link44.coasting = true;
 #endif
     } else if (dp.air_motion) {
         link44.coasting = true;
@@ -1553,17 +1588,18 @@ static sel67_t sel67;
 
 **연결**　UART 회신에서 측정값을 검산하고 DP_STOP으로 넘어가면 별도 DISARM을 보낸다.
 
-**변경**　측정 단계와 마지막 PWM을 대조한다. 시작 대기 400 ms, 단계별 120 ms, 정숙 400 ms가 지난 후 정지 표본이 있을 때만 DONE을 인정한다.
+**변경**　P·Z 회신의 적용 단계와 R의 기동 단계를 대조한다. 시작 대기 400 ms, 단계별 50 ms, 정숙 400 ms가 지난 후 정지 표본이 있을 때만 DONE을 인정한다.
 
-**교체 범위**　[`esp32_wifi_link/main/bench/link44.inc` 반영 후 256~319행](../../esp32_wifi_link/main/bench/link44.inc#L256-L319)　기존 204~248행을 교체하고 범위 밖은 유지한다.
+**교체 범위**　[`esp32_wifi_link/main/bench/link44.inc` 반영 후 288~367행](../../esp32_wifi_link/main/bench/link44.inc#L288-L367)　기존 204~248행을 교체하고 범위 밖은 유지한다.
 
 ```c
     }
 #if TMR_GROUND180_ENABLED
     char result[5];
-    bool rest = dp.phase == DP_KEEP1 && !dp.quiet && dp.air_motion &&
+    const bool report = dp.phase == DP_KEEP1 && !dp.quiet &&
         len >= 8 && link44_hex(line + len - 8, &tick) &&
-        g180_result_locked(line, len, tick, result);
+        g180_reply_locked(line, len, tick, result);
+    const bool rest = report && result[0] == 'R';
 #else
     bool rest = dp.phase == DP_KEEP1 && !dp.quiet && dp.air_motion &&
         len >= 8 && link44_hex(line + len - 8, &tick) &&
@@ -1579,7 +1615,11 @@ static sel67_t sel67;
          dp.last_tel_tick - tick >= WIFI_CONTROL_STM_CLOCK_SLOP_MS) ||
         (
 #if TMR_DRIVE_LINK_ENABLED
+#if TMR_GROUND180_ENABLED
+         !report && !done &&
+#else
          !rest && !done &&
+#endif
 #endif
          !link44_match(line, len, &link44.id, preview_owner.echoes, tick, true))) {
         cancel_bench_trial("link_reply");
@@ -1600,6 +1640,17 @@ static sel67_t sel67;
     if (preview_owner.echoes == 2U) dp.arm_tick = tick;
     if (preview_owner.echoes == 4U) dp.start_at = now;
     if (dp.quiet) dp.echoed = true;
+#if TMR_GROUND180_ENABLED
+    if (report && !rest) {
+        link44.level[0] = (unsigned)(result[1] - '0');
+        link44.level[1] = (unsigned)(result[2] - '0');
+        if (result[0] == 'Z' && !link44.ramp_ended) {
+            link44.ramp_ended = true;
+            link44.zero_tick = tick;
+        }
+        if (!link44.ramp_ended) link44.last_pwm_tick = tick;
+    }
+#endif
     if (rest) {
 #if TMR_GROUND180_ENABLED
         sel67.hit[0] = (unsigned)(result[1] - '0');
@@ -1650,7 +1701,7 @@ static sel67_t sel67;
 
 **변경**　GD2 전용 좌우 관측 단계와 마지막 출력 시각을 0으로 만든다.
 
-**교체 범위**　[`esp32_wifi_link/main/bench/link44.inc` 반영 후 173~186행](../../esp32_wifi_link/main/bench/link44.inc#L173-L186)　기존 126~134행을 교체하고 범위 밖은 유지한다.
+**교체 범위**　[`esp32_wifi_link/main/bench/link44.inc` 반영 후 203~218행](../../esp32_wifi_link/main/bench/link44.inc#L203-L218)　기존 126~134행을 교체하고 범위 밖은 유지한다.
 
 ```c
 #if TMR_DRIVE_LINK_ENABLED
@@ -1658,7 +1709,9 @@ static sel67_t sel67;
 #if TMR_PIVOT_ENABLED
 #if TMR_GROUND180_ENABLED
     link44.level[0] = link44.level[1] = 0;
-    link44.last_pwm_tick = 0;
+    link44.tel_level[0] = link44.tel_level[1] = 0;
+    link44.ramp_ended = false;
+    link44.last_pwm_tick = link44.zero_tick = 0;
 #else
     link44.regulating = false;
 #endif
@@ -1669,7 +1722,7 @@ static sel67_t sel67;
 #endif
 ```
 
-## 20. link44.inc · g180_pwm_allowed · g180_result_locked · air48_telemetry_locked
+## 20. link44.inc · g180_pwm_allowed · g180_reply_locked · air48_telemetry_locked
 
 **기존 코드**　[link44.inc 20~58행](https://github.com/pr0ved99/TIL/blob/496ef20c07ff6768df1ebeb33c0cc5b06b6639f2/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/link44.inc#L20-L58)　기존에는 12%에서 PI로 내려간 뒤 5초에 출력을 끄는 흐름을 기대했다.
 
@@ -1725,33 +1778,55 @@ static bool air48_telemetry_locked(const stm_telemetry_t *t)
 
 **변경**　잘못된 부호·범위·건너뛴 단계와 재출력을 거부한다. 양쪽 0 이후 마지막 관측값과 검산 문자가 일치한 결과만 받는다.
 
-**교체 범위**　[`esp32_wifi_link/main/bench/link44.inc` 반영 후 25~105행](../../esp32_wifi_link/main/bench/link44.inc#L25-L105)　기존 20~58행을 교체하고 범위 밖은 유지한다.
+**교체 범위**　[`esp32_wifi_link/main/bench/link44.inc` 반영 후 26~135행](../../esp32_wifi_link/main/bench/link44.inc#L26-L135)　기존 20~58행을 교체하고 범위 밖은 유지한다.
 
 ```c
 #if TMR_DRIVE_LINK_ENABLED
 #if TMR_GROUND180_ENABLED
-/* TEL is a cross-check. Only the STM32 can resolve both halves of each level. */
-static bool g180_pwm_allowed(unsigned pm, unsigned previous, uint32_t dt)
+/* TEL can skip a 50 ms pulse. Every increase requires a fresh KEEP,
+ * whose ECHO carries the previous pair. Check that sequence independently. */
+static bool g180_pwm_allowed(unsigned pm, unsigned previous, unsigned echoed, uint32_t dt)
 {
     if (pm < G179_START || pm > G180_CAP || (pm - G179_START) % G180_STEP) return false;
     unsigned level = (pm - G179_START) / G180_STEP + 1U;
-    return level >= previous && level <= previous + 1U &&
-           dt >= 400U + (level - 1U) * 2U * G180_HALF_MS;
+    return level >= previous && level <= echoed + 1U &&
+           dt >= 400U + (level - 1U) * G180_LEVEL_MS;
 }
 
-static bool g180_result_locked(const char *line, size_t len, uint32_t tick, char action[5])
+static bool g180_reply_locked(const char *line, size_t len, uint32_t tick, char action[5])
 {
     const size_t pos = sizeof("ECHO," TMR_EXCHANGE ",") - 1U + 5U * 9U + sizeof(TMR_PIVOT_TAG);
-    if (!link44.coasting || len < pos + 4U || !telemetry_is_stopped(&s_stm_telemetry))
-        return false;
+    if (len < pos + 4U) return false;
+    const char kind = line[pos];
+    if (kind != 'P' && kind != 'Z' && kind != 'R') return false;
     unsigned l = (unsigned)(line[pos + 1U] - '0'), r = (unsigned)(line[pos + 2U] - '0');
-    if (l > G180_LEVELS || r > G180_LEVELS ||
-        (l ? l : G180_LEVELS) != link44.level[0] ||
-        (r ? r : G180_LEVELS) != link44.level[1]) return false;
-    unsigned steps = !l || !r ? G180_LEVELS : (l > r ? l : r);
-    if (tick - dp.start_tick < 600U + steps * 2U * G180_HALF_MS) return false;
-    g180_rest(action, l, r);
-    return air48_match(action, line, len, &link44.id, preview_owner.echoes, tick, true);
+    if (l > G180_LEVELS || r > G180_LEVELS) return false;
+    g180_action(action, kind, l, r);
+    if (!air48_match(action, line, len, &link44.id, preview_owner.echoes, tick, true))
+        return false;
+
+    const uint32_t dt = tick - dp.start_tick;
+    if (kind == 'R') {
+        unsigned steps = !l || !r ? G180_LEVELS : (l > r ? l : r);
+        return link44.ramp_ended && dp.air_motion && link44.coasting &&
+            telemetry_is_stopped(&s_stm_telemetry) &&
+            (l ? l : G180_LEVELS) == link44.level[0] &&
+            (r ? r : G180_LEVELS) == link44.level[1] &&
+            dt >= 600U + steps * G180_LEVEL_MS;
+    }
+    const unsigned prior = link44.level[0] > link44.level[1] ? link44.level[0] : link44.level[1];
+    unsigned pair[2] = {l, r};
+    for (unsigned i = 0; i < 2; ++i) {
+        if (!pair[i] || pair[i] < link44.level[i] || pair[i] > link44.level[i] + 1U ||
+            pair[i] < link44.tel_level[i] ||
+            ((link44.ramp_ended || link44.level[i] < prior) && pair[i] != link44.level[i]))
+            return false;
+    }
+    const unsigned last = l > r ? l : r;
+    if (kind == 'P')
+        return !link44.ramp_ended && !link44.coasting &&
+            dt >= 400U + (last - 1U) * G180_LEVEL_MS && dt < 420U + G180_LIMIT_MS;
+    return dt >= 400U + last * G180_LEVEL_MS;
 }
 #endif
 
@@ -1769,7 +1844,13 @@ static bool air48_telemetry_locked(const stm_telemetry_t *t)
     if (!t->encoder_arm_valid) return !dp.witnessed && dp.phase <= DP_KEEP1 && still;
     if (t->encoder_arm_seq != dp.base + 1U || t->last_seq < dp.base + 1U ||
         t->last_seq > dp.base + preview_owner.echoes) return false;
+#if TMR_GROUND180_ENABLED
+    /* A short first pulse may start and end between two TEL reports. */
+    if (!pwm && !dp.air_motion && (!link44.level[0] ||
+        t->t_ms - dp.start_tick < 400U + G180_LEVEL_MS)) return still;
+#else
     if (!pwm && !dp.air_motion) return still;
+#endif
     if (t->left_count < link44.left || t->right_count > link44.right) return false;
     const uint64_t l = (uint64_t)t->left_count - (uint64_t)link44.left;
     const uint64_t r = (uint64_t)link44.right - (uint64_t)t->right_count;
@@ -1780,11 +1861,12 @@ static bool air48_telemetry_locked(const stm_telemetry_t *t)
 #if TMR_GROUND180_ENABLED
     if (pwm) {
         return dp.phase == DP_KEEP1 && !dp.quiet && !link44.coasting &&
+            (!link44.ramp_ended || dt <= link44.zero_tick - dp.start_tick) &&
             dt < 400U + 20U + G180_LIMIT_MS && t->left_cps >= 0 && t->right_cps <= 0 &&
             l >= link44.seen_l && r >= link44.seen_r &&
             t->left_pwm > 0 && t->right_pwm < 0 && t->right_pwm >= -G180_CAP &&
-            g180_pwm_allowed((unsigned)t->left_pwm, link44.level[0], dt) &&
-            g180_pwm_allowed((unsigned)-t->right_pwm, link44.level[1], dt);
+            g180_pwm_allowed((unsigned)t->left_pwm, link44.tel_level[0], link44.level[0], dt) &&
+            g180_pwm_allowed((unsigned)-t->right_pwm, link44.tel_level[1], link44.level[1], dt);
     }
     if (dt < 400U + 2U * G180_HALF_MS || dt >= 3500U ||
         l + 4U < link44.seen_l || r + 4U < link44.seen_r ||
@@ -1841,9 +1923,9 @@ static struct {
 
 **연결**　UART 소유자만 갱신하고 다음 표본·결과 검사에서 읽는다.
 
-**변경**　GD2에서는 좌우 단계와 마지막 PWM 시각을 보관한다. 누계 최고값은 공유한다.
+**변경**　GD2에서는 KEEP 회신과 TEL에 나타난 단계, 마지막 PWM 및 출력 종료 보고 시각을 따로 보관한다. 누계 최고값은 공유한다.
 
-**교체 범위**　[`esp32_wifi_link/main/bench/link44.inc` 반영 후 4~23행](../../esp32_wifi_link/main/bench/link44.inc#L4-L23)　기존 4~18행을 교체하고 범위 밖은 유지한다.
+**교체 범위**　[`esp32_wifi_link/main/bench/link44.inc` 반영 후 4~24행](../../esp32_wifi_link/main/bench/link44.inc#L4-L24)　기존 4~18행을 교체하고 범위 밖은 유지한다.
 
 ```c
 static struct {
@@ -1854,8 +1936,9 @@ static struct {
     bool coasting;
 #if TMR_PIVOT_ENABLED
 #if TMR_GROUND180_ENABLED
-    unsigned level[2];
-    uint32_t last_pwm_tick;
+    unsigned level[2], tel_level[2];
+    bool ramp_ended;
+    uint32_t last_pwm_tick, zero_tick;
 #else
     bool regulating;
 #endif
@@ -2015,7 +2098,7 @@ static struct {
 
 **변경**　측정 전용 파일명을 TMR_G180_으로 구분한다.
 
-**교체 범위**　[`esp32_wifi_link/main/ui/air48.inc` 반영 후 275~286행](../../esp32_wifi_link/main/ui/air48.inc#L275-L286)　기존 243~252행을 교체하고 범위 밖은 유지한다.
+**교체 범위**　[`esp32_wifi_link/main/ui/air48.inc` 반영 후 277~288행](../../esp32_wifi_link/main/ui/air48.inc#L277-L288)　기존 243~252행을 교체하고 범위 밖은 유지한다.
 
 ```c
     "save.onclick=()=>{\n"
@@ -2108,7 +2191,7 @@ static struct {
 
 **변경**　GD2만 받아 단계 번호를 %로 바꾸고 미확인 축은 null로 남긴다. DISARM 회신과 두 정지 표본이 있어야 정지 확인을 표시한다. 유지 요청도 GD2로 보낸다.
 
-**교체 범위**　[`esp32_wifi_link/main/ui/air48.inc` 반영 후 198~274행](../../esp32_wifi_link/main/ui/air48.inc#L198-L274)　기존 184~242행을 교체하고 범위 밖은 유지한다.
+**교체 범위**　[`esp32_wifi_link/main/ui/air48.inc` 반영 후 200~276행](../../esp32_wifi_link/main/ui/air48.inc#L200-L276)　기존 184~242행을 교체하고 범위 밖은 유지한다.
 
 ```c
     "ws.onmessage=e=>{\n"
@@ -2162,7 +2245,7 @@ static struct {
     "    get('detail').textContent='DISARM #'+p.stop+' · 회신과 정지 표본 2건 확인';\n"
 #if TMR_GROUND180_ENABLED
     "    if(x.phase!=='LINK_ABORTED'){\n"
-    "      if(!Array.isArray(x.hit)||x.hit.length!==2||!x.hit.every(i=>u(i)&&i<=4)||\n"
+    "      if(!Array.isArray(x.hit)||x.hit.length!==2||!x.hit.every(i=>u(i)&&i<=record.levelsPm.length)||\n"
     "         (x.phase==='LINK_OK')!==x.hit.every(Boolean))return finish('측정값 오류 · 정지 확인');\n"
     "      const duty=x.hit.map(i=>i?record.levelsPm[i-1]/10:null);\n"
     "      record.hitPct=duty;\n"
@@ -2237,7 +2320,7 @@ static struct {
 
 **변경**　GD1과 GD2는 준비 후 D 입력을 공유한다. 반복·합성 키, 초점 이탈과 Space 중단 처리는 유지한다.
 
-**교체 범위**　[`esp32_wifi_link/main/ui/air48.inc` 반영 후 154~183행](../../esp32_wifi_link/main/ui/air48.inc#L154-L183)　기존 140~169행을 교체하고 범위 밖은 유지한다.
+**교체 범위**　[`esp32_wifi_link/main/ui/air48.inc` 반영 후 156~185행](../../esp32_wifi_link/main/ui/air48.inc#L156-L185)　기존 140~169행을 교체하고 범위 밖은 유지한다.
 
 ```c
     "arm.onclick=()=>{\n"
@@ -2305,7 +2388,7 @@ static struct {
 
 **변경**　schema 180에 단계 목록, 반구간 길이, 판정 기준을 저장한다. GD2_D만 전송한다.
 
-**교체 범위**　[`esp32_wifi_link/main/ui/air48.inc` 반영 후 134~153행](../../esp32_wifi_link/main/ui/air48.inc#L134-L153)　기존 124~139행을 교체하고 범위 밖은 유지한다.
+**교체 범위**　[`esp32_wifi_link/main/ui/air48.inc` 반영 후 136~155행](../../esp32_wifi_link/main/ui/air48.inc#L136-L155)　기존 124~139행을 교체하고 범위 밖은 유지한다.
 
 ```c
     "function start(){\n"
@@ -2313,7 +2396,7 @@ static struct {
     "  if(now()-at>=20)return;\n"
     "  begin=now();live=true;\n"
 #if TMR_GROUND180_ENABLED
-    "  record={schema:180,profile:tags.D,surface:'carpet',levelsPm:[120,130,140,150],halfMs:60,minCount:10,utc:new Date().toISOString(),...epoch,events:[]};\n"
+    "  record={schema:180,profile:tags.D,surface:'carpet',levelsPm:[120,130,140,150,160,170,180,190,200],halfMs:25,minCount:5,utc:new Date().toISOString(),...epoch,events:[]};\n"
 #elif TMR_GROUND179_ENABLED
     "  record={schema:179,profile:tags.D,surface:'carpet',goal:[400,-400],start:[120,-120],utc:new Date().toISOString(),...epoch,events:[]};\n"
 #else
@@ -2352,7 +2435,7 @@ static struct {
 
 **변경**　공유 헤더의 GD2 고정 태그만 D에 연결한다.
 
-**교체 범위**　[`esp32_wifi_link/main/ui/air48.inc` 반영 후 82~88행](../../esp32_wifi_link/main/ui/air48.inc#L82-L88)　기존 74~78행을 교체하고 범위 밖은 유지한다.
+**교체 범위**　[`esp32_wifi_link/main/ui/air48.inc` 반영 후 84~90행](../../esp32_wifi_link/main/ui/air48.inc#L84-L90)　기존 74~78행을 교체하고 범위 밖은 유지한다.
 
 ```c
 #if TMR_GROUND180_ENABLED
@@ -2414,9 +2497,9 @@ static struct {
 
 **연결**　브라우저가 표시하는 체크박스와 방향을 준비 함수가 읽는다.
 
-**변경**　네 단계와 양쪽 기동 시 즉시 종료를 표시한다. 카펫 확인과 왼쪽 전진·오른쪽 후진 선택을 유지한다.
+**변경**　아홉 단계와 양쪽 기동 시 즉시 종료를 표시한다. 카펫 확인과 왼쪽 전진·오른쪽 후진 선택을 유지한다.
 
-**교체 범위**　[`esp32_wifi_link/main/ui/air48.inc` 반영 후 26~66행](../../esp32_wifi_link/main/ui/air48.inc#L26-L66)　기존 24~58행을 교체하고 범위 밖은 유지한다.
+**교체 범위**　[`esp32_wifi_link/main/ui/air48.inc` 반영 후 26~68행](../../esp32_wifi_link/main/ui/air48.inc#L26-L68)　기존 24~58행을 교체하고 범위 밖은 유지한다.
 
 ```c
 #if TMR_GROUND180_ENABLED
@@ -2436,7 +2519,7 @@ static struct {
 #include "k1_panel.inc"
     "<article>\n"
 #if TMR_GROUND180_ENABLED
-    "<div class=\"row\"><strong>12 → 13 → 14 → 15% · 단계당 120 ms</strong><small>양쪽 기동 시 즉시 출력 종료 · 1회</small></div>\n"
+    "<div class=\"row\"><strong>12 → 20% · 50 ms마다 1%p</strong><small>양쪽 기동 시 즉시 출력 종료 · 1회</small></div>\n"
 #elif TMR_GROUND179_ENABLED
     "<div class=\"row\"><strong>출발 12% · PI 상한 10% · 최대 5초</strong><small>좌 +400 / 우 −400 CPS · 1회</small></div>\n"
 #else
@@ -2455,7 +2538,9 @@ static struct {
 #endif
     "<button id=\"arm\" disabled>준비</button>\n"
     "</div>\n"
-#if TMR_PIVOT_ENABLED
+#if TMR_GROUND180_ENABLED
+    "<p>준비 후 D를 한 번 눌러 유지하세요. 기동한 쪽은 고정하고 나머지만 올립니다. 양쪽 기동이나 상한 도달 시 출력을 끕니다. 키를 놓거나 창을 벗어나면 중단을 요청합니다.</p>\n"
+#elif TMR_GROUND179_ENABLED
     "<p>준비 후 D를 새로 눌러 유지하세요. 키를 놓거나 창을 벗어나면 중단을 요청합니다.</p>\n"
 #else
     "<p>준비 후 W를 새로 눌러 유지하세요. 키를 놓거나 창을 벗어나면 중단을 요청합니다.</p>\n"
