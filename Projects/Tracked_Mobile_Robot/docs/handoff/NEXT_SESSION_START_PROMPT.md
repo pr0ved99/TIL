@@ -1,8 +1,8 @@
 # 다음 세션 시작 프롬프트
 
-## 12/28 · 지면 우회전 179 사용자 입력 대기
+## 12/28 · GND180 사용자 빌드 대기
 
-[7건 검토](../../assets/logs/sensor_design/2026-12-28_sensor_link_179/README.md) 완료. 사용자가 [함수별 안내](../../03_Firmware/tests/ground_pi_179/README.md)에 맞춰 두 보드 코드를 입력한다. `확인해봐`가 오면 저장 파일과 설정을 다시 읽고 PC에서 `python3 -B 03_Firmware/tests/ground_pi_179/check.py --installed`로 대조한다. 사용자가 직접 입력할 부분은 대신 수정하지 않는다. 아래 1번은 완료했고 실제 설치판은 2번과 같다.
+[함수별 교체 안내](../../03_Firmware/tests/ground_ramp_180/README.md)와 두 보드 소스는 반영했다. 저장본은 `python3 -B 03_Firmware/tests/ground_ramp_180/check.py`로 대조한다. [현재 진행 기록](../progress/2026-12-28_progress.md) 기준 STM32 Debug와 ESP32 main의 로컬 임시 설정은 GND180이다. 사용자 빌드 결과부터 확인한다. 현재 설치판은 GND179다. 아래 항목은 이전 ADC 진단 마감 당시 기록이다.
 
 ## 12/28 마감 · 주행 제어 재개점
 

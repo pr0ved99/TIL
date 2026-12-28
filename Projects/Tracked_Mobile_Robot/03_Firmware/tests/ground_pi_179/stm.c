@@ -4,6 +4,7 @@
 #undef main
 int main(void)
 {
+#if TMR_GROUND179_ENABLED
     /* One real speed sample from trial 177. This tests arithmetic only. */
     g179_axis_t l = {.cps=700}, r = {.cps=410};
     assert(g179_pi(&l,100,0)==64 && g179_pi(&r,100,0)==99);
@@ -15,6 +16,9 @@ int main(void)
     r.cps=1000;
     assert(!g179_pi(&l,100,2) && !g179_pi(&r,100,2));
     scenario = "gd1";
+#else
+    scenario = "gd2";
+#endif
     uart_mvp_init(&huart1);
     uart_mvp_start_rx();
     assert(motor_output_init(&htim4) == HAL_OK);
