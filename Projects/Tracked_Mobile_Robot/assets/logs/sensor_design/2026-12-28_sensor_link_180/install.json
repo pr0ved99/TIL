@@ -1,0 +1,93 @@
+{
+  "revision": "93730f7d",
+  "user_report": "성공",
+  "start": "2026-12-28T18:01:42.338+09:00",
+  "end_exclusive": "2026-12-28T18:02:42.338+09:00",
+  "last": "2026-12-28T18:02:42.318+09:00",
+  "status_count": 401,
+  "observed": {
+    "boot_id": {
+      "4276725974": 401
+    },
+    "pair41.mode": {
+      "GND180": 401
+    },
+    "pair41.state": {
+      "MATCH": 401
+    },
+    "pair41.stm": {
+      "3000087640": 401
+    },
+    "state": {
+      "FAULT": 401
+    },
+    "reason": {
+      "ESTOP_ACTIVE": 401
+    },
+    "stm_stale": {
+      "false": 401
+    },
+    "startup_state": {
+      "READY": 401
+    },
+    "encoder_valid": {
+      "true": 401
+    },
+    "k1.valid": {
+      "true": 401
+    },
+    "k1.state": {
+      "BOTH_LOW": 401
+    },
+    "left_pwm": {
+      "0": 401
+    },
+    "right_pwm": {
+      "0": 401
+    },
+    "left_cps": {
+      "0": 401
+    },
+    "right_cps": {
+      "0": 401
+    },
+    "left_count": {
+      "0": 401
+    },
+    "right_count": {
+      "0": 401
+    },
+    "err": {
+      "0": 401
+    },
+    "drop": {
+      "0": 401
+    }
+  },
+  "range": {
+    "stm_t_ms": [
+      46934,
+      106934
+    ],
+    "stm_age_ms": [
+      1,
+      99
+    ],
+    "k1.j7_uv": [
+      12767,
+      20709
+    ],
+    "k1.j8_uv": [
+      10001,
+      15531
+    ],
+    "tel_count": [
+      351,
+      951
+    ]
+  },
+  "usb_lines_including_boot": 5771,
+  "page_bytes": 15936,
+  "page_sha256": "c58a0abea7ab62f9bc1abb7fbda33500a65fb7621ad632154d9982676cd5194c",
+  "esp_bin_contains_page": true
+}
