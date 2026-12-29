@@ -1,0 +1,66 @@
+[
+  {
+    "file": "IMG_0459.MOV",
+    "trial": "trial-3310902205-100050586-3563341709.json",
+    "reason": "time",
+    "stm_on_ms": 81185,
+    "ticks_per_frame": 20,
+    "timescale_hz": 600,
+    "stm_off_ms": 83185,
+    "stm_duration_ms": 2000,
+    "frame_ms": 33.33333,
+    "on_pair": [
+      131,
+      132
+    ],
+    "off_pair": [
+      191,
+      192
+    ],
+    "bright_frames": 60,
+    "indicator_ms": 2000.0,
+    "difference_ms": 0.0,
+    "predicted_off_frames": [
+      191.0,
+      192.0
+    ],
+    "review_frames": [
+      191,
+      192
+    ],
+    "thresholds": {
+      "25": [
+        [
+          132,
+          192
+        ],
+        [
+          132,
+          192
+        ]
+      ],
+      "50": [
+        [
+          132,
+          192
+        ],
+        [
+          132,
+          192
+        ]
+      ],
+      "75": [
+        [
+          132,
+          192
+        ],
+        [
+          132,
+          192
+        ]
+      ]
+    },
+    "optical_latency_ms": null,
+    "stop_distance_mm": null
+  }
+]

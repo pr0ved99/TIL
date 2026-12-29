@@ -1,0 +1,111 @@
+{
+  "odom": {
+    "run": "straight_9",
+    "surface": "carpet",
+    "mode": "U",
+    "directions": "FF",
+    "pwm_pct": 9.0,
+    "esp_boot": 3310902205,
+    "session": 1,
+    "left_ct": 493,
+    "right_ct": 495,
+    "left_mm": 42.650821,
+    "right_mm": 42.823846,
+    "mean_track_mm": 42.737333,
+    "x_mm": 42.737264,
+    "y_mm": 0.04587,
+    "enc_deg": 0.042548,
+    "gyro_deg": 0.488842,
+    "enc_minus_gyro_deg": -0.446294,
+    "gyro_raw_deg": 0.55299,
+    "bias_mrad_s": 0.4,
+    "video_forward_mm": null,
+    "video_left_mm": null,
+    "video_deg": null,
+    "enc_samples": 30,
+    "gyro_samples": 29,
+    "tel_breaks": 0,
+    "wire_checked": true,
+    "first_pwm_tel_ms": 81234,
+    "last_pwm_tel_ms": 83134,
+    "last_enc_ms": 83531
+  },
+  "display": "STM32 설정 시간 도달 · 2000 ms · 정지 확인",
+  "esp": "new_offer",
+  "stm": {
+    "stm": 100050586,
+    "base": 3563341709,
+    "phase": 5,
+    "on": 81185,
+    "off": 83185,
+    "end": 83185,
+    "reason": "time",
+    "pwmMs": 2000,
+    "raw": "R183,100050586,TRK183,base=3563341709,phase=5,on=81185,off=83185,end=83185,reason=time,changes=0,l=90,r=90,dl=489,dr=491,DEDF"
+  },
+  "proof": {
+    "stage": 3,
+    "stm": 100050586,
+    "stop": 3563345804,
+    "ack": 83203,
+    "first": 83434,
+    "second": 83534
+  },
+  "relative_off_ms": {
+    "ack": 18,
+    "first": 249,
+    "second": 349
+  },
+  "j7_end_v": 0.035604,
+  "j8_end_v": 0.012888,
+  "video": {
+    "px_per_mm": 5.370856102362205,
+    "wide_green_min": 120.0,
+    "wide_green_median": 197.969,
+    "balanced_green_median": 167.7815,
+    "board": {
+      "peak_frame": 194,
+      "peak_px": 232.56477936992727,
+      "final_px": 229.40188734193322,
+      "min_inliers": 222,
+      "final_mm": 42.71235031618849,
+      "max_mm": 43.30124936090558,
+      "peak_to_final_mm": 0.5888990447170883,
+      "final_band_from": 195,
+      "tail_span_mm": 0.049711466344199096,
+      "to_peak_mm": {
+        "191": 1.9238160180366322,
+        "192": 0.9339461337253923
+      },
+      "scale_range_mm": [
+        42.605687549443665,
+        42.96132776839183
+      ]
+    },
+    "body": {
+      "peak_frame": 194,
+      "peak_px": 232.3173646850954,
+      "final_px": 229.3293277801231,
+      "min_inliers": 125,
+      "final_mm": 42.69884044729102,
+      "max_mm": 43.255183206810884,
+      "peak_to_final_mm": 0.5563427595198647,
+      "final_band_from": 195,
+      "tail_span_mm": 0.09507202976563178,
+      "to_peak_mm": {
+        "191": 1.9726501091225828,
+        "192": 0.9863712898068471
+      },
+      "scale_range_mm": [
+        42.59221141786068,
+        42.94773914820316
+      ]
+    },
+    "plate": {
+      "peak_frame": 194,
+      "peak_px": 209.15648762827644,
+      "final_px": 206.95093450813843,
+      "min_inliers": 61
+    }
+  }
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "file": "IMG_0459.MOV",
+    "trial": "trial-3310902205-100050586-3563341709.json",
+    "first": 100,
+    "last": 223,
+    "red_a": [
+      954,
+      165
+    ],
+    "red_b": [
+      1186,
+      165
+    ],
+    "power": [
+      1146,
+      510
+    ],
+    "radius": 16,
+    "sha256": "b4bf3682f4edefac4b2c31fbf73db227648ced0b71fbaac8a3b6aea594fe735a"
+  }
+]

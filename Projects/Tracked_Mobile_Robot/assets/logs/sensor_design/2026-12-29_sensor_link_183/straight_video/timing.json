@@ -1,0 +1,16 @@
+{
+  "IMG_0459.MOV": {
+    "source": "IMG_0459.MOV",
+    "sha256": "b4bf3682f4edefac4b2c31fbf73db227648ced0b71fbaac8a3b6aea594fe735a",
+    "timescale_hz": 600,
+    "frames": 533,
+    "decode_duration_ticks": {
+      "20": 533
+    },
+    "presentation_gap_ticks": {
+      "20": 532
+    },
+    "duration_s": 17.766666666666666,
+    "average_fps": 30.0
+  }
+}
