@@ -95,7 +95,7 @@ STM32가 8번 목표를 접수했지만 7번까지만 적용한 채 종료하면
 
 ### 두 보드의 UART 전송 형식 초안
 
-[형식과 계산 예시](drive_wire.md)에서 공통 PI에 `DV1`을 추가하는 안을 제안했다. `BEGIN`으로 설정을 한 번 보내고 `SET`으로 1 CPS 단위의 좌우 목표를 갱신한다. `END` 뒤에도 `FEEDBACK`으로 출력 차단과 실제 정지 보고를 따로 보낸다. [BEGIN 저장본](../../../03_Firmware/shared/drive_begin.h#L49-L85), [SET 저장본](../../../03_Firmware/shared/drive_set.h#L21-L58), [END 저장본](../../../03_Firmware/shared/drive_end.h#L13-L50)을 PC에서 확인했다. 전달 시간 계산은 검토 중이며 실제 두 보드는 기존 TRK183이다.
+[형식과 계산 예시](drive_wire.md)에서 공통 PI에 `DV1`을 추가하는 안을 제안했다. `BEGIN`으로 설정을 한 번 보내고 `SET`으로 1 CPS 단위의 좌우 목표를 갱신한다. `END` 뒤에도 `FEEDBACK`으로 출력 차단과 실제 정지 보고를 따로 보낸다. [BEGIN 저장본](../../../03_Firmware/shared/drive_begin.h#L49-L85), [SET 저장본](../../../03_Firmware/shared/drive_set.h#L21-L58), [END 저장본](../../../03_Firmware/shared/drive_end.h#L13-L50), [FEEDBACK 저장본](../../../03_Firmware/shared/drive_feedback_wire.h#L56-L91)을 PC에서 확인했다. 전달 시간 계산은 검토 중이며 실제 두 보드는 기존 TRK183이다.
 
 ## 명령 규칙 초안
 

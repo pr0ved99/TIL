@@ -1,6 +1,6 @@
 # ROOM-02에서 실물 로봇으로 첫 목표에 도착하기
 
-**12/30 · [범용 주행 UART 형식 초안](drive_wire.md)**　[BEGIN 저장본](../../../03_Firmware/shared/drive_begin.h)으로 시작 메시지 세 건을 대조했다. [SET 저장본](../../../03_Firmware/shared/drive_set.h#L21-L58)으로 [기존 목표 337쌍](../../../assets/logs/sensor_design/2026-12-30_common_drive/README.md)을 두 주체별로 89바이트씩 변환해 확인했다. [END 저장본](../../../03_Firmware/shared/drive_end.h)으로 종료 요청 10건을 대조했다. 실제 두 보드는 기존 TRK183이다.
+**12/30 · [범용 주행 UART 형식 초안](drive_wire.md)**　[BEGIN 저장본](../../../03_Firmware/shared/drive_begin.h)으로 시작 메시지 세 건을 대조했다. [SET 저장본](../../../03_Firmware/shared/drive_set.h#L21-L58)으로 [기존 목표 337쌍](../../../assets/logs/sensor_design/2026-12-30_common_drive/README.md)을 두 주체별로 89바이트씩 변환해 확인했다. [END 저장본](../../../03_Firmware/shared/drive_end.h)과 [FEEDBACK 저장본](../../../03_Firmware/shared/drive_feedback_wire.h)으로 종료 요청 10건과 회신 1,237건을 대조했다. 실제 두 보드는 기존 TRK183이다.
 
 **12/29 · [ROS 2 명령·정지 경로 대조](command_path.md)**　ROOM-02의 Nav2는 Gazebo와 PC 모의 수신기까지 연결된다. 실물 TRK183은 전용 시험 명령을 받는다. PC에서 양방향 UART가 끊기면 STM32가 마지막 유효 요청 300 ms 뒤 출력을 끄고 ESP32에는 정지 미확인이 남았다. 이후 브라우저와 공유하는 범용 입력으로 개발 방향을 정했다. 실물 목표 전송은 보류한다.
 
