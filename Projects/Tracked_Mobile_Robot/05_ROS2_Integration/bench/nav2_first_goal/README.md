@@ -83,11 +83,18 @@
 
 ## PC 재현
 
-프로젝트 루트에서 실행한다. 기존 재생기는 현재 두 개가 된 ESP32 화면 선언과 STM32 파서에 추가된 헤더 두 개를 처리하지 못했다. [검사 스크립트](check_replay.py)가 PC 시험 중에만 이를 반영한다. 보관본과 실제 펌웨어는 그대로 둔다.
+프로젝트 루트에서 실행한다. [31회차 재생](check_replay.py)과 [로컬 파이프 검사](check_stops.py)는 일반 주행 명령을 쓰던 `7ccb5ba8`의 C 입력을 로컬 Git에서 임시 디렉터리로 읽는다. 해당 이력이 필요하다. 현재 TRK183의 입력 차단 설정과 당시 설정이 달라 두 검사를 구분한다. 작업 트리와 보관본은 바꾸지 않는다.
 
 ```bash
-python3 -B 05_ROS2_Integration/bench/nav2_first_goal/check_replay.py
+source /opt/ros/jazzy/setup.bash
+bench=05_ROS2_Integration/bench/nav2_first_goal
+out=$(mktemp -d)
+python3 -B "$bench/check_replay.py"
+python3 -B "$bench/check_stops.py" "$out/faults"
+(cd "$bench" && python3 -B -m unittest discover)
 ```
+
+재생 결과는 경로 7개의 변환·수신 CSV 14개, 유실 상황 4개와 명령 조합 1개를 합쳐 19개 파일을 원본과 바이트 단위로 비교한다. 로컬 파이프에서는 속도 0·취소·입력 만료·다른 제어자·순번 중복·방향 충돌·송신 프로세스 종료를 검사한다. 모두 출력 0과 종료 후 이동 명령 거부를 확인해야 통과한다.
 
 ### 113회차 가변 목표 PI 시험 설계
 
@@ -133,7 +140,7 @@ python3 -B "$bench/plot_pair_pi.py" "$out"
 
 ### 실시간 도착·취소·중단 검사
 
-프로젝트 루트에서 Jazzy 환경과 기존 ROOM-02 입력을 사용한다. 각 주행은 비어 있는 ROS 도메인 하나와 임시 Gazebo 파티션을 사용한다. 시작 전에 별도 로봇을 켜거나 연결할 필요가 없다. 30회차 출력 제어기가 최종 명령을 발행하는 시점에 [실행기](run_live.py)가 복사본을 [PC 수신기](live_receiver.py)에 보낸다. 저장된 경로를 읽어 이동 명령을 만들지 않는다.
+프로젝트 루트에서 Jazzy 환경과 기존 ROOM-02 입력을 사용한다. PC 수신기는 위와 같은 일반 명령 기준판을 사용한다. 각 주행은 비어 있는 ROS 도메인 하나와 임시 Gazebo 파티션을 사용한다. 시작 전에 별도 로봇을 켜거나 연결할 필요가 없다. 30회차 출력 제어기가 최종 명령을 발행하는 시점에 [실행기](run_live.py)가 복사본을 [PC 수신기](live_receiver.py)에 보낸다. 저장된 경로를 읽어 이동 명령을 만들지 않는다.
 
 ```bash
 bench=05_ROS2_Integration/bench/nav2_first_goal
@@ -147,4 +154,4 @@ python3 -B "$bench/analyze_live.py" "$out"
 python3 -B "$bench/plot_live.py" "$out"
 ```
 
-[취소 대조](check_cancel.py)는 Nav2가 내부 동작의 종료 응답을 기다리는 시간만 100 ms로 설정한다. [중단 검사](check_stops.py)는 모의 수신기에 입력 중단·다른 제어자·순번 중복·방향 충돌·송신 프로세스 종료를 넣는다. [분석](analyze_live.py)은 가상 차체의 위치, 발행한 값과 수신 기록, 좌우 부호 및 출력 해제를 대조하고 [그래프](plot_live.py)는 그 결과를 PDF로 만든다. 실행마다 명령 수와 위치 오차는 달라질 수 있다.
+[취소 대조](check_cancel.py)는 Nav2가 내부 동작의 종료 응답을 기다리는 시간만 100 ms로 설정한다. [중단 검사](check_stops.py)는 위 7가지 상황을 모의 수신기에 넣는다. [분석](analyze_live.py)은 가상 차체의 위치, 발행한 값과 수신 기록, 좌우 부호 및 출력 해제를 대조하고 [그래프](plot_live.py)는 그 결과를 PDF로 만든다. 실행마다 명령 수와 위치 오차는 달라질 수 있다.

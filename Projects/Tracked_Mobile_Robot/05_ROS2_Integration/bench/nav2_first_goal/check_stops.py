@@ -8,9 +8,11 @@ import sys
 import time
 
 from run_live import receiver, record
+from check_replay import REFERENCE
 from bridge import INPUT_EXPIRY_MS, incompatible, mapped, track_targets
 
 
+ZERO = (0.,) * 6
 FORWARD = (.08, 0, 0, 0, 0, 0)
 CONFLICT = (.06, 0, 0, 0, 0, .39)
 
@@ -42,6 +44,9 @@ def interrupt(folder, case):
                     return
                 if case == "silent":
                     time.sleep((INPUT_EXPIRY_MS+60)/1000)
+                elif case in ("zero", "cancel"):
+                    reason = "cancel" if case == "cancel" else "forward"
+                    writer.stdin.write(record(2, ZERO, reason=reason))
                 elif case == "rival":
                     writer.stdin.write(record(2, FORWARD, owner=2))
                 elif case == "duplicate":
@@ -62,9 +67,11 @@ def interrupt(folder, case):
 
 
 def check(output):
+    print(f"Historical ROOM-02 host receiver {REFERENCE[:8]} (not TRK183)")
     assert incompatible(60,390)
     print("Conflict",track_targets(60,390),"mm/s",mapped(60,390),"permille")
-    for case, expected in (("silent","expired"), ("rival","identity_or_age"),
+    for case, expected in (("zero","zero"), ("cancel","cancel"),
+                           ("silent","expired"), ("rival","identity_or_age"),
                            ("duplicate","identity_or_age"), ("reversal","opposite_track"),
                            ("killed","owner_closed")):
         folder = output/case

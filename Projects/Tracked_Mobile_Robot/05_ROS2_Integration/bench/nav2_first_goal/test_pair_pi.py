@@ -17,7 +17,7 @@ int reference(char mode, int goal, int left, int right, unsigned dt, int32_t res
 {
     speed_control_t ctl = {.mode=mode, .integral={result[2], result[3]}};
     speed_result_t out = calculate_proportional_pwm(goal, left, right, speed_kp_milli(mode), 100);
-    out = finish_common_target(&ctl, goal, left, right, dt, 100, out);
+    out = apply_common_target(&ctl, goal, left, right, dt, 100, out);
     result[0] = out.pm[0];
     result[1] = out.pm[1];
     result[2] = ctl.integral[0];

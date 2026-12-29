@@ -6,6 +6,7 @@ exercise the installed duty-test firmware's command admission path.
 from contextlib import contextmanager
 import csv
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 from unittest.mock import patch
@@ -16,37 +17,55 @@ sys.path.insert(0, str(ARCHIVE))
 import native
 import replay
 
-extract = native.between
-
-
-def extract_parser(source, start, end):
-    # Two versions of PAGE now follow the parser. Stop before their #if.
-    if end == "static const char PAGE[]" and source.count(end) == 2:
-        end = "#if TMR_ESP_DUTY_BENCH_ENABLED\n" + end
-    return extract(source, start, end)
+# The 31st run used the normal CMD protocol. The current TRK183 sensor-link
+# build deliberately rejects ARM/CMD. Never change its flags to run a replay.
+REFERENCE = "7ccb5ba840c1d3f393d3f4e9d3e1e3860f52f3eb"
 
 
 @contextmanager
 def host_modules():
-    # The current UART parser includes both headers. Copy them to the host
-    # fixture without editing the source tree or the signed-off test archive.
-    headers = [native.STM / "Inc" / h for h in ("duty_uart.h", "duty_trial.h")]
-    with patch.object(native, "between", extract_parser), patch.object(
-        native, "SOURCES", native.SOURCES + headers
-    ):
-        yield
+    """Build the historical PC receiver from one Git revision, without checkout."""
+    with tempfile.TemporaryDirectory(prefix="tmr-room02-inputs-") as folder:
+        def snapshot(path):
+            rel = path.relative_to(ROOT).as_posix()
+            result = subprocess.run(
+                ["git", "show", f"{REFERENCE}:./{rel}"], cwd=ROOT,
+                capture_output=True, timeout=10,
+            )
+            if result.returncode:
+                raise RuntimeError(f"ROOM-02 replay needs {REFERENCE}:{rel} in local Git history")
+            # native.py imports the mock HAL and reads receiver.c by its original
+            # path. Verify the fixture files rather than mixing two revisions.
+            if path in native.EXTRA[2:]:
+                if path.read_bytes() != result.stdout:
+                    raise ValueError(f"Host fixture differs from {REFERENCE}: {rel}")
+                return path
+            target = Path(folder) / path.name
+            target.write_bytes(result.stdout)
+            return target
+
+        sources = [snapshot(path) for path in native.SOURCES]
+        extra = [snapshot(path) for path in native.EXTRA]
+        with patch.object(native, "SOURCES", sources), patch.object(native, "EXTRA", extra):
+            yield
 
 
 def check(output):
+    print(f"Historical ROOM-02 host receiver {REFERENCE[:8]} (not TRK183)")
     with host_modules():
         replay.evaluate(output)
 
+    def compare(relative):
+        if (output / relative).read_bytes() != (ARCHIVE / "results" / relative).read_bytes():
+            raise ValueError(f"{relative} differs from the archived run")
+
+    compare(Path("vectors.csv"))
+    for name in ("nav_silence", "owner_closed", "pc_silent", "uart_lost"):
+        compare(Path("faults") / f"{name}.csv")
+
     for case in replay.CASES:
         for filename in ("conversion.csv", "native.csv"):
-            actual = output / case / filename
-            reference = ARCHIVE / "results" / case / filename
-            if actual.read_bytes() != reference.read_bytes():
-                raise ValueError(f"{case}/{filename} differs from the archived run")
+            compare(Path(case) / filename)
         with (output / case / "conversion.csv").open(newline="") as f:
             commands = list(csv.DictReader(f))
         steering = sum(
