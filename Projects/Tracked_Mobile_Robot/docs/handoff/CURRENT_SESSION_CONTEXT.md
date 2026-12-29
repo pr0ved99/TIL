@@ -1,6 +1,6 @@
 # Current Session Context
 
-## 범용 주행 인터페이스 · DV1 시작 메시지 작성
+## 범용 주행 인터페이스 · DV1 BEGIN 저장본 확인
 
 [4단계 계획과 근거](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md) · `2a3f412e`. 사용자 결정에 따라 브라우저와 ROS 2가 공통 좌우 목표를 사용한다. 도착·취소 기록에서 환산한 337쌍이 기존 직접 입력 기준값과 일치했다. 속도 0은 세션 유지, 취소·만료는 세션 종료로 구분했다. 신규 6건 포함 PC 검사 53건 통과. 기존 재생용 500 CPS와 150 ms를 사용했다. 펌웨어 변경·실물 전송은 없었다.
 
@@ -12,7 +12,7 @@
 
 [2-4 PC 재생](../../assets/logs/sensor_design/2026-12-30_common_drive/README.md)에서 두 출처의 337쌍이 일치했다. 기존 거부 14건을 모두 접수했고 첫 계산이 0 ms인 경우 10건을 선택했다.
 
-[UART 초안](../../05_ROS2_Integration/bench/nav2_first_goal/drive_wire.md)에서 두 주체별 337쌍을 89바이트 SET으로 복원했다. 현재 `drive_begin.h` 저장본은 형식 이름·오른쪽 필드·서식 인수 타입과 base 범위 검사 네 곳을 수정해야 한다. [BEGIN 안내서의 전체 블록](../../03_Firmware/tests/common_drive/begin.md#새-헤더-전체)과 대조하고 사용자 수정 후 [PC 검사기](../../03_Firmware/tests/common_drive/check_begin.py)를 옵션 없이 다시 실행한다. SET 구현·보드 연결은 아직 진행하지 않았다.
+[UART 초안](../../05_ROS2_Integration/bench/nav2_first_goal/drive_wire.md)에서 두 주체별 337쌍을 89바이트 SET으로 복원했다. [BEGIN 저장본](../../03_Firmware/shared/drive_begin.h)은 네 곳 수정 후 [PC 검사](../../03_Firmware/tests/common_drive/check_begin.py)와 공통 헤더 6개 통합 검사를 통과했다. 다음은 SET 한 줄을 만드는 함수다. 전달 시간 상한과 실제 보드 송수신은 미검증이다.
 
 ## ROS 2 · Nav2 명령과 TRK183 정지 경로 대조
 

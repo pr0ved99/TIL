@@ -72,4 +72,4 @@ ESP32가 직전 접수 회신을 받은 뒤 다음 목표를 보낼 때까지 �
 
 프로젝트 루트에서 `python3 05_ROS2_Integration/bench/nav2_first_goal/drive_wire.py`를 실행한다. [계산 코드](drive_wire.py)는 저장된 337쌍을 두 주체별로 SET으로 만들고 다시 읽어 목표·순번·남은 시간 등을 대조했다. 각 337쌍과 경계 예시 5쌍이 일치했고 잘못된 줄 11개를 거부했다. 회신 번호와 경과 하한은 모의 값이다. BEGIN·END·FEEDBACK은 길이와 예시 CRC만 계산했다.
 
-**BEGIN 작성 단계**　[별도 PC 검사](../../../03_Firmware/tests/common_drive/check_begin.py)는 안내서의 C 코드로 BEGIN 예시 3건을 만들고 Python에서 계산한 전체 바이트와 대조했다. 이 안에서는 첫 전송 번호에 `base`를 쓰고 양쪽 PI 설정을 모두 지정한다. 실제 번호 예약·준비 절차, 상위 전송의 지연 상한, 보드별 시계 오차와 정지 회신 시점은 아직 검증하지 않았다.
+**BEGIN 저장본 확인**　[PC 검사](../../../03_Firmware/tests/common_drive/check_begin.py)에서 [저장한 C 함수](../../../03_Firmware/shared/drive_begin.h#L49-L85)가 만든 BEGIN 3건이 Python 기준값과 CRC까지 일치했다. 첫 전송 번호에 `base`를 쓰고 양쪽 PI 설정을 모두 지정한다. 실제 번호 예약·준비 절차, 상위 전송의 지연 상한, 보드별 시계 오차와 정지 회신 시점은 아직 검증하지 않았다.
