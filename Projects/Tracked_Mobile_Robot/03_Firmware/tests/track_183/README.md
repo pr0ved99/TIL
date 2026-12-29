@@ -2,7 +2,7 @@
 
 [화면 미리보기](preview.png) · [공통 계획](../../shared/track183.h) · [STM32 제어](../../stm32_uart_mvp/Core/Src/track183.inc) · [ESP32 화면](../../esp32_wifi_link/main/ui/track183.inc) · [PC 검사](test_track183.py)
 
-**현재 설치판**　[PI 설정창](pi_panel.md) · [화면 예시](pi_panel.png) · [설치 후 대조](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/pi_panel_idle/README.md). 사용자 입력 소스 `bbd2afe4`는 궤도별 FF·Kp·Ki와 공통 적분 한계, 첫 보정 미리보기를 지원한다. PC 검사 189건이 통과했고 실제 ESP32 화면이 BIN과 일치했다. 무선 상태 199건 모두 좌우 PWM·CPS 0이었다. 새 설정의 실물 구동 응답은 미확인이다.
+**현재 설치판**　[PI 설정창](pi_panel.md) · [화면 예시](pi_panel.png) · [설치 후 대조](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/pi_panel_idle/README.md). 사용자 입력 소스 `bbd2afe4`는 궤도별 FF·Kp·Ki와 공통 적분 한계, 첫 보정 미리보기를 지원한다. PC 검사 189건이 통과했고 실제 ESP32 화면이 BIN과 일치했다. 무선 상태 199건 모두 좌우 PWM·CPS 0이었다. [카펫 우회전 고정 FF 15%](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/pi_fixed15_right/README.md)에서 2초간 양축이 진행했고 마지막 약 1초 평균은 좌 477·우 456 CPS였다.
 
 **이전 설치판**　[목표 100~8,000 CPS](speed_target_8000.md) · [무선 기록](wireless.md) · [PC 모니터](../../../04_PC_Serial_Control/tools/monitor_wifi183.md) · [검증 69](../../../docs/verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md). `cc2eb395`의 두 보드 빌드·설치를 사용자가 완료했다. [설치 대조](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/speed_8000_idle/README.md)에서 화면과 BIN이 일치했고, 상태 226건 모두 좌우 PWM·CPS가 0이었다. 실물에서 확장된 목표에 따른 속도 응답은 아직 검증하지 않았다.
 
@@ -56,7 +56,7 @@ PC 기준은 두 상태 기계와 실제 브라우저 코드를 연결한 검사
 
 - 목표 변경판의 PC 검사 127건과 [PI 설정창 추가 후 검사 189건](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/pi_panel_idle/README.md)이 각각 통과했다. 아래 명령은 최초 시험과 정지 기한 변경 당시의 구성이다.
 - [통합판 72건](test_track183.py), 기존 수동·지면 348건, 공중·PC 모니터 159건 통과. 아래는 03_Firmware에서 실행한 PC 검사 묶음이다.
-- 사용자 빌드 후 두 산출물과 ESP32가 제공하는 실제 화면을 대조했다. TRK183·MATCH와 저전압·비상정지 상태의 준비 잠금을 확인했다. 오른쪽 단독 후진은 시간 제한으로 끝났다. 화면의 `new_offer`만으로는 종료 원인을 판정할 수 없어 STM32 USB의 `reason=time`과 대조했다. 공중 동시 구동은 두 회차 모두 왼쪽 순변위 제한(`distance`)으로 끝났다. 이후 PC에서 좌우 속도 0을 확인했지만 화면은 ‘정지 미확인’이었다. 이후 무선판에서 지면 PWM과 PI를 기록했다. 새 목표판의 실물 구동은 미확인이다.
+- 사용자 빌드 후 두 산출물과 ESP32가 제공하는 실제 화면을 대조했다. TRK183·MATCH와 저전압·비상정지 상태의 준비 잠금을 확인했다. 오른쪽 단독 후진은 시간 제한으로 끝났다. 화면의 `new_offer`만으로는 종료 원인을 판정할 수 없어 STM32 USB의 `reason=time`과 대조했다. 공중 동시 구동은 두 회차 모두 왼쪽 순변위 제한(`distance`)으로 끝났다. 이후 PC에서 좌우 속도 0을 확인했지만 화면은 ‘정지 미확인’이었다. 이후 무선판에서 지면 PWM과 PI를 기록했다. PI 설정창 설치 후에는 500 CPS를 목표로 한 우회전 1회까지 대조했다.
 - TRK183의 ESP32는 [DISARM 전송 시점부터](../../esp32_wifi_link/main/bench/bench_trial.inc#L419-L445) 회신 300 ms, 첫 유효 정지 표본 1,000 ms를 기한으로 삼는다. 첫 표본이 있으면 100 ms 뒤의 같은 누계를 확인하기 위해 총 1,100 ms까지 허용한다. 기한에 도달하면 미확인이다. [함수별 변경과 PC 재생 결과](stop_window.md)에 경계 조건을 기록했다.
 - 로컬 옵션은 두 프로젝트에서 TMR_AIR182_ENABLED=1을 TMR_TRACK183_ENABLED=1로 교체했다. 다른 로컬 설정은 유지했다. STM32는 motor_output.c까지 동일한 옵션으로 다시 컴파일해야 한다. 기존 설정 복원 방법은 아래 마지막 두 블록의 기존 코드다.
 
