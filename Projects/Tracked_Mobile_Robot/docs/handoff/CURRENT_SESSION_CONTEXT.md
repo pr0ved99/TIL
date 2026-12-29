@@ -1,6 +1,6 @@
 # Current Session Context
 
-## 범용 주행 인터페이스 · 2-3 종료 사유와 응답 상태
+## 범용 주행 인터페이스 · 2-4 PC 변환과 재생
 
 [4단계 계획과 근거](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md) · `2a3f412e`. 사용자 결정에 따라 브라우저와 ROS 2가 공통 좌우 목표를 사용한다. 도착·취소 기록에서 환산한 337쌍이 기존 직접 입력 기준값과 일치했다. 속도 0은 세션 유지, 취소·만료는 세션 종료로 구분했다. 신규 6건 포함 PC 검사 53건 통과. 기존 재생용 500 CPS와 150 ms를 사용했다. 펌웨어 변경·실물 전송은 없었다.
 
@@ -8,7 +8,9 @@
 
 목표 200 ms와 기존 UART 300 ms를 따로 검사한다. [입력 안내](../../03_Firmware/tests/common_drive/target_time.md)의 코드로 PC에서 337쌍과 만료 경계를 확인했다. 사용자 요청으로 `drive_target_time.h` 저장본 검사는 생략했다. 전송 지연 상한과 실제 전송 형식은 미확정이다.
 
-[2-3 입력 안내](../../03_Firmware/tests/common_drive/feedback.md)에서 `drive_feedback.h`에 넣을 종료 사유·접수와 적용 순번·출력 차단과 정지 보고를 정의했다. [PC 검사](../../03_Firmware/tests/common_drive/feedback_host.c)는 안내서 코드로 통과했다. 사용자가 헤더를 직접 입력한다. 다음은 2-4의 PC 변환 대조다. 3단계에서 기존 PI와 브라우저를 연결하고 4단계에서 같은 설치판으로 제어권 전환과 정지를 확인한다.
+[2-3 입력 안내](../../03_Firmware/tests/common_drive/feedback.md)에서 종료 사유·접수와 적용 순번·출력 차단과 정지 보고를 정의했다. [PC 검사](../../03_Firmware/tests/common_drive/feedback_host.c)는 안내서 코드로 통과했다. 사용자 요청으로 `drive_feedback.h` 저장본 검사도 생략했다.
+
+[2-4 PC 재생](../../assets/logs/sensor_design/2026-12-30_common_drive/README.md)에서 두 출처의 337쌍이 일치했다. 기존 거부 14건을 모두 접수했고 첫 계산이 0 ms인 경우 10건을 선택했다. 다음은 두 보드에 연결하기 전 실제 전송 형식과 지연 상한을 사용자와 논의한다. 사용자가 펌웨어를 직접 입력하고 Codex가 PC 변환과 기록 대조를 맡는다. 기존 보드는 TRK183이다.
 
 ## ROS 2 · Nav2 명령과 TRK183 정지 경로 대조
 
