@@ -1,6 +1,6 @@
 # Current Session Context
 
-## 범용 주행 인터페이스 · DV1 FEEDBACK 저장본 확인
+## 범용 주행 인터페이스 · DV1 전송 함수 공통화 검토
 
 [4단계 계획과 근거](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md) · `2a3f412e`. 사용자 결정에 따라 브라우저와 ROS 2가 공통 좌우 목표를 사용한다. 도착·취소 기록에서 환산한 337쌍이 기존 직접 입력 기준값과 일치했다. 속도 0은 세션 유지, 취소·만료는 세션 종료로 구분했다. 신규 6건 포함 PC 검사 53건 통과. 기존 재생용 500 CPS와 150 ms를 사용했다. 펌웨어 변경·실물 전송은 없었다.
 
@@ -16,7 +16,7 @@
 
 [END 저장본](../../03_Firmware/shared/drive_end.h#L13-L50)은 [PC 검사](../../03_Firmware/tests/common_drive/check_end.py) 두 설정에서 각각 10건이 CRC까지 일치했다. 공통 헤더 8개를 함께 포함해 확인했다.
 
-[FEEDBACK 저장본](../../03_Firmware/shared/drive_feedback_wire.h#L56-L91)이 [PC 검사](../../03_Firmware/tests/common_drive/check_feedback_wire.py) 두 설정에서 각각 1,237줄을 통과했다. 공통 헤더 9개를 함께 확인했다. 다음은 네 함수에서 반복되는 전송 번호 범위 검사와 CRC·길이 처리를 분리하는 설계 검토다. 실제 송수신과 정지 처리는 아직 연결하지 않았다.
+[FEEDBACK 저장본](../../03_Firmware/shared/drive_feedback_wire.h#L56-L91)이 [PC 검사](../../03_Firmware/tests/common_drive/check_feedback_wire.py) 두 설정에서 각각 1,237줄을 통과했다. 공통 헤더 9개를 함께 확인했다. [공통화 설계안](../../03_Firmware/tests/common_drive/wire_common.md)은 시작 번호 검사와 길이·CRC 처리를 분리한다. 기준 커밋 `8978a96d`와 임시 사본이 두 설정에서 각각 1,931줄·189,757바이트까지 일치했다. 공통화는 아직 원본에 적용하지 않았다. 설계 검토 후 사용자가 입력하면 [비교 검사기](../../03_Firmware/tests/common_drive/check_wire_common.py)를 옵션 없이 실행하고 각 메시지의 저장본도 재검사한다. 실제 송수신과 정지 처리는 아직 연결하지 않았다.
 
 ## ROS 2 · Nav2 명령과 TRK183 정지 경로 대조
 
