@@ -1,11 +1,11 @@
 # Tracked Mobile Robot Project Memory
 
-## 12/29 · 통합판의 현재 상태
+## 12/30 · 주행 인터페이스
 
-- [검증 69](docs/verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md) · [카펫 16회](assets/logs/sensor_design/2026-12-29_sensor_link_183/rotation_series/README.md)에서 15% 고정 PWM을 양방향 비교 기준으로 잡았다. 13~14% 좌회전은 오른쪽 전진이 먼저 멎었다. 방향·바닥을 바꿔도 성립하는 최솟값은 모른다. 기존 PI 4회와 기동 후 유지 출력을 먼저 비교한다.
-- [현재 설치판](assets/logs/sensor_design/2026-12-29_sensor_link_183/speed_8000_idle/README.md)은 구동 가능한 TRK183 `cc2eb395`다. 두 보드의 로컬 설정은 `TMR_TRACK183_ENABLED=1`이다. P·PI 목표 100~8,000 CPS, PWM 명령 최대 90%, 실측 절대 속도 1,000 CPS·순변위 2,100카운트 차단 유지. 새 설정으로 실물 속도 제어를 검증하지 않았다.
-- ESP32에서 첫 정지 표본은 DISARM 전송 뒤 1초 이내에 기다린다. 화면 `new_offer`와 STM32의 `stm_result.gd_reason`을 구분한다. 전원 전환을 추정하지 않는다. 카펫 12% 당시 E5V 구성이 이후 설치 때도 유지됐는지는 미확인이다.
-- PC 판독기와 PC 검사는 Codex가 직접 관리한다. 보드 소스 입력은 별도 지시가 없으면 사용자가 맡고, 변경 안내에 기존 코드·판단 근거·교체 코드를 적는다. 빌드·설치와 실물 조작은 사용자가 맡는다.
+- [TRK183 실물과 DV1 PC 검사](docs/verification/70_TRK183_and_DV1_2026-12-30_ko.md). 양쪽 PI 설정 `bbd2afe4`, 이후 ESP32 종료 사유 표시 `9125390e`가 설치됐다. ESP32의 `new_offer`와 STM32의 출력 종료 사유, 정지 확인을 구분한다. 고정 FF 15% 우회전에서 500 CPS 목표에 마지막 약 1초 평균 속력은 좌 477·우 456 CPS였다. 속도 유지 성능은 Nav2 목표 주행에서 평가한다.
+- 현재 TRK183의 목표 입력 상한 8,000 CPS와 PWM 상한 90%는 설정 범위다. 실측 절대 속도 1,000 CPS·순변위 2,100카운트 차단을 유지한다. 전원 상태는 [가장 최근 운용 기록](docs/handoff/CURRENT_MVP_OPERATION_RUNBOOK_ko.md)과 실제 배선을 구분한다.
+- [범용 PI 경로](05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)는 2단계 진행 중이다. 시작할 때 모드를 정한다. 원본 목표 유효시간 200 ms와 UART 감시 300 ms를 구분한다. 양쪽 속도 0은 세션 유지, 취소·만료는 종료다. DV1 송신 4종을 PC에서 확인했고 수신 검사가 다음이다. 보드에는 연결하지 않았다.
+- 한 주제씩 설계를 논의하고 사용자가 펌웨어를 입력한다. 기존 코드·변경 이유·교체 범위와 코드를 제공한다. PC 판독기와 검사는 Codex, 보드 빌드·설치와 실물 조작은 사용자가 맡는다. 3단계에서 두 보드와 브라우저를 연결하고 4단계는 실물 검증과 확인된 문제 수정에 한정한다.
 
 ## 12/28 · ADC 진단 종료와 재개 원칙
 

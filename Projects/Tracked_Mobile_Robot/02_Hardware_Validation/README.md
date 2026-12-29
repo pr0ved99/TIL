@@ -1,5 +1,7 @@
 # Hardware Validation
 
+**12/30 · [카펫 실측](../docs/verification/70_TRK183_and_DV1_2026-12-30_ko.md)**　[우회전 두 건](../assets/logs/sensor_design/2026-12-29_sensor_link_183/pivot_video/README.md)과 [직진 한 건](../assets/logs/sensor_design/2026-12-29_sensor_link_183/straight_video/README.md)을 영상과 대조했다. 제동 여유는 미확정이다.
+
 **12/29 · [검증 69](../docs/verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　[14% 좌회전](../assets/logs/sensor_design/2026-12-29_sensor_link_183/rotation_series/README.md) 때 오른쪽 +14% 출력이 남은 채 엔코더가 4.2초 멎었다. 15%에서는 양방향 회전이 이어졌다. 원인 부품과 바닥별 최소 듀티는 미확정이다.
 
 **12/28 · [검증 68](../docs/verification/68_RevA3_ADC_C88_2026-12-28_ko.md)**　[정지 실측 200스캔](../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/result/review.html)과 [단측 구동 이력](../assets/logs/pcb_design/2026-12-22_first_board/drive_windows_c85/review.html)의 측정 조건을 구분했다. C-88은 PC 모의 입력이다.

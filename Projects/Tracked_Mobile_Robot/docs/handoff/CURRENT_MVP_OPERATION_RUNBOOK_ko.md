@@ -1,12 +1,12 @@
 # 현재 MVP 운용·재현 절차
 
-## 12/29 · 현재 운용 범위
+## 12/30 · 현재 운용 범위
 
-**두 보드는 구동 가능한 [TRK183](../../03_Firmware/tests/track_183/README.md)이다.** MDD10A B+ 체결 기록이 있다. 마지막 [설치 대조](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/speed_8000_idle/README.md)에서 양쪽 출력·속도 0과 저전압을 확인했다. Wi-Fi 종료나 저전압 표시는 실제 전원 분리의 증거로 쓰지 않는다.
+**두 보드는 구동 가능한 [TRK183](../../03_Firmware/tests/track_183/README.md)이다.** MDD10A B+ 체결 기록이 있다. 마지막 [ESP32 설치 대조](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/stop_result_idle/README.md)에서 양쪽 출력·속도 0과 저전압을 확인했다. Wi-Fi 종료나 저전압 표시는 실제 전원 분리의 증거로 쓰지 않는다.
 
-- [카펫 12%](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/wifi_carpet_12/README.md)는 E5V·XL4015 #1, 두 USB 분리 상태였다. 이후 설치 시 USB 장치가 보였으며 현재 JP5와 두 전원 플러그 상태는 미확인이다. 실물 재개 시 먼저 전원 구성을 확인한다. 과거 설정을 근거로 전원을 추가하지 않는다.
+- [카펫 12%](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/wifi_carpet_12/README.md)는 E5V·XL4015 #1, 두 USB 분리 상태였다. 이후 [9% 직진](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/straight_video/README.md)은 USB 보드 전원이었다. 종료 보고 후 양쪽 저전압이었고 PC에는 USB가 인식됐다. 현재 배선과 소등 여부는 미확인이다. 실물 재개 시 먼저 전원 구성을 확인한다. 과거 설정을 근거로 전원을 추가하지 않는다.
 - 시간 제한 0은 별도 초 제한이 없다는 뜻이다. 실물 바닥·방향과 화면의 환경·시간·기동·상한을 구분해 기록한다. 8,000 CPS와 90%는 설정 상한이다. 한쪽 절대 속도 1,000 CPS 또는 절대 순변위 2,100카운트에서 양쪽을 차단한다. 과전류·과열 자동 차단은 없다.
-- [무선 기록기](../../04_PC_Serial_Control/tools/monitor_wifi183.md)에서 STM32 종료 원인과 ESP32 정지 표본을 구분한다. [검증 69](../verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)의 실측 범위 안에서 비교한다. 아래의 과거 절차는 해당 설치판에 한정한다.
+- [무선 기록기](../../04_PC_Serial_Control/tools/monitor_wifi183.md)에서 STM32 종료 원인과 ESP32 정지 표본을 구분한다. [검증 70](../verification/70_TRK183_and_DV1_2026-12-30_ko.md)의 직진에서 `espReason=new_offer`와 `stmResult.reason=time`이 함께 남았다. DV1은 PC 검사 단계다. 아래의 과거 절차는 해당 설치판에 한정한다.
 
 ## 12/28 · ADC 진단 당시의 구동 차단
 

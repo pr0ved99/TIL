@@ -1,5 +1,7 @@
 # 시험 보고서 위치
 
+**12/30 · [검증 70](../docs/verification/70_TRK183_and_DV1_2026-12-30_ko.md)**　PI 우회전·직진 실측과 범용 목표 337쌍 및 송신 검사 결과를 나눴다. 실물 ROS 2 목표 전송은 미검증이다.
+
 **12/29 · [검증 69](../docs/verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　[카펫 회차표](../assets/logs/sensor_design/2026-12-29_sensor_link_183/rotation_series/trials.csv)와 [설치 식별값](../assets/logs/sensor_design/2026-12-29_sensor_link_183/speed_8000_idle/build.json). 정지 증거는 16회, STM32 종료 사유가 있는 회차는 6회다.
 
 **12/28 · [검증 68](../docs/verification/68_RevA3_ADC_C88_2026-12-28_ko.md)**　[C-78 실측](../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/README.md) · [C-85 구동 이력 재생](../assets/logs/pcb_design/2026-12-22_first_board/drive_windows_c85/README.md) · [C-88 PC 검사](../assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c88/README.md). 마지막 설치판과 PC에서 검증한 소스의 범위를 구분했다.

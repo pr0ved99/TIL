@@ -1,5 +1,7 @@
 # ESP32 Wi-Fi · STM UART 상태와 방향 제어
 
+**12/30 · [ESP32 종료 표시 설치](../../docs/verification/70_TRK183_and_DV1_2026-12-30_ko.md)**　[저장 JSON과 실측](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/straight_video/README.md)에서 ESP32의 new_offer와 STM32 시간 종료를 구분했다. DV1은 설치하지 않았다.
+
 **12/29 · [검증 69](../../docs/verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　[TRK183 화면](../tests/track_183/README.md)에서 좌우 목표·방향과 PWM·P·PI를 선택한다. [Wi-Fi 기록](../tests/track_183/wireless.md)은 STM32 종료 사유와 ESP32 정지 증거를 따로 보관한다. 첫 표본 기한은 DISARM 전송 후 1초다.
 
 **12/28 · [검증 68](../../docs/verification/68_RevA3_ADC_C88_2026-12-28_ko.md)**　[C-76](../../assets/logs/pcb_design/2026-12-22_first_board/adc_diag_c76/README.md)에서 ESP32를 SENSOR로 설치했다. STM32 C-78 설치 후 마지막 수신 구간은 RESTART·구동 차단이었다. C-88에서는 ESP32를 변경하지 않았다. 아래의 C-48 화면은 이전 AIR048 구성이다.

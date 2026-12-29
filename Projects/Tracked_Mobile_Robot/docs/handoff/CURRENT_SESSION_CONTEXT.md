@@ -1,5 +1,11 @@
 # Current Session Context
 
+## 12/30 마감 · 다음은 DV1 수신 형식과 CRC
+
+[검증 70](../verification/70_TRK183_and_DV1_2026-12-30_ko.md) · [진행 기록](../progress/2026-12-30_progress.md) · [재개 순서](NEXT_SESSION_START_PROMPT.md). PC에서 337쌍을 재생했고 송신 4종 `5914a72b`를 대조했다. 1단계 완료, 2단계 진행 중이다. 다음 대화는 [SET 예시](../../05_ROS2_Integration/bench/nav2_first_goal/drive_wire.md) 한 줄의 수신 검증 순서부터 시작한다. 사용자가 펌웨어를 입력하고 Codex가 검증한다.
+
+두 보드에는 TRK183이 설치돼 있다. PI 설정 `bbd2afe4`와 ESP32 종료 표시 `9125390e`를 확인했다. 이후 [직진 1회](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/straight_video/README.md)에서 JSON·USB·무선에 STM32의 시간 종료가 일치했다. 아래 기록의 다음 작업과 전원 상태는 해당 시점에 한정한다.
+
 ## 범용 주행 인터페이스 · DV1 전송 함수 공통화 완료
 
 [4단계 계획과 근거](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md) · `2a3f412e`. 사용자 결정에 따라 브라우저와 ROS 2가 공통 좌우 목표를 사용한다. 도착·취소 기록에서 환산한 337쌍이 기존 직접 입력 기준값과 일치했다. 속도 0은 세션 유지, 취소·만료는 세션 종료로 구분했다. 신규 6건 포함 PC 검사 53건 통과. 기존 재생용 500 CPS와 150 ms를 사용했다. 펌웨어 변경·실물 전송은 없었다.

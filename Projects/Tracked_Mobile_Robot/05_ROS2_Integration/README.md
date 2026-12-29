@@ -1,5 +1,7 @@
 # TMR ROS 2 시뮬레이션 인터페이스
 
+**12/30 · [범용 PI 주행 인터페이스](../docs/verification/70_TRK183_and_DV1_2026-12-30_ko.md)**　[PC 재생](../assets/logs/sensor_design/2026-12-30_common_drive/README.md) 337쌍과 [DV1 송신](bench/nav2_first_goal/drive_wire.md)을 확인했다. 실물 설치판은 TRK183이다. [4단계 계획](bench/nav2_first_goal/common_drive.md)에서 다음은 수신 검증이다.
+
 **12/27 · [검증 67](../docs/verification/67_RevA3_C69_2026-12-27_ko.md)**　공중 단측 좌우 전진·정지를 각각 확인했다. 별도 기동의 속도 차이를 지면 오도메트리 보정에 사용하지 않는다. 실제 회전·정지 거리와 실물 목표 도착은 남았다.
 
 **12/24 · 실물 통합 전제**　[1호 센서와 구동 잠금](../docs/verification/65_RevA3_C49_2026-12-24_ko.md)은 C-49b까지 모터 전원선을 분리해 검증했다. 지면 회전·정지 거리, 실제 오도메트리와 실물 Nav2 첫 도착은 남았다. 시뮬레이션 결과는 별도로 유지한다.

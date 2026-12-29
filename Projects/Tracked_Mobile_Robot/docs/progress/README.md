@@ -1,6 +1,6 @@
 # 진행 기록
 
-**12/30 · [범용 주행 인터페이스 2-2~2-4](2026-12-30_progress.md)**　목표 유효시간·종료 응답을 구분하고 [PC 재생](../../assets/logs/sensor_design/2026-12-30_common_drive/README.md)에서 337쌍과 기존에 거부된 14건을 대조했다.
+**12/30 · [범용 주행 2단계](2026-12-30_progress.md)**　[검증 70](../verification/70_TRK183_and_DV1_2026-12-30_ko.md) · [목표 337쌍 재생](../../assets/logs/sensor_design/2026-12-30_common_drive/README.md) · 송신 4종과 CRC까지 확인했다. 다음은 DV1 수신 검사다.
 
 **12/29 · [검증 69](../verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　[29일 실적](2026-12-29_progress.md) · [카펫 16회](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/rotation_series/README.md) · [목표 확장 후 설치 대조](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/speed_8000_idle/README.md). 28일 GND179~AIR182에서 29일 TRK183으로 이어졌다.
 

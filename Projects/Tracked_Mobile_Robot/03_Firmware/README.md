@@ -1,5 +1,7 @@
 # 펌웨어 앱과 검사 안내
 
+**12/30 · [실물 TRK183과 DV1 개발 범위](../docs/verification/70_TRK183_and_DV1_2026-12-30_ko.md)**　[통합판](tests/track_183/README.md)에 PI 설정과 STM32 종료 표시를 설치했다. [DV1 공통 코드](tests/common_drive/wire_common.md)는 PC에서만 검사했다.
+
 **12/29 · [검증 69](../docs/verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　현재 두 보드의 로컬 설정은 `TMR_TRACK183_ENABLED=1`, `TMR_AIR48_ENABLED=0`이다. [TRK183 통합 화면](tests/track_183/README.md) · [속도 목표와 실측 차단](tests/track_183/speed_target_8000.md) · [설치 대조](../assets/logs/sensor_design/2026-12-29_sensor_link_183/speed_8000_idle/README.md). 구동 가능하며 C-78은 ADC 진단 당시의 이력이다.
 
 ## 12/28 · [센서 전용 설치판과 C-88 소스](../docs/verification/68_RevA3_ADC_C88_2026-12-28_ko.md)

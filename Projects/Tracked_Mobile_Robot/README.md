@@ -1,12 +1,14 @@
 # Tracked Mobile Robot
 
-## 12/29 · TRK183 통합 주행 시험
+## 12/30 · 범용 주행 인터페이스 2단계
 
-[카펫 회전과 차단 원인](docs/verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md) · [통합 시험 화면](03_Firmware/tests/track_183/README.md) · [설치 후 상태](assets/logs/sensor_design/2026-12-29_sensor_link_183/speed_8000_idle/README.md) · [진행 기록](docs/progress/2026-12-29_progress.md) · [다음 작업](docs/handoff/NEXT_SESSION_START_PROMPT.md)
+[실물 주행과 PC 검사](docs/verification/70_TRK183_and_DV1_2026-12-30_ko.md) · [4단계 계획](05_ROS2_Integration/bench/nav2_first_goal/common_drive.md) · [다음 작업](docs/handoff/NEXT_SESSION_START_PROMPT.md)
 
-두 보드에 **구동 가능한 TRK183**을 설치했다. 한 화면에서 좌우 방향과 PWM·P·PI를 선택한다. 이번 카펫의 고정 PWM 15%에서는 좌회전 2회와 우회전 1회 모두 양쪽 궤도가 계속 움직였다. 다음은 기존 PI 기록에서 기동 후 출력이 얼마나 낮아졌는지 비교하는 일이다.
+**현재 두 보드에는 TRK183이 설치돼 있다.** [브라우저](03_Firmware/tests/track_183/README.md)에서 좌우 PI 설정을 바꾸고 STM32가 출력을 끈 사유와 실제 정지 확인을 구분한다. 카펫에서 양쪽 9%로 2초 직진했을 때 영상 이동량은 약 42.7 mm, 엔코더 환산값은 42.74 mm였다.
 
-이후 P·PI 목표를 100~8,000 CPS로 확장했다. 실측 1,000 CPS 또는 순변위 2,100카운트에서 차단한다. 설치 뒤 정지 상태 226건을 확인했고 새 목표 범위의 실물 속도 제어는 미검증이다.
+**개발 중인 DV1**은 브라우저와 ROS 2에서 같은 PI 제어기를 쓰기 위한 통신 형식이다. PC에서 좌우 목표 337쌍과 송신 4종을 확인했다. 다음은 수신 형식과 CRC 검사다. 실물 Nav2 목표 주행은 두 보드의 연결과 제어권 전환을 검증한 뒤 진행한다.
+
+[이전 카펫 16회와 목표 확장](docs/verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)
 
 ## 12/28 · ADC 진단 마감과 주행 제어 재개점
 

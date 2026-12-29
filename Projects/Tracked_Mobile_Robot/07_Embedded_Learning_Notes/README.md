@@ -1,5 +1,7 @@
 # Embedded Learning Notes
 
+**12/30 · [통신과 제어 흐름](../docs/verification/70_TRK183_and_DV1_2026-12-30_ko.md)**　[공통화 전후](../03_Firmware/tests/common_drive/wire_common.md)를 비교하며 메시지별 판정과 공통 길이·CRC 처리의 경계를 확인한다.
+
 **12/29 · [검증 69](../docs/verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　[PWM·엔코더·전류 실측](../assets/logs/sensor_design/2026-12-29_sensor_link_183/rotation_series/README.md)에서 출력 명령이 유지돼도 실제 회전이 멎는 사례와 [PI 기본 듀티 계산](../03_Firmware/tests/track_183/speed_target_8000.md)을 비교한다.
 
 **12/28 · [검증 68](../docs/verification/68_RevA3_ADC_C88_2026-12-28_ko.md)**　[100 ms 평균이 같은 두 입력](../assets/logs/pcb_design/2026-12-22_first_board/adc_budget_c75/README.md)을 비교한 뒤 [C-78 실측](../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/result/review.html)과 [C-88 저장·전송 코드](../03_Firmware/tests/adc_capture_c88/README.md)를 읽는다.

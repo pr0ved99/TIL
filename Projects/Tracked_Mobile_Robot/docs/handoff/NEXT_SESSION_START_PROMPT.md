@@ -1,12 +1,12 @@
 # 다음 세션 시작 프롬프트
 
-## 12/29 마감 이후 시작점
+## 12/30 마감 이후 시작점
 
-[현재 상태](CURRENT_SESSION_CONTEXT.md) → [검증 69](../verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md) → [카펫 16회](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/rotation_series/README.md)를 기준으로 시작한다. 아래 GND180은 과거 시험이다.
+[현재 상태](CURRENT_SESSION_CONTEXT.md) · [검증 70](../verification/70_TRK183_and_DV1_2026-12-30_ko.md) · [네 전송 형식](../../05_ROS2_Integration/bench/nav2_first_goal/drive_wire.md)
 
-1. **기존 자료부터 본다.** 15% 고정 좌·우회전과 PI 4회를 방향별로 구분하고 기동 250 ms가 끝나는 시점의 PWM·속도·전류 변화를 비교한다. 13번은 기동 15%에서 좌 7%·우 8.8%로 내려갔다. 오른쪽 전진이 끊기는 구간과 STM32 차단을 구분한다.
-2. 두 보드에 [TRK183 목표 확장판](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/speed_8000_idle/README.md)이 설치됐다. 8,000 CPS는 목표 입력 상한이다. 속도 1,000 CPS와 순변위 2,100카운트의 실측 차단은 유지했다. 기동 후의 실물 속도 응답은 새 설치판에서 미확인이다.
-3. PC 도구와 검사는 Codex가 맡는다. 추가 구동은 이번 마감에 포함하지 않는다. 실물 재개 전 [운용 기록](CURRENT_MVP_OPERATION_RUNBOOK_ko.md)에서 전원 방식과 화면 설정의 확인 범위를 먼저 본다.
+1. **2단계 DV1 수신 검사를 설계한다.** 기존 SET 한 줄을 따라가며 길이·끝 문자·CRC 확인과 잘못된 입력을 거부할 순서를 먼저 이야기한다. 송신 공통화는 `5914a72b`에서 끝났다. 이후 필드 복원과 세션·순번·목표 만료의 연결, 지연 상한을 검토한다.
+2. 한 주제씩 설명한 뒤 사용자가 코드를 입력한다. Codex가 저장본과 PC 검사를 확인한다. 지금 두 보드는 구동 가능한 TRK183이다. DV1 보드 빌드·설치나 실제 주행은 진행하지 않는다.
+3. [4단계 계획](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 3단계는 두 보드·브라우저와 기존 PI 통합, 4단계는 같은 설치판의 실물 검증이다. 그 뒤 실물 Nav2 조건을 확인한다. 아래는 과거 작업 이력이다.
 
 ## 12/28 · GND180 Z50 모니터링 · 5회차는 공중 시험
 

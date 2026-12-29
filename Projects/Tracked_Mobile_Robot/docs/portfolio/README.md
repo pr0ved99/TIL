@@ -1,5 +1,7 @@
 # Portfolio Notes
 
+**12/30 · [제어기 기록과 영상 비교](../verification/70_TRK183_and_DV1_2026-12-30_ko.md)**　[직진 그래프](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/straight_video/straight.png)에서 이동량과 두 정지 표본을 볼 수 있다. 영상의 잔여 이동량은 제동 여유로 확정하지 않았다.
+
 **12/29 · [검증 69](../verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　[좌회전 14%와 15% 비교 그림](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/rotation_series/left_turn.png)과 [통합 시험 화면](../../03_Firmware/tests/track_183/preview.png). 그림은 실측, 화면은 오프라인 예시다. 8,000 CPS는 입력 범위다.
 
 **12/28 · [검증 68](../verification/68_RevA3_ADC_C88_2026-12-28_ko.md)**　[실측 원시 ADC](../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/result/review.html), [PC 모의 화면](../../assets/logs/pcb_design/2026-12-22_first_board/monitor_c84/simulation.html), [과거 구동과 정지 비교](../../assets/logs/pcb_design/2026-12-22_first_board/drive_windows_c85/review.html)로 자료의 출처를 구분한다. C-88의 4,200개 값은 PC 검증 자료다.

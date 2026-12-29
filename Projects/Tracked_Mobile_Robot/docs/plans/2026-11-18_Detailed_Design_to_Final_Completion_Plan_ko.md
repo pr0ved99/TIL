@@ -1,5 +1,7 @@
 # Tracked Mobile Robot — 세부 설계부터 최종 완성까지의 실행 계획
 
+**12/30 · [범용 주행 2단계](../verification/70_TRK183_and_DV1_2026-12-30_ko.md)**　[범용 PI 계획](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에 따라 송신 다음은 수신, 두 보드 연결, 같은 설치판의 제어권 전환 검증 순이다. 첫 실물 Nav2 목표는 그 이후다.
+
 **12/29 · [검증 69](../verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　TRK183에서 축별 방향과 PWM·P·PI를 설정하고 무선으로 정지 증거를 모았다. 다음은 카펫의 고정 PWM과 PI 첫 보정 비교다. 물리 S0·주행 중 통신 유실·열적 수용은 남았다.
 
 **12/28 · H04~H12**　[6채널 응답](../verification/65_RevA3_C49_2026-12-24_ko.md)과 [단측 전진·정지](../verification/67_RevA3_C69_2026-12-27_ko.md)에 이어 [검증 68](../verification/68_RevA3_ADC_C88_2026-12-28_ko.md)에서 실측과 PC 검증을 나눴다. 독립 기준·실물 응답·고장·부하·장기 운용은 미결이다. ADC 진단 개발은 종료하고 실물 Nav2 첫 도착 이후 정밀 개선 순서를 유지한다.

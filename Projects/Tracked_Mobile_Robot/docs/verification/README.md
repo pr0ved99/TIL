@@ -1,5 +1,7 @@
 # Verification Documentation
 
+**12/30 · [검증 70 · TRK183과 DV1](70_TRK183_and_DV1_2026-12-30_ko.md)**　PI 우회전과 직진의 시간 종료를 확인했다. 범용 명령의 목표 337쌍과 DV1 송신 4종은 PC 검사까지다. 다음은 수신 형식과 CRC다.
+
 **12/29 · [검증 69](69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　[카펫 16회와 전류·엔코더](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/rotation_series/README.md) · [설치 후 상태 226건](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/speed_8000_idle/README.md). 이전 무선판에서 정지 표본을 대조했고 새 속도 목표판은 정지 상태까지 확인했다.
 
 **12/28 · [검증 68](68_RevA3_ADC_C88_2026-12-28_ko.md)**　RevA.3 1호의 전압·전류·온도 근거와 남은 검증을 정리했다. [C-78 실측](../../assets/logs/pcb_design/2026-12-22_first_board/adc_raw_c78/result/review.html) · [C-85 구동 기록](../../assets/logs/pcb_design/2026-12-22_first_board/drive_windows_c85/review.html) · [C-88 PC 대조표](../../assets/logs/pcb_design/2026-12-22_first_board/drive_capture_c88/cases.csv).
