@@ -1,6 +1,6 @@
 # Current Session Context
 
-## 범용 주행 인터페이스 · 2단계 UART 형식 협의
+## 범용 주행 인터페이스 · DV1 시작 메시지 작성
 
 [4단계 계획과 근거](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md) · `2a3f412e`. 사용자 결정에 따라 브라우저와 ROS 2가 공통 좌우 목표를 사용한다. 도착·취소 기록에서 환산한 337쌍이 기존 직접 입력 기준값과 일치했다. 속도 0은 세션 유지, 취소·만료는 세션 종료로 구분했다. 신규 6건 포함 PC 검사 53건 통과. 기존 재생용 500 CPS와 150 ms를 사용했다. 펌웨어 변경·실물 전송은 없었다.
 
@@ -12,7 +12,7 @@
 
 [2-4 PC 재생](../../assets/logs/sensor_design/2026-12-30_common_drive/README.md)에서 두 출처의 337쌍이 일치했다. 기존 거부 14건을 모두 접수했고 첫 계산이 0 ms인 경우 10건을 선택했다.
 
-[UART 초안](../../05_ROS2_Integration/bench/nav2_first_goal/drive_wire.md)에서 공통 PI에 별도 DV1을 제안했다. 두 주체별 337쌍을 89바이트 SET으로 복원했다. 네 형식 중 가장 긴 BEGIN이 121바이트다. 다음은 형식과 회신을 활용한 지연 계산을 사용자와 합의하는 것이다. 실제 지연 상한은 미확인이다. 사용자가 펌웨어를 직접 입력하고 Codex가 PC 변환과 기록 대조를 맡는다. 기존 보드는 TRK183이다.
+[UART 초안](../../05_ROS2_Integration/bench/nav2_first_goal/drive_wire.md)에서 두 주체별 337쌍을 89바이트 SET으로 복원했다. [BEGIN 안내서](../../03_Firmware/tests/common_drive/begin.md)의 C 코드로 121바이트 예시 세 건을 확인했다. 사용자가 `03_Firmware/shared/drive_begin.h`를 입력하면 Codex가 [PC 검사기](../../03_Firmware/tests/common_drive/check_begin.py)를 옵션 없이 실행한다. 다음 주제는 SET이다. 응답을 이용한 지연 계산과 실제 지연 상한은 미확정이다. 두 보드는 기존 TRK183이다.
 
 ## ROS 2 · Nav2 명령과 TRK183 정지 경로 대조
 
