@@ -300,3 +300,39 @@ def test_first_empty_page_still_starts_observation():
     h.accept(page(), AT)
     h.accept(page(tel(), start=41, first=41), AT)
     assert h.before_start == 0 and h.rows[-1]["wifi_gap"] == 40
+
+
+@pytest.mark.parametrize("wire,expected", [
+    ("WGIFR9RXF_A2C9RX2qFCi0U0e3w00500503262", dict(
+        directions="FR", targets=[500,500], ff_pm=[None,180], i_bounds_pm=[-30,40],
+        axis_kp=[80,121], axis_ki=[140,300], launch_pm=[150,150],
+        cap_pm=[900,900], boost_ms=250, seconds=0)),
+    ("WGIXR000000009RX00CZ800E47qy000800F2DB", dict(
+        directions="XR", targets=[0,8000], ff_pm=[None,0], i_bounds_pm=[0,900],
+        axis_kp=[0,100], axis_ki=[0,200], launch_pm=[0,150],
+        cap_pm=[0,900], boost_ms=500, seconds=60)),
+    ("WGIFR9RX2MCZ89RX2MCZ8F_F_3w005005035B2", dict(
+        directions="FR", targets=[500,500], ff_pm=[150,150], i_bounds_pm=None,
+        axis_kp=[100,100], axis_ki=[200,200], launch_pm=[150,150],
+        cap_pm=[900,900], boost_ms=250, seconds=0)),
+])
+def test_pi_settings_round_trip(tmp_path, wire, expected):
+    history = History(tmp_path)
+    history.accept(page(PROOF.replace(PLAN + crc(PLAN), wire)), AT)
+    assert not history.errors, history.problem
+    saved = json.loads((tmp_path / "trial-22-55-70.json").read_text())
+    assert saved["esp_result"]["requested"] == dict(mode="I", surface="G", wire=wire, **expected)
+
+
+@pytest.mark.parametrize("start,replacement", [
+    (2, "P"), (3, "X"), (5, "?"), (10, "___"), (21, "F_"), (25, "000"),
+    (28, "009"), (31, "801"), (28, "0L0"),
+])
+def test_bad_pi_settings_are_not_logged(tmp_path, start, replacement):
+    original = "WGIFR9RXF_A2C9RX2qFCi0U0e3w0050050"
+    body = original[:start] + replacement + original[start+len(replacement):]
+    history = History(tmp_path)
+    history.accept(page(PROOF.replace(PLAN + crc(PLAN), body + crc(body)), tel()), AT)
+    assert history.errors == 1 and not history.trials
+    assert not list(tmp_path.glob("trial-*.json"))
+    assert history.rows[-1]["ms"] == 100

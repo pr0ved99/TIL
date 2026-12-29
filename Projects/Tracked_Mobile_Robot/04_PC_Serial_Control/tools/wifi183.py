@@ -86,7 +86,52 @@ def adc(fields):
     return stm, (seq, ms), values
 
 
+def _pi_settings(plan):
+    """Decode fixed-width W/V3 PI settings. Gains are in 0.001 permille units."""
+    require(re.fullmatch(r"W[AG]I[XFR]{2}[A-Za-z0-9_-]{23}[0-9]{6}[A-F0-9]{4}", plan)
+            and crc(plan[:34]) == plan[34:], "PI plan")
+    alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_"
+
+    def group(start, size):
+        result = 0
+        for ch in plan[start:start+size]:
+            result = result * 64 + alphabet.index(ch)
+        return result
+
+    minus, plus, timer = group(21, 2), group(23, 2), group(25, 3)
+    ms, seconds = divmod(timer, 64)
+    auto = minus == plus == 1023
+    require((auto or max(minus, plus) <= 900) and 100 <= ms <= 500
+            and seconds <= 60 and plan[3:5] != "XX", "PI limits")
+    out = dict(surface=plan[1], mode="I", directions=plan[3:5], boost_ms=ms,
+               seconds=seconds, wire=plan, targets=[], launch_pm=[], cap_pm=[],
+               ff_pm=[], axis_kp=[], axis_ki=[],
+               i_bounds_pm=None if auto else [-minus, plus])
+    for i, d in enumerate(plan[3:5]):
+        drive = group(5+8*i, 5)
+        gains = group(10+8*i, 3)
+        launch, rest = divmod(drive, 1024*1024)
+        cap, ff = divmod(rest, 1024)
+        kp, ki = divmod(gains, 512)
+        goal = int(plan[28+3*i:31+3*i]) * 10
+        if d == "X":
+            require(not (drive or gains or goal), "PI disabled axis")
+        else:
+            require(1 <= launch <= 900 and 1 <= cap <= 900 and
+                    (ff == 1023 or ff <= cap) and kp <= 300 and ki <= 500
+                    and 100 <= goal <= 8000, "PI axis")
+        out["targets"].append(goal)
+        out["launch_pm"].append(launch)
+        out["cap_pm"].append(cap)
+        out["ff_pm"].append(None if ff == 1023 or d == "X" else ff)
+        out["axis_kp"].append(kp)
+        out["axis_ki"].append(ki)
+    return out
+
+
 def settings(plan):
+    if plan.startswith("W"):
+        return _pi_settings(plan)
     require(re.fullmatch(r"(?:T[AG][UPI]|V[AG][PI])[XFR]{2}[0-9]{29}[A-F0-9]{4}", plan)
             and crc(plan[:34]) == plan[34:], "plan")
     targets = [int(plan[28:31]), int(plan[31:34])]
