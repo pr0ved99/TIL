@@ -87,7 +87,7 @@ ROS 2 → PC에서 차체 속도를 좌우 CPS로 변환 ─┘                 
 
 [입력 안내](../../../03_Firmware/tests/common_drive/feedback.md) · `END`는 세션과 사유를 담는다. 유효한 종료 요청을 받으면 명령권은 즉시 회수하고, 종료 보고와 대조할 세션 식별자는 별도로 보관한다. 새 제어권은 해당 세션의 정지가 확인되고 기존 준비 조건까지 충족돼야 부여할 수 있다.
 
-STM32가 8번 목표를 접수했지만 7번까지만 적용한 채 종료하면 `accepted_seq=8`, `applied_seq=7`을 보존한다. `OUTPUT_OFF`는 좌우 PWM이 0인 상태다. `STOPPED`가 와도 종료 사유가 `NONE`이면 일시 정지다. [PC 검사](../../../03_Firmware/tests/common_drive/feedback_host.c)에서 안내서의 보고 판정을 확인했다. 실제 정지 표본의 수집과 권한 전환은 3단계에서 연결한다.
+STM32가 8번 목표를 접수했지만 7번까지만 적용한 채 종료하면 `accepted_seq=8`, `applied_seq=7`을 보존한다. `OUTPUT_OFF`는 좌우 PWM이 0인 상태다. `STOPPED`가 와도 종료 사유가 `NONE`이면 일시 정지다. [PC 검사](../../../03_Firmware/tests/common_drive/feedback_host.c)에서 [저장한 종료 보고 판정](../../../03_Firmware/shared/drive_feedback.h#L42-L50)을 확인했다. 실제 정지 표본의 수집과 권한 전환은 3단계에서 연결한다.
 
 ### 2-4 PC 변환과 기록 재생
 

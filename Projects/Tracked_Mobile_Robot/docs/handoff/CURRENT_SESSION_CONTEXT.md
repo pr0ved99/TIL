@@ -8,11 +8,11 @@
 
 목표 200 ms와 기존 UART 300 ms를 따로 검사한다. [저장한 시간 판정 함수](../../03_Firmware/shared/drive_target_time.h)는 [PC 재생 검사](../../03_Firmware/tests/common_drive/check_target_time.py)에서 337쌍의 목표와 남은 시간이 일치했다. 취소 기록의 목표 115번은 추가 지연 67 ms에 수락했고 68 ms에 이전 세션이 만료됐다. 실제 전송 지연 상한은 미확인이다.
 
-[2-3 입력 안내](../../03_Firmware/tests/common_drive/feedback.md)에서 종료 사유·접수와 적용 순번·출력 차단과 정지 보고를 정의했다. [PC 검사](../../03_Firmware/tests/common_drive/feedback_host.c)는 안내서 코드로 통과했다. 사용자 요청으로 `drive_feedback.h` 저장본 검사도 생략했다.
+[종료 보고 저장본](../../03_Firmware/shared/drive_feedback.h)은 [PC 검사](../../03_Firmware/tests/common_drive/feedback_host.c)에서 접수 8·적용 7, 일시 정지, 종료, 이전 세션, 잘못된 순번과 사유를 구분했다. C11 기본 설정과 `-fshort-enums` 모두 통과했다.
 
 [2-4 PC 재생](../../assets/logs/sensor_design/2026-12-30_common_drive/README.md)에서 두 출처의 337쌍이 일치했다. 기존 거부 14건을 모두 접수했고 첫 계산이 0 ms인 경우 10건을 선택했다.
 
-[UART 초안](../../05_ROS2_Integration/bench/nav2_first_goal/drive_wire.md)에서 두 주체별 337쌍을 89바이트 SET으로 복원했다. [BEGIN 안내서](../../03_Firmware/tests/common_drive/begin.md)의 C 코드로 121바이트 예시 세 건을 확인했다. 사용자가 `03_Firmware/shared/drive_begin.h`를 입력하면 Codex가 [PC 검사기](../../03_Firmware/tests/common_drive/check_begin.py)를 옵션 없이 실행한다. 다음 주제는 SET이다. 응답을 이용한 지연 계산과 실제 지연 상한은 미확정이다. 두 보드는 기존 TRK183이다.
+[UART 초안](../../05_ROS2_Integration/bench/nav2_first_goal/drive_wire.md)에서 두 주체별 337쌍을 89바이트 SET으로 복원했다. 현재 `drive_begin.h` 저장본은 형식 이름·오른쪽 필드·서식 인수 타입과 base 범위 검사 네 곳을 수정해야 한다. [BEGIN 안내서의 전체 블록](../../03_Firmware/tests/common_drive/begin.md#새-헤더-전체)과 대조하고 사용자 수정 후 [PC 검사기](../../03_Firmware/tests/common_drive/check_begin.py)를 옵션 없이 다시 실행한다. SET 구현·보드 연결은 아직 진행하지 않았다.
 
 ## ROS 2 · Nav2 명령과 TRK183 정지 경로 대조
 
