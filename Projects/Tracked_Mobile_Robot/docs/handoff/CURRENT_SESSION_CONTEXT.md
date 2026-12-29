@@ -1,10 +1,10 @@
 # Current Session Context
 
-## 범용 주행 인터페이스 · 1단계 PC 기준안
+## 범용 주행 인터페이스 · 2-1 좌우 목표 자료형
 
 [4단계 계획과 근거](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md) · `2a3f412e`. 사용자 결정에 따라 브라우저와 ROS 2가 공통 좌우 목표를 사용한다. 도착·취소 기록에서 환산한 337쌍이 기존 직접 입력 기준값과 일치했다. 속도 0은 세션 유지, 취소·만료는 세션 종료로 구분했다. 신규 6건 포함 PC 검사 53건 통과. 기존 재생용 500 CPS와 150 ms를 사용했다. 펌웨어 변경·실물 전송은 없었다.
 
-다음은 [2단계 첫 논의](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md#목표값과-화면-버튼-간격)다. 사용자가 펌웨어를 이해하며 한 가지씩 고치기로 했다. 좌우 속도 표현부터 함께 정하고 합의한 블록만 안내한다. 사용자가 입력·저장하면 Codex가 저장본과 PC 검사를 확인한다. 1 CPS 단위는 제안이며 펌웨어는 그대로다. 3단계에서 기존 PI와 브라우저를 연결하고 4단계에서 같은 설치판으로 제어권 전환과 정지를 확인한다.
+[2-1 입력 안내](../../03_Firmware/tests/common_drive/speed_target.md) · 두 축을 각각 부호 있는 `int16_t`로 표현하고 1 CPS 단위를 쓴다. 안내서의 코드만 PC에서 검사했다. 사용자가 `03_Firmware/shared/drive_speed_target.h`를 입력·저장하면 Codex가 실제 파일을 읽고 검사한다. 이후 [2-2 시작 설정과 목표 갱신](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md#2단계-수정안과-함께-읽는-순서)을 함께 설계한다. 3단계에서 기존 PI와 브라우저를 연결하고 4단계에서 같은 설치판으로 제어권 전환과 정지를 확인한다.
 
 ## ROS 2 · Nav2 명령과 TRK183 정지 경로 대조
 
