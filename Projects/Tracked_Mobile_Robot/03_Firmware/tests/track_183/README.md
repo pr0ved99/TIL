@@ -1,8 +1,8 @@
 # TRK183 · 궤도 주행 통합 시험
 
-[화면 미리보기](preview.png) · [공통 계획](../../shared/track183.h) · [STM32 제어](../../stm32_uart_mvp/Core/Src/track183.inc) · [ESP32 화면](../../esp32_wifi_link/main/ui/track183.inc) · [PC 검사](test_track183.py)
+[PI 선택 화면 미리보기](preview.png) · [공통 계획](../../shared/track183.h) · [STM32 제어](../../stm32_uart_mvp/Core/Src/track183.inc) · [ESP32 화면](../../esp32_wifi_link/main/ui/track183.inc) · [PC 검사](test_track183.py)
 
-**현재 설치판**　[ESP32 종료 사유 표시](stop_result.md) · [설치 대조](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/stop_result_idle/README.md) · [PC 검사](test_stop_result.py). `9125390e`의 수신 화면과 빌드가 일치했다. PC에서 이전 두 회차의 `apply_late`와 `time`을 구분하고 정지 확인 결과를 따로 저장했다. 새 실물 구동에서의 종료 보고는 아직 확인하지 않았다.
+**현재 설치판**　[ESP32 종료 사유 표시](stop_result.md) · [설치 대조](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/stop_result_idle/README.md) · [PC 검사](test_stop_result.py). `9125390e`의 수신 화면과 빌드가 일치했다. PC에서 이전 두 회차의 `apply_late`와 `time`을 구분하고 정지 확인 결과를 따로 저장했다. [이후 카펫 직진](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/straight_video/README.md)에서 JSON의 STM32 시간 종료 2,000 ms와 USB·무선 보고가 일치했다. 미리보기는 설치 당시 HTML과 저장한 상태 한 건을 PC에서 재생해 PI를 선택한 화면이다.
 
 **PI 설정창 설치 이력**　[PI 설정창](pi_panel.md) · [화면 예시](pi_panel.png) · [설치 후 대조](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/pi_panel_idle/README.md). 사용자 입력 소스 `bbd2afe4`는 궤도별 FF·Kp·Ki와 공통 적분 한계, 첫 보정 미리보기를 지원한다. PC 검사 189건이 통과했고 실제 ESP32 화면이 BIN과 일치했다. 무선 상태 199건 모두 좌우 PWM·CPS 0이었다. [카펫 우회전 고정 FF 15%](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/pi_fixed15_right/README.md)에서 2초간 양축이 진행했고 마지막 약 1초 평균은 좌 477·우 456 CPS였다.
 
