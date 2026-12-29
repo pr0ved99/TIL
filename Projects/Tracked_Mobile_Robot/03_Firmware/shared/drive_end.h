@@ -28,7 +28,7 @@ static inline int drive_format_end(char *out, size_t size, const drive_begin_t *
     if (!out || !size) return 0;
     out[0] = '\0';
     if (!begin || !request || !drive_session_matches(&begin->session, &request->session) ||
-        !begin->base || begin->base > UINT32_MAX - (LINK44_SPAN - 1U) ||
+        !drive_base_valid(begin->base) ||
         !index || index >= LINK44_COUNT)
         return 0;
 
@@ -41,12 +41,7 @@ static inline int drive_format_end(char *out, size_t size, const drive_begin_t *
         (unsigned long)id->esp_boot, (unsigned long)id->stm_boot,
         (unsigned long)id->session_id, (unsigned long)(begin->base + index), name);
 
-    if (n <= 0 || n > DRIVE_END_MAX_BYTES - 6 || size <= (size_t)n + 6U ||
-        snprintf(out + n, size - (size_t)n, ",%04X\n", trk_crc(out, (unsigned)n)) != 6) {
-        out[0] = '\0';
-        return 0;
-    }
-    return n + 6;
+    return drive_finish_frame(out, size, n, DRIVE_AT_MOST, DRIVE_END_MAX_BYTES);
 }
 
 #endif

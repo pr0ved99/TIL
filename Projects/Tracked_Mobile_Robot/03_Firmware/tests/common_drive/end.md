@@ -49,7 +49,7 @@ typedef struct {
 
 - **역할** `drive_end_request_name()`은 요청 가능한 사유를 문자열로 바꾼다. `drive_format_end()`는 현재 세션과 번호 범위를 대조하고 송신할 바이트 수를 반환한다.
 - **연결** 이후 ESP32 송신부가 [시작 정보 12~18행](../../shared/drive_begin.h#L12-L18), 다음 UART 위치 `index`, [종료 요청 21~24행](../../shared/drive_feedback.h#L21-L24)을 넘긴다. 지금은 PC 검사기에서만 호출한다.
-- **변경** [`drive_session_matches()` 27~38행](../../shared/drive_session.h#L27-L38)과 [전송 번호 예약 범위 17~20행](../../shared/link44.h#L17-L20)를 재사용한다. [`drive_format_set()` 21~58행](../../shared/drive_set.h#L21-L58)에서 요구하던 새 목표, 유효시간, 접수 회신 없이도 종료 요청을 만들 수 있다.
+- **변경** [`drive_session_matches()` 27~38행](../../shared/drive_session.h#L27-L38)과 [전송 번호 예약 범위 17~20행](../../shared/link44.h#L17-L20)를 재사용한다. [`drive_format_set()` 21~53행](../../shared/drive_set.h#L21-L53)에서 요구하던 새 목표, 유효시간, 접수 회신 없이도 종료 요청을 만들 수 있다.
 - **교체 범위** [`drive_set.h`와 같은 폴더](../../shared)에 새 파일 `drive_end.h`를 만들고 **1~53행**에 아래 블록 전체를 입력한다. 기존 파일은 모두 유지한다.
 
 ```c

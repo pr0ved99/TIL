@@ -29,7 +29,7 @@ static inline int drive_format_set(char *out, size_t size, const drive_begin_t *
     const drive_target_update_t *update = &set->command.update;
     if (!drive_target_is_newer(id, last_target_seq, update) ||
         !begin->offer || begin->config.mode != DRIVE_MODE_PI ||
-        !begin->base || begin->base > UINT32_MAX - (LINK44_SPAN - 1U) ||
+        !drive_base_valid(begin->base) ||
         !set->index || set->index >= LINK44_COUNT || !set->ack_seq ||
         !set->command.remaining_ms || set->command.remaining_ms > DRIVE_TARGET_VALID_MS ||
         set->hold_ms >= DRIVE_TARGET_VALID_MS)
@@ -49,12 +49,7 @@ static inline int drive_format_set(char *out, size_t size, const drive_begin_t *
         (unsigned long)update->target_seq, (unsigned)set->command.remaining_ms,
         left, right, (unsigned long)set->ack_seq, (unsigned)set->hold_ms);
 
-    if (n != DRIVE_SET_BYTES - 6 ||
-        snprintf(out + n, size - (size_t)n, ",%04X\n", trk_crc(out, (unsigned)n)) != 6) {
-        out[0] = '\0';
-        return 0;
-    }
-    return DRIVE_SET_BYTES;
+    return drive_finish_frame(out, size, n, DRIVE_EXACT, DRIVE_SET_BYTES);
 }
 
 #endif

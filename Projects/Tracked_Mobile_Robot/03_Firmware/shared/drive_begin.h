@@ -5,7 +5,7 @@
 #include <string.h>
 #include "drive_session.h"
 #include "drive_start_config.h"
-#include "link44.h"
+#include "drive_wire_common.h"
 
 #if TMR_TRACK183_ENABLED
 
@@ -56,7 +56,7 @@ static inline int drive_format_begin(char *out, size_t size, const drive_begin_t
     const drive_start_config_t *cfg = &begin->config;
     if ((id->owner != DRIVE_OWNER_BROWSER && id->owner != DRIVE_OWNER_ROS2) ||
         !id->esp_boot || !id->stm_boot || !id->session_id || !begin->offer ||
-        !begin->base || begin->base > UINT32_MAX - (LINK44_SPAN - 1U) ||
+        !drive_base_valid(begin->base) ||
         (begin->surface != 'A' && begin->surface != 'G') ||
         cfg->mode != DRIVE_MODE_PI || cfg->boost_ms < 100U ||
         cfg->boost_ms > 500U || cfg->time_limit_s > 60U)
@@ -76,12 +76,7 @@ static inline int drive_format_begin(char *out, size_t size, const drive_begin_t
         (unsigned long)begin->offer, begin->surface, left, right,
         (unsigned)cfg->boost_ms, (unsigned)cfg->time_limit_s, minus, plus);
 
-    if (n != DRIVE_BEGIN_BYTES - 6 ||
-        snprintf(out + n, size - (size_t)n, ",%04X\n", trk_crc(out, (unsigned)n)) != 6) {
-        out[0] = '\0';
-        return 0;
-    }
-    return DRIVE_BEGIN_BYTES;
+    return drive_finish_frame(out, size, n, DRIVE_EXACT, DRIVE_BEGIN_BYTES);
 }
 
 #endif

@@ -58,7 +58,7 @@ static inline int drive_format_feedback(char *out, size_t size, const drive_begi
 {
     if (!out || !size) return 0;
     out[0] = '\0';
-    if (!begin || !frame || !begin->base || begin->base > UINT32_MAX - (LINK44_SPAN - 1U) ||
+    if (!begin || !frame || !drive_base_valid(begin->base) ||
         frame->request_tx < begin->base || frame->request_tx - begin->base >= LINK44_COUNT ||
         !frame->reply_seq || (frame->kind != 'A' && frame->kind != 'E'))
         return 0;
@@ -82,12 +82,7 @@ static inline int drive_format_feedback(char *out, size_t size, const drive_begi
         frame->kind, (unsigned)frame->request_crc, (unsigned long)frame->reply_seq,
         (unsigned long)r->accepted_seq, (unsigned long)r->applied_seq, state, reason);
 
-    if (n <= 0 || n > DRIVE_FEEDBACK_MAX_BYTES - 6 || size <= (size_t)n + 6U ||
-        snprintf(out + n, size - (size_t)n, ",%04X\n", trk_crc(out, (unsigned)n)) != 6) {
-        out[0] = '\0';
-        return 0;
-    }
-    return n + 6;
+    return drive_finish_frame(out, size, n, DRIVE_AT_MOST, DRIVE_FEEDBACK_MAX_BYTES);
 }
 
 #endif
