@@ -1,5 +1,11 @@
 # Current Session Context
 
+## 12/29 · 카펫 직진 정지 구간 영상 분석
+
+[기존 영상 142·143 대조](../../assets/logs/sensor_design/2026-12-29_straight_stop/README.md) · 두 모터 표시등 신호가 50% 아래로 내려간 프레임부터 최대 전진점까지 0.37·0.26 mm, 직전 프레임부터는 1.49·1.51 mm다. 12월 21일 400 CPS 직진 영상 기준이며 STM32 정지 결정 시각은 영상과 동기화되지 않았다. 실제 정지 거리 및 Nav2 여유로 쓰지 않는다.
+
+다음 저속 직진에 앞서 TRK183의 출력 차단 시각과 고정 영상을 연결할 표식을 정한다. [실물 Nav2 목표](../../05_ROS2_Integration/bench/nav2_first_goal/README.md) 전송은 보류한다. 사용자 결정에 따라 종료 사유 표시만을 위한 주행은 생략하고 다음 결과가 생길 때 JSON의 `stmResult`와 무선 종료 보고를 대조한다.
+
 ## TRK183 · ESP32 종료 사유 표시 설치 확인
 
 [설치 대조와 PC 재생](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/stop_result_idle/README.md) · ESP32 `9125390e`. 사용자 빌드·플래시 후 수신 HTML 45,053바이트가 BIN 및 소스와 일치했다. 무선 199건은 모두 MATCH·ESTOP_ACTIVE·양쪽 저전압·좌우 0이었다. 기록기는 종료했다. 저장 소스 PC 검사 265건이 통과했고, 수신 화면으로 브라우저 검사 7건을 재생해 `apply_late` 370 ms와 `time` 2초를 구분했다. STM32의 20 ms 기한은 그대로다. 추가 구동은 없었다. 다음 주행의 JSON에서 `stmResult`와 무선 종료 보고를 대조한다.

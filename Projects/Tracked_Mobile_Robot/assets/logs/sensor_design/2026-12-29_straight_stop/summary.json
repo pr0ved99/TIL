@@ -1,0 +1,196 @@
+[
+  {
+    "run": 142,
+    "source": "IMG_3801.MOV",
+    "frames": 325,
+    "fps": 30,
+    "red_edges_by_percent": {
+      "25": [
+        [
+          77,
+          229
+        ],
+        [
+          77,
+          229
+        ]
+      ],
+      "50": [
+        [
+          78,
+          228
+        ],
+        [
+          78,
+          228
+        ]
+      ],
+      "75": [
+        [
+          80,
+          228
+        ],
+        [
+          78,
+          228
+        ]
+      ]
+    },
+    "on_frames": 150,
+    "min_power_ratio": 0.879,
+    "pads": {
+      "peak_frame": 229,
+      "final_band_frame": 230,
+      "final_mm": 152.9721,
+      "peak_minus_final_mm": 0.7549,
+      "tail_span_mm": 0.0345,
+      "by_reference": [
+        {
+          "frame": 227,
+          "forward_mm": 152.2414,
+          "to_peak_mm": 1.4856,
+          "to_final_mm": 0.7307
+        },
+        {
+          "frame": 228,
+          "forward_mm": 153.3558,
+          "to_peak_mm": 0.3712,
+          "to_final_mm": -0.3837
+        },
+        {
+          "frame": 229,
+          "forward_mm": 153.727,
+          "to_peak_mm": 0.0,
+          "to_final_mm": -0.7549
+        }
+      ]
+    },
+    "body": {
+      "peak_frame": 229,
+      "final_band_frame": 233,
+      "final_mm": 153.3694,
+      "peak_minus_final_mm": 0.7329,
+      "tail_span_mm": 0.025,
+      "by_reference": [
+        {
+          "frame": 227,
+          "forward_mm": 152.5999,
+          "to_peak_mm": 1.5025,
+          "to_final_mm": 0.7695
+        },
+        {
+          "frame": 228,
+          "forward_mm": 153.7228,
+          "to_peak_mm": 0.3796,
+          "to_final_mm": -0.3534
+        },
+        {
+          "frame": 229,
+          "forward_mm": 154.1024,
+          "to_peak_mm": 0.0,
+          "to_final_mm": -0.7329
+        }
+      ]
+    },
+    "stm32_off_frame": null,
+    "stop_distance_mm": null,
+    "stop_delay_ms": null
+  },
+  {
+    "run": 143,
+    "source": "IMG_3802.MOV",
+    "frames": 344,
+    "fps": 30,
+    "red_edges_by_percent": {
+      "25": [
+        [
+          63,
+          213
+        ],
+        [
+          63,
+          213
+        ]
+      ],
+      "50": [
+        [
+          63,
+          213
+        ],
+        [
+          63,
+          213
+        ]
+      ],
+      "75": [
+        [
+          63,
+          213
+        ],
+        [
+          63,
+          213
+        ]
+      ]
+    },
+    "on_frames": 150,
+    "min_power_ratio": 0.949,
+    "pads": {
+      "peak_frame": 214,
+      "final_band_frame": 215,
+      "final_mm": 154.8015,
+      "peak_minus_final_mm": 0.7106,
+      "tail_span_mm": 0.1542,
+      "by_reference": [
+        {
+          "frame": 212,
+          "forward_mm": 154.0057,
+          "to_peak_mm": 1.5064,
+          "to_final_mm": 0.7958
+        },
+        {
+          "frame": 213,
+          "forward_mm": 155.2531,
+          "to_peak_mm": 0.259,
+          "to_final_mm": -0.4516
+        },
+        {
+          "frame": 214,
+          "forward_mm": 155.5121,
+          "to_peak_mm": 0.0,
+          "to_final_mm": -0.7106
+        }
+      ]
+    },
+    "body": {
+      "peak_frame": 214,
+      "final_band_frame": 215,
+      "final_mm": 155.4071,
+      "peak_minus_final_mm": 0.6943,
+      "tail_span_mm": 0.1771,
+      "by_reference": [
+        {
+          "frame": 212,
+          "forward_mm": 154.6251,
+          "to_peak_mm": 1.4762,
+          "to_final_mm": 0.7819
+        },
+        {
+          "frame": 213,
+          "forward_mm": 155.8053,
+          "to_peak_mm": 0.296,
+          "to_final_mm": -0.3982
+        },
+        {
+          "frame": 214,
+          "forward_mm": 156.1014,
+          "to_peak_mm": 0.0,
+          "to_final_mm": -0.6943
+        }
+      ]
+    },
+    "stm32_off_frame": null,
+    "stop_distance_mm": null,
+    "stop_delay_ms": null
+  }
+]
