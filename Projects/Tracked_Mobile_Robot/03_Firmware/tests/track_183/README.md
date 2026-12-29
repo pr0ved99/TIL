@@ -2,6 +2,8 @@
 
 [화면 미리보기](preview.png) · [공통 계획](../../shared/track183.h) · [STM32 제어](../../stm32_uart_mvp/Core/Src/track183.inc) · [ESP32 화면](../../esp32_wifi_link/main/ui/track183.inc) · [PC 검사](test_track183.py)
 
+**입력 대기**　[PI 설정창 교체 안내](pi_panel.md) · [화면 예시](pi_panel.png). 궤도별 FF·Kp·Ki와 공통 적분 한계, 첫 보정 미리보기를 추가하는 안이다. PC 복사본 검사는 통과했다. 아래 설치판은 기존 공통 이득을 사용한다.
+
 **현재 설치판**　[목표 100~8,000 CPS](speed_target_8000.md) · [무선 기록](wireless.md) · [PC 모니터](../../../04_PC_Serial_Control/tools/monitor_wifi183.md) · [검증 69](../../../docs/verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md). `cc2eb395`의 두 보드 빌드·설치를 사용자가 완료했다. [설치 대조](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/speed_8000_idle/README.md)에서 화면과 BIN이 일치했고, 상태 226건 모두 좌우 PWM·CPS가 0이었다. 실물에서 확장된 목표에 따른 속도 응답은 아직 검증하지 않았다.
 
 **이전 무선판의 실측**　[USB 대조](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/wifi_idle/README.md)에서 전압·전류·자이로 각 260건과 온도 26건이 일치했다. [카펫 16회](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/rotation_series/README.md)는 고정 PWM 12회와 PI 4회다. 15% 고정에서 양방향 회전이 이어졌다. [첫 정지 표본 기한을 1초로 변경](stop_window.md)한 뒤 16회 모두 정지 증거를 확보했다.
