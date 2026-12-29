@@ -49,6 +49,30 @@ class DriveSessionTests(unittest.TestCase):
                     self.assertFalse(drive.set_cps(at+1, session, seq+2, at+1, *direct))
                     self.assertEqual(drive.poll(at+1), ZERO)
 
+    def test_cancel100_delay_at_previous_target_deadline(self):
+        # Replay sample 113, then delay sample 115 without changing its source time.
+        rows = read(LOG / "2026-12-18_sensor_link_103/targets.csv")
+        first, following = [r for r in rows if r["case"] == "cancel100"
+                            and r["sample"] in ("113", "115")]
+
+        def target(row):
+            return tuple(int(row[key]) for key in ("sample", "stamp", "goal_L", "goal_R"))
+
+        for delay, accepted in ((0, True), (17, True), (18, False)):
+            with self.subTest(delay_ms=delay):
+                drive = receiver()
+                session = drive.grant(int(first["stamp"]), "ros")
+                self.assertTrue(drive.set_cps(int(first["ms"]), session, *target(first)))
+                self.assertEqual(drive.deadline, 5750)
+                received = int(following["ms"]) + delay
+                self.assertEqual(drive.set_cps(received, session, *target(following)), accepted)
+                if accepted:
+                    self.assertEqual(drive.target, (500, 495))
+                    self.assertEqual(drive.deadline, 5850)
+                else:
+                    self.assertEqual((drive.target, drive.closed), (ZERO, "expired"))
+                    self.assertFalse(drive.set_cps(5751, session, 116, 5751, 500, 495))
+
     def test_zero_is_resumable_and_cancel_is_terminal(self):
         drive = receiver()
         session = drive.grant(0, "ros")
