@@ -1,6 +1,12 @@
 # Current Session Context
 
-## 12/29 마감 · TRK183 설치 후 정지 확인
+## 12/29 오후 · TRK183 PI 설정창 설치
+
+[변경 안내](../../03_Firmware/tests/track_183/pi_panel.md) · [설치 후 대조](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/pi_panel_idle/README.md) · [기존 카펫 13번 분석](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/rotation_series/pi_handoff.md). 사용자 입력 소스 `bbd2afe4`, PC 판독기 `f3f8e33e`다. 양쪽 빌드·플래시 완료 보고 후 PC 검사 189건 통과, ESP32 화면과 BIN 일치, 무선 199건 모두 MATCH·ESTOP_ACTIVE·양쪽 저전압·좌우 0을 확인했다. 기록기는 종료했다.
+
+다음은 축별 FF·Kp·Ki를 담은 W 설정과 실제 기동 직후 첫 보정 출력, 양쪽 속도와 종료 사유를 같은 회차에서 대조하는 것이다. 고정 FF 15%의 첫 출력은 13번 표본을 적용한 PC 계산까지 확인했다. 실물 응답과 현재 전원 배선은 미확인이다.
+
+## 12/29 새벽 마감 · 이전 TRK183 설치 후 정지 확인
 
 - **구동 가능한 TRK183** · [새 목표 형식](../../03_Firmware/tests/track_183/speed_target_8000.md) `cc2eb395`. 두 보드 빌드·Run·Flash는 사용자 완료 보고. [PC 대조](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/speed_8000_idle/README.md)에서 ESP32 화면 28,290바이트가 BIN과 일치했다. 226건 모두 MATCH·ESTOP_ACTIVE·좌우 PWM 및 CPS 0, 마지막 35건 양쪽 저전압이다. 실제 소등·LiPo 분리와 JP5·보드 전원 플러그의 현재 상태는 미확인이다. 아래 E5V 구성은 특정 회차의 이력이다.
 - [검증 69](../verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md) · 이전 무선판의 카펫 고정 PWM 12회와 PI 4회. 15% 고정에서 양방향 회전이 이어졌다. 14% 좌회전은 오른쪽 +14%가 남은 채 누계가 4.2초 유지됐다. 기동 직후와 출력 종료를 구분한다.

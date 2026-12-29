@@ -1,5 +1,7 @@
 # TRK183 무선 모니터와 기록기
 
+**12/29 · [궤도별 PI 설정](../../03_Firmware/tests/track_183/pi_panel.md)**　`W`의 목표도 10 CPS 단위다. `axis_kp`·`axis_ki`는 화면 값의 1,000배다. `ff_pm`은 축별 기본 출력, `i_bounds_pm`은 공통 감소폭과 증가폭으로 0.1%p 단위다. 자동은 `null`, 고정 0은 숫자 0으로 구분한다.
+
 **12/29 · [목표 형식](../../03_Firmware/tests/track_183/speed_target_8000.md)**　`V`의 세 자리 속도 목표를 10배해 CPS로 복원한다. 기존 `T`의 속도는 실제 CPS, PWM은 ‰ 단위다. [카펫 16회](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/rotation_series/README.md)에서 화면의 `new_offer`만으로 차단 사유를 알 수 없었다. 시험별 JSON의 `stm_result.gd_reason`이 없으면 미확정으로 남긴다.
 
 [실행 파일](monitor_wifi183.py) · [판독기](wifi183.py) · [USB와 공유하는 화면](monitor_c46.html) · [모의 검사](../tests/test_monitor_wifi183.py)
