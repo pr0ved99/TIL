@@ -57,15 +57,22 @@ static int trk_base_milli(unsigned goal)
 static int trk_regulate(unsigned i, int cps, unsigned dt)
 {
     const track183_plan_t *p=&trk.plan;
+    const bool custom=p->text[0]=='W';
     const int64_t err=(int64_t)p->goal[i]-cps;
-    const int ff=trk_base_milli(p->goal[i]);
+    const int ff=custom && p->ff_pm[i]!=TRK_AUTO
+        ? (int)p->ff_pm[i]*1000 : trk_base_milli(p->goal[i]);
+    const unsigned kp=custom ? p->axis_kp[i] : p->kp;
+    const unsigned ki=custom ? p->axis_ki[i] : p->ki;
     const int64_t cap=(int64_t)p->cap[i]*1000000;
-    const int64_t base=(ff+p->kp*err)*1000;
+    const int64_t base=(ff+kp*err)*1000;
     if (p->mode=='I') {
-        int64_t sum=trk.integral[i]+p->ki*err*dt;
-        const int high=p->goal[i]==400 ? 12000000 : 10000000;
+        int64_t sum=trk.integral[i]+ki*err*dt;
+        const bool limits=custom && p->i_minus_pm!=TRK_AUTO;
+        const int high=limits ? (int)p->i_plus_pm*1000000 :
+            (p->goal[i]==400 ? 12000000 : 10000000);
+        const int low=limits ? -(int)p->i_minus_pm*1000000 : -10000000;
         if (sum>high) sum=high;
-        if (sum< -10000000) sum= -10000000;
+        if (sum<low) sum=low;
         if (!((err>0 && base+sum>=cap) || (err<0 && base+sum<500000)))
             trk.integral[i]=(int)sum;
     }
