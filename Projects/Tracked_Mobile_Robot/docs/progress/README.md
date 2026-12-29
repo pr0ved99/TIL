@@ -1,5 +1,7 @@
 # 진행 기록
 
+**12/30 · [범용 주행 인터페이스 2-2](2026-12-30_progress.md)**　세션과 목표 순번 저장본으로 PC에서 337쌍을 재생했다. 다음은 목표 유효시간과 통신 두절 판정이다.
+
 **12/29 · [검증 69](../verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　[29일 실적](2026-12-29_progress.md) · [카펫 16회](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/rotation_series/README.md) · [목표 확장 후 설치 대조](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/speed_8000_idle/README.md). 28일 GND179~AIR182에서 29일 TRK183으로 이어졌다.
 
 **12/28 · [지면 우회전 179](../../03_Firmware/tests/ground_pi_179/README.md#check)**　[7건 분석](../../assets/logs/sensor_design/2026-12-28_sensor_link_179/README.md)과 두 보드의 PC 모의 검사 494건을 마쳤다. [당일 진행 기록](2026-12-28_progress.md)에서 사용자 빌드·설치·실측 상태를 확인한다.

@@ -4,7 +4,9 @@
 
 [4단계 계획과 근거](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md) · `2a3f412e`. 사용자 결정에 따라 브라우저와 ROS 2가 공통 좌우 목표를 사용한다. 도착·취소 기록에서 환산한 337쌍이 기존 직접 입력 기준값과 일치했다. 속도 0은 세션 유지, 취소·만료는 세션 종료로 구분했다. 신규 6건 포함 PC 검사 53건 통과. 기존 재생용 500 CPS와 150 ms를 사용했다. 펌웨어 변경·실물 전송은 없었다.
 
-[좌우 목표](../../03_Firmware/shared/drive_speed_target.h)와 [시작 설정](../../03_Firmware/shared/drive_start_config.h) 저장본은 PC 검사에 통과했다. `BEGIN`에서 모드를 정하고 `SET`에서 좌우 목표를 갱신한다. 유효한 목표 중 최신값을 선택하고 전송 순서 검사는 유지하기로 했다. [세션과 순번 입력 안내](../../03_Firmware/tests/common_drive/target_order.md)의 코드만 PC 검사에 통과했다. 사용자가 `03_Firmware/shared/drive_session.h`를 입력하면 저장본을 읽고 프로젝트 루트에서 `python3 -B 03_Firmware/tests/common_drive/check_target_order.py`를 실행한다. 이후 유효시간을 함께 정한다. 3단계에서 기존 PI와 브라우저를 연결하고 4단계에서 같은 설치판으로 제어권 전환과 정지를 확인한다.
+[좌우 목표](../../03_Firmware/shared/drive_speed_target.h)와 [시작 설정](../../03_Firmware/shared/drive_start_config.h) 저장본은 PC 검사에 통과했다. `BEGIN`에서 모드를 정하고 `SET`에서 좌우 목표를 갱신한다. [세션과 순번 저장본](../../03_Firmware/shared/drive_session.h)은 같은 세션에서 더 큰 목표 순번만 허용한다. [12월 30일 PC 검사](../progress/2026-12-30_progress.md)에서 337쌍을 재생하고 기존 UART 전송 순서 검사가 유지됨을 확인했다. 두 보드에는 아직 연결하지 않았다.
+
+다음은 2-2의 목표 유효시간과 통신 두절 판정을 사용자와 논의한다. 3단계에서 기존 PI와 브라우저를 연결하고 4단계에서 같은 설치판으로 제어권 전환과 정지를 확인한다.
 
 ## ROS 2 · Nav2 명령과 TRK183 정지 경로 대조
 
