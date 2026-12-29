@@ -1,10 +1,10 @@
 # Current Session Context
 
-## 범용 주행 인터페이스 · 2-2 시작 설정 자료형
+## 범용 주행 인터페이스 · 2-2 세션과 순번 논의
 
 [4단계 계획과 근거](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md) · `2a3f412e`. 사용자 결정에 따라 브라우저와 ROS 2가 공통 좌우 목표를 사용한다. 도착·취소 기록에서 환산한 337쌍이 기존 직접 입력 기준값과 일치했다. 속도 0은 세션 유지, 취소·만료는 세션 종료로 구분했다. 신규 6건 포함 PC 검사 53건 통과. 기존 재생용 500 CPS와 150 ms를 사용했다. 펌웨어 변경·실물 전송은 없었다.
 
-[2-1 저장본](../../03_Firmware/shared/drive_speed_target.h) · 사용자가 입력한 좌우 `int16_t` 목표 자료형을 PC에서 확인했다. 1 CPS 단위, 기준 337쌍과 추가 49쌍 모두 보존됐다. [2-2 시작 설정](../../03_Firmware/tests/common_drive/start_config.md)은 `BEGIN`에서 모드를 정하고 `SET`에서 좌우 목표를 갱신한다. 안내서의 자료형만 PC에서 검사했다. 사용자가 `03_Firmware/shared/drive_start_config.h`를 입력하면 저장본을 확인하고 세션과 순번·유효시간을 함께 설계한다. 3단계에서 기존 PI와 브라우저를 연결하고 4단계에서 같은 설치판으로 제어권 전환과 정지를 확인한다.
+[2-1 저장본](../../03_Firmware/shared/drive_speed_target.h) · 사용자가 입력한 좌우 `int16_t` 목표 자료형을 PC에서 확인했다. 1 CPS 단위, 기준 337쌍과 추가 49쌍 모두 보존됐다. [2-2 시작 설정 저장본](../../03_Firmware/shared/drive_start_config.h)도 PC 검사에 통과했다. `BEGIN`에서 모드를 정하고 `SET`에서 좌우 목표를 갱신하기로 했다. 다음은 [세션과 순번 예시](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md#세션과-순번-검토-예시)를 보고 목표 순번과 전송 순번을 어떻게 다룰지 함께 정하는 것이다. 합의한 펌웨어만 사용자가 입력한다. 3단계에서 기존 PI와 브라우저를 연결하고 4단계에서 같은 설치판으로 제어권 전환과 정지를 확인한다.
 
 ## ROS 2 · Nav2 명령과 TRK183 정지 경로 대조
 
