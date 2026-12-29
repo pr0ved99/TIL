@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>궤도 이동과 차체 회전 비교</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f8;color:#172e46;font:15px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+main{margin:34px auto;padding:0 20px;max-width:1100px}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,32px);letter-spacing:-.04em}h2{font-size:18px}
+small,.label{font-size:13px;color:#53697c}small{font-weight:650;letter-spacing:.04em}
+header,.row,.picker{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{margin-bottom:20px}
+select,button{font:inherit;border:1px solid #c8d2dd;background:white;border-radius:8px;padding:8px 12px;color:inherit;max-width:100%}
+button{cursor:pointer;font-weight:650}button:hover{background:#e8f5f3}
+.panel{border:1px solid #d8e2eb;border-radius:14px;background:white;padding:20px 24px;margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stats div{padding-left:14px;border-left:2px solid #dce5ee}.stats div:nth-child(1){border-color:#00786e}.stats div:nth-child(2){border-color:#b44d19}
+b{font-size:clamp(19px,2.7vw,28px);display:block}.teal{color:#00786e}.orange{color:#b44d19}
+#caption{margin-top:16px;color:#354e65}
+svg{display:block;width:100%;font:13px system-ui,sans-serif}
+#notes{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+footer{padding:15px 2px;font-size:13px;color:#52687c}
+#values{margin-top:8px;font-size:14px}
+@media(max-width:720px){main{padding:0 10px;margin:18px auto}.stats{grid-template-columns:repeat(2,1fr);gap:16px}.panel{padding:14px 12px}.picker{width:100%;gap:5px}select{flex:1;min-width:0}select,button{font-size:14px}}
+</style>
+<main>
+<header><div><small>TRACKED MOBILE ROBOT　/　2026.12.29</small>
+<h1>궤도 이동과 차체 회전 비교</h1></div>
+<div class="picker"><button id="prev" aria-label="이전 기록">‹</button>
+<select id="run" aria-label="기록 선택"></select><button id="next" aria-label="다음 기록">›</button></div></header>
+<section class="panel" aria-live="polite">
+<div class="stats">
+<div><span class="label">엔코더 회전각</span><b class="teal" id="enc"></b></div>
+<div><span class="label">자이로 적분각</span><b class="orange" id="imu"></b></div>
+<div><span class="label">엔코더 − 자이로</span><b id="diff"></b></div>
+<div><span class="label">궤도 평균 순이동</span><b id="travel"></b></div></div>
+<p id="caption"></p></section>
+<section class="panel"><div class="row"><h2>시작 방향에서 돌아간 각도</h2>
+<div class="label"><strong class="teal">━ 엔코더</strong>　<strong class="orange">┅ 자이로</strong>　좌회전 + / 우회전 −</div></div>
+<svg id="plot" role="img" aria-label="두 센서의 시간에 따른 누적 회전각"></svg>
+<p class="label">가로축은 첫 0이 아닌 PWM이 보고된 시점부터의 경과 시간(초)이다. 두 센서의 표본 시각은 서로 다르다.</p></section>
+<section class="panel"><div class="row"><h2>정지 후까지 누적한 값</h2><span class="label" id="check"></span></div>
+<div id="values"></div><div id="notes" class="label"></div></section>
+<footer>저장 기록 전용 · 1카운트당 0.086513 mm, 궤도 중심 간격 233 mm. 엔코더 위치는 미끄러짐이 없다고 가정한 추정치다. 자이로는 구동 전 평균을 뺀 Z축 각속도를 적분했다. 회전 시험의 외부 각도와 실제 중심 이동량은 미측정이다.</footer>
+</main>
+<script>
+const runs=__RUNS__;
+const $=id=>document.getElementById(id), pick=$('run');
+const fmt=(v,d=2)=>v.toFixed(d).replace('-','−');
+const label=s=>{
+  if(s.video_forward_mm!==null)return s.run+' · 직진 / 영상 비교';
+  if(s.surface==='air')return '공중 · PWM 12% / 비교용';
+  if(s.run==='pi_fixed15_right')return '카펫 · 우회전 PI / 고정 FF 15%';
+  const name=s.run.startsWith('R')?s.run:'카펫';
+  return name+' · '+(s.directions==='FR'?'우회전 ':'좌회전 ')+(s.mode==='U'?'PWM '+s.pwm_pct+'%':'PI');
+};
+runs.forEach(({summary:s},i)=>pick.add(new Option(label(s),i)));
+function draw(){
+  const {summary:s,odom,imu}=runs[pick.selectedIndex], svg=$('plot');
+  const w=Math.max(svg.clientWidth,270), h=w>600?286:225;
+  const all=odom.concat(imu), angles=all.map(a=>a[1]);
+  const end=s.last_enc_ms-s.first_pwm_tel_ms;
+  const t0=Math.min(...all.map(a=>a[0])), t1=Math.max(end,...all.map(a=>a[0]));
+  const lo=Math.min(0,...angles,s.enc_deg), hi=Math.max(0,...angles,s.enc_deg), gap=(hi-lo||1)*.09;
+  const x=t=>56+(w-76)*(t-t0)/(t1-t0), y=v=>15+(h-48)*(hi+gap-v)/(hi-lo+2*gap);
+  const text=(a,b,v,anchor='end')=>'<text x="'+a+'" y="'+b+'" text-anchor="'+anchor+'" fill="#53697c">'+v+'</text>';
+  let html='';
+  for(let i=0;i<=4;i++){
+    const v=lo+(hi-lo)*i/4;
+    html+='<path d="M56 '+y(v)+'H'+(w-20)+'" stroke="#d7e2ec"/>'+text(49,y(v)+4,fmt(v,hi-lo<4?2:1)+'°');
+  }
+  const step=Math.ceil(t1/1000/(w>600?8:4)*2)/2;
+  for(let t=0;t<=t1;t+=step*1000)html+=text(x(t),h-9,t/1000,'middle');
+  html+='<path d="M'+x(0)+' 14V'+(h-32)+'" stroke="#99aaba" stroke-dasharray="3 4"/>';
+  for(const [arr,color,dash] of [[odom,'#00786e',''],[imu,'#b44d19','7 4']]){
+    if(arr.length)html+='<polyline fill="none" stroke-width="2.6" stroke="'+color+'" stroke-dasharray="'+dash+'" points="'+arr.map(([t,v])=>x(t)+','+y(v)).join(' ')+'"/>';
+    const [t,v]=arr.length?arr[arr.length-1]:[end,s.enc_deg];
+    html+='<circle cx="'+x(t)+'" cy="'+y(v)+'" r="4" fill="'+color+'"/>';
+  }
+  svg.setAttribute('viewBox','0 0 '+w+' '+h);
+  svg.innerHTML=html;
+}
+function show(){
+  const {summary:s}=runs[pick.selectedIndex];
+  $('enc').textContent=fmt(s.enc_deg)+'°'; $('imu').textContent=fmt(s.gyro_deg)+'°';
+  $('diff').textContent=fmt(s.enc_minus_gyro_deg)+'°'; $('travel').textContent=fmt(s.mean_track_mm)+' mm';
+  const video=s.video_forward_mm!==null;
+  let note='카펫에서 두 센서가 가리킨 방향은 같다. 각도 차이만으로 어느 쪽이 정확한지는 판단할 수 없다.';
+  if(video)note='영상 전진량 '+fmt(s.video_forward_mm)+' mm · 영상 방향 변화 '+fmt(s.video_deg)+'°. 기존 기록의 TEL 순번이 '+s.tel_breaks+'곳에서 건너뛰어 엔코더는 끝점만 표시했다.';
+  if(s.surface==='air')note='차체를 띄운 상태다. 궤도가 회전해도 자이로에서 차체의 방향 변화는 거의 없었다.';
+  if(s.run==='pi_fixed15_right')note='카펫에서 2초간 왼쪽은 전진하고 오른쪽은 후진했다. 두 수치는 우회전 각도의 추정값이다.';
+  if(s.run==='R04'||s.run==='wifi_carpet_12')note='화면 설정은 공중이었고 사용자가 확인한 실제 바닥은 카펫이었다.';
+  if(['R05','R15'].includes(s.run))note='오른쪽 궤도의 누계가 한동안 변하지 않았다. 차체 중심이 고정된 회전으로 보기 어렵다.';
+  $('caption').textContent=note;
+  $('values').textContent='왼쪽 '+s.left_ct+' ct ('+fmt(s.left_mm)+' mm)　 /　오른쪽 '+s.right_ct+' ct ('+fmt(s.right_mm)+' mm)';
+  $('check').textContent=s.wire_checked?'엔코더·자이로 Wi-Fi 원본 일치':'브라우저 기록';
+  $('notes').textContent=(video?'':'엔코더 추정 위치　전방 X '+fmt(s.x_mm)+' mm　좌측 Y '+fmt(s.y_mm)+' mm　 /　')+'표본 수　엔코더 '+s.enc_samples+'개 · 자이로 '+s.gyro_samples+'개';
+  draw();
+}
+function move(n){pick.selectedIndex=(pick.selectedIndex+n+runs.length)%runs.length;show()}
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);pick.onchange=show;
+window.addEventListener('resize',draw);show();
+</script></html>
