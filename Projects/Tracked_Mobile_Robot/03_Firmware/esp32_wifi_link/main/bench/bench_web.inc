@@ -387,6 +387,39 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
         if (more <= 0 || (size_t)more >= room) return -1;
         len += more - 1;
     }
+#if TMR_TRACK183_ENABLED
+    /* Attach an optional STM32 result only to the owner's terminal snapshot. */
+    if (report47 && d.base && proof.stm && len > 1 && (size_t)len < size &&
+        (!strcmp(phase, "LINK_OK") || !strcmp(phase, "LINK_ABORTED") ||
+         !strcmp(phase, "LINK_UNCONFIRMED"))) {
+        char key[48];
+        int n = snprintf(key, sizeof key, "R183,%" PRIu32 ",TRK183,base=%" PRIu32 ",",
+                        proof.stm, d.base);
+        if (n > 0 && (size_t)n < sizeof key) {
+            xSemaphoreTake(s_stm_lock, portMAX_DELAY);
+            const uint64_t head = history183_head;
+            for (unsigned i = 0; i < HISTORY183_CAP && i < head; ++i) {
+                const char *line = history183[(head - 1U - i) % HISTORY183_CAP].text;
+                if (strncmp(line, key, (size_t)n)) continue;
+                /* history183_diag checked the CRC. Keep proof47 even if full. */
+                const char tag[] = ",\"r183\":\"";
+                const size_t bytes = strlen(line);
+                if (bytes < 192 && size - (size_t)len > sizeof tag + bytes &&
+                    bytes == strspn(line, "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+                                          "abcdefghijklmnopqrstuvwxyz0123456789,=_-")) {
+                    /* Replace the closing brace. Net growth include the closing quote. */
+                    char *p = dst + len - 1;
+                    memcpy(p, tag, sizeof tag - 1U);
+                    memcpy(p + sizeof tag - 1U, line, bytes);
+                    memcpy(p + sizeof tag - 1U + bytes, "\"}", 3);
+                    len += (int)(sizeof tag + bytes);
+                }
+                break;
+            }
+            xSemaphoreGive(s_stm_lock);
+        }
+    }
+#endif
     return len>0 && (size_t)len<size ? len : -1;
 }
 
