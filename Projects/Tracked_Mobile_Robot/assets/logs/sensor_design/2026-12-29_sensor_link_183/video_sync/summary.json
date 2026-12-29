@@ -1,0 +1,130 @@
+[
+  {
+    "file": "IMG_0457.mov",
+    "trial": "trial-1398393472-1483628667-2131600825.json",
+    "reason": "apply_late",
+    "stm_on_ms": 113292,
+    "ticks_per_frame": 20,
+    "timescale_hz": 600,
+    "stm_off_ms": 113662,
+    "stm_duration_ms": 370,
+    "frame_ms": 33.33333,
+    "on_pair": [
+      179,
+      180
+    ],
+    "off_pair": [
+      191,
+      192
+    ],
+    "bright_frames": 12,
+    "indicator_ms": 400.0,
+    "difference_ms": 30.0,
+    "predicted_off_frames": [
+      190.1,
+      191.1
+    ],
+    "review_frames": [
+      190,
+      192
+    ],
+    "thresholds": {
+      "25": [
+        [
+          180,
+          192
+        ],
+        [
+          180,
+          192
+        ]
+      ],
+      "50": [
+        [
+          180,
+          192
+        ],
+        [
+          180,
+          192
+        ]
+      ],
+      "75": [
+        [
+          180,
+          192
+        ],
+        [
+          180,
+          192
+        ]
+      ]
+    },
+    "optical_latency_ms": null,
+    "stop_distance_mm": null
+  },
+  {
+    "file": "IMG_0458.MOV",
+    "trial": "trial-629678755-131625483-3772543110.json",
+    "reason": "time",
+    "stm_on_ms": 97836,
+    "ticks_per_frame": 20,
+    "timescale_hz": 600,
+    "stm_off_ms": 99836,
+    "stm_duration_ms": 2000,
+    "frame_ms": 33.33333,
+    "on_pair": [
+      98,
+      99
+    ],
+    "off_pair": [
+      158,
+      159
+    ],
+    "bright_frames": 60,
+    "indicator_ms": 2000.0,
+    "difference_ms": 0.0,
+    "predicted_off_frames": [
+      158.0,
+      159.0
+    ],
+    "review_frames": [
+      158,
+      159
+    ],
+    "thresholds": {
+      "25": [
+        [
+          99,
+          159
+        ],
+        [
+          99,
+          159
+        ]
+      ],
+      "50": [
+        [
+          99,
+          159
+        ],
+        [
+          99,
+          159
+        ]
+      ],
+      "75": [
+        [
+          99,
+          159
+        ],
+        [
+          99,
+          159
+        ]
+      ]
+    },
+    "optical_latency_ms": null,
+    "stop_distance_mm": null
+  }
+]
