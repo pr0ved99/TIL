@@ -1,0 +1,41 @@
+{
+  "revision": "9125390e6a3560925a83f55437547ee722a105b4",
+  "project_version": "9125390e-dirty",
+  "target": "esp32s3",
+  "local_defines": [
+    "TMR_TRACK183_ENABLED=1",
+    "TMR_AIR48_ENABLED=0"
+  ],
+  "03_Firmware/esp32_wifi_link/main/bench/bench_web.inc": {
+    "bytes": 22449,
+    "sha256": "2e959052e4c74f89ba8f5ddbb23f4464c59b91514dd315aec10651c1be26e6c8",
+    "modified_kst": "2026-12-29T19:45:51.538+09:00"
+  },
+  "03_Firmware/esp32_wifi_link/main/ui/track183.inc": {
+    "bytes": 29445,
+    "sha256": "e06e3f9633e45014bfcfdaa8aea7e3e6299ac570e95abefee2f1220a7f8062e8",
+    "modified_kst": "2026-12-29T19:43:38.140+09:00"
+  },
+  "page.html": {
+    "bytes": 45053,
+    "sha256": "2366857990b0eb02dd78bf7980afc4b4fee1accb7bd06095c9bdffe534f89da1",
+    "modified_kst": "2026-12-29T19:49:23.777+09:00"
+  },
+  "status.json": {
+    "bytes": 914,
+    "sha256": "4565ef13990b71cb47b29faffc1f74e2e1d67b5f1ff2c8c54c57bdbbde1046b0",
+    "modified_kst": "2026-12-29T19:49:41.568+09:00"
+  },
+  "esp32_wifi_link.bin": {
+    "bytes": 940960,
+    "sha256": "60f4f51812efc50eafecabc468976eeef04b8f0ec3ece4cae4dd3d3f8496f468",
+    "modified_kst": "2026-12-29T19:48:50.055+09:00",
+    "page_offset": 83184
+  },
+  "esp32_wifi_link.elf": {
+    "bytes": 9411684,
+    "sha256": "aeb02e2859072e391b6399187c600da91e60c8b68c98a531f811f1d9e21b451f",
+    "modified_kst": "2026-12-29T19:48:49.881+09:00",
+    "page_offset": 87280
+  }
+}

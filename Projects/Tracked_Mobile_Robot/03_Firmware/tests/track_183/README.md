@@ -2,9 +2,9 @@
 
 [화면 미리보기](preview.png) · [공통 계획](../../shared/track183.h) · [STM32 제어](../../stm32_uart_mvp/Core/Src/track183.inc) · [ESP32 화면](../../esp32_wifi_link/main/ui/track183.inc) · [PC 검사](test_track183.py)
 
-**소스 반영 · ESP32 빌드 대기**　[ESP32 종료 사유 표시 교체 코드](stop_result.md) · [PC 검사](test_stop_result.py). 같은 `new_offer`로 표시된 두 회차에서 STM32의 `apply_late`와 `time`을 구분하고 정지 확인 결과를 따로 저장한다. 사용자 저장본으로 PC 검사 265건을 통과했다.
+**현재 설치판**　[ESP32 종료 사유 표시](stop_result.md) · [설치 대조](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/stop_result_idle/README.md) · [PC 검사](test_stop_result.py). `9125390e`의 수신 화면과 빌드가 일치했다. PC에서 이전 두 회차의 `apply_late`와 `time`을 구분하고 정지 확인 결과를 따로 저장했다. 새 실물 구동에서의 종료 보고는 아직 확인하지 않았다.
 
-**현재 설치판**　[PI 설정창](pi_panel.md) · [화면 예시](pi_panel.png) · [설치 후 대조](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/pi_panel_idle/README.md). 사용자 입력 소스 `bbd2afe4`는 궤도별 FF·Kp·Ki와 공통 적분 한계, 첫 보정 미리보기를 지원한다. PC 검사 189건이 통과했고 실제 ESP32 화면이 BIN과 일치했다. 무선 상태 199건 모두 좌우 PWM·CPS 0이었다. [카펫 우회전 고정 FF 15%](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/pi_fixed15_right/README.md)에서 2초간 양축이 진행했고 마지막 약 1초 평균은 좌 477·우 456 CPS였다.
+**PI 설정창 설치 이력**　[PI 설정창](pi_panel.md) · [화면 예시](pi_panel.png) · [설치 후 대조](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/pi_panel_idle/README.md). 사용자 입력 소스 `bbd2afe4`는 궤도별 FF·Kp·Ki와 공통 적분 한계, 첫 보정 미리보기를 지원한다. PC 검사 189건이 통과했고 실제 ESP32 화면이 BIN과 일치했다. 무선 상태 199건 모두 좌우 PWM·CPS 0이었다. [카펫 우회전 고정 FF 15%](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/pi_fixed15_right/README.md)에서 2초간 양축이 진행했고 마지막 약 1초 평균은 좌 477·우 456 CPS였다.
 
 **이전 설치판**　[목표 100~8,000 CPS](speed_target_8000.md) · [무선 기록](wireless.md) · [PC 모니터](../../../04_PC_Serial_Control/tools/monitor_wifi183.md) · [검증 69](../../../docs/verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md). `cc2eb395`의 두 보드 빌드·설치를 사용자가 완료했다. [설치 대조](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/speed_8000_idle/README.md)에서 화면과 BIN이 일치했고, 상태 226건 모두 좌우 PWM·CPS가 0이었다. 실물에서 확장된 목표에 따른 속도 응답은 아직 검증하지 않았다.
 
