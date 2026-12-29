@@ -267,3 +267,51 @@ def test_pi_browser_run_and_release(bridge, boards, tmp_path):
         assert js("record.stopConfirmed && record.stopInput==='keyup'")
         assert js("record.initial.pi.ff")==[150,150]
         assert js("record.settings.tuning.ki")==[200,200]
+
+
+def test_carpet_apply_late_values(calc):
+    # Same speed windows as the interrupted turn. Only the first pair reached PWM.
+    windows = [(490, 430, 100), (350, 370, 100)]
+    for cap in (180, 480):
+        v = wire(cap=(cap, cap), seconds=2)
+        assert [p[:2] for p in calc(v, *windows)] == [(151, 158), (168, 167)]
+
+
+@pytest.mark.parametrize("busy_ms", [19, 20])
+def test_keep_crossing_pi_window(boards, busy_ms):
+    """A possible timing collision, not a reconstruction of hardware IRQ times."""
+    stm, esp = boards
+    held = []
+    suffix = None
+
+    def overlap(t, op):
+        nonlocal suffix
+        rows = []
+        if t == 1195 and op.startswith("W"):
+            # First bytes of the real frame precede the second PI correction.
+            op, suffix = "[" + op[:55], "]" + op[55:]
+        if t == 1220 and held:
+            rows.extend(held)
+            held.clear()
+            rows.extend(stm(1200 + busy_ms, "~"))
+        reply = stm(t, op)
+        for line in reply:
+            if t == 1200 and line.startswith("TEL,"):
+                held.append(line)
+            else:
+                rows.append(line)
+        if t == 1205 and suffix:
+            rows.extend(stm(t, suffix))
+            suffix = None
+        overlap.status = stm.status
+        return rows
+
+    overlap.status = stm.status
+    result, pwm, _, end = run((overlap, esp), wire(cap=(480, 480), seconds=2),
+                               stop=3050, motion=(2, 2))
+    assert result["reason"] == "new_offer"
+    if busy_ms == 20:
+        assert "off=1220," in end and "reason=apply_late,changes=1," in end
+        assert pwm[-1][0] == 1215
+    else:
+        assert "reason=time," in end and pwm[-1][0] > 2700

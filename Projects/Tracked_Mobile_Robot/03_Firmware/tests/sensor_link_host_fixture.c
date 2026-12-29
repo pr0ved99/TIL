@@ -131,7 +131,7 @@ HAL_StatusTypeDef HAL_UART_Transmit_IT(UART_HandleTypeDef *u, const uint8_t *p, 
     } else {
         assert(u == &huart1 && strlen(uart) + n < sizeof uart);
         strncat(uart, (const char *)p, n);
-        if (CASE("uart_busy")) {
+        if (CASE("uart_busy") || (CASE("hold_tel") && n >= 4 && !memcmp(p, "TEL,", 4))) {
             u->busy = 1;
         } else {
             HAL_UART_TxCpltCallback(u);

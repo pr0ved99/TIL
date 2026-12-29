@@ -51,6 +51,23 @@ int main(void)
         if (*op == 'w') inject = 1;
         if (*op == 'b') stream.CR = 0;
         if (*op == 'c') feed("KEEP,GD");
+#if TMR_TRACK183_ENABLED
+        /* Split a real KEEP across a telemetry tick. The host explicitly
+         * completes this one TEL transmission after delivering the suffix. */
+        if (*op == '[') {
+            scenario = "hold_tel";
+            op[strcspn(op, "\n")] = 0;
+            feed(op + 1);
+        } else if (*op == ']') {
+            assert(huart1.busy && s_line_len && g179.pending);
+            feed(op + 1);
+        } else if (*op == '~') {
+            assert(huart1.busy && dry44.pending && g179.pending && !s_line_len);
+            scenario = "gd2";
+            huart1.busy = 0;
+            HAL_UART_TxCpltCallback(&huart1);
+        }
+#endif
         if (*op == '#' && !stops) {
             uart_mvp_note_boot(11U);
             complete(ms/100U % 2U == 0, 215000, 150800, 215000);
