@@ -6,7 +6,7 @@
 
 [좌우 목표](../../03_Firmware/shared/drive_speed_target.h)와 [시작 설정](../../03_Firmware/shared/drive_start_config.h) 저장본은 PC 검사에 통과했다. `BEGIN`에서 모드를 정하고 `SET`에서 좌우 목표를 갱신한다. [세션과 순번 저장본](../../03_Firmware/shared/drive_session.h)은 같은 세션에서 더 큰 목표 순번만 허용한다. [12월 30일 PC 검사](../progress/2026-12-30_progress.md)에서 337쌍을 재생하고 기존 UART 전송 순서 검사가 유지됨을 확인했다. 두 보드에는 아직 연결하지 않았다.
 
-목표 200 ms와 기존 UART 300 ms를 따로 검사한다. [입력 안내](../../03_Firmware/tests/common_drive/target_time.md)의 코드로 PC에서 337쌍과 만료 경계를 확인했다. 사용자 요청으로 `drive_target_time.h` 저장본 검사는 생략했다. 전송 지연 상한과 실제 전송 형식은 미확정이다.
+목표 200 ms와 기존 UART 300 ms를 따로 검사한다. [저장한 시간 판정 함수](../../03_Firmware/shared/drive_target_time.h)는 [PC 재생 검사](../../03_Firmware/tests/common_drive/check_target_time.py)에서 337쌍의 목표와 남은 시간이 일치했다. 취소 기록의 목표 115번은 추가 지연 67 ms에 수락했고 68 ms에 이전 세션이 만료됐다. 실제 전송 지연 상한은 미확인이다.
 
 [2-3 입력 안내](../../03_Firmware/tests/common_drive/feedback.md)에서 종료 사유·접수와 적용 순번·출력 차단과 정지 보고를 정의했다. [PC 검사](../../03_Firmware/tests/common_drive/feedback_host.c)는 안내서 코드로 통과했다. 사용자 요청으로 `drive_feedback.h` 저장본 검사도 생략했다.
 
