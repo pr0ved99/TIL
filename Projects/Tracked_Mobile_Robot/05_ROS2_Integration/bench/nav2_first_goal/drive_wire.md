@@ -1,6 +1,6 @@
 # 범용 주행 2단계 · ESP32와 STM32의 UART 형식 제안
 
-**12월 30일 · [BEGIN 입력 안내](../../../03_Firmware/tests/common_drive/begin.md#새-헤더-전체) · [SET 입력 안내](../../../03_Firmware/tests/common_drive/set.md#새-헤더-전체) · [END 입력 안내](../../../03_Firmware/tests/common_drive/end.md#새-헤더-전체)**　공통 PI 경로에 `DV1`이라는 식별자를 붙이고 기존 TRK183의 수동 PWM·P에는 `TX1`을 유지하는 안이다. 현재 설치판은 이 형식을 처리하지 않는다.
+**12월 30일 · [BEGIN 입력 안내](../../../03_Firmware/tests/common_drive/begin.md#새-헤더-전체) · [SET 입력 안내](../../../03_Firmware/tests/common_drive/set.md#새-헤더-전체) · [END 입력 안내](../../../03_Firmware/tests/common_drive/end.md#새-헤더-전체) · [FEEDBACK 입력 안내](../../../03_Firmware/tests/common_drive/feedback_wire.md#새-헤더-전체)**　공통 PI 경로에 `DV1`이라는 식별자를 붙이고 기존 TRK183의 수동 PWM·P에는 `TX1`을 유지하는 안이다. 현재 설치판은 이 형식을 처리하지 않는다.
 
 ## 한 쌍이 지나가는 과정
 
@@ -70,10 +70,12 @@ ESP32가 직전 접수 회신을 받은 뒤 다음 목표를 보낼 때까지 �
 
 ## PC에서 확인한 범위
 
-프로젝트 루트에서 `python3 05_ROS2_Integration/bench/nav2_first_goal/drive_wire.py`를 실행한다. [계산 코드](drive_wire.py)는 저장된 337쌍을 두 주체별로 SET으로 만들고 다시 읽어 목표·순번·남은 시간 등을 대조했다. 각 337쌍과 경계 예시 5쌍이 일치했고 잘못된 줄 11개를 거부했다. 회신 번호와 경과 하한은 모의 값이다. BEGIN·END·FEEDBACK은 길이와 예시 CRC만 계산했다.
+프로젝트 루트에서 `python3 05_ROS2_Integration/bench/nav2_first_goal/drive_wire.py`를 실행한다. [계산 코드](drive_wire.py)는 저장된 337쌍을 두 주체별로 SET으로 만들고 다시 읽어 목표·순번·남은 시간 등을 대조했다. 각 337쌍과 경계 예시 5쌍이 일치했고 잘못된 줄 11개를 거부했다. 회신 번호와 경과 하한은 모의 값이다. 이 계산 코드에서 BEGIN·END·FEEDBACK은 길이와 예시 CRC만 계산한다. 아래 C 검사는 각 형식을 따로 대조한다.
 
 **BEGIN 저장본 확인**　[PC 검사](../../../03_Firmware/tests/common_drive/check_begin.py)에서 [저장한 C 함수](../../../03_Firmware/shared/drive_begin.h#L49-L85)가 만든 BEGIN 3건이 Python 기준값과 CRC까지 일치했다. 첫 전송 번호에 `base`를 쓰고 양쪽 PI 설정을 모두 지정한다. 실제 번호 예약·준비 절차, 상위 전송의 지연 상한, 보드별 시계 오차와 정지 회신 시점은 아직 검증하지 않았다.
 
 **SET 저장본 확인**　[PC 검사](../../../03_Firmware/tests/common_drive/check_set.py)에서 [저장한 C 함수](../../../03_Firmware/shared/drive_set.h#L21-L58)로 두 주체별 목표 337쌍과 별도 7건을 변환했다. 89바이트씩 681줄이 Python 기준값과 일치했다. 순번과 시간을 입력받아 문자열을 만드는 범위다. 실제 회신 대조와 전달 시간 계산은 송수신부에서 연결할 예정이다.
 
 **END 저장본 확인**　[종료 요청 함수](../../../03_Firmware/shared/drive_end.h#L13-L50)를 [PC 검사기](../../../03_Firmware/tests/common_drive/check_end.py)로 확인했다. 두 주체와 네 가지 종료 사유, 첫 SET 전 취소, 마지막 일반 번호를 포함한 10줄이 CRC까지 일치했다. END는 58~63바이트다. 번호를 발급하고 실제 종료를 처리하는 기능은 아직 연결하지 않았다.
+
+**FEEDBACK 안내서 검사**　[회신 생성 코드](../../../03_Firmware/tests/common_drive/feedback_wire.md#새-헤더-전체)를 [PC 검사기](../../../03_Firmware/tests/common_drive/check_feedback_wire.py)로 추출했다. 브라우저와 ROS 2 각각 접수 337건·적용 272건, 취소 대조의 모의 회신 각 2건과 별도 예시 15건을 합쳐 1,237줄을 비교했다. [세션 종료 요청](../../../03_Firmware/shared/drive_end.h#L25-L50)의 CRC `10E7`은 두 회신에서 유지됐고 각 회신의 CRC는 `B62D`, `9121`이었다. 실제 보드 수신과 정지 표본은 미확인이다.
