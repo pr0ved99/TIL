@@ -1,0 +1,444 @@
+{
+  "esp_boot": 629678755,
+  "stm_boot": 131625483,
+  "base": 3772543110,
+  "events": [
+    {
+      "stream_id": 2944,
+      "esp_rx_ms": 73916,
+      "pc_time": "2026-12-29T18:26:10.608+09:00",
+      "esp_phase": 1,
+      "proof_stage": 0,
+      "esp_reason": "-",
+      "stop_seq": 0,
+      "ack_ms": 0,
+      "first_ms": 0,
+      "second_ms": 0,
+      "requested": {
+        "surface": "G",
+        "mode": "I",
+        "directions": "FR",
+        "boost_ms": 250,
+        "seconds": 2,
+        "wire": "WGIFR9RX2MCZ89RX2MCZ8F_F_3w20500505551",
+        "targets": [
+          500,
+          500
+        ],
+        "launch_pm": [
+          150,
+          150
+        ],
+        "cap_pm": [
+          900,
+          900
+        ],
+        "ff_pm": [
+          150,
+          150
+        ],
+        "axis_kp": [
+          100,
+          100
+        ],
+        "axis_ki": [
+          200,
+          200
+        ],
+        "i_bounds_pm": null
+      }
+    },
+    {
+      "stream_id": 2946,
+      "esp_rx_ms": 73945,
+      "pc_time": "2026-12-29T18:26:10.608+09:00",
+      "esp_phase": 2,
+      "proof_stage": 0,
+      "esp_reason": "-",
+      "stop_seq": 0,
+      "ack_ms": 0,
+      "first_ms": 0,
+      "second_ms": 0,
+      "requested": {
+        "surface": "G",
+        "mode": "I",
+        "directions": "FR",
+        "boost_ms": 250,
+        "seconds": 2,
+        "wire": "WGIFR9RX2MCZ89RX2MCZ8F_F_3w20500505551",
+        "targets": [
+          500,
+          500
+        ],
+        "launch_pm": [
+          150,
+          150
+        ],
+        "cap_pm": [
+          900,
+          900
+        ],
+        "ff_pm": [
+          150,
+          150
+        ],
+        "axis_kp": [
+          100,
+          100
+        ],
+        "axis_ki": [
+          200,
+          200
+        ],
+        "i_bounds_pm": null
+      }
+    },
+    {
+      "stream_id": 2949,
+      "esp_rx_ms": 73966,
+      "pc_time": "2026-12-29T18:26:10.748+09:00",
+      "esp_phase": 3,
+      "proof_stage": 0,
+      "esp_reason": "-",
+      "stop_seq": 0,
+      "ack_ms": 0,
+      "first_ms": 0,
+      "second_ms": 0,
+      "requested": {
+        "surface": "G",
+        "mode": "I",
+        "directions": "FR",
+        "boost_ms": 250,
+        "seconds": 2,
+        "wire": "WGIFR9RX2MCZ89RX2MCZ8F_F_3w20500505551",
+        "targets": [
+          500,
+          500
+        ],
+        "launch_pm": [
+          150,
+          150
+        ],
+        "cap_pm": [
+          900,
+          900
+        ],
+        "ff_pm": [
+          150,
+          150
+        ],
+        "axis_kp": [
+          100,
+          100
+        ],
+        "axis_ki": [
+          200,
+          200
+        ],
+        "i_bounds_pm": null
+      }
+    },
+    {
+      "stream_id": 2951,
+      "esp_rx_ms": 73997,
+      "pc_time": "2026-12-29T18:26:10.748+09:00",
+      "esp_phase": 4,
+      "proof_stage": 0,
+      "esp_reason": "-",
+      "stop_seq": 0,
+      "ack_ms": 0,
+      "first_ms": 0,
+      "second_ms": 0,
+      "requested": {
+        "surface": "G",
+        "mode": "I",
+        "directions": "FR",
+        "boost_ms": 250,
+        "seconds": 2,
+        "wire": "WGIFR9RX2MCZ89RX2MCZ8F_F_3w20500505551",
+        "targets": [
+          500,
+          500
+        ],
+        "launch_pm": [
+          150,
+          150
+        ],
+        "cap_pm": [
+          900,
+          900
+        ],
+        "ff_pm": [
+          150,
+          150
+        ],
+        "axis_kp": [
+          100,
+          100
+        ],
+        "axis_ki": [
+          200,
+          200
+        ],
+        "i_bounds_pm": null
+      }
+    },
+    {
+      "stream_id": 2953,
+      "esp_rx_ms": 74046,
+      "pc_time": "2026-12-29T18:26:10.748+09:00",
+      "esp_phase": 5,
+      "proof_stage": 0,
+      "esp_reason": "-",
+      "stop_seq": 0,
+      "ack_ms": 0,
+      "first_ms": 0,
+      "second_ms": 0,
+      "requested": {
+        "surface": "G",
+        "mode": "I",
+        "directions": "FR",
+        "boost_ms": 250,
+        "seconds": 2,
+        "wire": "WGIFR9RX2MCZ89RX2MCZ8F_F_3w20500505551",
+        "targets": [
+          500,
+          500
+        ],
+        "launch_pm": [
+          150,
+          150
+        ],
+        "cap_pm": [
+          900,
+          900
+        ],
+        "ff_pm": [
+          150,
+          150
+        ],
+        "axis_kp": [
+          100,
+          100
+        ],
+        "axis_ki": [
+          200,
+          200
+        ],
+        "i_bounds_pm": null
+      }
+    },
+    {
+      "stream_id": 3052,
+      "esp_rx_ms": 76455,
+      "pc_time": "2026-12-29T18:26:13.159+09:00",
+      "esp_phase": 8,
+      "proof_stage": 1,
+      "esp_reason": "new_offer",
+      "stop_seq": 3772547205,
+      "ack_ms": 0,
+      "first_ms": 0,
+      "second_ms": 0,
+      "requested": {
+        "surface": "G",
+        "mode": "I",
+        "directions": "FR",
+        "boost_ms": 250,
+        "seconds": 2,
+        "wire": "WGIFR9RX2MCZ89RX2MCZ8F_F_3w20500505551",
+        "targets": [
+          500,
+          500
+        ],
+        "launch_pm": [
+          150,
+          150
+        ],
+        "cap_pm": [
+          900,
+          900
+        ],
+        "ff_pm": [
+          150,
+          150
+        ],
+        "axis_kp": [
+          100,
+          100
+        ],
+        "axis_ki": [
+          200,
+          200
+        ],
+        "i_bounds_pm": null
+      }
+    },
+    {
+      "stream_id": 3053,
+      "esp_rx_ms": 76467,
+      "pc_time": "2026-12-29T18:26:13.159+09:00",
+      "gd_base": 3772543110,
+      "gd_phase": 5,
+      "gd_on": 97836,
+      "gd_off": 99836,
+      "gd_end": 99836,
+      "gd_reason": "time",
+      "gd_updates": 18,
+      "gd_last_l_pm": 159,
+      "gd_last_r_pm": -164,
+      "gd_last_l_count": 925,
+      "gd_last_r_count": -919,
+      "gd_outcome": "track183"
+    },
+    {
+      "stream_id": 3054,
+      "esp_rx_ms": 76468,
+      "pc_time": "2026-12-29T18:26:13.159+09:00",
+      "esp_phase": 9,
+      "proof_stage": 2,
+      "esp_reason": "new_offer",
+      "stop_seq": 3772547205,
+      "ack_ms": 99889,
+      "first_ms": 0,
+      "second_ms": 0,
+      "requested": {
+        "surface": "G",
+        "mode": "I",
+        "directions": "FR",
+        "boost_ms": 250,
+        "seconds": 2,
+        "wire": "WGIFR9RX2MCZ89RX2MCZ8F_F_3w20500505551",
+        "targets": [
+          500,
+          500
+        ],
+        "launch_pm": [
+          150,
+          150
+        ],
+        "cap_pm": [
+          900,
+          900
+        ],
+        "ff_pm": [
+          150,
+          150
+        ],
+        "axis_kp": [
+          100,
+          100
+        ],
+        "axis_ki": [
+          200,
+          200
+        ],
+        "i_bounds_pm": null
+      }
+    },
+    {
+      "stream_id": 3072,
+      "esp_rx_ms": 76934,
+      "pc_time": "2026-12-29T18:26:13.608+09:00",
+      "esp_phase": 11,
+      "proof_stage": 3,
+      "esp_reason": "new_offer",
+      "stop_seq": 3772547205,
+      "ack_ms": 99889,
+      "first_ms": 100234,
+      "second_ms": 100334,
+      "requested": {
+        "surface": "G",
+        "mode": "I",
+        "directions": "FR",
+        "boost_ms": 250,
+        "seconds": 2,
+        "wire": "WGIFR9RX2MCZ89RX2MCZ8F_F_3w20500505551",
+        "targets": [
+          500,
+          500
+        ],
+        "launch_pm": [
+          150,
+          150
+        ],
+        "cap_pm": [
+          900,
+          900
+        ],
+        "ff_pm": [
+          150,
+          150
+        ],
+        "axis_kp": [
+          100,
+          100
+        ],
+        "axis_ki": [
+          200,
+          200
+        ],
+        "i_bounds_pm": null
+      }
+    }
+  ],
+  "wifi_missing_total": 61671,
+  "invalid_total": 2,
+  "wifi_before_start": 61346,
+  "wifi_gap": 325,
+  "esp_result": {
+    "esp_phase": 11,
+    "proof_stage": 3,
+    "esp_reason": "new_offer",
+    "stop_seq": 3772547205,
+    "ack_ms": 99889,
+    "first_ms": 100234,
+    "second_ms": 100334,
+    "requested": {
+      "surface": "G",
+      "mode": "I",
+      "directions": "FR",
+      "boost_ms": 250,
+      "seconds": 2,
+      "wire": "WGIFR9RX2MCZ89RX2MCZ8F_F_3w20500505551",
+      "targets": [
+        500,
+        500
+      ],
+      "launch_pm": [
+        150,
+        150
+      ],
+      "cap_pm": [
+        900,
+        900
+      ],
+      "ff_pm": [
+        150,
+        150
+      ],
+      "axis_kp": [
+        100,
+        100
+      ],
+      "axis_ki": [
+        200,
+        200
+      ],
+      "i_bounds_pm": null
+    }
+  },
+  "stm_result": {
+    "gd_base": 3772543110,
+    "gd_phase": 5,
+    "gd_on": 97836,
+    "gd_off": 99836,
+    "gd_end": 99836,
+    "gd_reason": "time",
+    "gd_updates": 18,
+    "gd_last_l_pm": 159,
+    "gd_last_r_pm": -164,
+    "gd_last_l_count": 925,
+    "gd_last_r_count": -919,
+    "gd_outcome": "track183"
+  }
+}
