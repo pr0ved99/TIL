@@ -76,4 +76,4 @@ ESP32가 직전 접수 회신을 받은 뒤 다음 목표를 보낼 때까지 �
 
 **SET 저장본 확인**　[PC 검사](../../../03_Firmware/tests/common_drive/check_set.py)에서 [저장한 C 함수](../../../03_Firmware/shared/drive_set.h#L21-L58)로 두 주체별 목표 337쌍과 별도 7건을 변환했다. 89바이트씩 681줄이 Python 기준값과 일치했다. 순번과 시간을 입력받아 문자열을 만드는 범위다. 실제 회신 대조와 전달 시간 계산은 송수신부에서 연결할 예정이다.
 
-**END 안내서 확인**　[종료 요청 함수](../../../03_Firmware/tests/common_drive/end.md#새-헤더-전체)를 [PC 검사기](../../../03_Firmware/tests/common_drive/check_end.py)로 추출했다. 두 주체와 네 가지 종료 사유, 첫 SET 전 취소, 마지막 일반 번호를 포함한 10줄이 CRC까지 일치했다. END는 58~63바이트다. 번호를 발급하고 실제 종료를 처리하는 기능은 아직 연결하지 않았다.
+**END 저장본 확인**　[종료 요청 함수](../../../03_Firmware/shared/drive_end.h#L13-L50)를 [PC 검사기](../../../03_Firmware/tests/common_drive/check_end.py)로 확인했다. 두 주체와 네 가지 종료 사유, 첫 SET 전 취소, 마지막 일반 번호를 포함한 10줄이 CRC까지 일치했다. END는 58~63바이트다. 번호를 발급하고 실제 종료를 처리하는 기능은 아직 연결하지 않았다.

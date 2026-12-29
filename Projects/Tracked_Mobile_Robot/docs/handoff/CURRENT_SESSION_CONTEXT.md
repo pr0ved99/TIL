@@ -1,6 +1,6 @@
 # Current Session Context
 
-## 범용 주행 인터페이스 · DV1 END 작성
+## 범용 주행 인터페이스 · DV1 END 저장본 확인
 
 [4단계 계획과 근거](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md) · `2a3f412e`. 사용자 결정에 따라 브라우저와 ROS 2가 공통 좌우 목표를 사용한다. 도착·취소 기록에서 환산한 337쌍이 기존 직접 입력 기준값과 일치했다. 속도 0은 세션 유지, 취소·만료는 세션 종료로 구분했다. 신규 6건 포함 PC 검사 53건 통과. 기존 재생용 500 CPS와 150 ms를 사용했다. 펌웨어 변경·실물 전송은 없었다.
 
@@ -14,7 +14,7 @@
 
 [BEGIN 저장본](../../03_Firmware/shared/drive_begin.h)의 시작 메시지 3건과 [SET 저장본](../../03_Firmware/shared/drive_set.h#L21-L58)의 목표 메시지 681건이 [UART 초안](../../05_ROS2_Integration/bench/nav2_first_goal/drive_wire.md)과 CRC까지 일치했다. [PC 검사](../../03_Firmware/tests/common_drive/check_set.py)에서 공통 헤더 7개를 함께 쓸 수 있고 `hold_ms`는 199 ms까지 허용됨을 확인했다. 전달 시간 상한과 실제 보드 송수신은 미검증이다.
 
-[END 안내서](../../03_Firmware/tests/common_drive/end.md#새-헤더-전체)의 C 코드로 10건을 검증했다. 사용자가 `03_Firmware/shared/drive_end.h`를 입력하면 Codex가 저장본을 읽고 [PC 검사기](../../03_Firmware/tests/common_drive/check_end.py)를 옵션 없이 실행한다. 이후 주제는 FEEDBACK 전송 형식이다.
+[END 저장본](../../03_Firmware/shared/drive_end.h#L13-L50)은 [PC 검사](../../03_Firmware/tests/common_drive/check_end.py) 두 설정에서 각각 10건이 CRC까지 일치했다. 공통 헤더 8개를 함께 포함해 확인했다. 다음은 STM32에서 ESP32로 보내는 FEEDBACK 전송 형식이다. 실제 송수신과 정지 처리는 아직 연결하지 않았다.
 
 ## ROS 2 · Nav2 명령과 TRK183 정지 경로 대조
 
