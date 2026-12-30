@@ -27,6 +27,9 @@ int main(int argc, char **argv)
     stm_startup_begin();
     s_wifi_uart_next_seq = s_stm_startup.ping_seq + 1U;
     s_boot_id = 99;
+#if TMR_TRACK183_ENABLED
+    wifi_control_owner_init(&s_dv1.owner.slot, s_boot_id);
+#endif
     wifi_ws_session_t sessions[2] = {{.id=1}, {.id=2}};
     s_sessions[0] = &sessions[0];
     s_sessions[1] = &sessions[1];
@@ -37,7 +40,9 @@ int main(int argc, char **argv)
         char *op = buf + offset;
         unsigned before = mock_write_count;
 #if defined(TMR_TRACK183_ENABLED) && TMR_TRACK183_ENABLED
-        if (*op == '@') {
+        if (*op == '^') {
+            sessions[1].ros = true;
+        } else if (*op == '@') {
             op[strcspn(op, "\n")] = 0;
             history_query = op + 1;
             if (history183_get(NULL) != ESP_OK) puts("BAD_QUERY");

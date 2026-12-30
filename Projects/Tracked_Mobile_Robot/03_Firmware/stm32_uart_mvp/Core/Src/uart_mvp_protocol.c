@@ -393,6 +393,12 @@ static uint16_t pair41_offer(char *out, size_t size, uint32_t now)
     if (m->esp && now - pair41.confirmed_ms >= SENSOR41_EXPIRY) pair41_clear();
     m->ms = now;
     int length = sensor41_write(out, size, 'S', *m);
+#if TMR_TRACK183_ENABLED
+    if (length > 0 && size >= SENSOR41_LEN + 6U) {
+        memcpy(out + SENSOR41_LEN, ",DV1\n", 6);
+        length += 4;
+    }
+#endif
     pair41.sent = pair41.pending = length > 0;
     return (uint16_t)length;
 }
@@ -2357,6 +2363,15 @@ static void handle_line(const char *line, size_t line_len)
 #if TMR_K1_RUNTIME_ENABLED
 #if TMR_SENSOR_LINK_BENCH_ENABLED
     const char *comma = memchr(line, ',', line_len);
+#if TMR_TRACK183_ENABLED
+    if (comma && line_len - (size_t)(comma - line) >= 5U && !memcmp(comma, ",DV1,", 5)) {
+        dv_line(line, line_len);
+        return;
+    }
+    if (dv.active) link44_end();
+    if (dv.ending && comma && line_len - (size_t)(comma - line) >= 5U &&
+        !memcmp(comma, "," TMR_EXCHANGE ",", 5)) return;
+#endif
     if (comma && (size_t)(comma - line) <= LINK44_ACTION_MAX &&
         line_len - (size_t)(comma - line) >= 5U && !memcmp(comma, "," TMR_EXCHANGE ",", 5)) {
         link44_request(line, line_len, HAL_GetTick());
@@ -2448,6 +2463,9 @@ void uart_mvp_init(UART_HandleTypeDef *huart){
 #endif
 #if TMR_SENSOR_LINK_BENCH_ENABLED
     memset(&dry44, 0, sizeof dry44);
+#if TMR_TRACK183_ENABLED
+    memset(&dv, 0, sizeof dv);
+#endif
 #endif
     s_tx_k1_len = 0U;
 #endif
@@ -2672,7 +2690,12 @@ static uint32_t process_rx(uint32_t budget){
         }
 
         if(byte == '\n'){
-            if(s_line_len > 0u && s_line[s_line_len - 1u] == '\r'){
+            if(s_line_len > 0u && s_line[s_line_len - 1u] == '\r'
+#if TMR_TRACK183_ENABLED
+                && (s_line_len < 8U || ((s_line_len < 10U || memcmp(s_line,"BEGIN,DV1,",10)) &&
+                    memcmp(s_line,"SET,DV1,",8) && memcmp(s_line,"END,DV1,",8)))
+#endif
+            ){
                 s_line_len--;
             }
             if(s_line_len > UART_FRAME_MAX_LEN){

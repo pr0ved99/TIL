@@ -25,6 +25,11 @@ static struct {
 #include "ground179.inc"
 #endif
 
+#if TMR_TRACK183_ENABLED
+static const char *air48_guard(uint32_t *clock, bool tx_only);
+#include "drive_runtime.inc"
+#endif
+
 void air48_encoder_time(uint32_t ms, uint32_t left_ms, uint32_t right_ms)
 {
     air48.sample = ms;
@@ -59,6 +64,7 @@ void air48_trip(const char *reason)
     }
     pair41_clear();
 #if TMR_TRACK183_ENABLED
+    dv_off(reason);
     /* Capture after the outputs are off, independently of the USB log reader. */
     track183_queue_end(trk_log);
 #endif
@@ -137,6 +143,10 @@ static const char *air48_input_fault(uint32_t now)
     if (!link_synced || s_tx_fault || s_rx_desync_pending || s_rx_line_mode != UART_RX_COLLECT ||
         s_line_overflow || (active && (s_error_count != dry44.errors ||
         ring_buffer_dropped(&s_rx_rb) != dry44.drops))) return "uart";
+#if TMR_TRACK183_ENABLED
+    const char *expired = dv_deadline(now);
+    if (expired) return expired;
+#endif
     if (active && now - dry44.stamp >= LINK44_LEASE) return "lease";
     if (active && now - air48.poll > 20U) return "poll_gap";
     if (!air48_high) return "voltage";
@@ -200,7 +210,27 @@ static const char *air48_guard(uint32_t *clock, bool tx_only)
         !air48_pwm((unsigned)l, (unsigned)-r)) return "output";
 #endif
     if (!active) return s_left_cps || s_right_cps ? "moving" : NULL;
+#if TMR_TRACK183_ENABLED
+    if (dv.active && dv.changing) {
+        if (s_left_cps >= G179_MAX_CPS || s_left_cps <= -G179_MAX_CPS ||
+            s_right_cps >= G179_MAX_CPS || s_right_cps <= -G179_MAX_CPS) return "speed";
+        if (pending) return "dma_pending";
+        air48.last_sample = e.sample_ms;
+        air48.poll = now;
+        return NULL;
+    }
+    bool calculation = dv.active && run && !g179.pending && !pending &&
+        air48.left_ms != g179.window && now - air48.on >= trk.plan.boost_ms &&
+        now - air48.on >= air48.left_ms - g179.window;
+    const char *why = g179_observe(e, now, pending);
+    if (calculation && !why) {
+        dv.selected = dv.reply.report.accepted_seq;
+        if (!g179.pending) dv_applied(dv.selected);
+    }
+    return why;
+#else
     return g179_observe(e, now, pending);
+#endif
 #else
     const bool left = air48.plan.side == 1U;
     const unsigned pm = active && air48.phase == A48_RUN ? air48.plan.value : 0U;
@@ -294,6 +324,10 @@ static const char *air48_guard(uint32_t *clock, bool tx_only)
 /* This is also called from the TX scheduler. It may stop, never start. */
 static void link44_poll(uint32_t now)
 {
+#if TMR_TRACK183_ENABLED
+    dv_publish();
+    dv_observe_stop(now);
+#endif
     if (!dry44.active) return;
     const char *why = air48_guard(&now, true);
     if (why) {
@@ -315,6 +349,13 @@ static void link44_poll(uint32_t now)
  * Never renew the deadline or accept a partial line as a fresh KEEP. */
 static bool pivot_start_ready(uint32_t now)
 {
+#if TMR_TRACK183_ENABLED
+    if (dv.active) {
+        if (now - air48.since >= 500U) { air48_trip("start_late"); return false; }
+        return !dv_deadline(now) && !s_line_len && !ring_buffer_available(&s_rx_rb) &&
+               !dry44.pending;
+    }
+#endif
     if (dry44.index <= 4U || now - dry44.stamp >= 220U) {
         air48_trip(dry44.index <= 4U ? "start_missing" : "start_stale");
         return false;
@@ -343,6 +384,14 @@ static bool pivot_start_ready(uint32_t now)
 static void air48_start(void)
 {
     uint32_t now = HAL_GetTick();
+#if TMR_TRACK183_ENABLED
+    if (dv.active && dv.changing) {
+        const char *fault = air48_guard(&now, false);
+        if (fault) air48_trip(fault);
+        else if (!s_line_len && !ring_buffer_available(&s_rx_rb)) dv_ready(now);
+        return;
+    }
+#endif
 #if TMR_AXIS_CONTROL_ENABLED
     if (dry44.active && air48.phase == A48_RUN && g179.pending) {
         const char *why = air48_guard(&now, false);
@@ -357,7 +406,7 @@ static void air48_start(void)
         int l = g179.axis[0].next, r = g179.axis[1].next;
         const uint32_t at = HAL_GetTick();
 #if TMR_TRACK183_ENABLED
-        if (at - dry44.stamp >= LINK44_LEASE || at - air48.last_sample > 20U ||
+        if (dv_deadline(at) || at - dry44.stamp >= LINK44_LEASE || at - air48.last_sample > 20U ||
             at - g179.pending_ms >= 20U || !trk_write_ok(l,r)) {
             air48_trip("track_write");
             return;
@@ -414,6 +463,9 @@ static void air48_start(void)
 #endif
         ++g179.updates;
         g179.pending = false;
+#if TMR_TRACK183_ENABLED
+        dv_applied(dv.selected);
+#endif
         link44_poll(HAL_GetTick());
         return;
     }
@@ -469,6 +521,12 @@ static void air48_start(void)
         air48_trip("write");
         return;
     }
+#if TMR_TRACK183_ENABLED
+    if (dv.active) {
+        if (!dv.started) { dv.first_on = now; dv.started = true; }
+        dv_applied(dv.reply.report.accepted_seq);
+    }
+#endif
     link44_poll(HAL_GetTick());
 }
 

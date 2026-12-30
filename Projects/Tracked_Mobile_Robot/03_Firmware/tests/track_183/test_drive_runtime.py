@@ -1,0 +1,269 @@
+"""DV1, PC only. Use both UART tasks and artificial CCR/encoder/ADC data."""
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'05_ROS2_Integration'/'bench'/'nav2_first_goal'))
+from ros2_drive import Drive
+from test_track183 import boards, bridge, driver, gate, old, profile
+from test_pi_panel import wire
+
+
+def exercise(pair, who=1, command=lambda t: (500,-497), release=1650,
+             fault='', seconds=0, start=320, ticket=1, ros_adapter=False):
+    stm,esp = pair
+    q = 1
+    if who == 2:
+        esp(start+549,'^')
+    plan = wire(seconds=seconds,cap=(180,180))
+    if who==2 and ticket==1:
+        ticket=old.snapshot(esp,start+549,2)['k44']
+    if ros_adapter:
+        adapter=Drive(plan)
+        ready=old.snapshot(esp,start+549,who)
+        assert ready['k44'] and ready['dv1']
+        msg=adapter.update(ready,(1000000,(0.,)*6),1000000)
+    else:
+        msg=f"BV,DV1_RUN,b=99,s={who},q=1,k={ticket},v={plan}"
+    pending,back,trace,requests,states,replies = [],[],[],[],[],[]
+    for t in range(start, start+3500, 5):
+        now = t+550
+        outgoing=[]
+        if t == start:
+            outgoing += esp(now,msg)
+        if t%50 == 0:
+            x=old.snapshot(esp,now,who)
+            states.append(x)
+            assert x.get('dv1'), (t,x,stm.status)
+            if x['phase'] in ('LINK_OK','LINK_ABORTED','LINK_UNCONFIRMED'):
+                if x['phase']!='LINK_UNCONFIRMED':
+                    assert x['state']=='STOPPED' and x['reason']!='NONE'
+                    assert x['still'][1]-x['still'][0]==100
+                    assert stm.status[2:4]==['0','0']
+                if ros_adapter:
+                    assert adapter.update(x,None,t*10**6) is None and adapter.finished
+                return trace,requests,states,replies,t
+            if x['phase']=='LINK' and x['k44'] and t%100==50:
+                if not (fault=='expire' and t>=1150):
+                    q+=1
+                    if t>=release:
+                        msg=f'BV,RELEASE,b=99,s={who},q={q},sel=1'
+                    else:
+                        l,r=command(t)
+                        msg=(f"BV,DV1_SET,b=99,s={who},q={q},k={x['k44']},sel=1,l={l},r={r}")
+                        if who==2:
+                            msg+=',age=0'
+                    if ros_adapter:
+                        assert adapter.q==q-1
+                        adapter.update(dict(kind='pv_ack',boot=99,session=who,q=q-1,accepted=True),None,0)
+                        msg=adapter.release() if t>=release else adapter.update(
+                            x,(t*10**6,(0,0,0,0,0,-.39)),t*10**6)
+                        assert msg
+                    outgoing+=esp(now,msg)
+        for line in back:
+            if line.startswith('FEEDBACK,'):
+                replies.append(line)
+                if fault=='drop' and t>=1150:
+                    continue
+            outgoing+=esp(now,line)
+        outgoing+=esp(now)
+        assert 'WS 0' not in outgoing,(t,outgoing,x,stm.status)
+        l,r=map(int,stm.status[2:4])
+        # The GND179 simulator subtracts the right step from its counter.
+        step=((l>0)-(l<0),2*((r<0)-(r>0)))
+        if fault=='wrong_direction' and t>=1150:
+            step=(abs(step[0]),abs(step[1]))
+        back=stm(t, ('#' if t%100==0 else '.')+'%d,%d'%step)
+        if t==1120 and len(fault)==1:
+            back+=stm(t+1,fault)
+        for line in pending:
+            back+=stm(t,'$' if line==old.STOP else line)
+        pending=[m for m in outgoing if m!='\x18' and not m.startswith('WS ')]
+        requests.extend(pending)
+        trace.append((t,*map(int,stm.status[2:4])))
+    pytest.fail(str((states[-1],stm.status,requests[-2:],replies[-2:])))
+
+
+def test_dv1_same_pi(boards,driver,bridge,profile):
+    browser=exercise(boards,command=lambda t:(500,-500))
+    with old.process(driver) as stm, old.process(bridge) as esp:
+        # Give the ROS socket its own live ticket from the same offer.
+        esp(500);esp(600)
+        esp(610,stm(50,'DISARM,seq=70')[0])
+        esp(630,stm(70,'PING,seq=71')[0])
+        for t in (100,200,300):
+            for line in stm(t,'#'):
+                for echo in esp(t+550,line):
+                    stm(t+10,echo)
+        ticket=old.snapshot(esp,860,2)['k44']
+        ros=exercise((stm,esp),2,ticket=ticket,ros_adapter=True)
+    assert browser[0]==ros[0]
+    for (trace,req,states,replies,_),source in zip((browser,ros),'BR'):
+        assert req[0].startswith('BEGIN,DV1,'+source+',')
+        assert any(',+0500,-0500,' in s for s in req)
+        assert any('APPLIED,NONE' in s for s in replies)
+        assert any('OUTPUT_OFF,RELEASE' in s for s in replies)
+        assert any(l>150 and r<-150 for _,l,r in trace)
+        assert states[-1]['reason']=='RELEASE' and states[-1]['phase']=='LINK_OK'
+        assert states[-1]['accepted']>=states[-1]['applied']>0
+
+
+@pytest.mark.parametrize('fault',['expire','drop','!','v','x','u','p','e'])
+def test_dv1_loss(boards,fault):
+    trace,req,states,replies,_=exercise(boards,fault=fault)
+    assert any(l and r for t,l,r in trace)
+    assert boards[0].status[2:4]==['0','0']
+    assert states[-1]['reason']!='RELEASE'
+    if fault=='expire':
+        assert max(t for t,l,r in trace if l or r) < 1250
+        assert any('TARGET_EXPIRED' in r for r in replies)
+
+
+def test_dv1_pause(boards):
+    trace,req,states,replies,_=exercise(boards,command=lambda t:
+        (0,0) if 1150<=t<1550 else (500,-497),release=2650)
+    assert all(not l and not r for t,l,r in trace if 1160<=t<=1550)
+    assert any(l and r for t,l,r in trace if t>2150)
+    assert any('STOPPED,NONE' in r for r in replies)
+    assert states[-1]['reason']=='RELEASE'
+
+
+def test_dv1_one_zero(boards):
+    trace,_,states,_,_=exercise(boards,command=lambda t:(500 if t<1150 else 0,-497))
+    assert any(l and r for t,l,r in trace if t<1150)
+    assert all(not l and r for t,l,r in trace if 1160<=t<=1600)
+    assert states[-1]['reason']=='RELEASE'
+
+
+def test_dv1_limit(boards):
+    trace,_,states,_,_=exercise(boards,seconds=1,release=3000)
+    on=[t for t,l,r in trace if l or r]
+    assert on[-1]-on[0]==995
+    assert states[-1]['reason']=='TIME_LIMIT'
+
+
+def test_dv1_wireless(boards,tmp_path):
+    from wifi183 import History, drive_event
+    import json
+    *_,end=exercise(boards)
+    history=History(tmp_path)
+    for _ in range(12):
+        rows=boards[1](end+550,'@'+history.url.split('?')[1])
+        if not history.accept('\n'.join(rows)+'\n','mock'):
+            break
+    assert not history.errors and not history.missing, history.problem
+    path,=tmp_path.glob('trial-*.json')
+    log=json.loads(path.read_text())
+    assert log['dv1_begin']['owner']=='browser'
+    assert log['dv1_set']['targets']==[500,-497]
+    assert log['dv1_feedback']['state']=='STOPPED'
+    assert log['dv1_feedback']['end_reason']=='RELEASE'
+    damaged=['72',*log['dv1_set']['wire'].split(',')]
+    damaged[-1]='BAD'
+    with pytest.raises(ValueError):
+        drive_event(damaged,99)
+
+
+def test_dv1_handoff(boards):
+    stm,esp=boards
+    _,_,states,_,end=exercise(boards)
+    assert states[-1]['phase']=='LINK_OK'
+    # Consume the USB summary, then obtain a fresh S41 and WS ticket for ROS.
+    assert stm(end+1,'?')[0].startswith("TRK183,")
+    for t in range(end+5,end+900,5):
+        for row in stm(t,'#' if t%100==0 else '.'):
+            for reply in esp(t+550,row):
+                if reply.startswith('E41,'):
+                    stm(t+1,reply)
+        if t%50==0:
+            x=old.snapshot(esp,t+550,2)
+            if x.get('k44'):
+                break
+    else:
+        pytest.fail(str(x))
+    trace,requests,states,_,_=exercise(boards,2,release=t+1500,start=t+5,ticket=x['k44'])
+    assert states[-1]['phase']=='LINK_OK' and states[-1]['control']==2
+    assert any(l and r for _,l,r in trace)
+    assert requests[0].startswith("BEGIN,DV1,R,")
+
+
+@pytest.mark.parametrize("suffix",["l=8001,r=0","l=-0,r=1","l=0,r=-9000","l=1,r=-1,age=200",
+                                    "l=1,r=-1,age=1,age=1","l=0,r=+20","l=0,r=1","l=00,r=0"])
+def test_dv1_bad_inputs(boards,suffix):
+    stm,esp=boards
+    _,first=esp(870,f'BV,DV1_RUN,b=99,s=1,q=1,k=1,v={wire()}')
+    for line in stm(325,first):
+        esp(880,line)
+    x=old.snapshot(esp,900)
+    assert x['k44']
+    assert esp(901,f"BV,DV1_SET,b=99,s=1,q=2,k={x['k44']},sel=1,{suffix}")==['WS 0']
+    assert stm.status[2:4]==['0','0']
+
+
+def test_dv1_exclusion_and_bad_crc(boards):
+    stm,esp=boards
+    other=old.snapshot(esp,864,2)
+    _,first=esp(870,f'BV,DV1_RUN,b=99,s=1,q=1,k=1,v={wire()}')
+    assert esp(871,f"BV,DV1_RUN,b=99,s=2,q=1,k={other['k44']},v={wire()}")==['WS 0']
+    ack,=stm(325,first)
+    assert ack.startswith("FEEDBACK,")
+    esp(880,ack[:-4]+"XXXX")
+    assert old.snapshot(esp,885)['k44']==0
+    esp(890,ack)
+    x=old.snapshot(esp,895)
+    assert x['k44']
+    assert esp(896,f"BV,DV1_SET,b=99,s=2,q=1,k={x['k44']},sel=1,l=500,r=-497")==['WS 0']
+    assert stm.status[2:4]==['0','0']
+
+
+def test_dv1_reverse_requires_still(boards):
+    trace,_,states,_,_=exercise(boards,who=2,release=2550,
+        command=lambda t:(500,-497) if t<1150 else (-450,460))
+    assert any(l>0 and r<0 for t,l,r in trace if t<1150)
+    assert all(not l and not r for t,l,r in trace if 1160<=t<1650)
+    assert any(l<0 and r>0 for t,l,r in trace if t>1650)
+    assert states[-1]['phase']=='LINK_OK' and states[-1]['reason']=='RELEASE'
+
+
+def test_dv1_reverse_bad_encoder_direction(boards):
+    _,_,states,_,_=exercise(boards,who=2,release=2550,fault='wrong_direction',
+        command=lambda t:(500,-497) if t<1150 else (-450,460))
+    assert states[-1]['phase']=='LINK_ABORTED' and states[-1]['reason']=='FAULT'
+    assert 'reason=feedback,' in boards[0](3200,'?')[0]
+
+
+@pytest.mark.parametrize("suffix", ["l=1,r=1","l=501,r=0,age=0","l=0,r=-501,age=1"])
+def test_dv1_ros_contract(boards,suffix):
+    stm,esp=boards
+    esp(864,'^')
+    ticket=old.snapshot(esp,865,2)['k44']
+    _,first=esp(870,f'BV,DV1_RUN,b=99,s=2,q=1,k={ticket},v={wire()}')
+    for line in stm(325,first):
+        esp(880,line)
+    x=old.snapshot(esp,900,2)
+    assert x['k44']
+    assert esp(901,f"BV,DV1_SET,b=99,s=2,q=2,k={x['k44']},sel=1,{suffix}")==['WS 0']
+    assert stm.status[2:4]==['0','0']
+
+
+def test_dv1_stamped_source():
+    geometry=pytest.importorskip('geometry_msgs.msg')
+    from ros2_drive import stamped
+    msg=geometry.TwistStamped()
+    msg.header.stamp.sec=1
+    adapter=Drive(wire())
+    ready=dict(kind='pv_state',boot=99,session=2,stm=11,owner=0,phase='WAIT',
+               left=0,right=0,lc=0,rc=0,k44=3,drive=True,dv1=True,fresh=True)
+    assert adapter.update(ready,None,10**9) is None
+    assert adapter.update(ready,stamped(msg),10**9).startswith('BV,DV1_RUN,')
+    ack=dict(kind='pv_ack',boot=99,session=2,accepted=True,q=1)
+    adapter.update(ack,None,0)
+    x=dict(ready,phase='LINK',owner=2,source='ros2',sel=1,control=1)
+    msg.header.stamp.nanosec=10_000_000
+    msg.twist.angular.z=-.39
+    assert adapter.update(x,stamped(msg),1_023_000_000).endswith('l=500,r=-500,age=13')
+    adapter.update(dict(ack,q=2),None,0)
+    assert adapter.update(x,None,1_040_000_000) is None
+    assert adapter.update(x,stamped(msg),1_060_000_000).startswith('BV,RELEASE,')
+    assert adapter.release() is None

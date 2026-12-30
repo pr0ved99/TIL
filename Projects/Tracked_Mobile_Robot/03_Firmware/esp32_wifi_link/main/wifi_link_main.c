@@ -439,6 +439,10 @@ typedef struct {
     uint64_t last_accepted_ms;
     uint64_t last_cmd_ms;
     bool have_cmd;
+#if TMR_TRACK183_ENABLED
+    bool ros;
+    uint64_t issued;
+#endif
     wifi_control_ticket_t ticket;
 } wifi_ws_session_t;
 
@@ -721,8 +725,9 @@ static esp_err_t wifi_ws_send_notice(
     return result;
 }
 
-static esp_err_t ws_receive(httpd_req_t *req)
+static esp_err_t ws_receive_from(httpd_req_t *req, bool ros)
 {
+    (void)ros;
     httpd_ws_frame_t frame = {0};
     esp_err_t result = httpd_ws_recv_frame(req, &frame, 0);
     if (result != ESP_OK) return result;
@@ -738,11 +743,17 @@ static esp_err_t ws_receive(httpd_req_t *req)
     if (pong) return ESP_OK;
     wifi_ws_session_t *session = wifi_ws_session_get(req);
     if (session == NULL) return ESP_FAIL;
+#if TMR_TRACK183_ENABLED
+    session->ros = ros;
+#endif
     /* HELLO only registers the live connection. It never queues a UART command. */
     if (frame.len == 5U && memcmp(payload, "HELLO", 5U) == 0) return ESP_OK;
 #if TMR_ESP_DUTY_BENCH_ENABLED
     if (frame.len >= 3U && memcmp(payload, "BV,", 3U) == 0)
         return pv_receive(req, session, payload, frame.len);
+#endif
+#if TMR_TRACK183_ENABLED
+    if (ros) return ESP_FAIL;
 #endif
     wifi_command_request_t request = {0};
     if (!wifi_command_parse((const char *)payload, frame.len, &request)) {
@@ -792,6 +803,11 @@ static esp_err_t ws_receive(httpd_req_t *req)
     if (result != ESP_OK) wifi_control_closed(session->id);
     return result;
 }
+
+static esp_err_t ws_receive(httpd_req_t *req) { return ws_receive_from(req, false); }
+#if TMR_TRACK183_ENABLED
+static esp_err_t ws_ros_receive(httpd_req_t *req) { return ws_receive_from(req, true); }
+#endif
 
 /* HTTP 태스크에서만 실행: 결과를 요청했던 연결 하나에 전달한다. */
 static void ws_command_results(httpd_handle_t server)
@@ -947,6 +963,10 @@ static void server_start(uint16_t max_clients)
     ESP_ERROR_CHECK(httpd_register_uri_handler(s_server, &page_uri));
     ESP_ERROR_CHECK(httpd_register_uri_handler(s_server, &status_uri));
 #if TMR_TRACK183_ENABLED
+    const httpd_uri_t ros_uri = {
+        .uri = "/ws/ros2", .method = HTTP_GET, .handler = ws_ros_receive, .is_websocket = true
+    };
+    ESP_ERROR_CHECK(httpd_register_uri_handler(s_server, &ros_uri));
     const httpd_uri_t history_uri = {
         .uri = "/api/track183", .method = HTTP_GET, .handler = history183_get
     };
@@ -2414,6 +2434,7 @@ static void update_trial_trace_locked(dp_phase_t before, const stm_telemetry_t *
 #include "bench/link44.inc"
 #if TMR_TRACK183_ENABLED
 #include "bench/drive_begin_tx.inc"
+#include "bench/drive_exchange.inc"
 #endif
 
 static void preview_tel_locked(const stm_telemetry_t *tel)
@@ -2505,6 +2526,7 @@ static void preview_step(void)
     }
 #if TMR_TRACK183_ENABLED
     drive_begin_step_locked();
+    drive_exchange_locked();
 #endif
     if (preview_owner.dry44) {
         link44_step_locked();
@@ -2536,7 +2558,12 @@ static void preview_step(void)
 static void pair41_accept(const char *line)
 {
     sensor41_t in;
-    bool ok = sensor41_read(line, strlen(line), 'S', &in);
+    size_t length = strlen(line);
+#if TMR_TRACK183_ENABLED
+    const bool capable = length == SENSOR41_LEN + 4U && !strcmp(line + SENSOR41_LEN, ",DV1");
+    if (capable) length = SENSOR41_LEN;
+#endif
+    bool ok = sensor41_read(line, length, 'S', &in);
     xSemaphoreTake(s_stm_lock, portMAX_DELAY);
     uint64_t now = wifi_control_now();
     const stm_telemetry_t *t = &s_stm_telemetry;
@@ -2563,6 +2590,9 @@ static void pair41_accept(const char *line)
         sel67.next = ok ? in.round : 0U;
         sel67.pair = reason ? reason : (ok && in.esp ? "MATCH" : "CHECK");
     }
+#endif
+#if TMR_TRACK183_ENABLED
+    s_dv1.peer_boot = !reason && capable ? in.stm : 0;
 #endif
     if (reason) {
         pair41_drop_locked(reason);
@@ -2612,6 +2642,10 @@ static void pair41_send(void)
 static void stm_uart_handle_line(const char *line)
 {
 #if TMR_TRACK183_ENABLED
+    if (!strncmp(line, "FEEDBACK,DV1,", 13)) {
+        drive_feedback_line(line);
+        return;
+    }
     if (!strncmp(line, "D183,", 5U) || !strncmp(line, "R183,", 5U)) {
         history183_diag(line);
         return;
@@ -2721,13 +2755,17 @@ static void stm_uart_handle_byte(uint8_t byte)
 
         /* CRLF 형식이면 마지막 CR을 제거한다. */
         if (s_stm_rx_length > 0U &&
-            s_stm_rx_line[s_stm_rx_length - 1U] == '\r') {
+            s_stm_rx_line[s_stm_rx_length - 1U] == '\r'
+#if TMR_TRACK183_ENABLED
+            && (s_stm_rx_length < 13U || memcmp(s_stm_rx_line,"FEEDBACK,DV1,",13))
+#endif
+            ) {
             --s_stm_rx_length;
         }
 
         s_stm_rx_line[s_stm_rx_length] = '\0';
 
-        if (s_stm_rx_length > 0U) {
+        if (s_stm_rx_length > 0U && !memchr(s_stm_rx_line, 0, s_stm_rx_length)) {
             stm_uart_handle_line(s_stm_rx_line);
         }
 

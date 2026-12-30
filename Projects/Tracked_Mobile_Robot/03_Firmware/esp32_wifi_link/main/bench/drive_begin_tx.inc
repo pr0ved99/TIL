@@ -1,3 +1,11 @@
+/* Keep the original CRC and the reserved base together in read-only history. */
+static void drive_record_locked(const char *line, size_t len)
+{
+    char record[LINK44_SIZE + 16];
+    int n = snprintf(record,sizeof record,"DV,%" PRIu32 ",%.*s",s_dv1.begin.base,(int)len,line);
+    if (n > 0 && (size_t)n < sizeof record) history183_line_locked(record);
+}
+
 /* One queued start under s_stm_lock. Only the UART task consumes it.
  * owner and client come from the validated input adapter, never the packet. */
 static inline bool drive_queue_begin_locked(drive_owner_t owner, uint32_t client,
@@ -98,6 +106,7 @@ static void drive_begin_step_locked(void)
     xSemaphoreGive(s_stm_lock);
     const int written = uart_write_bytes(STM_UART_PORT, line, (size_t)n);
     xSemaphoreTake(s_stm_lock, portMAX_DELAY);
+    if (written == n) drive_record_locked(line,(size_t)n-1U);
     if (written != n) drive_abort_locked(0, "short_write");
     else if (wifi_control_now() - s_dv1.sent_at >= WIFI_CONTROL_ACK_MS)
         drive_abort_locked(0, "ack_timeout");

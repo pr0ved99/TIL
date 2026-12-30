@@ -160,6 +160,50 @@ def proof(fields):
         second_ms=number(second), requested=settings(plan))
 
 
+def drive_event(fields, boot):
+    """Read mirrored DV1 requests and matched feedback. Keep missing history visible."""
+    base, kind, version, source, esp, stm, control, tx, *payload, check = fields
+    require(check == crc(",".join(fields[1:-1])), "DV1 CRC")
+    require(version == "DV1" and source in ("B", "R"), "DV1 source")
+
+    def word(v):
+        require(re.fullmatch("[0-9A-F]{8}", v), "DV1 word")
+        return int(v, 16)
+
+    base = number(base, UINT32_MAX-4095, 1)
+    esp, stm, control, tx = map(word, (esp, stm, control, tx))
+    require(esp == boot and stm and control and base <= tx < base+4095, "DV1 identity")
+    r = dict(dv1=kind, owner="browser" if source == "B" else "ros2", control=control,
+             tx=tx, wire=",".join(fields[1:]))
+    if kind == "BEGIN":
+        require(tx == base and len(payload) == 17 and payload[1] in ("G","A") and
+                payload[2] == "I", "DV1 BEGIN")
+        r.update(surface=payload[1], offer=word(payload[0]))
+    elif kind == "SET":
+        seq, remaining, left, right, ref, hold = payload
+        require(all(re.fullmatch(r"[+-][0-9]{4}", x) and x != "-0000"
+                    for x in (left,right)), "DV1 CPS")
+        r.update(target_seq=word(seq), remaining_ms=number(remaining,200,1),
+                 targets=[number(v[1:],8000)*(-1 if v[0]=="-" else 1) for v in (left,right)],
+                 ack=word(ref), hold_ms=number(hold,199))
+    elif kind == "END":
+        reason, = payload
+        require(reason in ("RELEASE","SOURCE_LOST","CANCEL","COMPLETE"), "DV1 END")
+        r.update(requested_end=reason)
+    elif kind == "FEEDBACK":
+        mode, request_crc, reply, accepted, applied, state, reason = payload
+        require(mode in ("A","E") and re.fullmatch("[0-9A-F]{4}",request_crc) and
+                word(applied) <= word(accepted) and
+                state in ("NONE","ACCEPTED","APPLIED","OUTPUT_OFF","STOPPED") and
+                reason in ("NONE","RELEASE","SOURCE_LOST","CANCEL","COMPLETE","TIME_LIMIT",
+                           "TARGET_EXPIRED","UART_TIMEOUT","ESTOP","FAULT"), "DV1 feedback")
+        r.update(kind=mode, reply_seq=word(reply), accepted_seq=word(accepted),
+                 applied_seq=word(applied), state=state, end_reason=reason)
+    else:
+        raise ValueError("DV1 type")
+    return stm, base, r
+
+
 class History:
     def __init__(self, folder=None, *, idle_reference=False):
         self.folder = folder
@@ -267,6 +311,9 @@ class History:
             sample = tuple(map(int, m.groups()))
             self.imu.append((rx, sample))
             self.gyros.append((stamp, self.segment, *sample))
+        elif kind == "DV":
+            stm, base, record = drive_event(fields, self.esp)
+            self.report(stm, base, rx, stamp, record)
         elif kind == "P":
             stm, base, record = proof(fields)
             self.report(stm, base, rx, stamp, record)
@@ -288,7 +335,9 @@ class History:
         trial["wifi_missing_total"], trial["invalid_total"] = self.missing, self.errors
         trial["wifi_before_start"] = self.before_start
         trial["wifi_gap"] = self.missing - self.before_start
-        if "gd_end" in record:
+        if "dv1" in record:
+            trial["dv1_" + record["dv1"].lower()] = record
+        elif "gd_end" in record:
             trial["stm_result"] = record
         else:
             trial["esp_result"] = record

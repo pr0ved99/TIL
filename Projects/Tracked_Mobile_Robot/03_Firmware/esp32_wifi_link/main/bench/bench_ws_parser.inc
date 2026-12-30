@@ -8,6 +8,11 @@ typedef struct {
 #if TMR_MANUAL_ENABLED && !TMR_TRACK183_ENABLED
     uint32_t pct;
 #endif
+#if TMR_TRACK183_ENABLED
+    bool dv1, has_age;
+    int16_t cps[2];
+    uint32_t age_ms;
+#endif
     dp_plan_t plan;
 } pv_message_t;
 
@@ -79,6 +84,10 @@ static bool parse_bench_ws_message(const uint8_t *data, size_t length, pv_messag
     pv_message_t msg = {0};
     const bool air = take_literal(&cursor, "BV,AIR");
     if (air || take_literal(&cursor, "BV,GROUND")) msg.op = PV_SELECT;
+#if TMR_TRACK183_ENABLED
+    else if (take_literal(&cursor, "BV,DV1_RUN")) { msg.dv1=true; msg.op=PV_LINK; }
+    else if (take_literal(&cursor, "BV,DV1_SET")) { msg.dv1=true; msg.op=PV_HOLD; }
+#endif
     else if (take_literal(&cursor, TMR_SELECT)) msg.op = PV_LINK;
     else if (take_literal(&cursor, TMR_HOLD)) msg.op = PV_HOLD;
     else if (take_literal(&cursor, "BV,RELEASE")) msg.op = PV_RELEASE;
@@ -123,7 +132,19 @@ static bool parse_bench_ws_message(const uint8_t *data, size_t length, pv_messag
         return false;
     }
 #if TMR_TRACK183_ENABLED
-    if (msg.op == PV_HOLD) {
+    if (msg.dv1 && msg.op == PV_HOLD) {
+        for (unsigned i=0; i<2; ++i) {
+            if (!take_literal(&cursor, i ? ",r=" : ",l=")) return false;
+            bool negative = take_literal(&cursor, "-");
+            uint32_t magnitude;
+            if (!take_u32_field(&cursor, "", &magnitude) || magnitude > 8000U ||
+                (negative && !magnitude)) return false;
+            msg.cps[i] = negative ? -(int)magnitude : (int)magnitude;
+        }
+        msg.has_age = *cursor != 0;
+        if (msg.has_age && (!take_u32_field(&cursor,",age=",&msg.age_ms) || msg.age_ms >= 200U))
+            return false;
+    } else if (msg.op == PV_HOLD) {
         if (!take_literal(&cursor,",v=") ||
             !trk_decode(cursor,strlen(cursor),&msg.plan.track)) return false;
         cursor+=TRK_LEN;

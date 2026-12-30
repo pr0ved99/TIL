@@ -1,5 +1,7 @@
 # 3-2 · ESP32가 BEGIN을 한 번만 보내는 과정
 
+**이 문서는 시작 송신을 연결한 시점의 기록이다.** 이후 [회신과 실제 입력 연결](drive_runtime.md)을 추가했다. 최신 소스의 줄별 설명은 [통합 해설](drive_runtime_walkthrough.md)에서 확인한다.
+
 [한 줄씩 해설](drive_begin_tx_walkthrough.md) · [시작 요청 준비](drive_link.md) · [제어권](owner.md) · [송신 원본](../../esp32_wifi_link/main/bench/drive_begin_tx.inc)
 
 **먼저 볼 곳은 [54~104행](../../esp32_wifi_link/main/bench/drive_begin_tx.inc#L54-L104)이다.** PC에서 STM32 기동 번호 22, 회차 8, 전송 번호 100으로 시작한 예를 따라가자.

@@ -162,6 +162,10 @@ static int append_trial_trace(const trial_trace_t *r, char *dst, size_t size, in
     return len;
 }
 
+#if TMR_TRACK183_ENABLED
+#include "drive_view.inc"
+#endif
+
 /* A queued selection can be revoked before UART sees it, with no stop sent.
  * Keep that outcome separate from an acknowledged stop. */
 static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
@@ -169,6 +173,14 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
     xSemaphoreTake(s_stm_lock,portMAX_DELAY);
     const uint64_t now=wifi_control_now();
     const stm_telemetry_t *t=&s_stm_telemetry;
+#if TMR_TRACK183_ENABLED
+    if (s_dv1.stream.client && (s->id == s_dv1.stream.client ||
+        s_dv1.request.client || s_dv1.owner.phase != DRIVE_IDLE)) {
+        int n = drive_view_locked(s,dst,size,now);
+        xSemaphoreGive(s_stm_lock);
+        return n;
+    }
+#endif
     const bool fresh=t->valid && now>=t->rx_ms && now-t->rx_ms<WIFI_CONTROL_TEL_MS;
     const bool ready=!TMR_C41_SENSOR_ONLY && fresh && t->encoder_valid &&
                      telemetry_is_stopped(t) && !strcmp(t->state,"DISARMED");
@@ -240,6 +252,15 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
         pv_public.proposed,pv_public.index,pv_public.level,
         (uint32_t)(pv_public.misses>>32),(uint32_t)pv_public.misses,pv_public.sides,reason,fresh?"true":"false",
         t->left_pwm,t->right_pwm,t->left_cps,t->right_cps);
+#if TMR_TRACK183_ENABLED
+    if (!dry && (k44 || wait44) && len > 0 && (size_t)len < size) {
+        size_t space = size - (size_t)len + 1;
+        int n = snprintf(dst + len - 1, space, ",\"dv1\":%s,\"stm\":%" PRIu32 "}",
+                         s_dv1.peer_boot && s_dv1.peer_boot == pair41.stm ? "true" : "false",pair41.stm);
+        if (n <= 0 || (size_t)n >= space) len = -1;
+        else len += n - 1;
+    }
+#endif
     if ((dry || k44 || wait44) && len > 0 && (size_t)len < size) {
         size_t room = size - (size_t)len + 1U;
         int more = snprintf(dst + len - 1, room,

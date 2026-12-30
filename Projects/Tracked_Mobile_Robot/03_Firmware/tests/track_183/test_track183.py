@@ -85,7 +85,9 @@ def run(boards, v, *, stop=1900, changes=None, motion=(0,0), fault='', browser=N
         assert 'WS 0' not in outputs,(t,outputs,stm.status,esp.status)
         wire=[x for x in outputs if x!='\x18' and not x.startswith('WS ')]
         if len(wire)==2:
-            assert wire[1]==old.STOP
+            # A G release can follow a fresh SET within this 5 ms host tick.
+            assert wire[1]==old.STOP or (wire[0].startswith("SET,DV1,") and
+                                         wire[1].startswith("END,DV1,")), wire
             feedback+=stm(t,wire.pop(0))
         assert len(wire)<=1
         pending=wire[0] if wire else None

@@ -255,6 +255,7 @@ def test_pi_browser_run_and_release(bridge, boards, tmp_path):
         cmd = js('sent.pop()')
         v = wire()
         assert cmd.endswith(",v="+v)
+        assert cmd.startswith("BV,DV1_RUN,")
 
         def browser(t, x):
             js(f"clock={t};feed({json.dumps(x)})")
@@ -265,6 +266,8 @@ def test_pi_browser_run_and_release(bridge, boards, tmp_path):
         _, pwm, _, _ = run(boards, v, motion=(1, 2), browser=(browser,cmd))
         assert pwm[0][1:] == (150,-150) and pwm[-1][1] > 150
         assert js("record.stopConfirmed && record.stopInput==='keyup'")
+        assert js("record.wire==='DV1' && record.feedback.state==='STOPPED'")
+        assert js("record.planWire")==v
         assert js("record.initial.pi.ff")==[150,150]
         assert js("record.settings.tuning.ki")==[200,200]
 

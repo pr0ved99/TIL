@@ -24,6 +24,36 @@ static void preview_revoke_locked(const char *reason)
 }
 
 #if TMR_TRACK183_ENABLED
+#include "../drive_owner.h"
+#include "../../../shared/drive_next_set.h"
+
+static struct {
+    drive_owner_state_t owner;
+    drive_begin_t begin;
+    drive_feedback_history_t history;
+    uint32_t peer_boot;  /* Only a verified DV1 peer may set this. TRK183 MATCH is insufficient. */
+    struct {
+        drive_begin_t begin;
+        drive_owner_t owner;
+        uint32_t client;  /* zero means no request */
+        uint64_t queued_at;
+    } request;
+    uint64_t sent_at;
+    struct {
+        uint32_t client, selection, seq, tick, first;
+        uint64_t issued, received, end_at;
+        int64_t left, right;
+        track183_plan_t plan;
+        drive_timed_target_t target;
+        unsigned quiet;
+        bool queued, release, complete, armed;
+    } stream;
+    const char *failure;
+} s_dv1;
+
+static inline bool drive_queue_begin_locked(drive_owner_t owner, uint32_t client,
+                                            bool ready, char surface,
+                                            const drive_start_config_t *config);
 static void drive_abort_locked(uint32_t browser, const char *reason);
 #endif
 
@@ -31,7 +61,7 @@ static void drive_abort_locked(uint32_t browser, const char *reason);
 static void preview_closed_locked(uint32_t id)
 {
 #if TMR_TRACK183_ENABLED
-    if (id) drive_abort_locked(id, "owner_closed");
+    if (id) drive_abort_locked(id == s_dv1.stream.client ? 0 : id, "owner_closed");
 #endif
     for (size_t i = 0; i < WS_MAX_CLIENTS; ++i) {
         if (s_sessions[i] && s_sessions[i]->id == id) preview_owner.closed[i] = id;
@@ -78,6 +108,11 @@ static bool dry44_inputs_locked(uint64_t now)
     if (!strcmp(t->state, "DISARMED"))
         return !t->encoder_arm_valid && !t->left_pwm && !t->right_pwm &&
             !t->left_cps && !t->right_cps;
+#if TMR_TRACK183_ENABLED
+    if (s_dv1.owner.phase == DRIVE_ACTIVE || s_dv1.owner.phase == DRIVE_OPENING)
+        return !strcmp(t->state,"ARMED") && t->encoder_arm_valid &&
+               t->encoder_arm_seq == s_dv1.begin.base + 1U;
+#endif
     return preview_owner.live && !preview_owner.pending && !strcmp(t->state, "ARMED");
 #else
     return TMR_C41_SENSOR_ONLY && wifi_control_ready_locked() && !pair41.restart &&
@@ -107,23 +142,6 @@ static bool dry44_ready_locked(uint64_t now)
 }
 
 #if TMR_TRACK183_ENABLED
-#include "../drive_owner.h"
-
-static struct {
-    drive_owner_state_t owner;
-    drive_begin_t begin;
-    drive_feedback_history_t history;
-    uint32_t peer_boot;  /* Only a verified DV1 peer may set this. TRK183 MATCH is insufficient. */
-    struct {
-        drive_begin_t begin;
-        drive_owner_t owner;
-        uint32_t client;  /* zero means no request */
-        uint64_t queued_at;
-    } request;
-    uint64_t sent_at;
-    const char *failure;
-} s_dv1;
-
 static inline int drive_prepare_begin_locked(char *out, size_t size, drive_begin_t begin,
                                              drive_owner_t owner, uint32_t client, uint64_t deadline)
 {
@@ -266,6 +284,9 @@ static bool pv_take_ticket_locked(wifi_ws_session_t *session, const pv_message_t
                 ticket.selection != msg->selection) continue;
             if (now_ms < ticket.issued_ms ||
                 now_ms - ticket.issued_ms >= WIFI_CONTROL_TICKET_VALID_MS) return false;
+#if TMR_TRACK183_ENABLED
+            session->issued = ticket.issued_ms;
+#endif
             memset(offers + i, 0, (BENCH_TICKET_COUNT - i) * sizeof(*offers));
             return true;
         }
@@ -273,11 +294,20 @@ static bool pv_take_ticket_locked(wifi_ws_session_t *session, const pv_message_t
     return false;
 }
 
+#if TMR_TRACK183_ENABLED
+#include "drive_input.inc"
+#endif
+
 static bool pv_admit_locked(wifi_ws_session_t *session, const pv_message_t *msg)
 {
     if (TMR_DRIVE_LINK_ENABLED && msg->op != PV_RELEASE &&
         (session->last_request_id == UINT32_MAX || msg->request != session->last_request_id + 1U))
         return false;
+#if TMR_TRACK183_ENABLED
+    if (msg->dv1 || (msg->op == PV_RELEASE && s_dv1.stream.client == session->id))
+        return drive_input_locked(session, msg);
+    if (session->ros) return false;
+#endif
     if (msg->op == PV_RELEASE) {
         return preview_release_locked(session, msg->boot, msg->session, msg->selection, msg->request);
     }
