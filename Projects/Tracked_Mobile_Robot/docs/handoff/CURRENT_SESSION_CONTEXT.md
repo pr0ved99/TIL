@@ -1,5 +1,11 @@
 # Current Session Context
 
+## 12/30 · 범용 주행 4단계, 첫 구동 전 기록기 수정
+
+[K1 연결 중단과 PC 기록기 수정](../../assets/logs/sensor_design/2026-12-30_common_drive/k1_stream/README.md). 카펫에서 전압 표시가 끊겨 사용자가 종료했다. 전체 TEL 4,226건의 좌우 PWM은 0이었다. PC 기록기 `4e8a3f7a`는 한 HTTP 연결에서 두 종류의 조회를 수행한다. 저전압 100초 동안 /ws 상태 1,662건을 받았고 화면 재생에 기한 초과가 없었다. PC 검사 323건 통과. ROS 2 두 노드와 모의 서버 간 송수신도 확인했다.
+
+**다음**　같은 설치판에서 [통합 기록기](../../04_PC_Serial_Control/tools/monitor_wifi183.md) 한 개와 브라우저 한 탭으로 진행한다. 브라우저 정지와 반납 확인 후 탭의 연결을 닫고 ROS 2를 연결한다. 실제 DV1 주행은 아직 미확인이다.
+
 ## 12/30 · 범용 주행 두 보드 설치, 실물 대기 확인
 
 [역할과 흐름](../../03_Firmware/tests/common_drive/drive_runtime.md) · [코드 변경 47곳](../../03_Firmware/tests/common_drive/drive_runtime_changes.md) · [줄별 해설](../../03_Firmware/tests/common_drive/drive_runtime_walkthrough.md) · [ROS 2 입력](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md) · [진행 기록](../progress/2026-12-30_progress.md)

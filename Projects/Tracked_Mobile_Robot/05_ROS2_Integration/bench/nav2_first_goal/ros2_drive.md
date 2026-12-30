@@ -25,4 +25,4 @@ python3 ros2_drive.py --endpoint ws://localhost/ws/ros2 --topic /test \
 
 ## 확인 범위
 
-[19개 검사](test_ros2_drive.py)는 오프라인 기본값, 첫 0, 발행 시각, 이전 명령 재사용 차단, 기동 번호와 소유자 변경, 정지 증거를 확인한다. 실제 TwistStamped 객체의 필드도 검사했다. 노드 간 DDS 송수신, 실제 무선 지연과 차체 동작은 측정하지 않았다.
+[19개 검사](test_ros2_drive.py)는 오프라인 기본값, 첫 0, 발행 시각, 이전 명령 재사용 차단, 기동 번호와 소유자 변경, 정지 증거를 확인한다. 실제 TwistStamped 객체의 필드도 검사했다. 이후 [로컬 DDS 검사와 무선 대조](../../../assets/logs/sensor_design/2026-12-30_common_drive/k1_stream/README.md)에서 두 노드의 TwistStamped 송수신과 모의 서버에 도착한 시작 1건·SET 6건을 확인했다. ROS 2에서 로봇까지의 실제 전달과 주행은 미확인이다.

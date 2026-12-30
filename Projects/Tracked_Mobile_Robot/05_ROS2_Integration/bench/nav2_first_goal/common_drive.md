@@ -1,6 +1,6 @@
 # 범용 주행 인터페이스 완성 계획
 
-**12/30 현재**　[DV1 저장본 검사](../../../03_Firmware/tests/common_drive/stage2_check.md)에서 337쌍을 대조했다. [3단계 구현과 검사](../../../03_Firmware/tests/common_drive/drive_runtime.md)에서 브라우저와 [ROS 2 입력](ros2_drive.md)이 같은 PI 계산으로 이어지며 PC 320건을 통과했다. 두 보드 빌드·설치 후 [설치 후 대기 상태](../../../assets/logs/sensor_design/2026-12-30_common_drive/install_idle/README.md)까지 확인했다. 4단계의 실제 제어권 전환과 주행 확인이 남아 있다.
+**12/30 현재**　[DV1 저장본 검사](../../../03_Firmware/tests/common_drive/stage2_check.md)에서 337쌍을 대조했다. [3단계 구현과 검사](../../../03_Firmware/tests/common_drive/drive_runtime.md)에서 브라우저와 [ROS 2 입력](ros2_drive.md)이 같은 PI 계산으로 이어지며 PC 320건을 통과했다. 두 보드 빌드·설치 후 [설치 후 대기 상태](../../../assets/logs/sensor_design/2026-12-30_common_drive/install_idle/README.md)까지 확인했다. [K1 연결 중단과 PC 기록기 수정](../../../assets/logs/sensor_design/2026-12-30_common_drive/k1_stream/README.md) 뒤 100초간 연결을 확인했다. 4단계 실물 주행에는 PC 통합 기록기 한 개와 조작 연결 한 개만 쓴다. 브라우저 정지와 반납 확인 뒤 연결을 닫고 ROS 2로 제어권을 넘기는 시험이 남아 있다.
 
 2026-12-29 · **목표는 같은 설치판에서 브라우저 주행을 끝낸 뒤 ROS 2로 제어권을 넘겨도 같은 좌우 목표가 같은 STM32 제어 함수에 들어가는 것이다.** 조작 주체를 바꿀 때 다시 빌드하지 않는다. 두 주체가 동시에 구동할 수는 없다.
 
