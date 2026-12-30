@@ -1,0 +1,20 @@
+{
+  "stm32_uart_mvp.elf": {
+    "bytes": 1546244,
+    "sha256": "37dab56df92efa6119b930a2baf33ccc4804830d188acdd79bdb32c32f5cf7cc"
+  },
+  "esp32_wifi_link.elf": {
+    "bytes": 9481320,
+    "sha256": "3ad58364ada004464a1625e4348cb649290e572e78e97ae215619ca572c4e152",
+    "page_offset": 88408
+  },
+  "esp32_wifi_link.bin": {
+    "bytes": 953840,
+    "sha256": "a344c64641a0cfc4b8a15c0084ece5c32540e10fab02053afbc7f1a8102df08e",
+    "page_offset": 84312
+  },
+  "page.bin": {
+    "bytes": 46863,
+    "sha256": "73a719d775521564a78f3534d9346d282c05ab95455f040b0fd1f298ee60c85f"
+  }
+}

@@ -1,6 +1,6 @@
 # 진행 기록
 
-**12/30 · [범용 주행 2단계](2026-12-30_progress.md)**　[목표 337쌍 재생](../../assets/logs/sensor_design/2026-12-30_common_drive/README.md)과 [①~⑨ 저장본 PC 검사](../../03_Firmware/tests/common_drive/stage2_check.md)를 통과했다. 다음은 3단계 ESP32 제어권 확인이다.
+**12/30 · [범용 주행 3단계와 설치](2026-12-30_progress.md)**　[PC 대조 320건](../../03_Firmware/tests/common_drive/drive_runtime.md)과 두 보드 빌드·설치를 마쳤다. [설치 후 대기 상태](../../assets/logs/sensor_design/2026-12-30_common_drive/install_idle/README.md)를 확인했다. 4단계 실물 제어권 전환은 남아 있다.
 
 **12/29 · [검증 69](../verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　[29일 실적](2026-12-29_progress.md) · [카펫 16회](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/rotation_series/README.md) · [목표 확장 후 설치 대조](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/speed_8000_idle/README.md). 28일 GND179~AIR182에서 29일 TRK183으로 이어졌다.
 

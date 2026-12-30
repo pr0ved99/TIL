@@ -1,10 +1,12 @@
 # 범용 주행 2단계 · ESP32와 STM32의 UART 형식 제안
 
-**12월 30일 · [BEGIN 입력 안내](../../../03_Firmware/tests/common_drive/begin.md#새-헤더-전체) · [SET 입력 안내](../../../03_Firmware/tests/common_drive/set.md#새-헤더-전체) · [END 입력 안내](../../../03_Firmware/tests/common_drive/end.md#새-헤더-전체) · [FEEDBACK 입력 안내](../../../03_Firmware/tests/common_drive/feedback_wire.md#새-헤더-전체)**　공통 PI 경로에 `DV1`이라는 식별자를 붙이고 기존 TRK183의 수동 PWM·P에는 `TX1`을 유지하는 안이다. 현재 설치판은 이 형식을 처리하지 않는다.
+**3단계 반영**　[실제 수신과 회신 처리](../../../03_Firmware/tests/common_drive/drive_runtime.md)를 두 보드에 작성하고 PC에서 대조했다. 아래는 2단계 당시의 제안과 판단이다. 두 보드 설치 후 [설치 후 대기 상태](../../../assets/logs/sensor_design/2026-12-30_common_drive/install_idle/README.md)를 확인했다. 실물 DV1 회신은 아직 관측하지 않았다.
+
+**12월 30일 · [BEGIN 입력 안내](../../../03_Firmware/tests/common_drive/begin.md#새-헤더-전체) · [SET 입력 안내](../../../03_Firmware/tests/common_drive/set.md#새-헤더-전체) · [END 입력 안내](../../../03_Firmware/tests/common_drive/end.md#새-헤더-전체) · [FEEDBACK 입력 안내](../../../03_Firmware/tests/common_drive/feedback_wire.md#새-헤더-전체)**　공통 PI 경로에 `DV1`이라는 식별자를 붙이고 기존 TRK183의 수동 PWM·P에는 `TX1`을 유지하는 안이다. 2단계 당시 설치판은 이 형식을 처리하지 않았다.
 
 ## 한 쌍이 지나가는 과정
 
-[도착 기록의 두 번째 목표](../../../assets/logs/sensor_design/2026-12-30_common_drive/targets.csv#L3)는 **왼쪽 492, 오른쪽 500 CPS**다. 현재 [브라우저의 encode()](../../../03_Firmware/esp32_wifi_link/main/ui/track183.inc#L153-L161)는 속도를 10으로 나눠 보내고 [STM32가 쓰는 trk_decode()](../../../03_Firmware/shared/track183.h#L101-L120)는 10을 곱한다. V·W 형식에서 492와 가장 가까운 값은 490이다. [ESP32는 목표 갱신에 시험 설정 문자열 전체](../../../03_Firmware/esp32_wifi_link/main/bench/link44.inc#L631-L653)를 실어 보낸다.
+[도착 기록의 두 번째 목표](../../../assets/logs/sensor_design/2026-12-30_common_drive/targets.csv#L3)는 **왼쪽 492, 오른쪽 500 CPS**다. 이전 [브라우저의 encode()](../../../03_Firmware/esp32_wifi_link/main/ui/track183.inc#L153-L161)는 속도를 10으로 나눠 보내고 [STM32가 쓰는 trk_decode()](../../../03_Firmware/shared/track183.h#L101-L120)는 10을 곱한다. V·W 형식에서 492와 가장 가까운 값은 490이다. [ESP32는 목표 갱신에 시험 설정 문자열 전체](../../../03_Firmware/esp32_wifi_link/main/bench/link44.inc#L631-L653)를 실어 보낸다.
 
 제안한 형식에서는 처음에 PI 설정을 한 번 보낸다. 다음 줄부터는 좌우 목표를 1 CPS 단위로 함께 갱신한다. 예시에서 원본이 생긴 뒤 33 ms가 지나 167 ms가 남았다. 아래는 `SET` 한 줄이다. 마지막 줄바꿈도 전송한다.
 

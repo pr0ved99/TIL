@@ -1,10 +1,12 @@
 # Current Session Context
 
-## 12/30 · 3-2 ESP32 BEGIN 송신
+## 12/30 · 범용 주행 두 보드 설치, 실물 대기 확인
 
-[3-1 제어권](../../03_Firmware/tests/common_drive/owner.md) `38490894`과 [3-2 BEGIN 준비](../../03_Firmware/tests/common_drive/drive_link.md) `70aa1dad`에 이어 [UART 송신](../../03_Firmware/tests/common_drive/drive_begin_tx.md)을 기존 태스크에 연결했다. [한 줄씩 해설](../../03_Firmware/tests/common_drive/drive_begin_tx_walkthrough.md)에서 대기, 번호·회차 사용, 취소와 독립 DISARM을 확인할 수 있다. 모의 UART 19가지와 기존 TRK183 검사 157건이 통과했다.
+[역할과 흐름](../../03_Firmware/tests/common_drive/drive_runtime.md) · [코드 변경 47곳](../../03_Firmware/tests/common_drive/drive_runtime_changes.md) · [줄별 해설](../../03_Firmware/tests/common_drive/drive_runtime_walkthrough.md) · [ROS 2 입력](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md) · [진행 기록](../progress/2026-12-30_progress.md)
 
-**다음은 첫 FEEDBACK 수신이다.** 기한 안에 도착한 같은 세션의 첫 A만 `drive_receive_feedback()`과 `drive_owner_sync()`로 연결한다. 출력 차단과 정지 확인은 별개다. 현재 실제 펌웨어에서 DV1 지원을 증명하는 입력과 요청 생산자는 연결하지 않았다. PC에서만 상대 지원과 출처 승인을 주입한다. 보드 빌드·설치·실측은 진행하지 않았다. 리팩터링은 보류했다.
+시작 송신 `ee41d8e2` 이후 FEEDBACK 대조, SET·END, STM32의 기존 PI 연결, 정지 근거, 브라우저와 ROS 2 입력, Wi-Fi 판독기를 반영했다. ROS 2 PC 어댑터는 `a91322f0`이다. 모의 보드와 브라우저 등 320건 통과. 두 출처의 PWM 이력과 같은 기동에서 반납 후 새 세션을 대조했다. 기존 PWM·P는 TX1을 유지한다.
+
+**4단계 시작**　사용자가 STM32 Run과 ESP32 Flash 성공을 보고했다. 두 보드 변경은 `249fbff8`이다. [설치 후 대기 상태](../../assets/logs/sensor_design/2026-12-30_common_drive/install_idle/README.md)에서 HTTP 100건과 두 소켓의 WAIT·소유자 없음·발급 표 없음, 화면과 새 BIN 일치를 확인했다. 실제 DV1 승인과 브라우저 정지 후 ROS 2 제어권 획득, 주행·취소·유실 확인은 남았다. 아래는 이전 단계 기록이다.
 
 ## 12/30 오후 · DV1 2단계 PC 검사 완료
 

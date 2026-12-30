@@ -1,12 +1,12 @@
 # 다음 세션 시작 프롬프트
 
-## 12/30 오후 시작점
+## 12/30 · 범용 주행 4단계 진행 중
 
-[현재 상태](CURRENT_SESSION_CONTEXT.md) · [검증 70](../verification/70_TRK183_and_DV1_2026-12-30_ko.md) · [네 전송 형식](../../05_ROS2_Integration/bench/nav2_first_goal/drive_wire.md)
+[현재 상태](CURRENT_SESSION_CONTEXT.md) · [3단계 동작과 PC 결과](../../03_Firmware/tests/common_drive/drive_runtime.md) · [설계와 완료 기준](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)
 
-1. [3-1 제어권](../../03_Firmware/tests/common_drive/owner.md), [3-2 BEGIN 준비](../../03_Firmware/tests/common_drive/drive_link.md), [UART 송신](../../03_Firmware/tests/common_drive/drive_begin_tx.md)을 ESP32 소스에 반영했다. [송신부 각 줄 해설](../../03_Firmware/tests/common_drive/drive_begin_tx_walkthrough.md)을 참고한다. 기존 TRK183의 MATCH만으로 새 BEGIN을 보내지 않는다.
-2. **3-2에서 다음은 UART로 들어오는 첫 FEEDBACK 처리다.** 수신 완료 시각과 LF 처리, 전송 번호·CRC·세션 대조, 첫 A와 취소·시간 초과의 순서를 확인한다. PC 모형은 현재 회신을 직접 주입한다. 실제 송신 허가는 상대 지원 확인과 입력 경로가 연결된 뒤에만 검토한다. 보드 빌드·설치·실물 조작은 사용자가 맡는다.
-3. [4단계 계획](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 3단계는 두 보드·브라우저와 기존 PI 통합, 4단계는 같은 설치판의 실물 검증이다. 그 뒤 실물 Nav2 조건을 확인한다. 아래는 과거 작업 이력이다.
+1. FEEDBACK부터 브라우저·ROS 2 입력까지 사용자가 직접 수정을 위임해 저장했다. 320건과 별도 2단계·제어권·시작 송신 검사를 통과했다. PC 어댑터는 `a91322f0`이다.
+2. STM32 Run·ESP32 Flash 성공 보고와 산출물 대조를 마쳤다. 공통 펌웨어는 `249fbff8`이다. [설치 후 대기 상태](../../assets/logs/sensor_design/2026-12-30_common_drive/install_idle/README.md)에서 두 연결의 준비 잠금과 좌우 0을 확인했다. 재설치나 같은 대기 조회를 반복할 필요가 없다.
+3. 다음은 동일 설치판의 실물 제어권 확인이다. 현재 계측은 비상정지·저전압 상태에서 HELLO만 사용했다. 실제 DV1 승인, 브라우저 종료와 정지 증거 이후 ROS 2의 새 세션, 취소와 연결 유실은 미검증이다. 물리적 전원·방호 조건과 사용자 조작 범위는 실물 시험 전 별도로 맞춘다. 아래는 과거 작업 이력이다.
 
 ## 12/28 · GND180 Z50 모니터링 · 5회차는 공중 시험
 
