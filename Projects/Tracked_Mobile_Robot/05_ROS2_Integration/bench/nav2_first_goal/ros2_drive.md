@@ -55,7 +55,7 @@ ROS 2 Jazzy 환경에서는 `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`, `ROS_STAT
 
 **[실물 3차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_03/README.md)**　추가 WAIT 없이 시작 승인을 받았다. 첫 ARMED 표식은 유효했다. ESP32가 SET 37건을 받아 송신했고 STM32의 최종 접수·적용 순번은 36·35였다. 사용자가 우회전과 양쪽 정지를 확인했다. STM32가 2초에 출력을 껐지만 ESP32는 DISARMED를 OUTPUT_OFF보다 먼저 받아 `LINK_UNCONFIRMED · link_inputs`로 처리했다. PC는 이 상태를 수신한 뒤 RELEASE를 보냈다. 독립 기록기의 STOPPED와 PC 정상 반납을 구분한다.
 
-**[3차 이후 STM32 수정](../../../03_Firmware/tests/common_drive/drive_off_order.md)**　브라우저와 ROS 2 모의 주행에서 마지막 SET을 분할했을 때에도 OUTPUT_OFF를 먼저 받았다. 실제 제어권 반납은 새 설치판에서 확인해야 한다.
+**[3차 이후 STM32 수정](../../../03_Firmware/tests/common_drive/drive_off_order.md)**　브라우저와 ROS 2 모의 주행에서 마지막 SET을 분할했을 때에도 OUTPUT_OFF를 먼저 받았다. [STM32 빌드·Run 후 통신 확인](../../../assets/logs/sensor_design/2026-12-31_common_drive/off_order_idle/README.md)에서는 정지 상태만 관찰했다. 다음 실물 주행에서 같은 기동의 종료 회신 순서와 LINK_OK를 확인한다.
 
 ### RUN 응답 전에 도착하는 화면 정보
 

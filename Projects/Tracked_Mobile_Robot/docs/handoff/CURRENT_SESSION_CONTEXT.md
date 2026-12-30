@@ -32,7 +32,9 @@
 
 **[STM32 종료 회신 우선 처리](../../03_Firmware/tests/common_drive/drive_off_order.md)**　`62ba191f`. 주행 종료가 확정된 OUTPUT_OFF만 부분 수신 중에도 TEL보다 먼저 보낸다. 일시 정지용 0 목표와 기존 보호 기한은 유지했다. 이전판에서 순서가 뒤집힌 6건을 포함해 PC 검사 632건이 통과했다. ESP32 변경은 없다. 실물의 수신 분할 여부는 확정하지 못했다.
 
-**다음**　STM32만 사용자 Debug 빌드 후 새 ELF를 대조한다. 아직 새 설치와 구동은 하지 않았다. [범용 주행 4단계](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 같은 기동의 OUTPUT_OFF → DISARMED TEL → STOPPED 및 정지 표본 두 건과 정상 반납, 취소·연결 유실 후 재출발 방지 실측이 남았다.
+**[종료 회신 수정판 빌드·Run 후 대기 상태](../../assets/logs/sensor_design/2026-12-31_common_drive/off_order_idle/README.md)**　`5c945669`. 사용자가 STM32 Debug 빌드·Run과 MATCH·정지를 보고했다. 로컬 ELF의 종료 분기를 확인했다. ESP32 재기동 후 205건 연속 MATCH·비상정지·양쪽 저전압·좌우 0이었다. PC 기록은 종료했다. 제어권 요청과 주행은 없었다.
+
+**다음**　[범용 주행 4단계](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 같은 기동의 OUTPUT_OFF → DISARMED TEL → STOPPED 및 정지 표본 두 건과 정상 반납, 취소·연결 유실 후 재출발 방지 실측이 남았다.
 
 ## 12/31 · K1 수정 후 카펫 4차, PWM 적용 지연으로 중단
 
