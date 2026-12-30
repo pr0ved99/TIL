@@ -49,7 +49,7 @@ ROS 2 Jazzy 환경에서는 `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`, `ROS_STAT
 
 ## ROS 2 단독 저속 우회전 한 번
 
-**[실물 1차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_01/README.md)**　시작은 승인됐지만 첫 요청이 ESP32에서 거절됐다. 승인을 받기 전 표본과 승인 후 상태가 한 보고에 섞인 조건을 PC에서 재현했다. [첫 상태 보고를 수정한 STM32 소스](../../../03_Firmware/tests/common_drive/drive_arm_sample.md)는 PC 검사를 통과했다. 수정판 설치와 실제 ROS 2 주행은 미검증이다.
+**[실물 1차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_01/README.md)**　시작은 승인됐지만 첫 요청이 ESP32에서 거절됐다. 승인을 받기 전 표본과 승인 후 상태가 한 보고에 섞인 조건을 PC에서 재현했다. [첫 상태 보고를 수정한 STM32 소스](../../../03_Firmware/tests/common_drive/drive_arm_sample.md)는 PC 검사를 통과했다. [수정판 Run 후 MATCH](../../../assets/logs/sensor_design/2026-12-31_common_drive/arm_sample_idle/README.md)를 확인했다. 실물 ROS 2 주행 검증은 남았다.
 
 [우회전 전용 PC 창](ros2_turn.py)은 [속도 0 인계 창](ros2_zero.py)과 따로 실행한다. 두 창은 [로컬 ROS 2 발행·수신](ros2_local.py)과 `Drive` 어댑터를 함께 쓴다. 기존 인계 경로는 여전히 0만 허용한다. 두 보드 펌웨어에는 변경이 없다.
 

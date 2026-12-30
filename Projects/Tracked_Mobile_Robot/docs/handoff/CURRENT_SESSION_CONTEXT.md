@@ -22,9 +22,9 @@
 
 **[ROS 2 단독 카펫 우회전 1차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_01/README.md)**　사용자가 PC 버튼을 한 번 눌렀다. 첫 ARMED 보고가 직전 엔코더 표본을 실었고 3 ms 뒤 ESP32가 첫 속도 요청을 owner로 거부했다. UART SET 0건, STM32 cancel·STOPPED·FAULT, 실물 미기동. 비상정지·양쪽 저전압·좌우 0 확인 후 PC 기록을 종료했다.
 
-**[첫 상태 보고 수정](../../03_Firmware/tests/common_drive/drive_arm_sample.md)**　STM32에서 DV1 승인 직후 표본 갱신 전 TEL만 보류한다. PC 이전판 4건·수정판 14건 및 추가 912건 통과. ESP32와 보호 기한은 유지했다. 새 STM32 빌드·설치와 수정 후 실물 구동은 미실시다.
+**[첫 상태 보고 수정](../../03_Firmware/tests/common_drive/drive_arm_sample.md)**　STM32에서 DV1 승인 직후 표본 갱신 전 TEL만 보류한다. PC 이전판 4건·수정판 14건 및 추가 912건 통과. ESP32와 보호 기한은 유지했다. [STM32 Debug 빌드와 Run 후 통신](../../assets/logs/sensor_design/2026-12-31_common_drive/arm_sample_idle/README.md)에서 ESP32 재기동 전 RESTART 522건, 이후 MATCH 208건을 확인했다. 비상정지·양쪽 저전압·좌우 0이었다. PC 기록을 종료했다.
 
-**다음**　[범용 주행 4단계](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 사용자가 진행할 STM32 Debug Build와 결과 대조부터. ROS 2 저속 주행·정지와 취소·연결 유실 후 재출발 방지 실측이 남았다. 직전 실물 1회 송신은 종료했다.
+**다음**　[범용 주행 4단계](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 다음 실물 시험 범위를 정하면 첫 ARMED 보고와 SET 접수·적용, 실제 회전·정지, 제어권 반납을 대조한다. ROS 2 저속 주행·정지와 취소·연결 유실 후 재출발 방지 실측이 남았다. 직전 실물 1회 송신은 종료했다.
 
 ## 12/31 · K1 수정 후 카펫 4차, PWM 적용 지연으로 중단
 
