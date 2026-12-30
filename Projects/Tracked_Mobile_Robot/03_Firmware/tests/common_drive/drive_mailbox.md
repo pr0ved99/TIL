@@ -2,7 +2,7 @@
 
 2026-12-31 · [함수별 기존 코드와 교체 코드 23곳](drive_mailbox_changes.md) · [카펫 4차 실측](../../../assets/logs/sensor_design/2026-12-31_common_drive/browser_pi_04/README.md) · [PC 재현 검사](../track_183/test_drive_mailbox.py)
 
-**STM32가 주행 중 검증을 마친 목표를 PI에 반영할 때 UART 송신 차례를 기다리던 문제를 수정했다.** PC에서 같은 지연을 재현해 수정 전후를 비교했고 사용자의 Debug 빌드도 확인했다. 새 펌웨어의 설치와 실물 주행은 아직 확인하지 않았다.
+**STM32가 주행 중 검증을 마친 목표를 PI에 반영할 때 UART 송신 차례를 기다리던 문제를 수정했다.** PC에서 같은 지연을 재현해 수정 전후를 비교했고 사용자의 Debug 빌드도 확인했다. [사용자의 Run 보고와 USB 동시 재기동 후 준비 잠금](../../../assets/logs/sensor_design/2026-12-31_common_drive/mailbox_idle/README.md)을 확인했다. 주행 중 적용은 아직 PC에서만 확인했다.
 
 ## 16번 목표를 따라가면
 
@@ -64,4 +64,4 @@ python3 -B -m pytest -p no:cacheprovider -q -s 03_Firmware/tests/track_183/test_
 사용자가 STM32 Debug 빌드 성공을 보고했다. `TMR_TRACK183_ENABLED=1`, `TMR_AIR48_ENABLED=0`이고 ARM ELF에서 `trk_update → dv_queue_pi`, `air48_start → dv_compute_pi`, `dv_applied → trk_output_matches`, `uart_tx_poll → dv_take_feedback` 호출을 대조했다. 기존 `dv_publish`는 빠졌다.
 
 - ELF SHA-256은 `3be6fa020611e1c410b2216c503e42863670c6c22bdb08e57a66da08413870ae`다.
-- 다음 단계는 사용자가 STM32만 설치한 뒤 USB 전원에서 준비 잠금과 좌우 출력 0을 확인하는 일이다. 별도 주행에서 설정 시간까지 출력이 유지되는지, 종료 사유·정지 표본·제어권 반납이 일치하는지를 확인해야 한다. 실물 4차의 상세 인터럽트 순서와 수정판의 재발 여부는 미확정이다.
+- 설치 후 USB 동시 재기동에서 상태 209건 모두 MATCH·비상정지·양쪽 저전압·좌우 출력과 속도 0을 확인했다. 별도 주행에서 설정 시간까지 출력이 유지되는지, 종료 사유·정지 표본·제어권 반납이 일치하는지를 확인해야 한다. 실물 4차의 상세 인터럽트 순서와 수정판의 재발 여부는 미확정이다.
