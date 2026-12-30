@@ -60,7 +60,11 @@ static int httpd_resp_send(httpd_req_t *req,const char *body,int length) {
         mocks+='''
 #define pdMS_TO_TICKS(n) (n)
 #define vTaskDelay(n) ((void)(n))
-#define uart_read_bytes(p,data,len,wait) 0
+#define uart_read_bytes(p,data,len,wait) ((void)(data), (void)(len), 0)
+/* The fixture omits driver installation. UART events are exercised separately. */
+#if TMR_ESP_DUTY_BENCH_ENABLED && TMR_TRACK183_ENABLED
+typedef struct { enum { UART_EVENT_MAX } type; } uart_event_t;
+#endif
 #define uart_flush_input(p) ESP_OK
 #define esp_random() 70U
 '''

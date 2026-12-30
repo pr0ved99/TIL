@@ -117,6 +117,9 @@ static esp_err_t pv_receive(httpd_req_t *req, wifi_ws_session_t *s, const uint8_
     const bool accepted=parsed && !late && pv_admit_locked(s,&m);
     if (!accepted) preview_closed_locked(s->id);
     xSemaphoreGive(s_stm_lock);
+#if TMR_TRACK183_ENABLED
+    if (!accepted || m.dv1 || m.op==PV_RELEASE) drive_wake_uart();
+#endif
     char buf[192];
     const int len=snprintf(buf,sizeof buf,
         "{\"kind\":\"pv_ack\",\"boot\":%" PRIu32 ",\"session\":%" PRIu32

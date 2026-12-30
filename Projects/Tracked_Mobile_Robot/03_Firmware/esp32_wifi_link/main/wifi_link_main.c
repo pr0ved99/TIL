@@ -491,6 +491,9 @@ static void wifi_control_cleanup_locked(void)
 #include "bench/bench_ws_parser.inc"
 #include "bench/bench_owner.inc"
 
+#if TMR_TRACK183_ENABLED
+static void drive_wake_uart(void);
+#endif
 static int pv_snapshot(wifi_ws_session_t *, char *, size_t);
 static esp_err_t pv_receive(httpd_req_t *, wifi_ws_session_t *, const uint8_t *, size_t);
 #endif
@@ -508,6 +511,9 @@ static void wifi_control_closed(uint32_t id)
     }
     wifi_control_cleanup_locked();
     xSemaphoreGive(s_stm_lock);
+#if TMR_ESP_DUTY_BENCH_ENABLED && TMR_TRACK183_ENABLED
+    drive_wake_uart();
+#endif
 }
 
 static void wifi_control_transport_lost(void)
@@ -526,6 +532,9 @@ static void wifi_control_transport_lost(void)
     (void)xQueueReset(s_wifi_command_queue);
     wifi_control_cleanup_locked();
     xSemaphoreGive(s_stm_lock);
+#if TMR_ESP_DUTY_BENCH_ENABLED && TMR_TRACK183_ENABLED
+    drive_wake_uart();
+#endif
 }
 
 static void wifi_ws_session_free(void *context)
@@ -1004,6 +1013,10 @@ static void server_start(uint16_t max_clients)
 #define STM_UART_RX_BUFFER_SIZE 1024
 #define STM_UART_LINE_SIZE 512U
 
+#if TMR_ESP_DUTY_BENCH_ENABLED && TMR_TRACK183_ENABLED
+#include "bench/drive_wake.inc"
+#endif
+
 /* 이 수신 상태는 stm_uart_rx_task만 사용한다. */
 static char s_stm_rx_line[STM_UART_LINE_SIZE];
 static size_t s_stm_rx_length;
@@ -1022,9 +1035,15 @@ static void stm_uart_init(void)
         .source_clk = UART_SCLK_DEFAULT
     };
 
+#if TMR_ESP_DUTY_BENCH_ENABLED && TMR_TRACK183_ENABLED
+    ESP_ERROR_CHECK(uart_driver_install(
+        STM_UART_PORT, STM_UART_RX_BUFFER_SIZE,
+        0, 32, &s_stm_events, 0));
+#else
     ESP_ERROR_CHECK(uart_driver_install(
         STM_UART_PORT, STM_UART_RX_BUFFER_SIZE,
         0, 0, NULL, 0));
+#endif
     
     ESP_ERROR_CHECK(uart_param_config(STM_UART_PORT, &config));
 
@@ -2870,10 +2889,14 @@ static void stm_uart_rx_task(void *arg)
         stm_startup_step((uint64_t)esp_timer_get_time() / 1000U);
         stm_uart_dispatch();
 
+#if TMR_ESP_DUTY_BENCH_ENABLED && TMR_TRACK183_ENABLED
+        const int count = drive_uart_read(bytes, sizeof(bytes));
+#else
         const int count = uart_read_bytes(
             STM_UART_PORT, bytes, sizeof(bytes),
             pdMS_TO_TICKS(20)
         );
+#endif
 
         if (count < 0) {
             wifi_control_transport_lost();
