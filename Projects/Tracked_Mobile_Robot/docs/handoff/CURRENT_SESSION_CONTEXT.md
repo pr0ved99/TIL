@@ -1,5 +1,9 @@
 # Current Session Context
 
+## 12/30 · 3-1 ESP32 제어권 입력 준비
+
+[전체 코드](../../03_Firmware/tests/common_drive/owner.md#새-헤더-전체)와 [한 줄씩 해설](../../03_Firmware/tests/common_drive/owner_walkthrough.md)을 준비했다. 새 파일은 `03_Firmware/esp32_wifi_link/main/drive_owner.h` 한 개다. 안내서 코드와 기존 `wifi_control_owner.c`의 PC 검사를 통과했다. 사용자 입력 후 저장본을 읽고 `python3 03_Firmware/tests/common_drive/check_owner.py --sanitize`로 확인한다. 아직 실제 호출부에는 연결하지 않았다.
+
 ## 12/30 오후 · DV1 2단계 PC 검사 완료
 
 [검증 70](../verification/70_TRK183_and_DV1_2026-12-30_ko.md) · [진행 기록](../progress/2026-12-30_progress.md) · [재개 순서](NEXT_SESSION_START_PROMPT.md). PC에서 337쌍을 재생했고 송신 4종 `5914a72b`를 대조했다. 1·2단계 PC 검사를 마쳤다. [공통 수신 저장본](../../03_Firmware/shared/drive_wire_rx.h#L25-L73) `4ba606ca`로 정상 1,931줄과 손상 835건을 구분했다. [SET 수신 저장본](../../03_Firmware/shared/drive_set_rx.h#L45-L75) `4524c785`도 681줄과 경계 2건을 복원하고 877건을 거부했다. [BEGIN 수신 저장본](../../03_Firmware/shared/drive_begin_rx.h#L37-L74) `559159c1`은 정상 11건과 오류 198건을 구분했다. [END 수신 저장본](../../03_Firmware/shared/drive_end_rx.h#L15-L48) `2184387e`는 정상 10건, 오류 91건과 모의 취소 회신을 통과했다. [⑤ FEEDBACK 저장본](../../03_Firmware/shared/drive_feedback_rx.h#L39-L77) `e1c90d8c`는 정상 1,238건을 복원하고 오류 160건을 거부했다.
