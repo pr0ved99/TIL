@@ -82,4 +82,4 @@ ESP32가 직전 접수 회신을 받은 뒤 다음 목표를 보낼 때까지 �
 
 **공통 처리 저장본 확인**　[공통 헤더](../../../03_Firmware/shared/drive_wire_common.h#L11-L32)에서 시작 번호, 전송 길이와 CRC를 처리한다. BEGIN·SET은 고정 길이를, END·FEEDBACK은 길이 상한을 검사한다. [변경 전후 비교](../../../03_Firmware/tests/common_drive/wire_common.md)에서 기본 C11과 `-fshort-enums` 각각 1,931줄·189,757바이트가 일치했다.
 
-**수신 공통 검사 제안**　[SET 한 줄과 입력 코드](../../../03_Firmware/tests/common_drive/wire_rx.md)에서 LF를 포함한 원문 길이와 끝 문자, 본문 문자·필드 수, 종류·버전·주체, CRC를 순서대로 확인한다. [PC 검사기](../../../03_Firmware/tests/common_drive/check_wire_rx.py)의 `--guide`로 송신 1,931줄을 대조하고 잘못된 입력 835건을 거부했다. CRC가 맞아도 `+8001`처럼 범위를 벗어난 값은 이후 필드 해석 단계에서 따로 거부해야 한다. 사용자 저장본과 보드 수신은 미확인이다.
+**수신 공통 검사 저장본 확인**　[SET 한 줄과 입력 코드](../../../03_Firmware/tests/common_drive/wire_rx.md)에서 LF를 포함한 원문 길이와 끝 문자, 본문 문자·필드 수, 종류·버전·주체, CRC를 순서대로 확인한다. [PC 검사기](../../../03_Firmware/tests/common_drive/check_wire_rx.py)로 [저장한 수신 함수](../../../03_Firmware/shared/drive_wire_rx.h#L25-L73)를 검사했다. 기본 C11과 짧은 enum에서 각각 송신 1,931줄의 종류·길이·CRC가 일치하고 잘못된 입력 835건을 거부했다. CRC가 맞아도 `+8001`처럼 범위를 벗어난 값은 이후 필드 해석 단계에서 따로 거부해야 한다. 보드의 UART 수신부에는 연결하지 않았다.
