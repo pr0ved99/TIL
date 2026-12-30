@@ -26,3 +26,18 @@ python3 ros2_drive.py --endpoint ws://localhost/ws/ros2 --topic /test \
 ## 확인 범위
 
 [19개 검사](test_ros2_drive.py)는 오프라인 기본값, 첫 0, 발행 시각, 이전 명령 재사용 차단, 기동 번호와 소유자 변경, 정지 증거를 확인한다. 실제 TwistStamped 객체의 필드도 검사했다. 이후 [로컬 DDS 검사와 무선 대조](../../../assets/logs/sensor_design/2026-12-30_common_drive/k1_stream/README.md)에서 두 노드의 TwistStamped 송수신과 모의 서버에 도착한 시작 1건·SET 6건을 확인했다. ROS 2에서 로봇까지의 실제 전달과 주행은 미확인이다.
+
+## 브라우저 정지 후 ROS 2 속도 0 인계
+
+[PC 확인 도구](ros2_zero.py)는 직전 브라우저 제어권이 끝난 뒤 같은 기동에서 새 세션으로 좌우 0 한 쌍을 넣고 반납한다. [두 보드 모의 시험](../../../03_Firmware/tests/track_183/test_zero_handoff.py)과 [입력·시간·DDS 검사](test_ros2_zero.py)가 해당 경로를 검증한다. 아래 명령은 로봇에 접속하지 않는다.
+
+~~~sh
+python3 -B -m pytest -q test_ros2_drive.py test_ros2_zero.py
+~~~
+
+ROS 2 Jazzy 환경에서는 `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`, `ROS_STATIC_PEERS` 미설정, 격리된 도메인에서 `TMR_LOCAL_DDS_TEST=1`로 로컬 발행과 수신도 확인한다. 전용 토픽으로 매번 새 시각을 담은 `TwistStamped`를 생성한다. 수신 시각과 여섯 성분을 대조하고 변환 후 송신할 SET 문자열에서도 좌우 0만 허용한다.
+
+- **실물 대기**　Linux에서 Tk와 `ss`, `xrandr`를 사용한다. 통합 기록기 한 개가 생성한 새 폴더를 `ros2_zero.py`의 인수로 쓴다. `--operator`가 있어야 대기하며 시작 시 이전 시험이나 송신 기록이 있으면 거부한다. `192.168.0.17` 시험망 전용이다. PC에서 확인하는 파이썬 연결 수는 탭 종료를 추정하는 데 쓴다. ESP32의 소유자와 새 세션 대조도 별도로 필요하다.
+- **버튼 표시**　지면 PI 좌 +500·우 −500 CPS, 기동 15% 250 ms, FF 15%, 유지 상한 18%, Kp 0.1, Ki 0.2, 기존 적분 한계, 2초 시간 종료 한 건이 대상이다. STM32의 STOPPED와 연속 정지 표본, 새 USB 수신, 전압과 기동 번호가 맞고 탭 연결이 사라져야 한다. PWM 종료 0.5~9초 안에 처음 표시한다.
+- **수동 확인**　버튼을 표시한 시점부터 단조 시계로 5초를 세고 남은 초를 표시한다. 표시 중에도 최신 상태를 계속 대조하며 출력 종료 14초를 넘긴 표본은 거부한다. 클릭이 없거나 조건이 풀리면 송신 없이 닫는다. 클릭해서 0만 보내도 새 세션이 일시적으로 ARMED 상태에 들어갈 수 있다.
+- **실물 판정**　`/ws/ros2`에서 새 소켓·빈 제어권을 확인하고 설정 요청, 좌우 0 한 건, 적용 확인 후 RELEASE 순으로 처리한다. `zero.jsonl`에 송수신과 판정을 남긴다. 새 제어 번호, ROS 2 소유자, 접수·적용 순번 1, 최종 LINK_OK·STOPPED·RELEASE, 100 ms 차이의 정지 표본, 좌우 출력과 속도 0을 모두 확인해야 성공이다. 실패 시 종료 요청을 시도하고 자동 재연결하지 않는다. 실물의 정지와 전원 차단은 조작자가 확인한다.
