@@ -8,7 +8,9 @@
 
 **[Run과 USB 준비 잠금](../../assets/logs/sensor_design/2026-12-31_common_drive/mailbox_idle/README.md)**　STM32 `cf2df20f` Run 보고 직후 415건 RESTART. 두 USB 동시 재기동 후 상태 209건 모두 MATCH·비상정지·양쪽 저전압·좌우 0이었다. 사용자가 준비 잠금과 실제 정지를 확인했다. PC 기록은 종료했다.
 
-**다음**　카펫 우회전 PI에서 주행 중 출력 갱신과 설정 시간 종료·정지 회신·제어권 반납을 대조한다. 수정 후 실물 주행과 ROS 2 전환은 아직 진행하지 않았다.
+**[카펫 PI 5차](../../assets/logs/sensor_design/2026-12-31_common_drive/browser_pi_05/README.md)**　실제 시간 설정은 2초였다. PWM을 17회 갱신하고 2,000 ms에 시간 종료했다. STM32의 STOPPED, 100 ms 간격의 정지 표본 두 개, 브라우저 LINK_OK와 제어권 반납을 확인했다. 사용자 종료 보고와 양쪽 저전압·좌우 0·두 USB 분리를 확인했다. 5초 지속과 실제 회전 방향의 별도 육안 보고는 확인하지 않았다.
+
+**다음**　[범용 주행 4단계](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 브라우저가 반납한 뒤 ROS 2가 같은 설치판에서 새 제어권을 얻는지 확인한다. 이번 시험에서 ROS 2 명령을 보내지 않았다.
 
 ## 12/31 · K1 수정 후 카펫 4차, PWM 적용 지연으로 중단
 

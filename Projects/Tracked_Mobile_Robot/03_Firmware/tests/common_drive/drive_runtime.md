@@ -4,7 +4,7 @@
 
 **12월 30일 기준으로 3단계 구현과 두 보드 빌드·설치를 마쳤다.** [설치 후 대기 상태](../../../assets/logs/sensor_design/2026-12-30_common_drive/install_idle/README.md)에서 두 WebSocket 경로의 잠금을 확인했다. 같은 설치판에서 주행과 제어권을 교차 확인하는 4단계는 진행 중이다. [카펫 PI 미기동 분석](../../../assets/logs/sensor_design/2026-12-30_common_drive/browser_pi_01/README.md)에서 STM32 접수 3·적용 0을 확인했다. [4단계에서 목표 갱신과 종료 회신을 수정](target_expiry.md)하고 두 보드 빌드와 PC 검사 469건을 마쳤다. [수정본 설치와 준비 잠금](../../../assets/logs/sensor_design/2026-12-30_common_drive/refresh_idle/README.md)을 확인했다. [카펫 PI 재시험](../../../assets/logs/sensor_design/2026-12-30_common_drive/browser_pi_02/README.md)에서 목표 4개를 접수하고 출력 전에 만료했다. 종료 사유 전달·정지 확인과 중단 후 제어권 반납은 확인했다. 정상 주행은 미검증이다.
 
-**12월 31일 후속 변경**　[주행 중 PI 적용과 회신 대기 분리](drive_mailbox.md). 아래 소스 링크는 변경 후 위치로 맞췄다. PC 검사와 STM32 Debug 빌드까지 확인했으며 설치와 실물 비교가 남아 있다.
+**12월 31일 후속 변경**　[주행 중 PI 적용과 회신 대기 분리](drive_mailbox.md). 아래 소스 링크는 변경 후 위치로 맞췄다. STM32 Run 후 [카펫 우회전 5차](../../../assets/logs/sensor_design/2026-12-31_common_drive/browser_pi_05/README.md)에서 2초 시간 종료와 브라우저 정지 확인·제어권 반납을 확인했다. ROS 2가 이어서 새 제어권을 받는 실물 시험은 남아 있다.
 
 ## 먼저 한 목표를 따라가기
 
@@ -62,4 +62,4 @@ python3 03_Firmware/tests/common_drive/check_drive_link.py
 - **320건 통과**　[새 두 보드 검사](../track_183/test_drive_runtime.py) 29건, [ROS 2 어댑터](../../../05_ROS2_Integration/bench/nav2_first_goal/test_ros2_drive.py) 19건과 TRK183·MAN181 기존 검사 272건이다. 실제 Chromium의 PI 화면에서 G 해제 후 DV1 정지와 설정 저장을 검사했다. 같은 기동에서 브라우저 반납 후 ROS 2가 새 세션을 받았고 다른 연결과 잘못된 CRC는 거절했다.
 - **결함을 구분한 과정**　첫 방향 전환 검사에서 모의 엔코더가 반전 뒤에도 이전 방향 카운트를 주었다. 출력 반전을 따라가는 표본으로는 RELEASE, 반대 방향을 계속 주는 표본으로는 STM32의 feedback 차단과 LINK_ABORTED를 각각 확인했다. 비상정지 상태에서 DISARMED만 기다리던 정지 확인도 수정했다.
 - **별도 검사**　기존 실험의 337쌍을 다시 변환해 두 CSV가 바이트 단위로 일치했다. 출처·지연 조건별 SET 1,348건, 소유권과 ESP32의 TRK183 기능 켬·끔을 PC에서 검사했다. 이 검사는 위 320건에 합산하지 않았다.
-- **설치 후**　사용자가 두 보드 빌드·Run·Flash 성공을 보고했다. 소스는 `249fbff8`이다. PC 무선 판독기 추가 검사 52건과 [설치 후 대기 상태](../../../assets/logs/sensor_design/2026-12-30_common_drive/install_idle/README.md) 대조를 마쳤다. 이후 실물에서 DV1 시작과 SET 세 개 접수까지 확인했다. 실제 출력과 정지 확인·제어권 전환은 남아 있다.
+- **설치 후**　사용자가 두 보드 빌드·Run·Flash 성공을 보고했다. 소스는 `249fbff8`이다. PC 무선 판독기 추가 검사 52건과 [설치 후 대기 상태](../../../assets/logs/sensor_design/2026-12-30_common_drive/install_idle/README.md) 대조를 마쳤다. 이후 실물에서 DV1 시작과 SET 세 개 접수까지 확인했다. 당시에는 실제 출력과 정지 확인·제어권 전환이 남아 있었다.
