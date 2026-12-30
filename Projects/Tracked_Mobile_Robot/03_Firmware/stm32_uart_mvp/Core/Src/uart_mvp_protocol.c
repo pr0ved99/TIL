@@ -2804,6 +2804,12 @@ void uart_mvp_process(void){
             bool paired = speed.tracking && speed.loop.result.status == SPEED_LOOP_COMPUTED;
             send_tel(paired ? speed.window_sample : s_encoder_sample);
         }
+#elif TMR_TRACK183_ENABLED
+        /* BEGIN can fall between encoder reads. Keep TEL due until the first
+         * post-ARM sample. Both TX polls still enforce the 20 ms ARM guard. */
+        if (!dv.active || air48.phase != A48_ARM || s_encoder_sample.arm_valid) {
+            send_tel(s_encoder_sample);
+        }
 #else
         send_tel(s_encoder_sample);
 #endif

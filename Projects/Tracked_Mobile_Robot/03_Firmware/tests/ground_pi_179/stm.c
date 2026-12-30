@@ -31,6 +31,10 @@ int main(void)
         int pos;
         assert(sscanf(buf,"%u %n",&ms,&pos)==1);
         char *op = buf + pos;
+        /* A UART poll can fall between encoder reads. ':' keeps both the
+         * timestamp and the ARM tag of the last actual sample. */
+        const int keep_sample = *op == ':';
+        if (keep_sample) ++op;
         if (*op == '?') {
             int n = air48_log(buf,sizeof buf);
             assert(n > 0 && (size_t)n < sizeof buf && !air48_log(buf,sizeof buf));
@@ -89,8 +93,10 @@ int main(void)
                 }
             }
         }
-        air48_encoder_time(ms, ms-ms%100, ms-ms%100);
-        uart_mvp_set_encoder_sample(cps[0],cps[1],count[0],count[1],ms,*op!='n');
+        if (!keep_sample) {
+            air48_encoder_time(ms, ms-ms%100, ms-ms%100);
+            uart_mvp_set_encoder_sample(cps[0],cps[1],count[0],count[1],ms,*op!='n');
+        }
         air48_gyro_ms = ms;
         ++link_gyro_count;
         air48_preempt();
