@@ -22,11 +22,28 @@ HOST = "192.168.0.17"
 ZERO = (0.0,) * 6
 OFFER_BY_MS = 9000
 CLICK_SECONDS = 5
+RECORDER_IDLE_SECONDS = 3
 
 
 def require(ok, why):
     if not ok:
         raise ValueError(why)
+
+
+def recording_active(folder, now=None):
+    """Follow the combined recorder's lifetime, including disconnect and crash."""
+    try:
+        with (folder / "rx.time").open("rb") as timing:
+            stat = os.fstat(timing.fileno())
+            if not timing.readline(80).startswith(b"opened "):
+                return False
+            timing.seek(max(0, stat.st_size - 128))
+            if b"closed " in timing.read():
+                return False
+    except OSError:
+        return False
+    age = (time.time() if now is None else now) - stat.st_mtime
+    return 0 <= age < RECORDER_IDLE_SECONDS
 
 
 def check_status(x, boots, idle=True):
@@ -325,7 +342,6 @@ def operator(folder, source):
     button.pack(fill="x", padx=13, pady=(0, 12))
     # Do not cover the browser or take focus during the run.
     root.withdraw()
-    started = time.monotonic()
     exposed = None
     expected = None
 
@@ -347,6 +363,7 @@ def operator(folder, source):
             seconds_left(exposed, time.monotonic())
             require(only_monitor(), "another connection")
             require(expected == browser_ready(folder, offered=True), "different run")
+            require(recording_active(folder), "recorder ended")
             seconds_left(exposed, time.monotonic())
             log("operator confirmed")
             ws = websocket.create_connection(
@@ -366,9 +383,12 @@ def operator(folder, source):
         nonlocal expected, exposed
         if not button.winfo_exists():
             return
-        if exposed is None and time.monotonic() - started > 260:
-            log("no eligible browser run")
-            root.destroy()
+        if not recording_active(folder):
+            if exposed is None:
+                log("recorder ended or inactive before offer")
+                root.destroy()
+            else:
+                finish("기록 종료 · 중단")
             return
         try:
             link = browser_ready(folder, offered=exposed is not None)

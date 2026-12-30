@@ -7,7 +7,7 @@ import time
 
 import pytest
 
-from ros2_zero import LocalZero, ZERO, browser_ready, execute, seconds_left
+from ros2_zero import LocalZero, ZERO, browser_ready, execute, recording_active, seconds_left
 
 
 class Loop:
@@ -184,6 +184,30 @@ def record_idle(folder, elapsed_ms, **changes):
         rows.append(json.dumps(x))
     (folder / "status.jsonl").write_text("\n".join(rows) + "\n")
     return now + 0.01
+
+
+def test_wait_follows_capture_past_260_seconds(tmp_path):
+    now = record_idle(tmp_path, 6998)
+    timing = tmp_path / "rx.time"
+    assert not recording_active(tmp_path, now)
+    opened = datetime.fromtimestamp(now - 276, timezone.utc).isoformat()
+    stamp = datetime.fromtimestamp(now, timezone.utc).isoformat()
+    timing.write_text(f"opened {opened}\n{stamp} 15001\n")
+    os.utime(timing, (now, now))
+    assert recording_active(tmp_path, now + 0.01)
+    assert browser_ready(tmp_path, now + 0.01) == ((9, 81), 1, 1)
+    assert not recording_active(tmp_path, now + 3.1)
+    with timing.open("a") as f:
+        f.write(f"closed {stamp}\n")
+    os.utime(timing, (now, now))
+    assert not recording_active(tmp_path, now + 0.01)
+
+
+@pytest.mark.parametrize("data", ["", "invalid\n", "opened t\n" + "t 1\n" * 100 + "closed t\n"])
+def test_no_offer_from_missing_or_finished_recorder(tmp_path, data):
+    timing = tmp_path / "rx.time"
+    timing.write_text(data)
+    assert not recording_active(tmp_path, timing.stat().st_mtime)
 
 
 def test_five_seconds_from_display(tmp_path):
