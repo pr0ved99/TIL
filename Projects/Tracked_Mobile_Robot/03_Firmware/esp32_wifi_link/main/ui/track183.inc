@@ -456,7 +456,7 @@ static const char PAGE[] =
     "    if(x.phase!=='LINK'||!x.fresh)return cancel('state');\n"
     "    if(ending)return;\n"
     "    result.textContent='PI · 접수 '+x.accepted+' · 적용 '+x.applied;draw();\n"
-    "    if(!awaiting&&held&&positive(x.k44)&&now()-sentAt>=75){\n"
+    "    if(!awaiting&&held&&positive(x.k44)&&now()-sentAt>=50){\n"
     "      const [l,r]=targets();\n"
     "      send('DV1_SET',',k='+x.k44+',sel=1,l='+l+',r='+r);\n"
     "    }\n"

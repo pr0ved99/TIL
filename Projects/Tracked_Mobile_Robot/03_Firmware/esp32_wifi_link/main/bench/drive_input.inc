@@ -13,6 +13,54 @@ static drive_pi_axis_t drive_axis(const track183_plan_t *p, unsigned i)
     };
 }
 
+/* Scope diagnostics to the connection that owns this BEGIN. Never publish a
+ * ticket or raw payload. The history timestamp marks the decision. */
+static void drive_note_set_locked(const wifi_ws_session_t *s, uint32_t q,
+                                  uint64_t received, const char *rejected)
+{
+    const drive_begin_t *b = &s_dv1.begin;
+    if (!s->id || s->id != s_dv1.stream.client || s_dv1.request.client ||
+        !b->base || s_dv1.stream.bound_base != b->base || b->session.esp_boot != s_boot_id) return;
+    history183_item_t *item = history183_next_locked();
+    int n = snprintf(item->text, sizeof item->text,
+        "WSSET,%" PRIu32 ",%" PRIu32 ",%c,%" PRIu32 ",%" PRIu32
+        ",%" PRIu32 ",%" PRIu64 ",%" PRIu32 ",%s",
+        b->session.stm_boot,b->base,s->ros ? 'R' : 'B',b->session.session_id,
+        s->id,q,received,rejected ? 0U : s_dv1.stream.seq,rejected ? rejected : "accepted");
+    if (n <= 0 || (size_t)n >= sizeof item->text) strcpy(item->text,"X,wsset");
+}
+
+/* NULL means the new target has been queued. A rejection never renews the lease. */
+static const char *drive_set_locked(wifi_ws_session_t *s, const pv_message_t *m)
+{
+    if (!preview_session_locked(s,m->boot,m->session,m->request)) return "session";
+    const drive_owner_t source = s->ros ? DRIVE_OWNER_ROS2 : DRIVE_OWNER_BROWSER;
+    const uint64_t now = wifi_control_now();
+    if (s->ros != m->has_age) return "age_field";
+    if (s_dv1.stream.client != s->id || m->selection != s_dv1.stream.selection ||
+        s_dv1.begin.session.owner != source ||
+        !drive_owner_can_set(&s_dv1.owner,s->id,&s_dv1.begin.session)) return "owner";
+    if (now - s_dv1.stream.received >= WIFI_CONTROL_SOURCE_MS) return "source_timeout";
+    if (!dry44_inputs_locked(now)) return "inputs";
+    if (!pv_take_ticket_locked(s,m)) return "ticket";
+    for (unsigned i=0; i<2; ++i) {
+        if (s->ros && (m->cps[i] < -500 || m->cps[i] > 500)) return "range";
+        int sign = s_dv1.stream.plan.sign[i];
+        if (m->cps[i] && (!sign || (!s->ros && sign*m->cps[i] < 0))) return "direction";
+    }
+    s_dv1.stream.target = (drive_timed_target_t){
+        .update={.session=s_dv1.begin.session,.target_seq=++s_dv1.stream.seq,
+                 .target={m->cps[0],m->cps[1]}},
+        .remaining_ms=DRIVE_TARGET_VALID_MS - m->age_ms
+    };
+    s_dv1.stream.issued = s->issued;
+    s_dv1.stream.received = now;
+    s_dv1.stream.queued = true;
+    s->last_request_id = m->request;
+    s->last_accepted_ms = now;
+    return NULL;
+}
+
 static bool drive_input_locked(wifi_ws_session_t *s, const pv_message_t *m)
 {
     if (!preview_session_locked(s,m->boot,m->session,m->request)) return false;
@@ -43,27 +91,7 @@ static bool drive_input_locked(wifi_ws_session_t *s, const pv_message_t *m)
         s_dv1.stream.plan = *p;
         s_dv1.stream.received = now;
         s_dv1.failure = NULL;
-    } else {
-        if (s->ros != m->has_age) return false;
-        if (s_dv1.stream.client != s->id || m->selection != s_dv1.stream.selection ||
-            s_dv1.begin.session.owner != source ||
-            !drive_owner_can_set(&s_dv1.owner,s->id,&s_dv1.begin.session) ||
-            now - s_dv1.stream.received >= WIFI_CONTROL_SOURCE_MS ||
-            !dry44_inputs_locked(now) || !pv_take_ticket_locked(s,m)) return false;
-        for (unsigned i=0; i<2; ++i) {
-            if (s->ros && (m->cps[i] < -500 || m->cps[i] > 500)) return false;
-            int sign = s_dv1.stream.plan.sign[i];
-            if (m->cps[i] && (!sign || (!s->ros && sign*m->cps[i] < 0))) return false;
-        }
-        s_dv1.stream.target = (drive_timed_target_t){
-            .update={.session=s_dv1.begin.session,.target_seq=++s_dv1.stream.seq,
-                     .target={m->cps[0],m->cps[1]}},
-            .remaining_ms=DRIVE_TARGET_VALID_MS - m->age_ms
-        };
-        s_dv1.stream.issued = s->issued;
-        s_dv1.stream.received = now;
-        s_dv1.stream.queued = true;
-    }
+    } else return false;
     s->last_request_id = m->request;
     s->last_accepted_ms = now;
     return true;

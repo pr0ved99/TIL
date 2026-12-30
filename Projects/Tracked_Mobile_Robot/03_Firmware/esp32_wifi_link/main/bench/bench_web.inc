@@ -92,9 +92,18 @@ static void pv_publish_locked(void)
 
 static esp_err_t pv_receive(httpd_req_t *req, wifi_ws_session_t *s, const uint8_t *data, size_t n)
 {
+#if TMR_TRACK183_ENABLED
+    const uint64_t received = wifi_control_now();
+#endif
     pv_message_t m={0};
     const bool parsed=parse_bench_ws_message(data,n,&m);
     xSemaphoreTake(s_stm_lock,portMAX_DELAY);
+#if TMR_TRACK183_ENABLED
+    m.ws_rx_ms = received;
+    if (!parsed && data && n >= sizeof("BV,DV1_SET") - 1U &&
+        !memcmp(data,"BV,DV1_SET",sizeof("BV,DV1_SET") - 1U))
+        drive_note_set_locked(s,0U,received,"format");
+#endif
     /* An in-flight HOLD or RELEASE may reach a finished trial.
      * Report that ordering separately. Never grant it or refresh the lease. */
     const bool late=parsed && preview_owner.finished && !preview_owner.live &&

@@ -10,6 +10,7 @@ typedef struct {
 #endif
 #if TMR_TRACK183_ENABLED
     bool dv1, has_age;
+    uint64_t ws_rx_ms;  /* Local observation only. Never used to renew a target. */
     int16_t cps[2];
     uint32_t age_ms;
 #endif

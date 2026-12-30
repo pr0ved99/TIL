@@ -394,3 +394,27 @@ def test_bad_pi_settings_are_not_logged(tmp_path, start, replacement):
     assert history.errors == 1 and not history.trials
     assert not list(tmp_path.glob("trial-*.json"))
     assert history.rows[-1]["ms"] == 100
+
+
+def test_ws_target_report_is_not_uart_delivery(tmp_path):
+    h = History(tmp_path)
+    h.accept(page("WSSET,55,70,B,1,7,5,107,4,accepted",
+                  "WSSET,55,70,B,1,7,6,109,0,ticket"), AT)
+    trial, = h.trials.values()
+    accepted, rejected = trial["events"]
+    assert accepted["q"] == 5 and accepted["ws_session"] == 7
+    assert accepted["ws_rx_ms"] == 107 and accepted["decision_ms"] == 3
+    assert accepted["target_seq"] == 4 and rejected["target_seq"] == 0
+    assert trial["dv1_ws_set"]["decision"] == "ticket"
+    assert "dv1_set" not in trial and "dv1_feedback" not in trial and not h.errors
+
+
+@pytest.mark.parametrize("bad", ["0,70,B,1,1,2,100,1,accepted",
+    "55,70,X,1,1,2,100,1,accepted", "55,70,B,1,1,2,111,1,accepted",
+    "55,70,B,1,1,2,100,0,accepted", "55,70,B,1,1,2,100,1,owner",
+    "55,70,B,1,1,2,100,0,invented", "55,70,B,1,1,0,100,0,sequence",
+    "55,70,B,1,1,2,100,0,format", "55,70,B,1,1,2,100,1,accepted,extra"])
+def test_invalid_ws_input_preserves_next_tel(bad):
+    h = History()
+    h.accept(page("WSSET," + bad, tel()), AT)
+    assert h.errors == 1 and not h.trials and len(h.rows) == 1

@@ -11,7 +11,7 @@ from test_pi_panel import wire
 
 
 def exercise(pair, who=1, command=lambda t: (500,-497), release=1650,
-             fault='', seconds=0, start=320, ticket=1, ros_adapter=False):
+             fault='', seconds=0, start=320, ticket=1, ros_adapter=False, period=100):
     stm,esp = pair
     q = 1
     if who == 2:
@@ -27,7 +27,7 @@ def exercise(pair, who=1, command=lambda t: (500,-497), release=1650,
     else:
         msg=f"BV,DV1_RUN,b=99,s={who},q=1,k={ticket},v={plan}"
     pending,back,trace,requests,states,replies = [],[],[],[],[],[]
-    for t in range(start, start+3500, 5):
+    for t in range(start, start+4500, 5):
         now = t+550
         outgoing=[]
         if t == start:
@@ -44,7 +44,7 @@ def exercise(pair, who=1, command=lambda t: (500,-497), release=1650,
                 if ros_adapter:
                     assert adapter.update(x,None,t*10**6) is None and adapter.finished
                 return trace,requests,states,replies,t
-            if x['phase']=='LINK' and x['k44'] and t%100==50:
+            if x['phase']=='LINK' and x['k44'] and (t-50)%period==0:
                 # q=1 is RUN. Leave exactly three SETs on the simulated UART.
                 if not ((fault=='expire' and t>=1150) or
                         (fault=='prestart_expire' and q>=4)):
@@ -67,6 +67,8 @@ def exercise(pair, who=1, command=lambda t: (500,-497), release=1650,
             if line.startswith('FEEDBACK,'):
                 replies.append(line)
                 if fault=='drop' and t>=1150:
+                    continue
+                if fault=='drop_stopped' and ',STOPPED,' in line:
                     continue
             outgoing+=esp(now,line)
         outgoing+=esp(now)
@@ -122,30 +124,45 @@ def test_dv1_loss(boards,fault):
         assert any('TARGET_EXPIRED' in r for r in replies)
 
 
-def test_dv1_prestart_expiry(boards):
+@pytest.mark.parametrize('period',[100,50])
+def test_dv1_prestart_expiry(boards,period):
     """Carpet trial 4155587498. Reproduce the missing update, not its network cause."""
     trace,req,states,replies,_=exercise(
-        boards,command=lambda t:(500,-500),seconds=2,fault='prestart_expire')
+        boards,command=lambda t:(500,-500),seconds=2,fault='prestart_expire',period=period)
     assert wire(seconds=2,cap=(180,180))=='WGIFR9Oj2MCZ89Oj2MCZ8F_F_3w20500509774'
     assert sum(line.startswith('SET,DV1,') for line in req)==3
     assert trace and all(l==r==0 for _,l,r in trace)
     assert any(',OUTPUT_OFF,TARGET_EXPIRED,' in line for line in replies)
     last=states[-1]
     assert (last['accepted'],last['applied'])==(3,0)
-    if (last['phase'],last['reason'])==('LINK_UNCONFIRMED','link_inputs'):
-        assert any(line.startswith('DISARM,') for line in req)
-        pytest.xfail('S41 precedes OUTPUT_OFF and masks TARGET_EXPIRED in the ESP32 view')
     assert any(',STOPPED,TARGET_EXPIRED,' in line for line in replies)
     assert (last['phase'],last['reason'])==('LINK_ABORTED','TARGET_EXPIRED')
 
 
-def test_dv1_continuous_targets_before_start(boards):
-    trace,_,states,_,_=exercise(
-        boards,command=lambda t:(500,-500),seconds=2,release=3250)
+@pytest.mark.parametrize('period',[100,50])
+def test_dv1_continuous_targets_before_start(boards,period):
+    trace,requests,states,replies,_=exercise(
+        boards,command=lambda t:(500,-500),seconds=2,release=3250,period=period)
     active=[(t,l,r) for t,l,r in trace if l or r]
     assert active[0][1:]==(150,-150) and active[-1][0]-active[0][0]==1995
-    assert states[-1]['applied']>0
+    assert states[-1]['applied']>=2400//period
+    assert any(',STOPPED,TIME_LIMIT,' in r for r in replies)
+    if period==50:
+        # The SET sent at exactly the shutdown tick is never acknowledged.
+        sent=sum(r.startswith('SET,DV1,') for r in requests)
+        assert states[-1]['accepted']==sent-1
+        assert states[-1]['applied']<=states[-1]['accepted']
     assert (states[-1]['phase'],states[-1]['reason'])==('LINK_OK','TIME_LIMIT')
+
+
+def test_dv1_crossed_set_does_not_replace_stop_proof(boards):
+    trace,_,states,replies,_=exercise(
+        boards,command=lambda t:(500,-500),seconds=2,release=3250,
+        period=50,fault='drop_stopped')
+    assert any(l and r for _,l,r in trace) and trace[-1][1:]==(0,0)
+    assert any(',STOPPED,TIME_LIMIT,' in r for r in replies)
+    assert states[-1]['state']=='OUTPUT_OFF'
+    assert (states[-1]['phase'],states[-1]['reason'])==('LINK_UNCONFIRMED','stop_timeout')
 
 
 def test_dv1_pause(boards):
@@ -184,6 +201,14 @@ def test_dv1_wireless(boards,tmp_path):
     path,=tmp_path.glob('trial-*.json')
     log=json.loads(path.read_text())
     assert log['dv1_begin']['owner']=='browser'
+    inputs=[e for e in log['events'] if e.get('dv1')=='WS_SET']
+    sent=[e for e in log['events'] if e.get('dv1')=='SET']
+    assert len(inputs)==len(sent)>0
+    for seq,(rx,tx) in enumerate(zip(inputs,sent),1):
+        assert rx['decision']=='accepted' and rx['q']==seq+1
+        assert rx['target_seq']==tx['target_seq']==seq
+        assert rx['ws_rx_ms']<=rx['esp_rx_ms']<=tx['esp_rx_ms']
+        assert rx['ws_session']==rx['control']==1 and 'ticket' not in rx
     assert log['dv1_set']['targets']==[500,-497]
     assert log['dv1_feedback']['state']=='STOPPED'
     assert log['dv1_feedback']['end_reason']=='RELEASE'
@@ -191,6 +216,43 @@ def test_dv1_wireless(boards,tmp_path):
     damaged[-1]='BAD'
     with pytest.raises(ValueError):
         drive_event(damaged,99)
+
+
+@pytest.mark.parametrize("change,now,decision",[
+    ("",901,"accepted"), ("q=3",901,"sequence"), ("b=42",901,"session"),
+    ("sel=42",901,"owner"), ("r=1",901,"direction"), ("r=-1,age=0",901,"age_field"),
+    ("l=00",901,"format"), ("",1050,"ticket"), ("",1070,"source_timeout")])
+def test_dv1_web_observation(boards, change, now, decision):
+    """Use the real pv_receive handler. The read-only log cannot authorize a target."""
+    import json
+    from wifi183 import History
+    stm,esp=boards
+    _,begin=esp(870,f'BV,DV1_RUN,b=99,s=1,q=1,k=1,v={wire()}')
+    for line in stm(325,begin):
+        esp(880,line)
+    view=old.snapshot(esp,900)
+    fields=dict(b=99,s=1,q=2,k=view['k44'],sel=1,l=500,r=-500)
+    if change:
+        name,value=change.split('=',1)
+        fields[name]=value
+    request='BV,DV1_SET,'+','.join(f'{key}={v}' for key,v in fields.items())
+    ack,=esp(now,'~'+request)
+    ok=decision=='accepted'
+    assert json.loads(ack)['accepted'] is ok
+    h=History()
+    while True:
+        rows=esp(now,'@'+h.url.split('?')[1])
+        if not h.accept('\n'.join(rows)+'\n','mock'):
+            break
+    assert not h.errors and not h.missing
+    trial,=h.trials.values()
+    event=trial['dv1_ws_set']
+    assert event['decision']==decision and event['ws_rx_ms']==now
+    assert event['target_seq']==int(ok) and event['decision_ms']==0
+    assert event['q']==(0 if decision=='format' else int(fields['q']))
+    outgoing=esp(now)
+    assert any(x.startswith('SET,DV1,') for x in outgoing) is ok
+    assert stm.status[2:4]==['0','0']
 
 
 def test_dv1_handoff(boards):

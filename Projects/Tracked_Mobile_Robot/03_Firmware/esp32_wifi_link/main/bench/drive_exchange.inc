@@ -16,6 +16,9 @@ static void drive_feedback_line(const char *line)
         drive_record_locked(line,n-1U);
         drive_owner_sync(&s_dv1.owner,h,NULL);
         if (h->last.report.end_reason && !s_dv1.stream.end_at) {
+            /* A matched terminal event can cross one more request in flight.
+             * Retire it without ACK so its timer cannot hide STOPPED. */
+            h->pending = (drive_request_ref_t){0};
             s_dv1.stream.release = s_dv1.stream.queued = false;
             s_dv1.stream.end_at = now;
             s_dv1.stream.tick = s_stm_telemetry.t_ms;

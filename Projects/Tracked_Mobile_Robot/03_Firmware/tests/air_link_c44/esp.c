@@ -42,6 +42,13 @@ int main(int argc, char **argv)
 #if defined(TMR_TRACK183_ENABLED) && TMR_TRACK183_ENABLED
         if (*op == '^') {
             sessions[1].ros = true;
+        } else if (*op == '~') {
+            /* Exercise the real WebSocket handler, including parse failures. */
+            httpd_req_t req = {0};
+            ++op;
+            assert(pv_receive(&req, s_sessions[0], (const uint8_t *)op,
+                              strcspn(op, "\n")) == ESP_OK);
+            puts(mock_ws_output);
         } else if (*op == '@') {
             op[strcspn(op, "\n")] = 0;
             history_query = op + 1;
@@ -55,8 +62,11 @@ int main(int argc, char **argv)
         } else {
             if (!strncmp(op, "BV,", 3)) {
                 pv_message_t m;
-                bool accepted = parse_bench_ws_message((uint8_t *)op, strcspn(op, "\n"), &m) &&
-                    pv_admit_locked(s_sessions[m.session == 2], &m);
+                bool parsed = parse_bench_ws_message((uint8_t *)op, strcspn(op, "\n"), &m);
+#if TMR_TRACK183_ENABLED
+                if (parsed) m.ws_rx_ms = mock_now_ms;
+#endif
+                bool accepted = parsed && pv_admit_locked(s_sessions[m.session == 2], &m);
                 printf("WS %u\n", accepted);
             } else if (*op == '!') {
                 preview_closed_locked(1);

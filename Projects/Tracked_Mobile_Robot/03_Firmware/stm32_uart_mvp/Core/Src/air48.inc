@@ -332,6 +332,10 @@ static void link44_poll(uint32_t now)
     const char *why = air48_guard(&now, true);
     if (why) {
         air48_trip(why);
+#if TMR_TRACK183_ENABLED
+        /* Queue the DV1 end reason before this TX poll can offer a new S41. */
+        dv_publish();
+#endif
         return;
     }
 #if !TMR_MANUAL_ENABLED

@@ -1,5 +1,14 @@
 # TRK183 무선 모니터와 기록기
 
+**12/30 · [DV1 목표 갱신과 종료 회신](../../03_Firmware/tests/common_drive/target_expiry.md)**　수정본부터 ESP32는 현재 제어 연결에서 받은 속도 목표를 `WSSET`으로 남긴다. 시작 요청이 연결된 시험만 기록한다. 브라우저 저장 파일과 PC가 작성한 `trial-*.json`을 다음 순서로 대조한다.
+
+1. 브라우저 `events[]`에서 `kind=request`, `data.op=DV1_SET`인 요청의 `data.q`를 본다. PC의 같은 시험에서 `events[]` 중 `dv1=WS_SET`인 행의 `ws_session`과 `q`를 맞춘다. `dv1_ws_set`은 가장 최근 한 건이다.
+2. `ws_rx_ms`는 ESP32가 완성된 웹 메시지 처리를 시작한 시각이다. `decision_ms`는 그때부터 판정 기록까지 걸린 시간이다. 브라우저와 시계가 다르므로 이 값으로 무선 지연을 계산할 수 없다.
+3. `decision=accepted`이면 ESP32가 목표를 대기열에 넣었다. 같은 `control`과 `target_seq`의 `SET`으로 UART 송신을 찾고 `FEEDBACK`의 `accepted_seq`와 `applied_seq`로 STM32의 접수와 적용을 따로 본다. 순번은 누계 건수와 다를 수 있다.
+4. 거절한 요청은 `target_seq=0`이며 `decision`에 첫 원인이 남는다. 예를 들어 `sequence`는 순번, `ticket`은 요청표, `source_timeout`은 입력 기한 문제다. `format`일 때는 `q=0`이다. 원문과 요청표 값은 이 기록에 넣지 않는다.
+
+이전 펌웨어에는 웹 수신 이력이 없다. 누락 여부는 `wifi_before_start`, `wifi_gap`, `invalid_total`과 함께 확인한다. `WS_SET`이 없다는 사실만으로 패킷 유실을 판정할 수 없다.
+
 **12/29 · [궤도별 PI 설정](../../03_Firmware/tests/track_183/pi_panel.md)**　`W`의 목표도 10 CPS 단위다. `axis_kp`·`axis_ki`는 화면 값의 1,000배다. `ff_pm`은 축별 기본 출력, `i_bounds_pm`은 공통 감소폭과 증가폭으로 0.1%p 단위다. 자동은 `null`, 고정 0은 숫자 0으로 구분한다.
 
 **12/29 · [목표 형식](../../03_Firmware/tests/track_183/speed_target_8000.md)**　`V`의 세 자리 속도 목표를 10배해 CPS로 복원한다. 기존 `T`의 속도는 실제 CPS, PWM은 ‰ 단위다. [카펫 16회](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/rotation_series/README.md)에서 화면의 `new_offer`만으로 차단 사유를 알 수 없었다. 시험별 JSON의 `stm_result.gd_reason`이 없으면 미확정으로 남긴다.

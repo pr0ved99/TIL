@@ -40,7 +40,7 @@ static struct {
     } request;
     uint64_t sent_at;
     struct {
-        uint32_t client, selection, seq, tick, first;
+        uint32_t client, selection, seq, tick, first, bound_base;
         uint64_t issued, received, end_at;
         int64_t left, right;
         track183_plan_t plan;
@@ -165,6 +165,7 @@ static inline int drive_prepare_begin_locked(char *out, size_t size, drive_begin
 
     s_dv1.owner = next;
     s_dv1.begin = begin;
+    s_dv1.stream.bound_base = begin.base;
     s_dv1.history = (drive_feedback_history_t){.pending = {begin.base, frame.crc}};
     return n;
 }
@@ -300,9 +301,16 @@ static bool pv_take_ticket_locked(wifi_ws_session_t *session, const pv_message_t
 
 static bool pv_admit_locked(wifi_ws_session_t *session, const pv_message_t *msg)
 {
-    if (TMR_DRIVE_LINK_ENABLED && msg->op != PV_RELEASE &&
-        (session->last_request_id == UINT32_MAX || msg->request != session->last_request_id + 1U))
-        return false;
+    const bool ordered = !TMR_DRIVE_LINK_ENABLED || msg->op == PV_RELEASE ||
+        (session->last_request_id != UINT32_MAX && msg->request == session->last_request_id + 1U);
+#if TMR_TRACK183_ENABLED
+    if (msg->dv1 && msg->op == PV_HOLD) {
+        const char *rejected = ordered ? drive_set_locked(session,msg) : "sequence";
+        drive_note_set_locked(session,msg->request,msg->ws_rx_ms,rejected);
+        return !rejected;
+    }
+#endif
+    if (!ordered) return false;
 #if TMR_TRACK183_ENABLED
     if (msg->dv1 || (msg->op == PV_RELEASE && s_dv1.stream.client == session->id))
         return drive_input_locked(session, msg);

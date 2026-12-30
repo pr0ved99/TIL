@@ -30,9 +30,10 @@ def test_update_interval(boards, bridge, tmp_path, wait):
     ready.update(boot=web["boot"], session=web["session"], k44=329)
     page = c25.invoke(bridge, "", "page")
     # Only the DV1 branch. Do not change the TX1 interval.
-    marker = "now()-sentAt>=75){"
+    markers = [f"now()-sentAt>={n}){{" for n in (75, 50)]
+    marker, = [m for m in markers if m in page]
     assert page.count(marker) == 1
-    page = page.replace(marker, marker.replace("75", str(wait)))
+    page = page.replace(marker, f"now()-sentAt>={wait}){{")
     with c25.Chrome(tmp_path) as c:
         c.page(page.replace("<script>", MOCK + "<script>", 1))
         js = c.evaluate

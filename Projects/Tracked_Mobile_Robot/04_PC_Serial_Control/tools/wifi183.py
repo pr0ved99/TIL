@@ -204,6 +204,23 @@ def drive_event(fields, boot):
     return stm, base, r
 
 
+def ws_set_event(fields, recorded_ms):
+    """ESP32 WebSocket observation only. Admission does not prove UART delivery."""
+    stm, base, source, control, session, q, received, target, result = fields
+    require(source in ("B", "R") and result in (
+        "accepted", "format", "sequence", "session", "age_field", "owner",
+        "source_timeout", "inputs", "ticket", "range", "direction"), "WSSET result")
+    received = number(received, recorded_ms)
+    q, target = number(q), number(target)
+    require((q == 0) == (result == "format") and
+            (target > 0) == (result == "accepted"), "WSSET sequence")
+    return number(stm, UINT32_MAX, 1), number(base, UINT32_MAX-4095, 1), dict(
+        dv1="WS_SET", owner="browser" if source == "B" else "ros2",
+        control=number(control, UINT32_MAX, 1), ws_session=number(session, UINT32_MAX, 1),
+        q=q, ws_rx_ms=received, decision_ms=recorded_ms-received,
+        target_seq=target, decision=result)
+
+
 class History:
     def __init__(self, folder=None, *, idle_reference=False):
         self.folder = folder
@@ -311,6 +328,9 @@ class History:
             sample = tuple(map(int, m.groups()))
             self.imu.append((rx, sample))
             self.gyros.append((stamp, self.segment, *sample))
+        elif kind == "WSSET":
+            stm, base, record = ws_set_event(fields, rx)
+            self.report(stm, base, rx, stamp, record)
         elif kind == "DV":
             stm, base, record = drive_event(fields, self.esp)
             self.report(stm, base, rx, stamp, record)
