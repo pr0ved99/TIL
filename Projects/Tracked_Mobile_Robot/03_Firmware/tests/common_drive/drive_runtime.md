@@ -2,7 +2,7 @@
 
 [변경 전후 코드 47곳](drive_runtime_changes.md) · [바뀐 펌웨어 한 줄씩 읽기](drive_runtime_walkthrough.md) · [ROS 2 입력과 PC 검사](../../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md) · [전체 계획](../../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)
 
-**12월 30일 기준으로 3단계 구현과 두 보드 빌드·설치를 마쳤다.** [설치 후 대기 상태](../../../assets/logs/sensor_design/2026-12-30_common_drive/install_idle/README.md)에서 두 WebSocket 경로의 잠금을 확인했다. 같은 설치판에서 주행과 제어권을 교차 확인하는 4단계는 진행 중이다.
+**12월 30일 기준으로 3단계 구현과 두 보드 빌드·설치를 마쳤다.** [설치 후 대기 상태](../../../assets/logs/sensor_design/2026-12-30_common_drive/install_idle/README.md)에서 두 WebSocket 경로의 잠금을 확인했다. 같은 설치판에서 주행과 제어권을 교차 확인하는 4단계는 진행 중이다. [카펫 PI 미기동 분석](../../../assets/logs/sensor_design/2026-12-30_common_drive/browser_pi_01/README.md)에서 STM32 접수 3·적용 0을 확인했다. [종료 회신 순서 수정안](target_expiry.md)은 PC 복사본에서만 검사했다.
 
 ## 먼저 한 목표를 따라가기
 
@@ -60,4 +60,4 @@ python3 03_Firmware/tests/common_drive/check_drive_link.py
 - **320건 통과**　[새 두 보드 검사](../track_183/test_drive_runtime.py) 29건, [ROS 2 어댑터](../../../05_ROS2_Integration/bench/nav2_first_goal/test_ros2_drive.py) 19건과 TRK183·MAN181 기존 검사 272건이다. 실제 Chromium의 PI 화면에서 G 해제 후 DV1 정지와 설정 저장을 검사했다. 같은 기동에서 브라우저 반납 후 ROS 2가 새 세션을 받았고 다른 연결과 잘못된 CRC는 거절했다.
 - **결함을 구분한 과정**　첫 방향 전환 검사에서 모의 엔코더가 반전 뒤에도 이전 방향 카운트를 주었다. 출력 반전을 따라가는 표본으로는 RELEASE, 반대 방향을 계속 주는 표본으로는 STM32의 feedback 차단과 LINK_ABORTED를 각각 확인했다. 비상정지 상태에서 DISARMED만 기다리던 정지 확인도 수정했다.
 - **별도 검사**　기존 실험의 337쌍을 다시 변환해 두 CSV가 바이트 단위로 일치했다. 출처·지연 조건별 SET 1,348건, 소유권과 ESP32의 TRK183 기능 켬·끔을 PC에서 검사했다. 이 검사는 위 320건에 합산하지 않았다.
-- **설치 후**　사용자가 두 보드 빌드·Run·Flash 성공을 보고했다. 소스는 `249fbff8`이다. PC 무선 판독기 추가 검사 52건과 [설치 후 대기 상태](../../../assets/logs/sensor_design/2026-12-30_common_drive/install_idle/README.md) 대조를 마쳤다. 실제 DV1 승인, 명령 지연, ROS 2 노드 간 송수신과 차체 주행·정지·제어권 전환은 남아 있다.
+- **설치 후**　사용자가 두 보드 빌드·Run·Flash 성공을 보고했다. 소스는 `249fbff8`이다. PC 무선 판독기 추가 검사 52건과 [설치 후 대기 상태](../../../assets/logs/sensor_design/2026-12-30_common_drive/install_idle/README.md) 대조를 마쳤다. 이후 실물에서 DV1 시작과 SET 세 개 접수까지 확인했다. 실제 출력과 정지 확인·제어권 전환은 남아 있다.
