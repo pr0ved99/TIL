@@ -1,8 +1,8 @@
 # Current Session Context
 
-## 12/30 오후 · DV1 수신 공통 검사 입력 대기
+## 12/30 오후 · DV1 수신 공통 검사와 SET 통과, BEGIN 입력 대기
 
-[검증 70](../verification/70_TRK183_and_DV1_2026-12-30_ko.md) · [진행 기록](../progress/2026-12-30_progress.md) · [재개 순서](NEXT_SESSION_START_PROMPT.md). PC에서 337쌍을 재생했고 송신 4종 `5914a72b`를 대조했다. 1단계 완료, 2단계 진행 중이다. [수신 안내서](../../03_Firmware/tests/common_drive/wire_rx.md)의 C 코드로 정상 1,931줄과 손상 835건을 확인했다. 사용자가 `03_Firmware/shared/drive_wire_rx.h`를 저장하면 Codex가 실파일을 읽고 [PC 검사](../../03_Firmware/tests/common_drive/check_wire_rx.py)를 옵션 없이 실행한다. 이후 종류별 필드 복원을 다룬다.
+[검증 70](../verification/70_TRK183_and_DV1_2026-12-30_ko.md) · [진행 기록](../progress/2026-12-30_progress.md) · [재개 순서](NEXT_SESSION_START_PROMPT.md). PC에서 337쌍을 재생했고 송신 4종 `5914a72b`를 대조했다. 1단계 완료, 2단계 진행 중이다. [공통 수신 저장본](../../03_Firmware/shared/drive_wire_rx.h#L25-L73) `4ba606ca`로 정상 1,931줄과 손상 835건을 구분했다. [SET 수신 저장본](../../03_Firmware/shared/drive_set_rx.h#L45-L75) `4524c785`도 681줄과 경계 2건을 복원하고 877건을 거부했다. [BEGIN](../../03_Firmware/tests/common_drive/begin_rx.md)은 안내서 코드의 PC 검사를 마쳤다. 다음은 BEGIN 실제 저장본 대조다.
 
 두 보드에는 TRK183이 설치돼 있다. PI 설정 `bbd2afe4`와 ESP32 종료 표시 `9125390e`를 확인했다. 이후 [직진 1회](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/straight_video/README.md)에서 JSON·USB·무선에 STM32의 시간 종료가 일치했다. 아래 기록의 다음 작업과 전원 상태는 해당 시점에 한정한다.
 

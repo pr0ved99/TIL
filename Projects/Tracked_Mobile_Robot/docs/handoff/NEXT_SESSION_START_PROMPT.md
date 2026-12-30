@@ -4,7 +4,7 @@
 
 [현재 상태](CURRENT_SESSION_CONTEXT.md) · [검증 70](../verification/70_TRK183_and_DV1_2026-12-30_ko.md) · [네 전송 형식](../../05_ROS2_Integration/bench/nav2_first_goal/drive_wire.md)
 
-1. **2단계 DV1 수신 안내와 저장본을 구분한다.** [SET 한 줄과 공통 검사 코드](../../03_Firmware/tests/common_drive/wire_rx.md)까지 PC에서 확인했다. 사용자가 `03_Firmware/shared/drive_wire_rx.h`를 저장하면 파일을 다시 읽고 [PC 검사기](../../03_Firmware/tests/common_drive/check_wire_rx.py)를 옵션 없이 실행한다. 이후 필드 복원과 세션·순번·목표 만료의 연결, 지연 상한을 검토한다.
+1. **2단계 DV1 BEGIN 수신 저장본을 확인한다.** 공통 검사는 `4ba606ca`, SET 수신은 `4524c785`에서 통과했다. [③ BEGIN 수신 입력](../../03_Firmware/tests/common_drive/begin_rx.md)에 따라 저장한 `drive_begin_rx.h`를 읽고 [PC 검사](../../03_Firmware/tests/common_drive/check_begin_rx.py)를 옵션 없이 실행한다. 이후 END·FEEDBACK 복원과 세션·순번·목표 만료의 연결, 지연 상한을 검토한다.
 2. 한 주제씩 설명한 뒤 사용자가 코드를 입력한다. Codex가 저장본과 PC 검사를 확인한다. 지금 두 보드는 구동 가능한 TRK183이다. DV1 보드 빌드·설치나 실제 주행은 진행하지 않는다.
 3. [4단계 계획](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 3단계는 두 보드·브라우저와 기존 PI 통합, 4단계는 같은 설치판의 실물 검증이다. 그 뒤 실물 Nav2 조건을 확인한다. 아래는 과거 작업 이력이다.
 
