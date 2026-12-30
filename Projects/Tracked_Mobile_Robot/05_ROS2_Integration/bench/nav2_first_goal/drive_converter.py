@@ -1,6 +1,7 @@
 """PC model of the common PI target interface. No device, ROS or PWM calls."""
 from dataclasses import dataclass, replace
 from math import copysign, isfinite
+from decimal import Decimal, ROUND_HALF_UP
 
 from drive_session import SpeedInput
 from forward_pair import scale_targets
@@ -87,13 +88,20 @@ def browser_set(session, seq, stamp_ms, sent_ms, left_cps, right_cps):
 
 def ros2_set(session, seq, stamp_ms, sent_ms, twist, *, mm_per_count):
     """Six Twist components, ROOM-02 input envelope and 500 CPS replay cap."""
-    # Use the archived bridge's exact SI rounding and 233 mm track spacing.
-    from replay_pair_pi import track_targets
-    from bridge import convert
-
+    # Same SI rounding and 233 mm track spacing as the archived ROOM-02
+    # converter. Do not load offline plots or mutate import paths while live.
     if session.owner != "ros2" or not isfinite(mm_per_count) or mm_per_count <= 0:
         raise ValueError("invalid ROS 2 source or distance calibration")
-    speeds = track_targets(*convert(twist))
+    if (not isinstance(twist,(list,tuple)) or len(twist)!=6 or
+            not all(type(x) in (int,float) and isfinite(x) for x in twist)):
+        raise ValueError("invalid Twist")
+    v,vy,vz,wx,wy,w = twist
+    if any((vy,vz,wx,wy)) or abs(v)>.10 or abs(w)>.39:
+        raise ValueError("outside ROOM-02 envelope")
+    v,w = (int((Decimal(str(x))*1000).to_integral_value(rounding=ROUND_HALF_UP))
+           for x in (v,w))
+    delta = w*233/2000
+    speeds = v-delta,v+delta
     scaled = scale_targets(*(abs(v) / mm_per_count for v in speeds))
     goals = integer_goals(tuple(copysign(v, s) for v, s in zip(scaled, speeds)))
     return make_set(session, seq, stamp_ms, sent_ms, *goals)

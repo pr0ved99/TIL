@@ -1,0 +1,169 @@
+"""One explicit ROS 2 PI session over the ESP32 /ws/ros2 endpoint.
+
+Only main() opens a socket. One stamped input creates at most one SET.
+No automatic reconnect, no topic republishing and no cached speed heartbeat.
+"""
+import argparse
+from collections import deque
+import json
+from pathlib import Path
+import sys
+import time
+from urllib.parse import urlsplit
+
+from drive_converter import Identity, ros2_set
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.extend([str(ROOT/"03_Firmware"/"tests"),str(ROOT/"04_PC_Serial_Control"/"tools")])
+from analyze_encoder_distance import coefficient, DEFAULT_MODEL
+from wifi183 import settings
+
+MM_PER_COUNT = float(coefficient(json.loads(DEFAULT_MODEL.read_text())))
+
+
+class Drive:
+    def __init__(self, plan):
+        config = settings(plan)
+        if not plan.startswith("WGI") or "X" in config["directions"]:
+            raise ValueError("expected a TRK183 W plan for two ground PI axes")
+        self.plan = plan
+        self.ws = self.boot = self.stm = self.q = 0
+        self.identity = None
+        self.last_stamp = 0
+        self.finished = self.closing = False
+        self.last_ack = 0
+
+    def frame(self, op, tail):
+        self.q += 1
+        return f"BV,{op},b={self.boot},s={self.ws},q={self.q},{tail}"
+
+    def release(self):
+        if self.q and not self.finished and not self.closing:
+            self.closing = True
+            return self.frame("RELEASE", "sel=1")
+
+    def update(self, x, sample, now_ns):
+        """Return one text frame or None. sample is (source time ns, six SI values)."""
+        if self.finished or x.get("kind") not in ("pv_ack", "pv_state"):
+            return None
+        if self.q and (x["boot"],x["session"]) != (self.boot,self.ws):
+            raise ValueError("ESP or socket changed")
+        if x["kind"] == "pv_ack":
+            if not x["accepted"] or x["q"] != self.last_ack+1 or x["q"] > self.q:
+                raise ValueError("rejected or unordered acknowledgement")
+            self.last_ack = x["q"]
+            return None
+        if not x.get("dv1") or not x.get("fresh") or not x.get("drive"):
+            raise ValueError("DV1 unavailable")
+        if not self.q:
+            if x["owner"] or x["phase"] != "WAIT" or any(x[k] for k in ("left","right","lc","rc")):
+                raise ValueError("busy or moving")
+            if not x.get("k44") or not sample:
+                return None
+            self.boot,self.ws,self.stm = x["boot"],x["session"],x["stm"]
+            stamp,values = sample
+            if stamp <= 0 or len(values) != 6 or any(values) or not 0 <= now_ns-stamp < 150_000_000:
+                raise ValueError("start requires a fresh zero TwistStamped")
+            self.last_stamp = stamp
+            return self.frame("DV1_RUN",f"k={x['k44']},v={self.plan}")
+        if x["phase"] == "OPENING" and not self.identity and x["owner"] == self.ws:
+            return None
+        if x["owner"] != self.ws or x["source"] != "ros2" or x["stm"] != self.stm or x["sel"] != 1:
+            raise ValueError("control changed")
+        identity = Identity("ros2",self.boot,self.stm,x["control"])
+        if self.identity and self.identity != identity:
+            raise ValueError("session changed")
+        self.identity = identity
+        if x["phase"] in ("LINK_OK","LINK_ABORTED"):
+            if (x["state"] != "STOPPED" or x["reason"] == "NONE" or
+                    (x["still"][1]-x["still"][0]) % 2**32 != 100 or
+                    any(x[k] for k in ("left","right","lc","rc"))):
+                raise ValueError("incomplete stop evidence")
+            self.finished = True
+            if x["phase"] == "LINK_ABORTED":
+                raise RuntimeError("STM32 stop confirmed: " + x["reason"])
+            return None
+        if x["phase"] == "LINK_STOP":
+            self.closing = True
+            return None
+        if x["phase"] != "LINK":
+            raise ValueError(x["reason"])
+        if self.closing or self.q != self.last_ack or not x["k44"] or not sample:
+            return None
+        stamp,values = sample
+        if stamp <= self.last_stamp or now_ns < stamp:
+            return self.release()
+        self.last_stamp = stamp
+        age = (now_ns-stamp + 999999)//1000000
+        target = ros2_set(identity,self.q,0,age,values,mm_per_count=MM_PER_COUNT)
+        if target is None:
+            return self.release()
+        return self.frame("DV1_SET",f"k={x['k44']},sel=1,l={target.left_cps},r={target.right_cps},age={age}")
+
+
+def stamped(message):
+    t, v = message.header.stamp, message.twist
+    return (t.sec*10**9+t.nanosec, (v.linear.x,v.linear.y,v.linear.z,
+                                    v.angular.x,v.angular.y,v.angular.z))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--endpoint", required=True, help="ws://HOST/ws/ros2")
+    parser.add_argument("--topic", required=True, help="geometry_msgs/msg/TwistStamped")
+    parser.add_argument("--plan", required=True, help="38-character WGI plan from the PI panel")
+    parser.add_argument("--execute", action="store_true", help="allow an actual DV1 session")
+    args = parser.parse_args()
+    url = urlsplit(args.endpoint)
+    if (url.scheme not in ("ws","wss") or not url.hostname or url.path != "/ws/ros2"
+            or url.query or url.fragment or url.username):
+        parser.error("expected the explicit /ws/ros2 endpoint")
+    drive = Drive(args.plan)
+    if not args.execute:
+        print("Plan validated offline. No ROS subscription or WebSocket.")
+        return
+
+    import rclpy
+    import websocket
+    from geometry_msgs.msg import TwistStamped
+    from rclpy.qos import QoSProfile, ReliabilityPolicy, DurabilityPolicy
+
+    rclpy.init(args=[])
+    node = rclpy.create_node("tmr_dv1")
+    latest = deque(maxlen=1)
+    qos = QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT,
+                     durability=DurabilityPolicy.VOLATILE)
+    node.create_subscription(TwistStamped,args.topic,lambda m: latest.append(stamped(m)),qos)
+    ws = None
+    try:
+        ws = websocket.create_connection(args.endpoint,timeout=.2,redirect_limit=0)
+        ws.send("HELLO")
+        deadline = time.monotonic()+5
+        while rclpy.ok() and not drive.finished:
+            x = json.loads(ws.recv())
+            if not drive.q and time.monotonic() >= deadline:
+                raise TimeoutError("no fresh zero before start")
+            if x.get("kind") == "pv_state":
+                rclpy.spin_once(node,timeout_sec=0)
+            request = drive.update(x,latest[-1] if latest else None,time.time_ns())
+            if request:
+                latest.clear()
+                ws.send(request)
+            if x.get("kind") == "pv_state":
+                print(json.dumps(x,separators=(",",":")),flush=True)
+    finally:
+        try:
+            if ws is not None:
+                try:
+                    end = drive.release()
+                    if end:
+                        ws.send(end)
+                finally:
+                    ws.close(timeout=.2)
+        finally:
+            node.destroy_node()
+            rclpy.try_shutdown()
+
+
+if __name__ == "__main__":
+    main()
