@@ -18,7 +18,9 @@
 
 **[송신 시각 변경판 USB 확인](../../assets/logs/sensor_design/2026-12-31_common_drive/ack_clock_idle/README.md)**　사용자가 STM32 Run과 준비 잠금·정지를 확인했다. 허브 재연결 뒤 MATCH였지만 하위 장치가 약 52초 뒤 등록될 때 STM32만 재기동했다. 원인은 미확정이다. 사용자가 실물 왼쪽 버튼으로 ESP32를 한 번 재기동한 뒤 229건 모두 MATCH·ESTOP_ACTIVE·양쪽 저전압·좌우 0이었다. PC 기록 종료 시 두 USB가 인식됐다.
 
-**다음**　[범용 주행 4단계](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 두 USB 장치 등록과 기동 번호가 안정적인지 먼저 대조한다. 수정판의 카펫 우회전 PI 2초 시간 종료·정지 확인은 아직 실측하지 않았다. 브라우저 정상 종료 후 같은 기동에서 ROS 2 좌우 0 한 건의 접수·적용·반납은 남았다. 실물 비영 속도는 요청 범위 밖이다.
+**[인계 3차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff_03/README.md)**　03시 45분 브라우저 지면 PI 우회전이 2,000 ms에 끝났다. 보드 재기동 없이 제어권 1에서 2로 전환해 ROS 2 좌우 0 한 건을 접수·적용한 뒤 LINK_OK·STOPPED·RELEASE를 확인했다. 03시 49분 별도 기동의 브라우저도 2초 시간 종료했다. 사용자가 첫 인계 버튼을 눌렀고 두 번째에는 뜨지 않았다고 확인했다. PC 창은 한 번만 실행한다. 마지막 100건은 MATCH·비상정지·양쪽 저전압·좌우 0이었다. PC 기록 종료 시 두 USB는 인식됐다.
+
+**다음**　[범용 주행 4단계](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에 ROS 2 저속 주행·정지와 취소·연결 유실 후 재출발 방지 실측이 남았다. 이번 실물 송신 승인 범위는 좌우 0 한 건으로 끝났다.
 
 ## 12/31 · K1 수정 후 카펫 4차, PWM 적용 지연으로 중단
 

@@ -4,9 +4,11 @@
 
 **12월 30일 기준으로 3단계 구현과 두 보드 빌드·설치를 마쳤다.** [설치 후 대기 상태](../../../assets/logs/sensor_design/2026-12-30_common_drive/install_idle/README.md)에서 두 WebSocket 경로의 잠금을 확인했다. 같은 설치판에서 주행과 제어권을 교차 확인하는 4단계는 진행 중이다. [카펫 PI 미기동 분석](../../../assets/logs/sensor_design/2026-12-30_common_drive/browser_pi_01/README.md)에서 STM32 접수 3·적용 0을 확인했다. [4단계에서 목표 갱신과 종료 회신을 수정](target_expiry.md)하고 두 보드 빌드와 PC 검사 469건을 마쳤다. [수정본 설치와 준비 잠금](../../../assets/logs/sensor_design/2026-12-30_common_drive/refresh_idle/README.md)을 확인했다. [카펫 PI 재시험](../../../assets/logs/sensor_design/2026-12-30_common_drive/browser_pi_02/README.md)에서 목표 4개를 접수하고 출력 전에 만료했다. 종료 사유 전달·정지 확인과 중단 후 제어권 반납은 확인했다. 이때까지는 정상 주행을 확인하지 못했다.
 
-**12월 31일 후속 변경**　[주행 중 PI 적용과 회신 대기 분리](drive_mailbox.md). 아래 소스 링크는 변경 후 위치로 맞췄다. STM32 Run 후 [카펫 우회전 5차](../../../assets/logs/sensor_design/2026-12-31_common_drive/browser_pi_05/README.md)에서 2초 시간 종료와 브라우저 정지 확인·제어권 반납을 확인했다. [브라우저에서 ROS 2로 인계 시도](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff/README.md)에서는 PC의 확인 버튼 유효시간이 먼저 끝났다. 버튼 수정과 PC 재생은 마쳤고 ROS 2의 실제 속도 0 접수·반납은 남아 있다.
+**12월 31일 후속 변경**　[주행 중 PI 적용과 회신 대기 분리](drive_mailbox.md). 아래 소스 링크는 변경 후 위치로 맞췄다. STM32 Run 후 [카펫 우회전 5차](../../../assets/logs/sensor_design/2026-12-31_common_drive/browser_pi_05/README.md)에서 2초 시간 종료와 브라우저 정지 확인·제어권 반납을 확인했다. [브라우저에서 ROS 2로 인계 시도](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff/README.md)에서는 PC의 확인 버튼 유효시간이 먼저 끝났다. 첫 시도 뒤 버튼 수정과 PC 재생을 마쳤다.
 
-**[12월 31일 인계 2차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff_02/README.md)**　브라우저 PI 구동 337 ms 후 목표가 만료됐다. 접수·적용 14번과 STOPPED를 확인했다. ROS 2 명령은 전송하지 않았다. PC 대기 시간은 USB 기록과 연동했다. [STM32 회신 시각 변경과 PC 재생](drive_ack_clock.md)을 마쳤다. 사용자 Debug 빌드와 ARM ELF를 확인했다. [수정판 Run과 USB 준비 잠금](../../../assets/logs/sensor_design/2026-12-31_common_drive/ack_clock_idle/README.md)을 확인했다. ESP32 재기동 뒤 229건 모두 MATCH·비상정지·양쪽 저전압·좌우 0이다. 수정판의 실물 주행과 ROS 2 인계는 남아 있다.
+**[12월 31일 인계 3차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff_03/README.md)**　수정판에서 브라우저 PI 우회전 두 건이 각각 2,000 ms에 TIME_LIMIT·STOPPED로 끝났다. 첫 주행 직후 같은 기동에서 ROS 2가 제어 번호 2를 받아 좌우 0 한 건을 보냈다. 접수·적용 1/1, LINK_OK·STOPPED·RELEASE와 정지 표본 두 개를 확인했다. 두 번째는 새 기동의 브라우저 주행만 기록했다.
+
+**[12월 31일 인계 2차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff_02/README.md)**　브라우저 PI 구동 337 ms 후 목표가 만료됐다. 접수·적용 14번과 STOPPED를 확인했다. ROS 2 명령은 전송하지 않았다. PC 대기 시간은 USB 기록과 연동했다. [STM32 회신 시각 변경과 PC 재생](drive_ack_clock.md)을 마쳤다. 사용자 Debug 빌드와 ARM ELF를 확인했다. [수정판 Run과 USB 준비 잠금](../../../assets/logs/sensor_design/2026-12-31_common_drive/ack_clock_idle/README.md)을 확인했다. ESP32 재기동 뒤 229건 모두 MATCH·비상정지·양쪽 저전압·좌우 0이다.
 
 ## 먼저 한 목표를 따라가기
 

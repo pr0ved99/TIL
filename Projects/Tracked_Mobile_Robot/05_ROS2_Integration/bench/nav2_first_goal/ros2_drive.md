@@ -25,9 +25,13 @@ python3 ros2_drive.py --endpoint ws://localhost/ws/ros2 --topic /test \
 
 ## 확인 범위
 
-[19개 검사](test_ros2_drive.py)는 오프라인 기본값, 첫 0, 발행 시각, 이전 명령 재사용 차단, 기동 번호와 소유자 변경, 정지 증거를 확인한다. 실제 TwistStamped 객체의 필드도 검사했다. 이후 [로컬 DDS 검사와 무선 대조](../../../assets/logs/sensor_design/2026-12-30_common_drive/k1_stream/README.md)에서 두 노드의 TwistStamped 송수신과 모의 서버에 도착한 시작 1건·SET 6건을 확인했다. ROS 2에서 로봇까지의 실제 전달과 주행은 미확인이다.
+[19개 검사](test_ros2_drive.py)는 오프라인 기본값, 첫 0, 발행 시각, 이전 명령 재사용 차단, 기동 번호와 소유자 변경, 정지 증거를 확인한다. 실제 TwistStamped 객체의 필드도 검사했다. 이후 [로컬 DDS 검사와 무선 대조](../../../assets/logs/sensor_design/2026-12-30_common_drive/k1_stream/README.md)에서 두 노드의 TwistStamped 송수신과 모의 서버에 도착한 시작 1건·SET 6건을 확인했다. 당시 검사는 PC에서 마쳤다.
 
 ## 브라우저 정지 후 ROS 2 속도 0 인계
+
+**[12월 31일 실물 확인](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff_03/README.md)**　브라우저 제어 1의 정지 후 새 연결에서 제어 2로 속도 0 한 건을 보냈다. 접수·적용 1/1, LINK_OK·STOPPED·RELEASE와 100 ms 간격의 정지 표본을 확인했다. 비영 속도 주행은 아직 시험하지 않았다.
+
+**버튼은 PC의 별도 창에 한 번만 뜬다.** 첫 반납 뒤 결과를 14초간 보여 주고 프로그램이 끝난다. 그 뒤 브라우저 주행을 한 번 더 해도 창이 다시 뜨거나 ROS 2 요청이 자동으로 전송되지 않는다.
 
 [PC 확인 도구](ros2_zero.py)는 직전 브라우저 제어권이 끝난 뒤 같은 기동에서 새 세션으로 좌우 0 한 쌍을 넣고 반납한다. [두 보드 모의 시험](../../../03_Firmware/tests/track_183/test_zero_handoff.py)과 [입력·시간·DDS 검사](test_ros2_zero.py)가 해당 경로를 검증한다. 아래 명령은 로봇에 접속하지 않는다.
 

@@ -2,7 +2,7 @@
 
 **ESP32 소스 반영 · PC 검사 통과** · [3-1 제어권](owner.md) · [저장본 한 줄씩 읽기](drive_link_walkthrough.md) · [전송 규격](../../../05_ROS2_Integration/bench/nav2_first_goal/drive_wire.md)
 
-아래 A와 B를 ESP32 소스에 반영했다. **`BEGIN`은 주행 세션을 열어 달라는 첫 요청이다.** ESP32는 이 한 줄을 완성할 수 있을 때만 자리를 예약한다. [UART 송신부](drive_begin_tx.md)가 이 함수를 호출한다. 실제 브라우저와 ROS 2의 입력 연결 및 STM32의 DV1 지원 확인은 남아 있다.
+아래 A와 B를 ESP32 소스에 반영했다. **`BEGIN`은 주행 세션을 열어 달라는 첫 요청이다.** ESP32는 이 한 줄을 완성할 수 있을 때만 자리를 예약한다. [UART 송신부](drive_begin_tx.md)가 이 함수를 호출한다. [실물 인계 3차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff_03/README.md)에서 브라우저 종료 후 ROS 2의 새 BEGIN과 좌우 0 접수·적용·반납까지 확인했다.
 
 [PC 예시](drive_link_host.c)에서 기존 브라우저 창 7이 시험 중이면 ROS 2 연결 8의 요청은 거절된다. 창 7의 시험을 정리한 뒤 새 요청을 받으면 다음 순서로 처리한다.
 
