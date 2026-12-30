@@ -1,6 +1,6 @@
 # DV1 · 속도 목표 갱신과 종료 사유 전달 수정
 
-**2026-12-30 · 두 보드 소스 반영 및 빌드 성공.** 이미 반영한 코드를 설명한다. 다시 입력할 필요가 없다. [수정본 설치와 준비 잠금](../../../assets/logs/sensor_design/2026-12-30_common_drive/refresh_idle/README.md)을 확인했다. 실물 기동과 종료 동작은 미확인이다.
+**2026-12-30 · 두 보드 소스 반영 및 빌드 성공.** 이미 반영한 코드를 설명한다. 다시 입력할 필요가 없다. [수정본 설치와 준비 잠금](../../../assets/logs/sensor_design/2026-12-30_common_drive/refresh_idle/README.md)을 확인했다. [카펫 PI 재시험](../../../assets/logs/sensor_design/2026-12-30_common_drive/browser_pi_02/README.md)에서 목표 4개를 접수하고 출력 전에 만료했다. 종료 사유 전달·정지 확인과 중단 후 제어권 반납은 확인했다. 정상 주행은 미검증이다.
 
 [실물에서 멈춘 구간과 JSON](../../../assets/logs/sensor_design/2026-12-30_common_drive/browser_pi_01/README.md) · [3단계의 동작 흐름](drive_runtime.md) · [PC 무선 판독기](../../../04_PC_Serial_Control/tools/monitor_wifi183.md)
 

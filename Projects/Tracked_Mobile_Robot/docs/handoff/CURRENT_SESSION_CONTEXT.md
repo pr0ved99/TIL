@@ -1,12 +1,14 @@
 # Current Session Context
 
-## 12/30 · 범용 주행 4단계, DV1 수정본 설치와 대기 확인
+## 12/30 · 범용 주행 4단계, DV1 네 번째 목표 만료
 
 **이전 설치판 `249fbff8`**　[카펫 PI 미기동 분석](../../assets/logs/sensor_design/2026-12-30_common_drive/browser_pi_01/README.md)에서 STM32는 목표 세 개를 접수하고 적용 전에 `TARGET_EXPIRED`로 종료했다. 좌우 PWM은 0이었다. 브라우저가 보낸 네 번째 목표의 ESP32 도착 여부는 미확인이다. 사용자는 종료했고 저전압 복귀를 확인했다.
 
 **수정본 `d28d10d5`**　[기존 코드·변경 이유·교체 코드와 빌드 대조](../../03_Firmware/tests/common_drive/target_expiry.md). 브라우저 DV1 최소 간격 50 ms, ESP32의 WSSET 수신·판정 기록, STM32의 종료 회신 우선 처리와 ESP32의 마지막 요청 대기 해제를 반영했다. PC 검사 469건 통과. 사용자가 두 보드 빌드·Run·Flash 성공을 보고했다. [수정본 설치와 준비 잠금](../../assets/logs/sensor_design/2026-12-30_common_drive/refresh_idle/README.md)에서 새 화면 전체와 BIN이 일치했고 TRK183 · MATCH · ESTOP_ACTIVE · 양쪽 저전압 · 좌우 0을 확인했다. 구동 명령은 없었다.
 
-**다음**　[통합 기록기](../../04_PC_Serial_Control/tools/monitor_wifi183.md) 한 개와 브라우저 한 탭으로 기동·2초 구동·정지 확인·제어권 반납을 확인한다. 재발 시 같은 연결의 웹 `q` → PC `WS_SET` 판정 → UART `SET` → STM32 `FEEDBACK`을 대조한다. ROS 2 실물 전환은 보류한다. 아래는 이전 기록이다.
+**[카펫 PI 재시험](../../assets/logs/sensor_design/2026-12-30_common_drive/browser_pi_02/README.md)**　사용자는 미동작을 보고했다. 기동 전 만료로 STM32가 목표 4개를 접수하고 적용은 0이었다. 종료 원인 전달·정지 확인과 중단 후 제어권 반납은 성공했다. 비상정지와 양쪽 저전압 복귀를 확인했다. 마지막 USB 연결 종료 시각은 미확인이다.
+
+**다음**　목표 4의 실제 유효 구간 83 ms와 ESP32의 UART 송신 기록 간격 99 ms를 기준으로 브라우저 ACK 대기와 UART 송신 대기를 PC에서 분리 검토한다. 같은 조건의 구동 반복과 ROS 2 실물 전환은 보류한다. 아래는 이전 기록이다.
 
 ## 12/30 · 범용 주행 4단계, 첫 구동 전 기록기 수정
 

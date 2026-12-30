@@ -7,7 +7,8 @@
 1. FEEDBACK부터 브라우저·ROS 2 입력까지 사용자가 직접 수정을 위임해 저장했다. 320건과 별도 2단계·제어권·시작 송신 검사를 통과했다. PC 어댑터는 `a91322f0`이다.
 2. 최초 설치판 `249fbff8`의 [대기 상태](../../assets/logs/sensor_design/2026-12-30_common_drive/install_idle/README.md)에서 두 연결의 준비 잠금과 좌우 0을 확인했다. [카펫 PI 미기동 분석](../../assets/logs/sensor_design/2026-12-30_common_drive/browser_pi_01/README.md)에서 목표 3개 접수 후 적용 전 만료했다.
 3. [수정본 `d28d10d5`](../../03_Firmware/tests/common_drive/target_expiry.md)의 PC 검사 469건과 사용자 두 보드 빌드는 끝났다. 브라우저 PI 최소 갱신 간격은 50 ms다. PI 계산과 목표 기한은 유지했다. [수정본 설치와 준비 잠금](../../assets/logs/sensor_design/2026-12-30_common_drive/refresh_idle/README.md)을 확인했다. 실물 주행은 미확인이다.
-4. 재설치할 필요는 없다. [통합 기록기](../../04_PC_Serial_Control/tools/monitor_wifi183.md) 한 개와 브라우저 한 탭으로 웹 요청·ESP32 판정·STM32 접수와 적용을 비교한다. 브라우저 주행과 정지·반납을 확인한 뒤 ROS 2 실물 전환을 진행한다. 아래는 과거 작업 이력이다.
+4. [카펫 PI 재시험](../../assets/logs/sensor_design/2026-12-30_common_drive/browser_pi_02/README.md)의 브라우저 JSON과 PC·USB 기록에서 STM32 목표 4개 접수·적용 0·TARGET_EXPIRED와 정지 확인을 대조했다. 이 중단 건의 제어권은 내부적으로 반납됐다. 정상 주행이나 ROS 2 인수는 미검증이다.
+5. 같은 시험을 반복하기 전에 네 번째 목표의 기한 83 ms와 UART 송신 기록 간격 99 ms를 기준으로 브라우저 응답·상태 대기와 ESP32 UART 대기를 PC에서 검토한다. 아래는 과거 작업 이력이다.
 
 ## 12/28 · GND180 Z50 모니터링 · 5회차는 공중 시험
 
