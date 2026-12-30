@@ -29,7 +29,7 @@ python3 ros2_drive.py --endpoint ws://localhost/ws/ros2 --topic /test \
 
 ## 브라우저 정지 후 ROS 2 속도 0 인계
 
-**[12월 31일 실물 확인](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff_03/README.md)**　브라우저 제어 1의 정지 후 새 연결에서 제어 2로 속도 0 한 건을 보냈다. 접수·적용 1/1, LINK_OK·STOPPED·RELEASE와 100 ms 간격의 정지 표본을 확인했다. 비영 속도 주행은 아직 시험하지 않았다.
+**[12월 31일 실물 확인](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff_03/README.md)**　브라우저 제어 1의 정지 후 새 연결에서 제어 2로 속도 0 한 건을 보냈다. 접수·적용 1/1, LINK_OK·STOPPED·RELEASE와 100 ms 간격의 정지 표본을 확인했다. 이때 ROS 2 요청은 속도 0 한 건이었다.
 
 **버튼은 PC의 별도 창에 한 번만 뜬다.** 첫 반납 뒤 결과를 14초간 보여 주고 프로그램이 끝난다. 그 뒤 브라우저 주행을 한 번 더 해도 창이 다시 뜨거나 ROS 2 요청이 자동으로 전송되지 않는다.
 
@@ -48,6 +48,8 @@ ROS 2 Jazzy 환경에서는 `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`, `ROS_STAT
 - **실물 판정**　`/ws/ros2`에서 새 소켓·빈 제어권을 확인하고 설정 요청, 좌우 0 한 건, 적용 확인 후 RELEASE 순으로 처리한다. `zero.jsonl`에 송수신과 판정을 남긴다. 새 제어 번호, ROS 2 소유자, 접수·적용 순번 1, 최종 LINK_OK·STOPPED·RELEASE, 100 ms 차이의 정지 표본, 좌우 출력과 속도 0을 모두 확인해야 성공이다. 실패 시 종료 요청을 시도하고 자동 재연결하지 않는다. 실물의 정지와 전원 차단은 조작자가 확인한다.
 
 ## ROS 2 단독 저속 우회전 한 번
+
+**[실물 1차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_01/README.md)**　시작은 승인됐지만 첫 요청이 ESP32에서 거절됐다. 승인을 받기 전 표본과 승인 후 상태가 한 보고에 섞인 조건을 PC에서 재현했다. 실제 ROS 2 주행은 미검증이다.
 
 [우회전 전용 PC 창](ros2_turn.py)은 [속도 0 인계 창](ros2_zero.py)과 따로 실행한다. 두 창은 [로컬 ROS 2 발행·수신](ros2_local.py)과 `Drive` 어댑터를 함께 쓴다. 기존 인계 경로는 여전히 0만 허용한다. 두 보드 펌웨어에는 변경이 없다.
 

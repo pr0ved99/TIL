@@ -20,7 +20,9 @@
 
 **[인계 3차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff_03/README.md)**　03시 45분 브라우저 지면 PI 우회전이 2,000 ms에 끝났다. 보드 재기동 없이 제어권 1에서 2로 전환해 ROS 2 좌우 0 한 건을 접수·적용한 뒤 LINK_OK·STOPPED·RELEASE를 확인했다. 03시 49분 별도 기동의 브라우저도 2초 시간 종료했다. 사용자가 첫 인계 버튼을 눌렀고 두 번째에는 뜨지 않았다고 확인했다. PC 창은 한 번만 실행한다. 마지막 100건은 MATCH·비상정지·양쪽 저전압·좌우 0이었다. PC 기록 종료 시 두 USB는 인식됐다.
 
-**다음**　[범용 주행 4단계](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에 ROS 2 저속 주행·정지와 취소·연결 유실 후 재출발 방지 실측이 남았다. 이번 실물 송신 승인 범위는 좌우 0 한 건으로 끝났다.
+**[ROS 2 단독 카펫 우회전 1차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_01/README.md)**　사용자가 PC 버튼을 한 번 눌렀다. 첫 ARMED 보고가 직전 엔코더 표본을 실었고 3 ms 뒤 ESP32가 첫 속도 요청을 owner로 거부했다. UART SET 0건, STM32 cancel·STOPPED·FAULT, 실물 미기동. 비상정지·양쪽 저전압·좌우 0 확인 후 PC 기록을 종료했다.
+
+**다음**　[범용 주행 4단계](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)의 STM32 첫 TEL 시점 수정과 PC 검증. ROS 2 저속 주행·정지와 취소·연결 유실 후 재출발 방지 실측은 남았다. 이번 실물 1회 송신 범위는 끝났다.
 
 ## 12/31 · K1 수정 후 카펫 4차, PWM 적용 지연으로 중단
 
