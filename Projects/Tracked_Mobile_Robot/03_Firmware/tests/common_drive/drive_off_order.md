@@ -109,7 +109,9 @@ static bool dv_feedback_ready(void)
 
 ## 검증 범위
 
-PC 검사 632건이 통과했다. TRK183·MAN181과 USB·Wi-Fi 모니터 536건, ROS 2 로컬 통신·조작창 등 96건이다. 첫 실행에서 건너뛴 `test_dv1_stamped_source`는 ROS 2 Jazzy 환경에서 별도로 통과했다. 공통 헤더와 제어권, ESP32 호스트 검사는 ASan·UBSan으로도 확인했다. 사용자가 STM32 빌드·Run을 마쳤다. [STM32 빌드·Run 후 통신 확인](../../../assets/logs/sensor_design/2026-12-31_common_drive/off_order_idle/README.md)에서 새 ELF의 종료 분기와 ESP32 재기동 뒤 MATCH 205건을 확인했다. 실물 주행 후 종료 순서와 정상 반납 확인은 남았다.
+PC 검사 632건이 통과했다. TRK183·MAN181과 USB·Wi-Fi 모니터 536건, ROS 2 로컬 통신·조작창 등 96건이다. 첫 실행에서 건너뛴 `test_dv1_stamped_source`는 ROS 2 Jazzy 환경에서 별도로 통과했다. 공통 헤더와 제어권, ESP32 호스트 검사는 ASan·UBSan으로도 확인했다. 사용자가 STM32 빌드·Run을 마쳤다. [STM32 빌드·Run 후 통신 확인](../../../assets/logs/sensor_design/2026-12-31_common_drive/off_order_idle/README.md)에서 새 ELF의 종료 분기와 ESP32 재기동 뒤 MATCH 205건을 확인했다.
+
+**[실물 4차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_04/README.md)**　ESP32가 OUTPUT_OFF를 첫 DISARMED보다 122 ms 먼저 받았다. 무선 기록에 STOPPED와 정지 표본 두 건이 남았다. 마지막 속도 요청 거절로 PC가 일찍 수신을 끝내 LINK_OK는 확인하지 못했다. 이후 [PC 수신 처리](../../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)를 별도로 수정했다.
 
 - **실행 순서**　[PC 모의 주행](../track_183/test_drive_off_order.py)에서 브라우저와 ROS 2 각각 마지막 SET의 1·4·8바이트를 종료 1 ms 전에 주고 나머지를 4 ms 뒤에 전달했다. 이전판 6건은 모두 TEL이 앞섰다. 수정판 6건은 모두 출력 2,000 ms, OUTPUT_OFF → DISARMED TEL, STOPPED·TIME_LIMIT, 100 ms 간격의 정지 표본 두 건과 LINK_OK를 확인했다.
 - **대기열**　[호스트 송신 선택 검사](../track_183/k1_priority_host.c#L101-L133)는 미완성 줄과 미처 읽지 않은 바이트, 일시 정지와 종료, A와 E를 조합한 8가지 경우를 비교한다. 기존 응답이 먼저 나가고, 수신 내용이 남아 있고, 회신과 TEL이 한 번씩 나가는지 검사했다.

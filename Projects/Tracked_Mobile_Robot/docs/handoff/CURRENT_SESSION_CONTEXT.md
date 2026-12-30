@@ -34,7 +34,11 @@
 
 **[종료 회신 수정판 빌드·Run 후 대기 상태](../../assets/logs/sensor_design/2026-12-31_common_drive/off_order_idle/README.md)**　`5c945669`. 사용자가 STM32 Debug 빌드·Run과 MATCH·정지를 보고했다. 로컬 ELF의 종료 분기를 확인했다. ESP32 재기동 후 205건 연속 MATCH·비상정지·양쪽 저전압·좌우 0이었다. PC 기록은 종료했다. 제어권 요청과 주행은 없었다.
 
-**다음**　[범용 주행 4단계](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 같은 기동의 OUTPUT_OFF → DISARMED TEL → STOPPED 및 정지 표본 두 건과 정상 반납, 취소·연결 유실 후 재출발 방지 실측이 남았다.
+**[ROS 2 우회전 4차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_04/README.md)**　`f49ba126`. 2초 출력 후 ESP32가 OUTPUT_OFF를 첫 DISARMED보다 122 ms 먼저 받았다. 무선 기록에 STOPPED와 정지 표본 두 건이 있다. PC는 종료 직전에 보낸 마지막 속도 요청의 거절을 받고 LINK_OK를 확인하기 전에 수신을 끝냈다.
+
+**[PC 수신 처리 수정](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)**　`c264b3af`. 같은 세션에서 시간 종료 회신을 먼저 받았을 때 마지막 SET 한 건의 거절을 기록하고 재전송 없이 정지 확인을 기다린다. PC 검사 507건 통과. 두 보드 설치판은 그대로다.
+
+**다음**　[범용 주행 4단계](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 수정한 PC의 `turn.jsonl`에 LINK_OK·STOPPED·TIME_LIMIT와 100 ms 간격의 정지 표본 두 건이 함께 남는지 확인한다. 취소·연결 유실 후 재출발 방지도 실측이 남았다.
 
 ## 12/31 · K1 수정 후 카펫 4차, PWM 적용 지연으로 중단
 
