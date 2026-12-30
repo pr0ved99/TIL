@@ -1,5 +1,7 @@
 # 펌웨어 앱과 검사 안내
 
+**[TRK183 펌웨어 구조와 주행 명령 추적](TRK183_Firmware_Map_ko.md)**　`uart_mvp_protocol.c`에서 TX1 분기를 찾고, 브라우저 요청이 좌우 PWM이 되는 과정과 출력 종료 후 정지 확인을 따라간다. [PC 재현](tests/track_183/trace_tx1.py) · [DV1 수신 형식 안내](tests/common_drive/wire_rx.md)
+
 **12/30 · [실물 TRK183과 DV1 개발 범위](../docs/verification/70_TRK183_and_DV1_2026-12-30_ko.md)**　[통합판](tests/track_183/README.md)에 PI 설정과 STM32 종료 표시를 설치했다. [DV1 공통 코드](tests/common_drive/wire_common.md)는 PC에서만 검사했다.
 
 **12/29 · [검증 69](../docs/verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　현재 두 보드의 로컬 설정은 `TMR_TRACK183_ENABLED=1`, `TMR_AIR48_ENABLED=0`이다. [TRK183 통합 화면](tests/track_183/README.md) · [속도 목표와 실측 차단](tests/track_183/speed_target_8000.md) · [설치 대조](../assets/logs/sensor_design/2026-12-29_sensor_link_183/speed_8000_idle/README.md). 구동 가능하며 C-78은 ADC 진단 당시의 이력이다.
