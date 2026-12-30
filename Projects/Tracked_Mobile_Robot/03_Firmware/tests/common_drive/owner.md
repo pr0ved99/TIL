@@ -1,6 +1,8 @@
 # 3-1 · ESP32에서 브라우저와 ROS 2의 제어권 나누기
 
-**이번 입력은 [ESP32 main 폴더](../../esp32_wifi_link/main)에 `drive_owner.h` 한 개를 만드는 것까지다.** [새 헤더 전체](#새-헤더-전체) · [한 줄씩 읽기](owner_walkthrough.md) · [PC 검사](#pc-검사)
+**[drive_owner.h 저장본](../../esp32_wifi_link/main/drive_owner.h) · [한 줄씩 읽기](owner_walkthrough.md) · [PC에서 재현한 순서](owner_host.c)**
+
+ESP32가 브라우저와 ROS 2 중 누구의 좌우 목표를 받을 수 있는지 결정한다. 저장본으로 PC 검사를 마쳤다. 아직 실제 주행 경로에는 연결하지 않았다.
 
 ## 같은 로봇에 두 요청이 오면
 
@@ -18,6 +20,22 @@
 | ROS 2가 새로 요청해 세션 2를 예약함 | `OPENING` | 새 BEGIN 회신을 기다림 | 이전 브라우저 요청은 폐기 |
 
 **먼저 거부한 ROS 2 요청을 저장해 두었다가 자동 실행하지 않는다.** 같은 브라우저라도 다른 탭은 연결 번호가 다르다. 속도 목표를 바꾸려면 연결 번호와 함께 주체·두 기동 번호·DV1 세션 번호가 모두 일치해야 한다.
+
+## 처음 읽을 때 따라갈 순서
+
+소스의 선언 순서와 실행 순서가 다르다. 먼저 아래 순서대로 함수 안에서 바뀌는 값만 따라가 보자.
+
+| 호출 | 확인할 줄 | 브라우저 연결 7이 출발하고 종료하는 예 |
+|---|---|---|
+| [`drive_owner_reserve()`](../../esp32_wifi_link/main/drive_owner.h#L23-L34) | 30~32 | 연결 7에 새 번호 1을 발급하고 `session = {BROWSER, 11, 22, 1}`을 저장한다. 이때는 `OPENING`이다. |
+| [`drive_owner_sync()`](../../esp32_wifi_link/main/drive_owner.h#L51-L68) | 54~56, 64~66 | ⑧에서 채택한 첫 직접 회신 A가 정상일 때만 `ACTIVE`로 바꾼다. |
+| [`drive_owner_can_set()`](../../esp32_wifi_link/main/drive_owner.h#L36-L41) | 39~40 | 세션 네 항목이 같아도 창 8은 실제 연결 번호가 달라서 거부한다. 창 7의 유효한 요청만 다음 순번·시간 검사로 넘어간다. |
+| [`drive_owner_close()`](../../esp32_wifi_link/main/drive_owner.h#L43-L48) | 46~47 | G 해제 시 `slot`의 현재 연결·제어 번호는 0이 된다. 마지막 보고를 대조하려고 `session`에 1을 남기고 `CLOSING`으로 바꾼다. |
+| [`drive_owner_sync()`](../../esp32_wifi_link/main/drive_owner.h#L58-L63) | 60~62 | 종료 사유가 있는 `STOPPED`와 같은 세션의 사후 정지 확인을 모두 얻으면 `session`을 비우고 `IDLE`로 돌아간다. 다음 발급 번호는 2다. |
+
+**왜 회신을 두 번 보는가?** 첫 번째는 시작 요청을 상대가 받았는지, 마지막은 앞선 주행을 끝내고 다른 주체가 시작할 수 있는지를 판단한다. 중간에도 새 회신이 오면 상태를 갱신한다. 시작 회신 전에 취소하면 47행에서 이미 `CLOSING`이므로 뒤늦은 A가 와도 64행의 `OPENING` 조건을 통과하지 못한다.
+
+**두 가지 0을 구분하자.** 좌우 목표 `0, 0`은 잠시 멈추라는 명령이다. 이때도 브라우저 연결 7에는 권한이 남아 있을 수 있다. 반면 `slot.control_id == 0`은 현재 연결의 권한을 거둔 상태다. 이 사실만으로 궤도가 멈췄다고 판단할 수 없다.
 
 ## 기존 코드와 변경 이유
 
@@ -39,7 +57,7 @@
 - **역할** `drive_owner_reserve()`가 자리를 예약하고 `drive_owner_can_set()`이 목표를 보낼 자격을 검사한다. `drive_owner_close()`는 자격을 회수하고 `drive_owner_sync()`는 회신과 정지 확인 결과로 상태를 갱신한다.
 - **연결** ESP32의 입력 처리와 UART 처리에서 같은 상태를 사용한다. [⑧ drive_receive_feedback()](../../shared/drive_feedback_history.h#L18-L38)이 채택한 기록을 읽고 [⑨ drive_format_next_set()](../../shared/drive_next_set.h#L9-L38)을 호출하기 전에 권한을 확인한다. 실제 호출부 연결은 다음 작업이다.
 - **변경** 첫 회신을 기다릴 때와 정지 확인을 기다릴 때는 양쪽 주체 모두 새 SET을 보낼 수 없다. 종료 시 기존 연결 번호를 지워도 대조할 DV1 식별자를 남긴다.
-- **교체 범위** [esp32_wifi_link/main](../../esp32_wifi_link/main)에 새 파일 `drive_owner.h`를 만들고 빈 파일 1~71행에 아래 전체를 입력한다. 기존 `wifi_control_owner.h`, `bench_owner.inc`, `wifi_link_main.c`와 공통 헤더는 수정하지 않는다.
+- **교체 범위** [esp32_wifi_link/main](../../esp32_wifi_link/main)에 새 파일 `drive_owner.h`를 만들고 1~71행에 아래 코드를 반영했다. 기존 `wifi_control_owner.h`, `bench_owner.inc`, `wifi_link_main.c`와 공통 헤더는 수정하지 않는다.
 
 ```c
 #ifndef TMR_ESP_DRIVE_OWNER_H
@@ -128,7 +146,6 @@ static inline void drive_owner_sync(drive_owner_state_t *s, const drive_feedback
 
 [검사기](check_owner.py)와 [모의 송수신 코드](owner_host.c)는 Codex가 관리한다. 지금은 보드 빌드·설치·구동이 필요 없다.
 
-- 입력 전에는 `python3 03_Firmware/tests/common_drive/check_owner.py --guide --sanitize`가 위 코드만 임시 헤더로 추출한다. 기존 번호 관리 함수와 2단계 저장본을 함께 사용한다.
-- 입력 후에는 `--guide`를 빼고 저장한 헤더를 직접 검사한다. C11 기본 설정, 짧은 enum, ASan·UBSan에서 검사한다. TRK183을 끈 구성에서도 헤더를 두 번 포함해 문법을 확인한다.
+- 12월 30일 프로젝트 루트에서 `python3 03_Firmware/tests/common_drive/check_owner.py --sanitize`로 저장본을 직접 확인했다. C11 기본 설정과 짧은 enum, ASan·UBSan 검사에서 모두 통과했다. TRK183을 끈 구성에서도 헤더를 두 번 포함해 문법을 확인했다. `--guide`를 추가하면 이 문서의 코드로 비교할 수 있다.
 - 통과하려면 두 출처의 선점 시도, 이전 연결과 세션의 요청, 잘못된 회신, 번호 소진을 거부해야 한다. 일시 정지 후 같은 세션으로 재개하고 종료 중에는 SET을 막아야 한다. 정지 확인과 새 시작 요청 후에만 다른 출처로 넘어간다.
 - 이 검사는 준비 판정과 정지 표본 확인 결과를 모의한다. 실제 두 태스크의 경합, 기존 PWM·P와 상호 배제, UART 지연과 모터 정지는 호출부 연결 후에 확인한다.

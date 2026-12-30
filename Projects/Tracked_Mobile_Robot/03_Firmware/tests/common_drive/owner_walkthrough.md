@@ -1,8 +1,8 @@
 # 3-1 · drive_owner.h 한 줄씩 읽기
 
-[입력할 전체 코드](owner.md#새-헤더-전체) · [동작 예시](owner.md#같은-로봇에-두-요청이-오면) · [예약](#예약) · [목표 허용](#목표-허용) · [권한 회수](#권한-회수) · [회신 반영](#회신-반영)
+[저장본](../../esp32_wifi_link/main/drive_owner.h) · [동작 예시](owner.md) · [예약](#예약) · [목표 허용](#목표-허용) · [권한 회수](#권한-회수) · [회신 반영](#회신-반영)
 
-행 번호는 새 파일의 첫 `#ifndef`를 1행으로 센다. 코드의 빈 줄만 생략했다. 아래 함수 이름을 보면 어떤 상태를 읽고 쓰는지 먼저 살펴보자.
+행 번호는 저장한 `drive_owner.h`의 첫 `#ifndef`를 1행으로 센다. 코드의 빈 줄만 생략했다. 아래 함수 이름을 보면 어떤 상태를 읽고 쓰는지 먼저 살펴보자.
 
 | 이름 | 예시 값 | 쓰는 곳 |
 |---|---|---|
@@ -13,7 +13,7 @@
 
 ## 자료형
 
-[1~20행 원문](owner.md#L45-L64)
+[1~20행 원문](../../esp32_wifi_link/main/drive_owner.h#L1-L20)
 
 - **1행**　`#ifndef TMR_ESP_DRIVE_OWNER_H`\
   이 파일을 앞에서 이미 읽었는지 전처리기가 확인한다. 이 매크로가 아직 없을 때만 아래 정의를 읽는다.
@@ -50,7 +50,7 @@
 
 ## 예약
 
-[22~34행 원문](owner.md#L66-L78)
+[22~34행 원문](../../esp32_wifi_link/main/drive_owner.h#L22-L34)
 
 - **22행**　`/* One instance under s_stm_lock. Initialize slot once per ESP boot. */`\
   ESP32를 켤 때 `slot`을 한 번 초기화하고 접근할 때 `s_stm_lock`을 잡으라는 호출 규칙이다. 주석만으로 잠금이 걸리지는 않는다.
@@ -79,7 +79,7 @@
 
 ## 목표 허용
 
-[36~41행 원문](owner.md#L80-L85)
+[36~41행 원문](../../esp32_wifi_link/main/drive_owner.h#L36-L41)
 
 - **36행**　`static inline bool drive_owner_can_set(const drive_owner_state_t *s, uint32_t client,`\
   `drive_owner_can_set()`은 상태와 연결 번호로 SET 자격을 검사한다. `const`가 붙어 이 포인터를 통해 상태를 변경할 수 없다.
@@ -96,7 +96,7 @@
 
 ## 권한 회수
 
-[43~48행 원문](owner.md#L87-L92)
+[43~48행 원문](../../esp32_wifi_link/main/drive_owner.h#L43-L48)
 
 - **43행**　`static inline void drive_owner_close(drive_owner_state_t *s)`\
   `drive_owner_close()`는 현재 세션의 새 목표를 차단하는 함수다. `void`라서 호출부에 결과값을 돌려주지 않는다.
@@ -113,7 +113,7 @@
 
 ## 회신 반영
 
-[50~71행 원문](owner.md#L94-L115)
+[50~71행 원문](../../esp32_wifi_link/main/drive_owner.h#L50-L71)
 
 - **50행**　`/* Use accepted history only. Pass NULL until post-end stillness is verified. */`\
   ⑧에서 대조를 마친 회신만 사용한다. 종료 이후의 정지 표본이 확인되기 전에는 세 번째 인자에 `NULL`을 전달한다.
