@@ -4,7 +4,7 @@
 
 [현재 상태](CURRENT_SESSION_CONTEXT.md) · [검증 70](../verification/70_TRK183_and_DV1_2026-12-30_ko.md) · [네 전송 형식](../../05_ROS2_Integration/bench/nav2_first_goal/drive_wire.md)
 
-1. **2단계 DV1 FEEDBACK 복원·대조 저장본을 확인한다.** 공통·SET·BEGIN·END 검사는 각각 `4ba606ca`, `4524c785`, `559159c1`, `2184387e`에서 통과했다. [⑤ 복원](../../03_Firmware/tests/common_drive/feedback_rx.md)과 [⑥ 요청 대조](../../03_Firmware/tests/common_drive/feedback_match.md)는 안내서 코드로 확인했다. 사용자가 입력한 `drive_feedback_rx.h`와 `drive_feedback_match.h`를 읽고 [복원 검사기](../../03_Firmware/tests/common_drive/check_feedback_rx.py)와 [대조 검사기](../../03_Firmware/tests/common_drive/check_feedback_match.py)를 각각 옵션 없이 실행한다. 이후 직전 `A`를 기준으로 목표 만료와 전달 지연 상한을 검토한다.
+1. **2단계 DV1 ⑤~⑦ 저장본을 확인한다.** 공통·SET·BEGIN·END는 각각 `4ba606ca`, `4524c785`, `559159c1`, `2184387e`에서 통과했다. [⑤ 복원](../../03_Firmware/tests/common_drive/feedback_rx.md) 저장본의 6·51·70·75~76행을 다시 읽고 [복원 검사](../../03_Firmware/tests/common_drive/check_feedback_rx.py)를 실행한다. [⑥ 요청 대조](../../03_Firmware/tests/common_drive/feedback_match.md)와 [⑦ SET 시간 판정](../../03_Firmware/tests/common_drive/set_timing.md) 입력 뒤 [대조 검사](../../03_Firmware/tests/common_drive/check_feedback_match.py)와 [시간 검사](../../03_Firmware/tests/common_drive/check_set_timing.py)를 실행한다. 저장본 확인은 모두 `--guide` 없이 진행한다. 실제 두 시계의 오차와 전달 시간 상한은 미확정이다.
 2. 한 주제씩 설명한 뒤 사용자가 코드를 입력한다. Codex가 저장본과 PC 검사를 확인한다. 지금 두 보드는 구동 가능한 TRK183이다. DV1 보드 빌드·설치나 실제 주행은 진행하지 않는다.
 3. [4단계 계획](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 3단계는 두 보드·브라우저와 기존 PI 통합, 4단계는 같은 설치판의 실물 검증이다. 그 뒤 실물 Nav2 조건을 확인한다. 아래는 과거 작업 이력이다.
 
