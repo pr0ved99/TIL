@@ -149,3 +149,5 @@ static inline bool drive_decode_feedback(const char *wire, size_t len,
 - PC에서 저장된 자료와 모의 회신을 확인한다. 실제 UART, 회신 시간과 실물 정지는 별도 검증이 필요하다.
 
 **다음 입력**　[⑥ 보낸 요청과 FEEDBACK 대조](feedback_match.md#새-헤더-전체)에서 대기 중인 요청의 직접 회신과 이전 요청의 상태 알림을 구분한다.
+
+**함께 읽기**　[취소 요청 103으로 구조체·enum·포인터 따라가기](feedback_walkthrough.md)

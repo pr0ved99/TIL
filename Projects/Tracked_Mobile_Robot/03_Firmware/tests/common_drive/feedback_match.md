@@ -122,3 +122,5 @@ static inline drive_feedback_match_t drive_match_feedback(
 - 위 취소 예시와 일시 정지 후 재개를 따로 검사한다. 회신은 PC에서 생성한다. 실제 시각은 측정하지 않는다. 보드 UART·실제 출력·정지 동작은 확인하지 않는다.
 
 **다음 입력**　[⑦ STM32에서 SET의 남은 시간 계산](set_timing.md#새-헤더-전체)에서 마지막 `A`를 기준으로 전달 시간을 차감한다.
+
+**함께 읽기**　[취소 요청 103으로 구조체·enum·포인터 따라가기](feedback_walkthrough.md)
