@@ -1,8 +1,8 @@
 # Current Session Context
 
-## 12/30 마감 · 다음은 DV1 수신 형식과 CRC
+## 12/30 오후 · DV1 수신 공통 검사 입력 대기
 
-[검증 70](../verification/70_TRK183_and_DV1_2026-12-30_ko.md) · [진행 기록](../progress/2026-12-30_progress.md) · [재개 순서](NEXT_SESSION_START_PROMPT.md). PC에서 337쌍을 재생했고 송신 4종 `5914a72b`를 대조했다. 1단계 완료, 2단계 진행 중이다. 다음 대화는 [SET 예시](../../05_ROS2_Integration/bench/nav2_first_goal/drive_wire.md) 한 줄의 수신 검증 순서부터 시작한다. 사용자가 펌웨어를 입력하고 Codex가 검증한다.
+[검증 70](../verification/70_TRK183_and_DV1_2026-12-30_ko.md) · [진행 기록](../progress/2026-12-30_progress.md) · [재개 순서](NEXT_SESSION_START_PROMPT.md). PC에서 337쌍을 재생했고 송신 4종 `5914a72b`를 대조했다. 1단계 완료, 2단계 진행 중이다. [수신 안내서](../../03_Firmware/tests/common_drive/wire_rx.md)의 C 코드로 정상 1,931줄과 손상 835건을 확인했다. 사용자가 `03_Firmware/shared/drive_wire_rx.h`를 저장하면 Codex가 실파일을 읽고 [PC 검사](../../03_Firmware/tests/common_drive/check_wire_rx.py)를 옵션 없이 실행한다. 이후 종류별 필드 복원을 다룬다.
 
 두 보드에는 TRK183이 설치돼 있다. PI 설정 `bbd2afe4`와 ESP32 종료 표시 `9125390e`를 확인했다. 이후 [직진 1회](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/straight_video/README.md)에서 JSON·USB·무선에 STM32의 시간 종료가 일치했다. 아래 기록의 다음 작업과 전원 상태는 해당 시점에 한정한다.
 
@@ -24,7 +24,7 @@
 
 [FEEDBACK 저장본](../../03_Firmware/shared/drive_feedback_wire.h#L56-L86)은 [PC 검사](../../03_Firmware/tests/common_drive/check_feedback_wire.py) 두 설정에서 각각 1,237건을 통과했다.
 
-[공통 헤더](../../03_Firmware/shared/drive_wire_common.h#L11-L32)와 네 메시지 함수의 저장본이 [적용안](../../03_Firmware/tests/common_drive/wire_common.md)과 일치했다. [전후 비교 검사](../../03_Firmware/tests/common_drive/check_wire_common.py)에서 기본 C11과 `-fshort-enums` 각각 1,931줄·189,757바이트가 모두 같았다. 다음 검토 대상은 DV1 수신 시 메시지 형식과 CRC를 확인하는 순서다. 실제 UART 송수신과 정지 처리는 아직 연결하지 않았다.
+[공통 헤더](../../03_Firmware/shared/drive_wire_common.h#L11-L32)와 네 메시지 함수의 저장본이 [적용안](../../03_Firmware/tests/common_drive/wire_common.md)과 일치했다. [전후 비교 검사](../../03_Firmware/tests/common_drive/check_wire_common.py)에서 기본 C11과 `-fshort-enums` 각각 1,931줄·189,757바이트가 모두 같았다. 실제 UART 송수신과 정지 처리는 아직 연결하지 않았다.
 
 ## ROS 2 · Nav2 명령과 TRK183 정지 경로 대조
 

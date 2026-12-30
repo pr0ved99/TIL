@@ -81,3 +81,5 @@ ESP32가 직전 접수 회신을 받은 뒤 다음 목표를 보낼 때까지 �
 **FEEDBACK 저장본 확인**　[회신 생성 함수](../../../03_Firmware/shared/drive_feedback_wire.h#L56-L86)를 [PC 검사기](../../../03_Firmware/tests/common_drive/check_feedback_wire.py)로 확인했다. 브라우저와 ROS 2 각각 접수 337건·적용 272건, 취소 대조의 모의 회신 각 2건과 별도 예시 15건을 합쳐 1,237줄을 비교했다. [세션 종료 요청](../../../03_Firmware/shared/drive_end.h#L25-L45)의 CRC `10E7`은 두 회신에서 유지됐고 각 회신의 CRC는 `B62D`, `9121`이었다. 실제 보드 수신과 정지 표본은 미확인이다.
 
 **공통 처리 저장본 확인**　[공통 헤더](../../../03_Firmware/shared/drive_wire_common.h#L11-L32)에서 시작 번호, 전송 길이와 CRC를 처리한다. BEGIN·SET은 고정 길이를, END·FEEDBACK은 길이 상한을 검사한다. [변경 전후 비교](../../../03_Firmware/tests/common_drive/wire_common.md)에서 기본 C11과 `-fshort-enums` 각각 1,931줄·189,757바이트가 일치했다.
+
+**수신 공통 검사 제안**　[SET 한 줄과 입력 코드](../../../03_Firmware/tests/common_drive/wire_rx.md)에서 LF를 포함한 원문 길이와 끝 문자, 본문 문자·필드 수, 종류·버전·주체, CRC를 순서대로 확인한다. [PC 검사기](../../../03_Firmware/tests/common_drive/check_wire_rx.py)의 `--guide`로 송신 1,931줄을 대조하고 잘못된 입력 835건을 거부했다. CRC가 맞아도 `+8001`처럼 범위를 벗어난 값은 이후 필드 해석 단계에서 따로 거부해야 한다. 사용자 저장본과 보드 수신은 미확인이다.

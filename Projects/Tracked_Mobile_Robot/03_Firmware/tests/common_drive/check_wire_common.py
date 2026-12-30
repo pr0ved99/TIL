@@ -51,6 +51,14 @@ def run(directory, name, flags, data=b""):
     return subprocess.check_output([exe], input=data)
 
 
+def sender_inputs():
+    feedback = [*check_feedback_wire.examples(), *check_feedback_wire.replay()]
+    return {
+        "set": "".join(" ".join(map(str, row)) + "\n" for row in check_set.vectors()).encode(),
+        "feedback_wire": "".join(row for row, _ in feedback).encode(),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--guide", action="store_true", help="apply the proposed edits in memory")
@@ -62,11 +70,7 @@ def main():
         if not (SHARED / COMMON).is_file():
             parser.error(f"missing saved header {SHARED / COMMON}")
         current = {n: (SHARED / n).read_text(encoding="utf-8") for n in (*original, COMMON)}
-    feedback = [*check_feedback_wire.examples(), *check_feedback_wire.replay()]
-    inputs = {
-        "set": "".join(" ".join(map(str, row)) + "\n" for row in check_set.vectors()).encode(),
-        "feedback_wire": "".join(row for row, _ in feedback).encode(),
-    }
+    inputs = sender_inputs()
     with tempfile.TemporaryDirectory() as folder:
         before, after = Path(folder) / "before", Path(folder) / "after"
         for directory, sources in ((before, original), (after, current)):
