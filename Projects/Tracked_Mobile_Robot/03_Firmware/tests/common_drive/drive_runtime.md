@@ -2,7 +2,7 @@
 
 [변경 전후 코드 47곳](drive_runtime_changes.md) · [바뀐 펌웨어 한 줄씩 읽기](drive_runtime_walkthrough.md) · [ROS 2 입력과 PC 검사](../../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md) · [전체 계획](../../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)
 
-**12월 30일 기준으로 3단계 구현과 두 보드 빌드·설치를 마쳤다.** [설치 후 대기 상태](../../../assets/logs/sensor_design/2026-12-30_common_drive/install_idle/README.md)에서 두 WebSocket 경로의 잠금을 확인했다. 같은 설치판에서 주행과 제어권을 교차 확인하는 4단계는 진행 중이다. [카펫 PI 미기동 분석](../../../assets/logs/sensor_design/2026-12-30_common_drive/browser_pi_01/README.md)에서 STM32 접수 3·적용 0을 확인했다. [4단계에서 목표 갱신과 종료 회신을 수정](target_expiry.md)하고 두 보드 빌드와 PC 검사 469건을 마쳤다. 이 수정본은 아직 설치하지 않았다.
+**12월 30일 기준으로 3단계 구현과 두 보드 빌드·설치를 마쳤다.** [설치 후 대기 상태](../../../assets/logs/sensor_design/2026-12-30_common_drive/install_idle/README.md)에서 두 WebSocket 경로의 잠금을 확인했다. 같은 설치판에서 주행과 제어권을 교차 확인하는 4단계는 진행 중이다. [카펫 PI 미기동 분석](../../../assets/logs/sensor_design/2026-12-30_common_drive/browser_pi_01/README.md)에서 STM32 접수 3·적용 0을 확인했다. [4단계에서 목표 갱신과 종료 회신을 수정](target_expiry.md)하고 두 보드 빌드와 PC 검사 469건을 마쳤다. [수정본 설치와 준비 잠금](../../../assets/logs/sensor_design/2026-12-30_common_drive/refresh_idle/README.md)을 확인했다. 실제 기동과 정지·반납은 남아 있다.
 
 ## 먼저 한 목표를 따라가기
 

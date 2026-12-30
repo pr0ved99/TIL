@@ -1,12 +1,12 @@
 # Current Session Context
 
-## 12/30 · 범용 주행 4단계, DV1 수정본 빌드 완료
+## 12/30 · 범용 주행 4단계, DV1 수정본 설치와 대기 확인
 
-**현재 설치판 `249fbff8`**　[카펫 PI 미기동 분석](../../assets/logs/sensor_design/2026-12-30_common_drive/browser_pi_01/README.md)에서 STM32는 목표 세 개를 접수하고 적용 전에 `TARGET_EXPIRED`로 종료했다. 좌우 PWM은 0이었다. 브라우저가 보낸 네 번째 목표의 ESP32 도착 여부는 미확인이다. 사용자는 종료했고 저전압 복귀를 확인했다.
+**이전 설치판 `249fbff8`**　[카펫 PI 미기동 분석](../../assets/logs/sensor_design/2026-12-30_common_drive/browser_pi_01/README.md)에서 STM32는 목표 세 개를 접수하고 적용 전에 `TARGET_EXPIRED`로 종료했다. 좌우 PWM은 0이었다. 브라우저가 보낸 네 번째 목표의 ESP32 도착 여부는 미확인이다. 사용자는 종료했고 저전압 복귀를 확인했다.
 
-**수정본 `d28d10d5`**　[기존 코드·변경 이유·교체 코드와 빌드 대조](../../03_Firmware/tests/common_drive/target_expiry.md). 브라우저 DV1 최소 간격 50 ms, ESP32의 WSSET 수신·판정 기록, STM32의 종료 회신 우선 처리와 ESP32의 마지막 요청 대기 해제를 반영했다. PC 검사 469건 통과. 사용자 두 보드 빌드 성공, 수정본 Run·Flash와 실물 주행은 미확인이다.
+**수정본 `d28d10d5`**　[기존 코드·변경 이유·교체 코드와 빌드 대조](../../03_Firmware/tests/common_drive/target_expiry.md). 브라우저 DV1 최소 간격 50 ms, ESP32의 WSSET 수신·판정 기록, STM32의 종료 회신 우선 처리와 ESP32의 마지막 요청 대기 해제를 반영했다. PC 검사 469건 통과. 사용자가 두 보드 빌드·Run·Flash 성공을 보고했다. [수정본 설치와 준비 잠금](../../assets/logs/sensor_design/2026-12-30_common_drive/refresh_idle/README.md)에서 새 화면 전체와 BIN이 일치했고 TRK183 · MATCH · ESTOP_ACTIVE · 양쪽 저전압 · 좌우 0을 확인했다. 구동 명령은 없었다.
 
-**다음**　수정본의 USB 단독 설치와 준비 잠금을 먼저 확인한다. 이후 [통합 기록기](../../04_PC_Serial_Control/tools/monitor_wifi183.md) 한 개와 브라우저 한 탭으로 기동·2초 구동·정지 확인·제어권 반납을 확인한다. 재발 시 같은 연결의 웹 `q` → PC `WS_SET` 판정 → UART `SET` → STM32 `FEEDBACK`을 대조한다. ROS 2 실물 전환은 보류한다. 아래는 이전 기록이다.
+**다음**　[통합 기록기](../../04_PC_Serial_Control/tools/monitor_wifi183.md) 한 개와 브라우저 한 탭으로 기동·2초 구동·정지 확인·제어권 반납을 확인한다. 재발 시 같은 연결의 웹 `q` → PC `WS_SET` 판정 → UART `SET` → STM32 `FEEDBACK`을 대조한다. ROS 2 실물 전환은 보류한다. 아래는 이전 기록이다.
 
 ## 12/30 · 범용 주행 4단계, 첫 구동 전 기록기 수정
 
