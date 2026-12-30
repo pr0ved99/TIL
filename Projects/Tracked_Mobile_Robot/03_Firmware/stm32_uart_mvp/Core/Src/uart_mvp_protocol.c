@@ -311,6 +311,7 @@ static uint32_t command_age_ms(uint32_t now_ms){
 /* One in-flight frame, four FIFO responses, one coalesced pending TEL. */
 #define UART_TX_RESPONSE_SLOTS 4U
 #define UART_TX_DEADLINE_MS 100U
+#define UART_TX_SAMPLE_MAX_MS 50U
 #define UART_RX_POLL_BYTE_BUDGET 64U
 static uint8_t s_tx_frame[UART_TX_BUFFER_SIZE];
 static uint8_t s_tx_responses[UART_TX_RESPONSE_SLOTS][UART_TX_BUFFER_SIZE];
@@ -527,6 +528,30 @@ static void uart_tx_enqueue(const uint8_t *data, uint16_t length, bool telemetry
     s_tx_count++;
 }
 
+#if TMR_GYRO_STREAM_ENABLED
+static bool uart_tx_select_gyro(uint32_t now_ms)
+{
+    if (!s_tx_gyro_len) return false;
+#if TMR_TRACK183_ENABLED
+    if (!dry44.active || !s_tx_k1_len) return true;
+
+    const uint32_t k1_age = now_ms - s_tx_k1_ms;
+    const uint32_t gyro_age = now_ms - s_tx_gyro_ms;
+    if (k1_age > UART_TX_SAMPLE_MAX_MS) return true;
+    if (gyro_age > UART_TX_SAMPLE_MAX_MS || k1_age >= gyro_age) return false;
+
+    /* An older gyro may lead only if K1 can still start on time.
+     * USART1 8N1: ten bits per byte. Round wire time up to whole ticks. */
+    const uint32_t baud = 115200U;
+    const uint32_t gyro_ms = (s_tx_gyro_len * 10U * 1000U + baud - 1U) / baud;
+    return k1_age + gyro_ms <= UART_TX_SAMPLE_MAX_MS;
+#else
+    (void)now_ms;
+    return true;
+#endif
+}
+#endif
+
 static void uart_tx_poll(void){
     uint16_t length;
     uint32_t now_ms = HAL_GetTick();
@@ -568,16 +593,16 @@ static void uart_tx_poll(void){
         length = s_tx_tel_len;
         s_tx_tel_len = 0U;
         /* Do not transmit a TEL that aged behind a response burst. */
-        if ((uint32_t)(now_ms - s_tx_tel_ms) > 50U){
+        if ((uint32_t)(now_ms - s_tx_tel_ms) > UART_TX_SAMPLE_MAX_MS){
             return;
         }
         memcpy(s_tx_frame, s_tx_tel, length);
     }
 #if TMR_GYRO_STREAM_ENABLED
-    else if (s_tx_gyro_len != 0U) {
+    else if (uart_tx_select_gyro(now_ms)) {
         length = s_tx_gyro_len;
         s_tx_gyro_len = 0U;
-        if ((uint32_t)(now_ms - s_tx_gyro_ms) > 50U) {
+        if ((uint32_t)(now_ms - s_tx_gyro_ms) > UART_TX_SAMPLE_MAX_MS) {
             return;
         }
         memcpy(s_tx_frame, s_tx_gyro, length);
@@ -587,7 +612,7 @@ static void uart_tx_poll(void){
     else if (s_tx_k1_len != 0U) {
         length = s_tx_k1_len;
         s_tx_k1_len = 0U;
-        if (now_ms - s_tx_k1_ms > 50U) return;
+        if (now_ms - s_tx_k1_ms > UART_TX_SAMPLE_MAX_MS) return;
         memcpy(s_tx_frame, s_tx_k1, length);
     }
     else {

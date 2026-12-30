@@ -1,6 +1,6 @@
 # DV1 명령 갱신 대기 줄이기
 
-2026-12-31 · ESP32 소스 반영 · 사용자 Build 및 Flash 성공 · [설치와 준비 잠금 확인](../../../assets/logs/sensor_design/2026-12-31_common_drive/dispatch_idle/README.md) · **구동 중 효과는 미확인**
+2026-12-31 · ESP32 소스 반영 · 사용자 Build 및 Flash 성공 · [설치와 준비 잠금 확인](../../../assets/logs/sensor_design/2026-12-31_common_drive/dispatch_idle/README.md) · [실물 기동 후 614 ms에 K1 순번 단절](../../../assets/logs/sensor_design/2026-12-31_common_drive/browser_pi_03/README.md) · [후속 STM32 전송 순서 수정](k1_priority.md)
 
 [카펫 두 번째 실패](../../../assets/logs/sensor_design/2026-12-30_common_drive/browser_pi_02/README.md)에서 STM32는 네 번째 목표까지 수락했지만 한 번도 출력에 적용하지 못했다. 네 번째 목표의 남은 시간이 83 ms인 상태에서 `TARGET_EXPIRED`로 끝났다. 이번에는 브라우저에서 한 번, ESP32 안에서 한 번 생기는 대기를 줄였다. STM32의 PI 계산, 목표 유효시간 200 ms, 정지 판정, 전압·통신·비상정지 처리는 유지했다.
 
@@ -39,7 +39,7 @@
 
 - [실패 기록·브라우저 검사](../track_183/test_drive_wake.py)와 [UART 이벤트 모형](../track_183/drive_wake_host.c)을 포함해 486건 통과. 요청표 중복·역순·소실, 응답 오류·시간 초과, 종료·키 해제, 큐 포화와 분할 읽기를 검사했다. 설치된 ESP-IDF v6.0.2의 읽기 함수도 PC 수신 버퍼 모형에서 실행했다.
 - TRK183 켬·끔 두 구성의 ASan/UBSan 검사 통과. 추가로 기존 WebSocket 검사기의 함수 추출 목록에서 빠졌던 `ws_receive_from`을 복원해 W5 21건과 어댑터 22건을 통과했다. PC의 모의 이벤트 순서는 실제 RTOS의 실행 시간 측정과 구분한다.
-- 다음 실물 판정은 동일한 지면 PI 2초 한 건에서 STM32의 목표 접수와 적용, 좌우 출력, 시간 종료, 정지 회신과 제어권 반납을 확인하는 것이다. 새 화면 일치와 저전압 대기만으로 주행 성공을 판정하지 않는다.
+- 후속 실물 시험에서 목표 19번까지 적용했다. 목표 5번의 웹 수신에서 UART 쓰기 기록까지 2 ms가 걸렸다. K1 순번 단절로 중단되어 시간 종료와 제어권 반납은 확인하지 못했다.
 
 프로젝트 루트에서 다음 명령으로 PC 검사를 재현한다.
 
