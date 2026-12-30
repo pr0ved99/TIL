@@ -24,7 +24,11 @@
 
 **[첫 상태 보고 수정](../../03_Firmware/tests/common_drive/drive_arm_sample.md)**　STM32에서 DV1 승인 직후 표본 갱신 전 TEL만 보류한다. PC 이전판 4건·수정판 14건 및 추가 912건 통과. ESP32와 보호 기한은 유지했다. [STM32 Debug 빌드와 Run 후 통신](../../assets/logs/sensor_design/2026-12-31_common_drive/arm_sample_idle/README.md)에서 ESP32 재기동 전 RESTART 522건, 이후 MATCH 208건을 확인했다. 비상정지·양쪽 저전압·좌우 0이었다. PC 기록을 종료했다.
 
-**다음**　[범용 주행 4단계](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 다음 실물 시험 범위를 정하면 첫 ARMED 보고와 SET 접수·적용, 실제 회전·정지, 제어권 반납을 대조한다. ROS 2 저속 주행·정지와 취소·연결 유실 후 재출발 방지 실측이 남았다. 직전 실물 1회 송신은 종료했다.
+**[ROS 2 단독 카펫 우회전 2차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_02/README.md)**　미기동. PC가 RUN 직후 받은 WAIT를 제어권 변경으로 처리해 첫 SET 전에 취소했다. 1차의 첫 ARMED 표본 문제는 이번 실물에서 재판정할 수 없었다. 마지막 100건은 CANCEL·비상정지·양쪽 저전압·좌우 0이다. PC 조작창과 기록기를 종료했다.
+
+**[PC 응답 대기 수정](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)**　`79e5f725`에서 첫 응답 전 같은 세션의 정지 상태만 구분했다. PC 검사 96건과 보드 모의 검사 67건 통과. STM32 `fc72ae02`·ESP32 `32eed90d` 유지. 보드 재설치는 필요 없다.
+
+**다음**　[범용 주행 4단계](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 다음 실물 범위를 정하면 새 기동·MATCH와 잠금부터 확인한다. 수정한 PC로 첫 ARMED 보고와 SET 접수·적용, 실제 우회전·정지·반납을 대조한다. 취소·연결 유실 후 재출발 방지 실측도 남았다. 실물 1회 조작은 종료했다.
 
 ## 12/31 · K1 수정 후 카펫 4차, PWM 적용 지연으로 중단
 

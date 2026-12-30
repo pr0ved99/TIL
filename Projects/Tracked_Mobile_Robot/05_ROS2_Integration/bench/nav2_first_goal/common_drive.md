@@ -1,5 +1,7 @@
 # 범용 주행 인터페이스 완성 계획
 
+**[12월 31일 ROS 2 단독 우회전 2차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_02/README.md)**　PC가 시작 응답 전에 받은 정지 상태 WAIT를 제어권 변경으로 처리했다. 첫 SET 전에 종료를 요청했고 좌우 PWM은 0이었다. [PC 수정과 검사](ros2_drive.md#run-응답-전에-도착하는-화면-정보)에서 같은 대기 상태와 실제 제어권 변경을 구분했다. 두 보드 재설치는 필요 없다. 수정한 PC에서 실제 첫 SET 접수·적용, 회전·정지와 제어권 반납이 남았다.
+
 **[12월 31일 ROS 2 단독 우회전 1차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_01/README.md)**　첫 ARMED 보고에 시작 전 표본이 실렸다. 첫 속도 요청이 거절됐고 모터 출력이 없었다. PC에서 같은 보고 순서로 제어권 종료를 재현했다. [STM32 첫 상태 보고 수정](../../../03_Firmware/tests/common_drive/drive_arm_sample.md) 후 PC 모의 우회전 2초·정지·제어권 반납을 확인했다. [수정판 Run 후 USB 통신](../../../assets/logs/sensor_design/2026-12-31_common_drive/arm_sample_idle/README.md)에서 MATCH 208건을 확인했다. 실제 첫 속도 요청 접수는 남았다.
 
 **12/31 실물 4단계**　[주행 중 PI 계산과 UART 회신 대기 분리](../../../03_Firmware/tests/common_drive/drive_mailbox.md) 후 [브라우저 PI 우회전](../../../assets/logs/sensor_design/2026-12-31_common_drive/browser_pi_05/README.md)에서 2초 시간 종료·정지 확인·제어권 반납을 확인했다. [후속 인계 시험](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff/README.md)에서 두 경로의 USB 단독 잠금과 브라우저 우회전·정지를 확인했다. PC 버튼이 약 2초 만에 사라져 ROS 2 요청은 보내지 못했다. 버튼 표시 뒤 5초를 따로 세도록 수정하고 PC 재생까지 마쳤다.
