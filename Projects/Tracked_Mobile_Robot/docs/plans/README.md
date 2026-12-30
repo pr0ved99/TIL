@@ -1,5 +1,7 @@
 # 실행 계획
 
+**12/31 · [범용 주행 4단계](../verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　[일자별 실적](2026-11-27_TMR_Daily_Plan_ko.md)과 [간트](2026-11-27_TMR_Project_Gantt_ko.md)에 두 보드 연결·실물 인계와 단독 우회전을 추가했다. 다음은 수정 PC의 정상 반납 확인이다.
+
 **12/30 · [검증 70](../verification/70_TRK183_and_DV1_2026-12-30_ko.md)**　[범용 주행 4단계](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md) 중 2단계 송신까지 확인했다. [간트 차트](2026-11-27_TMR_Project_Gantt_ko.md)에서 실적과 예정일을 구분한다.
 
 **12/29 · [검증 69](../verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　[일자별 실적](2026-11-27_TMR_Daily_Plan_ko.md) · [간트](2026-11-27_TMR_Project_Gantt_ko.md). 15% 고정과 PI 기동 후 유지 출력을 방향별로 비교한다. 일정은 유지했다.

@@ -1,5 +1,7 @@
 # Handoff Notes
 
+**12/31 · [DV1 실물 확인](../verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　[현재 상태](CURRENT_SESSION_CONTEXT.md) · [재개 순서](NEXT_SESSION_START_PROMPT.md) · [운용 범위](CURRENT_MVP_OPERATION_RUNBOOK_ko.md). PC 수정판에서 우회전 뒤 반납 응답 확인이 남았다.
+
 **12/30 · [TRK183 설치판과 DV1 개발 범위](../verification/70_TRK183_and_DV1_2026-12-30_ko.md)**　[현재 상태](CURRENT_SESSION_CONTEXT.md)와 [다음 대화](NEXT_SESSION_START_PROMPT.md)에서 2단계 수신 검사부터 재개한다.
 
 **12/29 · [검증 69](../verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　[현재 상태](CURRENT_SESSION_CONTEXT.md) · [다음 세션](NEXT_SESSION_START_PROMPT.md) · [운용 범위](CURRENT_MVP_OPERATION_RUNBOOK_ko.md). TRK183 설치 후 정지 대조를 마쳤다. 카펫 15%와 PI 첫 보정을 비교한다.

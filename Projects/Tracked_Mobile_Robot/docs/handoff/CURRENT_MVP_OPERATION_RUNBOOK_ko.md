@@ -1,6 +1,14 @@
 # 현재 MVP 운용·재현 절차
 
-## 12/30 · 현재 운용 범위
+## 12/31 · TRK183의 공통 PI 운용 범위
+
+[설치와 실측](../../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) · [실제 화면 예시](../../03_Firmware/tests/track_183/preview.png) · [ROS 2 조작창](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)
+
+- [ESP32 32eed90d](../../assets/logs/sensor_design/2026-12-31_common_drive/dispatch_idle/README.md)와 [STM32 62ba191f](../../assets/logs/sensor_design/2026-12-31_common_drive/off_order_idle/README.md)를 사용했다. 브라우저 PI와 ROS 2 중 한 주체만 DV1 제어권을 얻는다. 기존 수동 PWM·P는 TX1이다.
+- 마지막 회차는 두 USB로 보드에 전원을 공급한 카펫 시험이다. 마지막 100건의 두 전압은 낮고 S0 잠금·좌우 출력과 속도 0이었다. PC 기록 종료 후 USB 직렬 장치가 사라졌다. 물리 배선과 배터리 분리 여부는 재개할 때 확인한다. 과전류·과열 자동 차단은 없다.
+- 반납 확인을 위해 수정한 것은 PC뿐이다. 시간 종료, 실제 정지, PC 반납은 따로 기록한다. 세션 종료 후 자동 재시도나 이전 명령 재전송은 없다. 이전 시험의 조작 허용은 그 회차에 한정한다.
+
+## 12/30 · DV1 설치 전 운용 이력
 
 **두 보드는 구동 가능한 [TRK183](../../03_Firmware/tests/track_183/README.md)이다.** MDD10A B+ 체결 기록이 있다. 마지막 [ESP32 설치 대조](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/stop_result_idle/README.md)에서 양쪽 출력·속도 0과 저전압을 확인했다. Wi-Fi 종료나 저전압 표시는 실제 전원 분리의 증거로 쓰지 않는다.
 

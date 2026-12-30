@@ -1,5 +1,7 @@
 # Tracked Mobile Robot — 세부 설계부터 최종 완성까지의 실행 계획
 
+**12/31 · [실물 연결 이후](../verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　[4단계](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 좌우 0 인계와 단독 우회전을 확인했다. 반납 응답과 취소·유실 검증 뒤 오도메트리·위치 추정·정지 여유를 확인한다.
+
 **12/30 · [범용 주행 2단계](../verification/70_TRK183_and_DV1_2026-12-30_ko.md)**　[범용 PI 계획](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에 따라 송신 다음은 수신, 두 보드 연결, 같은 설치판의 제어권 전환 검증 순이다. 첫 실물 Nav2 목표는 그 이후다.
 
 **12/29 · [검증 69](../verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　TRK183에서 축별 방향과 PWM·P·PI를 설정하고 무선으로 정지 증거를 모았다. 다음은 카펫의 고정 PWM과 PI 첫 보정 비교다. 물리 S0·주행 중 통신 유실·열적 수용은 남았다.

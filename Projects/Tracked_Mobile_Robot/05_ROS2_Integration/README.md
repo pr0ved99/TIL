@@ -1,5 +1,7 @@
 # TMR ROS 2 시뮬레이션 인터페이스
 
+**12/31 · [실물 저속 우회전](../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　[제어권 인계](../assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff_03/README.md)의 좌우 0 반납과 단독 주행의 2초 출력·정지를 확인했다. [수정 PC](bench/nav2_first_goal/ros2_drive.md)의 반납 확인과 취소·유실 검증이 남았다. Nav2 목표 도착은 미검증이다.
+
 **12/30 · [범용 PI 주행 인터페이스](../docs/verification/70_TRK183_and_DV1_2026-12-30_ko.md)**　[PC 재생](../assets/logs/sensor_design/2026-12-30_common_drive/README.md) 337쌍과 [DV1 송신](bench/nav2_first_goal/drive_wire.md)을 확인했다. 실물 설치판은 TRK183이다. [4단계 계획](bench/nav2_first_goal/common_drive.md)에서 다음은 수신 검증이다.
 
 **12/27 · [검증 67](../docs/verification/67_RevA3_C69_2026-12-27_ko.md)**　공중 단측 좌우 전진·정지를 각각 확인했다. 별도 기동의 속도 차이를 지면 오도메트리 보정에 사용하지 않는다. 실제 회전·정지 거리와 실물 목표 도착은 남았다.

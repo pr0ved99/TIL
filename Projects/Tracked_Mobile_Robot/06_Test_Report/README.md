@@ -1,5 +1,7 @@
 # 시험 보고서 위치
 
+**12/31 · [검증 71 · 명령 경로와 정지](../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　브라우저에서 ROS 2 좌우 0 인계, 별도 우회전 2초와 정지를 실측했다. 단독 주행의 최종 PC 반납 회신은 모의 시험까지다.
+
 **12/30 · [검증 70](../docs/verification/70_TRK183_and_DV1_2026-12-30_ko.md)**　PI 우회전·직진 실측과 범용 목표 337쌍 및 송신 검사 결과를 나눴다. 실물 ROS 2 목표 전송은 미검증이다.
 
 **12/29 · [검증 69](../docs/verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　[카펫 회차표](../assets/logs/sensor_design/2026-12-29_sensor_link_183/rotation_series/trials.csv)와 [설치 식별값](../assets/logs/sensor_design/2026-12-29_sensor_link_183/speed_8000_idle/build.json). 정지 증거는 16회, STM32 종료 사유가 있는 회차는 6회다.

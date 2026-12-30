@@ -1,6 +1,12 @@
 # Tracked Mobile Robot Project Memory
 
-## 12/30 · 주행 인터페이스
+## 12/31 · DV1 실물 4단계
+
+- [검증 71](docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) · 설치 근거는 STM32 62ba191f, ESP32 32eed90d. TRK183에서 PI는 DV1, PWM·P는 TX1이다. 원본 목표 200 ms, PWM 적용 20 ms, UART 감시 300 ms를 구분한다. 회신 도착 시간으로 출력 적용 시각을 대신하지 않는다.
+- [같은 기동의 인계](assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff_03/README.md)에서 ROS 2 좌우 0 적용과 반납을 확인했다. [단독 4차](assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_04/README.md)는 2초 출력·정지까지 확인했다. 무선 정지 증거만으로 PC가 LINK_OK를 받았다고 판단하지 않는다.
+- [수정한 PC](05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md) c264b3af는 주행 실측 이후 버전이다. 보드 재설치가 필요 없다. 다음은 수정 PC로 반납 확인, 이후 취소와 통신 유실 뒤 재출발 방지다. 실물 시험은 사용자가 직접 조작한다. 이전 1회 승인을 다음 구동에 재사용하지 않는다.
+
+## 12/30 · 초기 설치와 송신 검사 당시 기록
 
 - [TRK183 실물과 DV1 PC 검사](docs/verification/70_TRK183_and_DV1_2026-12-30_ko.md). 양쪽 PI 설정 `bbd2afe4`, 이후 ESP32 종료 사유 표시 `9125390e`가 설치됐다. ESP32의 `new_offer`와 STM32의 출력 종료 사유, 정지 확인을 구분한다. 고정 FF 15% 우회전에서 500 CPS 목표에 마지막 약 1초 평균 속력은 좌 477·우 456 CPS였다. 속도 유지 성능은 Nav2 목표 주행에서 평가한다.
 - 현재 TRK183의 목표 입력 상한 8,000 CPS와 PWM 상한 90%는 설정 범위다. 실측 절대 속도 1,000 CPS·순변위 2,100카운트 차단을 유지한다. 전원 상태는 [가장 최근 운용 기록](docs/handoff/CURRENT_MVP_OPERATION_RUNBOOK_ko.md)과 실제 배선을 구분한다.

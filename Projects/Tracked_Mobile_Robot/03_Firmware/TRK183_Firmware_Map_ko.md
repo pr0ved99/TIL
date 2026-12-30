@@ -1,5 +1,7 @@
 # TRK183 펌웨어 구조와 주행 명령 추적
 
+**12/31 · [DV1 실물 검증](../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　PI는 [공통 주행 경로](tests/common_drive/drive_runtime.md), PWM·P는 TX1이다. 아래 2~6절의 함수 줄 번호와 재현 결과는 [DV1 연결 전 원본](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/TRK183_Firmware_Map_ko.md)을 기준으로 한다. 최신 PI 종료 처리는 [출력 종료 회신](tests/common_drive/drive_off_order.md)과 [PC 수신 처리](../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)를 본다.
+
 2026-12-30 · [프로젝트 목표](../00_Project_Charter/01_Goal_and_Scope.md) · [시스템 경계](../01_System_Architecture/11_System_Block_Diagram_and_Interface_Map_ko.md) · [설치와 검증 70](../docs/verification/70_TRK183_and_DV1_2026-12-30_ko.md) · [PC 추적기](tests/track_183/trace_tx1.py)
 
 **브라우저는 주행을 요청하고 ESP32는 제어권을 관리한다. 양쪽 모터에 출력을 쓸지 최종 결정하는 쪽은 STM32다.** 세 판단은 서로 다른 시점에 일어난다. 실제 카펫 직진에서 STM32는 설정한 2초를 채워 출력을 껐다. ESP32가 정지를 확인하는 데 사용한 두 번째 표본은 출력 종료 349 ms 뒤에 기록됐다.
@@ -13,7 +15,7 @@
 ```mermaid
 flowchart TD
     B["브라우저 · 설정과 유지 요청"] -->|"WebSocket /ws"| E["ESP32-S3 · 제어권과 통신"]
-    E -->|"UART1 → USART1 · TX1"| S["NUCLEO-F446RE · 상태 판단과 좌우 제어"]
+    E -->|"UART1 → USART1 · TX1 / DV1"| S["NUCLEO-F446RE · 상태 판단과 좌우 제어"]
     S -->|"ECHO · TEL · K1 · 자이로 · 종료 보고"| E
     S -->|"TIM4 PWM + DIR"| D["MDD10A → 좌우 모터와 궤도"]
     D -->|"엔코더 TIM3 · TIM5"| S
@@ -23,7 +25,8 @@ flowchart TD
     L["RPLIDAR C1"] -->|"UART2"| E
     S -->|"USART2 · USB 진단"| P["PC 기록·대조"]
     E -->|"무선 이력 · 스캔"| P
-    R["ROS 2 / Nav2 · PC 재생"] -. "DV1 연결 예정" .-> E
+    R["ROS 2 · 조작자 입력"] -->|"WebSocket /ws/ros2"| E
+    N["Nav2 목표 · 모의 검증"] -. "실물 미연결" .-> R
 ```
 
 - [전원과 비상정지](../01_System_Architecture/25_Physical_EStop_RevB_Circuit_Architecture_ko.md#L106-L129)에서 S0의 물리 차단 경로와 STM32 감지 경로가 갈린다. 소프트웨어가 출력 0을 기록한 것만으로 K1 접점 개방이나 차체 정지를 판정할 수 없다.
@@ -144,7 +147,7 @@ PC의 9% 전진 모형에서 800 ms 시점의 TEL 한 줄은 LF 포함 258바이
 
 `R183`은 STM32가 기록한 종료 원인이다. [`pair41_accept()`](esp32_wifi_link/main/wifi_link_main.c#L2519-L2530)는 ESP32가 시험 중 새 S41을 받으면 `new_offer`를 남긴다. 두 값은 동시에 성립한다. 이후 [취소 문자와 DISARM](esp32_wifi_link/main/bench/bench_trial.inc#L492-L506), 해당 ACK, 유효한 정지 표본 두 개를 [화면의 판정](esp32_wifi_link/main/ui/track183.inc#L433-L446)까지 추적해야 한다. 349 ms는 두 번째 확인 표본의 상대 시각이다. 실제 궤도가 멎은 순간이나 제동 거리로 환산하지 않는다.
 
-## 6. 다음 개발에서 확인할 경계
+## 6. DV1 연결 전에 확인한 경계
 
 ### TX1과 DV1을 섞었을 때
 
@@ -168,4 +171,4 @@ python3 -B -m pytest -q -s -p no:cacheprovider 03_Firmware/tests/track_183/trace
 2. **목표와 통신의 수명을 따로 본다.** [DV1](../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)은 BEGIN에서 PI 설정을 고정하고 SET에서 부호 있는 좌우 CPS를 1 단위로 갱신한다. [같은 주체·양쪽 기동 번호·세션과 새 목표 순번](shared/drive_session.h#L27-L47)을 확인해도 [원본 목표 200 ms](shared/drive_target_time.h#L25-L43)가 만료되면 새 SET으로 되살리지 않는다. UART 300 ms, 브라우저 유지 200 ms와 별도다. 양쪽 속도 0은 세션 유지, END는 세션 종료다.
 3. **접수·적용·출력 차단·정지 확인을 구분한다.** [FEEDBACK](shared/drive_feedback.h#L26-L50)은 접수 순번과 적용 순번을 나눠 기록한다. 기존 [19·20 ms 경계 재생](tests/track_183/test_pi_panel.py#L280-L317)에서 유지 프레임과 PI 갱신이 겹치면 19 ms에는 계속 구동했고 20 ms에는 `apply_late`가 발생했다. 실제 [우회전 370 ms 종료](../assets/logs/sensor_design/2026-12-29_sensor_link_183/pivot_video/README.md)의 원인은 확정되지 않았다. 원인 판별에는 계산 시각, 미완성 수신, 대기 회신, 실제 쓰기 시각을 함께 봐야 한다.
 
-**검증 범위**　[기존 PC 재현 절차](../docs/verification/70_TRK183_and_DV1_2026-12-30_ko.md#pc-재현)에서 TRK183·무선 판독기 209건과 ROS 2 관련 54건이 통과했다. 목표 337쌍 재생과 CSV 두 개가 보관본과 일치했다. DV1 송신은 두 컴파일 설정에서 각각 1,931줄·189,757바이트 일치, [수신 안내서](tests/common_drive/wire_rx.md)의 코드로는 각각 정상 1,931줄·거부 835건을 확인했다. 수신은 `--guide` 검사다. 보드의 DV1 필드 복원·권한 전환·실시간 지연·실물 Nav2 주행 검증은 남아 있다.
+**12/30 초안의 검증 범위**　[기존 PC 재현 절차](../docs/verification/70_TRK183_and_DV1_2026-12-30_ko.md#pc-재현)에서 TRK183·무선 판독기 209건과 ROS 2 관련 54건이 통과했다. 목표 337쌍 재생과 CSV 두 개가 보관본과 일치했다. DV1 송신은 두 컴파일 설정에서 각각 1,931줄·189,757바이트 일치, [수신 안내서](tests/common_drive/wire_rx.md)의 코드로는 각각 정상 1,931줄·거부 835건을 확인했다. 수신은 `--guide` 검사다. 보드의 DV1 필드 복원·권한 전환·실시간 지연·실물 Nav2 주행 검증은 남아 있다.

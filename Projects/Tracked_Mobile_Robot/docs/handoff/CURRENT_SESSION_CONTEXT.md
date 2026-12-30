@@ -1,5 +1,11 @@
 # Current Session Context
 
+## 12/31 마감 · ROS 2 단독 우회전의 반납 확인이 남음
+
+[검증 71](../../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) · [31일 근거](../progress/2026-12-31_progress.md) · [다음 대화](NEXT_SESSION_START_PROMPT.md)
+
+두 보드는 TRK183 PI DV1이다. 인계 시 좌우 0의 반납과 단독 우회전 2초·정지를 확인했다. 4차 PC 기록에는 LINK_OK가 없다. PC만 수정해 507건을 통과했다. 실물 확인 전까지 4단계는 진행 중이다. 아래는 확인 순서와 이전 설치 이력이다.
+
 ## 12/31 · DV1 주행 중 PI 적용과 UART 회신 대기 분리
 
 **[STM32 수정과 비교](../../03_Firmware/tests/common_drive/drive_mailbox.md)**　새 SET은 검증 후 좌우 한 쌍으로 보관한다. 주행 중 RX 처리가 끝나면 PI 출력을 적용하고, UART가 빌 때 실제 적용 순번과 최신 상태를 보낸다. 20 ms 적용 기한과 첫 기동·정지 조건을 유지했다. ESP32 변경은 없다.

@@ -1,12 +1,20 @@
 # Tracked Mobile Robot
 
+## 12/31 · ROS 2로 카펫에서 2초 우회전 후 정지
+
+[검증 71](docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) · [범용 주행 4단계](05_ROS2_Integration/bench/nav2_first_goal/common_drive.md) · [다음 작업](docs/handoff/NEXT_SESSION_START_PROMPT.md)
+
+두 보드의 TRK183 설치판에서 브라우저와 ROS 2가 DV1을 통해 같은 PI 제어기를 쓴다. 브라우저 주행 직후 **ROS 2 속도 0 인계와 반납**을 확인했다. 별도 ROS 2 단독 주행에서는 2초 출력과 정지를 확인했다.
+
+[4차 기록](assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_04/README.md)에서 마지막 속도 요청 거절 뒤 PC가 수신을 끝냈다. [PC 수정판](05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)은 재전송 없이 정지 확인을 기다린다. 다음은 실물에서 정상 반납 응답을 확인하는 일이다. 취소·통신 유실 후 재출발 방지와 Nav2 목표 도착은 미검증이다.
+
 ## 12/30 · 범용 주행 인터페이스 2단계
 
 [실물 주행과 PC 검사](docs/verification/70_TRK183_and_DV1_2026-12-30_ko.md) · [4단계 계획](05_ROS2_Integration/bench/nav2_first_goal/common_drive.md) · [다음 작업](docs/handoff/NEXT_SESSION_START_PROMPT.md)
 
-**현재 두 보드에는 TRK183이 설치돼 있다.** [브라우저](03_Firmware/tests/track_183/README.md)에서 좌우 PI 설정을 바꾸고 STM32가 출력을 끈 사유와 실제 정지 확인을 구분한다. 카펫에서 양쪽 9%로 2초 직진했을 때 영상 이동량은 약 42.7 mm, 엔코더 환산값은 42.74 mm였다.
+**12/30 초기 설치판** [브라우저](03_Firmware/tests/track_183/README.md)에서 좌우 PI 설정을 바꾸고 STM32가 출력을 끈 사유와 실제 정지 확인을 구분한다. 카펫에서 양쪽 9%로 2초 직진했을 때 영상 이동량은 약 42.7 mm, 엔코더 환산값은 42.74 mm였다.
 
-**개발 중인 DV1**은 브라우저와 ROS 2에서 같은 PI 제어기를 쓰기 위한 통신 형식이다. PC에서 좌우 목표 337쌍과 송신 4종을 확인했다. 다음은 수신 형식과 CRC 검사다. 실물 Nav2 목표 주행은 두 보드의 연결과 제어권 전환을 검증한 뒤 진행한다.
+**당시 개발 중이던 DV1**은 브라우저와 ROS 2에서 같은 PI 제어기를 쓰기 위한 통신 형식이다. PC에서 좌우 목표 337쌍과 송신 4종을 확인했다. 이후 수신 검사와 두 보드 연결을 마쳤다.
 
 [이전 카펫 16회와 목표 확장](docs/verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)
 

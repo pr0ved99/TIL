@@ -1,5 +1,7 @@
 # ESP32 Wi-Fi · STM UART 상태와 방향 제어
 
+**12/31 · [TRK183 · PI DV1 설치](../../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　[설치 화면 47,322바이트](../../assets/logs/sensor_design/2026-12-31_common_drive/dispatch_idle/README.md)를 확인했다. 브라우저와 ROS 2가 [제어권](../tests/common_drive/owner.md)을 공유한다. 단독 4차에서 종료 뒤 도착한 마지막 SET은 STM32에 전달하지 않았다.
+
 **12/30 · [ESP32 종료 표시 설치](../../docs/verification/70_TRK183_and_DV1_2026-12-30_ko.md)**　[저장 JSON과 실측](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/straight_video/README.md)에서 ESP32의 new_offer와 STM32 시간 종료를 구분했다. DV1은 설치하지 않았다.
 
 **12/29 · [검증 69](../../docs/verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　[TRK183 화면](../tests/track_183/README.md)에서 좌우 목표·방향과 PWM·P·PI를 선택한다. [Wi-Fi 기록](../tests/track_183/wireless.md)은 STM32 종료 사유와 ESP32 정지 증거를 따로 보관한다. 첫 표본 기한은 DISARM 전송 후 1초다.

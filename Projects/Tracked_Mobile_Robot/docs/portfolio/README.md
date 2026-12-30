@@ -1,5 +1,7 @@
 # Portfolio Notes
 
+**12/31 · [공통 PI의 실물 근거](../verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　브라우저와 ROS 2가 같은 설치판을 사용했다. 저속 우회전 2초와 정지를 확인했다. 단독 주행의 PC 반납과 통신 유실 후 재출발 방지, 실물 Nav2 목표 도착은 미확인이다.
+
 **12/30 · [제어기 기록과 영상 비교](../verification/70_TRK183_and_DV1_2026-12-30_ko.md)**　[직진 그래프](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/straight_video/straight.png)에서 이동량과 두 정지 표본을 볼 수 있다. 영상의 잔여 이동량은 제동 여유로 확정하지 않았다.
 
 **12/29 · [검증 69](../verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　[좌회전 14%와 15% 비교 그림](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/rotation_series/left_turn.png)과 [통합 시험 화면](../../03_Firmware/tests/track_183/preview.png). 그림은 실측, 화면은 오프라인 예시다. 8,000 CPS는 입력 범위다.

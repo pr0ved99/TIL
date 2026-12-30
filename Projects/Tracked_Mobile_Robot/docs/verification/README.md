@@ -1,5 +1,7 @@
 # Verification Documentation
 
+**12/31 · [검증 71 · DV1 인계와 단독 우회전](71_DV1_ROS2_Turn_2026-12-31_ko.md)**　ROS 2 좌우 0 인계와 반납, 별도 단독 우회전과 정지를 확인했다. 4차의 PC 수신은 LINK_OK 전에 끝났다. 수정 PC의 모의 시험과 실물 확인 범위를 구분한다.
+
 **12/30 · [검증 70 · TRK183과 DV1](70_TRK183_and_DV1_2026-12-30_ko.md)**　PI 우회전과 직진의 시간 종료를 확인했다. 범용 명령의 목표 337쌍과 DV1 송신 4종은 PC 검사까지다. 다음은 수신 형식과 CRC다.
 
 **12/29 · [검증 69](69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　[카펫 16회와 전류·엔코더](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/rotation_series/README.md) · [설치 후 상태 226건](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/speed_8000_idle/README.md). 이전 무선판에서 정지 표본을 대조했고 새 속도 목표판은 정지 상태까지 확인했다.

@@ -1,5 +1,7 @@
 # 시스템 아키텍처 문서 안내
 
+**12/31 · [범용 주행 명령의 경계](../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　[DV1](../03_Firmware/tests/common_drive/drive_runtime.md)에서 ESP32는 제어권, STM32는 PI 출력과 정지, PC는 최종 반납 응답을 확인한다. 실물 인계와 단독 주행의 결과를 구분한다.
+
 **12/28 · [검증 68](../docs/verification/68_RevA3_ADC_C88_2026-12-28_ko.md)**　STM32가 여섯 입력과 VREFINT를 수집한다. ESP32는 상태를 전달하고 [PC 판독기](../04_PC_Serial_Control/tools/adc_capture88.py)는 저장된 진단을 복원한다. 복원 여부는 구동 허가나 정지 판정에 쓰지 않는다.
 
 **12/27 · [검증 67](../docs/verification/67_RevA3_C69_2026-12-27_ko.md)**　STM32가 첫 선택을 판정하고 정지 표본을 보낸다. ESP32는 전송 시한을 확인하고 결과를 JSON에 보존한다. 두 보드의 기준 시각은 다르다.

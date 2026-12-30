@@ -1,5 +1,7 @@
 # Firmware Safety Contract Tests
 
+**12/31 · [DV1 실물·모의 검사](../../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　[첫 정지 회신의 순서](common_drive/drive_off_order.md)와 [마지막 SET 거절 재현](track_183/test_drive_off_order.py)을 구분한다. 최종 PC 수정판은 129건과 378건 통과, 실물 LINK_OK는 미확인이다.
+
 **12/30 · [주행 검사](../../docs/verification/70_TRK183_and_DV1_2026-12-30_ko.md)**　[TRK183](track_183/README.md)과 무선 판독기 209건 통과. [DV1 전후 비교](common_drive/check_wire_common.py)에서 기본 C11과 짧은 enum 각각 1,931건이 같았다.
 
 **12/29 · [검증 69](../../docs/verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　[TRK183 검사](track_183/test_track183.py)와 [무선 모니터 검사](../../04_PC_Serial_Control/tests/test_monitor_wifi183.py)에서 속도 목표의 단위와 범위, 정지 조건을 확인했다. 새 목표판 PC 검사 127건 통과. 실물 고속 응답은 미검증이다.

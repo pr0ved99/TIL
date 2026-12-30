@@ -2,7 +2,7 @@
 
 **[drive_owner.h 저장본](../../esp32_wifi_link/main/drive_owner.h) · [한 줄씩 읽기](owner_walkthrough.md) · [PC에서 재현한 순서](owner_host.c)**
 
-ESP32가 브라우저와 ROS 2 중 누구의 좌우 목표를 받을 수 있는지 결정한다. 저장본으로 PC 검사를 마쳤다. 아직 실제 주행 경로에는 연결하지 않았다.
+ESP32가 브라우저와 ROS 2 중 누구의 좌우 목표를 받을 수 있는지 결정한다. 3-1 당시 PC에서 검사한 뒤 [실제 주행 경로](drive_runtime.md)에 연결했다. [인계 3차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff_03/README.md)에서 같은 기동의 브라우저 정지 뒤 ROS 2가 제어권을 받아 좌우 0을 적용하고 반납했다.
 
 ## 같은 로봇에 두 요청이 오면
 

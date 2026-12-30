@@ -1,5 +1,7 @@
 # 펌웨어 앱과 검사 안내
 
+**12/31 · [설치판과 검증 71](../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　브라우저와 ROS 2가 [DV1 PI](tests/common_drive/drive_runtime.md)를 공유한다. STM32 62ba191f는 [종료 회신](tests/common_drive/drive_off_order.md)을 먼저 보낸다. ESP32는 32eed90d다. 마지막 SET 거절 관련 변경은 PC에만 적용했다.
+
 **[TRK183 펌웨어 구조와 주행 명령 추적](TRK183_Firmware_Map_ko.md)**　`uart_mvp_protocol.c`에서 TX1 분기를 찾고, 브라우저 요청이 좌우 PWM이 되는 과정과 출력 종료 후 정지 확인을 따라간다. [PC 재현](tests/track_183/trace_tx1.py) · [DV1 수신 형식 안내](tests/common_drive/wire_rx.md)
 
 **12/31 · [STM32 K1·자이로 전송 순서 수정](tests/common_drive/k1_priority.md)**　TRK183 주행 중 두 표본이 겹치면 표본 나이와 전송 시간을 비교한다. 응답·TEL 우선과 50 ms 표본 기한은 유지한다. 사용자 Run 후 [카펫 PI 4차](../assets/logs/sensor_design/2026-12-31_common_drive/browser_pi_04/README.md)에서 K1과 자이로 각 17건이 일치했다. 422 ms에 `apply_late`로 중단했다.

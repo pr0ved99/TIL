@@ -1,5 +1,7 @@
 # Hardware Validation
 
+**12/31 · [카펫 실측](../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　ROS 2 우회전 4차에서 좌 +883·우 −821카운트와 정지 표본 두 건을 확인했다. 반납 확인과 주행 중 연결 유실 검증은 남아 있다.
+
 **12/30 · [카펫 실측](../docs/verification/70_TRK183_and_DV1_2026-12-30_ko.md)**　[우회전 두 건](../assets/logs/sensor_design/2026-12-29_sensor_link_183/pivot_video/README.md)과 [직진 한 건](../assets/logs/sensor_design/2026-12-29_sensor_link_183/straight_video/README.md)을 영상과 대조했다. 제동 여유는 미확정이다.
 
 **12/29 · [검증 69](../docs/verification/69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　[14% 좌회전](../assets/logs/sensor_design/2026-12-29_sensor_link_183/rotation_series/README.md) 때 오른쪽 +14% 출력이 남은 채 엔코더가 4.2초 멎었다. 15%에서는 양방향 회전이 이어졌다. 원인 부품과 바닥별 최소 듀티는 미확정이다.
