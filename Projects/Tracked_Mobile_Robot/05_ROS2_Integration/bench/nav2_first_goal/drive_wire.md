@@ -89,3 +89,5 @@ ESP32가 직전 접수 회신을 받은 뒤 다음 목표를 보낼 때까지 �
 **BEGIN 수신 저장본 확인**　[drive_decode_begin()](../../../03_Firmware/shared/drive_begin_rx.h#L37-L74)이 세션, 좌우 PI 설정, 기동·제한 시간, 적분 한계와 CRC를 복원한다. [저장본 검사](../../../03_Firmware/tests/common_drive/check_begin_rx.py)에서 정상 11건의 재전송 결과가 원문과 일치했다. 잘못된 입력 198건 중 70건은 공통 검사를 통과한 뒤 필드 검사에서 거부됐다. 실제 세션을 열거나 출력하지 않는다.
 
 **END 수신 저장본 확인**　[drive_decode_end()](../../../03_Firmware/shared/drive_end_rx.h#L15-L48)가 네 가지 종료 요청의 세션·사유·전송 번호와 CRC를 복원한다. [PC 검사](../../../03_Firmware/tests/common_drive/check_end_rx.py)에서 정상 10건을 읽고 오류 91건을 거부했다. 모의 취소 요청 103의 CRC `10E7`을 유지한 두 회신을 생성했다. 실제 명령권 회수와 정지 확인은 별도다.
+
+**FEEDBACK 수신 저장본 확인**　[drive_decode_feedback()](../../../03_Firmware/shared/drive_feedback_rx.h#L39-L77)이 원래 요청의 번호·CRC와 회신 번호, 접수·적용 순번, 상태와 사유를 복원한다. [PC 검사](../../../03_Firmware/tests/common_drive/check_feedback_rx.py)에서 정상 1,237줄과 식별자 경계 1건을 복원하고 오류 160건을 거부했다. 복원에 성공해도 해당 요청에 대한 회신인지는 별도로 대조한다.
