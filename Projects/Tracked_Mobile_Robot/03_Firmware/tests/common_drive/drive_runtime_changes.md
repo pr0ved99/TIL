@@ -2,6 +2,8 @@
 
 [동작 흐름과 검증](drive_runtime.md) · [새 코드 한 줄씩 읽기](drive_runtime_walkthrough.md)
 
+**읽기 기준**　이 문서의 코드는 3단계 설치판 `249fbff8` 기준이다. 이후 변경한 목표 갱신과 종료 처리는 [4단계 수정 전후 비교](target_expiry.md)에서 확인한다.
+
 직접 반영한 저장본을 검토하는 문서다. 이전 기준은 로컬 커밋 `ee41d8e2`이다. 행 번호는 위아래를 포함하며 각 블록은 같은 기준본과 비교한다. 여러 변경을 따라 입력할 때에는 같은 파일의 아래쪽부터 본다. 앞뒤가 같은 줄은 위치를 확인하도록 같이 실었다.
 
 ## [bench_ws_parser.inc](../../esp32_wifi_link/main/bench/bench_ws_parser.inc)

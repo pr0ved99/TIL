@@ -5,8 +5,9 @@
 [현재 상태](CURRENT_SESSION_CONTEXT.md) · [3단계 동작과 PC 결과](../../03_Firmware/tests/common_drive/drive_runtime.md) · [설계와 완료 기준](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)
 
 1. FEEDBACK부터 브라우저·ROS 2 입력까지 사용자가 직접 수정을 위임해 저장했다. 320건과 별도 2단계·제어권·시작 송신 검사를 통과했다. PC 어댑터는 `a91322f0`이다.
-2. STM32 Run·ESP32 Flash 성공 보고와 산출물 대조를 마쳤다. 공통 펌웨어는 `249fbff8`이다. [설치 후 대기 상태](../../assets/logs/sensor_design/2026-12-30_common_drive/install_idle/README.md)에서 두 연결의 준비 잠금과 좌우 0을 확인했다. 재설치나 같은 대기 조회를 반복할 필요가 없다.
-3. [통합 기록기](../../04_PC_Serial_Control/tools/monitor_wifi183.md) 한 개와 시험 화면 한 탭으로 진행한 [카펫 PI 미기동 분석](../../assets/logs/sensor_design/2026-12-30_common_drive/browser_pi_01/README.md)을 먼저 본다. 설치판에서 SET 3개를 접수하고 적용 전 만료했다. [종료 사유 우선 수정안](../../03_Firmware/tests/common_drive/target_expiry.md)은 PC 복사본에서만 검사했다. 네 번째 목표의 ESP32 수신·거절을 구분하고 브라우저 갱신 간격을 검토한다. PI·목표 기한은 유지한다. 실제 주행과 정지·반납이 미확인이라 ROS 2 실물 전환은 보류한다. 아래는 과거 작업 이력이다.
+2. 최초 설치판 `249fbff8`의 [대기 상태](../../assets/logs/sensor_design/2026-12-30_common_drive/install_idle/README.md)에서 두 연결의 준비 잠금과 좌우 0을 확인했다. [카펫 PI 미기동 분석](../../assets/logs/sensor_design/2026-12-30_common_drive/browser_pi_01/README.md)에서 목표 3개 접수 후 적용 전 만료했다.
+3. [수정본 `d28d10d5`](../../03_Firmware/tests/common_drive/target_expiry.md)의 PC 검사 469건과 사용자 두 보드 빌드는 끝났다. 브라우저 PI 최소 갱신 간격은 50 ms다. PI 계산과 목표 기한은 유지했다. 수정본 설치와 실물 결과는 미확인이다.
+4. 다음은 USB 단독 설치와 대기 상태 확인이다. 이후 [통합 기록기](../../04_PC_Serial_Control/tools/monitor_wifi183.md) 한 개와 브라우저 한 탭으로 웹 요청·ESP32 판정·STM32 접수와 적용을 비교한다. 브라우저 주행과 정지·반납을 확인한 뒤 ROS 2 실물 전환을 진행한다. 아래는 과거 작업 이력이다.
 
 ## 12/28 · GND180 Z50 모니터링 · 5회차는 공중 시험
 

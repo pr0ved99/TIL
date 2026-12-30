@@ -2,6 +2,8 @@
 
 [동작 흐름](drive_runtime.md) · [기존 코드와 새 코드](drive_runtime_changes.md)
 
+**읽기 기준**　이 문서의 코드는 3단계 설치판 `249fbff8` 기준이다. 이후 변경한 목표 갱신과 종료 처리는 [4단계 수정 전후 비교](target_expiry.md)에서 확인한다.
+
 코드 옆 번호는 저장본의 행이다. 새 파일의 비어 있지 않은 모든 행과 기존 파일에서 추가·교체한 행을 읽는다. 삭제한 부분과 문맥은 변경 전후 문서에 있다. 브라우저 코드는 ESP32에 내장된 C 문자열 형태다.
 
 ## [bench_ws_parser.inc](../../esp32_wifi_link/main/bench/bench_ws_parser.inc)
