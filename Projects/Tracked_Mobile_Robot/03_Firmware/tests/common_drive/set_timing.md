@@ -1,6 +1,6 @@
 # DV1 수신 ⑦ · STM32에서 SET의 남은 시간 계산하기
 
-[새 헤더 전체](#새-헤더-전체)를 `03_Firmware/shared/drive_set_timing.h`에 입력한다. [⑥](feedback_match.md#새-헤더-전체)은 ESP32에서 이전 요청의 회신을 대조한다. 이번에는 **STM32가 자신이 보낸 마지막 직접 회신 `A`를 기준으로 다음 SET을 검사한다.** 파일은 하나다.
+[새 헤더 전체](#새-헤더-전체)를 `03_Firmware/shared/drive_set_timing.h`에 입력한다. [⑥](feedback_match.md#새-헤더-전체)은 ESP32에서 이전 요청의 회신을 대조한다. 이번에는 **STM32가 자신이 보낸 마지막 직접 회신 `A`를 기준으로 다음 SET을 검사한다.** 파일은 하나다. [한 줄씩 읽기 · ⑦ STM32의 기준 회신과 시간 판정](set_walkthrough.md#stm32-수신-시각-판정)
 
 ## 167 ms가 남았는데 왜 146 ms만 쓸까
 

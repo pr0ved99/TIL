@@ -1,6 +1,6 @@
 # DV1 수신 ⑧ · 회신을 읽고 마지막 A의 시각 보관하기
 
-[새 헤더 전체](#새-헤더-전체)를 `03_Firmware/shared/drive_feedback_history.h`에 입력한다. [⑤ 회신 복원](feedback_rx.md#새-헤더-전체)과 [⑥ 요청 대조](feedback_match.md#새-헤더-전체)가 여기서 만난다. [두 함수의 변수와 포인터 따라가기](feedback_walkthrough.md)는 읽기용이다.
+[새 헤더 전체](#새-헤더-전체)를 `03_Firmware/shared/drive_feedback_history.h`에 입력한다. [⑤ 회신 복원](feedback_rx.md#새-헤더-전체)과 [⑥ 요청 대조](feedback_match.md#새-헤더-전체)가 여기서 만난다. [한 줄씩 읽기 · ⑧ 수신 기록과 갱신 함수](feedback_walkthrough.md#회신-기록)
 
 ## 취소 요청 103으로 따라가기
 

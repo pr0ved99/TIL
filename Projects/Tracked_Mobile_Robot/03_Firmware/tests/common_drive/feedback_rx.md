@@ -1,6 +1,6 @@
 # DV1 수신 ⑤ · FEEDBACK에서 요청 결과와 상태 변화 읽기
 
-[새 헤더 전체](#새-헤더-전체)를 `03_Firmware/shared/drive_feedback_rx.h` 한 파일에 입력한다. [④ END 수신부](end_rx.md)는 STM32가 종료 요청을 읽는 쪽이다. 이번 함수는 **ESP32가 STM32의 회신을 읽는 쪽**이다. 두 파일은 각각 작성할 수 있다.
+[새 헤더 전체](#새-헤더-전체)를 `03_Firmware/shared/drive_feedback_rx.h` 한 파일에 입력한다. [④ END 수신부](end_rx.md)는 STM32가 종료 요청을 읽는 쪽이다. 이번 함수는 **ESP32가 STM32의 회신을 읽는 쪽**이다. 두 파일은 각각 작성할 수 있다. [한 줄씩 읽기 · ⑤ 수신 함수 세 개](feedback_walkthrough.md#회신-복원)
 
 ## 취소 요청 한 건에 대한 회신 두 줄
 

@@ -1,6 +1,6 @@
 # DV1 ⑨ · 마지막 직접 회신을 기준으로 다음 SET 만들기
 
-[새 헤더 전체](#새-헤더-전체)를 `03_Firmware/shared/drive_next_set.h`에 입력한다. [⑧ 수신 기록](feedback_history.md#새-헤더-전체)을 읽어 ESP32가 보낼 한 줄을 만든다. 반대편 [⑦ STM32 시간 판정](../../shared/drive_set_timing.h#L30-L45)은 그 줄의 번호와 시간을 검사한다.
+[새 헤더 전체](#새-헤더-전체)를 `03_Firmware/shared/drive_next_set.h`에 입력한다. [⑧ 수신 기록](feedback_history.md#새-헤더-전체)을 읽어 ESP32가 보낼 한 줄을 만든다. 반대편 [⑦ STM32 시간 판정](../../shared/drive_set_timing.h#L30-L45)은 그 줄의 번호와 시간을 검사한다. [한 줄씩 읽기 · ⑨ ESP32의 다음 SET 생성](set_walkthrough.md#esp32-송신-준비)
 
 ## 회신이 3번까지 왔는데 왜 2번을 보낼까?
 
@@ -101,3 +101,5 @@ static inline int drive_format_next_set(
 - 브라우저와 ROS 2 각각 목표 337쌍을 지연 조건 두 가지로 재생한다. 직접 회신 뒤에 적용 알림이 와도 다음 SET의 기준은 그대로여야 한다.
 - 회신 대기·종료·세션 불일치·만료·순번 소진 시 생성을 거부해야 한다. 시간 오차를 모를 때, 시계가 0으로 돌아갈 때, 목표 순번을 건너뛸 때도 확인한다.
 - 모의 회신을 사용한다. 실제 UART 전송·시계 오차 상한·모터 출력은 이번 검사 범위에 없다.
+
+**다음 작업**　[①~⑨ PC 통합 검사](stage2_check.md)에서 저장한 헤더와 원본 기록을 대조한다.
