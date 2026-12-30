@@ -9,7 +9,7 @@ import subprocess
 import threading
 import time
 
-from ros2_drive import Drive, settings
+from ros2_drive import RUN_WAIT_SECONDS, Drive, settings
 from ros2_local import LocalTwist, require
 from ros2_zero import HOST, PLAN, ZERO, check_status, only_monitor, recording_active
 
@@ -132,7 +132,7 @@ def execute(ws, boots, source, held, note, display):
                     display("출력 종료 · 놓고 S0 잠금 → S1 OFF")
                 if (
                     not d.closing
-                    and x["phase"] in ("WAIT", "LINK")
+                    and x["phase"] == ("LINK" if began else "WAIT")
                     and x.get("k44")
                     and d.q == d.last_ack
                     and (last_set is None or now - last_set >= 0.050)
@@ -190,7 +190,7 @@ def run(folder, source, boots, held, display):
             )
             ws = websocket.create_connection(
                 "ws://" + HOST + "/ws/ros2",
-                timeout=0.18,
+                timeout=RUN_WAIT_SECONDS,
                 http_no_proxy=[HOST],
                 redirect_limit=0,
             )

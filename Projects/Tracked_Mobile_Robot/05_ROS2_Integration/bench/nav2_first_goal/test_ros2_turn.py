@@ -44,6 +44,137 @@ def test_turn():
     assert ",l=500,r=-500," in ws.out[-1]
 
 
+def queued_wait(ws, **change):
+    # 04:24:07: two status/WAIT pairs arrived only 10 ms apart. The second
+    # crossed RUN, before pv_ack(1). No owner or speed existed at that point.
+    view = dict(ws.queue[1], sel=0, reason="", k44=0, wait44=True)
+    view.update(change)
+    return [ws.queue[0], view]
+
+
+def test_wait_before_ack_does_not_resend_or_sample():
+    ws = session()
+    del ws.queue[8]
+    ws.queue[-1]["reason"] = "TIME_LIMIT"
+    ws.queue[2:2] = queued_wait(ws) + queued_wait(ws, k44=125, wait44=False)
+    recv = ws.recv
+    calls = []
+
+    class Check(Samples):
+        def _exchange(self, yaw):
+            calls.append(yaw)
+            return super()._exchange(yaw)
+
+    def before_recv():
+        if ws.queue[0].get("q") == 1:
+            assert calls == [0.0] and len(ws.out) == 2
+        return recv()
+
+    ws.recv = before_recv
+    assert play(ws, Check()) == "TIME_LIMIT"
+    assert calls == [0.0, -0.39]
+    assert len(ws.out) == 3 and ",q=1," in ws.out[1] and ",q=2," in ws.out[2]
+    assert ",k=123,sel=1,l=500,r=-500," in ws.out[2]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        dict(boot=10),
+        dict(stm=82),
+        dict(session=4),
+        dict(owner=3),
+        dict(owner=7),
+        dict(sel=1),
+        dict(source="browser"),
+        dict(control=1),
+        dict(reason="fault"),
+        dict(left=1),
+        dict(right=-1),
+        dict(lc=1),
+        dict(rc=-1),
+        dict(fresh=False),
+        dict(drive=False),
+        dict(dv1=False),
+        dict(wait44=False),
+    ],
+)
+def test_invalid_queued_wait_closes(change):
+    ws = session()
+    ws.queue[2:2] = queued_wait(ws, **change)
+    with pytest.raises(ValueError):
+        play(ws)
+    assert len(ws.out) == 3 and ws.out[-1].startswith("BV,RELEASE,")
+
+
+@pytest.mark.parametrize("at", ["ack", "opening", "link"])
+def test_wait_cannot_replace_owner(at):
+    ws = session()
+    waiting = queued_wait(ws)
+    if at == "opening":
+        ws.queue[2], ws.queue[3] = ws.queue[3], ws.queue[2]
+    i = 6 if at == "link" else 3
+    ws.queue[i:i] = waiting
+    with pytest.raises(ValueError, match="unexpected WAIT"):
+        play(ws)
+    assert ws.out[-1].startswith("BV,RELEASE,")
+    assert sum("DV1_SET" in x for x in ws.out) == int(at == "link")
+
+
+def test_repeated_wait_never_extends_window(monkeypatch):
+    ws = session()
+    now = [0.0]
+    monkeypatch.setattr(turn.time, "monotonic", lambda: now[0])
+    recv = ws.recv
+    waiting = queued_wait(ws)
+    ws.queue[2:2] = waiting * 2
+
+    def advance():
+        if len(ws.out) == 2 and ws.queue[0].get("kind") == "pv_state":
+            now[0] += 0.09
+        return recv()
+
+    ws.recv = advance
+    with pytest.raises(TimeoutError, match="WAIT persisted"):
+        play(ws)
+    assert now[0] == 0.18 and len(ws.out) == 3 and "RELEASE" in ws.out[2]
+
+
+@pytest.mark.parametrize("stop", ["lost", "reject"])
+def test_wait_is_not_an_ack(stop):
+    ws = session()
+    if stop == "lost":
+        del ws.queue[2:]
+    else:
+        ws.queue[2]["accepted"] = False
+    ws.queue[2:2] = queued_wait(ws)
+    with pytest.raises(IndexError if stop == "lost" else ValueError):
+        play(ws)
+    assert len(ws.out) == 3 and ws.out[2].startswith("BV,RELEASE,")
+
+
+def test_release_while_waiting_for_ack():
+    ws = session()
+    waiting = queued_wait(ws)
+    ws.queue[2:2] = waiting
+    recv = ws.recv
+    held = True
+
+    def let_go():
+        nonlocal held
+        if ws.queue[0] is waiting[1]:
+            held = False
+        if ws.queue[0].get("q") == 1:
+            assert len(ws.out) == 3 and ws.out[2].startswith("BV,RELEASE,")
+            raise EOFError("connection closed after release")
+        return recv()
+
+    ws.recv = let_go
+    with pytest.raises(EOFError):
+        play(ws, hold=lambda: held)
+    assert len(ws.out) == 3
+
+
 def test_release():
     ws = session()
     assert play(ws, hold=lambda: len(ws.out) < 3) == "RELEASE"

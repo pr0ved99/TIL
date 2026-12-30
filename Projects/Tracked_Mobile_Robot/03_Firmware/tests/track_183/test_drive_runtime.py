@@ -11,7 +11,8 @@ from test_pi_panel import wire
 
 
 def exercise(pair, who=1, command=lambda t: (500,-497), release=1650,
-             fault='', seconds=0, start=320, ticket=1, ros_adapter=False, period=100):
+             fault='', seconds=0, start=320, ticket=1, ros_adapter=False, period=100,
+             queued_wait=False):
     stm,esp = pair
     q = 1
     if who == 2:
@@ -24,6 +25,12 @@ def exercise(pair, who=1, command=lambda t: (500,-497), release=1650,
         ready=old.snapshot(esp,start+549,who)
         assert ready['k44'] and ready['dv1']
         msg=adapter.update(ready,(1000000,(0.,)*6),1000000)
+        if queued_wait:
+            # Second carpet attempt: an idle view reached the PC 9 ms after RUN
+            # but before its acknowledgement.
+            idle = dict(ready, k44=0, wait44=True)
+            assert adapter.update(idle, None, 10_000_000) is None
+            assert (adapter.q, adapter.last_ack, adapter.identity) == (1, 0, None)
     else:
         msg=f"BV,DV1_RUN,b=99,s={who},q=1,k={ticket},v={plan}"
     pending,back,trace,requests,states,replies = [],[],[],[],[],[]
@@ -87,6 +94,19 @@ def exercise(pair, who=1, command=lambda t: (500,-497), release=1650,
         requests.extend(pending)
         trace.append((t,*map(int,stm.status[2:4])))
     pytest.fail(str((states[-1],stm.status,requests[-2:],replies[-2:])))
+
+
+def test_ros_turn_with_wait_before_run_ack(boards):
+    trace, requests, states, replies, _ = exercise(
+        boards, who=2, ros_adapter=True, queued_wait=True, period=50,
+        release=5000, seconds=2, command=lambda _: (500, -500))
+    assert sum(r.startswith('BEGIN,DV1,R,') for r in requests) == 1
+    assert any(r.startswith('SET,DV1,R,') and ',+0500,-0500,' in r for r in requests)
+    assert any(',APPLIED,NONE,' in r for r in replies)
+    motion = [t for t, l, r in trace if l or r]
+    assert motion and motion == list(range(motion[0], motion[0] + 2000, 5))
+    assert all(0 < l <= 180 and -180 <= r < 0 for _, l, r in trace if l or r)
+    assert (states[-1]['phase'], states[-1]['reason']) == ('LINK_OK', 'TIME_LIMIT')
 
 
 def test_dv1_same_pi(boards,driver,bridge,profile):

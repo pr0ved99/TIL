@@ -96,6 +96,14 @@ def test_execute_zero(tmp_path):
     assert json.loads((tmp_path / "zero.jsonl").read_text().splitlines()[-1])["done"]
 
 
+def test_zero_wait_crosses_run(tmp_path):
+    ws = Loop()
+    ws.queue[2:2] = [ws.queue[0], dict(ws.queue[1], sel=0, k44=0, wait44=True)]
+    execute(tmp_path, Zero(), ((9, 81), 1, 1), ws)
+    assert len(ws.out) == 4 and ",l=0,r=0," in ws.out[2]
+    assert ws.out[1].startswith("BV,DV1_RUN,") and ws.out[3].startswith("BV,RELEASE,")
+
+
 @pytest.mark.parametrize(
     "change", [dict(left_cps=1), dict(boot_id=7), dict(state="FAULT"), dict(stm_stale=True)]
 )

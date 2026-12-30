@@ -51,10 +51,30 @@ ROS 2 Jazzy 환경에서는 `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`, `ROS_STAT
 
 **[실물 1차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_01/README.md)**　시작은 승인됐지만 첫 요청이 ESP32에서 거절됐다. 승인을 받기 전 표본과 승인 후 상태가 한 보고에 섞인 조건을 PC에서 재현했다. [첫 상태 보고를 수정한 STM32 소스](../../../03_Firmware/tests/common_drive/drive_arm_sample.md)는 PC 검사를 통과했다. [수정판 Run 후 MATCH](../../../assets/logs/sensor_design/2026-12-31_common_drive/arm_sample_idle/README.md)를 확인했다. 실물 ROS 2 주행 검증은 남았다.
 
+**[실물 2차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_02/README.md)**　시작 요청을 보낸 지 9 ms 뒤 두 번째 WAIT가 도착했다. 기존 PC는 RUN을 보낸 즉시 제어권이 생겼다고 간주해 승인을 받기 전에 취소했다. 속도 요청 0건, 양쪽 PWM 0, 사용자 관찰도 미기동이다. 앞선 STM32 변경의 효과는 확인할 수 없었다.
+
+### RUN 응답 전에 도착하는 화면 정보
+
+ESP32의 [주기 상태 전송](../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L859-L896)과 [요청별 응답](../../../03_Firmware/esp32_wifi_link/main/bench/bench_web.inc#L124-L136)은 따로 온다. PC가 시작을 요청한 직후에도 ESP32가 이미 보낸 대기 정보가 도착할 수 있다.
+
+| 순서 | 수정한 [PC 어댑터](ros2_drive.py)의 처리 |
+|---|---|
+| 새 0 표본으로 RUN 1번 송신 | 한 번만 신청한다. 아직 속도 목표를 보내지 않는다. |
+| 첫 응답 전 같은 연결의 WAIT | 두 기동 번호와 세션이 같고 유효한 DV1 상태이며 소유자·선택·PWM·CPS가 모두 0인 대기만 허용한다. 시작 티켓이 있어도 다시 쓰지 않는다. |
+| 첫 응답 또는 OPENING 등 다른 단계 관찰 | 이후 WAIT는 다시 중단 사유다. 승인 거절이나 연결 변경도 종료한다. |
+| RUN 승인과 본인 소유 LINK, 새 티켓 확보 | 버튼이 눌려 있으면 새 ROS 표본으로 SET을 보낸다. 놓으면 종료를 요청한다. |
+
+추가 WAIT를 받아들이는 구간은 RUN 생성부터 PC 단조 시계로 180 ms 미만이다. 우회전 창의 기존 소켓 수신 제한을 기준으로 삼았다. WAIT를 더 받아도 이 구간이 늘지 않는다. STM32의 20 ms 적용 기한과 200 ms 목표 유효시간은 유지한다. [속도 0 인계](ros2_zero.py)도 같은 검사를 사용하고 좌우 0만 허용한다.
+
+실물 수신 네 건을 PC에서 재생했다. 기존판은 두 번째 WAIT에서 취소했다. 수정판은 그 뒤에 모의 승인과 LINK를 붙인 경우에만 첫 SET을 보냈다. 거절과 단절에서는 SET이 없었다. PC가 받은 실물 메시지는 두 번째 WAIT까지이며 이후 응답은 모의 입력이다.
+
+### 실물 조작과 PC 검사 범위
+
 [우회전 전용 PC 창](ros2_turn.py)은 [속도 0 인계 창](ros2_zero.py)과 따로 실행한다. 두 창은 [로컬 ROS 2 발행·수신](ros2_local.py)과 `Drive` 어댑터를 함께 쓴다. 기존 인계 경로는 여전히 0만 허용한다. 두 보드 펌웨어에는 변경이 없다.
 
 - **조건**　새 USB·Wi-Fi 기록에서 같은 두 보드의 MATCH·DISARMED, 양쪽 전압 유효, 정지 표본이 2초간 이어져야 버튼이 활성화된다. 새로 누를 때 연결과 상태를 다시 검사한다. 전원과 방호, 실제 정지 확인은 조작자 담당이다.
 - **입력**　누르고 있는 동안 전용 토픽의 첫 TwistStamped는 0이다. 이후 새 시각이 있는 z축 각속도 −0.39 rad/s만 전달한다. 현재 변환값은 좌 +500·우 −500 CPS다. 설정 전문과 전송 직전 목표를 다시 검사한다. 기동 15% 250 ms, 상한 18%, FF 15%, Kp 0.1, Ki 0.2, 기존 적분 한계, STM32 출력 제한 2초다.
 - **종료**　마우스를 놓거나 포인터가 버튼을 벗어나거나 창 포커스가 사라지면 새 목표를 중지하고 종료를 요청한다. PC 입력 유지 상한은 3.5초다. 한 번 시작하면 다시 활성화하지 않는다. 연결 단절 때는 RELEASE 도착을 보장할 수 없다. 실제 정지는 보드 회신과 엔코더·출력, 조작자의 관찰로 확인한다.
 - **기록**　통합 기록기의 `raw.bin`·`wire.jsonl`과 같은 폴더에 `turn.jsonl`이 생긴다. 누른 시점, 실제 ROS 표본, WebSocket 송수신과 종료 결과를 대조한다. `--operator`를 생략하면 ROS와 로봇에 연결하지 않는다.
-- **PC 검사**　[test_ros2_turn.py](test_ros2_turn.py), [test_ros2_zero.py](test_ros2_zero.py), [test_ros2_drive.py](test_ros2_drive.py) 70건 통과. 전용 로컬 DDS 도메인에서 `TMR_LOCAL_DDS_TEST=1`, 별도 Xvfb 화면에서 `TMR_TEST_XVFB=1`을 사용했다. 이 검사의 WebSocket 상대는 PC 모형이다.
+- **PC 검사**　[test_ros2_turn.py](test_ros2_turn.py), [test_ros2_zero.py](test_ros2_zero.py), [test_ros2_drive.py](test_ros2_drive.py) 96건 통과. 전용 로컬 DDS 도메인에서 `TMR_LOCAL_DDS_TEST=1`, 별도 Xvfb 화면에서 `TMR_TEST_XVFB=1`을 사용했다. 이 검사의 WebSocket 상대는 PC 모형이다.
+- **두 보드 모의 검사**　[주행](../../../03_Firmware/tests/track_183/test_drive_runtime.py), [승인 직후 표본](../../../03_Firmware/tests/track_183/test_drive_arm_edge.py), [0 인계](../../../03_Firmware/tests/track_183/test_zero_handoff.py) 합계 67건 통과. 추가 WAIT 뒤 양쪽 반대 방향 출력 2초, TIME_LIMIT·STOPPED·LINK_OK를 확인했다. 실물에서 수정한 PC를 사용한 우회전은 아직 확인하지 않았다.

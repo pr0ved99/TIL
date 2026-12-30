@@ -19,6 +19,7 @@ from analyze_encoder_distance import coefficient, DEFAULT_MODEL
 from wifi183 import settings
 
 MM_PER_COUNT = float(coefficient(json.loads(DEFAULT_MODEL.read_text())))
+RUN_WAIT_SECONDS = 0.18  # One receive budget, never renewed by periodic WAIT frames.
 
 
 class Drive:
@@ -32,6 +33,7 @@ class Drive:
         self.last_stamp = 0
         self.finished = self.closing = False
         self.last_ack = 0
+        self._wait_until = None
 
     def frame(self, op, tail):
         self.q += 1
@@ -52,6 +54,7 @@ class Drive:
             if not x["accepted"] or x["q"] != self.last_ack+1 or x["q"] > self.q:
                 raise ValueError("rejected or unordered acknowledgement")
             self.last_ack = x["q"]
+            self._wait_until = None
             return None
         if not x.get("dv1") or not x.get("fresh") or not x.get("drive"):
             raise ValueError("DV1 unavailable")
@@ -65,7 +68,21 @@ class Drive:
             if stamp <= 0 or len(values) != 6 or any(values) or not 0 <= now_ns-stamp < 150_000_000:
                 raise ValueError("start requires a fresh zero TwistStamped")
             self.last_stamp = stamp
+            self._wait_until = time.monotonic() + RUN_WAIT_SECONDS
             return self.frame("DV1_RUN",f"k={x['k44']},v={self.plan}")
+        # A periodic idle snapshot may already be in flight when RUN leaves the PC.
+        # It grants no ownership, consumes no input and cannot cause a second RUN.
+        if x["phase"] == "WAIT":
+            if (self._wait_until is None or self.q != 1 or self.last_ack or self.closing
+                    or x["stm"] != self.stm or x["owner"] != 0 or x.get("sel") != 0
+                    or x.get("source") or x.get("control") or x.get("reason")
+                    or not (x.get("k44") or x.get("wait44"))
+                    or any(x[k] for k in ("left", "right", "lc", "rc"))):
+                raise ValueError("unexpected WAIT")
+            if time.monotonic() >= self._wait_until:
+                raise TimeoutError("WAIT persisted after RUN")
+            return None
+        self._wait_until = None
         if x["phase"] == "OPENING" and not self.identity and x["owner"] == self.ws:
             return None
         if x["owner"] != self.ws or x["source"] != "ros2" or x["stm"] != self.stm or x["sel"] != 1:

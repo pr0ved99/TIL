@@ -151,7 +151,7 @@ class ZeroOnly:
         )
         if not d.q:
             require(x["phase"] == "WAIT" and not x["owner"], "not released")
-        elif x["phase"] != "OPENING":
+        elif x["phase"] not in ("OPENING", "WAIT"):
             require(
                 x["control"] == self.prior + 1
                 and x["source"] == "ros2"
