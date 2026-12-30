@@ -22,10 +22,23 @@ from wifi183 import decode_page
 from check_drive_link import host_source
 
 
+def recorded_protocol():
+    # The installed firmware used the gyro-first scheduler. Keep the original
+    # comparison reproducible after the working tree gains a different policy.
+    data = STM.read_bytes()
+    digest = '20796e3538cf1c6d9efadb93fc6ab70281ac12cd93edcf1ebe59051ef591e802'
+    if hashlib.sha256(data).hexdigest() != digest:
+        data = subprocess.check_output(
+            ['git', 'show', '21271cefdefa739e9eb172b6aa54322d8a19c603:./' +
+             STM.relative_to(ROOT).as_posix()], cwd=ROOT)
+    assert hashlib.sha256(data).hexdigest() == digest
+    return data.decode()
+
+
 def pc_checks(tmp, lines):
     flags = ['cc', '-std=c11', '-O1', '-Wall', '-Werror', '-Wno-unused-function',
              '-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-no-pie']
-    src = STM.read_text()
+    src = recorded_protocol()
     # Use the actual STM scheduler, declarations and thresholds. Stub only its surroundings.
     slots = src[src.index('#define UART_TX_RESPONSE_SLOTS'):src.index('void uart_mvp_queue_gyro(')]
     k1_vars = src.index('static char s_tx_k1[')
@@ -57,7 +70,7 @@ def timing(web, trial, wire, k1):
     # the browser status for this exact STM tick and the original format.
     s = next(e['data'] for e in web['events'] if e['kind'] == 'status'
              and e['data']['stm_t_ms'] == 54635)
-    src = STM.read_text()
+    src = recorded_protocol()
     start = src.index('uart_sendf("TEL,') + len('uart_sendf(')
     fmt = ast.literal_eval('(' + src[start:src.index('",\n', start) + 1] + ')')
     fields = ('stm_t_ms state reason command_age_ms last_seq vx_mmps w_mradps '
