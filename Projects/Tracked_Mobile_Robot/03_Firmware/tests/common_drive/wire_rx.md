@@ -108,7 +108,7 @@ static inline drive_rx_frame_t drive_check_frame(const char *wire, size_t len)
 
 ## 보드에 연결할 때 남은 일
 
-[STM32 2674~2691행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2674-L2691)과 [ESP32 2696~2717행](../../esp32_wifi_link/main/wifi_link_main.c#L2696-L2717)은 LF를 받으면 직전 CR을 지운 뒤 기존 처리 함수에 넘긴다. 이 단계가 지나면 `CRLF`를 쓴 줄과 `LF`만 쓴 줄을 구분할 수 없다. 추후 DV1은 넘친 줄을 버린 뒤, CR을 지우기 전에 받은 LF까지 포함한 원문으로 검사한다. 기존 통신의 처리 방식과 독립 정지 경로는 보존한다.
+[STM32 2674~2691행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2674-L2691)과 [ESP32 2713~2734행](../../esp32_wifi_link/main/wifi_link_main.c#L2713-L2734)은 LF를 받으면 직전 CR을 지운 뒤 기존 처리 함수에 넘긴다. 이 단계가 지나면 `CRLF`를 쓴 줄과 `LF`만 쓴 줄을 구분할 수 없다. 추후 DV1은 넘친 줄을 버린 뒤, CR을 지우기 전에 받은 LF까지 포함한 원문으로 검사한다. 기존 통신의 처리 방식과 독립 정지 경로는 보존한다.
 
 이 함수에는 시간과 세션 입력이 없다. 실패한 줄로 목표·유효 시간·회신 번호를 바꾸지 않는다. 성공한 줄도 종류별 필드 검사와 세션·순번·만료 검사를 마치기 전에는 실행하거나 기한을 갱신하지 않는다.
 

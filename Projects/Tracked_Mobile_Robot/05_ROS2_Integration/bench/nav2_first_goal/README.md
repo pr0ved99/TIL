@@ -73,7 +73,7 @@
 - [29회차](../../../assets/logs/sensor_design/2026-12-14_sensor_link_29/README.md)에서 가상 로봇은 중앙 목표에 3회 모두 도착했다. 평균 오차 2.85 cm는 가상 차체 중심 기준이다. 실제 출발 위치와 목표는 새로 잡는다.
 - [30회차](../../../assets/logs/sensor_design/2026-12-14_sensor_link_30/README.md)의 도착 1회와 취소 6회를 [31회차 PC 수신기](../../../assets/logs/sensor_design/2026-12-14_sensor_link_31/README.md)로 재생했다. 이동 입력 844개에서 명령 530개가 나왔다. 7회 모두 마지막에 DISARMED와 좌우 출력 0을 확인했다. 변환·수신 CSV 14개가 보관본과 바이트 단위로 일치했다.
 - [도착 주행](../../../assets/logs/sensor_design/2026-12-14_sensor_link_31/results/arrival/conversion.csv)의 명령 169개 모두 좌우 이론 목표 속도가 달랐다. 첫 명령은 왼쪽 33.835, 오른쪽 36.165 mm/s였다. [70회차 빌드](../../../docs/verification/57_Speed_Control_Build_2026-12-17_ko.md)는 공통 목표 하나를 받아 좌우 출력을 따로 보정한다. Nav2가 요청하는 방향 보정을 살리려면 양쪽 목표 속도를 독립적으로 다룰 수 있어야 한다.
-- 159회차 당시 화면은 [공통 설정](../../../03_Firmware/shared/ground_pi.def)을 사용한다. 공중 좌회전 출발 보정 GLL5와 지면 직진은 별도 시험이다. [ESP32](../../../03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L202)의 `preview_command_locked`는 일반 주행 요청에 `PREVIEW_ONLY`를 반환한다. [STM32](../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c)의 `preview_intercept`도 시험 절차 밖의 일반 주행을 차단한다. 위 PC 수신기는 일반 명령 처리 모듈을 분리해 실행한다. 실시간 ROS 명령을 실제 보드로 전송하는 경로는 여전히 닫혀 있다.
+- 159회차 당시 화면은 [공통 설정](../../../03_Firmware/shared/ground_pi.def)을 사용한다. 공중 좌회전 출발 보정 GLL5와 지면 직진은 별도 시험이다. [ESP32](../../../03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L222)의 `preview_command_locked`는 일반 주행 요청에 `PREVIEW_ONLY`를 반환한다. [STM32](../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c)의 `preview_intercept`도 시험 절차 밖의 일반 주행을 차단한다. 위 PC 수신기는 일반 명령 처리 모듈을 분리해 실행한다. 실시간 ROS 명령을 실제 보드로 전송하는 경로는 여전히 닫혀 있다.
 
 ## 진행 순서
 

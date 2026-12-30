@@ -2217,6 +2217,7 @@ static void k1_clear(void)
     s_stm_k1 = (stm_k1_t){0};
 #if TMR_TRACK183_ENABLED
     history183_line_locked("X,rx");
+    drive_abort_locked(0, "k1_lost");
 #endif
 #if TMR_DRIVE_LINK_ENABLED
     preview_revoke_locked("k1_lost");
@@ -2237,8 +2238,12 @@ static void stm_accept_k1(const char *line)
 #if TMR_DRIVE_LINK_ENABLED
     if (!next.valid || strcmp(next.state, "BOTH_HIGH") ||
         !air48_voltage(next.j7_uv, next.j8_uv) || !s_stm_k1.state ||
-        next.seq - s_stm_k1.seq != 1U || next.ms - s_stm_k1.ms != 100U)
+        next.seq - s_stm_k1.seq != 1U || next.ms - s_stm_k1.ms != 100U) {
         preview_revoke_locked("k1_changed");
+#if TMR_TRACK183_ENABLED
+        drive_abort_locked(0, "k1_changed");
+#endif
+    }
 #endif
     /* A sampling failure may reuse the last sequence. Never retain its volts.
      * For data, suppress a gap for one sample and reject replayed samples.
@@ -2407,6 +2412,9 @@ static void update_trial_trace_locked(dp_phase_t before, const stm_telemetry_t *
 }
 
 #include "bench/link44.inc"
+#if TMR_TRACK183_ENABLED
+#include "bench/drive_begin_tx.inc"
+#endif
 
 static void preview_tel_locked(const stm_telemetry_t *tel)
 {
@@ -2445,9 +2453,15 @@ static void preview_reply(const char *line)
  * without selecting, arming, or claiming that STM has acknowledged it. */
 static void preview_stop_only(void)
 {
-    uint32_t seq;
+    uint32_t seq = 0;
     dp.failure = "manual_stop";
-    if (!wifi_uart_allocate_seq(&seq)) {
+#if TMR_TRACK183_ENABLED
+    if (s_dv1.owner.phase == DRIVE_CLOSING) {
+        seq = s_dv1.begin.base + LINK44_SPAN - 1U;
+        dp.failure = s_dv1.failure;
+    }
+#endif
+    if (!seq && !wifi_uart_allocate_seq(&seq)) {
         dp.phase = DP_UNCONFIRMED;
         return;
     }
@@ -2489,6 +2503,9 @@ static void preview_step(void)
         preview_owner.invalid_through=old;
         pv_publish_locked();
     }
+#if TMR_TRACK183_ENABLED
+    drive_begin_step_locked();
+#endif
     if (preview_owner.dry44) {
         link44_step_locked();
         xSemaphoreGive(s_stm_lock);

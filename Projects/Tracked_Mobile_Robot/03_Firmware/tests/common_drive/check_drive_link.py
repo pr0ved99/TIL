@@ -34,7 +34,7 @@ def main():
         for flag in (1, 0):
             cmd = ["cc", "-std=c11", "-O1", "-Wall", "-Werror", "-Wno-unused-function",
                    "-fsanitize=address,undefined", "-fno-sanitize-recover=all", "-no-pie",
-                   "-I", esp, "-I", esp.parent.parent / "shared",
+                   "-I", esp, "-I", esp.parent.parent / "shared", "-I", HERE,
                    f"-DTMR_TRACK183_ENABLED={flag}", probe,
                    *sorted(esp.glob("wifi_control_*.c")), "-o", exe]
             subprocess.run(cmd, check=True, timeout=30)

@@ -1,10 +1,10 @@
 # Current Session Context
 
-## 12/30 · 3-2 ESP32 시작 요청 준비
+## 12/30 · 3-2 ESP32 BEGIN 송신
 
-[3-1 제어권](../../03_Firmware/tests/common_drive/owner.md) `38490894`을 이용해 [3-2 시작 검사와 BEGIN 생성](../../03_Firmware/tests/common_drive/drive_link.md)을 ESP32 소스에 반영했다. [한 줄씩 해설](../../03_Firmware/tests/common_drive/drive_link_walkthrough.md)은 두 파일의 실제 행 번호를 따른다. 기존 시험과 DV1 사이의 중복 시작 거부, 실패 시 예약 보존, 첫 회신 대조를 PC에서 확인했다. 기존 TRK183 검사 157건도 통과했다.
+[3-1 제어권](../../03_Firmware/tests/common_drive/owner.md) `38490894`과 [3-2 BEGIN 준비](../../03_Firmware/tests/common_drive/drive_link.md) `70aa1dad`에 이어 [UART 송신](../../03_Firmware/tests/common_drive/drive_begin_tx.md)을 기존 태스크에 연결했다. [한 줄씩 해설](../../03_Firmware/tests/common_drive/drive_begin_tx_walkthrough.md)에서 대기, 번호·회차 사용, 취소와 독립 DISARM을 확인할 수 있다. 모의 UART 19가지와 기존 TRK183 검사 157건이 통과했다.
 
-다음은 ESP32에서 출처를 검증하고 전송 번호와 유효한 STM32 회차를 확보해 BEGIN을 보내는 부분이다. 새 준비 함수는 아직 PC 검사에서만 호출한다. 실제 송수신과 정지 표본 연결, 보드 빌드·설치·실측은 남아 있다. 리팩터링은 보류했다.
+**다음은 첫 FEEDBACK 수신이다.** 기한 안에 도착한 같은 세션의 첫 A만 `drive_receive_feedback()`과 `drive_owner_sync()`로 연결한다. 출력 차단과 정지 확인은 별개다. 현재 실제 펌웨어에서 DV1 지원을 증명하는 입력과 요청 생산자는 연결하지 않았다. PC에서만 상대 지원과 출처 승인을 주입한다. 보드 빌드·설치·실측은 진행하지 않았다. 리팩터링은 보류했다.
 
 ## 12/30 오후 · DV1 2단계 PC 검사 완료
 

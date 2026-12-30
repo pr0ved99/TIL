@@ -1,4 +1,7 @@
 #include "drive_begin_rx.h"
+#if TMR_TRACK183_ENABLED
+#include "drive_begin_tx_host.inc"
+#endif
 
 int main(void)
 {
@@ -31,47 +34,49 @@ int main(void)
         .config = {.mode = DRIVE_MODE_PI, .boost_ms = 250, .left = axis, .right = axis}
     };
     char line[LINK44_SIZE];
-#define BEGIN(ready) drive_prepare_begin_locked(line, sizeof line, b, DRIVE_OWNER_ROS2, 8, ready)
+#define BEGIN(deadline) drive_prepare_begin_locked(line, sizeof line, b, DRIVE_OWNER_ROS2, 8, deadline)
 
     /* Failed preparation must not claim an ID or clear previous feedback. */
     s_dv1.history.ack_seq = 9;
     s_dv1.begin.base = 42;
-    assert(!BEGIN(false));
+    assert(!BEGIN(1050));
+    s_dv1.peer_boot = 22;
+    assert(!BEGIN(mock_now_ms));
     pair41.restart = true;
-    assert(!BEGIN(true));
+    assert(!BEGIN(1050));
     pair41.restart = false;
     pair41.received = mock_now_ms - SENSOR41_WAIT;
-    assert(!BEGIN(true));
+    assert(!BEGIN(1050));
     pair41.received = 999;
     s_stm_telemetry.right_cps = 1;
-    assert(!BEGIN(true));
+    assert(!BEGIN(1050));
     s_stm_telemetry.right_cps = 0;
     s_stm_k1.j8_uv = 0;
-    assert(!BEGIN(true));
+    assert(!BEGIN(1050));
     s_stm_k1.j8_uv = 12000000;
     b.config.boost_ms = 0;
-    assert(!BEGIN(true));
+    assert(!BEGIN(1050));
     b.config.boost_ms = 250;
-    assert(!drive_prepare_begin_locked(line, 10, b, DRIVE_OWNER_ROS2, 8, true));
+    assert(!drive_prepare_begin_locked(line, 10, b, DRIVE_OWNER_ROS2, 8, 1050));
     assert(!line[0] && s_dv1.owner.phase == DRIVE_IDLE);
     assert(s_dv1.owner.slot.next_control_id == 1 && !s_dv1.owner.slot.ws_session_id);
     assert(s_dv1.history.ack_seq == 9 && s_dv1.begin.base == 42);
 
     /* A released legacy session still occupies the slot until cleanup. */
     assert(preview_queue_locked(&ws, s_boot_id, 7, 1, (dp_plan_t){0}, true));
-    assert(!BEGIN(true));
+    assert(!BEGIN(1050));
     preview_revoke_locked("released");
-    assert(preview_owner.used && !preview_owner.live && !BEGIN(true));
+    assert(preview_owner.used && !preview_owner.live && !BEGIN(1050));
     memset(&preview_owner, 0, sizeof preview_owner);  /* Simulated cleanup. */
 
-    int n = BEGIN(true);
+    int n = BEGIN(1050);
     drive_rx_begin_t rx;
     assert(n == 121 && drive_decode_begin(line, n, &rx) && rx.begin.offer == 8);
     assert(rx.begin.session.session_id == 1 && rx.begin.session.owner == DRIVE_OWNER_ROS2);
     assert(rx.begin.session.esp_boot == s_boot_id && rx.begin.session.stm_boot == 22);
     assert(!s_dv1.history.ack_seq && s_dv1.history.pending.tx == 100);
     assert(s_dv1.history.pending.crc == rx.crc && s_dv1.owner.phase == DRIVE_OPENING);
-    assert(!BEGIN(true));
+    assert(!BEGIN(1050));
     assert(!preview_queue_locked(&ws, s_boot_id, 7, 2, (dp_plan_t){0}, true));
 
     /* The fixture supplies the first reply. No UART traffic is generated. */
@@ -100,5 +105,9 @@ int main(void)
     assert(preview_queue_locked(&ws, s_boot_id, 7, 1, (dp_plan_t){0}, true));
 #endif
     assert(!mock_write_count);
+#if TMR_TRACK183_ENABLED
+    s_dv1.peer_boot = 0;
+    check_begin_tx(b, &ws);
+#endif
     return 0;
 }

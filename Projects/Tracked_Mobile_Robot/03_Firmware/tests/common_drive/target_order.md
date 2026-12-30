@@ -18,7 +18,7 @@
 
 ## 기존 코드와 변경 이유
 
-[ESP32 `pv_admit_locked()` 253~257행](../../esp32_wifi_link/main/bench/bench_owner.inc#L253-L257)의 기존 요청 검사다. 읽기용으로 남겨 둔다.
+[ESP32 `pv_admit_locked()` 276~280행](../../esp32_wifi_link/main/bench/bench_owner.inc#L276-L280)의 기존 요청 검사다. 읽기용으로 남겨 둔다.
 
 ```c
 static bool pv_admit_locked(wifi_ws_session_t *session, const pv_message_t *msg)

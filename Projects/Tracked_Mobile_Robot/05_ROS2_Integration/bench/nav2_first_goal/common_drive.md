@@ -1,6 +1,6 @@
 # 범용 주행 인터페이스 완성 계획
 
-**12/30 현재**　1·2단계 PC 검사를 마쳤다. [DV1 저장본 검사](../../../03_Firmware/tests/common_drive/stage2_check.md)에서 두 출처의 좌우 목표 337쌍과 취소·만료 처리를 대조했다. 3단계에서 ESP32의 제어권과 BEGIN 준비를 PC로 확인했다. 다음은 전송 번호와 STM32 회차를 확보해 ESP32의 UART 송수신에 연결하는 작업이다. 4단계는 같은 설치판으로 실물 검증을 진행한다.
+**12/30 현재**　1·2단계 PC 검사를 마쳤다. [DV1 저장본 검사](../../../03_Firmware/tests/common_drive/stage2_check.md)에서 두 출처의 좌우 목표 337쌍과 취소·만료 처리를 대조했다. 3단계에서 ESP32의 제어권과 BEGIN 준비를 PC로 확인했다. [ESP32의 BEGIN 송신](../../../03_Firmware/tests/common_drive/drive_begin_tx.md)을 모의 UART에서 확인했다. 다음은 첫 FEEDBACK 수신과 제어권 대조다. 4단계는 같은 설치판으로 실물 검증을 진행한다.
 
 2026-12-29 · **목표는 같은 설치판에서 브라우저 주행을 끝낸 뒤 ROS 2로 제어권을 넘겨도 같은 좌우 목표가 같은 STM32 제어 함수에 들어가는 것이다.** 조작 주체를 바꿀 때 다시 빌드하지 않는다. 두 주체가 동시에 구동할 수는 없다.
 
@@ -26,7 +26,7 @@ ROS 2 → PC에서 차체 속도를 좌우 CPS로 변환 ─┘                 
 
 ## 3단계 연결 순서
 
-[3-1 ESP32 제어권 저장본 확인](../../../03_Firmware/tests/common_drive/owner.md) · [3-1 한 줄씩 해설](../../../03_Firmware/tests/common_drive/owner_walkthrough.md) · [3-2 시작 요청 저장본](../../../03_Firmware/tests/common_drive/drive_link.md) · [3-2 한 줄씩 해설](../../../03_Firmware/tests/common_drive/drive_link_walkthrough.md)
+[3-1 ESP32 제어권 저장본 확인](../../../03_Firmware/tests/common_drive/owner.md) · [3-1 한 줄씩 해설](../../../03_Firmware/tests/common_drive/owner_walkthrough.md) · [3-2 시작 요청 저장본](../../../03_Firmware/tests/common_drive/drive_link.md) · [3-2 준비 해설](../../../03_Firmware/tests/common_drive/drive_link_walkthrough.md) · [송신 변경](../../../03_Firmware/tests/common_drive/drive_begin_tx.md) · [송신 해설](../../../03_Firmware/tests/common_drive/drive_begin_tx_walkthrough.md)
 
 **3-1**에서는 한 주체의 예약부터 종료 확인까지를 ESP32의 새 헤더에서 처리한다. **3-2**에서 기존 브라우저 시험과 서로 겹치지 않도록 시작 조건을 연결하고 DV1 송신과 회신 기록을 처리한다. **3-3**은 STM32 수신과 기존 PI 입력, **3-4**는 적용·종료 보고, **3-5**는 브라우저의 PI 경로 전환, **3-6**은 두 보드 코드의 PC 대조다. 각 주제는 저장본을 확인하고 동작을 함께 검토한 뒤 다음으로 넘어간다.
 
@@ -45,7 +45,7 @@ ROS 2 → PC에서 차체 속도를 좌우 CPS로 변환 ─┘                 
 
 ### 목표값과 화면 버튼 간격
 
-[브라우저 `encode()`](../../../03_Firmware/esp32_wifi_link/main/ui/track183.inc#L153-L161)는 속도를 10으로 나눠 축마다 세 자리로 보낸다. [공통 `trk_decode()`](../../../03_Firmware/shared/track183.h#L101-L120)는 V·W 형식의 속도를 10배로 복원한다. [`trk_change_ok()`](../../../03_Firmware/shared/track183.h#L150-L161)는 별도로 주행 중 변경 폭을 검사하며 [ESP32](../../../03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L270-L274)와 [STM32](../../../03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L18-L35) 양쪽에서 호출한다.
+[브라우저 `encode()`](../../../03_Firmware/esp32_wifi_link/main/ui/track183.inc#L153-L161)는 속도를 10으로 나눠 축마다 세 자리로 보낸다. [공통 `trk_decode()`](../../../03_Firmware/shared/track183.h#L101-L120)는 V·W 형식의 속도를 10배로 복원한다. [`trk_change_ok()`](../../../03_Firmware/shared/track183.h#L150-L161)는 별도로 주행 중 변경 폭을 검사하며 [ESP32](../../../03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L293-L297)와 [STM32](../../../03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L18-L35) 양쪽에서 호출한다.
 
 [103회차 기준값](../../../assets/logs/sensor_design/2026-12-18_sensor_link_103/targets.csv)의 `arrive`·`cancel`·`cancel100`에서 양의 정수 목표를 각각 가장 가까운 10 CPS로 반올림해 봤다. 337쌍 중 307쌍에서 한쪽 이상이 바뀌고, 11쌍에서 서로 다른 좌우 목표가 같아졌다. 예를 들어 500·497은 500·500이 된다. 이는 표현 단위의 영향이며 기존 14건의 변경 폭 거부와는 별개다.
 
@@ -61,7 +61,7 @@ ROS 2 → PC에서 차체 속도를 좌우 CPS로 변환 ─┘                 
 
 ### 세션과 순번 검토 예시
 
-[현재 브라우저 요청 검사](../../../03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L253-L262)는 주행 연결에서 해제 요청을 제외하고 다음 요청 번호가 직전 번호보다 정확히 1 커야 한다. [보드 간 UART](../../../03_Firmware/shared/link44.h#L37-L51)는 두 보드의 기동 번호와 세션 등을 대조하고 별도 전송 번호 `base + index`를 사용한다. [PC 모형](drive_session.py#L40-L70)은 목표 순번이 이전보다 크고 세션·시각·범위 검사를 통과하면 좌우 절대 목표를 함께 교체한다.
+[현재 브라우저 요청 검사](../../../03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L276-L285)는 주행 연결에서 해제 요청을 제외하고 다음 요청 번호가 직전 번호보다 정확히 1 커야 한다. [보드 간 UART](../../../03_Firmware/shared/link44.h#L37-L51)는 두 보드의 기동 번호와 세션 등을 대조하고 별도 전송 번호 `base + index`를 사용한다. [PC 모형](drive_session.py#L40-L70)은 목표 순번이 이전보다 크고 세션·시각·범위 검사를 통과하면 좌우 절대 목표를 함께 교체한다.
 
 | PC 모형에서 받은 순서 | 결과 | 남은 목표 CPS |
 |---|---|---|
