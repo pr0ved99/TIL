@@ -366,7 +366,7 @@ static struct {
 } dry44;
 static void link44_poll(uint32_t now);
 #if TMR_TRACK183_ENABLED
-static bool dv_feedback_pending(void);
+static bool dv_feedback_ready(void);
 static uint16_t dv_prepare_feedback(char *out, size_t size);
 static void dv_finish_feedback(bool started, uint32_t tx_ms);
 #endif
@@ -593,7 +593,7 @@ static void uart_tx_poll(void){
 #if TMR_K1_RUNTIME_ENABLED && TMR_SENSOR_LINK_BENCH_ENABLED
 #if TMR_TRACK183_ENABLED
     /* Only serialize a DV1 report when USART1 can actually start it. */
-    else if (dv_feedback_pending() && !s_line_len && !ring_buffer_available(&s_rx_rb)) {
+    else if (dv_feedback_ready()) {
         length = dv_prepare_feedback((char *)s_tx_frame, sizeof s_tx_frame);
         if (!length) return;
         dv_selected = true;
@@ -2312,6 +2312,20 @@ static void handle_estop_reset(uint32_t command_seq)
 #if TMR_K1_RUNTIME_ENABLED && TMR_SENSOR_LINK_BENCH_ENABLED
 #if TMR_DRIVE_LINK_ENABLED
 #include "air48.inc"
+
+#if TMR_TRACK183_ENABLED
+static bool dv_feedback_ready(void)
+{
+    if (!dv_feedback_pending()) return false;
+
+    /* Once output is off, a partial SET cannot change the terminal report.
+     * Send it before the DISARMED TEL. A zero target alone is not terminal. */
+    if (dv.ending && dv.reply.report.state == DRIVE_REPLY_OUTPUT_OFF &&
+        dv.reply.report.end_reason != DRIVE_END_NONE) return true;
+
+    return !s_line_len && !ring_buffer_available(&s_rx_rb);
+}
+#endif
 #else
 /* Link diagnostics run only with S0 physically locked and the two rails low. */
 static bool link44_still(uint32_t now)

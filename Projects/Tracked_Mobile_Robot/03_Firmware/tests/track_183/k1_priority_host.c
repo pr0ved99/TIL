@@ -98,6 +98,40 @@ static void boundary(void)
     assert(pick() == 'K');
 }
 
+/* Exercise the real TX selector with an incomplete line or unread IRQ data.
+ * A zero target also reports OUTPUT_OFF, but does not end the session. */
+static void dv1_off_first(bool unread, bool terminal, char kind)
+{
+    reset(2900);
+    dry44.active = !terminal;
+    dv.active = !terminal;
+    dv.ending = terminal;
+    dv.begin.session = (drive_session_id_t){DRIVE_OWNER_ROS2, 11, 22, 1};
+    dv.begin.base = 100;
+    dv.reply = (drive_feedback_frame_t){
+        .report = {dv.begin.session, 2, 2, DRIVE_REPLY_OUTPUT_OFF,
+                   terminal ? DRIVE_END_TIME_LIMIT : DRIVE_END_NONE},
+        .request_tx = 102, .request_crc = 0xE249, .kind = kind
+    };
+    if (unread) assert(ring_buffer_push(&s_rx_rb, 'S'));
+    else s_line[s_line_len++] = 'S';
+    uart_tx_enqueue((const uint8_t *)"TEL\n", 4, true);
+    uart_tx_enqueue((const uint8_t *)"STOP\n", 5, false);
+    assert(pick() == 'S'); /* Existing response queue keeps priority. */
+    assert(!pick() && dv_feedback_pending());
+    finish(1);
+    assert(pick() == (terminal ? 'F' : 'T'));
+    assert(dv_feedback_pending() == !terminal);
+    assert(s_line_len == !unread && ring_buffer_available(&s_rx_rb) == unread);
+    finish(10);
+    ring_buffer_discard_all(&s_rx_rb);
+    s_line_len = 0;
+    assert(pick() == (terminal ? 'T' : 'F'));
+    assert(!dv_feedback_pending());
+    finish(10);
+    assert(!pick());
+}
+
 static void control_first(void)
 {
     reset(54679);
@@ -213,6 +247,8 @@ int main(void)
     running = 1;
     boundary();
     control_first();
+    for (unsigned i = 0; i < 8; ++i)
+        dv1_off_first(i & 1U, i & 2U, i & 4U ? 'A' : 'E');
     phase_sweep();
     for (unsigned t = 44; t <= 45; ++t)
         for (unsigned at = t + 1; at <= t + 24; ++at) {
