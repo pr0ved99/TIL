@@ -97,3 +97,5 @@ ESP32가 직전 접수 회신을 받은 뒤 다음 목표를 보낼 때까지 �
 **회신 대조 저장본 확인**　[drive_match_feedback()](../../../03_Firmware/shared/drive_feedback_match.h#L20-L62)이 직접 회신 `A`를 대기 요청과, 후속 알림 `E`를 이전에 채택한 회신과 대조한다. [PC 모형](../../../03_Firmware/tests/common_drive/check_feedback_match.py)에서 1,228건을 재생하고 별도 44건 중 잘못된 회신 29건을 무시했다. 대기 요청·직접 회신 시각을 바꾸는 처리는 호출부가 맡는다.
 
 **회신 기록 저장본 확인**　[drive_receive_feedback()](../../../03_Firmware/shared/drive_feedback_history.h#L18-L38)이 한 줄을 복원해 대조한 뒤 채택한 회신만 기록한다. [PC 검사](../../../03_Firmware/tests/common_drive/check_feedback_history.py)에서 1,228건 재생·별도 44건·취소 예시 9건을 확인했다. 모의 정지 알림 6번 수신 뒤에도 직접 회신 번호와 시각은 5번·1,000 ms였다.
+
+**다음 SET 생성 저장본 확인**　[drive_format_next_set()](../../../03_Firmware/shared/drive_next_set.h#L9-L38)은 마지막 직접 회신 A의 번호와 수신 시각을 기준으로 다음 SET을 만든다. 최신 보고의 접수 순번으로 중복 목표를 걸러 내고, 새 목표의 남은 시간에서 송신 전 대기 시간의 상한을 뺀다. 회신 대기 중이거나 세션이 다르거나 기한이 소진되면 보내지 않는다. 호출부는 세션이 살아 있는지 먼저 확인해야 한다. [PC 통합 검사](../../../03_Firmware/tests/common_drive/stage2_check.md)에서 브라우저·ROS 2 각각 두 가지 지연 조건으로 337쌍을 재생했다. SET 1,348건의 원문과 STM32 쪽 잔여 시간이 일치했고 만료 경계 네 가지도 통과했다.
