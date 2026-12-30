@@ -39,6 +39,10 @@ def host(source):
                  'wifi_control_results_locked','wifi_control_step','wifi_control_handle_response',
                  'wifi_ws_send_notice','ws_receive','ws_command_results',
                  'wifi_command_finish','wifi_command_pending_valid','wifi_command_step','wifi_command_handle_response']
+    # DV1 shares the receiver between the browser and ROS 2. Older saved
+    # candidates still define only ws_receive().
+    if re.search(r'\bws_receive_from\s*\(', clean):
+        functions.insert(functions.index('ws_receive'), 'ws_receive_from')
     fixture = (HERE/'wifi_w5_host_fixture.c').read_text(encoding='utf-8')
     fixture = fixture.replace('/* PRODUCTION_TYPES */','\n'.join(definitions))
     globals_start = clean.index('static uint32_t s_wifi_ws_next_session_id;')
