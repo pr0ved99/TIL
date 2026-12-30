@@ -28,15 +28,20 @@ class Drive:
         if not plan.startswith("WGI") or "X" in config["directions"]:
             raise ValueError("expected a TRK183 W plan for two ground PI axes")
         self.plan = plan
+        self._timed = config["seconds"] > 0
         self.ws = self.boot = self.stm = self.q = 0
         self.identity = None
         self.last_stamp = 0
         self.finished = self.closing = False
         self.last_ack = 0
+        self.rejected_set = None
+        self._last_op = None
+        self._at_limit = False
         self._wait_until = None
 
     def frame(self, op, tail):
         self.q += 1
+        self._last_op = op
         return f"BV,{op},b={self.boot},s={self.ws},q={self.q},{tail}"
 
     def release(self):
@@ -51,7 +56,18 @@ class Drive:
         if self.q and (x["boot"],x["session"]) != (self.boot,self.ws):
             raise ValueError("ESP or socket changed")
         if x["kind"] == "pv_ack":
-            if not x["accepted"] or x["q"] != self.last_ack+1 or x["q"] > self.q:
+            if (self.rejected_set is not None or type(x["q"]) is not int
+                    or x["q"] != self.last_ack+1 or x["q"] > self.q):
+                raise ValueError("rejected or unordered acknowledgement")
+            if x["accepted"] is not True:
+                # A final SET can cross the board's time limit. Only keep
+                # listening after a matched output-off report. Never retry
+                # the SET, advance last_ack or treat rejection as a stop.
+                if (x["accepted"] is False and self._at_limit
+                        and self._last_op == "DV1_SET" and x["q"] == self.q
+                        and x.get("finished_sel") == 0 and x.get("aborted_sel") == 0):
+                    self.rejected_set = x["q"]
+                    return None
                 raise ValueError("rejected or unordered acknowledgement")
             self.last_ack = x["q"]
             self._wait_until = None
@@ -91,6 +107,12 @@ class Drive:
         if self.identity and self.identity != identity:
             raise ValueError("session changed")
         self.identity = identity
+        self._at_limit = (self._timed and x["phase"] == "LINK_STOP"
+                          and x.get("reason") == "TIME_LIMIT" and x.get("k44") == 0
+                          and x.get("state") in ("OUTPUT_OFF", "STOPPED"))
+        if self.rejected_set is not None and not self._at_limit:
+            if x["phase"] != "LINK_OK" or x.get("reason") != "TIME_LIMIT":
+                raise ValueError("end changed after rejected SET")
         if x["phase"] in ("LINK_OK","LINK_ABORTED"):
             if (x["state"] != "STOPPED" or x["reason"] == "NONE" or
                     (x["still"][1]-x["still"][0]) % 2**32 != 100 or

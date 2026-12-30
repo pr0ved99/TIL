@@ -1,8 +1,11 @@
 """DV1 time limit during an incoming SET. Host UART and encoders only."""
+import json
+
 import pytest
 
-from test_drive_runtime import exercise
-from test_track183 import boards, bridge, driver, gate, profile  # noqa: F401
+from test_drive_runtime import Drive, exercise
+from test_track183 import boards, bridge, driver, gate, old, profile  # noqa: F401
+from ros2_turn import PLAN, TURN, ZERO
 
 
 class SplitSet:
@@ -57,3 +60,53 @@ def test_terminal_feedback_before_disarmed_tel(boards, owner, prefix):
     assert (states[-1]["phase"], states[-1]["reason"]) == ("LINK_OK", "TIME_LIMIT")
     assert states[-1]["still"][1] - states[-1]["still"][0] == 100
     assert stm.status[2:4] == ["0", "0"]
+
+
+def test_ros_set_rejected_after_time_limit(boards):
+    """Turn 04 ordering, including the ESP WebSocket rejection and next snapshots."""
+    stm, esp = boards
+    esp(869, "^")
+    pc = Drive(PLAN)
+    pending, replies, delayed = [], [], None
+    for t in range(320, 4100, 5):
+        now = t + 550
+        outgoing = []
+        if t == 320 or t % 50 == 0:
+            view = old.snapshot(esp, now, 2)
+            ns = t * 1_000_000
+            cmd = pc.update(view, (ns, ZERO if not pc.q else TURN), ns)
+            if cmd:
+                assert delayed is None
+                if t == 2900:
+                    # Keep the last command in flight across STM32 output-off.
+                    assert cmd.startswith("BV,DV1_SET,")
+                    delayed = cmd
+                else:
+                    ack, = esp(now, "~2" + cmd)
+                    assert pc.update(json.loads(ack), None, ns) is None
+            if delayed and pc.closing and pc.rejected_set is None:
+                assert (view["phase"], view["state"]) == ("LINK_STOP", "OUTPUT_OFF")
+                ack, = esp(now, "~2" + delayed)
+                assert json.loads(ack)["accepted"] is False
+                assert pc.update(json.loads(ack), None, ns) is None
+                assert pc.rejected_set == pc.last_ack + 1 == pc.q and not pc.finished
+            if pc.finished:
+                assert pc.rejected_set and pc.release() is None
+                assert (view["phase"], view["state"], view["reason"]) == (
+                    "LINK_OK", "STOPPED", "TIME_LIMIT")
+                assert view["still"][1] - view["still"][0] == 100
+                return
+        for line in replies:
+            outgoing += esp(now, line)
+        outgoing += esp(now)
+        if pc.closing:
+            assert not any(line.startswith(("BEGIN,", "SET,", "END,")) for line in outgoing)
+        left, right = map(int, stm.status[2:4])
+        step = (int(left > 0), 2 * int(right < 0))
+        replies = stm(t, ("#" if t % 100 == 0 else ".") + "%d,%d" % step)
+        for line in pending:
+            replies += stm(t, line)
+        pending = outgoing
+        if t >= 2900:
+            assert stm.status[2:4] == ["0", "0"]
+    pytest.fail(str(view))

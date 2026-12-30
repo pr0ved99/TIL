@@ -46,7 +46,9 @@ int main(int argc, char **argv)
             /* Exercise the real WebSocket handler, including parse failures. */
             httpd_req_t req = {0};
             ++op;
-            assert(pv_receive(&req, s_sessions[0], (const uint8_t *)op,
+            unsigned slot = *op == '2' && sessions[1].ros ? 1U : 0U;
+            op += slot;
+            assert(pv_receive(&req, s_sessions[slot], (const uint8_t *)op,
                               strcspn(op, "\n")) == ESP_OK);
             puts(mock_ws_output);
         } else if (*op == '@') {

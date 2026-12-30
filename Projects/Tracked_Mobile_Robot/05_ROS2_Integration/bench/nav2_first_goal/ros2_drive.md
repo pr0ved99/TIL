@@ -55,7 +55,25 @@ ROS 2 Jazzy 환경에서는 `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`, `ROS_STAT
 
 **[실물 3차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_03/README.md)**　추가 WAIT 없이 시작 승인을 받았다. 첫 ARMED 표식은 유효했다. ESP32가 SET 37건을 받아 송신했고 STM32의 최종 접수·적용 순번은 36·35였다. 사용자가 우회전과 양쪽 정지를 확인했다. STM32가 2초에 출력을 껐지만 ESP32는 DISARMED를 OUTPUT_OFF보다 먼저 받아 `LINK_UNCONFIRMED · link_inputs`로 처리했다. PC는 이 상태를 수신한 뒤 RELEASE를 보냈다. 독립 기록기의 STOPPED와 PC 정상 반납을 구분한다.
 
-**[3차 이후 STM32 수정](../../../03_Firmware/tests/common_drive/drive_off_order.md)**　브라우저와 ROS 2 모의 주행에서 마지막 SET을 분할했을 때에도 OUTPUT_OFF를 먼저 받았다. [STM32 빌드·Run 후 통신 확인](../../../assets/logs/sensor_design/2026-12-31_common_drive/off_order_idle/README.md)에서는 정지 상태만 관찰했다. 다음 실물 주행에서 같은 기동의 종료 회신 순서와 LINK_OK를 확인한다.
+**[3차 이후 STM32 수정](../../../03_Firmware/tests/common_drive/drive_off_order.md)**　브라우저와 ROS 2 모의 주행에서 마지막 SET을 분할했을 때에도 OUTPUT_OFF를 먼저 받았다. [STM32 빌드·Run 후 통신 확인](../../../assets/logs/sensor_design/2026-12-31_common_drive/off_order_idle/README.md)에서는 정지 상태만 관찰했다.
+
+**[실물 4차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_04/README.md)**　두 보드에서 2초 출력과 종료 회신 우선 처리를 확인했다. ESP32가 OUTPUT_OFF를 첫 DISARMED보다 122 ms 먼저 받았다. PC는 정지 확인을 받기 전에 마지막 속도 요청의 거절로 종료했다. 무선 기록에 STOPPED와 정지 표본 두 건이 있다. PC에서 LINK_OK는 미확인이다.
+
+### 마지막 속도 요청과 시간 종료가 겹칠 때
+
+PC는 아직 주행 중이라는 화면 정보를 보고 마지막 속도를 보냈다. ESP32가 이 요청을 받았을 때는 이미 STM32가 출력을 끈 상태였다. 종료 회신과 늦은 요청의 거절은 모두 유효하다. PC는 두 정보를 따로 처리해야 한다.
+
+| [Drive.update](ros2_drive.py)에서 받은 순서 | 수정 전 | 수정 후 |
+|---|---|---|
+| 종료 전 LINK를 보고 SET q=40 송신 | 39번까지 승인됨 | 동일 |
+| 같은 세션에서 LINK_STOP·OUTPUT_OFF·TIME_LIMIT 수신 | 추가 송신을 멈춤 | 동일 |
+| q=40 거절 | 예외를 내고 정지 증거 수신을 끝냄 | 거절 번호 40을 따로 보존한다. 마지막 승인 번호는 39로 두고 수신만 계속한다. |
+| 이후 실물 원본 끝 | 반납 미확인 | 반납 미확인 |
+| 모의 장치에서 LINK_OK·STOPPED·TIME_LIMIT와 정지 표본 두 건 수신 | 거절에서 이미 종료 | 좌우 출력·속도 0과 표본 간격 100 ms를 확인한 뒤 완료한다. |
+
+- **적용 조건**　시간 제한을 설정한 주행에서 같은 두 기동 번호·소켓·제어 번호·소유자의 최신 LINK_STOP, 종료 원인 TIME_LIMIT, OUTPUT_OFF 또는 STOPPED, 새 티켓 0을 먼저 받아야 한다. 마지막 SET 한 건의 바로 다음 응답 순번만 허용한다. 다른 시험의 완료·중단 표시는 모두 0이어야 한다.
+- **그대로 실패하는 경우**　종료 보고 전의 거절, RUN·RELEASE 거절, 순번 이상이나 중복, 제어권 변경과 연결 단절은 계속 오류다. 마지막 SET을 재전송하지 않는다. 송신 주기와 세션 시간, 두 보드 펌웨어는 그대로다. 거절 뒤에도 정상 반납 증거가 없으면 성공으로 기록하지 않는다.
+- **검증**　[기록 재생과 실패 조건 검사](test_ros2_end.py)에서 4차 기록의 RUN과 SET 39건은 바이트 단위로 일치했다. 기존 PC `79e5f725`는 q=40 거절에서 예외가 발생했다. 수정판은 원본 끝에서 `closing=True`, `finished=False`였다. [두 보드 모의 검사](../../../03_Firmware/tests/track_183/test_drive_off_order.py)는 실제 ESP32 수신 함수로 마지막 SET을 거절하고 파이썬의 수정된 수신 처리로 LINK_OK까지 확인한다. 다음 실물 주행에서는 PC의 `turn.jsonl`까지 대조한다.
 
 ### RUN 응답 전에 도착하는 화면 정보
 
@@ -80,5 +98,5 @@ ESP32의 [주기 상태 전송](../../../03_Firmware/esp32_wifi_link/main/wifi_l
 - **입력**　누르고 있는 동안 전용 토픽의 첫 TwistStamped는 0이다. 이후 새 시각이 있는 z축 각속도 −0.39 rad/s만 전달한다. 현재 변환값은 좌 +500·우 −500 CPS다. 설정 전문과 전송 직전 목표를 다시 검사한다. 기동 15% 250 ms, 상한 18%, FF 15%, Kp 0.1, Ki 0.2, 기존 적분 한계, STM32 출력 제한 2초다.
 - **종료**　마우스를 놓거나 포인터가 버튼을 벗어나거나 창 포커스가 사라지면 새 목표를 중지하고 종료를 요청한다. PC 입력 유지 상한은 3.5초다. 한 번 시작하면 다시 활성화하지 않는다. 연결 단절 때는 RELEASE 도착을 보장할 수 없다. 실제 정지는 보드 회신과 엔코더·출력, 조작자의 관찰로 확인한다.
 - **기록**　통합 기록기의 `raw.bin`·`wire.jsonl`과 같은 폴더에 `turn.jsonl`이 생긴다. 누른 시점, 실제 ROS 표본, WebSocket 송수신과 종료 결과를 대조한다. `--operator`를 생략하면 ROS와 로봇에 연결하지 않는다.
-- **PC 검사**　[test_ros2_turn.py](test_ros2_turn.py), [test_ros2_zero.py](test_ros2_zero.py), [test_ros2_drive.py](test_ros2_drive.py) 96건 통과. 전용 로컬 DDS 도메인에서 `TMR_LOCAL_DDS_TEST=1`, 별도 Xvfb 화면에서 `TMR_TEST_XVFB=1`을 사용했다. 이 검사의 WebSocket 상대는 PC 모형이다.
+- **PC 검사**　[test_ros2_turn.py](test_ros2_turn.py), [test_ros2_zero.py](test_ros2_zero.py), [test_ros2_drive.py](test_ros2_drive.py), [test_ros2_end.py](test_ros2_end.py) 129건 통과. 전용 로컬 DDS 도메인에서 `TMR_LOCAL_DDS_TEST=1`, 별도 Xvfb 화면에서 `TMR_TEST_XVFB=1`을 사용했다. 이 검사의 WebSocket 상대는 PC 모형이다.
 - **두 보드 모의 검사**　[주행](../../../03_Firmware/tests/track_183/test_drive_runtime.py), [승인 직후 표본](../../../03_Firmware/tests/track_183/test_drive_arm_edge.py), [0 인계](../../../03_Firmware/tests/track_183/test_zero_handoff.py) 합계 67건 통과. 추가 WAIT 뒤 양쪽 반대 방향 출력 2초, TIME_LIMIT·STOPPED·LINK_OK를 확인했다. 추가 WAIT가 실물 3차에서는 반복되지 않아 이 순서의 복구는 모의 검사에서만 확인했다.
