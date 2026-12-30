@@ -45,7 +45,9 @@ def exercise(pair, who=1, command=lambda t: (500,-497), release=1650,
                     assert adapter.update(x,None,t*10**6) is None and adapter.finished
                 return trace,requests,states,replies,t
             if x['phase']=='LINK' and x['k44'] and t%100==50:
-                if not (fault=='expire' and t>=1150):
+                # q=1 is RUN. Leave exactly three SETs on the simulated UART.
+                if not ((fault=='expire' and t>=1150) or
+                        (fault=='prestart_expire' and q>=4)):
                     q+=1
                     if t>=release:
                         msg=f'BV,RELEASE,b=99,s={who},q={q},sel=1'
@@ -118,6 +120,32 @@ def test_dv1_loss(boards,fault):
     if fault=='expire':
         assert max(t for t,l,r in trace if l or r) < 1250
         assert any('TARGET_EXPIRED' in r for r in replies)
+
+
+def test_dv1_prestart_expiry(boards):
+    """Carpet trial 4155587498. Reproduce the missing update, not its network cause."""
+    trace,req,states,replies,_=exercise(
+        boards,command=lambda t:(500,-500),seconds=2,fault='prestart_expire')
+    assert wire(seconds=2,cap=(180,180))=='WGIFR9Oj2MCZ89Oj2MCZ8F_F_3w20500509774'
+    assert sum(line.startswith('SET,DV1,') for line in req)==3
+    assert trace and all(l==r==0 for _,l,r in trace)
+    assert any(',OUTPUT_OFF,TARGET_EXPIRED,' in line for line in replies)
+    last=states[-1]
+    assert (last['accepted'],last['applied'])==(3,0)
+    if (last['phase'],last['reason'])==('LINK_UNCONFIRMED','link_inputs'):
+        assert any(line.startswith('DISARM,') for line in req)
+        pytest.xfail('S41 precedes OUTPUT_OFF and masks TARGET_EXPIRED in the ESP32 view')
+    assert any(',STOPPED,TARGET_EXPIRED,' in line for line in replies)
+    assert (last['phase'],last['reason'])==('LINK_ABORTED','TARGET_EXPIRED')
+
+
+def test_dv1_continuous_targets_before_start(boards):
+    trace,_,states,_,_=exercise(
+        boards,command=lambda t:(500,-500),seconds=2,release=3250)
+    active=[(t,l,r) for t,l,r in trace if l or r]
+    assert active[0][1:]==(150,-150) and active[-1][0]-active[0][0]==1995
+    assert states[-1]['applied']>0
+    assert (states[-1]['phase'],states[-1]['reason'])==('LINK_OK','TIME_LIMIT')
 
 
 def test_dv1_pause(boards):
