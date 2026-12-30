@@ -12,7 +12,9 @@
 
 **[브라우저 → ROS 2 인계 시도](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff/README.md)**　USB 단독에서 두 경로의 잠금을 확인했다. 브라우저로 2초 우회전 후 양쪽 정지를 실측했고 사용자도 방향·정지·전원 종료를 확인했다. PC 클릭 시간이 약 2초만 남아 ROS 2 요청을 보내지 않았다. S0 잠금·양쪽 저전압·좌우 0을 기록했고 기록기 종료 뒤에도 USB 장치는 인식됐다.
 
-**다음**　[범용 주행 4단계](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 같은 기동의 브라우저 2초 정지 후 ROS 2 좌우 0 한 건의 접수·적용·반납을 확인한다. [PC 확인 도구](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md) `f7a2c66c`는 버튼이 뜬 뒤 5초를 따로 센다. PC 108건과 가상 화면 재생을 통과했다. 두 보드 변경은 없다. 실물에서 ROS 2 비영 속도는 요청 범위 밖이다.
+**[인계 2차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff_02/README.md)**　브라우저 PI 2초 설정에서 337 ms 만에 TARGET_EXPIRED로 종료했다. 14번 접수 시 남은 시간은 61~63 ms, 다음 SET 전송 기록 간격은 70 ms였다. STOPPED, 양쪽 저전압·좌우 0·USB 분리와 사용자 종료 보고를 확인했다. ROS 2로 송신하지 않았다. PC 대기가 먼저 끝난 문제는 `ed9e1c08`에서 USB 기록과 연동했다. PC 112건과 가상 화면 재생을 통과했다.
+
+**다음**　[범용 주행 4단계](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 STM32의 회신 생성과 송신 시작을 구분해 목표 유효시간 계산을 PC에서 검증한다. 15번의 STM32 수신 시각과 유실 여부는 미확정이다. 브라우저 정상 종료 후 같은 기동에서 ROS 2 좌우 0 한 건의 접수·적용·반납은 남았다. 실물 비영 속도는 요청 범위 밖이다.
 
 ## 12/31 · K1 수정 후 카펫 4차, PWM 적용 지연으로 중단
 

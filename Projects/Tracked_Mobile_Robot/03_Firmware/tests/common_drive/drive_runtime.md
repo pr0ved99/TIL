@@ -6,6 +6,8 @@
 
 **12월 31일 후속 변경**　[주행 중 PI 적용과 회신 대기 분리](drive_mailbox.md). 아래 소스 링크는 변경 후 위치로 맞췄다. STM32 Run 후 [카펫 우회전 5차](../../../assets/logs/sensor_design/2026-12-31_common_drive/browser_pi_05/README.md)에서 2초 시간 종료와 브라우저 정지 확인·제어권 반납을 확인했다. [브라우저에서 ROS 2로 인계 시도](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff/README.md)에서는 PC의 확인 버튼 유효시간이 먼저 끝났다. 버튼 수정과 PC 재생은 마쳤고 ROS 2의 실제 속도 0 접수·반납은 남아 있다.
 
+**[12월 31일 인계 2차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff_02/README.md)**　브라우저 PI 구동 337 ms 후 목표가 만료됐다. 접수·적용 14번과 STOPPED를 확인했다. ROS 2 명령은 전송하지 않았다. PC 대기 시간은 USB 기록과 연동했다. 다음은 회신 생성과 UART 송신 시작의 시간 차이가 목표 기한에 미치는 영향을 확인하는 일이다.
+
 ## 먼저 한 목표를 따라가기
 
 PC 시험에서 브라우저가 왼쪽 +500, 오른쪽 −500 CPS를 요청했다. 다른 세션에서는 ROS 2가 제자리 우회전을 뜻하는 각속도 −0.39 rad/s를 보냈다. PC가 이를 같은 두 목표로 변환했다. 두 시험에서 관측 시각과 엔코더 입력이 같을 때 좌우 PWM 기록은 매 시점 일치했다. 목표 500 CPS를 실제 차체가 유지한다는 뜻까지는 아니다.
