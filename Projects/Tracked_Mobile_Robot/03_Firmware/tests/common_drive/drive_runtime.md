@@ -2,6 +2,8 @@
 
 [변경 전후 코드 47곳](drive_runtime_changes.md) · [바뀐 펌웨어 한 줄씩 읽기](drive_runtime_walkthrough.md) · [ROS 2 입력과 PC 검사](../../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md) · [전체 계획](../../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)
 
+**[12월 31일 종료 회신 순서 수정](drive_off_order.md)**　ROS 2 단독 우회전 3차에서 정기 상태 보고가 종료 사유보다 먼저 도착해 정상 반납에 실패했다. STM32가 이미 확정한 종료 회신은 미완성 SET이 있어도 상태 보고보다 먼저 보내도록 수정했다. PC 검사 통과. 보드 설치와 실물 확인은 남았다.
+
 **12월 30일 기준으로 3단계 구현과 두 보드 빌드·설치를 마쳤다.** [설치 후 대기 상태](../../../assets/logs/sensor_design/2026-12-30_common_drive/install_idle/README.md)에서 두 WebSocket 경로의 잠금을 확인했다. 같은 설치판에서 주행과 제어권을 교차 확인하는 4단계는 진행 중이다. [카펫 PI 미기동 분석](../../../assets/logs/sensor_design/2026-12-30_common_drive/browser_pi_01/README.md)에서 STM32 접수 3·적용 0을 확인했다. [4단계에서 목표 갱신과 종료 회신을 수정](target_expiry.md)하고 두 보드 빌드와 PC 검사 469건을 마쳤다. [수정본 설치와 준비 잠금](../../../assets/logs/sensor_design/2026-12-30_common_drive/refresh_idle/README.md)을 확인했다. [카펫 PI 재시험](../../../assets/logs/sensor_design/2026-12-30_common_drive/browser_pi_02/README.md)에서 목표 4개를 접수하고 출력 전에 만료했다. 종료 사유 전달·정지 확인과 중단 후 제어권 반납은 확인했다. 이때까지는 정상 주행을 확인하지 못했다.
 
 **12월 31일 후속 변경**　[주행 중 PI 적용과 회신 대기 분리](drive_mailbox.md). 아래 소스 링크는 변경 후 위치로 맞췄다. STM32 Run 후 [카펫 우회전 5차](../../../assets/logs/sensor_design/2026-12-31_common_drive/browser_pi_05/README.md)에서 2초 시간 종료와 브라우저 정지 확인·제어권 반납을 확인했다. [브라우저에서 ROS 2로 인계 시도](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff/README.md)에서는 PC의 확인 버튼 유효시간이 먼저 끝났다. 첫 시도 뒤 버튼 수정과 PC 재생을 마쳤다.

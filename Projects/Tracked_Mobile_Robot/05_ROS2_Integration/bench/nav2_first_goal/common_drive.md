@@ -1,6 +1,6 @@
 # 범용 주행 인터페이스 완성 계획
 
-**[12월 31일 ROS 2 단독 우회전 3차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_03/README.md)**　첫 속도 접수·적용과 2초 우회전·정지를 확인했다. ESP32가 상태 보고를 종료 회신보다 10 ms 먼저 받아 제어권을 취소했다. STM32의 종료 회신을 먼저 보내는 후보를 PC에서 비교했다. 실물의 정상 반납은 아직 확인하지 못했다.
+**[12월 31일 ROS 2 단독 우회전 3차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_03/README.md)**　첫 속도 접수·적용과 2초 우회전·정지를 확인했다. ESP32가 상태 보고를 종료 회신보다 10 ms 먼저 받아 제어권을 취소했다. [STM32 종료 회신 우선 처리](../../../03_Firmware/tests/common_drive/drive_off_order.md)를 소스에 반영하고 PC에서 확인했다. 새 빌드·설치와 실물 정상 반납 확인은 남았다.
 
 **[12월 31일 ROS 2 단독 우회전 2차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_02/README.md)**　PC가 시작 응답 전에 받은 정지 상태 WAIT를 제어권 변경으로 처리했다. 첫 SET 전에 종료를 요청했고 좌우 PWM은 0이었다. [PC 수정과 검사](ros2_drive.md#run-응답-전에-도착하는-화면-정보)에서 같은 대기 상태와 실제 제어권 변경을 구분했다. 두 보드 재설치는 필요 없다. 이 회차에서는 첫 SET을 보내지 않았다.
 

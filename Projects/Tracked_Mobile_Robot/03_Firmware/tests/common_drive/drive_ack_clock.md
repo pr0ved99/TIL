@@ -2,6 +2,8 @@
 
 2026-12-31 · [실물 인계 2차 기록](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff_02/README.md) · [이전판 재생](replay_ack_clock_before.py) · [수정판 검사](../track_183/test_drive_ack_clock.py) · [목표 기한 판정](../../shared/drive_set_timing.h#L27-L46)
 
+**후속 변경**　아래 코드는 송신 시각을 수정한 당시의 기록이다. 현재 선언과 `uart_tx_poll`의 DV1 송신 조건은 [종료 회신 우선 처리](drive_off_order.md)에 있다.
+
 **STM32가 이전 회신을 보내기 위해 기다린 시간까지 다음 속도 명령의 전달 지연으로 계산하던 부분을 고쳤다.** 목표 하나의 최대 유효시간은 그대로 200 ms다. ESP32 펌웨어와 통신 형식은 유지했다. 두 STM32 파일에는 아래 코드가 이미 반영돼 있다.
 
 ## 337 ms 만에 멈춘 기록으로 본 차이

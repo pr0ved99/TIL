@@ -30,7 +30,9 @@
 
 **[ROS 2 단독 카펫 우회전 3차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_03/README.md)**　`4e767339`. 첫 ARMED 표식과 SET 접수·적용, 2초 우회전, 양쪽 정지와 STM32의 STOPPED·TIME_LIMIT를 확인했다. ESP32에서 DISARMED 보고가 OUTPUT_OFF보다 10 ms 먼저 도착해 `link_inputs`로 취소했다. 정상 반납은 실패했다. 이후 재기동의 MATCH는 별도 기록이다. 사용자는 전원 종료를 보고했다. PC 기록 종료 당시 양쪽 저전압·비상정지·좌우 0, USB 두 장치는 인식 중이었다.
 
-**다음**　[범용 주행 4단계](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 STM32가 출력 차단을 확정한 경우 종료 회신을 TEL보다 먼저 보내는 방안을 검토한다. PC 모의 비교 6건에서 마지막 SET 분할 수신 시 순서가 바뀌는 조건과 후보의 효과를 확인했다. 실물 수신 분할 여부는 모른다. 보드 소스와 설치판은 유지했다. 같은 기동의 정상 반납과 취소·연결 유실 후 재출발 방지 실측은 남았다. 실물 조작 1회는 끝났다.
+**[STM32 종료 회신 우선 처리](../../03_Firmware/tests/common_drive/drive_off_order.md)**　`62ba191f`. 주행 종료가 확정된 OUTPUT_OFF만 부분 수신 중에도 TEL보다 먼저 보낸다. 일시 정지용 0 목표와 기존 보호 기한은 유지했다. 이전판에서 순서가 뒤집힌 6건을 포함해 PC 검사 632건이 통과했다. ESP32 변경은 없다. 실물의 수신 분할 여부는 확정하지 못했다.
+
+**다음**　STM32만 사용자 Debug 빌드 후 새 ELF를 대조한다. 아직 새 설치와 구동은 하지 않았다. [범용 주행 4단계](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 같은 기동의 OUTPUT_OFF → DISARMED TEL → STOPPED 및 정지 표본 두 건과 정상 반납, 취소·연결 유실 후 재출발 방지 실측이 남았다.
 
 ## 12/31 · K1 수정 후 카펫 4차, PWM 적용 지연으로 중단
 
