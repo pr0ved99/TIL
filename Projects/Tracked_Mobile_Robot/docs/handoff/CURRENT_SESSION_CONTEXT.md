@@ -28,7 +28,9 @@
 
 **[PC 응답 대기 수정](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)**　`79e5f725`에서 첫 응답 전 같은 세션의 정지 상태만 구분했다. PC 검사 96건과 보드 모의 검사 67건 통과. STM32 `fc72ae02`·ESP32 `32eed90d` 유지. 보드 재설치는 필요 없다.
 
-**다음**　[범용 주행 4단계](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 다음 실물 범위를 정하면 새 기동·MATCH와 잠금부터 확인한다. 수정한 PC로 첫 ARMED 보고와 SET 접수·적용, 실제 우회전·정지·반납을 대조한다. 취소·연결 유실 후 재출발 방지 실측도 남았다. 실물 1회 조작은 종료했다.
+**[ROS 2 단독 카펫 우회전 3차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_03/README.md)**　`4e767339`. 첫 ARMED 표식과 SET 접수·적용, 2초 우회전, 양쪽 정지와 STM32의 STOPPED·TIME_LIMIT를 확인했다. ESP32에서 DISARMED 보고가 OUTPUT_OFF보다 10 ms 먼저 도착해 `link_inputs`로 취소했다. 정상 반납은 실패했다. 이후 재기동의 MATCH는 별도 기록이다. 사용자는 전원 종료를 보고했다. PC 기록 종료 당시 양쪽 저전압·비상정지·좌우 0, USB 두 장치는 인식 중이었다.
+
+**다음**　[범용 주행 4단계](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 STM32가 출력 차단을 확정한 경우 종료 회신을 TEL보다 먼저 보내는 방안을 검토한다. PC 모의 비교 6건에서 마지막 SET 분할 수신 시 순서가 바뀌는 조건과 후보의 효과를 확인했다. 실물 수신 분할 여부는 모른다. 보드 소스와 설치판은 유지했다. 같은 기동의 정상 반납과 취소·연결 유실 후 재출발 방지 실측은 남았다. 실물 조작 1회는 끝났다.
 
 ## 12/31 · K1 수정 후 카펫 4차, PWM 적용 지연으로 중단
 

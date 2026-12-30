@@ -49,9 +49,11 @@ ROS 2 Jazzy 환경에서는 `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`, `ROS_STAT
 
 ## ROS 2 단독 저속 우회전 한 번
 
-**[실물 1차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_01/README.md)**　시작은 승인됐지만 첫 요청이 ESP32에서 거절됐다. 승인을 받기 전 표본과 승인 후 상태가 한 보고에 섞인 조건을 PC에서 재현했다. [첫 상태 보고를 수정한 STM32 소스](../../../03_Firmware/tests/common_drive/drive_arm_sample.md)는 PC 검사를 통과했다. [수정판 Run 후 MATCH](../../../assets/logs/sensor_design/2026-12-31_common_drive/arm_sample_idle/README.md)를 확인했다. 실물 ROS 2 주행 검증은 남았다.
+**[실물 1차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_01/README.md)**　시작은 승인됐지만 첫 요청이 ESP32에서 거절됐다. 승인을 받기 전 표본과 승인 후 상태가 한 보고에 섞인 조건을 PC에서 재현했다. [첫 상태 보고를 수정한 STM32 소스](../../../03_Firmware/tests/common_drive/drive_arm_sample.md)는 PC 검사를 통과했다. [수정판 Run 후 MATCH](../../../assets/logs/sensor_design/2026-12-31_common_drive/arm_sample_idle/README.md)를 확인했다. 1차에는 모터 출력이 없었다.
 
 **[실물 2차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_02/README.md)**　시작 요청을 보낸 지 9 ms 뒤 두 번째 WAIT가 도착했다. 기존 PC는 RUN을 보낸 즉시 제어권이 생겼다고 간주해 승인을 받기 전에 취소했다. 속도 요청 0건, 양쪽 PWM 0, 사용자 관찰도 미기동이다. 앞선 STM32 변경의 효과는 확인할 수 없었다.
+
+**[실물 3차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_03/README.md)**　추가 WAIT 없이 시작 승인을 받았다. 첫 ARMED 표식은 유효했다. ESP32가 SET 37건을 받아 송신했고 STM32의 최종 접수·적용 순번은 36·35였다. 사용자가 우회전과 양쪽 정지를 확인했다. STM32가 2초에 출력을 껐지만 ESP32는 DISARMED를 OUTPUT_OFF보다 먼저 받아 `LINK_UNCONFIRMED · link_inputs`로 처리했다. PC는 이 상태를 수신한 뒤 RELEASE를 보냈다. 독립 기록기의 STOPPED와 PC 정상 반납을 구분한다.
 
 ### RUN 응답 전에 도착하는 화면 정보
 
@@ -77,4 +79,4 @@ ESP32의 [주기 상태 전송](../../../03_Firmware/esp32_wifi_link/main/wifi_l
 - **종료**　마우스를 놓거나 포인터가 버튼을 벗어나거나 창 포커스가 사라지면 새 목표를 중지하고 종료를 요청한다. PC 입력 유지 상한은 3.5초다. 한 번 시작하면 다시 활성화하지 않는다. 연결 단절 때는 RELEASE 도착을 보장할 수 없다. 실제 정지는 보드 회신과 엔코더·출력, 조작자의 관찰로 확인한다.
 - **기록**　통합 기록기의 `raw.bin`·`wire.jsonl`과 같은 폴더에 `turn.jsonl`이 생긴다. 누른 시점, 실제 ROS 표본, WebSocket 송수신과 종료 결과를 대조한다. `--operator`를 생략하면 ROS와 로봇에 연결하지 않는다.
 - **PC 검사**　[test_ros2_turn.py](test_ros2_turn.py), [test_ros2_zero.py](test_ros2_zero.py), [test_ros2_drive.py](test_ros2_drive.py) 96건 통과. 전용 로컬 DDS 도메인에서 `TMR_LOCAL_DDS_TEST=1`, 별도 Xvfb 화면에서 `TMR_TEST_XVFB=1`을 사용했다. 이 검사의 WebSocket 상대는 PC 모형이다.
-- **두 보드 모의 검사**　[주행](../../../03_Firmware/tests/track_183/test_drive_runtime.py), [승인 직후 표본](../../../03_Firmware/tests/track_183/test_drive_arm_edge.py), [0 인계](../../../03_Firmware/tests/track_183/test_zero_handoff.py) 합계 67건 통과. 추가 WAIT 뒤 양쪽 반대 방향 출력 2초, TIME_LIMIT·STOPPED·LINK_OK를 확인했다. 실물에서 수정한 PC를 사용한 우회전은 아직 확인하지 않았다.
+- **두 보드 모의 검사**　[주행](../../../03_Firmware/tests/track_183/test_drive_runtime.py), [승인 직후 표본](../../../03_Firmware/tests/track_183/test_drive_arm_edge.py), [0 인계](../../../03_Firmware/tests/track_183/test_zero_handoff.py) 합계 67건 통과. 추가 WAIT 뒤 양쪽 반대 방향 출력 2초, TIME_LIMIT·STOPPED·LINK_OK를 확인했다. 추가 WAIT가 실물 3차에서는 반복되지 않아 이 순서의 복구는 모의 검사에서만 확인했다.

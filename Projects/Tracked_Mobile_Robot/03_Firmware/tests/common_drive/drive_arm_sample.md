@@ -2,7 +2,7 @@
 
 2026-12-31 · [실물 1차와 원본](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_01/README.md) · [수정한 STM32 함수](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2779-L2818) · [이전판 비교](replay_arm_edge_before.py) · [수정판 검사](../track_183/test_drive_arm_edge.py)
 
-**STM32 소스 반영과 PC 검사를 마쳤다.** 새로 승인된 주행의 첫 상태 보고가 엔코더를 읽는 시점과 겹칠 때만 보고를 잠깐 미룬다. 브라우저 PI와 ROS 2는 같은 DV1 경로를 쓴다. ESP32, 제어권 검사, PI 계산과 보호 기한은 그대로다. [STM32 Debug 빌드와 Run 후 통신](../../../assets/logs/sensor_design/2026-12-31_common_drive/arm_sample_idle/README.md)을 확인했다. [실물 2차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_02/README.md)에서 PC가 첫 속도 요청 전에 취소했다. 첫 ARMED 보고를 관측하지 못해 이번 STM32 변경의 실물 효과는 미확인이다.
+**STM32 소스 반영과 PC 검사를 마쳤다.** 새로 승인된 주행의 첫 상태 보고가 엔코더를 읽는 시점과 겹칠 때만 보고를 잠깐 미룬다. 브라우저 PI와 ROS 2는 같은 DV1 경로를 쓴다. ESP32, 제어권 검사, PI 계산과 보호 기한은 그대로다. [STM32 Debug 빌드와 Run 후 통신](../../../assets/logs/sensor_design/2026-12-31_common_drive/arm_sample_idle/README.md)을 확인했다. [실물 2차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_02/README.md)에서 PC가 첫 속도 요청 전에 취소했다. [실물 3차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_03/README.md)에서 첫 ARMED 표식과 승인 순번, 첫 SET 접수 및 이후 적용을 확인했다. 1차와 똑같은 시점에 첫 표본을 보류했는지는 알 수 없다.
 
 ## 왜 출발 전에 멈췄나
 
@@ -104,4 +104,4 @@ python3 -B -m pytest -p no:cacheprovider -q \
     03_Firmware/tests/track_183/test_drive_arm_edge.py
 ~~~
 
-추가 PC 검사로 기존 주행 및 USB 모니터 776건, Wi-Fi 모니터 66건, 로컬 ROS 2와 가상 창 70건이 통과했다. PC 검사는 실물의 지연이나 구동을 보증하지 않는다. 다음 실물 확인에서 첫 ARMED와 첫 SET 접수·적용, 실제 우회전 및 정지, TIME_LIMIT·STOPPED와 제어권 반납을 각각 대조한다.
+추가 PC 검사로 기존 주행 및 USB 모니터 776건, Wi-Fi 모니터 66건, 로컬 ROS 2와 가상 창 70건이 통과했다. PC 검사는 실물의 지연이나 구동을 보증하지 않는다. 실물 3차에서 우회전·정지와 TIME_LIMIT·STOPPED까지 확인했다. 종료 시점에 ESP32가 먼저 받은 DISARMED 상태를 주행 중 이상으로 처리해 정상 반납은 실패했다.
