@@ -1,10 +1,10 @@
 # Current Session Context
 
-## 12/30 · 3-1 저장본 확인과 3-2 예습 문서
+## 12/30 · 3-2 ESP32 시작 요청 준비
 
-[ESP32 제어권 저장본](../../03_Firmware/esp32_wifi_link/main/drive_owner.h) `38490894`을 PC에서 확인했다. [동작 예시](../../03_Firmware/tests/common_drive/owner.md)와 [한 줄씩 해설](../../03_Firmware/tests/common_drive/owner_walkthrough.md)을 보면서 이 대화에서 3-1을 먼저 설명한다. 창 7의 세션 1을 기준으로 예약 → 첫 A → SET 자격 → G 해제 → 종료와 정지 확인 순서다.
+[3-1 제어권](../../03_Firmware/tests/common_drive/owner.md) `38490894`을 이용해 [3-2 시작 검사와 BEGIN 생성](../../03_Firmware/tests/common_drive/drive_link.md)을 ESP32 소스에 반영했다. [한 줄씩 해설](../../03_Firmware/tests/common_drive/drive_link_walkthrough.md)은 두 파일의 실제 행 번호를 따른다. 기존 시험과 DV1 사이의 중복 시작 거부, 실패 시 예약 보존, 첫 회신 대조를 PC에서 확인했다. 기존 TRK183 검사 157건도 통과했다.
 
-[3-2 예습 문서](../../03_Firmware/tests/common_drive/drive_link.md)와 [한 줄씩 해설](../../03_Firmware/tests/common_drive/drive_link_walkthrough.md)을 준비했다. BEGIN 준비와 기존 시험의 상호 배제는 임시 PC 모형에서 확인했다. `bench_owner.inc`와 `wifi_link_main.c`에는 적용하지 않았다. 실제 송수신·정지 표본 연동, 보드 빌드·설치·실측은 남아 있다.
+다음은 ESP32에서 출처를 검증하고 전송 번호와 유효한 STM32 회차를 확보해 BEGIN을 보내는 부분이다. 새 준비 함수는 아직 PC 검사에서만 호출한다. 실제 송수신과 정지 표본 연결, 보드 빌드·설치·실측은 남아 있다. 리팩터링은 보류했다.
 
 ## 12/30 오후 · DV1 2단계 PC 검사 완료
 

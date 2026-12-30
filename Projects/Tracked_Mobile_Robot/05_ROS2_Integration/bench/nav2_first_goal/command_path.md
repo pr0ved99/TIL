@@ -14,7 +14,7 @@
 
 [89회차 첫 이동값](../../../assets/logs/sensor_design/2026-12-17_sensor_link_89/arrive/targets.csv#L2)은 전진 35 mm/s, 좌회전 10 mrad/s였다. 간격 233 mm로 계산한 좌우 속도는 33.835·36.165 mm/s다. PC 모형은 모의 준비와 첫 0 명령을 미리 넣고 일반 명령을 실행했다.
 
-현재 [ESP32 일반 명령 진입점](../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L568-L580)은 [시험 전용 분기](../../../03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L163-L175)에서 일반 구동을 `PREVIEW_ONLY`로 거부한다. [STM32 일반 UART 진입점](../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2390-L2409)에도 별도 차단이 있다. 보드 대조가 끝난 PC 모형에서 일반 `ARM`과 전진 80 mm/s `CMD`는 각각 `SENSOR_LINK_ONLY`, `DISARM`은 `ACK`였다. 좌우 출력은 계속 0이었다. `MATCH`는 두 보드의 상태 대조 결과다.
+현재 [ESP32 일반 명령 진입점](../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L568-L580)은 [시험 전용 분기](../../../03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L202-L214)에서 일반 구동을 `PREVIEW_ONLY`로 거부한다. [STM32 일반 UART 진입점](../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2390-L2409)에도 별도 차단이 있다. 보드 대조가 끝난 PC 모형에서 일반 `ARM`과 전진 80 mm/s `CMD`는 각각 `SENSOR_LINK_ONLY`, `DISARM`은 `ACK`였다. 좌우 출력은 계속 0이었다. `MATCH`는 두 보드의 상태 대조 결과다.
 
 ## 취소와 유실
 
@@ -32,7 +32,7 @@ PC 수신기는 속도 0 또는 취소에서 해당 목표를 닫고 `DISARM`을
 | RELEASE 후 정지 ACK만 유실 | 1,905 ms · `cancel` | `released` · 미확인 |
 | 900 ms부터 UART 양방향 유실, DISARM도 전달 실패 | 마지막 요청 835 ms에서 300 ms 뒤인 1,135 ms · `lease` | `link_inputs` · 미확인 |
 
-- ESP32는 [HOLD 만료 200 ms](../../../03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L125-L136)와 [일반 회신 만료 150 ms](../../../03_Firmware/esp32_wifi_link/main/bench/link44.inc#L335-L344)를 구분한다. 두 기준은 [시간 상수](../../../03_Firmware/esp32_wifi_link/main/wifi_control_state.h#L7-L9)를 따른다.
+- ESP32는 [HOLD 만료 200 ms](../../../03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L164-L175)와 [일반 회신 만료 150 ms](../../../03_Firmware/esp32_wifi_link/main/bench/link44.inc#L335-L344)를 구분한다. 두 기준은 [시간 상수](../../../03_Firmware/esp32_wifi_link/main/wifi_control_state.h#L7-L9)를 따른다.
 - STM32는 마지막 유효 요청 시각으로부터 [300 ms](../../../03_Firmware/shared/link44.h#L17)가 지나면 [유효기간 만료](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L130-L144)로 직접 [양쪽 PWM을 끈다](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L35-L51). 이때 통신이 끊긴 ESP32는 정지를 확정할 수 없다.
 - ESP32는 [DISARM을 보낸 시점부터 1초 이내](../../../03_Firmware/esp32_wifi_link/main/bench/bench_trial.inc#L420-L433)에 회신과 첫 유효 정지 표본을 받아야 한다. 첫 표본을 확보하면 두 번째 표본에만 100 ms를 더 허용한다. [100 ms 간격의 두 표본에서 누계까지 같아야 한다](../../../03_Firmware/esp32_wifi_link/main/bench/link44.inc#L487-L517). [실제 카펫 직진](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/straight_video/README.md#L23-L31)은 설정 시간 2초에 출력이 끝났고 +18 ms에 회신, +249·349 ms에 좌우 0 CPS를 보고했다. 실물 취소와 통신 유실은 이번에 시험하지 않았다.
 

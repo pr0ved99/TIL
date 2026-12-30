@@ -4,8 +4,8 @@
 
 [현재 상태](CURRENT_SESSION_CONTEXT.md) · [검증 70](../verification/70_TRK183_and_DV1_2026-12-30_ko.md) · [네 전송 형식](../../05_ROS2_Integration/bench/nav2_first_goal/drive_wire.md)
 
-1. **[3-1 제어권](../../03_Firmware/tests/common_drive/owner.md)을 사용자와 대화로 먼저 검토한다.** `38490894`에서 저장본 검사를 통과했다. [각 줄 해설](../../03_Firmware/tests/common_drive/owner_walkthrough.md)을 참고한다. 3-1은 ESP32의 예약과 SET 자격만 관리한다.
-2. [3-2 초안](../../03_Firmware/tests/common_drive/drive_link.md)과 [교체안 각 줄 해설](../../03_Firmware/tests/common_drive/drive_link_walkthrough.md)은 예습용이다. 3-2 호출부 변경은 아직 적용하지 않았다. 사용자가 직접 수정을 맡긴 범위에서 Codex가 소스와 PC 검사를 처리하고 보드 빌드·설치·실물 조작은 사용자가 맡는다. 현재 설치판은 TRK183이다.
+1. [3-1 제어권](../../03_Firmware/tests/common_drive/owner.md)과 [3-2 BEGIN 준비](../../03_Firmware/tests/common_drive/drive_link.md)를 ESP32 소스에 반영하고 PC 검사를 마쳤다. [현재 소스 각 줄 해설](../../03_Firmware/tests/common_drive/drive_link_walkthrough.md)을 참고한다.
+2. **3-2의 다음 작업은 실제 송신 연결이다.** 입력 출처와 기한 확인, 전송 번호 배정, STM32 회차 소비, 전송 직전 취소와 실패 처리를 기존 UART 태스크 기준으로 검토한다. 새 준비 함수는 현재 PC에서만 호출한다. 리팩터링은 미뤄 두고 한 주제씩 이어간다. 보드 빌드·설치·실물 조작은 사용자가 맡는다. 현재 설치판은 TRK183이다.
 3. [4단계 계획](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 3단계는 두 보드·브라우저와 기존 PI 통합, 4단계는 같은 설치판의 실물 검증이다. 그 뒤 실물 Nav2 조건을 확인한다. 아래는 과거 작업 이력이다.
 
 ## 12/28 · GND180 Z50 모니터링 · 5회차는 공중 시험

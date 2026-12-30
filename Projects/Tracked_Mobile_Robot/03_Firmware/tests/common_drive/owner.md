@@ -39,7 +39,7 @@ ESP32가 브라우저와 ROS 2 중 누구의 좌우 목표를 받을 수 있는�
 
 ## 기존 코드와 변경 이유
 
-[기존 preview_queue_locked() 99~116행](../../esp32_wifi_link/main/bench/bench_owner.inc#L99-L116) 중 102~105행이다. 현재 브라우저 시험은 `preview_owner`에 한 명의 선택을 기록한다.
+[preview_queue_locked() 135~155행](../../esp32_wifi_link/main/bench/bench_owner.inc#L135-L155) 중 141~144행이다. 현재 브라우저 시험은 `preview_owner`에 한 명의 선택을 기록한다.
 
 ```text
     if (preview_owner.used ||
@@ -136,7 +136,7 @@ static inline void drive_owner_sync(drive_owner_state_t *s, const drive_feedback
 ## 호출부와 나누는 책임
 
 1. ESP32 기동 시 DV1용 `drive_owner_state_t` 하나를 0으로 초기화하고 `wifi_control_owner_init(&state.slot, s_boot_id)`을 한 번 호출한다. 탭을 닫거나 제어권을 넘길 때 카운터를 초기화하면 예전 번호가 재발급된다. 새 세션의 목표는 0이고 회신 기록은 비워 시작한다.
-2. [브라우저와 UART가 공유하는 잠금](../../esp32_wifi_link/main/wifi_link_main.c#L434-L448) 안에서 준비 판정과 예약을 한 번에 처리한다. `ready`에는 [기존 준비 조건](../../esp32_wifi_link/main/bench/bench_owner.inc#L55-L97), 유효한 새 요청, 기존 PWM·P 등 다른 실행 경로가 비어 있다는 확인을 모두 반영한다. 반대로 기존 경로도 DV1이 `IDLE`일 때만 시작하게 연결해야 한다. 실제 송수신 중에는 잠금을 풀고 UART 쓰기는 기존 UART 태스크가 맡는다.
+2. [브라우저와 UART가 공유하는 잠금](../../esp32_wifi_link/main/wifi_link_main.c#L434-L448) 안에서 준비 판정과 예약을 한 번에 처리한다. `ready`에는 [기존 준비 조건](../../esp32_wifi_link/main/bench/bench_owner.inc#L55-L97), 유효한 새 요청, 기존 PWM·P 등 다른 실행 경로가 비어 있다는 확인을 모두 반영한다. [3-2의 시작 검사](drive_link.md)에서 기존 경로도 DV1이 `IDLE`일 때만 시작할 수 있게 했다. 실제 송수신 중에는 잠금을 풀고 UART 쓰기는 기존 UART 태스크가 맡는다.
 3. `owner`와 `client`는 ESP32가 각 입력 경로와 접속에서 알아낸 값이다. ROS 2 연결에도 ESP32가 유효한 번호를 지정해야 한다. 상대가 메시지에 적은 번호를 그대로 믿지 않는다. 여기서는 ROS 2와 ESP32 사이의 통신 방식을 결정하지 않는다.
 4. `drive_owner_can_set()`은 권한만 확인한다. [세션과 목표의 200 ms 기한](../../shared/drive_target_time.h), [전송 번호와 미수신 회신](../../shared/drive_next_set.h#L14-L37), 기존 보호는 별도로 검사한다. 대기한 목표는 전송 직전에도 재확인한다. 만료·연결 유실·종료 시에는 즉시 `drive_owner_close()`를 호출하고 대기 목표를 비우며 종료 처리를 우선한다. 이 함수 자체는 모터 출력을 바꾸거나 END를 전송하지 않는다.
 5. 일반 해제는 해당 연결과 세션을 대조한 후 처리한다. BEGIN 회신을 기다리는 중에도 취소할 수 있어야 한다. 독립 정지·비상정지는 SET 자격 검사에 막히지 않아야 한다. 정상 시작 회신이 늦게 도착해도 `CLOSING`을 풀지 않는다.
@@ -148,4 +148,4 @@ static inline void drive_owner_sync(drive_owner_state_t *s, const drive_feedback
 
 - 12월 30일 프로젝트 루트에서 `python3 03_Firmware/tests/common_drive/check_owner.py --sanitize`로 저장본을 직접 확인했다. C11 기본 설정과 짧은 enum, ASan·UBSan 검사에서 모두 통과했다. TRK183을 끈 구성에서도 헤더를 두 번 포함해 문법을 확인했다. `--guide`를 추가하면 이 문서의 코드로 비교할 수 있다.
 - 통과하려면 두 출처의 선점 시도, 이전 연결과 세션의 요청, 잘못된 회신, 번호 소진을 거부해야 한다. 일시 정지 후 같은 세션으로 재개하고 종료 중에는 SET을 막아야 한다. 정지 확인과 새 시작 요청 후에만 다른 출처로 넘어간다.
-- 이 검사는 준비 판정과 정지 표본 확인 결과를 모의한다. 실제 두 태스크의 경합, 기존 PWM·P와 상호 배제, UART 지연과 모터 정지는 호출부 연결 후에 확인한다.
+- 이 검사는 준비 판정과 정지 표본 확인 결과를 모의한다. 기존 시험과의 상호 배제는 [3-2 PC 검사](check_drive_link.py)에서 다룬다. 실제 두 태스크의 경합, UART 지연과 모터 정지는 호출부 연결 후에 확인한다.

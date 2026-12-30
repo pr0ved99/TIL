@@ -96,9 +96,48 @@ static bool dry44_ready_locked(uint64_t now)
         now - pair41.received < SENSOR41_WAIT;
 }
 
+#if TMR_TRACK183_ENABLED
+#include "../drive_owner.h"
+
+static struct {
+    drive_owner_state_t owner;
+    drive_begin_t begin;
+    drive_feedback_history_t history;
+} s_dv1;
+
+static inline int drive_prepare_begin_locked(char *out, size_t size, drive_begin_t begin,
+                                             drive_owner_t owner, uint32_t client, bool source_ready)
+{
+    if (!out || !size) return 0;
+    out[0] = '\0';
+    drive_owner_state_t next = s_dv1.owner;
+    const bool ready = source_ready && !preview_owner.used && next.slot.boot_id == s_boot_id &&
+                       dry44_ready_locked(wifi_control_now());
+    if (!drive_owner_reserve(&next, owner, client, pair41.stm, ready)) return 0;
+
+    begin.session = next.session;
+    begin.offer = pair41.round;
+    const int n = drive_format_begin(out, size, &begin);
+    if (!n) return 0;
+    const drive_rx_frame_t frame = drive_check_frame(out, (size_t)n);
+    if (frame.kind != DRIVE_RX_BEGIN) {
+        out[0] = '\0';
+        return 0;
+    }
+
+    s_dv1.owner = next;
+    s_dv1.begin = begin;
+    s_dv1.history = (drive_feedback_history_t){.pending = {begin.base, frame.crc}};
+    return n;
+}
+#endif
+
 static bool preview_queue_locked(wifi_ws_session_t *s, uint32_t boot, uint32_t session,
                                  uint32_t request, dp_plan_t plan, bool diagnostic)
 {
+#if TMR_TRACK183_ENABLED
+    if (s_dv1.owner.phase != DRIVE_IDLE) return false;
+#endif
     if (preview_owner.used ||
         !preview_session_locked(s, boot, session, request)) return false;
     const uint64_t now = wifi_control_now();
