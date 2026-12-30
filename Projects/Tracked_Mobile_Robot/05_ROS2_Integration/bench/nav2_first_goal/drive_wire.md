@@ -95,3 +95,5 @@ ESP32가 직전 접수 회신을 받은 뒤 다음 목표를 보낼 때까지 �
 **SET 시간 판정 저장본 확인**　[drive_check_received_set()](../../../03_Firmware/shared/drive_set_timing.h#L30-L45)은 기존 세션의 만료를 먼저 확인하고 마지막 직접 회신 `A`와 일치하는 SET에서만 전달 시간을 차감한다. [PC 모의 검사](../../../03_Firmware/tests/common_drive/check_set_timing.py)에서 1,348건과 추가 지연 경계 네 가지가 일치했다. 위 예시의 167 ms는 146 ms로 줄었다. 실제 시계 오차와 통신 지연은 측정하지 않았다.
 
 **회신 대조 저장본 확인**　[drive_match_feedback()](../../../03_Firmware/shared/drive_feedback_match.h#L20-L62)이 직접 회신 `A`를 대기 요청과, 후속 알림 `E`를 이전에 채택한 회신과 대조한다. [PC 모형](../../../03_Firmware/tests/common_drive/check_feedback_match.py)에서 1,228건을 재생하고 별도 44건 중 잘못된 회신 29건을 무시했다. 대기 요청·직접 회신 시각을 바꾸는 처리는 호출부가 맡는다.
+
+**회신 기록 저장본 확인**　[drive_receive_feedback()](../../../03_Firmware/shared/drive_feedback_history.h#L18-L38)이 한 줄을 복원해 대조한 뒤 채택한 회신만 기록한다. [PC 검사](../../../03_Firmware/tests/common_drive/check_feedback_history.py)에서 1,228건 재생·별도 44건·취소 예시 9건을 확인했다. 모의 정지 알림 6번 수신 뒤에도 직접 회신 번호와 시각은 5번·1,000 ms였다.
