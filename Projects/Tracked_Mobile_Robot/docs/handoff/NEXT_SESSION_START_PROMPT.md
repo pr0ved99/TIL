@@ -4,7 +4,7 @@
 
 [현재 상태](CURRENT_SESSION_CONTEXT.md) · [검증 70](../verification/70_TRK183_and_DV1_2026-12-30_ko.md) · [네 전송 형식](../../05_ROS2_Integration/bench/nav2_first_goal/drive_wire.md)
 
-1. **2단계 DV1 ⑨ 저장본과 통합 검사를 확인한다.** ①~⑧ 저장본은 확인했다. [⑨ 다음 SET 생성](../../03_Firmware/tests/common_drive/next_set.md#새-헤더-전체) 입력 후 `drive_next_set.h`를 읽고 [PC 통합 검사](../../03_Firmware/tests/common_drive/stage2_check.md)를 `--sanitize`로 실행한다. `--guide`로 확인한 결과와 구분한다. 사용자는 한 줄씩 원문과 해석을 함께 읽기를 원한다. [회신 처리](../../03_Firmware/tests/common_drive/feedback_walkthrough.md#회신-기록)의 ⑧ 23행에서 ⑤로, 28행에서 ⑥으로 넘어가는 과정과 [SET 시간 계산](../../03_Firmware/tests/common_drive/set_walkthrough.md)을 참고한다. 실제 시계 오차와 전달 시간 상한은 미확정이다.
+1. **3단계는 ESP32가 브라우저와 ROS 2 중 한쪽에만 제어권을 주는 흐름부터 검토한다.** 2단계는 [⑨ 다음 SET 생성](../../03_Firmware/shared/drive_next_set.h#L9-L38) `3d69c3ee`까지 [PC 통합 검사](../../03_Firmware/tests/common_drive/stage2_check.md)를 저장본으로 통과했다. 사용자는 코드 원문과 해석을 한 줄씩 함께 읽기를 원한다. [회신 처리](../../03_Firmware/tests/common_drive/feedback_walkthrough.md#회신-기록)와 [SET 시간 계산](../../03_Firmware/tests/common_drive/set_walkthrough.md)을 참고한다. 실제 시계 오차와 전달 시간 상한은 미확정이다.
 2. 한 주제씩 설명한 뒤 사용자가 코드를 입력한다. Codex가 저장본과 PC 검사를 확인한다. 지금 두 보드는 구동 가능한 TRK183이다. DV1 보드 빌드·설치나 실제 주행은 진행하지 않는다.
 3. [4단계 계획](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 3단계는 두 보드·브라우저와 기존 PI 통합, 4단계는 같은 설치판의 실물 검증이다. 그 뒤 실물 Nav2 조건을 확인한다. 아래는 과거 작업 이력이다.
 

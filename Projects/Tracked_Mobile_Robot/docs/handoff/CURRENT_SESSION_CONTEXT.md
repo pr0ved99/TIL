@@ -1,12 +1,12 @@
 # Current Session Context
 
-## 12/30 오후 · DV1 ⑧ 저장본 통과, ⑨와 통합 검사 준비
+## 12/30 오후 · DV1 2단계 PC 검사 완료
 
-[검증 70](../verification/70_TRK183_and_DV1_2026-12-30_ko.md) · [진행 기록](../progress/2026-12-30_progress.md) · [재개 순서](NEXT_SESSION_START_PROMPT.md). PC에서 337쌍을 재생했고 송신 4종 `5914a72b`를 대조했다. 1단계 완료, 2단계 진행 중이다. [공통 수신 저장본](../../03_Firmware/shared/drive_wire_rx.h#L25-L73) `4ba606ca`로 정상 1,931줄과 손상 835건을 구분했다. [SET 수신 저장본](../../03_Firmware/shared/drive_set_rx.h#L45-L75) `4524c785`도 681줄과 경계 2건을 복원하고 877건을 거부했다. [BEGIN 수신 저장본](../../03_Firmware/shared/drive_begin_rx.h#L37-L74) `559159c1`은 정상 11건과 오류 198건을 구분했다. [END 수신 저장본](../../03_Firmware/shared/drive_end_rx.h#L15-L48) `2184387e`는 정상 10건, 오류 91건과 모의 취소 회신을 통과했다. [⑤ FEEDBACK 저장본](../../03_Firmware/shared/drive_feedback_rx.h#L39-L77) `e1c90d8c`는 정상 1,238건을 복원하고 오류 160건을 거부했다.
+[검증 70](../verification/70_TRK183_and_DV1_2026-12-30_ko.md) · [진행 기록](../progress/2026-12-30_progress.md) · [재개 순서](NEXT_SESSION_START_PROMPT.md). PC에서 337쌍을 재생했고 송신 4종 `5914a72b`를 대조했다. 1·2단계 PC 검사를 마쳤다. [공통 수신 저장본](../../03_Firmware/shared/drive_wire_rx.h#L25-L73) `4ba606ca`로 정상 1,931줄과 손상 835건을 구분했다. [SET 수신 저장본](../../03_Firmware/shared/drive_set_rx.h#L45-L75) `4524c785`도 681줄과 경계 2건을 복원하고 877건을 거부했다. [BEGIN 수신 저장본](../../03_Firmware/shared/drive_begin_rx.h#L37-L74) `559159c1`은 정상 11건과 오류 198건을 구분했다. [END 수신 저장본](../../03_Firmware/shared/drive_end_rx.h#L15-L48) `2184387e`는 정상 10건, 오류 91건과 모의 취소 회신을 통과했다. [⑤ FEEDBACK 저장본](../../03_Firmware/shared/drive_feedback_rx.h#L39-L77) `e1c90d8c`는 정상 1,238건을 복원하고 오류 160건을 거부했다.
 
 [⑥ 회신 대조](../../03_Firmware/shared/drive_feedback_match.h#L20-L62) `01af18c2`는 여섯 행이 수정된 저장본으로 모의 회신 1,228건과 별도 44건을 확인했다. [⑦ SET 시간 판정](../../03_Firmware/shared/drive_set_timing.h#L9-L45) `1a91cbca`는 1,348건과 만료 경계 네 가지를 통과했다.
 
-[⑧ 회신 기록](../../03_Firmware/shared/drive_feedback_history.h#L18-L38) `e1c458b5`는 저장본으로 1,281건을 확인했다. [⑨ 다음 SET 생성](../../03_Firmware/tests/common_drive/next_set.md#새-헤더-전체) 안내서까지 포함한 [통합 검사](../../03_Firmware/tests/common_drive/stage2_check.md) `cb092bdd`를 준비했다. 다음은 ⑨ 저장 후 안내서 옵션 없이 전체를 대조하는 것이다. 실제 시계 오차와 UART 지연은 측정하지 않았다.
+[⑧ 회신 기록](../../03_Firmware/shared/drive_feedback_history.h#L18-L38) `e1c458b5`는 저장본으로 1,281건을 확인했다. [⑨ 다음 SET 생성](../../03_Firmware/shared/drive_next_set.h#L9-L38) `3d69c3ee`까지 ①~⑨ 저장본만 사용한 [PC 통합 검사](../../03_Firmware/tests/common_drive/stage2_check.md)를 통과했다. SET 1,348건과 만료 경계 네 가지가 일치했다. 다음은 3단계 ESP32 제어권 확인이다. 실제 시계 오차와 UART 지연은 측정하지 않았다.
 
 사용자는 코드 각 줄의 원문과 해석을 함께 읽기를 원한다. [⑤·⑥·⑧ 회신 해설](../../03_Firmware/tests/common_drive/feedback_walkthrough.md)과 [⑦·⑨ SET 해설](../../03_Firmware/tests/common_drive/set_walkthrough.md)에 각 줄의 동작과 예시를 적었다.
 

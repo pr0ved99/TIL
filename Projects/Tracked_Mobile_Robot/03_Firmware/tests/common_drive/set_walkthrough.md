@@ -2,7 +2,7 @@
 
 [⑨ ESP32 송신 준비](#esp32-송신-준비) · [⑦ STM32 수신 시각 판정](#stm32-수신-시각-판정) · [⑤·⑥·⑧ 회신 해설](feedback_walkthrough.md)
 
-실행 순서대로 ⑨에서 만든 한 줄을 ⑦에서 검사한다. ⑨는 [입력 안내서](next_set.md#새-헤더-전체)의 첫 코드 행을 1행으로 센다. ⑦은 저장한 헤더의 행 번호다. 빈 줄만 생략했다.
+실행 순서대로 ⑨에서 만든 한 줄을 ⑦에서 검사한다. 행 번호는 [⑨ 송신 준비](../../shared/drive_next_set.h)와 [⑦ 수신 시각 판정](../../shared/drive_set_timing.h)의 저장본 기준이다. 빈 줄만 생략했다.
 
 ## 두 시계에서 같은 SET 읽기
 
@@ -25,7 +25,7 @@ SET,DV1,R,0000000B,00000016,00000001,00000066,00000002,167,+0492,+0500,00000002,
 
 ### 헤더를 읽는 조건
 
-[drive_next_set.h 1~6행](next_set.md#L46-L51)
+[drive_next_set.h 1~6행](../../shared/drive_next_set.h#L1-L6)
 
 - **1행**　`#ifndef TMR_DRIVE_NEXT_SET_H`\
   이 파일을 이미 읽었으면 41행 뒤로 건너뛴다. 헤더가 여러 경로로 포함될 때 같은 함수가 두 번 정의되는 일을 막는다.
@@ -41,7 +41,7 @@ SET,DV1,R,0000000B,00000016,00000001,00000066,00000002,167,+0492,+0500,00000002,
 
 ### drive_format_next_set · 입력과 실패 결과
 
-[drive_next_set.h 8~17행](next_set.md#L53-L62)
+[drive_next_set.h 8~17행](../../shared/drive_next_set.h#L8-L17)
 
 - **8행**　`/* For a live session only. Capture now_ms and the target's wait bound together. */`\
   외부에서 현재 주행 권한과 세션 기한을 먼저 확인해야 한다는 주석이다. `now_ms`와 `wait_upper_ms`는 같은 순간을 기준으로 준비한다.
@@ -75,7 +75,7 @@ SET,DV1,R,0000000B,00000016,00000001,00000066,00000002,167,+0492,+0500,00000002,
 
 ### 이전 회신의 세션과 전송 번호
 
-[drive_next_set.h 19~24행](next_set.md#L64-L69)
+[drive_next_set.h 19~24행](../../shared/drive_next_set.h#L19-L24)
 
 - **19행**　`const drive_feedback_frame_t *last = &history->last;`\
   기록 안의 마지막 채택 회신 주소에 `last`라는 짧은 이름을 붙인다. 마지막 알림이 E 3번이라면 `last`는 E 3번을 가리키고 ⑧의 `ack_seq`는 2로 남는다.
@@ -97,7 +97,7 @@ SET,DV1,R,0000000B,00000016,00000001,00000066,00000002,167,+0492,+0500,00000002,
 
 ### 시계 오차를 뺀 경과 하한
 
-[drive_next_set.h 26~28행](next_set.md#L71-L73)
+[drive_next_set.h 26~28행](../../shared/drive_next_set.h#L26-L28)
 
 - **26행**　`const uint32_t elapsed = now_ms - history->ack_received_ms;`\
   현재 82 ms에서 A 2번을 받은 시각 21 ms를 빼서 `elapsed = 61`을 얻는다. 둘 다 같은 ESP32의 32비트 시각이다. 같은 기동 안에서 한 바퀴 미만의 간격이면 카운터가 0을 지나도 차이를 구할 수 있다.
@@ -110,7 +110,7 @@ SET,DV1,R,0000000B,00000016,00000001,00000066,00000002,167,+0492,+0500,00000002,
 
 ### 한 쌍의 목표와 남은 시간으로 한 줄 만들기
 
-[drive_next_set.h 30~41행](next_set.md#L75-L86)
+[drive_next_set.h 30~41행](../../shared/drive_next_set.h#L30-L41)
 
 - **30행**　`drive_set_t set = {`\
   이번에 포맷할 지역 변수 `set`을 `drive_set_t` 타입으로 만들고 각 멤버를 이름으로 지정해 초기화한다.
