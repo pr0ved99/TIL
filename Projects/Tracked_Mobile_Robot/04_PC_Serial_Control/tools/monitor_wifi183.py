@@ -1,5 +1,6 @@
 """Capture or replay TRK183 over read-only Wi-Fi. No USB connection required."""
 import argparse
+from contextlib import closing
 import http.client
 from http.server import ThreadingHTTPServer
 import json
@@ -7,7 +8,7 @@ from pathlib import Path
 import threading
 import time
 
-from monitor_capture import Display, stamp
+from monitor_capture import Display, poll_esp, read_page, stamp
 import monitor_c46 as mon
 from wifi183 import COLUMNS, History
 
@@ -30,18 +31,6 @@ class WirelessDisplay(Display):
             self.identity = history.segment, history.tel["stream_id"]
 
 
-def fetch(host, path):
-    conn = http.client.HTTPConnection(host, timeout=0.65)
-    try:
-        conn.request("GET", path, headers={"Connection": "close"})
-        reply = conn.getresponse()
-        if reply.status != 200:
-            raise ValueError(f"HTTP {reply.status}")
-        return reply.read(3072).decode("ascii")
-    finally:
-        conn.close()
-
-
 def consume(history, entry):
     if "error" in entry:
         return False, entry["error"]
@@ -51,24 +40,46 @@ def consume(history, entry):
         return False, str(exc)
 
 
+def record_page(history, raw, conn):
+    sent = time.monotonic()
+    entry = dict(path=history.url, idle_reference=history.idle_reference)
+    try:
+        entry["body"] = read_page(conn, entry["path"], 3072).decode("ascii")
+    except (OSError, ValueError, http.client.HTTPException) as exc:
+        entry["error"] = str(exc) or type(exc).__name__
+    entry.update(at=stamp(), rtt_ms=round((time.monotonic()-sent)*1000, 1))
+    print(json.dumps(entry, allow_nan=False), file=raw)
+    more, problem = consume(history, entry)
+    return entry["at"], more, problem
+
+
+def poll_track183(stop, inbox, folder, *, host="192.168.0.17"):
+    """Share one ESP socket with the USB monitor. Only live status enters its join."""
+    history = History(folder)
+    with (folder/"wire.jsonl").open("x", buffering=1, encoding="utf-8") as raw:
+        def extra(conn):
+            at, _, problem = record_page(history, raw, conn)
+            if problem:
+                print(at, "history", problem, flush=True)
+
+        poll_esp(stop, inbox, folder, host=host, extra=extra)
+    print("TEL", len(history.rows), "trials", len(history.trials),
+          "before_start", history.before_start, "missing", history.missing-history.before_start,
+          "invalid", history.errors, flush=True)
+
+
 def capture(history, view, host, duration):
     start = time.monotonic()
     state = None
-    with (history.folder/"wire.jsonl").open("x", buffering=1, encoding="utf-8") as raw:
+    with (closing(http.client.HTTPConnection(host, timeout=0.65)) as conn,
+          (history.folder/"wire.jsonl").open("x", buffering=1, encoding="utf-8") as raw):
         while not duration or time.monotonic()-start < duration:
             sent = time.monotonic()
-            entry = dict(path=history.url, idle_reference=history.idle_reference)
-            try:
-                entry["body"] = fetch(host, entry["path"])
-            except (OSError, ValueError, http.client.HTTPException) as exc:
-                entry["error"] = str(exc) or type(exc).__name__
-            entry.update(at=stamp(), rtt_ms=round((time.monotonic()-sent)*1000, 1))
-            print(json.dumps(entry, allow_nan=False), file=raw)
-            more, problem = consume(history, entry)
+            at, more, problem = record_page(history, raw, conn)
             view.update(history, sent, problem)
             changed = (history.esp, history.segment, problem, history.missing, history.errors)
             if changed != state:
-                print(entry["at"], "esp", history.esp, "segment", history.segment,
+                print(at, "esp", history.esp, "segment", history.segment,
                       "before_start", history.before_start, "missing", history.missing-history.before_start,
                       "invalid", history.errors, problem, flush=True)
                 state = changed

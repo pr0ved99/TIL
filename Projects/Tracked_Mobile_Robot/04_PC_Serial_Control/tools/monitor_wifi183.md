@@ -8,7 +8,19 @@
 
 ESP32의 `GET /api/track183`만 조회한다. 노트북은 로봇과 같은 네트워크에 있어야 한다. ST-LINK 포트와 브라우저 조작 탭은 기록을 시작하는 데 필요하지 않다. 두 보드에 무선 기록용 TRK183이 설치돼 있어야 모든 자료가 채워진다. 기존 USB 기록은 계속 사용할 수 있다. 이 프로그램은 보드 전원 구성을 바꾸지 않는다.
 
-## 실행
+## USB와 Wi-Fi를 함께 기록할 때
+
+TRK183의 [복합 구성](../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2973-L2979)은 포트 80에 클라이언트 두 개를 허용한다. [ESP32 설정](../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L935-L940)상 한도를 넘으면 [ESP-IDF가 최근 사용 시각이 가장 오래된 연결을 정리할 수 있다](https://docs.espressif.com/projects/esp-idf/en/v6.0.2/esp32s3/api-reference/protocols/esp_http_server.html). 시험 화면이나 ROS 2 중 현재 사용하는 연결 하나와 PC 기록기 하나를 쓴다. PC에서 표시 포트만 8747로 바꿔도 ESP32 쪽 연결 수는 같다.
+
+프로젝트의 `04_PC_Serial_Control`에서 다음 명령 하나로 기록한다. 별도 `monitor_wifi183.py` 실시간 프로세스는 열지 않는다.
+
+```sh
+python3 tools/monitor_c46.py logs/trk183-combined-01 --live --track183
+```
+
+ST-LINK 수신을 시작하면 `/api/status` 응답을 읽고 같은 HTTP 연결로 `/api/track183`을 조회한다. 상태와 USB를 대조해 [PC 화면](http://127.0.0.1:8746/)에 표시한다. 무선 이력은 같은 폴더의 `wire.jsonl`과 시험별 JSON에 따로 저장한다. 대기 중 쌓인 과거 이력으로 실시간 상태를 채우지 않는다. 연결 오류나 잘린 응답은 버리고 다음 조회 때 다시 연결한다. 무선 이력 CSV가 필요하면 아래 재생 명령의 입력 파일을 이 폴더의 `wire.jsonl`로 지정한다.
+
+## Wi-Fi만 기록할 때
 
 프로젝트의 `04_PC_Serial_Control`에서 아래 명령으로 시작한다. 매번 새 결과 폴더를 지정한다.
 
@@ -16,7 +28,7 @@ ESP32의 `GET /api/track183`만 조회한다. 노트북은 로봇과 같은 네�
 python3 tools/monitor_wifi183.py logs/trk183-wifi-01 --host 192.168.0.17
 ```
 
-[PC 모니터](http://127.0.0.1:8746/)를 열면 최근 320개 표본을 볼 수 있다. 기존 USB 모니터가 같은 포트를 사용 중이면 `--port 8747`을 붙인다. `--duration 60`은 60초 뒤에 저장하고 끝낸다. 기본은 Ctrl+C까지 기록한다. 기록기 종료와 로봇 정지는 별개다.
+[PC 모니터](http://127.0.0.1:8746/)를 열면 최근 320개 표본을 볼 수 있다. `--duration 60`은 60초 뒤에 저장하고 끝낸다. 기본은 Ctrl+C까지 기록한다. 기록기 종료와 로봇 정지는 별개다.
 
 - `wire.jsonl`에 매 요청의 경로, PC 수신 시각, 왕복 시간과 원문 또는 접속 오류를 즉시 기록한다. 오류 후 같은 위치부터 다시 조회한다.
 - `trial-<ESP 기동>-<STM 기동>-<base>.json`을 시험 진행 단계마다 교체한다. `events`는 시간순으로 설정·정지 증거·종료 보고를 담는다. `esp_result.requested`는 요청 설정이고 `stm_result`는 STM32가 보고한 실제 최종 출력과 이유다. 보고가 오지 않은 키는 생략된다. 원본 시계열은 같은 기동과 시험 번호로 대조한다.

@@ -1,5 +1,5 @@
 """One read-only ST-LINK session with an optional ESP32 status feed on the same bench."""
-from contextlib import ExitStack
+from contextlib import ExitStack, closing
 from datetime import datetime
 import gzip
 import http.client
@@ -19,17 +19,33 @@ def stamp():
     return datetime.now().astimezone().isoformat(timespec="milliseconds")
 
 
-def poll_esp(stop, inbox, folder):
-    with (folder/"status.jsonl").open("x", buffering=1) as stream, (folder/"wifi.log").open("x") as log:
+def read_page(conn, path, limit):
+    """One bounded GET. Reuse a complete response's connection until the peer closes it."""
+    try:
+        conn.request("GET", path, headers={"Connection": "keep-alive"})
+        with conn.getresponse() as reply:
+            if reply.status != 200:
+                raise ValueError(f"HTTP {reply.status}")
+            data = reply.read(limit + 1)
+            if len(data) > limit:
+                raise ValueError("oversized ESP response")
+            if reply.length:
+                raise ValueError("truncated ESP response")
+            return data
+    except (OSError, ValueError, http.client.HTTPException):
+        # Discard any partial transaction. The next scheduled poll reconnects.
+        conn.close()
+        raise
+
+
+def poll_esp(stop, inbox, folder, *, host="192.168.0.17", extra=None):
+    with (closing(http.client.HTTPConnection(host, timeout=0.65)) as conn,
+          (folder/"status.jsonl").open("x", buffering=1) as stream,
+          (folder/"wifi.log").open("x") as log):
         while not stop.is_set():
             start = time.monotonic()
-            conn = http.client.HTTPConnection("192.168.0.17", timeout=0.65)
             try:
-                conn.request("GET", "/api/status", headers={"Connection":"close"})
-                response = conn.getresponse()
-                if response.status != 200:
-                    raise ValueError(f"HTTP {response.status}")
-                msg = json.loads(response.read(8192))
+                msg = json.loads(read_page(conn, "/api/status", 8192))
                 if not isinstance(msg, dict) or msg.get("source") != "STM_UART":
                     raise ValueError("unexpected status")
                 msg["local_time"] = stamp()
@@ -37,8 +53,9 @@ def poll_esp(stop, inbox, folder):
                 inbox.put(msg)
             except (ValueError, OSError, http.client.HTTPException) as error:
                 print(stamp(), error, file=log, flush=True)
-            finally:
-                conn.close()
+            else:
+                if extra and not stop.is_set():
+                    extra(conn)
             stop.wait(max(0.05, 0.15 - (time.monotonic() - start)))
 
 
@@ -167,7 +184,7 @@ def capture(fd, folder, monitor, display, duration=300, poll=poll_esp):
             worker.join(2)
 
 
-def serve(folder, port, monitor, html, save, wait=600):
+def serve(folder, port, monitor, html, save, wait=600, *, poll=poll_esp):
     view = Display()
     with ThreadingHTTPServer(("127.0.0.1", port), view.handler(html)) as server:
         folder.mkdir(parents=True)
@@ -184,7 +201,7 @@ def serve(folder, port, monitor, html, save, wait=600):
                     continue
                 with ExitStack() as port_stack:
                     fd = open_receiver(devices[0], port_stack)
-                    capture(fd, folder, monitor, view)
+                    capture(fd, folder, monitor, view, poll=poll)
                 break
         finally:
             view.phase = "END"

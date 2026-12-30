@@ -559,12 +559,19 @@ if __name__ == "__main__":
     p.add_argument("folder", type=Path, help="capture directory with raw.bin, rx.time and status.jsonl")
     p.add_argument("--isolated", action="store_true", help="motor B+ physically isolated for this recording")
     p.add_argument("--live", action="store_true", help="new ST-LINK capture and localhost display")
+    p.add_argument("--track183", action="store_true",
+                   help="also record TRK183 Wi-Fi history on the same ESP connection as live status")
     p.add_argument("--port", type=int, default=8746)
     args = p.parse_args()
+    if args.track183 and not args.live:
+        p.error("--track183 requires --live")
     adc = Reader()
     if args.live:
-        from monitor_capture import serve
-        serve(args.folder, args.port, Monitor(args.isolated, adc), page(), save)
+        from monitor_capture import poll_esp, serve
+        if args.track183:
+            from monitor_wifi183 import poll_track183
+        serve(args.folder, args.port, Monitor(args.isolated, adc), page(), save,
+              poll=poll_track183 if args.track183 else poll_esp)
     else:
         data, audit = replay(args.folder, args.isolated, adc)
         save(data, args.folder / "monitor", audit.gyro_records, adc)

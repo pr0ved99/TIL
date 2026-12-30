@@ -1,6 +1,6 @@
 # C-46 · 궤도 로봇 센서 모니터
 
-**전압·전류 센서·모터 온도·자이로는 STM32에서, PWM·속도·누적 카운트·S0 잠금 신호는 ESP32를 통해 읽는다.** PC는 ST-LINK 가상 직렬 포트를 읽기 전용으로 열고 ESP32에는 `GET /api/status`만 보낸다. 모터 조작, 시험 선택, 정지 명령, 브라우저 조작권 요청 기능은 없다.
+**전압·전류 센서·모터 온도·자이로는 STM32에서, PWM·속도·누적 카운트·S0 잠금 신호는 ESP32를 통해 읽는다.** PC는 ST-LINK 가상 직렬 포트를 읽기 전용으로 열고 ESP32에 `GET /api/status`를 보낸다. [TRK183 동시 기록](../tools/monitor_wifi183.md)에서는 `--live --track183`으로 같은 연결에서 무선 이력도 읽는다. 모터 조작, 시험 선택, 정지 명령, 브라우저 조작권 요청 기능은 없다.
 
 [시간과 단위 처리](../tools/monitor_c46.py) · [수신기](../tools/monitor_capture.py) · [표시 화면](../tools/monitor_c46.html) · [회귀 검사](../tests/test_monitor_c46.py)
 

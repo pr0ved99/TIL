@@ -1,11 +1,12 @@
 """Read-only Wi-Fi recorder, loss boundaries and browser replay on the PC."""
 import csv
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
 import json
 from pathlib import Path
+from queue import SimpleQueue
 import subprocess
 import sys
-from threading import Thread
+from threading import Event, Thread
 import time
 from zipfile import ZipFile
 
@@ -157,6 +158,63 @@ def test_critical_voltage_and_mismatched_sequences():
                   "state=INVALID,reason=missed_block", tel(210), start=4), AT)
     assert h.rows[-1]["k1_reason"] == "missed_block"
     assert "j7_v" not in h.rows[-1]
+
+
+@pytest.mark.parametrize("failure", [None, "http", "short", "oversize"])
+def test_shared_recorder_one_socket_and_recovery(tmp_path, failure):
+    stop, inbox, seen = Event(), SimpleQueue(), []
+
+    class FakeESP(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def do_GET(self):
+            seen.append((self.client_address, self.path))
+            n = len(seen)
+            code = 200
+            if self.path == "/api/status":
+                body = json.dumps({"source": "STM_UART", "n": n}).encode()
+            elif n == 2:
+                body = page(K, GYRO, ADC, tel(), PROOF, END).encode()
+            elif n == 4 and failure:
+                code = 503 if failure == "http" else 200
+                body = b"x" * 3073 if failure == "oversize" else b"short"
+            else:
+                body = page(start=7).encode()
+                stop.set()
+            short = failure == "short" and n == 4
+            self.send_response(code)
+            self.send_header("Content-Length", str(len(body) + int(short)))
+            self.end_headers()
+            self.wfile.write(body)
+            if short:
+                self.close_connection = True
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), FakeESP) as server:
+        Thread(target=server.serve_forever, args=(.02,), daemon=True).start()
+        try:
+            worker = Thread(target=live.poll_track183, args=(stop, inbox, tmp_path),
+                            kwargs={"host": f"127.0.0.1:{server.server_port}"}, daemon=True)
+            worker.start()
+            worker.join(4)
+            assert not worker.is_alive()
+        finally:
+            stop.set()
+            server.shutdown()
+
+    first = ["/api/status", "/api/track183?boot=0&after=0"]
+    more = ["/api/status", "/api/track183?boot=22&after=6"]
+    assert [path for _, path in seen] == first + more * (2 if failure else 1)
+    assert len({addr for addr, _ in seen[:4]}) == 1
+    if failure:
+        assert seen[4][0] == seen[5][0] != seen[0][0]
+    assert [inbox.get_nowait()["n"] for _ in seen[::2]] == list(range(1, len(seen), 2))
+    assert inbox.empty()
+    entries = [json.loads(row) for row in (tmp_path/"wire.jsonl").read_text().splitlines()]
+    assert sum("error" in e for e in entries) == int(bool(failure))
+    replayed = History()
+    live.replay(replayed, tmp_path/"wire.jsonl")
+    assert replayed.cursor == 6 and replayed.missing == replayed.errors == 0
+    assert len(replayed.trials) == 1 and (tmp_path/"trial-22-55-70.json").is_file()
 
 
 def test_local_http_record_and_offline_replay(tmp_path):
