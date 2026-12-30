@@ -181,6 +181,9 @@ static const char *air48_guard(uint32_t *clock, bool tx_only)
      * writes and running output all require an already validated block. */
     if (pending && (!tx_only || !active || air48.phase >= A48_RUN ||
                     dry44.pending || now - air48_ms != 100U)) return "dma_pending";
+#if TMR_TRACK183_ENABLED
+    if (pending && dv_feedback_pending()) return "dma_pending";
+#endif
     if (active && usb != air48.usb) return "usb_loss";
     air48.usb = usb;
     const encoder_sample_t e = s_encoder_sample;
@@ -200,9 +203,7 @@ static const char *air48_guard(uint32_t *clock, bool tx_only)
 #endif
 #if TMR_TRACK183_ENABLED
     const int r = run ? g179.axis[1].applied : 0;
-    motor_output_applied_t out = motor_output_get_applied();
-    if (out.left_signed_permille != l || out.right_signed_permille != r ||
-        !air48_pwm(trk_abs(l),trk_abs(r))) return "output";
+    if (!trk_output_matches(l,r)) return "output";
 #else
     const int r = run ? -g179.axis[1].applied : 0;
     motor_output_applied_t out = motor_output_get_applied();
@@ -219,18 +220,8 @@ static const char *air48_guard(uint32_t *clock, bool tx_only)
         air48.poll = now;
         return NULL;
     }
-    bool calculation = dv.active && run && !g179.pending && !pending &&
-        air48.left_ms != g179.window && now - air48.on >= trk.plan.boost_ms &&
-        now - air48.on >= air48.left_ms - g179.window;
-    const char *why = g179_observe(e, now, pending);
-    if (calculation && !why) {
-        dv.selected = dv.reply.report.accepted_seq;
-        if (!g179.pending) dv_applied(dv.selected);
-    }
-    return why;
-#else
-    return g179_observe(e, now, pending);
 #endif
+    return g179_observe(e, now, pending);
 #else
     const bool left = air48.plan.side == 1U;
     const unsigned pm = active && air48.phase == A48_RUN ? air48.plan.value : 0U;
@@ -325,17 +316,12 @@ static const char *air48_guard(uint32_t *clock, bool tx_only)
 static void link44_poll(uint32_t now)
 {
 #if TMR_TRACK183_ENABLED
-    dv_publish();
     dv_observe_stop(now);
 #endif
     if (!dry44.active) return;
     const char *why = air48_guard(&now, true);
     if (why) {
         air48_trip(why);
-#if TMR_TRACK183_ENABLED
-        /* Queue the DV1 end reason before this TX poll can offer a new S41. */
-        dv_publish();
-#endif
         return;
     }
 #if !TMR_MANUAL_ENABLED
@@ -357,7 +343,7 @@ static bool pivot_start_ready(uint32_t now)
     if (dv.active) {
         if (now - air48.since >= 500U) { air48_trip("start_late"); return false; }
         return !dv_deadline(now) && !s_line_len && !ring_buffer_available(&s_rx_rb) &&
-               !dry44.pending;
+               !dry44.pending && !dv_feedback_pending();
     }
 #endif
     if (dry44.index <= 4U || now - dry44.stamp >= 220U) {
@@ -407,12 +393,27 @@ static void air48_start(void)
         if (now - air48.on >= G179_SECONDS * 1000U) { link44_poll(now); return; }
 #endif
         if (s_line_len || ring_buffer_available(&s_rx_rb)) return;
+#if TMR_TRACK183_ENABLED
+        /* Only DV1 RUN can consume a window independently of feedback TX.
+         * A boost cap or single-axis cut has no new PI sequence to claim. */
+        uint32_t selected = 0;
+        if (dv.active && dv.pi_dt) {
+            why = dv_compute_pi(&selected);
+            if (why) { air48_trip(why); return; }
+            if (!selected) return;
+        }
+#endif
         int l = g179.axis[0].next, r = g179.axis[1].next;
         const uint32_t at = HAL_GetTick();
 #if TMR_TRACK183_ENABLED
         if (dv_deadline(at) || at - dry44.stamp >= LINK44_LEASE || at - air48.last_sample > 20U ||
             at - g179.pending_ms >= 20U || !trk_write_ok(l,r)) {
             air48_trip("track_write");
+            return;
+        }
+        if (selected && l == g179.axis[0].applied && r == g179.axis[1].applied) {
+            g179.pending = false;
+            dv_applied(selected);
             return;
         }
 #elif TMR_MANUAL_ENABLED
@@ -468,7 +469,7 @@ static void air48_start(void)
         ++g179.updates;
         g179.pending = false;
 #if TMR_TRACK183_ENABLED
-        dv_applied(dv.selected);
+        dv_applied(selected);
 #endif
         link44_poll(HAL_GetTick());
         return;
@@ -528,7 +529,7 @@ static void air48_start(void)
 #if TMR_TRACK183_ENABLED
     if (dv.active) {
         if (!dv.started) { dv.first_on = now; dv.started = true; }
-        dv_applied(dv.reply.report.accepted_seq);
+        dv_applied(dv.mailbox.update.target_seq);
     }
 #endif
     link44_poll(HAL_GetTick());
@@ -566,6 +567,7 @@ static void link44_request(const char *line, size_t len, uint32_t now)
         link44_id_t id = {.esp=m->esp, .stm=m->stm, .offer=m->round};
         if (dry44.pending) why = "pending";
 #if TMR_TRACK183_ENABLED
+        else if (dv_feedback_pending()) why = "pending";
         else if (dry44.bound_esp && (dry44.bound_esp!=m->esp ||
                  s_last_seq!=dry44.last_seq || air48.log_pending)) why="bound";
 #else

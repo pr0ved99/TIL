@@ -61,8 +61,12 @@ int main(void)
         } else if (*op == ']') {
             assert(huart1.busy && s_line_len && g179.pending);
             feed(op + 1);
-        } else if (*op == '~') {
-            assert(huart1.busy && dry44.pending && g179.pending && !s_line_len);
+        } else if (*op == '~' || *op == '%') {
+            /* DV1 (%) can apply or stop before this TX completes. */
+            assert(huart1.busy);
+            if (*op == '~') {
+                assert(huart1.busy && dry44.pending && g179.pending && !s_line_len);
+            }
             scenario = "gd2";
             huart1.busy = 0;
             HAL_UART_TxCpltCallback(&huart1);

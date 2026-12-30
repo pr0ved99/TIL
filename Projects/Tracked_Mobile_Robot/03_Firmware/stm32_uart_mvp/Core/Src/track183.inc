@@ -7,6 +7,13 @@ static struct {
 
 static unsigned trk_abs(int x) { return (unsigned)(x<0 ? -x : x); }
 
+static bool trk_output_matches(int left, int right)
+{
+    motor_output_applied_t out = motor_output_get_applied();
+    return out.left_signed_permille == left && out.right_signed_permille == right &&
+           air48_pwm(trk_abs(left), trk_abs(right));
+}
+
 /* The SEL tag encodes both directions before ZERO. Keep those DIR pins
  * unchanged through live zero crossings so the other track never drops. */
 static HAL_StatusTypeDef trk_write(int l, int r)
@@ -40,6 +47,9 @@ static int trk_initial(unsigned i)
     const track183_plan_t *p=&trk.plan;
     return p->sign[i]*(int)(p->boost_ms ? p->launch[i] : p->goal[i]);
 }
+
+static bool dv_queue_pi(uint32_t now, uint32_t dt);
+static const char *trk_speed_pair(int next[2], uint32_t dt);
 
 /* TRK183 only. Retain the original three calibration points.
  * No high-speed feedforward data: hold the 500 CPS baseline above it. */
@@ -111,10 +121,10 @@ static const char *trk_update(uint32_t now, bool window, uint32_t dt)
             if (!p->sign[i]) continue;
             int cps=(i ? s_right_cps : s_left_cps)*p->sign[i];
             if (cps<=0) return "feedback";
-            int pm=trk_regulate(i,cps,dt);
-            if (!pm) return "pi_low";
-            next[i]=p->sign[i]*pm;
         }
+        if (dv_queue_pi(now,dt)) return NULL;
+        const char *why=trk_speed_pair(next,dt);
+        if (why) return why;
     }
     trk.tracking=ready;
     for (unsigned i=0;i<2;++i) {
@@ -122,6 +132,20 @@ static const char *trk_update(uint32_t now, bool window, uint32_t dt)
         if (next[i]!=g179.axis[i].applied) g179.pending=true;
     }
     if (g179.pending) g179.pending_ms=now;
+    return NULL;
+}
+
+/* g179_observe validates both speeds and their window before either path. */
+static const char *trk_speed_pair(int next[2], uint32_t dt)
+{
+    for (unsigned i=0;i<2;++i) {
+        const int sign=trk.plan.sign[i];
+        if (!sign) { next[i]=0; continue; }
+        const int cps=(i ? s_right_cps : s_left_cps)*sign;
+        const int pm=trk_regulate(i,cps,dt);
+        if (!pm) return "pi_low";
+        next[i]=sign*pm;
+    }
     return NULL;
 }
 

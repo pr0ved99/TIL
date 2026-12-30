@@ -365,6 +365,10 @@ static struct {
     bool active, low;
 } dry44;
 static void link44_poll(uint32_t now);
+#if TMR_TRACK183_ENABLED
+static bool dv_feedback_pending(void);
+static uint16_t dv_take_feedback(char *out, size_t size);
+#endif
 #if TMR_DRIVE_LINK_ENABLED
 static bool air48_high;
 static uint32_t air48_seq, air48_ms;
@@ -583,6 +587,13 @@ static void uart_tx_poll(void){
         s_tx_count--;
     }
 #if TMR_K1_RUNTIME_ENABLED && TMR_SENSOR_LINK_BENCH_ENABLED
+#if TMR_TRACK183_ENABLED
+    /* Only serialize a DV1 report when USART1 can actually start it. */
+    else if (dv_feedback_pending() && !s_line_len && !ring_buffer_available(&s_rx_rb)) {
+        length = dv_take_feedback((char *)s_tx_frame, sizeof s_tx_frame);
+        if (!length) return;
+    }
+#endif
     else if (dry44.pending && !s_line_len && !ring_buffer_available(&s_rx_rb)) {
         length = dry44.pending;
         dry44.pending = 0;

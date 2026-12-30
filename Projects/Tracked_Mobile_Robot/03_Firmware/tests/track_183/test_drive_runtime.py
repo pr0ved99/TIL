@@ -27,7 +27,7 @@ def exercise(pair, who=1, command=lambda t: (500,-497), release=1650,
     else:
         msg=f"BV,DV1_RUN,b=99,s={who},q=1,k={ticket},v={plan}"
     pending,back,trace,requests,states,replies = [],[],[],[],[],[]
-    for t in range(start, start+4500, 5):
+    for t in range(start, start+max(4500, seconds*1000+2000), 5):
         now = t+550
         outgoing=[]
         if t == start:

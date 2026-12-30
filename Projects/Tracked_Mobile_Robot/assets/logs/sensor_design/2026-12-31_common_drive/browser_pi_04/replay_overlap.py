@@ -35,9 +35,16 @@ def commands():
 
 @pytest.fixture(scope="module")
 def driver(native_driver, profile):
+    # Pin the pre-mailbox control and UART code in the disposable host tree.
+    # The current firmware is exercised separately by test_drive_mailbox.py.
+    root = native_driver.parent
+    version = "a4fef447eae8dc3eb23b917b7796ef32569af09b"
+    for name in ("uart_mvp_protocol.c", "air48.inc", "drive_runtime.inc",
+                 "ground179.inc", "track183.inc"):
+        (root / name).write_bytes(subprocess.check_output(
+            ["git", "show", f"{version}:./stm32_uart_mvp/Core/Src/{name}"], cwd=FW))
     # Only instrument the PC harness. The stock '~' test command assumes the
     # output is still pending, which is false for a 25 ms completion.
-    root = native_driver.parent
     tests = FW / "tests"
     src = (tests / "ground_pi_179/stm.c").read_text()
     guard = "assert(huart1.busy && dry44.pending && g179.pending && !s_line_len);"
