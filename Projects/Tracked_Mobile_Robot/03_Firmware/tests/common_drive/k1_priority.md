@@ -2,7 +2,7 @@
 
 2026-12-31 · [STM32 소스](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c) · [카펫 3차 실측과 재생](../../../assets/logs/sensor_design/2026-12-31_common_drive/browser_pi_03/README.md) · [PC 검사](../track_183/test_k1_priority.py) · [C 부하 모형](../track_183/k1_priority_host.c)
 
-**STM32 소스에 반영했고 사용자 Debug 빌드에서 호출까지 확인했다.** 아래 코드는 비교용이다. 다시 입력할 필요가 없다. ESP32와 브라우저는 그대로다. 실물 설치와 주행 효과는 아직 확인하지 않았다.
+**STM32 소스에 반영했고 사용자 Debug 빌드에서 호출까지 확인했다.** 아래 코드는 비교용이다. 다시 입력할 필요가 없다. ESP32와 브라우저는 그대로다. 사용자 Run과 [카펫 4차 기록](../../../assets/logs/sensor_design/2026-12-31_common_drive/browser_pi_04/README.md)을 확인했다.
 
 ## 왜 바꿨나
 
@@ -302,7 +302,7 @@ static void uart_tx_poll(void){
 
 사용자가 STM32 Debug 빌드에 성공했다. `TMR_TRACK183_ENABLED=1`, `TMR_AIR48_ENABLED=0`을 확인했다. ARM ELF의 `uart_tx_poll`에서 `uart_tx_select_gyro`로 가는 호출과 50 ms 비교를 확인했다. ELF SHA-256은 `3fd9a5074e6e3da4e37b3e74e685d6e9845e216361c7294d98699123aabbb64e`다.
 
-**실물 판정 기준**　설치와 준비 잠금을 확인한 뒤 다음 카펫 시험에서 실제 BEGIN의 시간 제한이 2초인지 확인한다. K1 순번·간격과 자이로 갱신, 갱신 명령 접수·적용, 시간 종료·양측 정지·제어권 반납을 대조한다. PC 검사만으로 544번의 폐기 지점이나 실물 개선을 확정하지 않는다.
+**실물 대조**　사용자가 5초를 지정했고 BEGIN과 일치했다. USB·ESP32에서 K1 476~492번, 자이로 216~232번이 각각 일치했다. 출력은 422 ms 뒤 `apply_late`로 꺼졌다. 접수 15번·적용 14번까지 회신이 일치했고 화면은 `정지 미확인 · link_inputs`였다. 직전 614 ms보다 짧은 구간이므로 K1 재발 방지 효과와 시간 종료·제어권 반납은 미확인이다.
 
 프로젝트 루트에서 PC 검사를 재현한다. 이전 실측 재생은 원래 송신 순서를 읽기 위해 Git `21271cef`가 필요하다.
 

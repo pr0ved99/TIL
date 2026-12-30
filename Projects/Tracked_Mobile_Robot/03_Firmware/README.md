@@ -2,7 +2,7 @@
 
 **[TRK183 펌웨어 구조와 주행 명령 추적](TRK183_Firmware_Map_ko.md)**　`uart_mvp_protocol.c`에서 TX1 분기를 찾고, 브라우저 요청이 좌우 PWM이 되는 과정과 출력 종료 후 정지 확인을 따라간다. [PC 재현](tests/track_183/trace_tx1.py) · [DV1 수신 형식 안내](tests/common_drive/wire_rx.md)
 
-**12/31 · [STM32 K1·자이로 전송 순서 수정](tests/common_drive/k1_priority.md)**　TRK183 주행 중 두 표본이 겹치면 표본 나이와 전송 시간을 비교한다. 응답·TEL 우선과 50 ms 표본 기한은 유지한다. PC 검사와 사용자 Debug 빌드 확인을 마쳤다. 설치와 실물 효과는 미확인이다.
+**12/31 · [STM32 K1·자이로 전송 순서 수정](tests/common_drive/k1_priority.md)**　TRK183 주행 중 두 표본이 겹치면 표본 나이와 전송 시간을 비교한다. 응답·TEL 우선과 50 ms 표본 기한은 유지한다. 사용자 Run 후 [카펫 PI 4차](../assets/logs/sensor_design/2026-12-31_common_drive/browser_pi_04/README.md)에서 K1과 자이로 각 17건이 일치했다. 422 ms에 `apply_late`로 중단했다.
 
 **12/31 · [DV1 목표 갱신 대기 수정](tests/common_drive/dispatch_wake.md)**　ESP32 수정본의 [설치와 준비 잠금](../assets/logs/sensor_design/2026-12-31_common_drive/dispatch_idle/README.md)을 확인했다. STM32의 200 ms 기한은 유지했다. [카펫 PI 우회전](../assets/logs/sensor_design/2026-12-31_common_drive/browser_pi_03/README.md)에서 목표 19번까지 적용했고 K1 표본 누락으로 614 ms에 중단했다.
 
