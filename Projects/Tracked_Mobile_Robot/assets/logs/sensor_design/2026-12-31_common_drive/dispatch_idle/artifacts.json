@@ -1,0 +1,46 @@
+{
+  "settings": [
+    "TMR_TRACK183_ENABLED=1",
+    "TMR_AIR48_ENABLED=0"
+  ],
+  "before.bin": {
+    "bytes": 46863,
+    "sha256": "11c07b799f6e283be8e2f7204d5ee8860534554cc3a45cd1e5adacedbfe72e92"
+  },
+  "after.bin": {
+    "bytes": 47322,
+    "sha256": "7fc5a0e128244e5afa2942b7deef93b004f814a681d8babadd651c9e1fec61ca"
+  },
+  "status.jsonl": {
+    "bytes": 216191,
+    "sha256": "1e5b251d294495fae0953345da8d95baac622327ea4f6936a6b149df5bf108b7"
+  },
+  "idle.log": {
+    "bytes": 147,
+    "sha256": "a4bff3f8e7d687552a7a7d891eba8515620bc9e0cf8d9213b86bdf7361660da7"
+  },
+  "esp32_wifi_link.elf": {
+    "bytes": 9485300,
+    "sha256": "7886e4714843a659873444e3e1cb7f8b7dcf7ccfea339dd32f6d984f2a003219"
+  },
+  "esp32_wifi_link.bin": {
+    "bytes": 955008,
+    "sha256": "f07b0d52e9b27d4f09c091643ae7c1388709dcca4454b54e4b83553899fc0483"
+  },
+  "wifi_link_main.c": {
+    "bytes": 124046,
+    "sha256": "8fc3cc4f502ed2b73660915feb3848904623beb85bbc4c71191f0d1ca5c2514e"
+  },
+  "bench/drive_wake.inc": {
+    "bytes": 915,
+    "sha256": "00fb6b9f5684504634603c207de264a598378a272703bbadc501a823452d9292"
+  },
+  "bench/bench_web.inc": {
+    "bytes": 23622,
+    "sha256": "bd9f786b94ddebf43010294ef79f9fef7774558b25c4229f643aadf6db3352bd"
+  },
+  "ui/track183.inc": {
+    "bytes": 32042,
+    "sha256": "d067d88c66ef591474521493e403e39a394e5f425c12cc44a6a97c0b0cd05066"
+  }
+}
