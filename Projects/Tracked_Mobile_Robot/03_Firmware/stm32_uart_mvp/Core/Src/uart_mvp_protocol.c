@@ -367,7 +367,8 @@ static struct {
 static void link44_poll(uint32_t now);
 #if TMR_TRACK183_ENABLED
 static bool dv_feedback_pending(void);
-static uint16_t dv_take_feedback(char *out, size_t size);
+static uint16_t dv_prepare_feedback(char *out, size_t size);
+static void dv_finish_feedback(bool started, uint32_t tx_ms);
 #endif
 #if TMR_DRIVE_LINK_ENABLED
 static bool air48_high;
@@ -559,6 +560,9 @@ static bool uart_tx_select_gyro(uint32_t now_ms)
 static void uart_tx_poll(void){
     uint16_t length;
     uint32_t now_ms = HAL_GetTick();
+#if TMR_TRACK183_ENABLED
+    bool dv_selected = false;
+#endif
 #if TMR_K1_RUNTIME_ENABLED && TMR_SENSOR_LINK_BENCH_ENABLED
     link44_poll(now_ms);
 #if TMR_DRIVE_LINK_ENABLED
@@ -590,8 +594,9 @@ static void uart_tx_poll(void){
 #if TMR_TRACK183_ENABLED
     /* Only serialize a DV1 report when USART1 can actually start it. */
     else if (dv_feedback_pending() && !s_line_len && !ring_buffer_available(&s_rx_rb)) {
-        length = dv_take_feedback((char *)s_tx_frame, sizeof s_tx_frame);
+        length = dv_prepare_feedback((char *)s_tx_frame, sizeof s_tx_frame);
         if (!length) return;
+        dv_selected = true;
     }
 #endif
     else if (dry44.pending && !s_line_len && !ring_buffer_available(&s_rx_rb)) {
@@ -644,9 +649,16 @@ static void uart_tx_poll(void){
     s_tx_started_ms = now_ms;
     s_tx_completed = 0U;
     s_tx_active = 1U;
-    if (HAL_UART_Transmit_IT(s_uart, s_tx_frame, length) != HAL_OK){
-        uart_tx_force_safe();
-    }
+#if TMR_TRACK183_ENABLED
+    /* Sample before HAL so the bound includes startup and serialization.
+     * Leave the existing UART watchdog timestamp unchanged. */
+    if (dv_selected) now_ms = HAL_GetTick();
+#endif
+    bool started = HAL_UART_Transmit_IT(s_uart, s_tx_frame, length) == HAL_OK;
+    if (!started) uart_tx_force_safe();
+#if TMR_TRACK183_ENABLED
+    if (dv_selected) dv_finish_feedback(started, now_ms);
+#endif
 }
 
 static void uart_sendf(const char *fmt, ...){

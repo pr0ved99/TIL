@@ -1,5 +1,7 @@
 # 진행 기록
 
+**12/31 · [범용 주행 4단계 기록](2026-12-31_progress.md)**　카펫 PI 2초 정상 종료 후 인계 2차에서 337 ms 만에 목표가 만료됐다. [STM32 회신 시각 변경](../../03_Firmware/tests/common_drive/drive_ack_clock.md)과 PC 검사·Debug 빌드 대조를 마쳤다. 새 STM32 설치와 ROS 2 좌우 0 인계는 미확인이다.
+
 **12/30 · [범용 주행 4단계 수정본](../../03_Firmware/tests/common_drive/target_expiry.md)**　브라우저 PI 최소 간격 50 ms, 웹 수신 판정과 종료 회신 수정. PC 검사 469건과 사용자 두 보드 빌드 완료. [수정본 설치와 준비 잠금](../../assets/logs/sensor_design/2026-12-30_common_drive/refresh_idle/README.md)을 확인했다. [카펫 PI 재시험](../../assets/logs/sensor_design/2026-12-30_common_drive/browser_pi_02/README.md)은 기동 전에 목표가 만료됐다. 정지 확인과 중단 후 제어권 반납은 확인했다.
 
 **12/30 · [범용 주행 3단계와 설치](2026-12-30_progress.md)**　[PC 대조 320건](../../03_Firmware/tests/common_drive/drive_runtime.md)과 두 보드 빌드·설치를 마쳤다. [설치 후 대기 상태](../../assets/logs/sensor_design/2026-12-30_common_drive/install_idle/README.md)를 확인했다. [K1 연결 중단과 PC 기록기 수정](../../assets/logs/sensor_design/2026-12-30_common_drive/k1_stream/README.md) 뒤 저전압에서 화면 연결을 100초 확인했다. 4단계 실물 주행과 제어권 전환은 남아 있다. [카펫 PI 미기동 분석](../../assets/logs/sensor_design/2026-12-30_common_drive/browser_pi_01/README.md)에서 STM32 접수 3·적용 0과 목표 만료를 확인했다.

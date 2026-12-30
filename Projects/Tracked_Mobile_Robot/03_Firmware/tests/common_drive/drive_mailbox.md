@@ -4,6 +4,8 @@
 
 **STM32가 주행 중 검증을 마친 목표를 PI에 반영할 때 UART 송신 차례를 기다리던 문제를 수정했다.** PC에서 같은 지연을 재현해 수정 전후를 비교했고 사용자의 Debug 빌드도 확인했다. [사용자의 Run 보고와 USB 동시 재기동 후 준비 잠금](../../../assets/logs/sensor_design/2026-12-31_common_drive/mailbox_idle/README.md)을 확인했다. [카펫 5차 실측](../../../assets/logs/sensor_design/2026-12-31_common_drive/browser_pi_05/README.md)에서 PWM을 17회 갱신하고 설정한 2초를 채웠다.
 
+**후속 변경**　[직접 회신의 시각 판정](drive_ack_clock.md)에서 회신 준비와 송신 승인 처리를 나눴다. 아래 흐름과 소스 링크는 후속 변경을 반영한다. 최초 교체 코드와 당시 ELF 결과는 그대로 보존한다.
+
 ## 16번 목표를 따라가면
 
 카펫 4차에서 STM32는 출력 시작 422 ms 뒤 `apply_late`로 멈췄다. 화면에는 `정지 미확인 · link_inputs`와 접수 15번, 적용 14번이 남았다. ESP32는 SET 16번까지 보냈다. 당시 상태 행 TEL은 복원한 길이 289바이트로, 115200 8N1에서 전송 자체에 약 25.09 ms가 든다. 실물에서 SET 16번의 마지막 바이트와 TEL 송신 완료 시각은 기록하지 않았다.
@@ -16,16 +18,16 @@
 수신    SET 검증 → dv.mailbox에 좌우 목표 한 쌍 저장 → dv.reply에 접수 예약
 제어    속도 구간 예약 → 수신 처리 → 최신 목표로 PI 계산 → PWM 적용과 대조
 상태    출력 대조 성공 또는 차단 → dv.reply의 적용 순번과 상태 갱신
-송신    UART가 빔 → dv_take_feedback이 dv.reply를 송신 버퍼로 복사 → 전송
+송신    UART가 빔 → dv_prepare_feedback으로 버퍼 작성 → HAL 송신 요청 → dv_finish_feedback으로 결과 처리
 ~~~
 
 ## 세 가지 시점을 구분한다
 
 | 시점 | STM32에서 하는 일 | 읽을 코드 |
 | --- | --- | --- |
-| 접수 | 검증을 통과한 SET의 세션·목표 순번·좌우 CPS·남은 유효시간을 한 번에 갱신한다. `accepted_seq`가 올라간다. | [dv_set](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L237) |
-| 적용 | 완전한 속도 구간에서 기한을 시작한다. 수신이 끝나면 가장 최근 목표 한 쌍으로 PI를 계산한다. 부호를 포함한 모터 출력과 TIM4 비교값을 확인한 뒤 `applied_seq`를 갱신한다. 같은 PWM이면 다시 쓰지 않는다. | [trk_update](../../stm32_uart_mvp/Core/Src/track183.inc#L95) · [dv_compute_pi](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L209) · [air48_start](../../stm32_uart_mvp/Core/Src/air48.inc#L374) · [dv_applied](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L318) |
-| 회신 | UART가 비고 수신 중인 줄이 없을 때 요청 번호와 CRC, 최신 상태를 한 프레임으로 만들어 송신한다. 전송 중인 버퍼는 다음 상태가 바뀌어도 유지된다. | [uart_tx_poll](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L559) · [dv_take_feedback](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L35) |
+| 접수 | 검증을 통과한 SET의 세션·목표 순번·좌우 CPS·남은 유효시간을 한 번에 갱신한다. `accepted_seq`가 올라간다. | [dv_set](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L244) |
+| 적용 | 완전한 속도 구간에서 기한을 시작한다. 수신이 끝나면 가장 최근 목표 한 쌍으로 PI를 계산한다. 부호를 포함한 모터 출력과 TIM4 비교값을 확인한 뒤 `applied_seq`를 갱신한다. 같은 PWM이면 다시 쓰지 않는다. | [trk_update](../../stm32_uart_mvp/Core/Src/track183.inc#L95) · [dv_compute_pi](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L216) · [air48_start](../../stm32_uart_mvp/Core/Src/air48.inc#L374) · [dv_applied](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L325) |
+| 회신 | UART가 비고 수신 중인 줄이 없을 때 요청 번호와 CRC, 최신 상태를 한 프레임으로 만들어 송신한다. 전송 중인 버퍼는 다음 상태가 바뀌어도 유지된다. | [uart_tx_poll](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L560) · [dv_prepare_feedback · dv_finish_feedback](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L35-L57) |
 
 직접 회신 A가 아직 대기 중이면 다음 SET을 접수하지 않는다. 적용·차단이 먼저 일어나면 A에 최신 상태를 반영한다. A를 이미 꺼낸 뒤의 상태 변화는 통지 E로 보낸다. 유효한 END는 자체 요청을 기준으로 종료한다. 회신이 밀려도 목표 수명은 늘어나지 않는다. 적용 기록은 모터 모듈과 타이머의 일치를 뜻한다. 궤도의 실제 움직임은 엔코더와 관측으로 따로 확인한다.
 
@@ -34,7 +36,7 @@
 - **수신과 기한**　미완성 줄이나 미처리 바이트가 있으면 쓰기를 보류한다. 계산 도중 수신이 시작되면 양쪽 적분값을 복구한다. 재계산해도 최초 예약 시각은 유지한다. 20 ms에 이르면 차단한다. 쓰기 직후 수신이 겹치는 기존 오류 검사도 유지한다.
 - **최초 기동과 정지**　기동 전에는 회신 대기까지 확인한다. 방향 전환은 양쪽 출력을 내리고 정지와 방향 설정 단계를 거친다. 출력 차단 `OUTPUT_OFF`와 두 속도 구간으로 판정한 `STOPPED`는 분리한다. ESP32의 정지 표본 대조도 유지한다.
 - **보호**　목표 수명 최대 200 ms, 통신 기한 300 ms, 과속·전압·비상정지·센서와 출력 검사는 유지한다. [K1과 자이로 송신 우선순위](k1_priority.md), ESP32, 브라우저, ROS 2 입력, UART 형식과 PI 수식도 그대로다.
-- **실행 구조**　[기존 메인 루프](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2767)에서 목표·회신 상태를 한 곳에서 읽고 쓴다. 수신 인터럽트는 바이트를 큐에 넣는다. RTOS 작업이나 독립 타이머 제어 루프를 추가하지 않았다. 메인 루프 자체가 지연되거나 실제로 수신이 길어지면 여전히 차단될 수 있다.
+- **실행 구조**　[기존 메인 루프](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2779)에서 목표·회신 상태를 한 곳에서 읽고 쓴다. 수신 인터럽트는 바이트를 큐에 넣는다. RTOS 작업이나 독립 타이머 제어 루프를 추가하지 않았다. 메인 루프 자체가 지연되거나 실제로 수신이 길어지면 여전히 차단될 수 있다.
 
 ## PC 비교 결과
 

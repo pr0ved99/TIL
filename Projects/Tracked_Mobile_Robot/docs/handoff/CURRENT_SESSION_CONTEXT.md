@@ -14,7 +14,9 @@
 
 **[인계 2차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff_02/README.md)**　브라우저 PI 2초 설정에서 337 ms 만에 TARGET_EXPIRED로 종료했다. 14번 접수 시 남은 시간은 61~63 ms, 다음 SET 전송 기록 간격은 70 ms였다. STOPPED, 양쪽 저전압·좌우 0·USB 분리와 사용자 종료 보고를 확인했다. ROS 2로 송신하지 않았다. PC 대기가 먼저 끝난 문제는 `ed9e1c08`에서 USB 기록과 연동했다. PC 112건과 가상 화면 재생을 통과했다.
 
-**다음**　[범용 주행 4단계](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 STM32의 회신 생성과 송신 시작을 구분해 목표 유효시간 계산을 PC에서 검증한다. 15번의 STM32 수신 시각과 유실 여부는 미확정이다. 브라우저 정상 종료 후 같은 기동에서 ROS 2 좌우 0 한 건의 접수·적용·반납은 남았다. 실물 비영 속도는 요청 범위 밖이다.
+**[STM32 송신 시각 변경](../../03_Firmware/tests/common_drive/drive_ack_clock.md)**　HAL이 승인한 직접 회신 A의 송신 요청 직전 시각을 기준으로 다음 SET의 전달 시간을 계산한다. 200 ms 상한과 ESP32는 유지했다. PC에서 14번 잔여 시간은 기존 63 ms에서 모의 조건별 80~86 ms로 바뀌었다. PC 검사 552건과 별도 이전판 비교 3건 통과. 사용자 STM32 Debug 빌드와 새 ELF를 확인했다. 실물 15번의 도착 시각·유실 여부는 미확정이다.
+
+**다음**　[범용 주행 4단계](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 수정한 STM32 설치와 USB 준비 잠금을 먼저 확인한다. 브라우저 정상 종료 후 같은 기동에서 ROS 2 좌우 0 한 건의 접수·적용·반납은 남았다. 실물 비영 속도는 요청 범위 밖이다.
 
 ## 12/31 · K1 수정 후 카펫 4차, PWM 적용 지연으로 중단
 

@@ -11,7 +11,7 @@ static struct {
     drive_begin_t begin;
     drive_feedback_frame_t ack, reply;
     drive_timed_target_t mailbox;
-    uint32_t ack_ms, first_on, pi_dt, sampled, idle_since;
+    uint32_t ack_tx_ms, first_on, pi_dt, sampled, idle_since;
     int64_t left, right;
     unsigned quiet;
 } dv;
@@ -32,7 +32,7 @@ static bool dv_feedback_pending(void)
     return dv.reply.kind != 0;
 }
 
-static uint16_t dv_take_feedback(char *out, size_t size)
+static uint16_t dv_prepare_feedback(char *out, size_t size)
 {
     drive_feedback_frame_t *f = &dv.reply;
     ++f->reply_seq;
@@ -42,9 +42,18 @@ static uint16_t dv_take_feedback(char *out, size_t size)
         if (dv.active) air48_trip("dv_format");
         return 0;
     }
-    if (f->kind == 'A') dv.ack = *f;
-    f->kind = 0;
     return (uint16_t)n;
+}
+
+/* Main-loop only. Keep the reference and its timestamp together. The peer
+ * can measure hold only after this A arrives. Queue time precedes its TX. */
+static void dv_finish_feedback(bool started, uint32_t tx_ms)
+{
+    if (started && dv.reply.kind == 'A') {
+        dv.ack = dv.reply;
+        dv.ack_tx_ms = tx_ms;
+    }
+    dv.reply.kind = 0;
 }
 
 static void dv_ack(uint32_t tx, uint16_t crc)
@@ -52,8 +61,6 @@ static void dv_ack(uint32_t tx, uint16_t crc)
     dv.reply.kind = 'A';
     dv.reply.request_tx = tx;
     dv.reply.request_crc = crc;
-    /* Include the TX wait in the next SET's transit bound. */
-    dv.ack_ms = HAL_GetTick();
 }
 
 static void dv_event(drive_reply_state_t state)
@@ -240,7 +247,7 @@ static void dv_set(const drive_rx_set_t *s, uint32_t now)
     if (fault) { air48_trip(fault); return; }
     uint32_t left = drive_remaining_ms(dv.mailbox.remaining_ms, now - dry44.stamp);
     drive_set_check_t check = drive_check_received_set(&dv.begin, &dv.ack, left, s,
-        (uint64_t)(now - dv.ack_ms) + 2U);
+        (uint64_t)(now - dv.ack_tx_ms) + 2U);
     if (check.action == DRIVE_SET_EXPIRED) { air48_trip("target_expired"); return; }
     if (check.action != DRIVE_SET_ACCEPT || dv.reply.kind == 'A') return;
     dv.mailbox = s->command;

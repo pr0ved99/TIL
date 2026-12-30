@@ -2,7 +2,7 @@
 
 **12/31 실물 4단계**　[주행 중 PI 계산과 UART 회신 대기 분리](../../../03_Firmware/tests/common_drive/drive_mailbox.md) 후 [브라우저 PI 우회전](../../../assets/logs/sensor_design/2026-12-31_common_drive/browser_pi_05/README.md)에서 2초 시간 종료·정지 확인·제어권 반납을 확인했다. [후속 인계 시험](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff/README.md)에서 두 경로의 USB 단독 잠금과 브라우저 우회전·정지를 확인했다. PC 버튼이 약 2초 만에 사라져 ROS 2 요청은 보내지 못했다. 버튼 표시 뒤 5초를 따로 세도록 수정하고 PC 재생까지 마쳤다.
 
-**[12월 31일 인계 2차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff_02/README.md)**　브라우저 PI 구동 337 ms 후 목표가 만료됐다. 접수·적용 14번과 STOPPED를 확인했다. ROS 2 명령은 전송하지 않았다. PC 대기 시간은 USB 기록과 연동했다. 다음은 회신 생성과 UART 송신 시작의 시간 차이가 목표 기한에 미치는 영향을 확인하는 일이다.
+**[12월 31일 인계 2차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff_02/README.md)**　브라우저 PI 구동 337 ms 후 목표가 만료됐다. 접수·적용 14번과 STOPPED를 확인했다. ROS 2 명령은 전송하지 않았다. PC 대기 시간은 USB 기록과 연동했다. [STM32 회신 시각 변경과 PC 재생](../../../03_Firmware/tests/common_drive/drive_ack_clock.md)을 마쳤다. 사용자 Debug 빌드와 ARM ELF를 확인했다. 수정판의 설치와 실물 인계는 남아 있다.
 
 **12/30 첫 설치 당시**　[DV1 저장본 검사](../../../03_Firmware/tests/common_drive/stage2_check.md)에서 337쌍을 대조했다. [3단계 구현과 검사](../../../03_Firmware/tests/common_drive/drive_runtime.md)에서 브라우저와 [ROS 2 입력](ros2_drive.md)이 같은 PI 계산으로 이어지며 PC 320건을 통과했다. 두 보드 빌드·설치 후 [설치 후 대기 상태](../../../assets/logs/sensor_design/2026-12-30_common_drive/install_idle/README.md)까지 확인했다. [K1 연결 중단과 PC 기록기 수정](../../../assets/logs/sensor_design/2026-12-30_common_drive/k1_stream/README.md) 뒤 100초간 연결을 확인했다. 4단계 실물 주행에는 PC 통합 기록기 한 개와 조작 연결 한 개만 쓴다. 브라우저 정지와 반납 확인 뒤 연결을 닫고 ROS 2로 제어권을 넘기는 시험이 남아 있다. [카펫 PI 미기동 분석](../../../assets/logs/sensor_design/2026-12-30_common_drive/browser_pi_01/README.md)에서 목표 세 개를 접수하고 출력 전에 만료했다. 브라우저 정지 확인과 반납은 미검증이다.
 
