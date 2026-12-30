@@ -98,3 +98,5 @@ static inline drive_feedback_match_t drive_receive_feedback(
 - [⑥ 기록 재생과 별도 예시](check_feedback_match.py)의 요청·회신 결과를 대조한다. 다른 세션과 잘못된 번호·CRC, 중복·역순, 잘린 줄은 기록을 바꾸지 않아야 한다.
 - 위 취소 예시와 이전 요청의 적용 알림이 새 요청과 엇갈린 경우를 따로 본다. `ACK`일 때만 번호·시각이 함께 바뀌어야 한다. 수신 시각 0도 유효해야 한다.
 - 실제 UART의 수신 완료 시각과 통신 지연, 보드 출력은 확인하지 않는다.
+
+**다음 입력**　[⑨ ESP32에서 다음 SET 만들기](next_set.md#새-헤더-전체)에서 `ack_seq`와 `ack_received_ms`를 사용한다.

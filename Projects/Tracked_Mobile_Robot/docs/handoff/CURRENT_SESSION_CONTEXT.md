@@ -1,10 +1,12 @@
 # Current Session Context
 
-## 12/30 오후 · DV1 수신 ⑤ 저장본 통과, ⑥~⑧ 입력 중
+## 12/30 오후 · DV1 ⑥·⑦ 저장본 통과, ⑧·⑨ 안내서 준비
 
 [검증 70](../verification/70_TRK183_and_DV1_2026-12-30_ko.md) · [진행 기록](../progress/2026-12-30_progress.md) · [재개 순서](NEXT_SESSION_START_PROMPT.md). PC에서 337쌍을 재생했고 송신 4종 `5914a72b`를 대조했다. 1단계 완료, 2단계 진행 중이다. [공통 수신 저장본](../../03_Firmware/shared/drive_wire_rx.h#L25-L73) `4ba606ca`로 정상 1,931줄과 손상 835건을 구분했다. [SET 수신 저장본](../../03_Firmware/shared/drive_set_rx.h#L45-L75) `4524c785`도 681줄과 경계 2건을 복원하고 877건을 거부했다. [BEGIN 수신 저장본](../../03_Firmware/shared/drive_begin_rx.h#L37-L74) `559159c1`은 정상 11건과 오류 198건을 구분했다. [END 수신 저장본](../../03_Firmware/shared/drive_end_rx.h#L15-L48) `2184387e`는 정상 10건, 오류 91건과 모의 취소 회신을 통과했다. [⑤ FEEDBACK 저장본](../../03_Firmware/shared/drive_feedback_rx.h#L39-L77) `e1c90d8c`는 정상 1,238건을 복원하고 오류 160건을 거부했다.
 
-[취소 예시 해설](../../03_Firmware/tests/common_drive/feedback_walkthrough.md)에서 ⑤ 복원·⑥ 대조·⑧ 기록의 차이를 설명한다. [⑥ 대조 함수](../../03_Firmware/tests/common_drive/feedback_match.md#L58-L100)는 저장본 20~62행의 오타 수정이 남아 있다. [⑦ SET 시간 판정](../../03_Firmware/tests/common_drive/set_timing.md)은 입력 중이고 [⑧ 수신 기록](../../03_Firmware/tests/common_drive/feedback_history.md)은 안내서와 PC 검사기를 준비했다. ⑥~⑧은 안내서 코드로 확인했다. 다음은 저장본을 읽고 PC 검사를 다시 하는 것이다.
+[⑥ 회신 대조](../../03_Firmware/shared/drive_feedback_match.h#L20-L62) `01af18c2`는 여섯 행이 수정된 저장본으로 모의 회신 1,228건과 별도 44건을 확인했다. [⑦ SET 시간 판정](../../03_Firmware/shared/drive_set_timing.h#L9-L45) `1a91cbca`는 1,348건과 만료 경계 네 가지를 통과했다.
+
+[취소 예시 해설](../../03_Firmware/tests/common_drive/feedback_walkthrough.md)에서 ⑤ 복원·⑥ 대조·⑧ 기록을 함께 설명한다. [⑧ 수신 기록](../../03_Firmware/tests/common_drive/feedback_history.md)과 [⑨ 다음 SET 생성](../../03_Firmware/tests/common_drive/next_set.md)은 안내서 코드로 연결했다. PC에서 SET 원문과 STM32 잔여 시간을 확인했다. 다음은 ⑧·⑨ 저장본 확인이다. 실제 시계 오차와 UART 지연은 측정하지 않았다.
 
 두 보드에는 TRK183이 설치돼 있다. PI 설정 `bbd2afe4`와 ESP32 종료 표시 `9125390e`를 확인했다. 이후 [직진 1회](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/straight_video/README.md)에서 JSON·USB·무선에 STM32의 시간 종료가 일치했다. 아래 기록의 다음 작업과 전원 상태는 해당 시점에 한정한다.
 
