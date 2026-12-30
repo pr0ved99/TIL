@@ -1,12 +1,14 @@
 # Current Session Context
 
-## 12/31 · DV1 갱신 대기 수정판 설치 완료, 구동 전
+## 12/31 · DV1 기동 확인, K1 표본 누락으로 614 ms에 중단
 
 **ESP32 `32eed90d`**　[코드 변경과 재생 결과](../../03_Firmware/tests/common_drive/dispatch_wake.md). 새 목표나 종료 요청이 들어오면 UART 작업을 깨운다. 브라우저는 이전 응답을 기다리는 동안 받은 최신 요청표를 50 ms 미만일 때 한 번 사용한다. STM32의 PI와 200 ms 기한은 그대로다. 두 번째 실패 기록을 재생하면 다섯 번째 SET 전송은 419 → 399 ms다. PC 회귀 486건, 기존 웹 제어 43건, TRK183 두 구성의 ASan/UBSan 검사가 통과했다.
 
-**[설치와 준비 잠금](../../assets/logs/sensor_design/2026-12-31_common_drive/dispatch_idle/README.md)**　사용자가 ESP32 Build·Flash 성공과 준비 잠금·정지를 보고했다. HTTP 47,322바이트가 BIN과 일치했다. 새 기동의 상태 180건은 전부 MATCH · ESTOP_ACTIVE · 양쪽 저전압 · 좌우 PWM과 CPS 0이었다. 설치 확인 후 PC 기록기는 종료했다. 실물 구동은 미확인이다.
+**[설치와 준비 잠금](../../assets/logs/sensor_design/2026-12-31_common_drive/dispatch_idle/README.md)**　사용자가 ESP32 Build·Flash 성공과 준비 잠금·정지를 보고했다. HTTP 47,322바이트가 BIN과 일치했다. 새 기동의 상태 180건은 전부 MATCH · ESTOP_ACTIVE · 양쪽 저전압 · 좌우 PWM과 CPS 0이었다.
 
-**다음**　추가 변경 전 동일 조건의 브라우저 지면 PI 우회전 2초 한 건으로 비교한다. 한 개의 통합 기록기로 WSSET, UART SET, STM32 접수·적용, 시간 종료와 정지 회신·제어권 반납을 대조한다. 지금까지 ROS 2 실물 주행은 하지 않았다.
+**[카펫 PI 우회전 실측과 PC 재현](../../assets/logs/sensor_design/2026-12-31_common_drive/browser_pi_03/README.md)**　사용자는 잠깐 우회전·정지·종료를 보고했다. 요청 2초, 실제 BEGIN 5초였다. 목표 19번까지 적용했고 전압 표본 544번이 ESP32에서 빠지면서 `k1_changed`로 중단했다. USB에는 전압 정상, 무선 이력에는 `X,gap`이 남았다. 브라우저는 정지 미확인으로 끝났고 이후 STM32 정지 회신·좌우 0·S0 잠금·양쪽 저전압을 확인했다. 제어권 반납은 미확인이다.
+
+**다음**　STM32 UART에서 응답·TEL 다음 K1을 자이로보다 먼저 보내는 PC 후보를 부하 조건에서 검증한다. 50 ms 초과 폐기가 가장 유력하며 실제 폐기 시각은 미측정이다. 전압·통신 보호는 그대로 유지한다. 이번 실측 이후 펌웨어 변경과 ROS 2 실물 주행은 없었다.
 
 ## 12/30 · 범용 주행 4단계, DV1 네 번째 목표 만료
 

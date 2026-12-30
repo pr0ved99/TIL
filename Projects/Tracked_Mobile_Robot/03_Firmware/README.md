@@ -2,7 +2,7 @@
 
 **[TRK183 펌웨어 구조와 주행 명령 추적](TRK183_Firmware_Map_ko.md)**　`uart_mvp_protocol.c`에서 TX1 분기를 찾고, 브라우저 요청이 좌우 PWM이 되는 과정과 출력 종료 후 정지 확인을 따라간다. [PC 재현](tests/track_183/trace_tx1.py) · [DV1 수신 형식 안내](tests/common_drive/wire_rx.md)
 
-**12/31 · [DV1 목표 갱신 대기 수정](tests/common_drive/dispatch_wake.md)**　ESP32 수정본의 [설치와 준비 잠금](../assets/logs/sensor_design/2026-12-31_common_drive/dispatch_idle/README.md)을 확인했다. STM32의 200 ms 기한은 유지했다. 지면 PI 주행에서의 효과는 확인 전이다.
+**12/31 · [DV1 목표 갱신 대기 수정](tests/common_drive/dispatch_wake.md)**　ESP32 수정본의 [설치와 준비 잠금](../assets/logs/sensor_design/2026-12-31_common_drive/dispatch_idle/README.md)을 확인했다. STM32의 200 ms 기한은 유지했다. [카펫 PI 우회전](../assets/logs/sensor_design/2026-12-31_common_drive/browser_pi_03/README.md)에서 목표 19번까지 적용했고 K1 표본 누락으로 614 ms에 중단했다. 송신 순서 변경은 PC에서만 비교했다.
 
 **12/30 초기 기록 · [실물 TRK183과 DV1 개발 범위](../docs/verification/70_TRK183_and_DV1_2026-12-30_ko.md)**　[통합판](tests/track_183/README.md)에 PI 설정과 STM32 종료 표시를 설치했다. 당시 [DV1 공통 코드](tests/common_drive/wire_common.md)는 PC에서만 검사했다.
 
