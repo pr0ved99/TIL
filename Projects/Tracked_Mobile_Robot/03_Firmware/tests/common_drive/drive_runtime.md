@@ -6,7 +6,7 @@
 
 **12월 31일 후속 변경**　[주행 중 PI 적용과 회신 대기 분리](drive_mailbox.md). 아래 소스 링크는 변경 후 위치로 맞췄다. STM32 Run 후 [카펫 우회전 5차](../../../assets/logs/sensor_design/2026-12-31_common_drive/browser_pi_05/README.md)에서 2초 시간 종료와 브라우저 정지 확인·제어권 반납을 확인했다. [브라우저에서 ROS 2로 인계 시도](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff/README.md)에서는 PC의 확인 버튼 유효시간이 먼저 끝났다. 버튼 수정과 PC 재생은 마쳤고 ROS 2의 실제 속도 0 접수·반납은 남아 있다.
 
-**[12월 31일 인계 2차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff_02/README.md)**　브라우저 PI 구동 337 ms 후 목표가 만료됐다. 접수·적용 14번과 STOPPED를 확인했다. ROS 2 명령은 전송하지 않았다. PC 대기 시간은 USB 기록과 연동했다. [STM32 회신 시각 변경과 PC 재생](drive_ack_clock.md)을 마쳤다. 사용자 Debug 빌드와 ARM ELF를 확인했다. 수정판의 설치와 실물 인계는 남아 있다.
+**[12월 31일 인계 2차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff_02/README.md)**　브라우저 PI 구동 337 ms 후 목표가 만료됐다. 접수·적용 14번과 STOPPED를 확인했다. ROS 2 명령은 전송하지 않았다. PC 대기 시간은 USB 기록과 연동했다. [STM32 회신 시각 변경과 PC 재생](drive_ack_clock.md)을 마쳤다. 사용자 Debug 빌드와 ARM ELF를 확인했다. [수정판 Run과 USB 준비 잠금](../../../assets/logs/sensor_design/2026-12-31_common_drive/ack_clock_idle/README.md)을 확인했다. ESP32 재기동 뒤 229건 모두 MATCH·비상정지·양쪽 저전압·좌우 0이다. 수정판의 실물 주행과 ROS 2 인계는 남아 있다.
 
 ## 먼저 한 목표를 따라가기
 

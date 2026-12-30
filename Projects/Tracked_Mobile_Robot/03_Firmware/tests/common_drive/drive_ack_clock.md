@@ -45,7 +45,7 @@
 - **전체 PC 검사 552건 통과**　수정판 17건을 포함한다. TRK183·MAN181, ROS 2 로컬 통신, USB·Wi-Fi 모니터 검사다. 이전판 3건은 별도다. 공통 헤더 및 ESP32 호스트 검사는 ASan·UBSan으로도 통과했다. 시험에서 실제 모터나 보드에 명령을 보내지 않았다.
 - **사용자 STM32 Debug 빌드**　03시 20분 06초 KST의 `stm32_uart_mvp.elf`에서 `TMR_TRACK183_ENABLED=1`과 `TMR_AIR48_ENABLED=0` 구성의 코드를 대조했다. 빌드 정의는 `Debug/Core/Src/subdir.mk`에서 확인했다. ELF SHA-256은 `de2720dd6dcb1f4cfc8033f2c9ad87fb4daf0901b0ac43ce5345069bad305ff0`이다.
 - **ARM 코드 대조**　`uart_tx_poll`에서 `dv_prepare_feedback` 호출 위치 `0x080073e4`, `HAL_GetTick` `0x08007532`, `HAL_UART_Transmit_IT` `0x08007542`, `dv_finish_feedback` `0x0800756e` 순이다. `dv_ack`의 시각 읽기가 없어졌고 `dv_finish_feedback`에서 성공 여부와 `'A'`를 확인한다.
-- **남은 실물 확인**　새 STM32 설치와 USB 준비 잠금은 아직 확인하지 않았다. 이후 동일 조건에서 2초 주행의 `TIME_LIMIT`·`STOPPED`, 좌우 출력·속도 0과 실제 정지를 확인해야 한다. 같은 기동의 ROS 2 좌우 0 접수·적용·반납은 별도다.
+- **실물 확인 범위**　[STM32 Run과 USB 준비 잠금](../../../assets/logs/sensor_design/2026-12-31_common_drive/ack_clock_idle/README.md)을 확인했다. 늦은 USB 인식과 겹친 STM32 재기동 뒤 ESP32만 다시 기동해 MATCH를 확인했다. 다음에는 같은 조건에서 2초 주행의 `TIME_LIMIT`·`STOPPED`, 좌우 출력·속도 0과 실제 정지를 확인해야 한다. 같은 기동의 ROS 2 좌우 0 접수·적용·반납은 별도다.
 
 ### PC 비교 다시 실행하기
 

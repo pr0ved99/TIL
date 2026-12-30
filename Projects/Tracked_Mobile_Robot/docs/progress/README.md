@@ -1,6 +1,6 @@
 # 진행 기록
 
-**12/31 · [범용 주행 4단계 기록](2026-12-31_progress.md)**　카펫 PI 2초 정상 종료 후 인계 2차에서 337 ms 만에 목표가 만료됐다. [STM32 회신 시각 변경](../../03_Firmware/tests/common_drive/drive_ack_clock.md)과 PC 검사·Debug 빌드 대조를 마쳤다. 새 STM32 설치와 ROS 2 좌우 0 인계는 미확인이다.
+**12/31 · [범용 주행 4단계 기록](2026-12-31_progress.md)**　카펫 PI 2초 정상 종료 후 인계 2차에서 337 ms 만에 목표가 만료됐다. [STM32 회신 시각 변경](../../03_Firmware/tests/common_drive/drive_ack_clock.md)과 PC 검사·Debug 빌드 대조를 마쳤다. [STM32 Run 후 USB 준비 잠금](../../assets/logs/sensor_design/2026-12-31_common_drive/ack_clock_idle/README.md)을 확인했다. 수정판의 실물 주행과 ROS 2 좌우 0 인계는 남아 있다.
 
 **12/30 · [범용 주행 4단계 수정본](../../03_Firmware/tests/common_drive/target_expiry.md)**　브라우저 PI 최소 간격 50 ms, 웹 수신 판정과 종료 회신 수정. PC 검사 469건과 사용자 두 보드 빌드 완료. [수정본 설치와 준비 잠금](../../assets/logs/sensor_design/2026-12-30_common_drive/refresh_idle/README.md)을 확인했다. [카펫 PI 재시험](../../assets/logs/sensor_design/2026-12-30_common_drive/browser_pi_02/README.md)은 기동 전에 목표가 만료됐다. 정지 확인과 중단 후 제어권 반납은 확인했다.
 

@@ -16,7 +16,9 @@
 
 **[STM32 송신 시각 변경](../../03_Firmware/tests/common_drive/drive_ack_clock.md)**　HAL이 승인한 직접 회신 A의 송신 요청 직전 시각을 기준으로 다음 SET의 전달 시간을 계산한다. 200 ms 상한과 ESP32는 유지했다. PC에서 14번 잔여 시간은 기존 63 ms에서 모의 조건별 80~86 ms로 바뀌었다. PC 검사 552건과 별도 이전판 비교 3건 통과. 사용자 STM32 Debug 빌드와 새 ELF를 확인했다. 실물 15번의 도착 시각·유실 여부는 미확정이다.
 
-**다음**　[범용 주행 4단계](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 수정한 STM32 설치와 USB 준비 잠금을 먼저 확인한다. 브라우저 정상 종료 후 같은 기동에서 ROS 2 좌우 0 한 건의 접수·적용·반납은 남았다. 실물 비영 속도는 요청 범위 밖이다.
+**[송신 시각 변경판 USB 확인](../../assets/logs/sensor_design/2026-12-31_common_drive/ack_clock_idle/README.md)**　사용자가 STM32 Run과 준비 잠금·정지를 확인했다. 허브 재연결 뒤 MATCH였지만 하위 장치가 약 52초 뒤 등록될 때 STM32만 재기동했다. 원인은 미확정이다. 사용자가 실물 왼쪽 버튼으로 ESP32를 한 번 재기동한 뒤 229건 모두 MATCH·ESTOP_ACTIVE·양쪽 저전압·좌우 0이었다. PC 기록 종료 시 두 USB가 인식됐다.
+
+**다음**　[범용 주행 4단계](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 두 USB 장치 등록과 기동 번호가 안정적인지 먼저 대조한다. 수정판의 카펫 우회전 PI 2초 시간 종료·정지 확인은 아직 실측하지 않았다. 브라우저 정상 종료 후 같은 기동에서 ROS 2 좌우 0 한 건의 접수·적용·반납은 남았다. 실물 비영 속도는 요청 범위 밖이다.
 
 ## 12/31 · K1 수정 후 카펫 4차, PWM 적용 지연으로 중단
 
