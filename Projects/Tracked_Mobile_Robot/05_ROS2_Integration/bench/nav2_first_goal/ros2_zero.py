@@ -4,7 +4,6 @@ No socket on import. The only source of speed is a freshly stamped, local ROS
 zero, checked again after conversion. No retry, cached speed or general sender.
 """
 
-from collections import deque
 from datetime import datetime
 import json
 from math import ceil
@@ -13,9 +12,9 @@ from pathlib import Path
 import re
 import subprocess
 import time
-import uuid
 
-from ros2_drive import Drive, stamped
+from ros2_drive import Drive
+from ros2_local import LocalTwist, require
 
 PLAN = "WGIFR9Oj2MCZ89Oj2MCZ8F_F_3w20500509774"
 HOST = "192.168.0.17"
@@ -23,11 +22,6 @@ ZERO = (0.0,) * 6
 OFFER_BY_MS = 9000
 CLICK_SECONDS = 5
 RECORDER_IDLE_SECONDS = 3
-
-
-def require(ok, why):
-    if not ok:
-        raise ValueError(why)
 
 
 def recording_active(folder, now=None):
@@ -200,53 +194,12 @@ class ZeroOnly:
         return wire
 
 
-class LocalZero:
-    """Use a unique volatile topic. Both publisher and subscriber are local."""
-
+class LocalZero(LocalTwist):
     def __init__(self):
-        import rclpy
-        from geometry_msgs.msg import TwistStamped
-        from rclpy.qos import QoSProfile, ReliabilityPolicy, DurabilityPolicy
-
-        require(
-            os.environ.get("ROS_AUTOMATIC_DISCOVERY_RANGE") == "LOCALHOST"
-            and not os.environ.get("ROS_STATIC_PEERS"),
-            "use localhost discovery",
-        )
-        self.ros, self.msg = rclpy, TwistStamped
-        rclpy.init(args=[])
-        topic = "/tmr_zero_" + uuid.uuid4().hex
-        qos = QoSProfile(
-            depth=1, reliability=ReliabilityPolicy.BEST_EFFORT, durability=DurabilityPolicy.VOLATILE
-        )
-        self.source = rclpy.create_node("tmr_zero_source")
-        self.sink = rclpy.create_node("tmr_zero_receiver")
-        self.samples = deque(maxlen=1)
-        self.pub = self.source.create_publisher(TwistStamped, topic, qos)
-        self.sub = self.sink.create_subscription(
-            TwistStamped, topic, lambda m: self.samples.append(stamped(m)), qos
-        )
+        super().__init__("zero")
 
     def sample(self):
-        require(
-            self.sub.get_publisher_count() == self.pub.get_subscription_count() == 1,
-            "unexpected ROS graph",
-        )
-        msg = self.msg()
-        msg.header.stamp = self.source.get_clock().now().to_msg()
-        self.samples.clear()
-        self.pub.publish(msg)
-        self.ros.spin_once(self.sink, timeout_sec=0.02)
-        require(
-            self.samples and self.samples[0] == stamped(msg) and self.samples[0][1] == ZERO,
-            "no matching zero",
-        )
-        return self.samples.popleft()
-
-    def close(self):
-        self.sink.destroy_node()
-        self.source.destroy_node()
-        self.ros.try_shutdown()
+        return self._exchange(0.0)
 
 
 def execute(folder, source, link, ws):

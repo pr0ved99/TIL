@@ -1,0 +1,376 @@
+"""One hold-to-run ROS 2 carpet turn. Offline unless explicitly started by an operator."""
+
+from datetime import datetime
+import json
+from pathlib import Path
+import queue
+import re
+import subprocess
+import threading
+import time
+
+from ros2_drive import Drive, settings
+from ros2_local import LocalTwist, require
+from ros2_zero import HOST, PLAN, ZERO, check_status, only_monitor, recording_active
+
+TURN = (0.0, 0.0, 0.0, 0.0, 0.0, -0.39)
+EXPECTED = "WGIFR9Oj2MCZ89Oj2MCZ8F_F_3w20500509774"
+
+
+def ready(folder, now=None):
+    """Only the current boot pair, two continuous seconds of idle and a live USB file."""
+    with (folder / "status.jsonl").open("rb") as f:
+        f.seek(max(0, (folder / "status.jsonl").stat().st_size - 48000))
+        rows = [
+            json.loads(line)
+            for line in f.read().splitlines()[1:]
+            if line.endswith(b"}")
+        ]
+    usb = (folder / "raw.bin").stat().st_mtime
+    if now is None:
+        now = time.time()
+    require(
+        rows and recording_active(folder, now) and 0 <= now - usb < 0.5, "no monitor"
+    )
+    last = rows[-1]
+    boots = last["boot_id"], last["pair41"]["stm"]
+    require(all(boots) and not list(folder.glob("trial-*.json")), "not a new trial")
+    previous = now
+    for r in reversed(rows):
+        at = datetime.fromisoformat(r["local_time"]).timestamp()
+        require(0 <= previous - at < 0.45 and r["pair41"]["drive"], "stale status")
+        check_status(r, boots)
+        require(r["last_seq"] == last["last_seq"], "command changed")
+        if last["stm_t_ms"] - r["stm_t_ms"] >= 2000:
+            return boots
+        previous = at
+    raise ValueError("waiting for idle")
+
+
+def validate(d, wire):
+    """Whitelist the actual frame immediately before each write."""
+    prefix = rf"b={d.boot},s={d.ws},q={d.q},"
+    if d.closing:
+        pattern = rf"BV,RELEASE,{prefix}sel=1"
+    elif d.q == 1:
+        pattern = rf"BV,DV1_RUN,{prefix}k=[1-9][0-9]*,v={EXPECTED}"
+    else:
+        pattern = (
+            rf"BV,DV1_SET,{prefix}k=[1-9][0-9]*,sel=1,l=500,r=-500,age=[0-9]{{1,2}}"
+        )
+    require(re.fullmatch(pattern, wire), "unexpected outgoing frame")
+    return wire
+
+
+def active_status(x, boots):
+    p, k = x["pair41"], x["k1"]
+    require(
+        (x["boot_id"], p["stm"]) == boots
+        and p["mode"] == "TRK183"
+        and p["drive"]
+        and p["state"] != "RESTART"
+        and x["startup_state"] == "READY"
+        and x["stm_connected"]
+        and not x["stm_stale"]
+        and x["stm_age_ms"] < 300
+        and x["encoder_valid"]
+        and x["state"] in ("ARMED", "DISARMED")
+        and k["valid"]
+        and k["age_ms"] < 300
+        and k["state"] == "BOTH_HIGH"
+        and all(10500000 <= k[key] <= 13000000 for key in ("j7_uv", "j8_uv"))
+        and 0 <= x["left_pwm"] <= 180
+        and -180 <= x["right_pwm"] <= 0,
+        "board guard",
+    )
+
+
+def execute(ws, boots, source, held, note, display):
+    """One session. Poll the physical hold again after DDS and just before sending."""
+    d = Drive(PLAN)
+    require(d.plan == EXPECTED and settings(d.plan)["seconds"] == 2, "wrong plan")
+    start = time.monotonic()
+    last_status = last_set = None
+    began = False
+
+    def send(wire):
+        ws.send(validate(d, wire))
+        note(sent=wire)
+
+    try:
+        require(held(), "released before start")
+        ws.send("HELLO")
+        note(sent="HELLO")
+        while not d.finished:
+            require(time.monotonic() - start < 4.5, "stop not confirmed")
+            if not held() and not d.closing:
+                require(began, "released before BEGIN")
+                send(d.release())
+                display("정지 요청 · S0 잠금 → S1 OFF")
+            x = json.loads(ws.recv())
+            note(received=x)
+            now = time.monotonic()
+            if x.get("source") == "STM_UART":
+                if began:
+                    active_status(x, boots)
+                else:
+                    check_status(x, boots)
+                last_status = now
+                continue
+            require(
+                last_status is not None and now - last_status < 0.25, "stale status"
+            )
+            require((x["boot"], x.get("stm", boots[1])) == boots, "boards changed")
+            sample = None
+            if x["kind"] == "pv_state":
+                if not began:
+                    require(now - start < 0.7, "no ticket")
+                    require(x["phase"] == "WAIT" and not x["owner"], "control busy")
+                    if not x.get("k44"):
+                        continue
+                if x["phase"] == "LINK_STOP":
+                    display("출력 종료 · 놓고 S0 잠금 → S1 OFF")
+                if (
+                    not d.closing
+                    and x["phase"] in ("WAIT", "LINK")
+                    and x.get("k44")
+                    and d.q == d.last_ack
+                    and (last_set is None or now - last_set >= 0.050)
+                ):
+                    if not held():
+                        continue
+                    yaw = TURN[5] if began else 0.0
+                    sample = source._exchange(yaw)
+                    require(
+                        sample[1] == (TURN if began else ZERO), "unexpected ROS sample"
+                    )
+                    note(stamp=sample[0], twist=sample[1])
+                    if not held():
+                        continue
+            wire = d.update(x, sample, time.time_ns())
+            if wire:
+                if not d.closing and not held():
+                    require(began, "released before BEGIN")
+                    wire = d.release()
+                send(wire)
+                if d.q == 1:
+                    began = True
+                elif not d.closing:
+                    last_set = time.monotonic()
+            if d.finished:
+                require(x["reason"] in ("TIME_LIMIT", "RELEASE"), "abnormal stop")
+                note(done=True, reason=x["reason"], applied=x["applied"])
+                return x["reason"]
+    finally:
+        if began and not d.finished and not d.closing:
+            send(d.release())
+
+
+def run(folder, source, boots, held, display):
+    import websocket
+
+    start = time.monotonic()
+    with (folder / "turn.jsonl").open("x", buffering=1) as log:
+
+        def note(**fields):
+            print(
+                json.dumps(
+                    dict(ms=round((time.monotonic() - start) * 1000), **fields),
+                    separators=(",", ":"),
+                    allow_nan=False,
+                ),
+                file=log,
+            )
+
+        try:
+            note(pressed=datetime.now().astimezone().isoformat(), boots=boots)
+            require(
+                only_monitor() and ready(folder) == boots and held(),
+                "preflight changed",
+            )
+            ws = websocket.create_connection(
+                "ws://" + HOST + "/ws/ros2",
+                timeout=0.18,
+                http_no_proxy=[HOST],
+                redirect_limit=0,
+            )
+            try:
+                return execute(ws, boots, source, held, note, display)
+            finally:
+                ws.close(timeout=0.15)
+        except Exception as exc:
+            note(error=repr(exc))
+            raise
+
+
+def operator(folder, source, action=run):
+    """Tk owns the hold latch. The worker may consume it once and never re-arm."""
+    import tkinter as tk
+
+    root = tk.Tk()
+    root.title("DV1 · ROS 2 · 카펫 우회전 1회")
+    root.attributes("-topmost", True)
+    root.configure(bg="#0d2438")
+    root.resizable(False, False)
+    for line in subprocess.check_output(
+        ["xrandr", "--listmonitors"], text=True, timeout=1
+    ).splitlines():
+        m = re.search(r"(\d+)/\d+x(\d+)/\d+\+(\d+)\+(\d+)", line)
+        if m and "*" in line:
+            w, h, x, y = map(int, m.groups())
+            root.geometry(f"+{x + w // 2 - 246}+{y + h - 248}")
+            break
+    label = tk.Label(
+        root,
+        text="USB 기록과 정지 상태 확인 중",
+        bg="#0d2438",
+        fg="white",
+        width=39,
+        font=("Sans", 14, "bold"),
+        pady=12,
+    )
+    label.pack()
+    button = tk.Label(
+        root,
+        text="잠금",
+        bg="#c1cfda",
+        fg="#0d2438",
+        font=("Sans", 17, "bold"),
+        pady=14,
+    )
+    button.pack(fill="x", padx=13)
+    tk.Label(
+        root,
+        text="좌 +500 · 우 −500 CPS    |    출력 최대 2초\n놓거나 버튼을 벗어나면 종료 요청 · 이상 시 S0 잠금",
+        bg="#0d2438",
+        fg="white",
+        font=("Sans", 12),
+        pady=12,
+    ).pack()
+    stop = threading.Event()
+    messages = queue.SimpleQueue()
+    boots = None
+    started = None
+    pulse = 0
+    done = False
+
+    def log(*msg):
+        print(datetime.now().astimezone().isoformat(), *msg, flush=True)
+
+    def held():
+        now = time.monotonic()
+        if now - pulse > 0.14 or now - started >= 3.5 or not recording_active(folder):
+            stop.set()
+        return not stop.is_set()
+
+    def worker():
+        try:
+            reason = action(
+                folder, source, boots, held, lambda msg: messages.put((False, msg))
+            )
+            result = reason + " · 정지 확인"
+        except Exception as exc:
+            log("aborted", repr(exc))
+            result = "중단 · 즉시 차단"
+        stop.set()
+        messages.put((True, result))
+
+    def press(event):
+        nonlocal started, pulse
+        if not boots or started is not None or done:
+            return
+        started = pulse = time.monotonic()
+        log("press", boots)
+        label.configure(text="우회전 요청 · 실제 정지 시 바로 놓기")
+        button.configure(bg="#ffdc83", text="누르는 중 · 놓으면 종료")
+        threading.Thread(target=worker, daemon=False).start()
+
+    def cancel(event=None):
+        if started is not None and not done:
+            if not stop.is_set():
+                log("release")
+            stop.set()
+            button.configure(bg="#ffdc83", text="S0 잠금 → S1 OFF")
+
+    def close():
+        if started is None or done:
+            root.destroy()
+        else:
+            cancel()
+
+    def tick():
+        nonlocal boots, pulse, done
+        if started is not None:
+            if time.monotonic() - pulse > 0.14:
+                cancel()
+            pulse = time.monotonic()
+            while not messages.empty():
+                done, msg = messages.get()
+                log(msg)
+                label.configure(text=msg)
+                button.configure(text="S0 잠금 → S1 OFF", bg="#ffdc83")
+                if done:
+                    root.after(14000, root.destroy)
+                    return
+            if stop.is_set():
+                cancel()
+        else:
+            if not recording_active(folder):
+                log("recorder ended")
+                root.destroy()
+                return
+            try:
+                current = ready(folder)
+            except (ValueError, KeyError, OSError, TypeError):
+                current = None
+            if current != boots:
+                log("ready", current)
+                boots = current
+            label.configure(
+                text="구역·실제 정지 확인 후에만"
+                if boots
+                else "잠금 · 전압과 2초 연속 정지 대기"
+            )
+            button.configure(
+                bg="#38c9ad" if boots else "#c1cfda",
+                text="ROS 2 우회전 · 누르고 유지" if boots else "구동 불가",
+            )
+        root.after(20 if started is not None else 100, tick)
+
+    button.bind("<ButtonPress-1>", press)
+    button.bind("<Leave>", cancel)
+    root.bind("<ButtonRelease-1>", cancel)
+    root.bind("<FocusOut>", cancel)
+    root.bind("<Unmap>", cancel)
+    root.bind("<Escape>", cancel)
+    root.bind("<space>", cancel)
+    root.protocol("WM_DELETE_WINDOW", close)
+    root.after(50, tick)
+    try:
+        root.mainloop()
+    finally:
+        stop.set()
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("--operator", action="store_true")
+    args = parser.parse_args()
+    if not args.operator:
+        parser.exit(message="Offline. No ROS or robot connection.\n")
+    require(
+        recording_active(args.folder)
+        and not (args.folder / "turn.jsonl").exists()
+        and not list(args.folder.glob("trial-*.json")),
+        "need a fresh recording",
+    )
+    local = LocalTwist("turn")
+    try:
+        time.sleep(0.4)
+        local._exchange(0.0)
+        operator(args.folder, local)
+    finally:
+        local.close()
