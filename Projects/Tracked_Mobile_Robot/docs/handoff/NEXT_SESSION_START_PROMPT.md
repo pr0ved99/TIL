@@ -4,8 +4,8 @@
 
 [현재 상태](CURRENT_SESSION_CONTEXT.md) · [검증 70](../verification/70_TRK183_and_DV1_2026-12-30_ko.md) · [네 전송 형식](../../05_ROS2_Integration/bench/nav2_first_goal/drive_wire.md)
 
-1. **3-1 [ESP32 제어권](../../03_Firmware/tests/common_drive/owner.md#새-헤더-전체)을 입력하면 저장본을 확인한다.** 현재는 안내서만 PC에서 검증했다. 저장 후 `check_owner.py --sanitize`를 실행한다. 2단계는 [⑨ 다음 SET 생성](../../03_Firmware/shared/drive_next_set.h#L9-L38) `3d69c3ee`까지 [PC 통합 검사](../../03_Firmware/tests/common_drive/stage2_check.md)를 저장본으로 통과했다. 사용자는 코드 원문과 해석을 한 줄씩 함께 읽기를 원한다. [회신 처리](../../03_Firmware/tests/common_drive/feedback_walkthrough.md#회신-기록)와 [SET 시간 계산](../../03_Firmware/tests/common_drive/set_walkthrough.md)을 참고한다. 실제 시계 오차와 전달 시간 상한은 미확정이다.
-2. 한 주제씩 설명한 뒤 사용자가 코드를 입력한다. Codex가 저장본과 PC 검사를 확인한다. 지금 두 보드는 구동 가능한 TRK183이다. DV1 보드 빌드·설치나 실제 주행은 진행하지 않는다.
+1. **[3-1 제어권](../../03_Firmware/tests/common_drive/owner.md)을 사용자와 대화로 먼저 검토한다.** `38490894`에서 저장본 검사를 통과했다. [각 줄 해설](../../03_Firmware/tests/common_drive/owner_walkthrough.md)을 참고한다. 3-1은 ESP32의 예약과 SET 자격만 관리한다.
+2. [3-2 초안](../../03_Firmware/tests/common_drive/drive_link.md)과 [교체안 각 줄 해설](../../03_Firmware/tests/common_drive/drive_link_walkthrough.md)은 예습용이다. 3-2 호출부 변경은 아직 적용하지 않았다. 사용자가 직접 수정을 맡긴 범위에서 Codex가 소스와 PC 검사를 처리하고 보드 빌드·설치·실물 조작은 사용자가 맡는다. 현재 설치판은 TRK183이다.
 3. [4단계 계획](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 3단계는 두 보드·브라우저와 기존 PI 통합, 4단계는 같은 설치판의 실물 검증이다. 그 뒤 실물 Nav2 조건을 확인한다. 아래는 과거 작업 이력이다.
 
 ## 12/28 · GND180 Z50 모니터링 · 5회차는 공중 시험

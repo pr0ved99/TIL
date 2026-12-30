@@ -1,8 +1,10 @@
 # Current Session Context
 
-## 12/30 · 3-1 ESP32 제어권 입력 준비
+## 12/30 · 3-1 저장본 확인과 3-2 예습 문서
 
-[전체 코드](../../03_Firmware/tests/common_drive/owner.md#새-헤더-전체)와 [한 줄씩 해설](../../03_Firmware/tests/common_drive/owner_walkthrough.md)을 준비했다. 새 파일은 `03_Firmware/esp32_wifi_link/main/drive_owner.h` 한 개다. 안내서 코드와 기존 `wifi_control_owner.c`의 PC 검사를 통과했다. 사용자 입력 후 저장본을 읽고 `python3 03_Firmware/tests/common_drive/check_owner.py --sanitize`로 확인한다. 아직 실제 호출부에는 연결하지 않았다.
+[ESP32 제어권 저장본](../../03_Firmware/esp32_wifi_link/main/drive_owner.h) `38490894`을 PC에서 확인했다. [동작 예시](../../03_Firmware/tests/common_drive/owner.md)와 [한 줄씩 해설](../../03_Firmware/tests/common_drive/owner_walkthrough.md)을 보면서 이 대화에서 3-1을 먼저 설명한다. 창 7의 세션 1을 기준으로 예약 → 첫 A → SET 자격 → G 해제 → 종료와 정지 확인 순서다.
+
+[3-2 예습 문서](../../03_Firmware/tests/common_drive/drive_link.md)와 [한 줄씩 해설](../../03_Firmware/tests/common_drive/drive_link_walkthrough.md)을 준비했다. BEGIN 준비와 기존 시험의 상호 배제는 임시 PC 모형에서 확인했다. `bench_owner.inc`와 `wifi_link_main.c`에는 적용하지 않았다. 실제 송수신·정지 표본 연동, 보드 빌드·설치·실측은 남아 있다.
 
 ## 12/30 오후 · DV1 2단계 PC 검사 완료
 

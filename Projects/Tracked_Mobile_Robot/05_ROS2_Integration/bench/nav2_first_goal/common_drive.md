@@ -26,9 +26,9 @@ ROS 2 → PC에서 차체 속도를 좌우 CPS로 변환 ─┘                 
 
 ## 3단계 연결 순서
 
-[3-1 ESP32 제어권 입력 안내](../../../03_Firmware/tests/common_drive/owner.md) · [한 줄씩 해설](../../../03_Firmware/tests/common_drive/owner_walkthrough.md)
+[3-1 ESP32 제어권 저장본 확인](../../../03_Firmware/tests/common_drive/owner.md) · [3-1 한 줄씩 해설](../../../03_Firmware/tests/common_drive/owner_walkthrough.md) · [3-2 시작 요청 준비 초안](../../../03_Firmware/tests/common_drive/drive_link.md) · [3-2 한 줄씩 해설](../../../03_Firmware/tests/common_drive/drive_link_walkthrough.md)
 
-**3-1**에서는 한 주체의 예약부터 종료 확인까지를 ESP32의 새 헤더에서 처리한다. **3-2**에서 기존 브라우저 시험과 서로 겹치지 않도록 시작 조건을 연결하고 DV1 송신과 회신 기록을 처리한다. **3-3**은 STM32 수신과 기존 PI 입력, **3-4**는 적용·종료 보고, **3-5**는 브라우저의 PI 경로 전환, **3-6**은 두 보드 코드의 PC 대조다. 각 주제는 사용자가 입력한 저장본을 확인한 뒤 다음으로 넘어간다.
+**3-1**에서는 한 주체의 예약부터 종료 확인까지를 ESP32의 새 헤더에서 처리한다. **3-2**에서 기존 브라우저 시험과 서로 겹치지 않도록 시작 조건을 연결하고 DV1 송신과 회신 기록을 처리한다. **3-3**은 STM32 수신과 기존 PI 입력, **3-4**는 적용·종료 보고, **3-5**는 브라우저의 PI 경로 전환, **3-6**은 두 보드 코드의 PC 대조다. 각 주제는 저장본을 확인하고 동작을 함께 검토한 뒤 다음으로 넘어간다.
 
 ## 2단계 수정안과 함께 읽는 순서
 
