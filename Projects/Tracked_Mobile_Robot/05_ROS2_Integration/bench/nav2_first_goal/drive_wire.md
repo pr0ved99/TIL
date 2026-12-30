@@ -91,3 +91,5 @@ ESP32가 직전 접수 회신을 받은 뒤 다음 목표를 보낼 때까지 �
 **END 수신 저장본 확인**　[drive_decode_end()](../../../03_Firmware/shared/drive_end_rx.h#L15-L48)가 네 가지 종료 요청의 세션·사유·전송 번호와 CRC를 복원한다. [PC 검사](../../../03_Firmware/tests/common_drive/check_end_rx.py)에서 정상 10건을 읽고 오류 91건을 거부했다. 모의 취소 요청 103의 CRC `10E7`을 유지한 두 회신을 생성했다. 실제 명령권 회수와 정지 확인은 별도다.
 
 **FEEDBACK 수신 저장본 확인**　[drive_decode_feedback()](../../../03_Firmware/shared/drive_feedback_rx.h#L39-L77)이 원래 요청의 번호·CRC와 회신 번호, 접수·적용 순번, 상태와 사유를 복원한다. [PC 검사](../../../03_Firmware/tests/common_drive/check_feedback_rx.py)에서 정상 1,237줄과 식별자 경계 1건을 복원하고 오류 160건을 거부했다. 복원에 성공해도 해당 요청에 대한 회신인지는 별도로 대조한다.
+
+**SET 시간 판정 저장본 확인**　[drive_check_received_set()](../../../03_Firmware/shared/drive_set_timing.h#L30-L45)은 기존 세션의 만료를 먼저 확인하고 마지막 직접 회신 `A`와 일치하는 SET에서만 전달 시간을 차감한다. [PC 모의 검사](../../../03_Firmware/tests/common_drive/check_set_timing.py)에서 1,348건과 추가 지연 경계 네 가지가 일치했다. 위 예시의 167 ms는 146 ms로 줄었다. 실제 시계 오차와 통신 지연은 측정하지 않았다.
