@@ -5,7 +5,7 @@
 
 #if TMR_TRACK183_ENABLED
 
-/* Use the last A sent by this STM32, even if an E followed it.*/
+/* Use the last A sent by this STM32, even if an E followed it. */
 static inline bool drive_set_reference_matches(
     const drive_begin_t *begin, const drive_feedback_frame_t *ack,
     const drive_rx_set_t *set)
