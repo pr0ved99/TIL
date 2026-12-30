@@ -10,7 +10,9 @@
 
 **[카펫 PI 5차](../../assets/logs/sensor_design/2026-12-31_common_drive/browser_pi_05/README.md)**　실제 시간 설정은 2초였다. PWM을 17회 갱신하고 2,000 ms에 시간 종료했다. STM32의 STOPPED, 100 ms 간격의 정지 표본 두 개, 브라우저 LINK_OK와 제어권 반납을 확인했다. 사용자 종료 보고와 양쪽 저전압·좌우 0·두 USB 분리를 확인했다. 5초 지속과 실제 회전 방향의 별도 육안 보고는 확인하지 않았다.
 
-**다음**　[범용 주행 4단계](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 브라우저가 반납한 뒤 ROS 2가 같은 설치판에서 새 제어권을 얻는지 확인한다. 이번 시험에서 ROS 2 명령을 보내지 않았다.
+**[브라우저 → ROS 2 인계 시도](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff/README.md)**　USB 단독에서 두 경로의 잠금을 확인했다. 브라우저로 2초 우회전 후 양쪽 정지를 실측했고 사용자도 방향·정지·전원 종료를 확인했다. PC 클릭 시간이 약 2초만 남아 ROS 2 요청을 보내지 않았다. S0 잠금·양쪽 저전압·좌우 0을 기록했고 기록기 종료 뒤에도 USB 장치는 인식됐다.
+
+**다음**　[범용 주행 4단계](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 같은 기동의 브라우저 2초 정지 후 ROS 2 좌우 0 한 건의 접수·적용·반납을 확인한다. [PC 확인 도구](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md) `f7a2c66c`는 버튼이 뜬 뒤 5초를 따로 센다. PC 108건과 가상 화면 재생을 통과했다. 두 보드 변경은 없다. 실물에서 ROS 2 비영 속도는 요청 범위 밖이다.
 
 ## 12/31 · K1 수정 후 카펫 4차, PWM 적용 지연으로 중단
 
