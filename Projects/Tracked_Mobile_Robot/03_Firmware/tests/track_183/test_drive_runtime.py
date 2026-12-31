@@ -96,17 +96,34 @@ def exercise(pair, who=1, command=lambda t: (500,-497), release=1650,
     pytest.fail(str((states[-1],stm.status,requests[-2:],replies[-2:])))
 
 
-def test_ros_turn_with_wait_before_run_ack(boards):
+@pytest.mark.parametrize("seconds", [2, 5])
+def test_ros_turn_with_wait_before_run_ack(boards, seconds):
+    from ros2_turn import turn_plan
+    assert turn_plan(seconds) == wire(seconds=seconds, cap=(180, 180))
     trace, requests, states, replies, _ = exercise(
         boards, who=2, ros_adapter=True, queued_wait=True, period=50,
-        release=5000, seconds=2, command=lambda _: (500, -500))
+        release=7000, seconds=seconds, command=lambda _: (500, -500))
     assert sum(r.startswith('BEGIN,DV1,R,') for r in requests) == 1
     assert any(r.startswith('SET,DV1,R,') and ',+0500,-0500,' in r for r in requests)
     assert any(',APPLIED,NONE,' in r for r in replies)
     motion = [t for t, l, r in trace if l or r]
-    assert motion and motion == list(range(motion[0], motion[0] + 2000, 5))
+    assert motion and motion == list(range(motion[0], motion[0] + seconds * 1000, 5))
     assert all(0 < l <= 180 and -180 <= r < 0 for _, l, r in trace if l or r)
     assert (states[-1]['phase'], states[-1]['reason']) == ('LINK_OK', 'TIME_LIMIT')
+
+
+def test_ros_five_second_turn_released_early(boards):
+    trace, requests, states, replies, _ = exercise(
+        boards, who=2, ros_adapter=True, period=50, release=3400,
+        seconds=5, command=lambda _: (500, -500))
+    assert [t for t, l, r in trace if l or r] == list(range(900, 3405, 5))
+    end, = [s for s in requests if s.startswith('END,DV1,')]
+    assert ',RELEASE,' in end
+    assert not any(s.startswith(('BEGIN,', 'SET,')) for s in requests[requests.index(end)+1:])
+    for state, line in zip(('OUTPUT_OFF', 'STOPPED'), replies[-2:], strict=True):
+        assert line.split(',')[6] == end.split(',')[6]
+        assert f',{state},RELEASE,' in line
+    assert (states[-1]['phase'], states[-1]['reason']) == ('LINK_OK', 'RELEASE')
 
 
 def test_dv1_same_pi(boards,driver,bridge,profile):

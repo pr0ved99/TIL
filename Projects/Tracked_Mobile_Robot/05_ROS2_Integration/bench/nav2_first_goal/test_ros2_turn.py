@@ -31,9 +31,10 @@ def session():
     return ws
 
 
-def play(ws, source=None, hold=lambda: True):
+def play(ws, source=None, hold=lambda: True, *, seconds=2):
     return turn.execute(
-        ws, (9, 81), source or Samples(), hold, lambda **kw: None, lambda s: None
+        ws, (9, 81), source or Samples(), hold, lambda **kw: None, lambda s: None,
+        seconds=seconds,
     )
 
 
@@ -179,10 +180,37 @@ def test_release_while_waiting_for_ack():
     assert len(ws.out) == 3
 
 
-def test_release():
+@pytest.mark.parametrize("seconds", [2, 5])
+def test_release(seconds):
     ws = session()
-    assert play(ws, hold=lambda: len(ws.out) < 3) == "RELEASE"
+    assert play(ws, hold=lambda: len(ws.out) < 3, seconds=seconds) == "RELEASE"
+    assert ws.out[1].endswith(turn.turn_plan(seconds))
     assert len(ws.out) == 4 and "RELEASE" in ws.out[-1]
+
+
+def test_only_duration_changes():
+    def config(sec):
+        return {k: v for k, v in turn.settings(turn.turn_plan(sec)).items()
+                if k not in ("wire", "seconds")}
+
+    assert turn.turn_plan(2) == turn.PLAN
+    assert config(5) == config(2)
+    d = turn.Drive(turn.turn_plan(5))
+    d.boot, d.ws, d.q = 9, 3, 1
+    frame = "BV,DV1_RUN,b=9,s=3,q=1,k=1,v=" + d.plan
+    assert turn.validate(d, frame, 5) == frame
+    with pytest.raises(ValueError):
+        turn.validate(d, frame)
+    with pytest.raises(ValueError):
+        turn.validate(d, frame.replace(d.plan, turn.PLAN), 5)
+
+
+@pytest.mark.parametrize("seconds", [0, 3, 6, 5.0])
+def test_unapproved_duration_never_writes(seconds):
+    ws = session()
+    with pytest.raises(ValueError, match="wrong turn duration"):
+        play(ws, seconds=seconds)
+    assert not ws.out
 
 
 @pytest.mark.parametrize("outcome", ["RELEASE", "FAULT", "disconnect"])
@@ -441,7 +469,8 @@ def test_dds(tmp_path):
 
 @pytest.mark.skipif(os.environ.get("TMR_TEST_XVFB") != "1", reason="virtual GUI only")
 @pytest.mark.parametrize("event", ["<ButtonRelease-1>", "<FocusOut>", "<Leave>"])
-def test_ui(tmp_path, monkeypatch, event):
+@pytest.mark.parametrize("limit", [2, 5])
+def test_ui(tmp_path, monkeypatch, event, limit):
     import tkinter as tk
 
     base = tk.Tk
@@ -462,7 +491,8 @@ def test_ui(tmp_path, monkeypatch, event):
 
     monkeypatch.setattr(tk, "Tk", Screen)
 
-    def fake(folder, source, boots, held, display):
+    def fake(folder, source, boots, held, display, *, seconds):
+        assert seconds == limit
         assert boots == (9, 81) and held()
         clicks.append(1)
         while held():
@@ -471,11 +501,12 @@ def test_ui(tmp_path, monkeypatch, event):
         return "RELEASE"
 
     write_status(tmp_path)
-    turn.operator(tmp_path, None, fake)
+    turn.operator(tmp_path, None, fake, seconds=limit)
     assert clicks == [1, 0]
 
 
-def test_continuous_turn(monkeypatch):
+@pytest.mark.parametrize("seconds,stop", [(2, 41), (5, 100)])
+def test_continuous_turn(monkeypatch, seconds, stop):
     ws = session()
     now = [0.0]
     monkeypatch.setattr(turn.time, "monotonic", lambda: now[0])
@@ -489,17 +520,17 @@ def test_continuous_turn(monkeypatch):
     status, idle, _, _, link, ack, active, *_ = ws.queue
     end = ws.queue[-1]
     ws.queue = [status, dict(idle, k44=0), *ws.queue[1:4]]
-    for q in range(2, 41):
+    for q in range(2, stop):
         ws.queue.extend((active, dict(link, k44=100 + q), dict(ack, q=q)))
     ws.queue.extend(
         (
             status,
             dict(end, phase="LINK_STOP", reason="TIME_LIMIT"),
-            dict(end, reason="TIME_LIMIT", accepted=39, applied=38),
+            dict(end, reason="TIME_LIMIT", accepted=stop-2, applied=stop-3),
         )
     )
-    assert play(ws) == "TIME_LIMIT"
-    assert len(ws.out) == 41
+    assert play(ws, seconds=seconds) == "TIME_LIMIT"
+    assert len(ws.out) == stop and ws.out[1].endswith(turn.turn_plan(seconds))
     assert all(
-        f"q={q},k={100 + q},sel=1,l=500,r=-500" in ws.out[q] for q in range(2, 41)
+        f"q={q},k={100 + q},sel=1,l=500,r=-500" in ws.out[q] for q in range(2, stop)
     )

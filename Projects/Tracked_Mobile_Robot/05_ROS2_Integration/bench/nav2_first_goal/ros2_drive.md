@@ -129,8 +129,10 @@ ESP32의 [주기 상태 전송](../../../03_Firmware/esp32_wifi_link/main/wifi_l
 [우회전 전용 PC 창](ros2_turn.py)은 [속도 0 인계 창](ros2_zero.py)과 따로 실행한다. 두 창은 [로컬 ROS 2 발행·수신](ros2_local.py)과 `Drive` 어댑터를 함께 쓴다. 기존 인계 경로는 여전히 0만 허용한다. 두 보드 펌웨어에는 변경이 없다.
 
 - **조건**　새 USB·Wi-Fi 기록에서 같은 두 보드의 MATCH·DISARMED, 양쪽 전압 유효, 정지 표본이 2초간 이어져야 버튼이 활성화된다. 새로 누를 때 연결과 상태를 다시 검사한다. 전원과 방호, 실제 정지 확인은 조작자 담당이다.
-- **입력**　누르고 있는 동안 전용 토픽의 첫 TwistStamped는 0이다. 이후 새 시각이 있는 z축 각속도 −0.39 rad/s만 전달한다. 현재 변환값은 좌 +500·우 −500 CPS다. 설정 전문과 전송 직전 목표를 다시 검사한다. 기동 15% 250 ms, 상한 18%, FF 15%, Kp 0.1, Ki 0.2, 기존 적분 한계, STM32 출력 제한 2초다.
-- **종료**　마우스를 놓거나 포인터가 버튼을 벗어나거나 창 포커스가 사라지면 새 목표를 중지하고 종료를 요청한다. PC 입력 유지 상한은 3.5초다. 한 번 시작하면 다시 활성화하지 않는다. 연결 단절 때는 RELEASE 도착을 보장할 수 없다. 실제 정지는 보드 회신과 엔코더·출력, 조작자의 관찰로 확인한다.
-- **기록**　통합 기록기의 `raw.bin`·`wire.jsonl`과 같은 폴더에 `turn.jsonl`이 생긴다. 누른 시점, 실제 ROS 표본, WebSocket 송수신과 종료 결과를 대조한다. `--operator`를 생략하면 ROS와 로봇에 연결하지 않는다.
-- **PC 검사**　[test_ros2_turn.py](test_ros2_turn.py), [test_ros2_zero.py](test_ros2_zero.py), [test_ros2_drive.py](test_ros2_drive.py), [test_ros2_end.py](test_ros2_end.py) 129건 통과. 전용 로컬 DDS 도메인에서 `TMR_LOCAL_DDS_TEST=1`, 별도 Xvfb 화면에서 `TMR_TEST_XVFB=1`을 사용했다. 이 검사의 WebSocket 상대는 PC 모형이다.
+- **입력**　누르고 있는 동안 전용 토픽의 첫 TwistStamped는 0이다. 이후 새 시각이 있는 z축 각속도 −0.39 rad/s만 전달한다. 현재 변환값은 좌 +500·우 −500 CPS다. 설정 전문과 전송 직전 목표를 다시 검사한다. 기동 15% 250 ms, 상한 18%, FF 15%, Kp 0.1, Ki 0.2, 기존 적분 한계다. STM32 출력 시간은 기본 2초이고 우회전 창을 열 때만 `--seconds 5`로 5초를 선택할 수 있다. 창에 표시한 시간과 RUN 설정을 대조한다. 기동 후 속도 0 판정과 명령 유효시간은 유지한다.
+- **종료**　마우스를 놓거나 포인터가 버튼을 벗어나거나 창 포커스가 사라지면 새 목표를 중지하고 종료를 요청한다. 누른 시점부터 PC 입력 유지 상한은 기본 3.5초, 5초 선택 시 6.5초다. 정지 확인을 기다리는 전체 기한은 각각 4.5초와 7.5초다. 한 번 시작하면 다시 활성화하지 않는다. 연결 단절 때는 RELEASE 도착을 보장할 수 없다. 실제 정지는 보드 회신과 엔코더·출력, 조작자의 관찰로 확인한다.
+- **기록**　통합 기록기의 `raw.bin`·`wire.jsonl`과 같은 폴더에 `turn.jsonl`이 생긴다. 누른 시점, 선택 시간, 설정 전문, 실제 ROS 표본, WebSocket 송수신과 종료 결과를 대조한다. `--operator`를 생략하면 ROS와 로봇에 연결하지 않는다.
+- **PC 검사**　[test_ros2_turn.py](test_ros2_turn.py), [test_ros2_zero.py](test_ros2_zero.py), [test_ros2_drive.py](test_ros2_drive.py), [test_ros2_end.py](test_ros2_end.py) 146건 통과. 전용 로컬 DDS 도메인에서 `TMR_LOCAL_DDS_TEST=1`, 별도 Xvfb 화면에서 `TMR_TEST_XVFB=1`을 사용했다. 이 검사의 WebSocket 상대는 PC 모형이다.
 - **두 보드 모의 검사**　[주행](../../../03_Firmware/tests/track_183/test_drive_runtime.py), [승인 직후 표본](../../../03_Firmware/tests/track_183/test_drive_arm_edge.py), [0 인계](../../../03_Firmware/tests/track_183/test_zero_handoff.py) 합계 67건 통과. 추가 WAIT 뒤 양쪽 반대 방향 출력 2초, TIME_LIMIT·STOPPED·LINK_OK를 확인했다. 추가 WAIT가 실물 3차에서는 반복되지 않아 이 순서의 복구는 모의 검사에서만 확인했다.
+
+5초 선택을 [두 보드의 주행 모형](../../../03_Firmware/tests/track_183/test_drive_runtime.py)에서 확인했다. 같은 설정에서 5초 시간 종료와 약 2.5초 시점의 수동 취소를 각각 검증했다. 취소 후에는 같은 END 번호의 OUTPUT_OFF·STOPPED와 LINK_OK·RELEASE를 확인했다. 이 결과는 PC에서 재생한 입력에 해당한다.

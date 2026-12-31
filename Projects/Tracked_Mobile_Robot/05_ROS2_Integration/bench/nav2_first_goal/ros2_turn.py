@@ -16,7 +16,15 @@ from ros2_zero import HOST, PLAN, ZERO, check_status, only_monitor, recording_ac
 
 TURN = (0.0, 0.0, 0.0, 0.0, 0.0, -0.39)
 EXPECTED = "WGIFR9Oj2MCZ89Oj2MCZ8F_F_3w20500509774"
+TURN_PLANS = {2: EXPECTED, 5: "WGIFR9Oj2MCZ89Oj2MCZ8F_F_3w50500508E30"}
 HOLD_POLL_SECONDS = 0.005
+
+
+def turn_plan(seconds):
+    require(type(seconds) is int and seconds in TURN_PLANS, "wrong turn duration")
+    plan = TURN_PLANS[seconds]
+    require(PLAN == EXPECTED and settings(plan)["seconds"] == seconds, "wrong plan")
+    return plan
 
 
 def ready(folder, now=None):
@@ -49,13 +57,13 @@ def ready(folder, now=None):
     raise ValueError("waiting for idle")
 
 
-def validate(d, wire):
+def validate(d, wire, seconds=2):
     """Whitelist the actual frame immediately before each write."""
     prefix = rf"b={d.boot},s={d.ws},q={d.q},"
     if d.closing:
         pattern = rf"BV,RELEASE,{prefix}sel=1"
     elif d.q == 1:
-        pattern = rf"BV,DV1_RUN,{prefix}k=[1-9][0-9]*,v={EXPECTED}"
+        pattern = rf"BV,DV1_RUN,{prefix}k=[1-9][0-9]*,v={turn_plan(seconds)}"
     else:
         pattern = (
             rf"BV,DV1_SET,{prefix}k=[1-9][0-9]*,sel=1,l=500,r=-500,age=[0-9]{{1,2}}"
@@ -87,21 +95,20 @@ def active_status(x, boots):
     )
 
 
-def execute(ws, boots, source, held, note, display):
+def execute(ws, boots, source, held, note, display, *, seconds=2):
     """One reader, one command owner. Never read ahead or reconnect."""
     with ThreadPoolExecutor(max_workers=1, thread_name_prefix="dv1-rx") as reader:
-        return _execute(ws, boots, source, held, note, display, reader)
+        return _execute(ws, boots, source, held, note, display, reader, seconds)
 
 
-def _execute(ws, boots, source, held, note, display, reader):
-    d = Drive(PLAN)
-    require(d.plan == EXPECTED and settings(d.plan)["seconds"] == 2, "wrong plan")
+def _execute(ws, boots, source, held, note, display, reader, seconds):
+    d = Drive(turn_plan(seconds))
     start = time.monotonic()
     last_status = last_set = None
     began = False
 
     def send(wire):
-        ws.send(validate(d, wire))
+        ws.send(validate(d, wire, seconds))
         note(sent=wire)
 
     def check_hold():
@@ -124,7 +131,7 @@ def _execute(ws, boots, source, held, note, display, reader):
         ws.send("HELLO")
         note(sent="HELLO")
         while not d.finished:
-            require(time.monotonic() - start < 4.5, "stop not confirmed")
+            require(time.monotonic() - start < seconds + 2.5, "stop not confirmed")
             x = receive()
             note(received=x)
             now = time.monotonic()
@@ -184,7 +191,7 @@ def _execute(ws, boots, source, held, note, display, reader):
             send(d.release())
 
 
-def run(folder, source, boots, held, display):
+def run(folder, source, boots, held, display, *, seconds=2):
     import websocket
 
     start = time.monotonic()
@@ -201,7 +208,8 @@ def run(folder, source, boots, held, display):
             )
 
         try:
-            note(pressed=datetime.now().astimezone().isoformat(), boots=boots)
+            note(pressed=datetime.now().astimezone().isoformat(), boots=boots,
+                 seconds=seconds, plan=turn_plan(seconds))
             require(
                 only_monitor() and ready(folder) == boots and held(),
                 "preflight changed",
@@ -214,7 +222,7 @@ def run(folder, source, boots, held, display):
                 enable_multithread=True,
             )
             try:
-                return execute(ws, boots, source, held, note, display)
+                return execute(ws, boots, source, held, note, display, seconds=seconds)
             finally:
                 ws.close(timeout=0.15)
         except Exception as exc:
@@ -222,10 +230,11 @@ def run(folder, source, boots, held, display):
             raise
 
 
-def operator(folder, source, action=run):
+def operator(folder, source, action=run, *, seconds=2):
     """Tk owns the hold latch. The worker may consume it once and never re-arm."""
     import tkinter as tk
 
+    turn_plan(seconds)
     root = tk.Tk()
     root.title("DV1 · ROS 2 · 카펫 우회전 1회")
     root.attributes("-topmost", True)
@@ -260,7 +269,7 @@ def operator(folder, source, action=run):
     button.pack(fill="x", padx=13)
     tk.Label(
         root,
-        text="좌 +500 · 우 −500 CPS    |    출력 최대 2초\n놓거나 버튼을 벗어나면 종료 요청 · 이상 시 S0 잠금",
+        text=f"좌 +500 · 우 −500 CPS    |    출력 최대 {seconds}초\n놓거나 버튼을 벗어나면 종료 요청 · 이상 시 S0 잠금",
         bg="#0d2438",
         fg="white",
         font=("Sans", 12),
@@ -278,14 +287,15 @@ def operator(folder, source, action=run):
 
     def held():
         now = time.monotonic()
-        if now - pulse > 0.14 or now - started >= 3.5 or not recording_active(folder):
+        if now - pulse > 0.14 or now - started >= seconds + 1.5 or not recording_active(folder):
             stop.set()
         return not stop.is_set()
 
     def worker():
         try:
             reason = action(
-                folder, source, boots, held, lambda msg: messages.put((False, msg))
+                folder, source, boots, held, lambda msg: messages.put((False, msg)),
+                seconds=seconds,
             )
             result = reason + " · 정지 확인"
         except Exception as exc:
@@ -377,6 +387,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--operator", action="store_true")
+    parser.add_argument("--seconds", type=int, choices=tuple(TURN_PLANS), default=2,
+                        help="STM32 output limit for this turn only (default 2)")
     args = parser.parse_args()
     if not args.operator:
         parser.exit(message="Offline. No ROS or robot connection.\n")
@@ -390,6 +402,6 @@ if __name__ == "__main__":
     try:
         time.sleep(0.4)
         local._exchange(0.0)
-        operator(args.folder, local)
+        operator(args.folder, local, seconds=args.seconds)
     finally:
         local.close()
