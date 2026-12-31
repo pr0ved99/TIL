@@ -5,9 +5,10 @@
 [설치와 실측](../../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) · [실제 화면 예시](../../03_Firmware/tests/track_183/preview.png) · [ROS 2 조작창](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)
 
 - [ESP32 32eed90d](../../assets/logs/sensor_design/2026-12-31_common_drive/dispatch_idle/README.md)와 [STM32 62ba191f](../../assets/logs/sensor_design/2026-12-31_common_drive/off_order_idle/README.md)를 사용했다. 브라우저 PI와 ROS 2 중 한 주체만 DV1 제어권을 얻는다. 기존 수동 PWM·P는 TX1이다.
-- 8차는 두 USB로 보드에 전원을 공급한 카펫 시험이다. 마지막 100건은 양쪽 저전압·S0 잠금·좌우 PWM과 속도 0이었다. 15시 59분 18초 PC 기록 종료 뒤 두 USB 직렬 장치는 인식됐다. 재개할 때 실제 배선과 배터리 분리 상태를 확인한다. 과전류·과열 자동 차단은 없다.
+- 9차는 두 USB로 보드에 전원을 공급한 카펫 시험이다. 16시 14분 37초 PC 기록 종료 전 마지막 100건은 CANCEL·S0 잠금·양쪽 저전압·좌우 PWM과 속도 0이었다. 사용자는 전원 종료를 보고했고 두 USB 직렬 장치는 인식됐다. 재개할 때 실제 배선과 배터리 분리 상태를 확인한다. 과전류·과열 자동 차단은 없다.
 - 5차는 시간 종료·실제 정지·PC 반납까지 확인했다. [6차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_06/README.md)는 짧은 우회전 후 정지·재출발 없음, 종료 사유는 feedback·FAULT다. 이후 PC만 수정했다. [7차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_07/README.md)는 해제 입력 전에 feedback으로 종료했다.
-- [8차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_08/README.md)는 5초 상한에서 1,830 ms 출력 후 버튼 해제로 정지·반납했다. 기본 상한은 2초다. 실물 연결 유실 후 정지와 재출발 방지는 미확인이다. 세션 종료 후 자동 재시도나 이전 명령 재전송은 없다. 이전 조작 허용은 그 회차에 한정한다.
+- [8차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_08/README.md)는 5초 상한에서 1,830 ms 출력 후 버튼 해제로 정지·반납했다. 기본 상한은 2초다.
+- [9차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_09/README.md)는 ROS 2 제어 소켓을 닫은 뒤 독립 기록에서 정지와 재출발 없음을 확인했다. 마지막 CANCEL은 새 세션의 준비 완료를 뜻하지 않는다. 세션 종료 후 자동 재시도나 이전 명령 재전송은 없다. 이전 조작 허용은 그 회차에 한정한다.
 
 ## 12/30 · DV1 설치 전 운용 이력
 

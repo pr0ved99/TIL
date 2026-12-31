@@ -1,6 +1,6 @@
 # Tracked Mobile Robot
 
-## 12/31 · ROS 2 우회전 시간 종료와 수동 취소
+## 12/31 · 범용 주행 4단계에서 시간 종료·수동 취소·제어 연결 유실 확인
 
 [검증 71](docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) · [범용 주행 4단계](05_ROS2_Integration/bench/nav2_first_goal/common_drive.md) · [다음 작업](docs/handoff/NEXT_SESSION_START_PROMPT.md)
 
@@ -8,7 +8,9 @@
 
 [4차 기록](assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_04/README.md)에서 마지막 속도 요청 거절 뒤 PC가 수신을 끝냈다. [PC 수정판](05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)은 재전송 없이 정지 확인을 기다린다. 5차에서는 마지막 요청도 승인됐다. [6차](assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_06/README.md)는 302 ms 뒤 왼쪽 속도 0으로 정지했고 재출발이 없었다. 정상 취소 회신은 없었다. 이후 PC 취소 송신을 수정했다. [7차](assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_07/README.md)는 버튼을 놓기 전에 왼쪽 속도가 0이 되어 300 ms에 멈췄다.
 
-[단독 8차](assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_08/README.md)는 최대 5초 설정에서 1.830초 출력 뒤 버튼 해제로 종료했다. 사용자가 실제 정지와 재출발 없음을 확인했고 PC도 **LINK_OK·STOPPED·RELEASE**를 받았다. 실물 연결 유실 후 정지와 재출발 방지가 남았다. Nav2 목표 도착은 미검증이다.
+[단독 8차](assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_08/README.md)는 최대 5초 설정에서 1.830초 출력 뒤 버튼 해제로 종료했다. 사용자가 실제 정지와 재출발 없음을 확인했고 PC도 **LINK_OK·STOPPED·RELEASE**를 받았다.
+
+[단독 9차](assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_09/README.md)에서는 주행 중 ROS 2 제어 소켓을 닫았다. STM32는 총 312 ms 출력 뒤 정지했고 이후 2,198건 모두 PWM 0이었다. 이 범위에서 4단계를 마쳤다. 다음은 Nav2 목표 주행 전 실제 오도메트리와 센서 시각 대조다.
 
 ## 12/30 · 범용 주행 인터페이스 2단계
 

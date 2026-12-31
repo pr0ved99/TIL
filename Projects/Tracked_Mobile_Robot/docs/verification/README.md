@@ -2,6 +2,8 @@
 
 **12/31 · [검증 71 · DV1 인계와 단독 우회전](71_DV1_ROS2_Turn_2026-12-31_ko.md)**　ROS 2 좌우 0 인계와 반납, 별도 단독 우회전과 정지를 확인했다. 4차의 PC 수신은 LINK_OK 전에 끝났다. 단독 5차에서는 PC가 시간 종료·정지·정상 반납을 확인했다. 마지막 SET이 거절된 경우의 반납은 모의 검증까지다. [6차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_06/README.md)와 [7차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_07/README.md)는 feedback·FAULT 정지였다. 7차는 해제 입력보다 먼저 출력이 꺼졌다. [8차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_08/README.md)는 버튼 해제 후 LINK_OK·STOPPED·RELEASE와 재출발 없음을 확인했다.
 
+**12/31 · [9차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_09/README.md) 제어 소켓 유실**　ROS 2 제어 연결 종료 후 STM32가 cancel로 출력을 껐다. 독립 기록과 실제 관찰에서 정지와 재출발 없음을 확인했다. 재접속 뒤 이전 명령 거부는 PC 모의 검사까지다.
+
 **12/30 · [검증 70 · TRK183과 DV1](70_TRK183_and_DV1_2026-12-30_ko.md)**　PI 우회전과 직진의 시간 종료를 확인했다. 범용 명령의 목표 337쌍과 DV1 송신 4종은 PC 검사까지다. 다음은 수신 형식과 CRC다.
 
 **12/29 · [검증 69](69_TRK183_Carpet_and_Speed_2026-12-29_ko.md)**　[카펫 16회와 전류·엔코더](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/rotation_series/README.md) · [설치 후 상태 226건](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/speed_8000_idle/README.md). 이전 무선판에서 정지 표본을 대조했고 새 속도 목표판은 정지 상태까지 확인했다.

@@ -97,7 +97,7 @@ ROS 2 Jazzy 환경에서는 `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`, `ROS_STAT
 
 [8차 원본](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_08/README.md)의 시작 설정에 5초가 들어갔다. PC가 RUN 1건과 SET 33건의 승인을 받은 뒤 사용자가 우회전 도중 버튼을 놓았다. PC는 RELEASE 한 건을 보내고 추가 SET을 보내지 않았다. 해제부터 송신 기록까지 약 4.2 ms, OUTPUT_OFF 수신까지 약 77 ms, LINK_OK·STOPPED·RELEASE 수신까지 약 547 ms였다. 마지막 SET 승인은 해제보다 약 13 ms 빨랐다.
 
-STM32는 1,830 ms 동안 출력했다. 무선 END와 두 종료 회신 번호는 모두 1996993620이었다. 차단 후 100 ms 간격의 두 정지 표본과 추가 PWM 없음을 확인했다. 사용자 관찰도 우회전 후 정지·재출발 없음이었다. 5초 연속 출력, SET 승인 대기 중 취소와 실물 연결 유실은 이번 기록의 확인 범위 밖이다. TRK183 PC 검사 306건과 ROS 2 검사 146건이 통과했다.
+STM32는 1,830 ms 동안 출력했다. 무선 END와 두 종료 회신 번호는 모두 1996993620이었다. 차단 후 100 ms 간격의 두 정지 표본과 추가 PWM 없음을 확인했다. 사용자 관찰도 우회전 후 정지·재출발 없음이었다. 5초 연속 출력과 SET 승인 대기 중 취소는 8차에서 측정하지 않았다. TRK183 PC 검사 306건과 ROS 2 검사 146건이 통과했다.
 
 ### 마지막 속도 요청과 시간 종료가 겹칠 때
 
@@ -138,7 +138,7 @@ ESP32의 [주기 상태 전송](../../../03_Firmware/esp32_wifi_link/main/wifi_l
 - **입력**　누르고 있는 동안 전용 토픽의 첫 TwistStamped는 0이다. 이후 새 시각이 있는 z축 각속도 −0.39 rad/s만 전달한다. 현재 변환값은 좌 +500·우 −500 CPS다. 설정 전문과 전송 직전 목표를 다시 검사한다. 기동 15% 250 ms, 상한 18%, FF 15%, Kp 0.1, Ki 0.2, 기존 적분 한계다. STM32 출력 시간은 기본 2초이고 우회전 창을 열 때만 `--seconds 5`로 5초를 선택할 수 있다. 창에 표시한 시간과 RUN 설정을 대조한다. 기동 후 속도 0 판정과 명령 유효시간은 유지한다.
 - **종료**　마우스를 놓거나 포인터가 버튼을 벗어나거나 창 포커스가 사라지면 새 목표를 중지하고 종료를 요청한다. 누른 시점부터 PC 입력 유지 상한은 기본 3.5초, 5초 선택 시 6.5초다. 정지 확인을 기다리는 전체 기한은 각각 4.5초와 7.5초다. 한 번 시작하면 다시 활성화하지 않는다. 연결 단절 때는 RELEASE 도착을 보장할 수 없다. 실제 정지는 보드 회신과 엔코더·출력, 조작자의 관찰로 확인한다.
 - **기록**　통합 기록기의 `raw.bin`·`wire.jsonl`과 같은 폴더에 `turn.jsonl`이 생긴다. 누른 시점, 선택 시간, 설정 전문, 실제 ROS 표본, WebSocket 송수신과 종료 결과를 대조한다. `--operator`를 생략하면 ROS와 로봇에 연결하지 않는다.
-- **PC 검사**　[test_ros2_turn.py](test_ros2_turn.py), [test_ros2_zero.py](test_ros2_zero.py), [test_ros2_drive.py](test_ros2_drive.py), [test_ros2_end.py](test_ros2_end.py) 146건 통과. 전용 로컬 DDS 도메인에서 `TMR_LOCAL_DDS_TEST=1`, 별도 Xvfb 화면에서 `TMR_TEST_XVFB=1`을 사용했다. 이 검사의 WebSocket 상대는 PC 모형이다.
+- **PC 검사**　[test_ros2_turn.py](test_ros2_turn.py), [test_ros2_zero.py](test_ros2_zero.py), [test_ros2_drive.py](test_ros2_drive.py), [test_ros2_end.py](test_ros2_end.py) 167건 통과. 전용 로컬 DDS 도메인에서 `TMR_LOCAL_DDS_TEST=1`, 별도 Xvfb 화면에서 `TMR_TEST_XVFB=1`을 사용했다. 이 검사의 WebSocket 상대는 PC 모형이다.
 - **두 보드 모의 검사**　[주행](../../../03_Firmware/tests/track_183/test_drive_runtime.py), [승인 직후 표본](../../../03_Firmware/tests/track_183/test_drive_arm_edge.py), [0 인계](../../../03_Firmware/tests/track_183/test_zero_handoff.py) 합계 67건 통과. 추가 WAIT 뒤 양쪽 반대 방향 출력 2초, TIME_LIMIT·STOPPED·LINK_OK를 확인했다. 추가 WAIT가 실물 3차에서는 반복되지 않아 이 순서의 복구는 모의 검사에서만 확인했다.
 
 5초 선택을 [두 보드의 주행 모형](../../../03_Firmware/tests/track_183/test_drive_runtime.py)에서 확인했다. 같은 설정에서 5초 시간 종료와 약 2.5초 시점의 수동 취소를 각각 검증했다. 취소 후에는 같은 END 번호의 OUTPUT_OFF·STOPPED와 LINK_OK·RELEASE를 확인했다. 이 결과는 PC에서 재생한 입력에 해당한다.
@@ -152,3 +152,5 @@ ESP32의 [주기 상태 전송](../../../03_Firmware/esp32_wifi_link/main/wifi_l
 3. 별도 USB와 무선 기록으로 마지막 속도 적용, STM32의 출력 종료 사유, 양쪽 정지와 추가 PWM 유무를 확인한다. 제어권을 잃은 소켓의 정상 반납으로 집계하지 않는다. 무선망 전체 유실과 UART 단절, 재접속 후 이전 요청의 거부는 각각 다른 조건이다.
 
 [PC 시험](test_ros2_turn.py)에서 중복 표본, 방향이나 제어권 불일치, 조기 해제, 로컬 소켓 종료와 가상 조작창을 확인한다. [보드 모의 검사](../../../03_Firmware/tests/track_183/test_drive_no_restart.py)에서는 제어 세션을 새로 열어 이전 명령이 거부되는지 별도로 확인한다.
+
+[9차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_09/README.md)에서 두 표본 확인 뒤 제어 소켓을 닫았다. 조작창은 정지 미확인으로 끝났고 독립 기록에서 STM32 cancel, ESP32의 OUTPUT_OFF·STOPPED와 추가 PWM 없음을 확인했다. PC 검사 167건과 두 보드 모의 유실 검사 15건이 통과했다. 실물에서 전체 네트워크나 UART를 끊지 않았다.

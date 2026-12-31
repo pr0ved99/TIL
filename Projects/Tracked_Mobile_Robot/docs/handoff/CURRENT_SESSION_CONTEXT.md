@@ -1,6 +1,6 @@
 # Current Session Context
 
-## 12/31 오후 · ROS 2 단독 8차 주행 중 취소와 정상 반납
+## 12/31 오후 · DV1 4단계 카펫 우회전과 제어 소켓 유실 확인 완료
 
 [검증 71](../../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) · [31일 근거](../progress/2026-12-31_progress.md) · [다음 대화](NEXT_SESSION_START_PROMPT.md)
 
@@ -14,7 +14,9 @@
 
 [8차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_08/README.md)에서 사용자가 카펫 우회전 중 버튼을 놓고 정지·재출발 없음·종료를 확인했다. PC 849f7100은 최대 5초로 설정했고 STM32 출력은 1,830 ms였다. PC가 해제 약 547 ms 뒤 LINK_OK·STOPPED·RELEASE를 받았다. 출력 종료 뒤 2,323건 모두 PWM 0이었다. 15시 59분 18초 기록 종료 시 최종 100건은 MATCH·비상정지·양쪽 저전압·좌우 0이고 USB 두 장치는 계속 인식됐다.
 
-4단계는 실물 연결 유실 후 정지와 재출발 방지 확인이 남았다. 이전 1회 허용은 종료됐으며 자동 접속·구동은 없다.
+[9차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_09/README.md)에서 사용자가 잠깐 우회전 후 정지·재출발 없음·종료를 확인했다. PC b4c02cf8에서 제어 소켓만 닫았다. STM32 총 출력 312 ms, 사유 cancel, ESP32는 OUTPUT_OFF·STOPPED를 받았다. 이후 2,198건 모두 PWM 0이었다. 16시 14분 37초까지 마지막 100건은 CANCEL·비상정지·양쪽 저전압·좌우 0이었다. PC에 두 USB가 남아 있었다.
+
+4단계는 제어 소켓 유실 범위에서 마쳤다. 재접속 뒤 과거 명령 거부는 PC 모의 검사까지다. 이번 1회 조작은 종료됐다. 다음은 기존 기록의 오도메트리·센서 시각 대조다. 자동 접속·구동은 없다.
 
 ## 12/31 · DV1 주행 중 PI 적용과 UART 회신 대기 분리
 
