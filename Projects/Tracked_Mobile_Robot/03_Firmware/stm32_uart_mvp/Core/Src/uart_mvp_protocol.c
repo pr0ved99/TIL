@@ -417,9 +417,9 @@ void uart_mvp_queue_k1(const k1_voltage_report_t *sample)
         const bool gap = sample && (sample->seq - air48_seq != 1U ||
                                     sample->board_ms - air48_ms != 100U);
         if (sample && (sample->state == K1_INVALID || sample->state == K1_STALE))
-            air48_trip(gap ? "adc_gap" : "adc_invalid");
-        else if (!high) air48_trip("voltage");
-        else if (gap) air48_trip("adc_gap");
+            drive_abort(gap ? "adc_gap" : "adc_invalid");
+        else if (!high) drive_abort("voltage");
+        else if (gap) drive_abort("adc_gap");
     }
     air48_high = high;
     if (sample) {
@@ -1173,7 +1173,7 @@ static void handle_estop_reset(uint32_t command_seq)
 
 #if TMR_K1_RUNTIME_ENABLED && TMR_SENSOR_LINK_BENCH_ENABLED
 #if TMR_DRIVE_LINK_ENABLED
-#include "air48.inc"
+#include "drive_supervisor.inc"
 
 #if TMR_TRACK183_ENABLED
 static bool dv_feedback_ready(void)
@@ -1289,7 +1289,7 @@ static void handle_line(const char *line, size_t line_len)
     const char *comma = memchr(line, ',', line_len);
 #if TMR_TRACK183_ENABLED
     if (comma && line_len - (size_t)(comma - line) >= 5U && !memcmp(comma, ",DV1,", 5)) {
-        dv_line(line, line_len);
+        drive_handle_frame(line, line_len);
         return;
     }
     if (dv.active) link44_end();

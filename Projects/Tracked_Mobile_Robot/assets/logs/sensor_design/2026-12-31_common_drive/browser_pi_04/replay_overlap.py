@@ -10,6 +10,7 @@ import pytest
 HERE = Path(__file__).resolve().parent
 FW = HERE.parents[4] / "03_Firmware"
 sys.path.insert(0, str(FW / "tests/track_183"))
+from replay_sources import restore_drive_sources
 from test_track183 import boards, bridge, c25, driver as native_driver, gate, profile
 from wifi183 import crc
 
@@ -39,10 +40,7 @@ def driver(native_driver, profile):
     # The current firmware is exercised separately by test_drive_mailbox.py.
     root = native_driver.parent
     version = "a4fef447eae8dc3eb23b917b7796ef32569af09b"
-    for name in ("uart_mvp_protocol.c", "air48.inc", "drive_runtime.inc",
-                 "ground179.inc", "track183.inc"):
-        (root / name).write_bytes(subprocess.check_output(
-            ["git", "show", f"{version}:./stm32_uart_mvp/Core/Src/{name}"], cwd=FW))
+    restore_drive_sources(root, version)
     # Only instrument the PC harness. The stock '~' test command assumes the
     # output is still pending, which is false for a 25 ms completion.
     tests = FW / "tests"

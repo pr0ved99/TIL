@@ -1,6 +1,6 @@
 #include "../../../shared/motor_bench.h"
 #if TMR_TRACK183_ENABLED
-#include "track183.inc"
+#include "track_control_page.inc"
 #elif TMR_DRIVE_LINK_ENABLED
 #include "air48.inc"
 #else

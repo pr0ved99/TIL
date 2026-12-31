@@ -100,9 +100,9 @@ def test_room02_forward_targets_against_live_change_rule(tmp_path):
     subprocess.run(["cc", "-std=c11", "-Wall", "-Wextra", "-Werror", "-DTMR_TRACK183_ENABLED=1",
                     "-I", ROOT / "03_Firmware/shared", "-x", "c", "-", "-o", program],
                    text=True, check=True, input=r"""
-#include "track183.h"
+#include "track_control_config.h"
 int main(void) {
-    track183_plan_t prev = {0}, cur;
+    track_control_plan_t prev = {0}, cur;
     char line[TRK_LEN + 2];
     while (fgets(line, sizeof line, stdin)) {
         if (!trk_decode(line, strcspn(line, "\n"), &cur)) return 1;

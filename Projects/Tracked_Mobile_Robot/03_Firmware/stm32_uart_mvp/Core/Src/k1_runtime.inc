@@ -235,7 +235,7 @@ static void adcq_send(char *line, size_t size, uint32_t *errors)
 static void k1_stop_sampling(uint32_t seq, uint32_t now, const char *why)
 {
 #if TMR_DRIVE_LINK_ENABLED
-  air48_trip(why);
+  drive_abort(why);
 #endif
   /* Stop the trigger. HAL_ADC_Stop_DMA can wait for a DMA abort, so keep
    * it off the control path. Nothing restarts TIM2 after a fault. */

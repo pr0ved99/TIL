@@ -11,5 +11,5 @@ bool air48_pwm(unsigned left, unsigned right);
 void air48_encoder_time(uint32_t ms, uint32_t left_ms, uint32_t right_ms);
 int air48_log(char *dst, unsigned size);
 void air48_preempt(void);
-void air48_trip(const char *reason);
+void drive_abort(const char *reason);
 #endif

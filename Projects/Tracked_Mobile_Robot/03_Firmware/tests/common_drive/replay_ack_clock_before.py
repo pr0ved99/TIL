@@ -9,6 +9,7 @@ import pytest
 TESTS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TESTS / "track_183"))
 from test_drive_ack_clock import through_14, frames  # noqa: E402, F401
+from replay_sources import restore_drive_sources  # noqa: E402
 from test_track183 import boards, bridge, c25, gate, profile, driver as native_driver  # noqa: E402, F401
 
 # Imported pytest fixtures are requested by parameter name.
@@ -20,10 +21,7 @@ BEFORE = "cf2df20fb2f461f0909a94407f0238c49d0a88ed"
 def driver(native_driver, profile):
     # ground_hal.c uses quoted includes. Only its temporary copies see the old code.
     root = native_driver.parent
-    for name in ("uart_mvp_protocol.c", "air48.inc", "drive_runtime.inc"):
-        (root / name).write_bytes(
-            subprocess.check_output(["git", "show", f"{BEFORE}:./{name}"], cwd=c25.CORE / "Src")
-        )
+    restore_drive_sources(root, BEFORE)
     exe = root / "prior"
     subprocess.run(
         [

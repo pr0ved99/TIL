@@ -43,7 +43,7 @@ static struct {
         uint32_t client, selection, seq, tick, first, bound_base;
         uint64_t issued, received, end_at;
         int64_t left, right;
-        track183_plan_t plan;
+        track_control_plan_t plan;
         drive_timed_target_t target;
         unsigned quiet;
         bool queued, release, complete, armed;

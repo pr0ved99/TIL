@@ -10,7 +10,7 @@ from test_track183 import (boards, bridge, c25, driver, gate, old, profile, run,
 from wifi183 import crc, settings
 
 FW = Path(__file__).resolve().parents[2]
-SHARED = FW / "shared" / "track183.h"
+SHARED = FW / "shared" / "track_control_config.h"
 PANEL = FW / "esp32_wifi_link" / "main" / "ui" / "pi183.inc"
 pytestmark = pytest.mark.skipif(not PANEL.exists() and "trk_pi_fields" not in SHARED.read_text(),
                                  reason="PI panel guide has not been entered in firmware yet")
@@ -104,11 +104,11 @@ def test_idle_side(boards, dirs, motion, last):
 @pytest.fixture(scope="module")
 def calc(tmp_path_factory):
     root = tmp_path_factory.mktemp("pi_calc")
-    src = (FW/"stm32_uart_mvp/Core/Src/track183.inc").read_text()
+    src = (FW/"stm32_uart_mvp/Core/Src/track_controller.inc").read_text()
     # Extract just the two pure arithmetic functions, including the actual FF table.
     unit = """
-#include "track183.h"
-static struct {track183_plan_t plan; int integral[2];} trk;
+#include "track_control_config.h"
+static struct {track_control_plan_t plan; int integral[2];} trk;
 static int ground_base_milli(int n) {
     switch (n) {
 #define GROUND_SPEED(c, val) case c: return val;
@@ -117,13 +117,13 @@ static int ground_base_milli(int n) {
     default: return -1;
     }
 }
-""" + src[src.index("static int trk_base_milli"):src.index("static const char *trk_update")] + """
+""" + src[src.index("static int trk_base_milli"):src.index("static const char *track_update_output")] + """
 int main(int argc, char **argv) {
     if (argc!=2 || !trk_decode(argv[1], strlen(argv[1]), &trk.plan)) return 2;
     int l,r;
     unsigned dt;
     while(scanf("%d%d%u",&l,&r,&dt)==3) {
-        int a=trk_regulate(0,l,dt), b=trk_regulate(1,r,dt);
+        int a=track_compute_duty_permille(0,l,dt), b=track_compute_duty_permille(1,r,dt);
         printf("%d %d %d %d\\n",a,b,trk.integral[0],trk.integral[1]);
     }
 }

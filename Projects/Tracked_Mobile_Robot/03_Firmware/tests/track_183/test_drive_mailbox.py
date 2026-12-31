@@ -202,10 +202,10 @@ class TestRxDuringPI:
         root = native_driver.parent
         tests = Path(__file__).resolve().parents[1]
         inc = root / "drive_runtime.inc"
-        air = root / "air48.inc"
-        assert not inc.exists() and not air.exists()
+        supervisor = root / "drive_supervisor.inc"
+        assert not inc.exists() and not supervisor.exists()
         original = (c25.CORE / "Src" / inc.name).read_text()
-        step = "const char *why = trk_speed_pair(next, dv.pi_dt);"
+        step = "const char *fault = track_compute_duty_pair(next_duty, dv.pi_interval_ms);"
         assert original.count(step) == 1
         inject = """
             static bool injected;
@@ -216,7 +216,7 @@ class TestRxDuringPI:
         """
         exe = root / "collision_pi"
         try:
-            air.write_bytes((c25.CORE / "Src" / air.name).read_bytes())
+            supervisor.write_bytes((c25.CORE / "Src" / supervisor.name).read_bytes())
             inc.write_text("static void feed(const char *line);\n" + original.replace(step, step + inject))
             subprocess.run([*c25.FLAGS, profile.flag, "-I", root, "-I", tests,
                             "-I", tests / "k1_voltage_c24", "-I", c25.CORE / "Src",
@@ -224,7 +224,7 @@ class TestRxDuringPI:
                             "-o", exe], check=True)
         finally:
             inc.unlink(missing_ok=True)
-            air.unlink(missing_ok=True)
+            supervisor.unlink(missing_ok=True)
         return exe
 
     @pytest.mark.parametrize("when", [1410, 1420])

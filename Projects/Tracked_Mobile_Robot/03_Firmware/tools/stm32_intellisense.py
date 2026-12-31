@@ -24,12 +24,12 @@ def inc_contexts(src, uart_args):
     parent = "uart_mvp_protocol.c"
     previous = ""
     for enabled, child, header, guard in (
-        (drive, "air48.inc", "uart_before_air48.h",
+        (drive, "drive_supervisor.inc", "uart_before_supervisor.h",
          "#if TMR_K1_RUNTIME_ENABLED && TMR_SENSOR_LINK_BENCH_ENABLED\n#if TMR_DRIVE_LINK_ENABLED"),
-        (axes, "ground179.inc", "air48_before_ground179.h", "#if TMR_AXIS_CONTROL_ENABLED"),
-        (track, "track183.inc", "ground179_before_track183.h",
+        (axes, "drive_motion_monitor.inc", "supervisor_before_motion.h", "#if TMR_AXIS_CONTROL_ENABLED"),
+        (track, "track_controller.inc", "motion_before_controller.h",
          '#if TMR_GROUND180_ENABLED\n#include "ground180.inc"\n#elif TMR_TRACK183_ENABLED') if track else
-        (gd2, "ground180.inc", "ground179_before_ground180.h", "#if TMR_GROUND180_ENABLED"),
+        (gd2, "ground180.inc", "motion_before_ground180.h", "#if TMR_GROUND180_ENABLED"),
     ):
         if not enabled:
             break
@@ -40,6 +40,16 @@ def inc_contexts(src, uart_args):
         yield "uart_mvp_protocol.c", child, header, previous + prefix.rstrip()
         previous = f'#include "{header}"\n'
         parent = child
+
+    if track:
+        # The DV1 runtime is a sibling of the motion monitor. It needs the full
+        # controller plus the safety declaration, but must not include itself.
+        supervisor = (src / "drive_supervisor.inc").read_text()
+        prefix, marker, rest = supervisor.partition('#include "drive_runtime.inc"')
+        if not marker or not rest.startswith("\n#endif"):
+            raise ValueError("Review drive_runtime.inc guard in drive_supervisor.inc")
+        context = '#include "uart_before_supervisor.h"\n' + prefix + '#endif'
+        yield "uart_mvp_protocol.c", "drive_runtime.inc", "supervisor_before_runtime.h", context
 
 
 def database(project, compiler, folder):

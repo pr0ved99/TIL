@@ -1,6 +1,6 @@
 /* A disabled browser axis has no settings in TX1. Give it minimum nonzero
  * wire limits and forbid every nonzero target for that axis at admission. */
-static drive_pi_axis_t drive_axis(const track183_plan_t *p, unsigned i)
+static drive_pi_axis_t drive_axis(const track_control_plan_t *p, unsigned i)
 {
     if (!p->sign[i]) return (drive_pi_axis_t){.launch_pm=1,.cap_pm=1,.ff_auto=true};
     bool custom = p->text[0] == 'W';
@@ -75,7 +75,7 @@ static bool drive_input_locked(wifi_ws_session_t *s, const pv_message_t *m)
         else if (s_dv1.owner.phase == DRIVE_ACTIVE)
             drive_owner_close(&s_dv1.owner);
     } else if (m->op == PV_LINK) {
-        const track183_plan_t *p = &m->plan.track;
+        const track_control_plan_t *p = &m->plan.track;
         if (p->mode != 'I' || m->request != 1U || !pv_take_ticket_locked(s,m)) return false;
         if (s->ros && (strncmp(p->text,"WGI",3) || !p->sign[0] || !p->sign[1])) return false;
         const bool automatic = p->text[0] != 'W' || p->i_minus_pm == TRK_AUTO;

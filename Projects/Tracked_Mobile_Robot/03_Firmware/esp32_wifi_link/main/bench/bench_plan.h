@@ -26,7 +26,7 @@ typedef struct {
     unsigned track_pair;
     motor_bench_t air;
 #if TMR_TRACK183_ENABLED
-    track183_plan_t track;
+    track_control_plan_t track;
 #endif
 } dp_plan_t;
 

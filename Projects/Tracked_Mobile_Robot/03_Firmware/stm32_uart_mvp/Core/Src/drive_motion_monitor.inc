@@ -30,7 +30,7 @@ static struct {
 #if TMR_GROUND180_ENABLED
 #include "ground180.inc"
 #elif TMR_TRACK183_ENABLED
-#include "track183.inc"
+#include "track_controller.inc"
 #elif TMR_MANUAL_ENABLED
 _Static_assert(G181_MAX * 10 <= MOTOR_OUTPUT_MAX_DUTY_PERMILLE, "manual PWM cap");
 
@@ -106,7 +106,7 @@ static bool g179_settling(g179_axis_t *a, uint32_t pos, uint32_t ms, uint32_t no
 
 /* In manual mode a slow or stationary driven track is an observation.
  * Every profile still checks the encoder sample, travel and absolute speed. */
-static const char *g179_observe(encoder_sample_t e, uint32_t now, bool pending_irq)
+static const char *drive_monitor_motion(encoder_sample_t e, uint32_t now, bool pending_irq)
 {
     const bool run = air48.phase == A48_RUN, coast = air48.phase >= A48_COAST;
     const bool moving = run || coast;
@@ -178,7 +178,7 @@ static const char *g179_observe(encoder_sample_t e, uint32_t now, bool pending_i
     if (pending_irq) return NULL;
 #if TMR_TRACK183_ENABLED
     if (run) {
-        const char *failure=trk_update(now,window,dt);
+        const char *failure=track_update_output(now,window,dt);
         if (failure) return failure;
     }
 #elif TMR_GROUND180_ENABLED

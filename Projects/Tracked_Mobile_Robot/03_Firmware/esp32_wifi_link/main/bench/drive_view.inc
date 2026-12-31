@@ -19,7 +19,7 @@ static int drive_view_locked(wifi_ws_session_t *s, char *dst, size_t size, uint6
             if (s_sessions[i] == s && s->id != preview_owner.closed[i])
                 ticket = pv_issue_locked(i,s->id,s_dv1.stream.selection,now);
     }
-    const track183_plan_t *p = &s_dv1.stream.plan;
+    const track_control_plan_t *p = &s_dv1.stream.plan;
     const bool edit = r->applied_seq && r->applied_seq == s_dv1.stream.seq;
     const drive_speed_target_t goal = s_dv1.stream.target.update.target;
     const char *reason = s_dv1.failure ? s_dv1.failure : drive_feedback_reason_name(r->end_reason);

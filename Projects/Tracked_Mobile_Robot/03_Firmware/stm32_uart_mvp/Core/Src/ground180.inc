@@ -59,7 +59,7 @@ static const char *g180_observe(uint32_t sample, uint32_t now)
     if (sample - g180.start > now - g180.start) return NULL;
     uint32_t dt = sample - g180.anchor_ms;
     if (dt < G180_HALF_MS) return NULL;
-    /* air48_guard already checks the current sample age and poll interval. */
+    /* drive_check_safety already checks the current sample age and poll interval. */
     if (dt > G180_HALF_MS + 20U) return "ramp_sample";
     for (unsigned i = 0; i < 2; ++i) {
         int32_t count = g179.axis[i].progress - g180.anchor[i];

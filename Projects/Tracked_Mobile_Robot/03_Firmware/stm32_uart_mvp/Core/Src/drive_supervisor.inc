@@ -22,11 +22,11 @@ static struct {
     bool end_valid;
 } air48;
 #if TMR_AXIS_CONTROL_ENABLED
-#include "ground179.inc"
+#include "drive_motion_monitor.inc"
 #endif
 
 #if TMR_TRACK183_ENABLED
-static const char *air48_guard(uint32_t *clock, bool tx_only);
+static const char *drive_check_safety(uint32_t *clock, bool tx_only);
 #include "drive_runtime.inc"
 #endif
 
@@ -37,7 +37,7 @@ void air48_encoder_time(uint32_t ms, uint32_t left_ms, uint32_t right_ms)
     air48.right_ms = right_ms;
 }
 
-void air48_trip(const char *reason)
+void drive_abort(const char *reason)
 {
     if (!dry44.active) return;
     motor_output_stop_all();
@@ -111,7 +111,7 @@ int air48_log(char *dst, unsigned size)
 void air48_preempt(void)
 {
     if (estop_enforce_latch()) {
-        air48_trip("estop");
+        drive_abort("estop");
         return;
     }
     if (!dry44.active) {
@@ -129,7 +129,7 @@ void air48_preempt(void)
 
 static void link44_end(void)
 {
-    air48_trip(air48.phase == A48_DONE ? "done" : "cancel");
+    drive_abort(air48.phase == A48_DONE ? "done" : "cancel");
     pair41_clear();
 }
 
@@ -156,7 +156,7 @@ static const char *air48_input_fault(uint32_t now)
 
 /* Never refresh a late lease. New blocks must follow the same 100 ms cadence
  * as the raw acquisition. Repeated polls of one block do not renew its age. */
-static const char *air48_guard(uint32_t *clock, bool tx_only)
+static const char *drive_check_safety(uint32_t *clock, bool tx_only)
 {
     uint32_t now = *clock;
     const bool active = dry44.active, armed = active && air48.phase >= A48_ARM;
@@ -203,7 +203,7 @@ static const char *air48_guard(uint32_t *clock, bool tx_only)
 #endif
 #if TMR_TRACK183_ENABLED
     const int r = run ? g179.axis[1].applied : 0;
-    if (!trk_output_matches(l,r)) return "output";
+    if (!track_output_matches(l,r)) return "output";
 #else
     const int r = run ? -g179.axis[1].applied : 0;
     motor_output_applied_t out = motor_output_get_applied();
@@ -221,7 +221,7 @@ static const char *air48_guard(uint32_t *clock, bool tx_only)
         return NULL;
     }
 #endif
-    return g179_observe(e, now, pending);
+    return drive_monitor_motion(e, now, pending);
 #else
     const bool left = air48.plan.side == 1U;
     const unsigned pm = active && air48.phase == A48_RUN ? air48.plan.value : 0U;
@@ -319,9 +319,9 @@ static void link44_poll(uint32_t now)
     dv_observe_stop(now);
 #endif
     if (!dry44.active) return;
-    const char *why = air48_guard(&now, true);
+    const char *why = drive_check_safety(&now, true);
     if (why) {
-        air48_trip(why);
+        drive_abort(why);
         return;
     }
 #if !TMR_MANUAL_ENABLED
@@ -341,13 +341,13 @@ static bool pivot_start_ready(uint32_t now)
 {
 #if TMR_TRACK183_ENABLED
     if (dv.active) {
-        if (now - air48.since >= 500U) { air48_trip("start_late"); return false; }
+        if (now - air48.since >= 500U) { drive_abort("start_late"); return false; }
         return !dv_deadline(now) && !s_line_len && !ring_buffer_available(&s_rx_rb) &&
                !dry44.pending && !dv_feedback_pending();
     }
 #endif
     if (dry44.index <= 4U || now - dry44.stamp >= 220U) {
-        air48_trip(dry44.index <= 4U ? "start_missing" : "start_stale");
+        drive_abort(dry44.index <= 4U ? "start_missing" : "start_stale");
         return false;
     }
 #if TMR_MANUAL_ENABLED
@@ -361,7 +361,7 @@ static bool pivot_start_ready(uint32_t now)
      * Cancellation or a malformed request terminates the active session. */
     const bool receiving = dry44.index <= *rx_index;
     if (now - air48.since >= 420U) {
-        air48_trip(receiving ? "start_rx" :
+        drive_abort(receiving ? "start_rx" :
                    dry44.pending ? "start_reply" : "start_late");
         return false;
     }
@@ -376,16 +376,16 @@ static void air48_start(void)
     uint32_t now = HAL_GetTick();
 #if TMR_TRACK183_ENABLED
     if (dv.active && dv.changing) {
-        const char *fault = air48_guard(&now, false);
-        if (fault) air48_trip(fault);
+        const char *fault = drive_check_safety(&now, false);
+        if (fault) drive_abort(fault);
         else if (!s_line_len && !ring_buffer_available(&s_rx_rb)) dv_ready(now);
         return;
     }
 #endif
 #if TMR_AXIS_CONTROL_ENABLED
     if (dry44.active && air48.phase == A48_RUN && g179.pending) {
-        const char *why = air48_guard(&now, false);
-        if (why) { air48_trip(why); return; }
+        const char *why = drive_check_safety(&now, false);
+        if (why) { drive_abort(why); return; }
         if (!g179.pending || air48.phase != A48_RUN) return;
 #if TMR_MANUAL_ENABLED
         if (dry44.pending) return;
@@ -396,24 +396,24 @@ static void air48_start(void)
 #if TMR_TRACK183_ENABLED
         /* Only DV1 RUN can consume a window independently of feedback TX.
          * A boost cap or single-axis cut has no new PI sequence to claim. */
-        uint32_t selected = 0;
-        if (dv.active && dv.pi_dt) {
-            why = dv_compute_pi(&selected);
-            if (why) { air48_trip(why); return; }
-            if (!selected) return;
+        uint32_t selected_seq = 0;
+        if (dv.active && dv.pi_interval_ms) {
+            why = drive_compute_pi_output(&selected_seq);
+            if (why) { drive_abort(why); return; }
+            if (!selected_seq) return;
         }
 #endif
         int l = g179.axis[0].next, r = g179.axis[1].next;
         const uint32_t at = HAL_GetTick();
 #if TMR_TRACK183_ENABLED
         if (dv_deadline(at) || at - dry44.stamp >= LINK44_LEASE || at - air48.last_sample > 20U ||
-            at - g179.pending_ms >= 20U || !trk_write_ok(l,r)) {
-            air48_trip("track_write");
+            at - g179.pending_ms >= 20U || !track_duty_allowed(l,r)) {
+            drive_abort("track_write");
             return;
         }
-        if (selected && l == g179.axis[0].applied && r == g179.axis[1].applied) {
+        if (selected_seq && l == g179.axis[0].applied && r == g179.axis[1].applied) {
             g179.pending = false;
-            dv_applied(selected);
+            dv_applied(selected_seq);
             return;
         }
 #elif TMR_MANUAL_ENABLED
@@ -421,21 +421,21 @@ static void air48_start(void)
         if (at - dry44.stamp >= LINK44_LEASE || at - air48.last_sample > 20U ||
             l != manual_left_pm(r) || r < G181_MIN * 10 || r > G181_MAX * 10 ||
             (change != 10 && change != -10)) {
-            air48_trip("manual_write");
+            drive_abort("manual_write");
             return;
         }
 #elif TMR_GROUND180_ENABLED
         /* Keep polling the guards until a new KEEP arrives. No lease renewal here. */
         if (dry44.index == g180.keep) return;
         if (!g180_can_write(at, l, r)) {
-            air48_trip("ramp_deadline");
+            drive_abort("ramp_deadline");
             return;
         }
 #else
         if (at - g179.pending_ms > 5U || at - air48.on >= G179_SECONDS * 1000U ||
             (!g179.updates && at - air48.on >= GROUND_BOOST_MS) ||
             l <= 0 || r <= 0 || l > G179_CAP || r > G179_CAP) {
-            air48_trip("pi_deadline");
+            drive_abort("pi_deadline");
             return;
         }
 #endif
@@ -445,12 +445,12 @@ static void air48_start(void)
         HAL_StatusTypeDef status = motor_output_set_raw((uint16_t)l, GPIO_PIN_RESET,
                                                         (uint16_t)r, GPIO_PIN_RESET);
 #elif TMR_TRACK183_ENABLED
-        HAL_StatusTypeDef status = trk_write(l,r);
+        HAL_StatusTypeDef status = track_apply_duty(l,r);
 #else
         HAL_StatusTypeDef status = motor_output_set_signed(l, -r);
 #endif
         if (status != HAL_OK || ring_buffer_available(&s_rx_rb)) {
-            air48_trip("write");
+            drive_abort("write");
             return;
         }
         g179.axis[0].applied = l;
@@ -469,7 +469,7 @@ static void air48_start(void)
         ++g179.updates;
         g179.pending = false;
 #if TMR_TRACK183_ENABLED
-        dv_applied(selected);
+        dv_applied(selected_seq);
 #endif
         link44_poll(HAL_GetTick());
         return;
@@ -481,26 +481,26 @@ static void air48_start(void)
 #else
     if (dry44.index <= 4U || now - dry44.stamp >= 220U || dry44.pending ||
         s_line_len || ring_buffer_available(&s_rx_rb)) {
-        air48_trip("first_keep");
+        drive_abort("first_keep");
         return;
     }
 #endif
-    const char *why = air48_guard(&now, false);
-    if (why) { air48_trip(why); return; }
+    const char *why = drive_check_safety(&now, false);
+    if (why) { drive_abort(why); return; }
 #if TMR_GROUND180_ENABLED || TMR_MANUAL_ENABLED
     now = HAL_GetTick();
     if (!pivot_start_ready(now)) return;
 #else
     if (now - dry44.stamp >= 220U || ring_buffer_available(&s_rx_rb)) {
-        air48_trip("first_keep");
+        drive_abort("first_keep");
         return;
     }
 #endif
 #if TMR_AXIS_CONTROL_ENABLED
     g179.window = air48.left_ms;
 #if TMR_TRACK183_ENABLED
-    const int l = trk_initial(0), r = trk_initial(1);
-    if (!trk_write_ok(l,r)) { air48_trip("track_start"); return; }
+    const int l = track_initial_duty_permille(0), r = track_initial_duty_permille(1);
+    if (!track_duty_allowed(l,r)) { drive_abort("track_start"); return; }
 #else
     const int l = TMR_AIR182_ENABLED ? 0 : G179_START, r = -G179_START;
 #endif
@@ -518,12 +518,12 @@ static void air48_start(void)
     air48.phase = A48_RUN;
     air48.baseline = air48.prev;
 #if TMR_TRACK183_ENABLED
-    const HAL_StatusTypeDef started=trk_write(l,r);
+    const HAL_StatusTypeDef started=track_apply_duty(l,r);
 #else
     const HAL_StatusTypeDef started=motor_output_set_signed(l,r);
 #endif
     if (started != HAL_OK || ring_buffer_available(&s_rx_rb)) {
-        air48_trip("write");
+        drive_abort("write");
         return;
     }
 #if TMR_TRACK183_ENABLED
@@ -557,10 +557,10 @@ static void link44_request(const char *line, size_t len, uint32_t now)
     const sensor41_t *m = &pair41.msg;
     const uint32_t rx = now;
     const bool initial = !dry44.active;
-    const char *why = air48_guard(&now, false);
+    const char *why = drive_check_safety(&now, false);
     if (why) {
         if (initial) air67_decline(line, len, rx, now, why);
-        air48_trip(why);
+        drive_abort(why);
         return;
     }
     if (initial) {
@@ -661,7 +661,7 @@ static void link44_request(const char *line, size_t len, uint32_t now)
     } else if (index == 2U) {
         if (!s_encoder_sample.arm_valid || s_encoder_sample.arm_seq != s_encoder_arm_seq) goto reject;
 #if TMR_TRACK183_ENABLED
-        if (trk_write(0,0)!=HAL_OK || !air48_pwm(0,0)) goto reject;
+        if (track_apply_duty(0,0)!=HAL_OK || !air48_pwm(0,0)) goto reject;
 #elif TMR_AXIS_CONTROL_ENABLED
         /* Left forward and right reverse both use RESET. Settle at zero. */
         motor_output_stop_all();
@@ -710,6 +710,6 @@ static void link44_request(const char *line, size_t len, uint32_t now)
     dry44.pending = (uint16_t)n;
     return;
 reject:
-    air48_trip("request");
+    drive_abort("request");
     pair41_clear();
 }

@@ -1,5 +1,5 @@
-#ifndef TMR_TRACK183_H
-#define TMR_TRACK183_H
+#ifndef TMR_TRACK_CONTROL_CONFIG_H
+#define TMR_TRACK_CONTROL_CONFIG_H
 #include <stdint.h>
 #include <stdbool.h>
 #include <string.h>
@@ -7,7 +7,7 @@
 #include "motor_limits.h"
 
 /* T and V retain decimal fields. W carries packed PI options in bytes 4..27.
- * The 38-byte length, mutable target pair and CRC position stay ficed. */
+ * The 38-byte length, mutable target pair and CRC position stay fixed. */
 enum { TRK_PREFIX = 28, TRK_BODY = 34, TRK_LEN = 38, TRK_MAX = 900,
        TRK_AUTO = 1023 };
 _Static_assert(MOTOR_OUTPUT_MAX_DUTY_PERMILLE == TRK_MAX, "TRK183 cap");
@@ -17,7 +17,7 @@ typedef struct {
     int sign[2];
     unsigned launch[2], boost_ms, cap[2], kp, ki, seconds, goal[2];
     unsigned ff_pm[2], axis_kp[2], axis_ki[2], i_minus_pm, i_plus_pm;
-} track183_plan_t;
+} track_control_plan_t;
 
 static inline unsigned trk_crc(const char *s, unsigned n)
 {
@@ -36,7 +36,7 @@ static inline unsigned trk_num(const char *p)
 }
 
 /* Each group has at most 30 bits. Reject every non-alphabet byte. */
-static inline bool trk_pi_fields(const char *s, track183_plan_t *t)
+static inline bool trk_pi_fields(const char *s, track_control_plan_t *t)
 {
     static const char alphabet[] =
         "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
@@ -70,7 +70,7 @@ static inline bool trk_pi_fields(const char *s, track183_plan_t *t)
            (group[4]<=TRK_MAX && group[5]<=TRK_MAX);
 }
 
-static inline bool trk_decode(const char *s, size_t n, track183_plan_t *out)
+static inline bool trk_decode(const char *s, size_t n, track_control_plan_t *out)
 {
     if (n!=TRK_LEN || (s[1]!='A' && s[1]!='G') ||
         (s[2]!='U' && s[2]!='P' && s[2]!='I')) return false;
@@ -82,7 +82,7 @@ static inline bool trk_decode(const char *s, size_t n, track183_plan_t *out)
     char crc[5];
     snprintf(crc, sizeof crc, "%04X", trk_crc(s, TRK_BODY));
     if (memcmp(s+TRK_BODY, crc, 4)) return false;
-    track183_plan_t t = {.mode=s[2]};
+    track_control_plan_t t = {.mode=s[2]};
     if (custom) {
         if (!trk_pi_fields(s, &t)) return false;
     } else {
@@ -125,12 +125,12 @@ static inline bool trk_decode(const char *s, size_t n, track183_plan_t *out)
 
 /* A disabled channel is encoded X. Zero is also allowed as a live PWM
  * target, but never as an initial target with a nonzero launch. */
-static inline bool trk_start_valid(const track183_plan_t *p)
+static inline bool trk_start_valid(const track_control_plan_t *p)
 {
     return !p->boost_ms || ((!p->sign[0] || p->goal[0]) && (!p->sign[1] || p->goal[1]));
 }
 
-static inline void trk_tag(const track183_plan_t *t, char tag[15])
+static inline void trk_tag(const track_control_plan_t *t, char tag[15])
 {
     const char version = t->text[0]=='W' ? '3' : t->text[0]=='V' ? '2' : '1';
     snprintf(tag,15,"T183%.4sV%c%.4s",t->text+1,version,t->text+TRK_BODY);
@@ -147,7 +147,7 @@ static inline bool trk_tag_valid(const char *tag)
         strspn(tag+10,"0123456789ABCDEF")==4;
 }
 
-static inline bool trk_change_ok(const track183_plan_t *a, const track183_plan_t *b)
+static inline bool trk_change_ok(const track_control_plan_t *a, const track_control_plan_t *b)
 {
     if (memcmp(a->text,b->text,TRK_PREFIX)) return false;
     for (unsigned i=0;i<2;++i) {

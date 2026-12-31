@@ -61,7 +61,7 @@ static inline bool g180_position(int64_t from, int64_t to, int32_t *pos)
 #endif
 
 #if TMR_TRACK183_ENABLED
-#include "track183.h"
+#include "track_control_config.h"
 #define TMR_PAIR_DRIVE "true"
 #define TMR_PAIR_NAME "TRK183"
 #define TMR_EXCHANGE "TX1"

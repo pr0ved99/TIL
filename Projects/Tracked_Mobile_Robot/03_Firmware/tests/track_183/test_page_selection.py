@@ -8,7 +8,7 @@ ESP = Path(__file__).resolve().parents[2] / "esp32_wifi_link/main"
 
 
 @pytest.mark.parametrize("profile,expected", [
-    ("TRACK183", "track183.inc"),
+    ("TRACK183", "track_control_page.inc"),
     ("AIR48", "air48.inc"),
     ("GROUND179", "air48.inc"),
     ("GROUND180", "air48.inc"),

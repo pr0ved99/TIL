@@ -13,7 +13,7 @@ static struct {
     bool ramp_ended;
     uint32_t split_tick, zero_tick;
 #elif TMR_TRACK183_ENABLED
-    track183_plan_t sent, echoed;
+    track_control_plan_t sent, echoed;
     uint32_t echo_seq, echo_tick;
     int previous[2];
 #elif TMR_MANUAL_ENABLED
@@ -127,7 +127,7 @@ static bool air48_telemetry_locked(const stm_telemetry_t *t)
 #if TMR_TRACK183_ENABLED
     if (!pwm) return !dp.air_motion && still;
     if (dp.phase!=DP_KEEP1 || dt<400U || dt>INT32_MAX) return false;
-    const track183_plan_t *p=&link44.sent;
+    const track_control_plan_t *p=&link44.sent;
     const int out[2]={t->left_pwm,t->right_pwm};
     const int cps[2]={t->left_cps,t->right_cps};
     const int64_t count[2]={t->left_count,t->right_count};
@@ -286,7 +286,7 @@ static void link44_begin_locked(uint64_t now)
     link44.split_tick = link44.zero_tick = 0;
 #elif TMR_TRACK183_ENABLED
     link44.sent=preview_owner.plan.track;
-    link44.echoed=(track183_plan_t){0};
+    link44.echoed=(track_control_plan_t){0};
     link44.echo_seq=link44.echo_tick=0;
     link44.previous[0]=link44.previous[1]=0;
 #elif TMR_MANUAL_ENABLED
@@ -543,7 +543,7 @@ static void link44_tel_locked(const stm_telemetry_t *t, uint64_t now)
     if (t->left_pwm || t->right_pwm) {
         dp.air_motion = true;
 #if TMR_TRACK183_ENABLED
-        const track183_plan_t *p=&preview_owner.plan.track;
+        const track_control_plan_t *p=&preview_owner.plan.track;
         link44.previous[0]=t->left_pwm;
         link44.previous[1]=t->right_pwm;
         preview_owner.adjustable=link44.echo_seq && t->last_seq>=link44.echo_seq &&

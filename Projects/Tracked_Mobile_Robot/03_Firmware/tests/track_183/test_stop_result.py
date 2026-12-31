@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[3]
 ESP = ROOT / "03_Firmware/esp32_wifi_link/main"
 PIVOTS = ROOT / "assets/logs/sensor_design/2026-12-29_sensor_link_183/pivot_video"
 pytestmark = pytest.mark.skipif(
-    "function readEnd(" not in (ESP / "ui/track183.inc").read_text()
+    "function readEnd(" not in (ESP / "ui/track_control_page.inc").read_text()
     and "R183," not in (ESP / "bench/bench_web.inc").read_text(),
     reason="TRK183 stop_result.md has not been entered yet")
 

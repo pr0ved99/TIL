@@ -11,7 +11,7 @@ static struct {
     drive_begin_t begin;
     drive_feedback_frame_t ack, reply;
     drive_timed_target_t mailbox;
-    uint32_t ack_tx_ms, first_on, pi_dt, sampled, idle_since;
+    uint32_t ack_tx_ms, first_on, pi_interval_ms, sampled, idle_since;
     int64_t left, right;
     unsigned quiet;
 } dv;
@@ -39,7 +39,7 @@ static uint16_t dv_prepare_feedback(char *out, size_t size)
     int n = drive_format_feedback(out, size, &dv.begin, f);
     if (!n) {
         f->kind = 0;
-        if (dv.active) air48_trip("dv_format");
+        if (dv.active) drive_abort("dv_format");
         return 0;
     }
     return (uint16_t)n;
@@ -88,7 +88,7 @@ static void dv_off(const char *why)
     g179.pending = false;
     trk.integral[0] = trk.integral[1] = 0;
     dv.mailbox = (drive_timed_target_t){0};
-    dv.pi_dt = 0;
+    dv.pi_interval_ms = 0;
     drive_feedback_t *r = &dv.reply.report;
     if (!r->end_reason) {
         r->end_reason = !strcmp(why,"time") ? DRIVE_END_TIME_LIMIT :
@@ -136,7 +136,7 @@ static void dv_configure(const drive_start_config_t *cfg, char surface)
 {
     memset(&trk, 0, sizeof trk);
     trk.configured = true;
-    track183_plan_t *p = &trk.plan;
+    track_control_plan_t *p = &trk.plan;
     p->text[0] = 'W';
     p->text[1] = surface;
     p->mode = 'I';
@@ -163,7 +163,7 @@ static void dv_open(const drive_rx_begin_t *rx, uint32_t now)
         b->base <= s_last_seq || b->offer <= dry44.last_offer ||
         b->session.session_id <= dv.begin.session.session_id ||
         (dry44.bound_esp && (dry44.bound_esp != m->esp || s_last_seq != dry44.last_seq)) ||
-        air48_guard(&now, false) || now - m->ms >= SENSOR41_WAIT) return;
+        drive_check_safety(&now, false) || now - m->ms >= SENSOR41_WAIT) return;
 
     memset(&dv, 0, sizeof dv);
     dv.active = true;
@@ -202,98 +202,110 @@ static int dv_sign(int v) { return (v > 0) - (v < 0); }
 
 /* Reserve the validated speed window even if a SET is crossing its edge.
  * RX can update the target, but cannot restart this 20 ms deadline. */
-static bool dv_queue_pi(uint32_t now, uint32_t dt)
+static bool drive_queue_pi_window(uint32_t now_ms, uint32_t elapsed_ms)
 {
     if (!dv.active) return false;
-    dv.pi_dt = dt;
-    g179.pending_ms = now;
+    dv.pi_interval_ms = elapsed_ms;
+    g179.pending_ms = now_ms;
     g179.pending = true;
     return true;
 }
 
 /* After draining RX, use the sequence and both goals from one snapshot.
  * A byte arriving during PI defers this window without integrating twice. */
-static const char *dv_compute_pi(uint32_t *selected)
+static const char *drive_compute_pi_output(uint32_t *selected_seq)
 {
     const drive_target_update_t input = dv.mailbox.update;
-    const drive_speed_target_t v = input.target;
+    const drive_speed_target_t target = input.target;
     if (!input.target_seq || !drive_session_matches(&dv.begin.session, &input.session) ||
-        dv_sign(v.left_cps) != trk.plan.sign[0] || dv_sign(v.right_cps) != trk.plan.sign[1])
+        dv_sign(target.left_cps) != trk.plan.sign[0] ||
+        dv_sign(target.right_cps) != trk.plan.sign[1])
         return "track_write";
-    trk.plan.goal[0] = trk_abs(v.left_cps);
-    trk.plan.goal[1] = trk_abs(v.right_cps);
-    const int previous[2] = {trk.integral[0], trk.integral[1]};
-    int next[2];
-    const char *why = trk_speed_pair(next, dv.pi_dt);
-    if (why) return why;
+    trk.plan.goal[0] = trk_abs(target.left_cps);
+    trk.plan.goal[1] = trk_abs(target.right_cps);
+    const int previous_integral[2] = {trk.integral[0], trk.integral[1]};
+    int next_duty[2];
+    const char *fault = track_compute_duty_pair(next_duty, dv.pi_interval_ms);
+    if (fault) return fault;
     if (ring_buffer_available(&s_rx_rb)) {
-        trk.integral[0] = previous[0];
-        trk.integral[1] = previous[1];
-        return NULL; /* Leave selected zero and the original deadline intact. */
+        trk.integral[0] = previous_integral[0];
+        trk.integral[1] = previous_integral[1];
+        return NULL; /* Leave selected_seq zero and the original deadline intact. */
     }
-    dv.pi_dt = 0;
+    dv.pi_interval_ms = 0;
     trk.tracking = true;
-    g179.axis[0].next = next[0];
-    g179.axis[1].next = next[1];
-    *selected = input.target_seq;
+    g179.axis[0].next = next_duty[0];
+    g179.axis[1].next = next_duty[1];
+    *selected_seq = input.target_seq;
     return NULL;
 }
 
 /* Reversals and starting a previously idle axis require a zero-output
  * interval. A single-axis zero can drop just that channel immediately. */
-static void dv_set(const drive_rx_set_t *s, uint32_t now)
+static void drive_accept_speed_target(const drive_rx_set_t *set_frame, uint32_t now_ms)
 {
-    const char *fault = air48_guard(&now, false);
-    if (fault) { air48_trip(fault); return; }
-    uint32_t left = drive_remaining_ms(dv.mailbox.remaining_ms, now - dry44.stamp);
-    drive_set_check_t check = drive_check_received_set(&dv.begin, &dv.ack, left, s,
-        (uint64_t)(now - dv.ack_tx_ms) + 2U);
-    if (check.action == DRIVE_SET_EXPIRED) { air48_trip("target_expired"); return; }
+    const char *fault = drive_check_safety(&now_ms, false);
+    if (fault) {
+        drive_abort(fault);
+        return;
+    }
+    uint32_t remaining_ms = drive_remaining_ms(dv.mailbox.remaining_ms, now_ms - dry44.stamp);
+    drive_set_check_t check = drive_check_received_set(&dv.begin, &dv.ack, remaining_ms, set_frame,
+                                                       (uint64_t)(now_ms - dv.ack_tx_ms) + 2U);
+    if (check.action == DRIVE_SET_EXPIRED) {
+        drive_abort("target_expired");
+        return;
+    }
     if (check.action != DRIVE_SET_ACCEPT || dv.reply.kind == 'A') return;
-    dv.mailbox = s->command;
+    dv.mailbox = set_frame->command;
     dv.mailbox.remaining_ms = check.remaining_ms;
-    dry44.stamp = s_last_cmd_ms = s_last_accepted_cmd_ms = now;
-    s_last_seq = s->tx;
-    drive_feedback_t *r = &dv.reply.report;
-    r->accepted_seq = dv.mailbox.update.target_seq;
-    r->state = DRIVE_REPLY_ACCEPTED;
-    dv_ack(s->tx, s->crc);
+    dry44.stamp = s_last_cmd_ms = s_last_accepted_cmd_ms = now_ms;
+    s_last_seq = set_frame->tx;
+    drive_feedback_t *report = &dv.reply.report;
+    report->accepted_seq = dv.mailbox.update.target_seq;
+    report->state = DRIVE_REPLY_ACCEPTED;
+    dv_ack(set_frame->tx, set_frame->crc);
     const drive_speed_target_t target = dv.mailbox.update.target;
-    int v[] = {target.left_cps, target.right_cps};
-    bool zero = !v[0] && !v[1];
-    bool change = zero;
-    for (unsigned i=0; i<2; ++i)
-        if (v[i] && dv_sign(v[i]) != trk.plan.sign[i]) change = true;
-    if (change && !dv.changing) {
+    int target_cps[] = {target.left_cps, target.right_cps};
+    bool both_zero = !target_cps[0] && !target_cps[1];
+    bool requires_stop = both_zero;
+    for (unsigned track_index = 0; track_index < 2; ++track_index)
+        if (target_cps[track_index] &&
+            dv_sign(target_cps[track_index]) != trk.plan.sign[track_index])
+            requires_stop = true;
+    if (requires_stop && !dv.changing) {
         motor_output_stop_all();
         air48.on = air48.off = 0;
         dv.changing = true;
-        dv.pi_dt = 0;
-        dv_reset_still(now);
+        dv.pi_interval_ms = 0;
+        dv_reset_still(now_ms);
         memset(&g179, 0, sizeof g179);
         trk.tracking = false;
         trk.integral[0] = trk.integral[1] = 0;
         if (air48.phase != A48_ARM) air48.phase = A48_ZERO;
     }
-    if (zero) {
-        if (!trk_output_matches(0,0)) { air48_trip("output"); return; }
-        r->applied_seq = r->accepted_seq;
-        r->state = dv.quiet >= 2U ? DRIVE_REPLY_STOPPED : DRIVE_REPLY_OUTPUT_OFF;
+    if (both_zero) {
+        if (!track_output_matches(0, 0)) {
+            drive_abort("output");
+            return;
+        }
+        report->applied_seq = report->accepted_seq;
+        report->state = dv.quiet >= 2U ? DRIVE_REPLY_STOPPED : DRIVE_REPLY_OUTPUT_OFF;
     } else if (!dv.changing) {
-        for (unsigned i=0; i<2; ++i) {
-            if (v[i] || !trk.plan.sign[i]) continue;
-            trk.plan.sign[i] = 0;
-            trk.integral[i] = 0;
+        for (unsigned track_index = 0; track_index < 2; ++track_index) {
+            if (target_cps[track_index] || !trk.plan.sign[track_index]) continue;
+            trk.plan.sign[track_index] = 0;
+            trk.integral[track_index] = 0;
             if (air48.phase == A48_RUN) {
                 /* Discard an uncommitted pair. Drop this channel at the next
                  * guarded write without changing the other channel's DIR. */
                 if (!g179.pending) {
                     g179.pending = true;
-                    g179.pending_ms = now;
+                    g179.pending_ms = now_ms;
                 }
-                g179.axis[i].next = 0;
-                g179.axis[1U-i].next = g179.axis[1U-i].applied;
-                dv.pi_dt = 0;
+                g179.axis[track_index].next = 0;
+                g179.axis[1U - track_index].next = g179.axis[1U - track_index].applied;
+                dv.pi_interval_ms = 0;
             }
         }
     }
@@ -313,7 +325,7 @@ static void dv_ready(uint32_t now)
         trk.plan.goal[i] = trk_abs(v[i]);
         dry44.id.tag[6+i] = v[i] < 0 ? 'R' : 'F';
     }
-    if (trk_write(0,0) != HAL_OK || !air48_pwm(0,0)) { air48_trip("dv_zero"); return; }
+    if (track_apply_duty(0,0) != HAL_OK || !air48_pwm(0,0)) { drive_abort("dv_zero"); return; }
     dv.changing = false;
     dry44.left = s_encoder_sample.left_count;
     dry44.right = s_encoder_sample.right_count;
@@ -325,36 +337,36 @@ static void dv_ready(uint32_t now)
 static void dv_applied(uint32_t seq)
 {
     if (!dv.active || !seq || seq <= dv.reply.report.applied_seq) return;
-    if (!trk_output_matches(g179.axis[0].applied, g179.axis[1].applied)) {
-        air48_trip("output");
+    if (!track_output_matches(g179.axis[0].applied, g179.axis[1].applied)) {
+        drive_abort("output");
         return;
     }
     dv.reply.report.applied_seq = seq;
     dv_event(seq == dv.reply.report.accepted_seq ? DRIVE_REPLY_APPLIED : DRIVE_REPLY_ACCEPTED);
 }
 
-static void dv_line(const char *line, size_t len)
+static void drive_handle_frame(const char *line, size_t len)
 {
     if (len + 1U >= LINK44_SIZE) return;
     char wire[LINK44_SIZE];
-    memcpy(wire,line,len);
+    memcpy(wire, line, len);
     wire[len++] = '\n';
-    uint32_t now = HAL_GetTick();
+    uint32_t now_ms = HAL_GetTick();
     if (!dv.active) {
-        drive_rx_begin_t b;
-        if (drive_decode_begin(wire,len,&b)) dv_open(&b,now);
+        drive_rx_begin_t begin_frame;
+        if (drive_decode_begin(wire, len, &begin_frame)) dv_open(&begin_frame, now_ms);
         return;
     }
     drive_rx_end_t end;
-    if (drive_decode_end(wire,len,&end) &&
-        drive_session_matches(&dv.begin.session,&end.request.session) &&
-        end.tx > s_last_seq && end.tx - dv.begin.base < LINK44_COUNT) {
+    if (drive_decode_end(wire, len, &end) &&
+        drive_session_matches(&dv.begin.session, &end.request.session) && end.tx > s_last_seq &&
+        end.tx - dv.begin.base < LINK44_COUNT) {
         s_last_seq = end.tx;
         dv.reply.report.end_reason = end.request.reason;
-        air48_trip("dv_end");
-        dv_ack(end.tx,end.crc);
+        drive_abort("dv_end");
+        dv_ack(end.tx, end.crc);
         return;
     }
-    drive_rx_set_t s;
-    if (drive_decode_set(wire,len,&s)) dv_set(&s,now);
+    drive_rx_set_t set_frame;
+    if (drive_decode_set(wire, len, &set_frame)) drive_accept_speed_target(&set_frame, now_ms);
 }
