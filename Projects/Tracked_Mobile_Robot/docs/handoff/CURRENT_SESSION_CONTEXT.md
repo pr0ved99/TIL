@@ -20,7 +20,9 @@
 
 [실측 17건](../../assets/logs/sensor_design/2026-12-31_drive_odometry/README.md)의 USB 카운터와 무선 엔코더 순변화가 모두 일치했다. 단독 4차는 USB 자이로 36개 중 무선 32개, 최대 공백 300 ms다. 제어 상태를 PC에서 재생하면 17번째에 자이로 불연속으로 중단된다.
 
-[USB 기록의 EKF 재생](../../assets/logs/sensor_design/2026-12-31_drive_ekf/README.md) · [그래프](../../assets/logs/sensor_design/2026-12-31_drive_ekf/compare.html)　17건 × 10가지 갱신 시점에서 시각 기준만 바꾸면 최종 위치 차이가 최대 0.010 mm였다. 2초 우회전 영상의 중앙 이동 추정 13.12 mm에 두 EKF 결과는 약 0.18 mm다. 다음은 차체 기준점 대조다. PC 검사 93건 통과, 보드·EKF 설정 유지, 실제 Nav2 목표 전송은 보류한다.
+[USB 기록의 EKF 재생](../../assets/logs/sensor_design/2026-12-31_drive_ekf/README.md) · [그래프](../../assets/logs/sensor_design/2026-12-31_drive_ekf/compare.html)　17건 × 10가지 갱신 시점에서 시각 기준만 바꾸면 최종 위치 차이가 최대 0.010 mm였다. 2초 우회전 영상의 중앙 이동 추정 13.12 mm에 두 EKF 결과는 약 0.18 mm다. 당시 PC 검사 93건이 통과했다.
+
+[영상 기준점 대조](../../assets/logs/sensor_design/2026-12-31_drive_reference/README.md) · [거리 비교](../../assets/logs/sensor_design/2026-12-31_drive_reference/compare.html)　ROS base_footprint와 영상 모두 궤도 중앙을 기준으로 했다. 2초 회차에서 첫 프레임의 중앙은 약 0.11 mm 차이였다. 거리 차이를 전부 설명하려면 평면상 최소 19.40 mm가 필요하다. 기준점을 다시 잡은 13.05 mm와 궤도 외곽에서 측정한 10.92 mm도 차이가 있어 미끄러짐의 크기는 확정할 수 없다. PC 검사 100건 통과. 보드와 EKF 설정은 유지하고 다음은 ROOM-02 지도와 기존 LiDAR·오도메트리 동시 기록을 대조한다. 실물 Nav2 목표 전송은 보류한다.
 
 ## 12/31 · DV1 주행 중 PI 적용과 UART 회신 대기 분리
 

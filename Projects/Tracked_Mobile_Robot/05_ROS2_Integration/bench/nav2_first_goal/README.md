@@ -2,7 +2,7 @@
 
 **12/31 · [저장 자료 대조](../../../assets/logs/sensor_design/2026-12-31_drive_odometry/README.md)**　엔코더 순변화는 USB·무선에서 17건 모두 같았다. 4차 무선 자이로 공백은 최대 300 ms다. [그래프](../../../assets/logs/sensor_design/2026-12-31_drive_odometry/compare.html)에서 누락 시점을 확인할 수 있다.
 
-**12/31 · [EKF 추정 궤적](../../../assets/logs/sensor_design/2026-12-31_drive_ekf/README.md)**　시각 기준별 최종 위치 차이는 최대 0.010 mm였다. 2초 우회전 영상과 EKF의 중심 변위 차이는 약 13 mm로 남았다. 다음은 기준점 대조다. 12월 14일 LiDAR 동시 기록은 별도 사례다.
+**12/31 · [EKF 추정 궤적](../../../assets/logs/sensor_design/2026-12-31_drive_ekf/README.md)**　시각 기준별 최종 위치 차이는 최대 0.010 mm였다. 2초 우회전 영상과 EKF의 중심 변위 차이는 약 13 mm로 남았다. [기준점 재측정](../../../assets/logs/sensor_design/2026-12-31_drive_reference/README.md)으로 바뀐 값은 약 0.07 mm다. 다음은 ROOM-02 위치 추정에 쓸 기존 스캔·오도메트리 기록을 확인한다. 12월 14일 LiDAR 동시 기록은 별도 사례다.
 
 **12/31 · [ROS 2 단독 우회전 실측](../../../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　[공통 PI 4단계](common_drive.md)에서 시간 종료와 정지를 확인했다. [PC 수신 처리](ros2_drive.md) 수정 후 5차에서 정상 반납까지 확인했다. 6·7차는 feedback 정지 후 추가 PWM이 없었다. 8차는 버튼 해제 후 정상 정지와 반납을 확인했다. 9차는 ROS 2 제어 소켓 종료 후 정지와 재출발 없음을 확인했다. 사용자가 조작한 시험이며 Nav2 자율주행은 아직 보류다.
 

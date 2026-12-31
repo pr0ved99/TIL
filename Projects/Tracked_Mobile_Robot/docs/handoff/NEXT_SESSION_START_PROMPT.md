@@ -1,6 +1,6 @@
 # 다음 세션 시작 프롬프트
 
-## 12/31 · USB 자료의 EKF 재생 완료 · 다음은 우회전 영상 기준점 대조
+## 12/31 · 우회전 기준점 대조 완료 · 다음은 ROOM-02 위치 추정 자료 확인
 
 [검증 71](../../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) · [5차 원본](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_05/README.md) · [PC 수정과 수신 조건](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)
 
@@ -13,7 +13,8 @@
 7. [9차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_09/README.md)에서 ROS 2 제어 소켓만 끊었다. STM32 cancel, ESP32 OUTPUT_OFF·STOPPED, 차단 후 2,198건 모두 PWM 0이다. 사용자가 우회전·정지·재출발 없음과 종료를 확인했다. 최종 두 보드 대조 상태는 CANCEL이다. 재접속 뒤 이전 명령 거부는 [PC 모의 검사](../../03_Firmware/tests/track_183/test_drive_no_restart.py)에서만 확인했다.
 8. [17건의 오도메트리와 센서 시각](../../assets/logs/sensor_design/2026-12-31_drive_odometry/README.md)을 대조했다. 4차 무선 자이로가 4개 빠지고 9차는 정지 전에 제어 연결이 닫혔다. USB 엔코더와 자이로는 모두 이어졌다.
 9. [EKF 재생](../../assets/logs/sensor_design/2026-12-31_drive_ekf/README.md)에서 두 시각 기준의 최종 위치 차이는 최대 0.010 mm였다. 12월 14일 별도 스캔 1,348건은 모두 앞뒤 위치가 있었으나 이번 17건의 동시 스캔은 미확보다.
-10. [12월 29일 두 번째 우회전](../../assets/logs/sensor_design/2026-12-29_sensor_link_183/pivot_video/README.md)의 영상 중앙과 ROS base_footprint 기준점이 얼마나 다를 수 있는지 먼저 대조한다. 중심 변위 차이 전체를 미끄러짐으로 확정하지 않는다. 위치 추정과 정지 여유를 확인하기 전 실물 Nav2 목표 주행은 보류한다.
+10. [우회전 기준점 대조](../../assets/logs/sensor_design/2026-12-31_drive_reference/README.md)에서 중앙을 다시 잡았을 때 2초 회차의 영상 변위는 13.05 mm였다. 외곽 직접 측정은 10.92 mm, EKF는 0.18 mm였다. 영상 원근과 높이 영향을 분리하지 못했다. 차체 원점과 EKF 설정은 유지한다.
+11. 다음은 기존 LiDAR 스캔과 오도메트리 동시 기록 중 ROOM-02 지도와 대조 가능한 자료를 찾는다. 다른 회차의 스캔으로 이번 우회전 변위를 확정하지 않는다. 실물 위치 추정과 정지 여유를 확인하기 전 Nav2 목표 전송은 보류한다.
 
 ## 12/30 · 당시 기록
 

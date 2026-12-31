@@ -1,6 +1,6 @@
 # TMR ROS 2 시뮬레이션 인터페이스
 
-**12/31 · [주행 17건의 오도메트리와 표본 시각](../assets/logs/sensor_design/2026-12-31_drive_odometry/README.md)**　USB와 무선의 엔코더 순변화가 일치했다. ROS 2 단독 4차에서 무선 자이로 4개가 빠져 USB 기록을 [EKF 시각 비교](../assets/logs/sensor_design/2026-12-31_drive_ekf/README.md)에 사용했다. [회차별 그래프](../assets/logs/sensor_design/2026-12-31_drive_odometry/compare.html)
+**12/31 · [주행 17건의 오도메트리와 표본 시각](../assets/logs/sensor_design/2026-12-31_drive_odometry/README.md)**　USB와 무선의 엔코더 순변화가 일치했다. ROS 2 단독 4차에서 무선 자이로 4개가 빠져 USB 기록을 [EKF 시각 비교](../assets/logs/sensor_design/2026-12-31_drive_ekf/README.md)에 사용했다. [회차별 그래프](../assets/logs/sensor_design/2026-12-31_drive_odometry/compare.html) · [영상 중앙과 base_footprint 대조](../assets/logs/sensor_design/2026-12-31_drive_reference/README.md)
 
 **12/31 · [실물 저속 우회전](../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　[제어권 인계](../assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff_03/README.md)의 좌우 0 반납과 단독 주행의 2초 출력·정지를 확인했다. [수정 PC](bench/nav2_first_goal/ros2_drive.md)가 단독 5차에서 정상 반납을 확인했다. 6·7차는 feedback 정지 후 추가 PWM이 없었다. 8차는 버튼 해제 후 정상 정지와 반납을 확인했다. 9차는 ROS 2 제어 소켓 종료 후 정지와 재출발 없음을 확인했다. Nav2 목표 도착은 미검증이다.
 
