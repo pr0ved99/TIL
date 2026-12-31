@@ -1,10 +1,12 @@
 # Current Session Context
 
-## 12/31 마감 · ROS 2 단독 우회전의 반납 확인이 남음
+## 12/31 오후 · ROS 2 단독 우회전 후 PC 반납 확인
 
 [검증 71](../../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) · [31일 근거](../progress/2026-12-31_progress.md) · [다음 대화](NEXT_SESSION_START_PROMPT.md)
 
-두 보드는 TRK183 PI DV1이다. 인계 시 좌우 0의 반납과 단독 우회전 2초·정지를 확인했다. 4차 PC 기록에는 LINK_OK가 없다. PC만 수정해 507건을 통과했다. 실물 확인 전까지 4단계는 진행 중이다. 아래는 확인 순서와 이전 설치 이력이다.
+같은 TRK183 PI DV1 설치판에서 [단독 5차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_05/README.md)를 한 번 진행했다. PC c264b3af가 LINK_OK·STOPPED·TIME_LIMIT와 100 ms 간격의 두 정지 표본을 받았다. 사용자가 우회전·정지·종료를 확인했다. 최종 100건은 양쪽 저전압·S0 잠금·좌우 0이다. 기록기가 끝났을 때 두 USB는 인식됐다.
+
+다음은 취소·연결 유실 뒤 재출발 방지다. 4단계는 진행 중이다. 이전 시험 허용은 끝났고 자동으로 접속하거나 재구동하지 않는다. 아래는 설치·수정 이력이다.
 
 ## 12/31 · DV1 주행 중 PI 적용과 UART 회신 대기 분리
 
@@ -44,7 +46,7 @@
 
 **[PC 수신 처리 수정](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)**　`c264b3af`. 같은 세션에서 시간 종료 회신을 먼저 받았을 때 마지막 SET 한 건의 거절을 기록하고 재전송 없이 정지 확인을 기다린다. PC 검사 507건 통과. 두 보드 설치판은 그대로다.
 
-**다음**　[범용 주행 4단계](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)에서 수정한 PC의 `turn.jsonl`에 LINK_OK·STOPPED·TIME_LIMIT와 100 ms 간격의 정지 표본 두 건이 함께 남는지 확인한다. 취소·연결 유실 후 재출발 방지도 실측이 남았다.
+**[단독 5차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_05/README.md)**　정상 반납 확인을 마쳤다. 마지막 SET 거절 뒤에도 수신하는 경우는 모의 검증까지다.
 
 ## 12/31 · K1 수정 후 카펫 4차, PWM 적용 지연으로 중단
 

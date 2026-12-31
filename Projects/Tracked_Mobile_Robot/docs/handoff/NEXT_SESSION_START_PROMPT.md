@@ -1,13 +1,13 @@
 # 다음 세션 시작 프롬프트
 
-## 12/31 · 다음은 ROS 2 단독 우회전 뒤 PC의 반납 확인
+## 12/31 · 다음은 취소와 연결 유실 뒤 재출발 방지 확인
 
-[검증 71](../../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) · [4차 원본](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_04/README.md) · [PC 수정과 수신 조건](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)
+[검증 71](../../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) · [5차 원본](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_05/README.md) · [PC 수정과 수신 조건](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)
 
-1. 브라우저 정지 뒤 같은 기동에서 ROS 2 좌우 0 인계·반납은 통과했다. 단독 우회전은 2초 출력과 정지까지 확인했다. 두 시험을 구분한다.
-2. STM32 62ba191f와 ESP32 32eed90d는 유지한다. 4차 실측 PC 79e5f725는 마지막 SET 거절 뒤 수신을 끝냈다. 수정 PC c264b3af의 원본 재생은 반납 미확인, 모의 시험은 반납 확인이다.
+1. 브라우저 종료 뒤 같은 기동에서 ROS 2의 좌우 0 인계·반납을 확인했다. ROS 2 단독 5차도 2초 우회전·정지 후 PC가 LINK_OK·STOPPED·TIME_LIMIT와 두 정지 표본을 받았다.
+2. STM32 62ba191f, ESP32 32eed90d, PC c264b3af를 사용했다. 5차는 속도 요청 38건 모두 승인됐다. 4차와 같은 마지막 SET 거절 이후의 수신은 모의 검사에서 확인했다.
 3. 재개 시 [운용 범위](CURRENT_MVP_OPERATION_RUNBOOK_ko.md)와 실제 배선·상태를 대조한다. 시험은 사용자와 범위를 다시 정한 뒤 직접 조작할 때만 진행한다. 접속이나 재구동을 자동으로 시작하지 않는다.
-4. 다음 실측에서는 같은 기동과 세션의 PC turn.jsonl에 LINK_OK·STOPPED·TIME_LIMIT와 100 ms 간격의 두 정지 표본이 모두 남아야 한다. 독립 USB·무선 기록과 대조한다. 이후 취소·연결 유실 뒤 재출발 방지를 확인한다. 실물 Nav2 목표 요청은 아직 보류다.
+4. 우선 기존 PC 검사에서 조작 취소와 통신 유실을 구분한다. 마지막 목표를 다시 쓰지 않고 새 입력 없이 재출발하지 않는지, 종료 사유와 정지 근거가 남는지 확인한다. 실물 결과는 별도로 기록한다. Nav2 목표 주행은 아직 보류다.
 
 ## 12/30 · 당시 기록
 

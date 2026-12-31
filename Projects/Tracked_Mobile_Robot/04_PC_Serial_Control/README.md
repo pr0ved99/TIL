@@ -1,6 +1,6 @@
 # PC Serial Control
 
-**12/31 · [USB·무선·조작창 대조](../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　[4차 원본](../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_04/README.md)에서 USB와 무선의 2초 종료가 일치했다. PC 소켓은 반납 응답 전에 닫혀 [ROS 2 수신 처리](../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)를 보완했다.
+**12/31 · [USB·무선·조작창 대조](../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　[4차 원본](../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_04/README.md)에서 USB와 무선의 2초 종료가 일치했다. PC 소켓은 반납 응답 전에 닫혀 [ROS 2 수신 처리](../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)를 보완했다. [5차](../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_05/README.md)에서 PC의 반납 회신과 두 정지 표본도 대조했다.
 
 **12/30 · [PC 기록 대조](../docs/verification/70_TRK183_and_DV1_2026-12-30_ko.md)**　[카펫 직진](../assets/logs/sensor_design/2026-12-29_sensor_link_183/straight_video/README.md)에서 저장 JSON·USB·무선의 종료 사유와 시간이 일치했다. [영상 판독기](tools/trk183_video.py)로 시각 오차를 구분한다.
 

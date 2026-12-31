@@ -59,6 +59,8 @@ ROS 2 Jazzy 환경에서는 `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`, `ROS_STAT
 
 **[실물 4차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_04/README.md)**　두 보드에서 2초 출력과 종료 회신 우선 처리를 확인했다. ESP32가 OUTPUT_OFF를 첫 DISARMED보다 122 ms 먼저 받았다. PC는 정지 확인을 받기 전에 마지막 속도 요청의 거절로 종료했다. 무선 기록에 STOPPED와 정지 표본 두 건이 있다. PC에서 LINK_OK는 미확인이다.
 
+**[실물 5차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_05/README.md)**　수정 PC가 시간 종료 뒤 같은 세션의 LINK_OK·STOPPED·TIME_LIMIT와 두 정지 표본을 직접 받았다. ESP32가 속도 요청 38건을 모두 승인해 4차의 거절 상황은 발생하지 않았다.
+
 ### 마지막 속도 요청과 시간 종료가 겹칠 때
 
 PC는 아직 주행 중이라는 화면 정보를 보고 마지막 속도를 보냈다. ESP32가 이 요청을 받았을 때는 이미 STM32가 출력을 끈 상태였다. 종료 회신과 늦은 요청의 거절은 모두 유효하다. PC는 두 정보를 따로 처리해야 한다.
@@ -73,7 +75,7 @@ PC는 아직 주행 중이라는 화면 정보를 보고 마지막 속도를 보
 
 - **적용 조건**　시간 제한을 설정한 주행에서 같은 두 기동 번호·소켓·제어 번호·소유자의 최신 LINK_STOP, 종료 원인 TIME_LIMIT, OUTPUT_OFF 또는 STOPPED, 새 티켓 0을 먼저 받아야 한다. 마지막 SET 한 건의 바로 다음 응답 순번만 허용한다. 다른 시험의 완료·중단 표시는 모두 0이어야 한다.
 - **그대로 실패하는 경우**　종료 보고 전의 거절, RUN·RELEASE 거절, 순번 이상이나 중복, 제어권 변경과 연결 단절은 계속 오류다. 마지막 SET을 재전송하지 않는다. 송신 주기와 세션 시간, 두 보드 펌웨어는 그대로다. 거절 뒤에도 정상 반납 증거가 없으면 성공으로 기록하지 않는다.
-- **검증**　[기록 재생과 실패 조건 검사](test_ros2_end.py)에서 4차 기록의 RUN과 SET 39건은 바이트 단위로 일치했다. 기존 PC `79e5f725`는 q=40 거절에서 예외가 발생했다. 수정판은 원본 끝에서 `closing=True`, `finished=False`였다. [두 보드 모의 검사](../../../03_Firmware/tests/track_183/test_drive_off_order.py)는 실제 ESP32 수신 함수로 마지막 SET을 거절하고 파이썬의 수정된 수신 처리로 LINK_OK까지 확인한다. 다음 실물 주행에서는 PC의 `turn.jsonl`까지 대조한다.
+- **검증**　[기록 재생과 실패 조건 검사](test_ros2_end.py)에서 4차 기록의 RUN과 SET 39건은 바이트 단위로 일치했다. 기존 PC `79e5f725`는 q=40 거절에서 예외가 발생했다. 수정판은 원본 끝에서 `closing=True`, `finished=False`였다. [두 보드 모의 검사](../../../03_Firmware/tests/track_183/test_drive_off_order.py)는 실제 ESP32 수신 함수로 마지막 SET을 거절하고 파이썬의 수정된 수신 처리로 LINK_OK까지 확인한다. 5차 `turn.jsonl`에는 거절 없이 정상 반납한 경우가 기록됐다.
 
 ### RUN 응답 전에 도착하는 화면 정보
 

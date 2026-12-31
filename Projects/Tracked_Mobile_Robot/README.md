@@ -4,9 +4,9 @@
 
 [검증 71](docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) · [범용 주행 4단계](05_ROS2_Integration/bench/nav2_first_goal/common_drive.md) · [다음 작업](docs/handoff/NEXT_SESSION_START_PROMPT.md)
 
-두 보드의 TRK183 설치판에서 브라우저와 ROS 2가 DV1을 통해 같은 PI 제어기를 쓴다. 브라우저 주행 직후 **ROS 2 속도 0 인계와 반납**을 확인했다. 별도 ROS 2 단독 주행에서는 2초 출력과 정지를 확인했다.
+두 보드의 TRK183 설치판에서 브라우저와 ROS 2가 DV1을 통해 같은 PI 제어기를 쓴다. 브라우저 주행 직후 **ROS 2 속도 0 인계와 반납**을 확인했다. [ROS 2 단독 5차](assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_05/README.md)에서도 2초 출력·정지와 PC의 정상 반납 회신 수신을 확인했다.
 
-[4차 기록](assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_04/README.md)에서 마지막 속도 요청 거절 뒤 PC가 수신을 끝냈다. [PC 수정판](05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)은 재전송 없이 정지 확인을 기다린다. 다음은 실물에서 정상 반납 응답을 확인하는 일이다. 취소·통신 유실 후 재출발 방지와 Nav2 목표 도착은 미검증이다.
+[4차 기록](assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_04/README.md)에서 마지막 속도 요청 거절 뒤 PC가 수신을 끝냈다. [PC 수정판](05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)은 재전송 없이 정지 확인을 기다린다. 5차에서는 마지막 요청도 승인됐다. 다음은 취소·통신 유실 뒤 재출발 방지 확인이다. Nav2 목표 도착은 미검증이다.
 
 ## 12/30 · 범용 주행 인터페이스 2단계
 
