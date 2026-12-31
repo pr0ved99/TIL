@@ -103,16 +103,22 @@ def test_old_motion_is_not_rearmed(boards, cut, cause, reason, phase, detail):
     assert terminal == [("OUTPUT_OFF", reason), ("STOPPED", reason)]
 
 
+TURN06 = ((32, 26), (16, 23), (0, 6))
+TURN07 = ((24, 17), (7, 11), (0, 3))
+
+
 @pytest.mark.parametrize(
-    "release,left,off,reason,detail",
-    [(1150, 0, 1155, "RELEASE", "dv_end"),
-     (1200, 0, 1200, "FAULT", "feedback"),
-     (1200, 1, 1205, "RELEASE", "dv_end")],
+    "steps,release,off,reason,detail",
+    [(TURN06, 1150, 1155, "RELEASE", "dv_end"),
+     (TURN06, 1200, 1200, "FAULT", "feedback"),
+     (TURN06[:2] + ((1, 6),), 1200, 1205, "RELEASE", "dv_end"),
+     (TURN07, 1150, 1155, "RELEASE", "dv_end"),
+     (TURN07, 1550, 1200, "FAULT", "feedback")],
 )
-def test_turn06_first_pi_window(boards, release, left, off, reason, detail):
-    """Replay signed 100 ms deltas, not the original transport timing."""
+def test_first_pi_window(boards, steps, release, off, reason, detail):
+    """Replay 100 ms encoder deltas with a simulated command schedule."""
     stm, esp = boards
-    windows = {1000: (32, 26), 1100: (16, 23), 1200: (left, 6)}
+    windows = dict(zip((1000, 1100, 1200), steps, strict=True))
 
     def sample(t, op):
         if op.startswith((".", "#")) and t <= 1200:
@@ -128,14 +134,22 @@ def test_turn06_first_pi_window(boards, release, left, off, reason, detail):
         period=50, command=lambda _: (500, -500),
     )
     assert [t for t, l, r in trace if l or r] == list(range(900, off, 5))
-    end, = [m for m in sent if m.startswith("END,DV1,")]
-    assert ",RELEASE," in end
+    ends = [m for m in sent if m.startswith("END,DV1,")]
+    if release > off:
+        # Turn 07: the controller had already stopped before button-up.
+        assert not ends
+    else:
+        end, = ends
+        assert ",RELEASE," in end
     assert (views[-1]["phase"], views[-1]["reason"]) == (
         "LINK_OK" if reason == "RELEASE" else "LINK_ABORTED", reason)
     for row, state in zip(replies[-2:], ("OUTPUT_OFF", "STOPPED"), strict=True):
         assert f",{state},{reason}," in row
-        assert (row.split(",")[6] == end.split(",")[6]) == (reason == "RELEASE")
+        if ends:
+            assert (row.split(",")[6] == ends[0].split(",")[6]) == (reason == "RELEASE")
     assert stm.status[4] == detail
     if detail == "feedback":
         log, = stm(2000, "?")
-        assert "reason=feedback,changes=0" in log and log.endswith(",dl=48,dr=-55")
+        left, right = map(sum, zip(*steps))
+        assert "reason=feedback,changes=0" in log
+        assert log.endswith(f",dl={left},dr={-right}")
