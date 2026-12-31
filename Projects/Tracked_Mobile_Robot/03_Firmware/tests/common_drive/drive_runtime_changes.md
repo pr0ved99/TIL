@@ -1217,9 +1217,9 @@ static void stm_uart_handle_line(const char *line)
 }
 ~~~
 
-### [uart_mvp_protocol.c 2363~2377행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2363-L2377)
+### [uart_mvp_protocol.c 2363~2377행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2363-L2377)
 
-기존 코드　`ee41d8e2`의 [uart_mvp_protocol.c 2357~2362행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2357-L2362) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [uart_mvp_protocol.c 2357~2362행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2357-L2362) · 링크는 당시 기준본을 연다.
 
 ~~~c
 #if TMR_K1_RUNTIME_ENABLED
@@ -1233,7 +1233,7 @@ static void stm_uart_handle_line(const char *line)
 - **역할**　STM32의 UART 수신과 센서 회차 알림을 맡는다.
 - **연결**　센서 송신에서 지원을 표시하고 입력 한 줄을 DV1 또는 기존 처리기로 보낸다.
 - **변경**　첫 쉼표 이후의 DV1 식별자를 길이와 함께 확인한다. 부팅한 보드가 새 형식을 지원하는지 구별하고 서로 다른 명령을 한 세션에 섞지 않는다.
-- **교체 범위**　기준본 2357~2362행을 [uart_mvp_protocol.c 2363~2377행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2363-L2377)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 2357~2362행을 [uart_mvp_protocol.c 2363~2377행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2363-L2377)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
 #if TMR_K1_RUNTIME_ENABLED
@@ -1253,9 +1253,9 @@ static void stm_uart_handle_line(const char *line)
         link44_request(line, line_len, HAL_GetTick());
 ~~~
 
-### [uart_mvp_protocol.c 2463~2471행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2463-L2471)
+### [uart_mvp_protocol.c 2463~2471행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2463-L2471)
 
-기존 코드　`ee41d8e2`의 [uart_mvp_protocol.c 2448~2453행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2448-L2453) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [uart_mvp_protocol.c 2448~2453행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2448-L2453) · 링크는 당시 기준본을 연다.
 
 ~~~c
 #endif
@@ -1269,7 +1269,7 @@ static void stm_uart_handle_line(const char *line)
 - **역할**　STM32의 UART 수신과 센서 회차 알림을 맡는다.
 - **연결**　센서 송신에서 지원을 표시하고 입력 한 줄을 DV1 또는 기존 처리기로 보낸다.
 - **변경**　UART 초기화 시 이전 회신과 기동 정보를 비운다. 부팅한 보드가 새 형식을 지원하는지 구별하고 서로 다른 명령을 한 세션에 섞지 않는다.
-- **교체 범위**　기준본 2448~2453행을 [uart_mvp_protocol.c 2463~2471행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2463-L2471)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 2448~2453행을 [uart_mvp_protocol.c 2463~2471행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2463-L2471)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
 #endif
@@ -1283,9 +1283,9 @@ static void stm_uart_handle_line(const char *line)
 #endif
 ~~~
 
-### [uart_mvp_protocol.c 2690~2701행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2690-L2701)
+### [uart_mvp_protocol.c 2690~2701행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2690-L2701)
 
-기존 코드　`ee41d8e2`의 [uart_mvp_protocol.c 2672~2678행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2672-L2678) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [uart_mvp_protocol.c 2672~2678행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2672-L2678) · 링크는 당시 기준본을 연다.
 
 ~~~c
         }
@@ -1300,7 +1300,7 @@ static void stm_uart_handle_line(const char *line)
 - **역할**　STM32의 UART 수신과 센서 회차 알림을 맡는다.
 - **연결**　센서 송신에서 지원을 표시하고 입력 한 줄을 DV1 또는 기존 처리기로 보낸다.
 - **변경**　줄 끝의 CR 여부를 판정한다. 부팅한 보드가 새 형식을 지원하는지 구별하고 서로 다른 명령을 한 세션에 섞지 않는다.
-- **교체 범위**　기준본 2672~2678행을 [uart_mvp_protocol.c 2690~2701행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2690-L2701)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 2672~2678행을 [uart_mvp_protocol.c 2690~2701행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2690-L2701)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
         }

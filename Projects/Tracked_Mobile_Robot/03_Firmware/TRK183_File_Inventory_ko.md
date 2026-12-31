@@ -4,9 +4,11 @@
 
 **읽는 법**　STM32와 ESP32 열의 함수명은 해당 ELF의 디버그 위치로 파일을 대조한 예다. 실행 횟수나 진입 가능성을 나타내지 않는다. **입력**은 의존성 기록에는 있고 이 방법으로 함수는 식별하지 못한 경우다. 상수, 형식 선언, 인라인 함수, 화면 문자열도 여기에 해당할 수 있다. **제외**는 해당 빌드에서 입력 파일로 찾지 못한 경우다. 공용 파일은 두 보드를 따로 확인했다.
 
-줄 수는 빈 줄과 주석, 조건부 분기를 포함한 물리 줄 수다. 파일 마지막에 개행이 없어도 마지막 줄을 센다. 현행 트리 116개 중 로컬 전용 설정 한 개는 이름만 적고 내용을 싣지 않았다.
+줄 수는 빈 줄과 주석, 조건부 분기를 포함한 물리 줄 수다. 파일 마지막에 개행이 없어도 마지막 줄을 센다. 현행 트리 117개 중 로컬 전용 설정 한 개는 이름만 적고 내용을 싣지 않았다.
 
-## STM32 · 53개
+**분리 후 기준**　파일과 줄 수는 `583349ee` 기준이다. 실행 코드의 근거는 분리 전 두 보드의 빌드 기록이다. 당시 116개 중 109개가 한쪽 이상에서 사용됐다. 분리한 `duty_bench.inc`는 PC에서 TRK183 전처리 결과에 포함되지 않는 것을 따로 확인했다. 이 파일까지 합하면 117개 중 8개가 빠진다.
+
+## STM32 · 54개
 
 기준 폴더는 `stm32_uart_mvp/Core`다.
 
@@ -14,6 +16,7 @@
 |---|---:|---|---|---|
 | [Inc/speed_controller.h](stm32_uart_mvp/Core/Inc/speed_controller.h) | 79 | 제외 | 제외 | 분리 후보 · 이전 속도 제어 선언 |
 | [Src/adc_capture88.inc](stm32_uart_mvp/Core/Src/adc_capture88.inc) | 187 | 제외 | 제외 | 분리 후보 · C-88 전용 |
+| [Src/duty_bench.inc](stm32_uart_mvp/Core/Src/duty_bench.inc) | 901 | 조건부 제외 | 제외 | 이전 시험 본문 분리 완료 · [PC 검사](tests/duty_bench/test_dispatch.py) |
 | [Src/ground180.inc](stm32_uart_mvp/Core/Src/ground180.inc) | 130 | 제외 | 제외 | 분리 후보 · GD2 전용 |
 | [Src/motor_bench.inc](stm32_uart_mvp/Core/Src/motor_bench.inc) | 254 | 제외 | 제외 | 분리 후보 · 이전 듀티 시험, C-40 직접 참조 |
 | [Inc/adc.h](stm32_uart_mvp/Core/Inc/adc.h) | 52 | 입력 | 제외 | 유지 |
@@ -62,7 +65,7 @@
 | [Src/track183.inc](stm32_uart_mvp/Core/Src/track183.inc) | 173 | `trk_regulate` | 제외 | 유지 · 실제 PI 계산과 출력 |
 | [Src/track183_tx.inc](stm32_uart_mvp/Core/Src/track183_tx.inc) | 60 | `track183_queue_end` | 제외 | 유지 |
 | [Src/uart_frame_parser.c](stm32_uart_mvp/Core/Src/uart_frame_parser.c) | 378 | `uart_frame_parse` | 제외 | 혼합 · 일반 파서와 듀티 전용 파서 |
-| [Src/uart_mvp_protocol.c](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c) | 2832 | `handle_line` | 제외 | 혼합 · 현행 분기와 과거 시험 |
+| [Src/uart_mvp_protocol.c](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c) | 1932 | `handle_line` | 제외 | 혼합 · 현행 분기와 과거 시험 |
 | [Src/usart.c](stm32_uart_mvp/Core/Src/usart.c) | 202 | `HAL_UART_MspInit` | 제외 | 유지 |
 | [Startup/startup_stm32f446retx.s](stm32_uart_mvp/Core/Startup/startup_stm32f446retx.s) | 538 | `Default_Handler` | 제외 | 유지 |
 
@@ -145,7 +148,7 @@
 
 ## 별도 앱 · 6개
 
-각 앱에 자체 진입점이 있다. 로봇에 쓰는 두 앱과 분리해 보존하며 위의 116개에 합산하지 않는다.
+각 앱에 자체 진입점이 있다. 로봇에 쓰는 두 앱과 분리해 보존하며 위의 117개에 합산하지 않는다.
 
 | 파일 | 줄 | STM32 | ESP32 | 판단 |
 |---|---:|---|---|---|

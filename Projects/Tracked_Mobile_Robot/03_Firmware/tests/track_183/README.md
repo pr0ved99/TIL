@@ -477,7 +477,7 @@ static inline int link44_format(const char *action, char *out, size_t size, cons
 
 ### 5.1　handle_line
 
-[uart_mvp_protocol.c 기존 2347~2354행](https://github.com/pr0ved99/TIL/blob/4af29c013b4458a97778c7a538049bf23dbbaf6c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2347-L2354) · [uart_mvp_protocol.c 반영 후 2347~2354행](../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2347-L2354)
+[uart_mvp_protocol.c 기존 2347~2354행](https://github.com/pr0ved99/TIL/blob/4af29c013b4458a97778c7a538049bf23dbbaf6c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2347-L2354) · [uart_mvp_protocol.c 반영 후 2347~2354행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2347-L2354)
 
 <details>
 <summary>기존 코드</summary>
@@ -504,7 +504,7 @@ static inline int link44_format(const char *action, char *out, size_t size, cons
 
 **변경**　기존 5자 한도는 TX1의 계획 전체를 가로막는다. 모드에 맞는 최대 길이만 사용하고 쉼표 다음 식별자 일치를 계속 요구한다.
 
-**교체 범위**　기존 2347~2354행만 교체하고 앞뒤는 유지한다. [uart_mvp_protocol.c 반영 후 2347~2354행](../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2347-L2354)
+**교체 범위**　기존 2347~2354행만 교체하고 앞뒤는 유지한다. [uart_mvp_protocol.c 반영 후 2347~2354행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2347-L2354)
 
 ```c
 #if TMR_K1_RUNTIME_ENABLED

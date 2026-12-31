@@ -884,7 +884,7 @@ STM32의 UART 수신과 센서 회차 알림을 맡는다. 센서 송신에서 �
 - **401행**　`#endif`\
   선택적으로 컴파일하는 영역이 끝난다.
 
-### [uart_mvp_protocol.c 2363~2377행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2363-L2377)
+### [uart_mvp_protocol.c 2363~2377행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2363-L2377)
 
 - **2366행**　`#if TMR_TRACK183_ENABLED`\
   이 보드의 TRK183 기능을 선택했을 때만 포함한다.
@@ -905,7 +905,7 @@ STM32의 UART 수신과 센서 회차 알림을 맡는다. 센서 송신에서 �
 - **2374행**　`#endif`\
   선택적으로 컴파일하는 영역이 끝난다.
 
-### [uart_mvp_protocol.c 2463~2471행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2463-L2471)
+### [uart_mvp_protocol.c 2463~2471행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2463-L2471)
 
 - **2466행**　`#if TMR_TRACK183_ENABLED`\
   이 보드의 TRK183 기능을 선택했을 때만 포함한다.
@@ -914,7 +914,7 @@ STM32의 UART 수신과 센서 회차 알림을 맡는다. 센서 송신에서 �
 - **2468행**　`#endif`\
   선택적으로 컴파일하는 영역이 끝난다.
 
-### [uart_mvp_protocol.c 2690~2701행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2690-L2701)
+### [uart_mvp_protocol.c 2690~2701행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2690-L2701)
 
 - **2693행**　`if(s_line_len > 0u && s_line[s_line_len - 1u] == '\r'`\
   줄 끝의 CR 여부를 판정한다.

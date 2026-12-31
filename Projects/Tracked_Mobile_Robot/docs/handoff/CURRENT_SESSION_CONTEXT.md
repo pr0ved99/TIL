@@ -1,8 +1,8 @@
 # Current Session Context
 
-## 12/31 저녁 · 펌웨어 복습 전 조사
+## 12/31 저녁 · STM32 이전 듀티 시험 분리 완료
 
-[현행 PI 실행 순서와 정리 후보](../../03_Firmware/TRK183_Cleanup_Audit_ko.md) · [파일별 확인표](../../03_Firmware/TRK183_File_Inventory_ko.md)　설치판과 소스는 그대로다. 현행 PC 검사도 이전 화면을 참조하므로 시험 폴더를 일괄 이동하지 않는다. 복습은 `drive_runtime.inc`와 `track183.inc`부터 시작할 수 있다. STM32 이전 듀티 시험 903줄 분리는 제안 단계다.
+[현행 PI 흐름과 변경 근거](../../03_Firmware/TRK183_Cleanup_Audit_ko.md) · [파일별 확인표](../../03_Firmware/TRK183_File_Inventory_ko.md)　`583349ee`에서 [기존 본문 901줄](../../03_Firmware/stm32_uart_mvp/Core/Src/duty_bench.inc)을 분리했다. [UART 진입점](../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1520-L1552) → `drive_runtime.inc` → `track183.inc` 순서로 복습할 수 있다. 현행 PC 검사도 이전 화면을 참조하므로 시험 폴더를 일괄 이동하지 않는다. ESP32 화면 분리는 후보다. 보드 설치판은 그대로다.
 
 ## 12/31 오후 · DV1 4단계 카펫 우회전과 제어 소켓 유실 확인 완료
 
