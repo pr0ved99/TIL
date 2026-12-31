@@ -95,16 +95,33 @@ def active_status(x, boots):
     )
 
 
-def execute(ws, boots, source, held, note, display, *, seconds=2):
+def moving_tick(status, view):
+    """Require the same signed motion in telemetry and the control view."""
+    if (status["state"] != "ARMED" or view["phase"] != "LINK"
+            or view["state"] not in ("ACCEPTED", "APPLIED") or view["reason"] != "NONE"
+            or view["goal"] != [500, -500] or not 0 < view["applied"] <= view["accepted"]
+            or status["stm_t_ms"] != view["tick"]):
+        return None
+    values = tuple(status[k] for k in ("left_pwm", "right_pwm", "left_cps", "right_cps"))
+    if (values == tuple(view[k] for k in ("left", "right", "lc", "rc"))
+            and values[0] > 0 > values[1] and values[2] > 0 > values[3]):
+        return view["tick"]
+    return None
+
+
+def execute(ws, boots, source, held, note, display, *, seconds=2, drop_control=False):
     """One reader, one command owner. Never read ahead or reconnect."""
+    require(not drop_control or seconds == 2, "disconnect test requires two seconds")
     with ThreadPoolExecutor(max_workers=1, thread_name_prefix="dv1-rx") as reader:
-        return _execute(ws, boots, source, held, note, display, reader, seconds)
+        return _execute(ws, boots, source, held, note, display, reader, seconds, drop_control)
 
 
-def _execute(ws, boots, source, held, note, display, reader, seconds):
+def _execute(ws, boots, source, held, note, display, reader, seconds, drop_control):
     d = Drive(turn_plan(seconds))
     start = time.monotonic()
     last_status = last_set = None
+    telemetry = previous_tick = None
+    dropped = False
     began = False
 
     def send(wire):
@@ -141,6 +158,7 @@ def _execute(ws, boots, source, held, note, display, reader, seconds):
                 else:
                     check_status(x, boots)
                 last_status = now
+                telemetry = x
                 continue
             require(
                 last_status is not None and now - last_status < 0.25, "stale status"
@@ -155,6 +173,22 @@ def _execute(ws, boots, source, held, note, display, reader, seconds):
                         continue
                 if x["phase"] == "LINK_STOP":
                     display("출력 종료 · 놓고 S0 잠금 → S1 OFF")
+                if drop_control and last_set is not None and not d.closing and x["phase"] == "LINK":
+                    tick = moving_tick(telemetry, x)
+                    if tick is not None:
+                        require(x["accepted"] < d.q, "unknown target")
+                    if tick is not None and previous_tick is not None and tick - previous_tick == 100:
+                        # Validate the owner and session before retiring this socket.
+                        # No new SET, no concurrent recv and no automatic reconnect.
+                        require(d.update(x, None, time.time_ns()) is None, "unexpected command")
+                        check_hold()
+                        if not d.closing:
+                            ws.shutdown()
+                            dropped = True
+                            note(control_dropped=True, ticks=[previous_tick, tick])
+                            return "CONTROL_DROPPED"
+                        continue
+                    previous_tick = tick
                 if (
                     not d.closing
                     and x["phase"] == ("LINK" if began else "WAIT")
@@ -187,13 +221,14 @@ def _execute(ws, boots, source, held, note, display, reader, seconds):
                 note(done=True, reason=x["reason"], applied=x["applied"])
                 return x["reason"]
     finally:
-        if began and not d.finished and not d.closing:
+        if began and not d.finished and not d.closing and not dropped:
             send(d.release())
 
 
-def run(folder, source, boots, held, display, *, seconds=2):
+def run(folder, source, boots, held, display, *, seconds=2, drop_control=False):
     import websocket
 
+    require(not drop_control or seconds == 2, "disconnect test requires two seconds")
     start = time.monotonic()
     with (folder / "turn.jsonl").open("x", buffering=1) as log:
 
@@ -209,7 +244,7 @@ def run(folder, source, boots, held, display, *, seconds=2):
 
         try:
             note(pressed=datetime.now().astimezone().isoformat(), boots=boots,
-                 seconds=seconds, plan=turn_plan(seconds))
+                 seconds=seconds, plan=turn_plan(seconds), drop_control=drop_control)
             require(
                 only_monitor() and ready(folder) == boots and held(),
                 "preflight changed",
@@ -222,7 +257,8 @@ def run(folder, source, boots, held, display, *, seconds=2):
                 enable_multithread=True,
             )
             try:
-                return execute(ws, boots, source, held, note, display, seconds=seconds)
+                return execute(ws, boots, source, held, note, display,
+                               seconds=seconds, drop_control=drop_control)
             finally:
                 ws.close(timeout=0.15)
         except Exception as exc:
@@ -230,13 +266,14 @@ def run(folder, source, boots, held, display, *, seconds=2):
             raise
 
 
-def operator(folder, source, action=run, *, seconds=2):
+def operator(folder, source, action=run, *, seconds=2, drop_control=False):
     """Tk owns the hold latch. The worker may consume it once and never re-arm."""
     import tkinter as tk
 
     turn_plan(seconds)
+    require(not drop_control or seconds == 2, "disconnect test requires two seconds")
     root = tk.Tk()
-    root.title("DV1 · ROS 2 · 카펫 우회전 1회")
+    root.title("DV1 · ROS 2 · " + ("제어 연결 끊기 1회" if drop_control else "카펫 우회전 1회"))
     root.attributes("-topmost", True)
     root.configure(bg="#0d2438")
     root.resizable(False, False)
@@ -269,7 +306,9 @@ def operator(folder, source, action=run, *, seconds=2):
     button.pack(fill="x", padx=13)
     tk.Label(
         root,
-        text=f"좌 +500 · 우 −500 CPS    |    출력 최대 {seconds}초\n놓거나 버튼을 벗어나면 종료 요청 · 이상 시 S0 잠금",
+        text=f"좌 +500 · 우 −500 CPS    |    출력 최대 {seconds}초\n"
+        + ("회전 감지 후 연결 끊김 · 이상 시 즉시 S0 잠금" if drop_control
+           else "놓거나 버튼을 벗어나면 종료 요청 · 이상 시 S0 잠금"),
         bg="#0d2438",
         fg="white",
         font=("Sans", 12),
@@ -295,9 +334,10 @@ def operator(folder, source, action=run, *, seconds=2):
         try:
             reason = action(
                 folder, source, boots, held, lambda msg: messages.put((False, msg)),
-                seconds=seconds,
+                seconds=seconds, drop_control=drop_control,
             )
-            result = reason + " · 정지 확인"
+            result = ("제어 연결 끊김 · 정지 미확인" if reason == "CONTROL_DROPPED"
+                      else reason + " · 정지 확인")
         except Exception as exc:
             log("aborted", repr(exc))
             result = "중단 · 즉시 차단"
@@ -311,7 +351,8 @@ def operator(folder, source, action=run, *, seconds=2):
         started = pulse = time.monotonic()
         log("press", boots)
         label.configure(text="우회전 요청 · 실제 정지 시 바로 놓기")
-        button.configure(bg="#ffdc83", text="누르는 중 · 놓으면 종료")
+        button.configure(bg="#ffdc83", text="회전 감지 시 연결 끊기" if drop_control
+                         else "누르는 중 · 놓으면 종료")
         threading.Thread(target=worker, daemon=False).start()
 
     def cancel(event=None):
@@ -362,7 +403,8 @@ def operator(folder, source, action=run, *, seconds=2):
             )
             button.configure(
                 bg="#38c9ad" if boots else "#c1cfda",
-                text="ROS 2 우회전 · 누르고 유지" if boots else "구동 불가",
+                text=(("우회전 · 연결 끊기 시험" if drop_control
+                       else "ROS 2 우회전 · 누르고 유지") if boots else "구동 불가"),
             )
         root.after(20 if started is not None else 100, tick)
 
@@ -387,9 +429,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--operator", action="store_true")
+    parser.add_argument("--drop-control", action="store_true",
+                        help="two-second test only, disconnect once after confirmed motion")
     parser.add_argument("--seconds", type=int, choices=tuple(TURN_PLANS), default=2,
                         help="STM32 output limit for this turn only (default 2)")
     args = parser.parse_args()
+    if args.drop_control and args.seconds != 2:
+        parser.error("--drop-control requires --seconds 2")
     if not args.operator:
         parser.exit(message="Offline. No ROS or robot connection.\n")
     require(
@@ -402,6 +448,6 @@ if __name__ == "__main__":
     try:
         time.sleep(0.4)
         local._exchange(0.0)
-        operator(args.folder, local, seconds=args.seconds)
+        operator(args.folder, local, seconds=args.seconds, drop_control=args.drop_control)
     finally:
         local.close()

@@ -491,8 +491,8 @@ def test_ui(tmp_path, monkeypatch, event, limit):
 
     monkeypatch.setattr(tk, "Tk", Screen)
 
-    def fake(folder, source, boots, held, display, *, seconds):
-        assert seconds == limit
+    def fake(folder, source, boots, held, display, *, seconds, drop_control):
+        assert seconds == limit and not drop_control
         assert boots == (9, 81) and held()
         clicks.append(1)
         while held():
@@ -534,3 +534,124 @@ def test_continuous_turn(monkeypatch, seconds, stop):
     assert all(
         f"q={q},k={100 + q},sel=1,l=500,r=-500" in ws.out[q] for q in range(2, stop)
     )
+
+
+def disconnect_session():
+    ws = session()
+    status, state = ws.queue[6:8]
+    status.update(stm_t_ms=1400, left_cps=330, right_cps=-310)
+    state.update(tick=1400, state="APPLIED", reason="NONE", k44=0,
+                 left=150, right=-150, lc=330, rc=-310)
+    # Repeated snapshots must not count as a second encoder tick.
+    ws.queue[8:8] = [status.copy(), state.copy(), dict(status, stm_t_ms=1500),
+                     dict(state, tick=1500)]
+    ws.cuts = []
+    ws.shutdown = lambda: ws.cuts.append(len(ws.queue))
+    return ws
+
+
+def test_drop_only_command_stream_after_motion(tmp_path, monkeypatch):
+    ws = disconnect_session()
+    connections = []
+
+    def open_socket(*args, **kwargs):
+        connections.append(args)
+        return ws
+
+    ws.close = lambda **kwargs: None
+    monkeypatch.setattr(turn, "only_monitor", lambda: True)
+    monkeypatch.setattr(turn, "ready", lambda folder: (9, 81))
+    monkeypatch.setitem(sys.modules, "websocket", SimpleNamespace(create_connection=open_socket))
+    result = turn.run(tmp_path, Samples(), (9, 81), lambda: True, lambda msg: None,
+                      drop_control=True)
+    assert result == "CONTROL_DROPPED" and ws.cuts == [4]
+    assert len(connections) == 1 and connections[0][0].endswith("/ws/ros2")
+    assert [s.split(",")[1] for s in ws.out[1:]] == ["DV1_RUN", "DV1_SET"]
+    rows = list(map(json.loads, (tmp_path / "turn.jsonl").read_text().splitlines()))
+    assert rows[0]["seconds"] == 2 and rows[0]["drop_control"]
+    assert rows[-1]["control_dropped"] and rows[-1]["ticks"] == [1400, 1500]
+    assert not any(r.get("done") for r in rows)
+
+
+def test_drop_real_local_socket_sends_no_release():
+    websocket = pytest.importorskip("websocket")
+    ws = disconnect_session()
+    client, peer = socket.socketpair()
+    with client, peer:
+        real = websocket.WebSocket()
+        real.sock = client
+        real.connected = True
+        ws.shutdown = real.shutdown
+        peer.settimeout(0.5)
+        assert turn.execute(ws, (9, 81), Samples(), lambda: True, lambda **kw: None,
+                            lambda msg: None, drop_control=True) == "CONTROL_DROPPED"
+        assert peer.recv(1) == b""
+        assert not any("RELEASE" in s for s in ws.out)
+
+
+@pytest.mark.parametrize("updates", [
+    dict(tick=1400), dict(tick=1600), dict(lc=0), dict(rc=15), dict(left=0),
+    dict(right=-151), dict(applied=0), dict(goal=[0, 0]), dict(state="OUTPUT_OFF"),
+    dict(reason="FAULT"), dict(phase="LINK_STOP"),
+])
+def test_drop_needs_matching_encoder_and_owner_view(updates):
+    ws = disconnect_session()
+    status, view = ws.queue[10:12]
+    assert turn.moving_tick(status, view) == 1500
+    assert turn.moving_tick(status, dict(view, **updates)) is None
+
+
+@pytest.mark.parametrize("bad", [dict(owner=4), dict(session=4), dict(stm=82),
+                                 dict(fresh=False), dict(accepted=2)])
+def test_drop_guard_errors_still_request_release(bad):
+    ws = disconnect_session()
+    ws.queue[11].update(bad)
+    with pytest.raises(ValueError):
+        turn.execute(ws, (9, 81), Samples(), lambda: True, lambda **kw: None,
+                     lambda msg: None, drop_control=True)
+    assert not ws.cuts and "RELEASE" in ws.out[-1]
+
+
+def test_button_up_wins_before_drop():
+    ws = disconnect_session()
+    assert turn.execute(ws, (9, 81), Samples(), lambda: len(ws.queue) > 4,
+                        lambda **kw: None, lambda msg: None, drop_control=True) == "RELEASE"
+    assert not ws.cuts and "RELEASE" in ws.out[-1]
+
+
+def test_drop_does_not_accept_long_duration():
+    ws = disconnect_session()
+    with pytest.raises(ValueError, match="two seconds"):
+        turn.execute(ws, (9, 81), Samples(), lambda: True, lambda **kw: None,
+                     lambda msg: None, seconds=5, drop_control=True)
+    assert not ws.out and not ws.cuts
+
+
+@pytest.mark.skipif(os.environ.get("TMR_TEST_XVFB") != "1", reason="virtual GUI only")
+def test_drop_ui_never_claims_stop(tmp_path, monkeypatch):
+    import tkinter as tk
+    base, results, calls = tk.Tk, [], []
+
+    class Screen(base):
+        def __init__(self):
+            super().__init__()
+            self.after(160, self.click)
+            self.after(310, self.click)
+            self.after(420, self.read_result)
+
+        def click(self):
+            self.winfo_children()[1].event_generate("<ButtonPress-1>")
+
+        def read_result(self):
+            results.append(self.winfo_children()[0].cget("text"))
+            self.destroy()
+
+    def fake(folder, source, boots, held, display, *, seconds, drop_control):
+        calls.append((seconds, drop_control, held()))
+        return "CONTROL_DROPPED"
+
+    monkeypatch.setattr(tk, "Tk", Screen)
+    write_status(tmp_path)
+    turn.operator(tmp_path, None, fake, drop_control=True)
+    assert calls == [(2, True, True)]
+    assert results == ["제어 연결 끊김 · 정지 미확인"]
