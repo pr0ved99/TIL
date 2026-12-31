@@ -4,7 +4,7 @@
 
 **지금은 [현행 주행 흐름](#1-pi-우회전-한-번을-따라가는-순서)부터 읽으면 된다.** STM32의 이전 듀티 시험 본문 901줄을 [duty_bench.inc](stm32_uart_mvp/Core/Src/duty_bench.inc)로 옮겼다. UART 처리 파일은 2,832줄에서 1,932줄로 줄었다. TRK183에서는 원래 이 부분을 컴파일하지 않았다. 실행 속도나 메모리 사용량이 개선됐다고 판단할 근거는 없다.
 
-**분리 전 조사**　두 앱과 공용 코드의 파일 116개 중 7개는 양쪽 빌드에서 모두 빠졌고, STM32의 다른 두 구현 파일은 컴파일 목록에만 남거나 최종 링크에서 함수가 빠졌다. 이 9개 중 ESP32의 `ui/link44.inc`는 현행 PC 검사 준비에 필요하다. 나머지 8개는 이전 시험과 함께 분리할 후보다. 분리 후에는 새 포함 파일 한 개가 늘어 전체 117개다. 6절에 변경 내용과 PC 검증 결과를 기록했다.
+**분리 전 조사**　두 앱과 공용 코드의 파일 116개 중 7개는 양쪽 빌드에서 모두 빠졌고, STM32의 다른 두 구현 파일은 컴파일 목록에만 남거나 최종 링크에서 함수가 빠졌다. 이 9개 중 ESP32의 `ui/link44.inc`는 현행 PC 검사 준비에 필요하다. 나머지 8개는 이전 시험과 함께 분리할 후보다. STM32와 ESP32에서 본문을 각각 한 파일로 분리해 전체가 118개로 늘었다. 6절은 STM32 UART, 7절은 ESP32 화면의 변경 내용과 PC 검증 결과다.
 
 ## 1. PI 우회전 한 번을 따라가는 순서
 
@@ -38,7 +38,7 @@
 | [STM32 speed_controller.h](stm32_uart_mvp/Core/Inc/speed_controller.h) | 제외. 이전 속도 제어 타입과 선언 | [이전 구현](stm32_uart_mvp/Core/Src/speed_controller.c#L1-L4)과 함께 보존 |
 | [ESP32 ui/control_page.inc](esp32_wifi_link/main/ui/control_page.inc) | 제외. ESP32 듀티 시험 옵션을 끈 화면 | [C-25 검사](tests/k1_voltage_c25/test_c25.py#L34-L51)가 옵션 1과 0을 모두 만든다 |
 | [ESP32 ui/air48.inc](esp32_wifi_link/main/ui/air48.inc) | 제외. 이전 주행 프로필 화면 | [화면 선택](esp32_wifi_link/main/ui/duty_page.inc#L1-L6)과 [C-48 검사](tests/air_drive_c48/test_c48.py#L139) |
-| [ESP32 ui/link44.inc](esp32_wifi_link/main/ui/link44.inc) | 제외. **현재 PC 검사 때문에 이동 보류** | [기본 화면](esp32_wifi_link/main/ui/duty_page.inc#L38-L39)을 거치는 [C-38 모의 환경](tests/sensor_drive_c38/test_c38.py#L27-L42) |
+| [ESP32 ui/link44.inc](esp32_wifi_link/main/ui/link44.inc) | 제외. **현재 PC 검사 때문에 이동 보류** | [기본 화면](esp32_wifi_link/main/ui/duty176.inc#L32-L33)을 거치는 [C-38 모의 환경](tests/sensor_drive_c38/test_c38.py#L27-L42) |
 | [STM32 speed_controller.c](stm32_uart_mvp/Core/Src/speed_controller.c) | 컴파일 입력. `TMR_DUTY_BENCH_ENABLED=0`에서 오브젝트에 정의된 코드 함수가 없다 | [이전 속도 시험](tests/speed_mode_candidate/phase70.py#L10-L35)과 CubeIDE 소스 목록 |
 | [STM32 duty_trial.c](stm32_uart_mvp/Core/Src/duty_trial.c) | 컴파일 입력. 오브젝트에 존재하는 `duty_trial_begin/update/cancel`이 ELF에는 없다. 링크 맵의 제외 구간에서 확인 | [듀티 시험](tests/duty_trial_candidate/check.py#L60)과 [UART 파서](stm32_uart_mvp/Core/Src/uart_frame_parser.c#L319-L330). 파서가 포함하는 `duty_uart.h`와 `duty_trial.h` 유지 |
 
@@ -47,8 +47,8 @@
 ## 3. 한 파일에 같이 들어간 코드와 정리 순서
 
 1. **STM32 이전 듀티 시험 분리 완료 · 583349ee**　[1184~1186행](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1184-L1186)에 조건과 포함문을 뒀다. [동시 사용 금지 검사](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L94-L114)와 [공통 DISARM 처리](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1326-L1350)는 유지했다. 이전 시험의 진입점과 변경 전후는 6절에서 확인할 수 있다.
-2. **다음 후보는 ESP32 화면 선택이다.** [duty_page.inc](esp32_wifi_link/main/ui/duty_page.inc#L1-L7) 706줄 중 TRK183은 첫 부분에서 바로 `ui/track183.inc`를 선택한다. 나중에 `#else` 안의 이전 페이지를 따로 뺄 때 [다른 화면을 조합하는 PC 검사](tests/history_c47/check.py#L10-L14)도 맞춘다. [기존 링크 처리](esp32_wifi_link/main/wifi_link_main.c#L2546-L2562)와 화면 문자열은 분리해서 검토한다.
-3. **통신 오류 주입 코드는 다음 순서다.** [파일 앞부분](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L35-L72)의 시험 플래그 14개는 모두 0이다. [오류 응답을 만드는 부분](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1188-L1325)과 [PC의 비정상 응답 시험](tests/uart_late_ack_candidate.py)이 연결돼 있다. 정상 PING·DISARM 회신과 시험 전용 응답을 일괄 제거하면 안 된다.
+2. **ESP32 이전 시험 화면 분리 완료 · a8f0925e**　[선택기](esp32_wifi_link/main/ui/duty_page.inc#L1-L8)에서 현재 [TRK183](esp32_wifi_link/main/ui/track183.inc), [공중·지면 시험](esp32_wifi_link/main/ui/air48.inc), [기본 TMR 176](esp32_wifi_link/main/ui/duty176.inc)을 구분한다. 선택 조건과 호출 순서는 7절에서 확인할 수 있다.
+3. **남은 후보는 STM32의 통신 오류 주입 코드다.** [파일 앞부분](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L35-L72)의 시험 플래그 14개는 모두 0이다. [오류 응답을 만드는 부분](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1188-L1325)과 [PC의 비정상 응답 시험](tests/uart_late_ack_candidate.py)이 연결돼 있다. 정상 PING·DISARM 회신과 시험 전용 응답을 일괄 제거하면 안 된다.
 4. **기존 주행 명령과 공통 제어권 코드는 보류한다.** STM32의 [일반 프레임 입구](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1578-L1606)는 PING·DISARM만 허용한다. 앞에서 분기하는 DV1·TX1과 E41은 별도로 처리한다. ELF에는 여전히 `drive_command_map`과 `distance_move_*`가 있고 거리 상태는 [주기 검사](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1808-L1812)와 [종료](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1326-L1341)에서도 참조한다. ESP32에서도 `begin_bench_trial`은 ELF에 있으나 현행 [메시지 검사](esp32_wifi_link/main/bench/bench_ws_parser.inc#L86-L110)는 PV_SELECT를 거절한다. [이전 선택 함수](esp32_wifi_link/main/bench/bench_owner.inc#L196-L201)도 차단돼 있다. 기존 함수의 존재만으로 외부에서 기동할 수 있다고 판단할 수 없다.
 
 **복습 중 주의할 주석**　로컬 `motor_output.c` 첫 부분의 ‘최대 20%’ 메모는 [TRK183의 출력 상한 정의](shared/motor_limits.h#L4-L9)와 다르다. TRK183은 900‰, 나머지는 200‰다. 지난 우회전의 18%는 개별 계획 상한이다. 로컬 [encoder_speed.c](stm32_uart_mvp/Core/Src/encoder_speed.c#L46)의 32비트 카운터 최댓값 메모에도 숫자가 빠져 있다. 부호 없는 32비트 최댓값은 4,294,967,295다. 두 메모는 작업 중인 원본에 그대로 뒀다.
@@ -125,10 +125,71 @@ python3 -m pytest -q -p no:cacheprovider --maxfail=1 \
 | [기존 계약 검사](tests/test_firmware_contract.py) | 분리 전후 21건 통과, 6건 실패. 시험 옵션·엔코더·비상정지·출력·명령·텔레메트리의 실패 위치와 내용이 같았다 |
 | [GND176 전체 재생](tests/ground_pi_176/check176.py) | 분리 전후 모두 [사전 조건](tests/test_sensor_link_wifi.py#L159)에서 중단. 도구는 센서 링크 시험 옵션 0을 기대하고 작업 트리는 1이다. GND176 주행 시나리오는 실행하지 못했다 |
 
-저장소의 `Projects/Tracked_Mobile_Robot`에서 아래 명령으로 주행 306건, 이전 시험 2건, C-40 4건을 한꺼번에 실행해 312건 모두 통과했다. 기존 계약 검사와 GND176은 위 표와 같이 별도로 실행했다.
+`583349ee` 당시 저장소의 `Projects/Tracked_Mobile_Robot`에서 아래 명령으로 주행 306건, 이전 시험 2건, C-40 4건을 한꺼번에 실행해 312건 모두 통과했다. 이후 ESP32 화면 선택 검사 7건이 주행 검사에 추가됐다. 기존 계약 검사와 GND176은 위 표와 같이 별도로 실행했다.
 
 ```bash
 python3 -B -m pytest -q -p no:cacheprovider 03_Firmware/tests/track_183 03_Firmware/tests/duty_bench 03_Firmware/tests/air_sensor_c40/test_c40.py::test_only_one_output_and_no_restart
 ```
 
-보드 설정과 ESP32 소스는 그대로다. 이번에 MCU 빌드·설치·실물 시험을 하지 않았으므로 분리 후 ELF나 실제 주행은 확인하지 않았다.
+STM32 분리 단계에서는 ESP32 소스와 보드 설정을 유지했다. MCU 빌드·설치·실물 시험을 하지 않았으므로 분리 후 ELF나 실제 주행은 확인하지 않았다.
+
+## 7. ESP32 이전 시험 화면 분리 · a8f0925e
+
+브라우저에서 [루트 주소](esp32_wifi_link/main/wifi_link_main.c#L952-L956)를 열면 [page_get()](esp32_wifi_link/main/wifi_link_main.c#L413-L418)이 `PAGE`를 보낸다. 어느 화면을 넣을지는 **ESP32를 빌드할 때** 정한다. 화면의 PI·PWM 모드 선택은 이미 받은 TRK183 화면 안에서 처리한다.
+
+**기존 코드**　[기존 706줄 전체](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/duty_page.inc#L1-L706)에서 처음 여섯 줄이 화면을 선택하고 7~705행이 이전 시험의 HTML·CSS·자바스크립트를 정의했다. 마지막 706행은 조건문을 닫았다. [이전 화면 본문 전체](esp32_wifi_link/main/ui/duty176.inc#L1-L699)를 그대로 옮겼다. 기존 본문의 행 번호에서 6을 빼면 새 위치가 된다.
+
+**역할**　`ui/duty_page.inc`는 시험 화면 하나를 골라 HTTP 응답에 쓰는 `PAGE`를 정의한다.
+
+**연결**　[상위 분기](esp32_wifi_link/main/wifi_link_main.c#L284-L289)에서 `TMR_ESP_DUTY_BENCH_ENABLED`가 1일 때만 이 선택기를 읽는다. 0일 때는 [기존 무선 조종 화면](esp32_wifi_link/main/ui/control_page.inc)을 바로 포함한다.
+
+**변경**　기존 `#else` 안의 코드만 같은 디렉터리의 `duty176.inc`로 옮겼다. [K1 패널과 통신 확인](esp32_wifi_link/main/ui/duty176.inc#L32-L33), [공통 속도표](esp32_wifi_link/main/ui/duty176.inc#L96-L100)의 상대 경로가 유지된다. [공용 설정](shared/air48.h#L38-L44)상 TRK183을 켜면 `TMR_DRIVE_LINK_ENABLED`도 참이다. 두 조건을 뒤집으면 TRK183이 `air48.inc`를 선택하므로 순서가 중요하다.
+
+**교체 범위**　[기존 7~705행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/duty_page.inc#L7-L705)을 `#include "duty176.inc"` 한 줄로 교체했다. 기존 1~6행과 마지막 `#endif`를 포함한 [현재 파일 전체](esp32_wifi_link/main/ui/duty_page.inc#L1-L8)는 아래와 같다.
+
+```c
+#include "../../../shared/motor_bench.h"
+#if TMR_TRACK183_ENABLED
+#include "track183.inc"
+#elif TMR_DRIVE_LINK_ENABLED
+#include "air48.inc"
+#else
+#include "duty176.inc"
+#endif
+```
+
+### 분리 전후 HTML 비교
+
+PC의 `cc`로 [실제 화면 선택 부분](esp32_wifi_link/main/wifi_link_main.c#L284-L289)을 설정별로 전처리한 뒤 `PAGE`를 출력했다. 8개 설정 모두 전처리 결과와 HTML 본문이 각각 분리 전후 바이트 단위로 일치했다. 표의 크기에서 C 문자열 끝의 널 문자는 제외했다.
+
+| 설정 | 브라우저에 표시되는 제목 | 본문 크기 |
+|---|---|---:|
+| `TMR_TRACK183_ENABLED=1` | TRK183 · 궤도 주행 시험 | 47,322 B |
+| `TMR_AIR48_ENABLED=1` | C-48 · 공중 단측 전진 | 15,156 B |
+| `TMR_GROUND179_ENABLED=1` | 지면 179 · 제자리 우회전 | 15,196 B |
+| `TMR_GROUND180_ENABLED=1` | 지면 180 · M50 · 좌우 기동 듀티 측정 | 16,319 B |
+| `TMR_GROUND181_ENABLED=1` | 수동 우회전 · MAN181 | 16,919 B |
+| `TMR_AIR182_ENABLED=1` | AIR182 · 공중 오른쪽 후진 | 16,916 B |
+| 시험 켬, 주행 프로필 없음 | TMR 176 · 모터 시험 | 57,188 B |
+| 시험 끔, 주행 프로필 없음 | 궤도 로봇 · 무선 제어 | 63,241 B |
+
+- **현행 TRK183**　기존 로컬 BIN과 ELF에서 같은 47,322바이트의 화면과 끝 문자를 각각 한 번 찾았다. 본문 SHA-256은 `7fc5a0e128244e5afa2942b7deef93b004f814a681d8babadd651c9e1fec61ca`다. 새 펌웨어 빌드·설치·실물 주행은 수행하지 않았다.
+- **기본 TMR 176**　C-47 당시 `8f67791e`의 화면과도 57,188바이트가 같았다. [C-47 검사 변경](tests/history_c47/check.py) `82cc98bf`에서 당시 설명서의 11개 블록과 3개 파일을 해당 버전으로 대조한다. 기존 검사는 분리 전부터 최신 `bench_web.inc`와 비교하다가 실패했다. `--installed`로 현재 소스까지 C-47과 같다고 요구하면 여전히 거절한다. [현재 화면 검사](tests/history_c47/test_c47.py#L264-L271)는 모의 ESP32가 내보낸 `PAGE`에서 TMR 176과 C-47 표시를 확인한다.
+- **회귀 검사**　[화면 선택 검사](tests/track_183/test_page_selection.py)가 7개 시험 설정 각각에서 `PAGE` 선언이 하나인지, 해당 화면 파일을 직접 읽을 때와 전처리 결과가 같은지 대조한다. 일반 조종 화면은 [C-25 모의 ESP32](tests/k1_voltage_c25/test_c25.py#L34-L50)에서 별도로 다룬다. 제어권·명령 만료·출력 차단·재접속 처리와 보드 설정은 그대로다.
+
+프로젝트 폴더에서 다음 명령으로 당시 자료와 현행 화면을 각각 확인할 수 있다.
+
+```bash
+python3 -B 03_Firmware/tests/history_c47/check.py --guide-only
+python3 -B 03_Firmware/tests/air_drive_c48/check.py --guide-only
+python3 -B -m pytest -q -p no:cacheprovider 03_Firmware/tests/track_183/test_page_selection.py 03_Firmware/tests/history_c47/test_c47.py::test_served_page
+```
+
+전체 PC 검사는 아래 범위에서 **575건 통과**다. 위의 화면 선택 7건과 C-47 화면 1건을 포함한다.
+
+```bash
+(
+  cd 03_Firmware/tests &&
+  python3 -B -m pytest -q -p no:cacheprovider track_183 history_c47/test_c47.py air_drive_c48/test_c48.py k1_voltage_c25/test_c25.py air_link_c44/test_c44.py ../../04_PC_Serial_Control/tests/test_link_history_c47.py
+)
+```

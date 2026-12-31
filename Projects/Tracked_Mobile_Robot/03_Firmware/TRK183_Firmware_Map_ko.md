@@ -8,6 +8,8 @@
 
 **브라우저는 주행을 요청하고 ESP32는 제어권을 관리한다. 양쪽 모터에 출력을 쓸지 최종 결정하는 쪽은 STM32다.** 세 판단은 서로 다른 시점에 일어난다. 실제 카펫 직진에서 STM32는 설정한 2초를 채워 출력을 껐다. ESP32가 정지를 확인하는 데 사용한 두 번째 표본은 출력 종료 349 ms 뒤에 기록됐다.
 
+현재 ESP32에서는 [화면 선택기](esp32_wifi_link/main/ui/duty_page.inc#L1-L8) → [TRK183](esp32_wifi_link/main/ui/track183.inc#L1-L8) → [PI 설정](esp32_wifi_link/main/ui/pi183.inc) 순서로 본다. 기본 듀티 시험의 [TMR 176](esp32_wifi_link/main/ui/duty176.inc)은 이 경로에서 빠진다.
+
 현재 STM32에서는 [uart_mvp_process()](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1893-L1932) → [process_rx()](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1805-L1891) → [handle_line()](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1520-L1552) 순서로 본다. `,DV1,`이면 [dv_line()](stm32_uart_mvp/Core/Src/drive_runtime.inc#L336)이 PI 요청을 처리한다. `,TX1,`이면 [link44_request()](stm32_uart_mvp/Core/Src/air48.inc#L492-L555)가 PWM·P 요청을 받는다. [이전 듀티 시험](stm32_uart_mvp/Core/Src/duty_bench.inc)은 TRK183에서 빠진다.
 
 ## 1. 로봇의 어느 부분을 펌웨어가 맡는가

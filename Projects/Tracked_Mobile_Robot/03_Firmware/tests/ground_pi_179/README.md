@@ -1,5 +1,7 @@
 # 지면 우회전 179 · D 한 방향의 기동과 PI 전환
 
+> 아래 `duty_page.inc` 행 번호는 당시 교체 코드를 복원하는 데 쓰인다. 지금은 [화면 선택기](../../esp32_wifi_link/main/ui/duty_page.inc#L1-L8)에서 분기한다. [지면 179 화면](../../esp32_wifi_link/main/ui/air48.inc#L12-L13)
+
 **소스 반영 완료**　두 보드의 저장본 15개가 아래 74개 입력 블록과 일치해. 다시 입력할 필요 없어. [빌드 구성과 확인 기준](#check)에서 지면 우회전용 임시 옵션을 확인할 수 있어. 실제 빌드와 설치 상태는 [진행 기록](../../../docs/progress/2026-12-28_progress.md)에 따로 남겨.
 
 [7건의 근거와 계산](../../../assets/logs/sensor_design/2026-12-28_sensor_link_179/README.md) · [교체 순서](#order) · [STM32 제어](#file3) · [ESP32 수신](#file5) · [시험 화면](#file8) · [이름만 바꾸는 파일](#macro) · [저장 후 확인](#check)

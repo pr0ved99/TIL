@@ -13,7 +13,7 @@
 | 속도 계산과 엔코더 부호 | [main.c](../../stm32_uart_mvp/Core/Src/main.c)의 `encoder_sample_and_publish` | 누적 카운트는 5 ms마다, 속도는 완성된 100 ms 구간에서 얻는다. 왼쪽 부호를 맞춘 뒤 시각과 함께 UART 모듈에 넘긴다. |
 | 보정량과 출력 상한에 닿을 때의 적분 | [speed_controller.c](../../stm32_uart_mvp/Core/Src/speed_controller.c)의 `speed_loop_update`, `apply_pi_targets` | 표본과 직전 출력을 확인한 뒤 양쪽 오차를 각각 계산한다. 한계 밖으로 더 밀어내는 적분만 억제한다. 두 결과가 모두 유효해야 적분값을 저장한다. |
 | 보드의 명령 처리와 정지 | [uart_mvp_protocol.c](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c)의 `handle_line` | 시험 전용 처리와 공통 차단 조건을 먼저 확인한다. 일반 명령은 `handle_ping`, `handle_disarm`, `handle_arm`, `handle_estop_reset`, `handle_cmd`가 나눠 처리한다. |
-| 브라우저의 버튼, 표시, 저장 | [duty_page.inc](../../esp32_wifi_link/main/ui/duty_page.inc)와 [control_page.inc](../../esp32_wifi_link/main/ui/control_page.inc) | 시험 화면과 일반 조종 화면을 분리했다. 두 화면 모두 기존 C 문자열로 내장한다. |
+| 브라우저의 버튼, 표시, 저장 | [이전 시험 화면](../../esp32_wifi_link/main/ui/duty176.inc)과 [control_page.inc](../../esp32_wifi_link/main/ui/control_page.inc) | 시험 화면과 일반 조종 화면을 분리했다. 두 화면 모두 기존 C 문자열로 내장한다. |
 
 ## W를 한 번 눌렀을 때
 

@@ -41,7 +41,7 @@
 
 ## 코드 연결
 
-- [화면 plan과 configure](../../esp32_wifi_link/main/ui/duty_page.inc#L141)가 출발값을 검사하고 준비할 때 고정한다. [ESP32 parse_ground_selection](../../esp32_wifi_link/main/bench/bench_ws_parser.inc#L26)이 요청을 한 번 더 검사한다.
+- [화면 plan](../../esp32_wifi_link/main/ui/duty176.inc#L142)과 [configure](../../esp32_wifi_link/main/ui/duty176.inc#L587)가 출발값을 검사하고 준비할 때 고정한다. [ESP32 parse_ground_selection](../../esp32_wifi_link/main/bench/bench_ws_parser.inc#L26)이 요청을 한 번 더 검사한다.
 - [공통 ground_valid와 ground_prefix](../../shared/ground_pi.h#L96)가 A·D 명령과 응답의 출발값을 대조한다. 예를 들어 P137은 137‰를 뜻한다. SELECT, START, KEEP, 응답 중 하나가 다른 값을 담으면 거부한다. 구형 회전 요청에는 이 정보가 없으므로 두 보드와 화면 모두 176 변경이 필요하다.
 - [STM32 predict_trial_state](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1283)가 양쪽 출발을 확인하면 [speed_loop_attach_pivot](../../stm32_uart_mvp/Core/Src/speed_controller.c#L128)이 직전 출력을 선택값과 비교한다. [apply_motor_output](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1439)은 첫 PI 보정 전까지만 선택한 출발 출력 두 개를 허용한다.
 - [ESP32 pv_snapshot](../../esp32_wifi_link/main/bench/bench_web.inc#L104)이 출발 때의 상태 보고에 첫 PWM 이후의 경과 시간을 붙인다. [PC recover](../../../05_ROS2_Integration/bench/nav2_first_goal/ground119.py#L114)가 같은 시각의 중복을 없애고 출발 구간과 PI 구간을 나눠 읽는다.

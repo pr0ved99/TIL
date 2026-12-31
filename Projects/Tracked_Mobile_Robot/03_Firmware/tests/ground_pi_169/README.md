@@ -1,5 +1,7 @@
 # SENSOR-LINK 169 · 직진과 제자리 회전의 출발 듀티 분리
 
+> 아래 `duty_page.inc` 행 번호는 당시 교체 코드를 복원하는 데 쓰인다. 지금은 [화면 선택기](../../esp32_wifi_link/main/ui/duty_page.inc#L1-L8)에서 분기한다. [현재 plan()](../../esp32_wifi_link/main/ui/duty176.inc#L142) · [현재 configure()](../../esp32_wifi_link/main/ui/duty176.inc#L587)
+
 **입력 완료**　[사용자 저장본 검사](#saved)를 마쳤어. 아래 교체는 반복하지 마. Git `833acf0e`의 수정 전 행 번호 기준이야. [PC 검사](#check) · [출발값 설정](#values) · [STM32](#stm) · [ESP32](#esp) · [화면](#page)
 
 ## 지금 바꾸는 것

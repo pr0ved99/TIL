@@ -1,5 +1,7 @@
 # C-44.1 · S0를 잠근 상태에서 두 보드의 공중 시험 통신 확인
 
+> 아래 `duty_page.inc` 행 번호는 당시 교체 코드를 복원하는 데 쓰인다. 지금은 [화면 선택기](../../esp32_wifi_link/main/ui/duty_page.inc#L1-L8)에서 분기한다. [현재 K1과 통신 확인 패널 포함 위치](../../esp32_wifi_link/main/ui/duty176.inc#L32-L33)
+
 2026-12-24 · [C-43 설계와 PC 검증](../../../docs/verification/64_Air_Link_C43_2026-12-24_ko.md) · [C-44 PC 검사](test_c44.py) · [대조 도구](check.py)
 
 **C-44.1 오른쪽 통신 확인 통과.** [C-44 왼쪽 시험](../../../assets/logs/pcb_design/2026-12-22_first_board/air_link_c44/README.md)에서 발견한 버튼 점멸을 ESP32에서 수정했다. 사용자가 ESP32 빌드와 플래시를 마치고 [오른쪽 시험](../../../assets/logs/pcb_design/2026-12-22_first_board/air_link_c44_1/README.md)에서 점멸 없이 ‘통신 45 / 45 · 정지 확인’을 확인했다. STM32는 기존 C-44를 유지했다. 아래 코드는 대조용으로 다시 입력할 필요가 없다.

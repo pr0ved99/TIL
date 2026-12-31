@@ -4,9 +4,9 @@
 
 **읽는 법**　STM32와 ESP32 열의 함수명은 해당 ELF의 디버그 위치로 파일을 대조한 예다. 실행 횟수나 진입 가능성을 나타내지 않는다. **입력**은 의존성 기록에는 있고 이 방법으로 함수는 식별하지 못한 경우다. 상수, 형식 선언, 인라인 함수, 화면 문자열도 여기에 해당할 수 있다. **제외**는 해당 빌드에서 입력 파일로 찾지 못한 경우다. 공용 파일은 두 보드를 따로 확인했다.
 
-줄 수는 빈 줄과 주석, 조건부 분기를 포함한 물리 줄 수다. 파일 마지막에 개행이 없어도 마지막 줄을 센다. 현행 트리 117개 중 로컬 전용 설정 한 개는 이름만 적고 내용을 싣지 않았다.
+줄 수는 빈 줄과 주석, 조건부 분기를 포함한 물리 줄 수다. 파일 마지막에 개행이 없어도 마지막 줄을 센다. 현행 트리 118개 중 로컬 전용 설정 한 개는 이름만 적고 내용을 싣지 않았다.
 
-**분리 후 기준**　파일과 줄 수는 `583349ee` 기준이다. 실행 코드의 근거는 분리 전 두 보드의 빌드 기록이다. 당시 116개 중 109개가 한쪽 이상에서 사용됐다. 분리한 `duty_bench.inc`는 PC에서 TRK183 전처리 결과에 포함되지 않는 것을 따로 확인했다. 이 파일까지 합하면 117개 중 8개가 빠진다.
+**분리 후 기준**　파일과 줄 수는 `a8f0925e` 기준이다. 함수명과 의존성은 분리 전 두 보드의 빌드 기록에서 확인했다. 당시 116개 중 109개가 한쪽 이상에서 사용됐다. 이후 STM32 `duty_bench.inc`와 ESP32 `ui/duty176.inc`를 분리했다. 두 파일은 PC에서 TRK183 전처리 대상에서 빠지는 것을 확인해 ‘조건부 제외’로 구분했다. 동일 설정에서는 118개 중 9개가 빠진다.
 
 ## STM32 · 54개
 
@@ -69,7 +69,7 @@
 | [Src/usart.c](stm32_uart_mvp/Core/Src/usart.c) | 202 | `HAL_UART_MspInit` | 제외 | 유지 |
 | [Startup/startup_stm32f446retx.s](stm32_uart_mvp/Core/Startup/startup_stm32f446retx.s) | 538 | `Default_Handler` | 제외 | 유지 |
 
-## ESP32 · 35개
+## ESP32 · 36개
 
 기준 폴더는 `esp32_wifi_link/main`다.
 
@@ -77,6 +77,7 @@
 |---|---:|---|---|---|
 | [ui/air48.inc](esp32_wifi_link/main/ui/air48.inc) | 418 | 제외 | 제외 | 분리 후보 · TRK183 이전 화면 |
 | [ui/control_page.inc](esp32_wifi_link/main/ui/control_page.inc) | 878 | 제외 | 제외 | 분리 후보 · 별도 화면, C-25 의존 |
+| [ui/duty176.inc](esp32_wifi_link/main/ui/duty176.inc) | 699 | 제외 | 조건부 제외 | TMR 176 화면 분리 완료 · [PC 검사](tests/history_c47/test_c47.py#L264-L271) |
 | [ui/link44.inc](esp32_wifi_link/main/ui/link44.inc) | 250 | 제외 | 제외 | 보류 · 현행 PC 검사에 필요 |
 | [bench/bench_feedback.inc](esp32_wifi_link/main/bench/bench_feedback.inc) | 337 | 제외 | `accept_bench_reply` | 혼합 · 기존 회신과 관측 |
 | [bench/bench_owner.inc](esp32_wifi_link/main/bench/bench_owner.inc) | 357 | 제외 | `dry44_inputs_locked` | 유지 · 제어권과 시작 조건 |
@@ -94,7 +95,7 @@
 | [bench/track183_http.inc](esp32_wifi_link/main/bench/track183_http.inc) | 29 | 제외 | `history183_get` | 유지 |
 | [drive_owner.h](esp32_wifi_link/main/drive_owner.h) | 71 | 제외 | `drive_owner_reserve` | 유지 |
 | [k1_telemetry.inc](esp32_wifi_link/main/k1_telemetry.inc) | 87 | 제외 | `k1_append_json` | 유지 |
-| [ui/duty_page.inc](esp32_wifi_link/main/ui/duty_page.inc) | 706 | 제외 | 입력 | 혼합 · 현행 화면 선택과 이전 페이지 |
+| [ui/duty_page.inc](esp32_wifi_link/main/ui/duty_page.inc) | 8 | 제외 | 입력 | 유지 · TRK183, 공중·지면 시험, TMR 176 화면 선택 |
 | [ui/k1_panel.inc](esp32_wifi_link/main/ui/k1_panel.inc) | 142 | 제외 | 입력 | 유지 · 전압 표시 |
 | [ui/pi183.inc](esp32_wifi_link/main/ui/pi183.inc) | 256 | 제외 | 입력 | 유지 · PI 설정 |
 | [ui/track183.inc](esp32_wifi_link/main/ui/track183.inc) | 502 | 제외 | 입력 | 유지 · 사용자 화면과 PI 요청 |
@@ -148,7 +149,7 @@
 
 ## 별도 앱 · 6개
 
-각 앱에 자체 진입점이 있다. 로봇에 쓰는 두 앱과 분리해 보존하며 위의 117개에 합산하지 않는다.
+각 앱에 자체 진입점이 있다. 로봇에 쓰는 두 앱과 분리해 보존하며 위의 118개에 합산하지 않는다.
 
 | 파일 | 줄 | STM32 | ESP32 | 판단 |
 |---|---:|---|---|---|

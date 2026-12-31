@@ -2430,9 +2430,11 @@ static void preview_step(void)
 
 ## 16. ESP32 · duty_page.inc
 
+[현재 선택기 전체](../../esp32_wifi_link/main/ui/duty_page.inc#L1-L8) · [분리된 TMR 176 본문](../../esp32_wifi_link/main/ui/duty176.inc)　아래 반영 후 링크는 분리 전 버전이다.
+
 ### 16.1　PAGE 선택
 
-[duty_page.inc 기존 1~5행](https://github.com/pr0ved99/TIL/blob/4af29c013b4458a97778c7a538049bf23dbbaf6c/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/duty_page.inc#L1-L5) · [duty_page.inc 반영 후 1~7행](../../../03_Firmware/esp32_wifi_link/main/ui/duty_page.inc#L1-L7)
+[duty_page.inc 기존 1~5행](https://github.com/pr0ved99/TIL/blob/4af29c013b4458a97778c7a538049bf23dbbaf6c/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/duty_page.inc#L1-L5) · [duty_page.inc 반영 후 1~7행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/duty_page.inc#L1-L7)
 
 <details>
 <summary>기존 코드</summary>
@@ -2456,7 +2458,7 @@ static const char PAGE[] =
 
 **변경**　기존 페이지를 계속 덮어쓰면 이전 시험을 다시 열기 어렵다. TX1 전용 파일을 추가하고 구형 프로필은 그대로 둔다.
 
-**교체 범위**　기존 1~5행만 교체하고 앞뒤는 유지한다. [duty_page.inc 반영 후 1~7행](../../../03_Firmware/esp32_wifi_link/main/ui/duty_page.inc#L1-L7)
+**교체 범위**　기존 1~5행만 교체하고 앞뒤는 유지한다. [duty_page.inc 반영 후 1~7행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/duty_page.inc#L1-L7)
 
 ```c
 #include "../../../shared/motor_bench.h"

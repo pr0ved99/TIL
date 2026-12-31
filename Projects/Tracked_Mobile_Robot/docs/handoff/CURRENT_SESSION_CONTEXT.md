@@ -1,8 +1,12 @@
 # Current Session Context
 
-## 12/31 저녁 · STM32 이전 듀티 시험 분리 완료
+## 12/31 저녁 · STM32 이전 듀티 시험과 ESP32 시험 화면 분리 완료
 
-[현행 PI 흐름과 변경 근거](../../03_Firmware/TRK183_Cleanup_Audit_ko.md) · [파일별 확인표](../../03_Firmware/TRK183_File_Inventory_ko.md)　`583349ee`에서 [기존 본문 901줄](../../03_Firmware/stm32_uart_mvp/Core/Src/duty_bench.inc)을 분리했다. [UART 진입점](../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1520-L1552) → `drive_runtime.inc` → `track183.inc` 순서로 복습할 수 있다. 현행 PC 검사도 이전 화면을 참조하므로 시험 폴더를 일괄 이동하지 않는다. ESP32 화면 분리는 후보다. 보드 설치판은 그대로다.
+[현행 PI 흐름과 변경 근거](../../03_Firmware/TRK183_Cleanup_Audit_ko.md) · [파일별 확인표](../../03_Firmware/TRK183_File_Inventory_ko.md)　`583349ee`에서 [기존 본문 901줄](../../03_Firmware/stm32_uart_mvp/Core/Src/duty_bench.inc)을 분리했다. [UART 진입점](../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1520-L1552) → `drive_runtime.inc` → `track183.inc` 순서로 복습할 수 있다. 현행 PC 검사도 이전 화면을 참조하므로 시험 폴더를 일괄 이동하지 않는다.
+
+`a8f0925e`에서 [ESP32 화면 선택](../../03_Firmware/esp32_wifi_link/main/ui/duty_page.inc#L1-L8)과 [TMR 176 본문](../../03_Firmware/esp32_wifi_link/main/ui/duty176.inc)을 분리했다. 8개 설정의 HTML이 각각 분리 전과 같고 PC 검사 575건을 통과했다. `82cc98bf`부터 C-47 안내는 당시 버전과 대조한다. 보드 설치판은 그대로다.
+
+다음 복습은 ESP32에서 [현재 TRK183 화면](../../03_Firmware/esp32_wifi_link/main/ui/track183.inc)과 [PI 설정](../../03_Firmware/esp32_wifi_link/main/ui/pi183.inc)을 열고, 같은 목표값이 STM32에 도착해 출력으로 바뀌는 경로를 따라간다.
 
 ## 12/31 오후 · DV1 4단계 카펫 우회전과 제어 소켓 유실 확인 완료
 

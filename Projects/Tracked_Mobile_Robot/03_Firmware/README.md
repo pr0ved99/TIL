@@ -2,6 +2,8 @@
 
 **복습 시작 · [PI 우회전 한 번을 따라가는 순서](TRK183_Cleanup_Audit_ko.md)**　실제 PI는 STM32의 [trk_regulate](stm32_uart_mvp/Core/Src/track183.inc#L67-L93)에서 계산한다. [파일별 확인표](TRK183_File_Inventory_ko.md)에서 현재 코드와 이전 시험 전용 코드를 구분할 수 있다. 이전 듀티 시험은 [별도 파일](stm32_uart_mvp/Core/Src/duty_bench.inc)로 옮겼다. [UART 파일의 세 줄](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1184-L1186)에서 포함 조건을 볼 수 있다.
 
+**ESP32 화면 읽기**　[선택기 8줄](esp32_wifi_link/main/ui/duty_page.inc#L1-L8)에서 [현재 TRK183 화면](esp32_wifi_link/main/ui/track183.inc), [공중·지면 시험 화면](esp32_wifi_link/main/ui/air48.inc), [이전 TMR 176 화면](esp32_wifi_link/main/ui/duty176.inc)으로 나뉜다. 전처리 조건과 8개 설정의 비교 결과는 [복습 문서](TRK183_Cleanup_Audit_ko.md) 7절에 있다.
+
 **12/31 · [설치판과 검증 71](../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　브라우저와 ROS 2가 [DV1 PI](tests/common_drive/drive_runtime.md)를 공유한다. STM32 62ba191f는 [종료 회신](tests/common_drive/drive_off_order.md)을 먼저 보낸다. ESP32는 32eed90d다. 마지막 SET 거절 관련 변경은 PC에만 적용했다.
 
 **[TRK183 펌웨어 구조와 주행 명령 추적](TRK183_Firmware_Map_ko.md)**　`uart_mvp_protocol.c`에서 TX1 분기를 찾고, 브라우저 요청이 좌우 PWM이 되는 과정과 출력 종료 후 정지 확인을 따라간다. [PC 재현](tests/track_183/trace_tx1.py) · [DV1 수신 형식 안내](tests/common_drive/wire_rx.md)

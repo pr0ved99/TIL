@@ -34,7 +34,7 @@ STM32와 ESP32 소스, PC 판독기를 함께 수정했다. 사용자가 두 보
 
 ## 두 보드가 맡는 일
 
-1. [브라우저](../../esp32_wifi_link/main/ui/duty_page.inc)의 `airPlan`은 시험 조건을 하나의 태그로 만든다. [ESP32 수신부](../../esp32_wifi_link/main/bench/bench_ws_parser.inc)가 공중 시험 요청을 구분하고 [공통 헤더](../../shared/motor_bench.h)의 `motor_bench_decode`로 범위·총 시간·검사 숫자를 확인한다. STM32도 같은 조건을 검사한다. 일반 명령으로 회차 도중 조건을 바꿀 수 없다.
+1. [브라우저](../../esp32_wifi_link/main/ui/duty176.inc#L123)의 `airPlan`은 시험 조건을 하나의 태그로 만든다. [ESP32 수신부](../../esp32_wifi_link/main/bench/bench_ws_parser.inc)가 공중 시험 요청을 구분하고 [공통 헤더](../../shared/motor_bench.h)의 `motor_bench_decode`로 범위·총 시간·검사 숫자를 확인한다. STM32도 같은 조건을 검사한다. 일반 명령으로 회차 도중 조건을 바꿀 수 없다.
 2. [STM32 명령 처리](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c)가 선택·ARM·영점 명령·시작·유지를 연결한다. [공중 시험 코드](../../stm32_uart_mvp/Core/Src/motor_bench.inc)의 `motor_bench_poll`이 엔코더와 실제 PWM을 검사하고 STM32 시계로 구동 시간을 제한한다. 브라우저가 다음 구간을 시작시키는 구조에서는 통신 지연에 따라 구동 시간이 달라질 수 있어 보드에서 시간을 잰다.
 3. 고정 듀티는 설정 출력을 유지한다. PI는 [motor_bench_pi](../../stm32_uart_mvp/Core/Src/speed_controller.c)에서 기존 속도 보정을 사용한다. 계산할 때만 방향 부호를 맞춘다. 후진도 같은 속도별 기본 출력을 사용하므로 후진 전용 보정은 실측 후 판단한다. 비구동 쪽의 출력과 적분은 0이다. 매 전환마다 적분을 초기화한다.
 4. 정지 때 STM32는 즉시 출력을 끄고 엔코더 속도와 카운트가 안정됐는지 살핀다. [ESP32](../../esp32_wifi_link/main/bench/bench_trial.inc)가 구간 순서·부호·시간과 정지 보고를 대조하고 응답해야 다음 구동이 가능하다. 정지 확인 뒤 다시 움직이거나, 새 명령이 끊기거나, S0가 감지되면 다음 출발을 막는다. 종료 시 새 정지 표본을 확보하지 못하면 정지 미확인으로 남긴다.
