@@ -66,3 +66,14 @@ class GoalArrival(unittest.TestCase):
             audit.final_approach(commands[:2], odom, world)
         with self.assertRaisesRegex(ValueError, "continuous rest"):
             audit.final_approach(commands, odom[:-1], world)
+
+    def test_saved_arrivals(self):
+        root = goal60.LOG/"2026-12-31_drive_goal60"
+        rows = audit.compare(root)
+        self.assertEqual(rows, json.loads((root/"summary.json").read_text()))
+        self.assertEqual([r["world"]["within"] for r in rows.values()], [True, True, False, True])
+        self.assertEqual(audit.render(root, rows), (root/"compare.html").read_text())
+        for r in rows.values():
+            self.assertTrue(r["estimate"]["within"])
+            self.assertEqual(r["clocks"]["post_gazebo_nonzero"], 0)
+            self.assertTrue(r["stop"]["stop_samples"] > 50)
