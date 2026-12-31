@@ -18,6 +18,8 @@
 
 [ROOM-02 위치 추정 재생](assets/logs/sensor_design/2026-12-31_drive_room/README.md) · [지도와 스캔 비교](assets/logs/sensor_design/2026-12-31_drive_room/compare.html)　지도 제작에 쓰지 않은 12월 14일 기록 세 건을 평가했다. 19회차에서 AMCL 보정을 적용하자 지도 점유 칸에서 10 cm 안에 든 LiDAR 점의 비율이 86.59%에서 91.55%로 높아졌다. 가장 낮은 16개 스캔은 44.09%였다. [첫 목표 경로 대조](assets/logs/sensor_design/2026-12-31_drive_route/README.md)에서 이 구간은 가상 경로와 최소 1.92 m 떨어져 있었다. [지도에서 목표 접근 방향 비교](assets/logs/sensor_design/2026-12-31_drive_route/compare.html)
 
+[60 cm 목표 주행](assets/logs/sensor_design/2026-12-31_drive_goal60/README.md) · [회차별 비교](assets/logs/sensor_design/2026-12-31_drive_goal60/compare.html)　기존 가상 경로의 60 cm 지점을 새 목표로 지정했다. Nav2가 세 번 모두 도착을 보고했다. 세 번 중 두 번은 Gazebo 차체 중심이 50 mm 안에 멈췄고 2차는 50.096 mm였다. 실물 Nav2 주행은 보류한다.
+
 ## 12/30 · 범용 주행 인터페이스 2단계
 
 [실물 주행과 PC 검사](docs/verification/70_TRK183_and_DV1_2026-12-30_ko.md) · [4단계 계획](05_ROS2_Integration/bench/nav2_first_goal/common_drive.md) · [다음 작업](docs/handoff/NEXT_SESSION_START_PROMPT.md)

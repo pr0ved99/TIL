@@ -6,7 +6,9 @@
 
 [실물 기록과 가상 경로 대조](../../../assets/logs/sensor_design/2026-12-31_drive_route/README.md) · [위치와 방향 비교](../../../assets/logs/sensor_design/2026-12-31_drive_route/compare.html)　기존 지정 목표와 비슷한 방향으로 접근한 실물 자료가 부족했다. 최저 일치 구간은 가상 경로에서 1.92 m 떨어졌다.
 
-다음 Gazebo 후보는 89회차와 같은 출발점에서 기존 경로를 따라 60 cm 간 위치 (0.791, 0.053) m와 방향 +1.23°다. 이 위치는 19회차 671번과 8.72 cm, 4.88° 차이다. 이 지점에서 멈추도록 새 경로를 계획하면 최종 감속과 회전이 달라질 수 있어 [기존 경로의 중간 표본](../../../assets/logs/sensor_design/2026-12-31_drive_route/stations.csv)만으로 도착을 판정하지 않는다. 실물용 목표는 미정이다.
+[기존 경로의 60 cm 지점](../../../assets/logs/sensor_design/2026-12-31_drive_route/stations.csv)은 (0.791, 0.053) m, 방향 +1.23°다. 19회차 671번과 8.72 cm, 4.88° 차이여서 새 가상 목표로 선택했다.
+
+[60 cm 목표 주행](../../../assets/logs/sensor_design/2026-12-31_drive_goal60/README.md) · [회차별 비교](../../../assets/logs/sensor_design/2026-12-31_drive_goal60/compare.html)　새 경로에서 세 번 모두 Nav2가 도착을 보고했다. 2차는 정지 후 추정 위치가 반경 안에 있었지만 차체 중심은 50.096 mm 떨어져 있었다. 0 명령 뒤 최대 변위는 이 회차에서 0.108 mm였다. 다음에는 같은 자세를 목표로 위치 허용 반경만 30 mm로 바꿔 볼 수 있다. 비교 기준은 차체 중심에서 목표까지 50 mm로 유지한다. 실물용 목표는 미정이다.
 
 ## 현재 기록에서 빠진 동작
 

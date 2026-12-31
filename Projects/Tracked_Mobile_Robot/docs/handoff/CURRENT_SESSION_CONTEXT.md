@@ -26,7 +26,9 @@
 
 [ROOM-02 위치 추정 재생](../../assets/logs/sensor_design/2026-12-31_drive_room/README.md) · [비교 화면](../../assets/logs/sensor_design/2026-12-31_drive_room/compare.html)　12월 14일 지도 제작과 별도인 19·24·25회차에서 초기 정렬에 쓴 스캔을 빼고 4,471개를 평가했다. 직전 스캔까지의 AMCL 보정을 적용해 19회차 전체 일치율은 86.59 → 91.55%, 마지막 16개는 69.45 → 97.40%였다. 거울과 가림막 표시 부근 1,236~1,251번은 44.09%로 낮았다. PC 검사 119건 통과.
 
-[첫 목표 경로 대조](../../assets/logs/sensor_design/2026-12-31_drive_route/README.md) · [지도](../../assets/logs/sensor_design/2026-12-31_drive_route/compare.html)　89회차 가상 경로와 19회차 최저 일치 구간의 최단 거리는 1.92 m였다. 출발 후 0~64 cm에서 위치 차이 10 cm, 방향 차이 15° 이내인 실물 기록을 찾았다. 지정 목표에 가장 가까운 자세는 3.85 cm 떨어졌으나 방향이 153.4° 달랐다. PC 검사 128건 통과. 다음은 같은 출발점에서 경로상 60 cm 지점을 별도 목표로 삼는 Gazebo 비교를 제안한다. 실물 위치와 정지 여유가 확인되지 않아 Nav2 목표 전송은 보류한다.
+[첫 목표 경로 대조](../../assets/logs/sensor_design/2026-12-31_drive_route/README.md) · [지도](../../assets/logs/sensor_design/2026-12-31_drive_route/compare.html)　89회차 가상 경로와 19회차 최저 일치 구간의 최단 거리는 1.92 m였다. 출발 후 0~64 cm에서 위치 차이 10 cm, 방향 차이 15° 이내인 실물 기록을 찾았다. 지정 목표에 가장 가까운 자세는 3.85 cm 떨어졌으나 방향이 153.4° 달랐다. PC 검사 128건 통과.
+
+[60 cm 목표 주행](../../assets/logs/sensor_design/2026-12-31_drive_goal60/README.md) · [회차별 비교](../../assets/logs/sensor_design/2026-12-31_drive_goal60/compare.html)　Nav2 도착 3/3, Gazebo 차체 중심 기준 반경 50 mm 이내 2/3. 2차는 정지 후 추정 46.803 mm, 차체 50.096 mm였다. 0 명령 이후 38~40 ms에 정지 표본을 확인했고 이후 추가 구동은 없었다. 다음 후보는 같은 목표에서 Nav2 위치 허용 반경만 30 mm로 줄여 비교하는 것이다. 실물 위치와 정지 여유가 확인되지 않아 Nav2 목표 전송은 보류한다.
 
 ## 12/31 · DV1 주행 중 PI 적용과 UART 회신 대기 분리
 

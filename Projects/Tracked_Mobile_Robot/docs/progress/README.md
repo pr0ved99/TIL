@@ -1,6 +1,8 @@
 # 진행 기록
 
-[12월 31일 ROOM-02 재생](../../assets/logs/sensor_design/2026-12-31_drive_room/README.md) · [구간별 비교 화면](../../assets/logs/sensor_design/2026-12-31_drive_room/compare.html)　별도 기록 3건을 평가했다. [첫 목표 경로 대조](../../assets/logs/sensor_design/2026-12-31_drive_route/README.md)와 [지도](../../assets/logs/sensor_design/2026-12-31_drive_route/compare.html)에 실물 기록의 방향 차이를, [진행 기록](2026-12-31_progress.md)에 다음 후보를 남겼다.
+[12월 31일 ROOM-02 재생](../../assets/logs/sensor_design/2026-12-31_drive_room/README.md) · [구간별 비교 화면](../../assets/logs/sensor_design/2026-12-31_drive_room/compare.html)　별도 기록 3건을 평가했다. [첫 목표 경로 대조](../../assets/logs/sensor_design/2026-12-31_drive_route/README.md)와 [지도](../../assets/logs/sensor_design/2026-12-31_drive_route/compare.html)에 실물 기록의 방향 차이를, [진행 기록](2026-12-31_progress.md)에 목표 선정 근거를 남겼다.
+
+[60 cm 목표 주행](../../assets/logs/sensor_design/2026-12-31_drive_goal60/README.md) · [회차별 비교](../../assets/logs/sensor_design/2026-12-31_drive_goal60/compare.html)　Gazebo에서 새 경로로 세 번 모두 도착했다. 차체 중심이 반경 50 mm 안에 멈춘 경우는 두 번이었다.
 
 **12/31 · [오도메트리와 센서 시각](../../assets/logs/sensor_design/2026-12-31_drive_odometry/README.md)**　17건의 좌우 엔코더 순변화를 대조했다. USB에 남은 자이로 515개 중 무선 이력에는 511개가 있었다. [EKF 비교](../../assets/logs/sensor_design/2026-12-31_drive_ekf/README.md)에서 두 시각 기준의 최종 위치 차이는 최대 0.010 mm였다. [우회전 기준점 대조](../../assets/logs/sensor_design/2026-12-31_drive_reference/README.md)와 [진행 기록](2026-12-31_progress.md)에 차체 중앙을 다시 잰 결과와 한계를 남겼다.
 
