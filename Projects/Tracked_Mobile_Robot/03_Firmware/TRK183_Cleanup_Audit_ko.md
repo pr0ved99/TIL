@@ -2,7 +2,7 @@
 
 2027-01-01 · TRK183 · [파일별 확인표](TRK183_File_Inventory_ko.md) · [실물 검증 71](../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) · [펌웨어 안내](README.md)
 
-**지금은 [현행 주행 흐름](#1-pi-우회전-한-번을-따라가는-순서)부터 읽으면 된다.** STM32의 이전 듀티 시험 본문 901줄을 [duty_bench.inc](stm32_uart_mvp/Core/Src/duty_bench.inc)로 옮겼다. 이후 [UART 응답 오류 시험 13개](stm32_uart_mvp/Core/Src/uart_fault_test.inc)를 별도로 분리했다. UART 처리 파일은 2,832줄에서 1,932줄을 거쳐 1,680줄이 됐다. TRK183에서 이전 듀티 시험과 오류 응답 본문은 전처리 단계에서 빠진다. 실행 속도나 메모리 사용량이 개선됐다고 판단할 근거는 없다.
+**[이름 대조표](TRK183_Drive_Names_ko.md)와 [현행 주행 흐름](#1-pi-우회전-한-번을-따라가는-순서)을 먼저 읽으면 된다.** STM32의 이전 듀티 시험 본문 901줄을 [duty_bench.inc](stm32_uart_mvp/Core/Src/duty_bench.inc)로 옮겼다. 이후 [UART 응답 오류 시험 13개](stm32_uart_mvp/Core/Src/uart_fault_test.inc)를 별도로 분리했다. UART 처리 파일은 2,832줄에서 1,932줄을 거쳐 1,680줄이 됐다. TRK183에서 이전 듀티 시험과 오류 응답 본문은 전처리 단계에서 빠진다. 실행 속도나 메모리 사용량이 개선됐다고 판단할 근거는 없다.
 
 **분리 전 조사**　두 앱과 공용 코드의 파일 116개 중 7개는 양쪽 빌드에서 모두 빠졌고, STM32의 다른 두 구현 파일은 컴파일 목록에만 남거나 최종 링크에서 함수가 빠졌다. 이 9개 중 ESP32의 `ui/link44.inc`는 현행 PC 검사 준비에 필요하다. 나머지 8개는 이전 시험과 함께 분리할 후보다. STM32에서 두 파일, ESP32에서 한 파일을 분리해 전체가 119개로 늘었다. 6~8절에 듀티 시험, 브라우저 화면, UART 응답 오류 시험을 분리한 근거가 있다.
 
@@ -12,18 +12,18 @@
 
 | 순서 | 확인할 질문 | 읽을 곳 |
 |---|---|---|
-| 1 | 누가 명령하는가 | ESP32의 [두 접속 주소](esp32_wifi_link/main/wifi_link_main.c#L965-L976)는 브라우저와 ROS 2를 구분한다. [브라우저 선택](esp32_wifi_link/main/ui/track183.inc#L362-L367)에서 PI는 DV1, PWM과 P는 TX1으로 간다. |
+| 1 | 누가 명령하는가 | ESP32의 [두 접속 주소](esp32_wifi_link/main/wifi_link_main.c#L965-L976)는 브라우저와 ROS 2를 구분한다. [브라우저 선택](esp32_wifi_link/main/ui/track_control_page.inc#L362-L367)에서 PI는 DV1, PWM과 P는 TX1으로 간다. |
 | 2 | 다른 연결에서 현재 명령을 덮을 수 있는가 | [제어권과 준비 조건](esp32_wifi_link/main/bench/bench_owner.inc#L96-L157), [입력 수락](esp32_wifi_link/main/bench/drive_input.inc#L34-L64), [시작 전송](esp32_wifi_link/main/bench/drive_begin_tx.inc#L62), [교환](esp32_wifi_link/main/bench/drive_exchange.inc#L62)을 본다. |
-| 3 | STM32가 어느 경로로 받는가 | [주 루프](stm32_uart_mvp/Core/Src/main.c#L1568-L1592)에서 엔코더·선제 차단·K1·UART 순서를 보고 [handle_line](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1282-L1311) → [dv_line](stm32_uart_mvp/Core/Src/drive_runtime.inc#L336) → [dv_set](stm32_uart_mvp/Core/Src/drive_runtime.inc#L244)을 따라간다. |
-| 4 | 속도를 어느 시점에 PWM으로 바꾸는가 | [air48_guard](stm32_uart_mvp/Core/Src/air48.inc#L159-L224)에서 [g179_observe](stm32_uart_mvp/Core/Src/ground179.inc#L109-L187)를 거쳐 [trk_update](stm32_uart_mvp/Core/Src/track183.inc#L95-L136)가 계산 시점을 정한다. DV1은 [dv_compute_pi](stm32_uart_mvp/Core/Src/drive_runtime.inc#L216-L240)에서 좌우 목표 한 쌍을 읽고 [trk_speed_pair → trk_regulate](stm32_uart_mvp/Core/Src/track183.inc#L56-L150)로 계산한다. 계산 도중 새 UART 바이트가 들어오면 적분을 되돌리고 적용을 미룬다. |
-| 5 | 실제 출력과 정지는 어디서 결정하는가 | [air48_start](stm32_uart_mvp/Core/Src/air48.inc#L374-L472)가 기한과 출력 조건을 확인한다. [trk_write](stm32_uart_mvp/Core/Src/track183.inc#L19-L25)가 모터 출력을 요청한다. [air48_trip](stm32_uart_mvp/Core/Src/air48.inc#L40-L70)이 양쪽 출력을 먼저 끄고 [dv_off와 dv_observe_stop](stm32_uart_mvp/Core/Src/drive_runtime.inc#L83-L134)이 종료 사유와 정지 표본을 처리한다. |
+| 3 | STM32가 어느 경로로 받는가 | [주 루프](stm32_uart_mvp/Core/Src/main.c#L1568-L1592)에서 엔코더·선제 차단·K1·UART 순서를 보고 [handle_line](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1282-L1311) → [drive_handle_frame](stm32_uart_mvp/Core/Src/drive_runtime.inc#L348) → [drive_accept_speed_target](stm32_uart_mvp/Core/Src/drive_runtime.inc#L245)을 따라간다. |
+| 4 | 속도를 어느 시점에 PWM으로 바꾸는가 | [drive_check_safety](stm32_uart_mvp/Core/Src/drive_supervisor.inc#L159-L224)에서 [drive_monitor_motion](stm32_uart_mvp/Core/Src/drive_motion_monitor.inc#L109-L187)를 거쳐 [track_update_output](stm32_uart_mvp/Core/Src/track_controller.inc#L101-L145)가 계산 시점을 정한다. DV1은 [drive_compute_pi_output](stm32_uart_mvp/Core/Src/drive_runtime.inc#L216-L241)에서 좌우 목표 한 쌍을 읽고 [track_compute_duty_pair → track_compute_duty_permille](stm32_uart_mvp/Core/Src/track_controller.inc#L70-L163)로 계산한다. 계산 도중 새 UART 바이트가 들어오면 적분을 되돌리고 적용을 미룬다. |
+| 5 | 실제 출력과 정지는 어디서 결정하는가 | [air48_start](stm32_uart_mvp/Core/Src/drive_supervisor.inc#L374-L472)가 기한과 출력 조건을 확인한다. [track_apply_duty](stm32_uart_mvp/Core/Src/track_controller.inc#L19-L24)가 모터 출력을 요청한다. [drive_abort](stm32_uart_mvp/Core/Src/drive_supervisor.inc#L40-L70)이 양쪽 출력을 먼저 끄고 [dv_off와 dv_observe_stop](stm32_uart_mvp/Core/Src/drive_runtime.inc#L83-L134)이 종료 사유와 정지 표본을 처리한다. |
 | 6 | PC에서 왜 정지 확인과 반납을 구분하는가 | STM32의 [회신 선택](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L544-L572)과 ESP32의 [회신 처리](esp32_wifi_link/main/bench/drive_exchange.inc#L3-L62)를 읽는다. [회신 해석](shared/drive_feedback_rx.h), [보낸 요청과 대조](shared/drive_feedback_match.h), [순서와 이력 관리](shared/drive_feedback_history.h)가 각각 맡는 일을 구분한다. 제어 연결을 닫은 [9차 기록](../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_09/README.md)은 USB·무선 관측으로 정지를 확인했다. |
 
 ### 이름으로 판단하면 틀리기 쉬운 곳
 
-- **실제 PI 제어기**는 STM32 [track183.inc](stm32_uart_mvp/Core/Src/track183.inc#L67-L93)에 있다. [speed_controller.c](stm32_uart_mvp/Core/Src/speed_controller.c#L1-L35)는 이전 시험 설정에서만 본문이 열린다. 둘 다 기본 출력 FF를 다루지만 이전 코드는 특정 정·역방향 속도를 별도로 조회하고, 현행 자동 FF는 [300·400·500 CPS 기준점](shared/ground_pi.def#L1-L5)을 보간해 500 이상에서는 마지막 값을 유지한다. 직접 지정 FF는 이 보간을 건너뛴다. 두 구현을 그대로 맞바꿀 수 없다.
-- **과거 시험 번호가 붙은 공통 코드**도 있다. [프로필 선택](shared/air48.h#L13-L63)에서 TRK183은 `TMR_MANUAL_ENABLED`, `TMR_AXIS_CONTROL_ENABLED`, `TMR_DRIVE_LINK_ENABLED`를 함께 켠다. [air48.inc](stm32_uart_mvp/Core/Src/air48.inc#L24-L31)와 [ground179.inc](stm32_uart_mvp/Core/Src/ground179.inc#L30-L34)가 현행 파일을 포함한다. `g180_position()`도 [현재 변위 계산](stm32_uart_mvp/Core/Src/ground179.inc#L143-L145)에 쓰인다. 같은 파일의 [과거 5 ms 제한](stm32_uart_mvp/Core/Src/ground179.inc#L121-L127)은 GND179 설정에만 있다.
-- **같은 이름의 서로 다른 파일**을 구분한다. [STM32 air48.inc](stm32_uart_mvp/Core/Src/air48.inc)는 실제 출력 경로이고 [ESP32 ui/air48.inc](esp32_wifi_link/main/ui/air48.inc)는 이전 화면이다. ESP32의 [bench/link44.inc](esp32_wifi_link/main/bench/link44.inc)는 TX1 처리에 남아 있고 [ui/link44.inc](esp32_wifi_link/main/ui/link44.inc)는 PC 모의 환경에서 필요하다.
+- **실제 PI 제어기**는 STM32 [track_controller.inc](stm32_uart_mvp/Core/Src/track_controller.inc#L70-L99)에 있다. [speed_controller.c](stm32_uart_mvp/Core/Src/speed_controller.c#L1-L35)는 이전 시험 설정에서만 본문이 열린다. 둘 다 기본 출력 FF를 다루지만 이전 코드는 특정 정·역방향 속도를 별도로 조회하고, 현행 자동 FF는 [300·400·500 CPS 기준점](shared/ground_pi.def#L1-L5)을 보간해 500 이상에서는 마지막 값을 유지한다. 직접 지정 FF는 이 보간을 건너뛴다. 두 구현을 그대로 맞바꿀 수 없다.
+- **공통 주행 코드의 포함 조건**을 확인한다. [프로필 선택](shared/air48.h#L13-L63)에서 TRK183은 `TMR_MANUAL_ENABLED`, `TMR_AXIS_CONTROL_ENABLED`, `TMR_DRIVE_LINK_ENABLED`를 함께 켠다. [drive_supervisor.inc](stm32_uart_mvp/Core/Src/drive_supervisor.inc#L24-L31)와 [drive_motion_monitor.inc](stm32_uart_mvp/Core/Src/drive_motion_monitor.inc#L30-L34)가 현행 파일을 포함한다. `g180_position()`도 [현재 변위 계산](stm32_uart_mvp/Core/Src/drive_motion_monitor.inc#L143-L145)에 쓰인다. 같은 파일의 [과거 5 ms 제한](stm32_uart_mvp/Core/Src/drive_motion_monitor.inc#L121-L127)은 GND179 설정에만 있다.
+- **출력 감독과 이전 화면**을 구분한다. [STM32 drive_supervisor.inc](stm32_uart_mvp/Core/Src/drive_supervisor.inc)는 실제 출력 경로이고 [ESP32 ui/air48.inc](esp32_wifi_link/main/ui/air48.inc)는 이전 화면이다. ESP32의 [bench/link44.inc](esp32_wifi_link/main/bench/link44.inc)는 TX1 처리에 남아 있고 [ui/link44.inc](esp32_wifi_link/main/ui/link44.inc)는 PC 모의 환경에서 필요하다.
 - **시험이라는 이름도 판단 기준이 될 수 없다.** [엔코더 자체 검사](stm32_uart_mvp/Core/Src/main.c#L1523-L1546)는 기동 때 실행된다. [모터 핀 시험](stm32_uart_mvp/Core/Src/main.c#L346-L354)은 주 루프에서 호출되지만 설정 0에서 즉시 돌아온다. [K1과 센서 링크](stm32_uart_mvp/Core/Inc/main.h#L88-L94)는 켜져 있다. [ESP32의 시험 플래그](esp32_wifi_link/main/wifi_link_main.c#L263-L268)도 TRK183 동작 조건에 들어간다.
 
 ## 2. 분리 전 조사에서 확인한 파일 9개
@@ -47,7 +47,7 @@
 ## 3. 한 파일에 같이 들어간 코드와 정리 순서
 
 1. **STM32 이전 듀티 시험 분리 완료 · 583349ee**　[1074~1076행](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1074-L1076)에 조건과 포함문을 뒀다. [동시 사용 금지 검사](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L91-L98)와 [공통 DISARM 처리](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1090-L1118)는 유지했다. 이전 시험의 진입점과 변경 전후는 6절에서 확인할 수 있다.
-2. **ESP32 이전 시험 화면 분리 완료 · a8f0925e**　[선택기](esp32_wifi_link/main/ui/duty_page.inc#L1-L8)에서 현재 [TRK183](esp32_wifi_link/main/ui/track183.inc), [공중·지면 시험](esp32_wifi_link/main/ui/air48.inc), [기본 TMR 176](esp32_wifi_link/main/ui/duty176.inc)을 구분한다. 선택 조건과 호출 순서는 7절에서 확인할 수 있다.
+2. **ESP32 이전 시험 화면 분리 완료 · a8f0925e**　[선택기](esp32_wifi_link/main/ui/duty_page.inc#L1-L8)에서 현재 [TRK183](esp32_wifi_link/main/ui/track_control_page.inc), [공중·지면 시험](esp32_wifi_link/main/ui/air48.inc), [기본 TMR 176](esp32_wifi_link/main/ui/duty176.inc)을 구분한다. 선택 조건과 호출 순서는 7절에서 확인할 수 있다.
 3. **STM32 응답 오류 시험 분리 완료 · eab2dd71**　[시험 설정](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L35-L54)은 통신 13개와 모터 출력 1개다. [통신 시험 본문](stm32_uart_mvp/Core/Src/uart_fault_test.inc)은 [조건부 포함문](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L813-L815)을 통해서만 들어간다. 8절에서 응답이 달라져도 정지가 먼저 실행되는 이유를 확인할 수 있다.
 4. **기존 주행 명령과 공통 제어권 코드는 보류한다.** STM32의 [일반 프레임 입구](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1340-L1368)는 PING·DISARM만 허용한다. 앞에서 분기하는 DV1·TX1과 E41은 별도로 처리한다. ELF에는 여전히 `drive_command_map`과 `distance_move_*`가 있고 거리 상태는 [주기 검사](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1556-L1560)와 [종료](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1090-L1104)에서도 참조한다. ESP32에서도 `begin_bench_trial`은 ELF에 있으나 현행 [메시지 검사](esp32_wifi_link/main/bench/bench_ws_parser.inc#L86-L110)는 PV_SELECT를 거절한다. [이전 선택 함수](esp32_wifi_link/main/bench/bench_owner.inc#L196-L201)도 차단돼 있다. 기존 함수의 존재만으로 외부에서 기동할 수 있다고 판단할 수 없다.
 
@@ -150,7 +150,7 @@ STM32 분리 단계에서는 ESP32 소스와 보드 설정을 유지했다. MCU 
 ```c
 #include "../../../shared/motor_bench.h"
 #if TMR_TRACK183_ENABLED
-#include "track183.inc"
+#include "track_control_page.inc"
 #elif TMR_DRIVE_LINK_ENABLED
 #include "air48.inc"
 #else

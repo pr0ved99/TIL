@@ -25,8 +25,8 @@
 
 | 시점 | STM32에서 하는 일 | 읽을 코드 |
 | --- | --- | --- |
-| 접수 | 검증을 통과한 SET의 세션·목표 순번·좌우 CPS·남은 유효시간을 한 번에 갱신한다. `accepted_seq`가 올라간다. | [dv_set](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L244) |
-| 적용 | 완전한 속도 구간에서 기한을 시작한다. 수신이 끝나면 가장 최근 목표 한 쌍으로 PI를 계산한다. 부호를 포함한 모터 출력과 TIM4 비교값을 확인한 뒤 `applied_seq`를 갱신한다. 같은 PWM이면 다시 쓰지 않는다. | [trk_update](../../stm32_uart_mvp/Core/Src/track183.inc#L95) · [dv_compute_pi](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L216) · [air48_start](../../stm32_uart_mvp/Core/Src/air48.inc#L374) · [dv_applied](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L325) |
+| 접수 | 검증을 통과한 SET의 세션·목표 순번·좌우 CPS·남은 유효시간을 한 번에 갱신한다. `accepted_seq`가 올라간다. | [drive_accept_speed_target](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L245) |
+| 적용 | 완전한 속도 구간에서 기한을 시작한다. 수신이 끝나면 가장 최근 목표 한 쌍으로 PI를 계산한다. 부호를 포함한 모터 출력과 TIM4 비교값을 확인한 뒤 `applied_seq`를 갱신한다. 같은 PWM이면 다시 쓰지 않는다. | [track_update_output](../../stm32_uart_mvp/Core/Src/track_controller.inc#L101) · [drive_compute_pi_output](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L216) · [air48_start](../../stm32_uart_mvp/Core/Src/drive_supervisor.inc#L374) · [dv_applied](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L337) |
 | 회신 | UART가 비고 수신 중인 줄이 없을 때 요청 번호와 CRC, 최신 상태를 한 프레임으로 만들어 송신한다. 전송 중인 버퍼는 다음 상태가 바뀌어도 유지된다. | [uart_tx_poll](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L517) · [dv_prepare_feedback · dv_finish_feedback](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L35-L57) |
 
 직접 회신 A가 아직 대기 중이면 다음 SET을 접수하지 않는다. 적용·차단이 먼저 일어나면 A에 최신 상태를 반영한다. A를 이미 꺼낸 뒤의 상태 변화는 통지 E로 보낸다. 유효한 END는 자체 요청을 기준으로 종료한다. 회신이 밀려도 목표 수명은 늘어나지 않는다. 적용 기록은 모터 모듈과 타이머의 일치를 뜻한다. 궤도의 실제 움직임은 엔코더와 관측으로 따로 확인한다.

@@ -2,7 +2,7 @@
 
 **12/31 설치판**　[검증 71](../../../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) · [ESP32 화면 원본](../../../assets/logs/sensor_design/2026-12-31_common_drive/dispatch_idle/README.md). 브라우저와 ROS 2의 PI는 DV1, PWM·P는 TX1이다. 아래 미리보기는 보관한 47,322바이트 화면과 대기 중 전압 표본을 PC에서 재생한 설정 예시다. 실물 명령은 보내지 않았다.
 
-[PI 선택 화면 미리보기](preview.png) · [공통 계획](../../shared/track183.h) · [STM32 제어](../../stm32_uart_mvp/Core/Src/track183.inc) · [ESP32 화면](../../esp32_wifi_link/main/ui/track183.inc) · [PC 검사](test_track183.py)
+[PI 선택 화면 미리보기](preview.png) · [공통 계획](../../shared/track_control_config.h) · [STM32 제어](../../stm32_uart_mvp/Core/Src/track_controller.inc) · [ESP32 화면](../../esp32_wifi_link/main/ui/track_control_page.inc) · [PC 검사](test_track183.py)
 
 **12/29 설치 이력**　[ESP32 종료 사유 표시](stop_result.md) · [설치 대조](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/stop_result_idle/README.md) · [PC 검사](test_stop_result.py). `9125390e`의 수신 화면과 빌드가 일치했다. PC에서 이전 두 회차의 `apply_late`와 `time`을 구분하고 정지 확인 결과를 따로 저장했다. [이후 카펫 직진](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/straight_video/README.md)에서 JSON의 STM32 시간 종료 2,000 ms와 USB·무선 보고가 일치했다. 미리보기는 설치 당시 HTML과 저장한 상태 한 건을 PC에서 재생해 PI를 선택한 화면이다.
 

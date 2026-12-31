@@ -67,7 +67,7 @@ toolchain 경로를 선택한다. 이 profile을 일반 `esp-idf\export.ps1`로 
 [stm32_intellisense.py](stm32_intellisense.py)는 CubeIDE의 기존 `Debug/**/subdir.mk`에서 C 소스와 옵션을 읽는다. VS Code에서 `.inc`를 따로 열어도 상위 파일에서 선언한 형식과 변수가 보이도록 각 파일의 편집기 명령에만 전용 헤더를 넣는다.
 
 - `k1_runtime.inc`는 `main.c`의 헤더부터 `USER CODE END PV` 앞까지 읽는다.
-- 구동 모드에서는 `uart_mvp_protocol.c → air48.inc → ground179.inc → ground180.inc` 순서로 각 `#include` 앞의 선언을 이어 붙인다. AIR48은 첫 번째, GND179는 두 번째, GND180은 세 번째 `.inc`까지 등록한다. GND180에서도 `ground179.inc`의 공통 코드를 사용한다.
+- 구동 모드에서는 `uart_mvp_protocol.c → drive_supervisor.inc` 순서로 선언을 읽는다. 양쪽 궤도 제어에는 `drive_motion_monitor.inc`를 더한다. 그 안에서 GND180은 `ground180.inc`를, TRK183은 `track_controller.inc`를 포함한다. TRK183에서는 감독 코드가 이어서 포함하는 `drive_runtime.inc`도 등록한다.
 
 TIL을 열어 둔 Ubuntu에서 CubeIDE 도구 경로, 빌드 옵션, 소스 목록, 또는 위 선언부가 바뀌면 TIL 루트에서 다시 실행한다. 아래 명령은 현재 설치된 CubeIDE 2.1.1 기준이다. 보드 빌드나 플래시는 실행하지 않는다.
 

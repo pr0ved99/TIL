@@ -1,5 +1,9 @@
 # Current Session Context
 
+## 1/1 · 주행 코드 이름 변경
+
+[대조표와 PI 예제](../../03_Firmware/TRK183_Drive_Names_ko.md) · [검사 결과](../progress/2027-01-01_progress.md)　`1cac07e6`에서 보드 소스 파일 5개와 함수 14개의 이름을 바꾸고 PI 변수에 단위를 표시했다. `80466e4d`에서 과거 안내서가 당시 소스를 가리키도록 연결했다. 설치판은 그대로다. 현행 소스에서 `drive_handle_frame`부터 `track_apply_duty`까지 따라가면 된다.
+
 ## 1/1 · STM32 UART 응답 오류 시험 분리
 
 [1월 1일 기록](../progress/2027-01-01_progress.md) · [변경 근거와 검증](../../03_Firmware/TRK183_Cleanup_Audit_ko.md) 8절　`eab2dd71`에서 UART 오류 시험 13개를 분리했다. 모터 출력 시험은 기존 위치에 남았다. 모두 꺼져 있고 TRK183과 동시에 켜면 전처리가 거절한다. `1e1d3c56`에서 지연·누락 PC 검사도 복구했다. 보드 설치판은 그대로다.
@@ -8,11 +12,11 @@
 
 ## 12/31 저녁 · STM32 이전 듀티 시험과 ESP32 시험 화면 분리 완료
 
-[현행 PI 흐름과 변경 근거](../../03_Firmware/TRK183_Cleanup_Audit_ko.md) · [파일별 확인표](../../03_Firmware/TRK183_File_Inventory_ko.md)　`583349ee`에서 [기존 본문 901줄](../../03_Firmware/stm32_uart_mvp/Core/Src/duty_bench.inc)을 분리했다. [UART 진입점](../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1282-L1314) → `drive_runtime.inc` → `track183.inc` 순서로 복습할 수 있다. 현행 PC 검사도 이전 화면을 참조하므로 시험 폴더를 일괄 이동하지 않는다.
+[현행 PI 흐름과 변경 근거](../../03_Firmware/TRK183_Cleanup_Audit_ko.md) · [파일별 확인표](../../03_Firmware/TRK183_File_Inventory_ko.md)　`583349ee`에서 [기존 본문 901줄](../../03_Firmware/stm32_uart_mvp/Core/Src/duty_bench.inc)을 분리했다. [UART 진입점](../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1282-L1314) → `drive_runtime.inc` → `track_controller.inc` 순서로 복습할 수 있다. 현행 PC 검사도 이전 화면을 참조하므로 시험 폴더를 일괄 이동하지 않는다.
 
 `a8f0925e`에서 [ESP32 화면 선택](../../03_Firmware/esp32_wifi_link/main/ui/duty_page.inc#L1-L8)과 [TMR 176 본문](../../03_Firmware/esp32_wifi_link/main/ui/duty176.inc)을 분리했다. 8개 설정의 HTML이 각각 분리 전과 같고 PC 검사 575건을 통과했다. `82cc98bf`부터 C-47 안내는 당시 버전과 대조한다. 보드 설치판은 그대로다.
 
-다음 복습은 ESP32에서 [현재 TRK183 화면](../../03_Firmware/esp32_wifi_link/main/ui/track183.inc)과 [PI 설정](../../03_Firmware/esp32_wifi_link/main/ui/pi183.inc)을 열고, 같은 목표값이 STM32에 도착해 출력으로 바뀌는 경로를 따라간다.
+다음 복습은 ESP32에서 [현재 TRK183 화면](../../03_Firmware/esp32_wifi_link/main/ui/track_control_page.inc)과 [PI 설정](../../03_Firmware/esp32_wifi_link/main/ui/pi183.inc)을 열고, 같은 목표값이 STM32에 도착해 출력으로 바뀌는 경로를 따라간다.
 
 ## 12/31 오후 · DV1 4단계 카펫 우회전과 제어 소켓 유실 확인 완료
 

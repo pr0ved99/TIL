@@ -2,11 +2,11 @@
 
 2027-01-01 · [판단 근거와 PC 비교](TRK183_Cleanup_Audit_ko.md) · [펌웨어 안내](README.md)
 
-**읽는 법**　STM32와 ESP32 열의 함수명은 해당 ELF의 디버그 위치로 파일을 대조한 예다. 실행 횟수나 진입 가능성을 나타내지 않는다. **입력**은 의존성 기록에는 있고 이 방법으로 함수는 식별하지 못한 경우다. 상수, 형식 선언, 인라인 함수, 화면 문자열도 여기에 해당할 수 있다. **제외**는 해당 빌드에서 입력 파일로 찾지 못한 경우다. 공용 파일은 두 보드를 따로 확인했다.
+**읽는 법**　STM32와 ESP32 열의 함수명은 기존 ELF의 디버그 위치로 대조한 예를 [현행 소스 이름](TRK183_Drive_Names_ko.md)으로 표시했다. 실행 횟수나 진입 가능성을 나타내지 않는다. **입력**은 의존성 기록에는 있고 이 방법으로 함수는 식별하지 못한 경우다. 상수, 형식 선언, 인라인 함수, 화면 문자열도 여기에 해당할 수 있다. **제외**는 해당 빌드에서 입력 파일로 찾지 못한 경우다. 공용 파일은 두 보드를 따로 확인했다.
 
 줄 수는 빈 줄과 주석, 조건부 분기를 포함한 물리 줄 수다. 파일 마지막에 개행이 없어도 마지막 줄을 센다. 현행 트리 119개 중 로컬 전용 설정 한 개는 이름만 적고 내용을 싣지 않았다.
 
-**분리 후 기준**　파일과 줄 수는 `eab2dd71` 기준이다. 함수명과 의존성은 분리 전 두 보드의 빌드 기록에서 확인했다. 당시 116개 중 109개가 한쪽 이상에서 사용됐다. 이후 STM32 `duty_bench.inc`와 `uart_fault_test.inc`, ESP32 `ui/duty176.inc`를 분리했다. 세 파일은 PC에서 TRK183 전처리 대상에서 빠지는 것을 확인해 ‘조건부 제외’로 구분했다. 동일 설정에서는 119개 중 10개가 빠진다.
+**분리 후 기준**　파일과 줄 수는 `1cac07e6` 기준이다. 함수명과 의존성은 분리 전 두 보드의 빌드 기록에서 확인했다. 당시 116개 중 109개가 한쪽 이상에서 사용됐다. 이후 STM32 `duty_bench.inc`와 `uart_fault_test.inc`, ESP32 `ui/duty176.inc`를 분리했다. 세 파일은 PC에서 TRK183 전처리 대상에서 빠지는 것을 확인해 ‘조건부 제외’로 구분했다. 동일 설정에서는 119개 중 10개가 빠진다.
 
 ## STM32 · 55개
 
@@ -40,16 +40,16 @@
 | [Inc/uart_mvp_protocol.h](stm32_uart_mvp/Core/Inc/uart_mvp_protocol.h) | 55 | 입력 | 제외 | 유지 |
 | [Inc/usart.h](stm32_uart_mvp/Core/Inc/usart.h) | 55 | 입력 | 제외 | 유지 |
 | [Src/adc.c](stm32_uart_mvp/Core/Src/adc.c) | 231 | `HAL_ADC_MspInit` | 제외 | 유지 |
-| [Src/air48.inc](stm32_uart_mvp/Core/Src/air48.inc) | 715 | `air48_preempt` | 제외 | 유지 · 공통 출력과 정지 |
+| [Src/drive_supervisor.inc](stm32_uart_mvp/Core/Src/drive_supervisor.inc) | 715 | `air48_preempt` | 제외 | 유지 · 공통 출력과 정지 |
 | [Src/air48_port.h](stm32_uart_mvp/Core/Src/air48_port.h) | 15 | 입력 | 제외 | 유지 |
 | [Src/distance_move.c](stm32_uart_mvp/Core/Src/distance_move.c) | 184 | `distance_move_cancel` | 제외 | 보류 · 초기화와 취소 공유, CMD 입구 차단 |
 | [Src/dma.c](stm32_uart_mvp/Core/Src/dma.c) | 55 | `MX_DMA_Init` | 제외 | 유지 |
 | [Src/drive_command_mapper.c](stm32_uart_mvp/Core/Src/drive_command_mapper.c) | 93 | `drive_command_map` | 제외 | 보류 · 이전 CMD 경로, ELF 잔존 |
-| [Src/drive_runtime.inc](stm32_uart_mvp/Core/Src/drive_runtime.inc) | 360 | `dv_line` | 제외 | 유지 |
+| [Src/drive_runtime.inc](stm32_uart_mvp/Core/Src/drive_runtime.inc) | 372 | `drive_handle_frame` | 제외 | 유지 |
 | [Src/duty_trial.c](stm32_uart_mvp/Core/Src/duty_trial.c) | 232 | 입력 | 제외 | 분리 후보 · 오브젝트에만 듀티 시험 함수 존재 |
 | [Src/encoder_speed.c](stm32_uart_mvp/Core/Src/encoder_speed.c) | 226 | `encoder_speed_update` | 제외 | 유지 |
 | [Src/gpio.c](stm32_uart_mvp/Core/Src/gpio.c) | 95 | `MX_GPIO_Init` | 제외 | 유지 |
-| [Src/ground179.inc](stm32_uart_mvp/Core/Src/ground179.inc) | 219 | `g179_observe` | 제외 | 혼합 · 현행 관측과 이전 제어기 |
+| [Src/drive_motion_monitor.inc](stm32_uart_mvp/Core/Src/drive_motion_monitor.inc) | 219 | `drive_monitor_motion` | 제외 | 혼합 · 현행 관측과 이전 제어기 |
 | [Src/i2c.c](stm32_uart_mvp/Core/Src/i2c.c) | 117 | `HAL_I2C_MspInit` | 제외 | 유지 |
 | [Src/k1_runtime.inc](stm32_uart_mvp/Core/Src/k1_runtime.inc) | 514 | `k1_service_poll` | 제외 | 혼합 · 전압 관측과 진단 옵션 |
 | [Src/k1_voltage.c](stm32_uart_mvp/Core/Src/k1_voltage.c) | 171 | `k1_voltage_begin` | 제외 | 유지 |
@@ -63,7 +63,7 @@
 | [Src/sysmem.c](stm32_uart_mvp/Core/Src/sysmem.c) | 79 | `_sbrk` | 제외 | 유지 |
 | [Src/system_stm32f4xx.c](stm32_uart_mvp/Core/Src/system_stm32f4xx.c) | 747 | `SystemInit` | 제외 | 유지 |
 | [Src/tim.c](stm32_uart_mvp/Core/Src/tim.c) | 399 | `HAL_TIM_Base_MspInit` | 제외 | 유지 |
-| [Src/track183.inc](stm32_uart_mvp/Core/Src/track183.inc) | 173 | `trk_regulate` | 제외 | 유지 · 실제 PI 계산과 출력 |
+| [Src/track_controller.inc](stm32_uart_mvp/Core/Src/track_controller.inc) | 191 | `track_compute_duty_permille` | 제외 | 유지 · 실제 PI 계산과 출력 |
 | [Src/track183_tx.inc](stm32_uart_mvp/Core/Src/track183_tx.inc) | 60 | `track183_queue_end` | 제외 | 유지 |
 | [Src/uart_frame_parser.c](stm32_uart_mvp/Core/Src/uart_frame_parser.c) | 378 | `uart_frame_parse` | 제외 | 혼합 · 일반 파서와 듀티 전용 파서 |
 | [Src/uart_mvp_protocol.c](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c) | 1680 | `handle_line` | 제외 | 유지 · 일반 통신과 시험 설정, 오류 응답 본문 분리 |
@@ -99,7 +99,7 @@
 | [ui/duty_page.inc](esp32_wifi_link/main/ui/duty_page.inc) | 8 | 제외 | 입력 | 유지 · TRK183, 공중·지면 시험, TMR 176 화면 선택 |
 | [ui/k1_panel.inc](esp32_wifi_link/main/ui/k1_panel.inc) | 142 | 제외 | 입력 | 유지 · 전압 표시 |
 | [ui/pi183.inc](esp32_wifi_link/main/ui/pi183.inc) | 256 | 제외 | 입력 | 유지 · PI 설정 |
-| [ui/track183.inc](esp32_wifi_link/main/ui/track183.inc) | 502 | 제외 | 입력 | 유지 · 사용자 화면과 PI 요청 |
+| [ui/track_control_page.inc](esp32_wifi_link/main/ui/track_control_page.inc) | 502 | 제외 | 입력 | 유지 · 사용자 화면과 PI 요청 |
 | [wifi_control_contract.c](esp32_wifi_link/main/wifi_control_contract.c) | 180 | 제외 | `control_read_i32` | 유지 |
 | [wifi_control_contract.h](esp32_wifi_link/main/wifi_control_contract.h) | 90 | 제외 | `wifi_control_distance_goal_valid` | 유지 |
 | [wifi_control_executor.c](esp32_wifi_link/main/wifi_control_executor.c) | 308 | 제외 | `cancel_status` | 유지 |
@@ -146,7 +146,7 @@
 | [motor_limits.h](shared/motor_limits.h) | 11 | 입력 | 입력 | 유지 · 공통 출력 제한 |
 | [sensor_pair.h](shared/sensor_pair.h) | 44 | `sensor41_read` | `sensor41_read` | 유지 |
 | [speed_modes.h](shared/speed_modes.h) | 73 | 제외 | `speed_mode_name` | 유지 · ESP32 속도 모드 |
-| [track183.h](shared/track183.h) | 162 | `trk_decode` | `trk_decode` | 유지 |
+| [track_control_config.h](shared/track_control_config.h) | 162 | `trk_decode` | `trk_decode` | 유지 |
 
 ## 별도 앱 · 6개
 

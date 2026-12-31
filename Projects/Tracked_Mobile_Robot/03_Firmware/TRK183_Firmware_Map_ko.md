@@ -1,6 +1,6 @@
 # TRK183 펌웨어 구조와 주행 명령 추적
 
-**설치판을 복습할 때**　[현재 PI 흐름과 이전 시험 코드 구분](TRK183_Cleanup_Audit_ko.md)에서 시작한다. 이전 시험 번호가 붙은 `air48.inc`와 `ground179.inc` 중 지금도 호출되는 부분은 [파일별 확인표](TRK183_File_Inventory_ko.md)에 표시했다.
+**복습 순서**　[이전 이름과 새 이름](TRK183_Drive_Names_ko.md) → [현재 PI 흐름과 이전 시험 코드 구분](TRK183_Cleanup_Audit_ko.md) → [파일별 확인표](TRK183_File_Inventory_ko.md) 순서로 본다. 아래 현행 소스 링크에는 새 이름을 쓴다.
 
 **12/31 · [DV1 실물 검증](../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　PI는 [공통 주행 경로](tests/common_drive/drive_runtime.md), PWM·P는 TX1이다. 아래 2~6절의 함수 줄 번호와 재현 결과는 [DV1 연결 전 원본](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/TRK183_Firmware_Map_ko.md)을 기준으로 한다. 최신 PI 종료 처리는 [출력 종료 회신](tests/common_drive/drive_off_order.md)과 [PC 수신 처리](../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)를 본다.
 
@@ -8,9 +8,9 @@
 
 **브라우저는 주행을 요청하고 ESP32는 제어권을 관리한다. 양쪽 모터에 출력을 쓸지 최종 결정하는 쪽은 STM32다.** 세 판단은 서로 다른 시점에 일어난다. 실제 카펫 직진에서 STM32는 설정한 2초를 채워 출력을 껐다. ESP32가 정지를 확인하는 데 사용한 두 번째 표본은 출력 종료 349 ms 뒤에 기록됐다.
 
-현재 ESP32에서는 [화면 선택기](esp32_wifi_link/main/ui/duty_page.inc#L1-L8) → [TRK183](esp32_wifi_link/main/ui/track183.inc#L1-L8) → [PI 설정](esp32_wifi_link/main/ui/pi183.inc) 순서로 본다. 기본 듀티 시험의 [TMR 176](esp32_wifi_link/main/ui/duty176.inc)은 이 경로에서 빠진다.
+현재 ESP32에서는 [화면 선택기](esp32_wifi_link/main/ui/duty_page.inc#L1-L8) → [TRK183](esp32_wifi_link/main/ui/track_control_page.inc#L1-L8) → [PI 설정](esp32_wifi_link/main/ui/pi183.inc) 순서로 본다. 기본 듀티 시험의 [TMR 176](esp32_wifi_link/main/ui/duty176.inc)은 이 경로에서 빠진다.
 
-현재 STM32에서는 [uart_mvp_process()](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1641-L1680) → [process_rx()](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1553-L1639) → [handle_line()](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1282-L1314) 순서로 본다. `,DV1,`이면 [dv_line()](stm32_uart_mvp/Core/Src/drive_runtime.inc#L336)이 PI 요청을 처리한다. `,TX1,`이면 [link44_request()](stm32_uart_mvp/Core/Src/air48.inc#L492-L555)가 PWM·P 요청을 받는다. [이전 듀티 시험](stm32_uart_mvp/Core/Src/duty_bench.inc)은 TRK183에서 빠진다.
+현재 STM32에서는 [uart_mvp_process()](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1641-L1680) → [process_rx()](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1553-L1639) → [handle_line()](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1282-L1314) 순서로 본다. `,DV1,`이면 [drive_handle_frame()](stm32_uart_mvp/Core/Src/drive_runtime.inc#L348)이 PI 요청을 처리한다. `,TX1,`이면 [link44_request()](stm32_uart_mvp/Core/Src/drive_supervisor.inc#L555-L581)가 PWM·P 요청을 받는다. [이전 듀티 시험](stm32_uart_mvp/Core/Src/duty_bench.inc)은 TRK183에서 빠진다.
 
 ## 1. 로봇의 어느 부분을 펌웨어가 맡는가
 
