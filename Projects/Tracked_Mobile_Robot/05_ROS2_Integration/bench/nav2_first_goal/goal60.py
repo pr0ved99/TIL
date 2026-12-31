@@ -1,5 +1,7 @@
 """Repeat one archived ROOM-02 Gazebo arrival with a goal 60 cm along run 89."""
+import argparse
 import csv
+import hashlib
 import json
 import math
 import os
@@ -31,7 +33,50 @@ def goal():
     return [pose[0], pose[1], math.degrees(pose[2])]
 
 
-def launch(directory):
+def variant(source, digest, changes):
+    """Adapt only pinned numeric settings in an immutable archived script."""
+    raw = source.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != digest:
+        raise ValueError(f"Review archived input before use: {source}")
+    code = raw.decode("utf-8")
+    for old, new in changes.items():
+        if code.count(old) != 1:
+            raise ValueError(f"Expected one occurrence of {old!r}")
+        code = code.replace(old, new)
+    return compile(code, str(source), "exec")
+
+
+def params30():
+    """Reproduce the exact controller file with a single setting changed."""
+    source = HARNESS.with_name("2026-12-14_sensor_link_27")/"inputs/precise.yaml"
+    raw = source.read_bytes()
+    old = b"      xy_goal_tolerance: 0.05\n"
+    if (hashlib.sha256(raw).hexdigest() !=
+            "c8682a2e717a10010b433f1521cc56c0bc6be75fc14d5f2b3eca8b7b0ea8815c" or raw.count(old) != 1):
+        raise ValueError("Unexpected controller template")
+    return raw.replace(old, b"      xy_goal_tolerance: 0.03\n")
+
+
+def write_params30(out):
+    target = out/"precise_30mm.yaml"
+    with target.open("xb") as f:
+        f.write(params30())
+    return target
+
+
+def runner30():
+    # Preserve the 50 ms heartbeat, MPPI model, angular tolerance and graph checks.
+    return variant(HARNESS/"run.py",
+                   "6a0272816fcb9a2daf427259bbd9bb75994a4fdf467fa5f6076496f0f593efff", {
+                       "xy_override_m=.05": "xy_override_m=.03",
+                       "params=BASE/'precise.yaml'": "params=write_params30(out)",
+                       "measured==[.05,.12]": "measured==[.03,.12]",
+                   })
+
+
+def launch(directory, xy_mm=50):
+    if xy_mm not in (30, 50):
+        raise ValueError("Choose 30 or 50 mm")
     if not __debug__ or directory.exists():
         raise ValueError("Enable checks and choose a new simulation output directory")
     sys.path.insert(0, str(HERE.parent/"encoder_odom"))
@@ -58,10 +103,16 @@ def launch(directory):
     with patch.object(room02, "CENTER", room02.CENTER), \
             patch.object(room02, "validate_world", select_after_validation), \
             patch.object(sys, "argv", args):
-        runpy.run_path(args[0], run_name="__main__")
+        if xy_mm == 50:
+            runpy.run_path(args[0], run_name="__main__")
+        else:
+            exec(runner30(), {"__file__": args[0], "__name__": "__main__",
+                              "write_params30": write_params30})
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("Usage: local_dds.py python3 -B goal60.py NEW_DIRECTORY")
-    launch(Path(sys.argv[1]).resolve())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", type=Path, help="New output directory (run via local_dds.py)")
+    parser.add_argument("--xy-mm", type=int, choices=(30, 50), default=50)
+    args = parser.parse_args()
+    launch(args.directory.resolve(), args.xy_mm)

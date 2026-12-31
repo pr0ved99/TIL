@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROOM-02 · Nav2 도착 반경 비교</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f7;color:#183449;font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+main{max-width:1170px;margin:auto;padding:30px}
+h1{font-size:clamp(24px,3vw,32px);letter-spacing:-.04em;margin:3px 0}
+h2{font-size:17px;margin:0;letter-spacing:-.02em}
+p{margin:6px 0}
+header,.line,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.line{justify-content:space-between}
+.tag{font-size:12px;letter-spacing:.1em;color:#0b7069;font-weight:700}
+small,footer{color:#536b7d;font-size:13px}
+a{color:#135d7c;text-underline-offset:4px}
+.panels,#cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+#cards{grid-template-columns:repeat(4,1fr)}
+article,#cards>div{min-width:0;border-radius:13px;background:white;border:1px solid #d8e3eb;padding:18px 20px}
+#cards>div{padding:14px 17px}
+#cards p{margin:4px 0;font-size:clamp(19px,2vw,25px);font-weight:700;letter-spacing:-.02em}
+#cards i{font:normal 16px system-ui;color:#7892a0}
+.old{color:#6855ad}.new{color:#00766a}.miss{color:#ac4600}
+nav{gap:4px}
+button{border:1px solid #c8d5df;padding:7px 11px;border-radius:7px;background:white;color:#234c65;font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+button:hover{border-color:#027d72}
+button[aria-pressed=true]{background:#16455f;color:white;border-color:#16455f}
+.show{min-height:37px}
+svg{width:100%;display:block;overflow:visible;margin:7px 0;font:13px system-ui,sans-serif;fill:#516a7b}
+.help{font-size:13px;color:#506678}
+#detail{display:flex;align-items:center;margin-top:12px;padding:10px 14px;min-height:62px;font-size:14px;border-radius:8px;background:#eff5f7}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:7px;white-space:nowrap}
+th,td{text-align:right;padding:8px 11px;border-bottom:1px solid #e3eaee}
+th:first-child,td:first-child{text-align:left}
+thead{color:#526a7b}
+tr.selected{background:#eff7f6}
+footer{margin-top:13px}
+@media(max-width:870px){.panels{grid-template-columns:1fr}#cards{grid-template-columns:repeat(2,1fr)}main{padding:15px}article,#cards>div{padding:14px}#cards,.panels{gap:9px}.show{min-height:0}svg{font-size:15px}}
+@media(max-width:450px){main{padding:12px}article,#cards>div{padding:12px}#cards p{font-size:17px}#cards i{font-size:13px}small,.help{font-size:12px}button{padding:6px 9px}svg{font-size:16px}}
+</style>
+<main>
+<header>
+<div><div class="tag">ROOM-02　/　GAZEBO　·　NAV2</div>
+<h1>60 cm 지점 도착 반경 비교</h1></div>
+<div><b class="old">● 50 mm 설정</b>　<b class="new">● 30 mm 설정</b></div>
+</header>
+<p>같은 목표로 각 3회 주행했다. Nav2는 여섯 번 모두 도착을 보고했다. 차체의 정지 위치는 두 설정 모두 50 mm 기준으로 평가했다.</p>
+<section id="cards"></section>
+<div class="panels">
+<article>
+<div class="line show"><h2>정지 후 목표까지 남은 거리</h2><small>왼쪽일수록 목표에 가까움</small></div>
+<svg id="distance" viewBox="0 0 490 235" role="img" aria-label="설정별 차체 중심과 추정 위치에서 목표까지 거리"></svg>
+<div class="help">● 차체 중심　◇ 추정 위치　┊ 차체 판정 기준 50 mm</div>
+</article>
+<article>
+<div class="line show"><h2>정지 직전 전진 명령</h2><nav aria-label="회차 선택"></nav></div>
+<svg id="speed" viewBox="0 0 490 235" role="img" aria-label="0 명령 기준으로 정렬한 여섯 회차 전진 속도 명령"></svg>
+<div class="help">마지막으로 속도 명령이 0이 된 시각을 0초에 맞췄다.</div>
+</article>
+</div>
+<article>
+<div class="line"><h2>회차별 도착과 정지</h2><small>추정·차체 거리는 정지 후 측정값</small></div>
+<div style="overflow:auto">
+<table><thead><tr><th>설정 · 회차</th><th>도착 시간 (s)</th><th>추정 (mm)</th><th>차체 (mm)</th><th>방향 오차</th><th>마지막 전진 (mm/s)</th><th>0 명령 → 정지 표본</th></tr></thead><tbody></tbody></table>
+</div>
+<div id="detail" aria-live="polite"></div>
+</article>
+<footer>시뮬레이션 시간 기준. 0 명령 이후 정지 표본까지의 시간에는 약 34 ms의 표본 간격이 영향을 준다. 실물 제동 성능은 확인하지 않았다.
+<a href="README.md">측정 방법</a> · <a href="summary.json">수치 원본</a></footer>
+</main>
+<script>
+const {groups,curves}=__DATA__;
+const colors={'50':'#6855ad','30':'#00766a'}, keys=['50','30'];
+const el=id=>document.getElementById(id), f=(n,p=2)=>n.toFixed(p);
+const a=groups['50'].stats,b=groups['30'].stats;
+const metrics=[
+ ['차체 50 mm 이내',a.within_50mm+' / 3',b.within_50mm+' / 3','공통 기준 통과 횟수'],
+ ['목표까지 남은 거리 중앙값',f(a.median_mm),f(b.median_mm),'mm'],
+ ['도착 시간 중앙값',f(a.median_duration_s,3),f(b.median_duration_s,3),'초 · 목표 요청부터 결과까지'],
+ ['마지막 전진 명령 중앙값',f(a.median_last_mm_s,1),f(b.median_last_mm_s,1),'mm/s']
+];
+el('cards').innerHTML=metrics.map(([t,v,w,u])=>'<div><small>'+t+'</small><p><span class="old">'+v+'</span> <i>→</i> <span class="new">'+w+'</span></p><small>'+u+'</small></div>').join('');
+const line=(x,y,u,v,c='#dce6ea',s=1,d='')=>'<line x1="'+x+'" x2="'+u+'" y1="'+y+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+s+'" stroke-dasharray="'+d+'"/>';
+const label=(x,y,t,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+t+'</text>';
+function draw(active){
+ const X=t=>65+t*6.3, Y=i=>31+i*28+(i>2?16:0);
+ let d='<rect x="'+X(50)+'" y="12" width="63" height="193" fill="#fff4e6"/>';
+ for(let v=0;v<=60;v+=10)d+=line(X(v),12,X(v),205,v===50?'#9f5724':'#dce6ea',1,v===50?'5 3':'')+label(X(v),225,v);
+ d+=line(4,109,443,109)+label(488,225,'mm','end');
+ const U=t=>51+(t+1.55)*250,V=v=>199-v*1.6;
+ let s=label(51,19,'mm/s','start')+label(U(0),19,'0 명령');
+ for(let v=0;v<=100;v+=25)s+=line(51,V(v),482,V(v))+label(42,V(v)+4,v,'end');
+ for(const t of [-1.5,-1,-.5,0])s+=line(U(t),28,U(t),199,t===0?'#274c60':'#dce6ea',1,'4 3')+label(U(t),225,t+' s');
+ keys.forEach((k,g)=>groups[k].trials.forEach((r,i)=>{
+  const j=3*g+i, y=Y(j), x=X(r.world.mm),z=X(r.estimate.mm),c=colors[k], selected=!active||i+1===active;
+  d+=label(51,y+4,k+' · '+(i+1),'end')+'<g opacity="'+(selected?1:.35)+'">'+line(z,y,x,y,c,2)
+    +'<circle cx="'+x+'" cy="'+y+'" r="6" fill="'+c+'"/>'
+    +'<rect x="'+(z-4)+'" y="'+(y-4)+'" width="8" height="8" transform="rotate(45 '+z+' '+y+')" stroke="'+c+'" fill="white" stroke-width="2"/></g>';
+  if(selected){
+   const path=curves[k][i].map(([t,v],n)=>(n?'H':'M')+f(U(t))+(n?'V':',')+f(V(v))).join('');
+   s+='<path d="'+path+'" stroke="'+c+'" fill="none" stroke-width="'+(active?2.8:1.8)+'" opacity="'+(active?1:.75)+'"/>';
+  }
+  document.querySelectorAll('tbody tr')[j].classList.toggle('selected',!!active&&selected);
+ }));
+ el('speed').innerHTML=s;el('distance').innerHTML=d;
+ document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',active===i));
+ el('detail').textContent=active?keys.map(k=>{
+  const r=groups[k].trials[active-1];
+  return k+' mm 설정은 결과 직전 추정 거리 '+f(r.estimate_at_result.mm)+' mm, 정지 후 추정 거리 '+f(r.estimate.mm)+' mm, 차체 거리 '+f(r.world.mm)+' mm였다.';
+ }).join(' '):'30 mm 설정에서 차체가 목표 반경 30 mm 안에 멈춘 경우는 '+b.within_setting+'회였다. 위에서 회차를 선택하면 두 조건의 속도 명령과 도착 전후의 추정 거리를 비교할 수 있다.';
+}
+keys.forEach((k,g)=>groups[k].trials.forEach((r,i)=>{
+ const row=document.querySelector('tbody').insertRow();
+ for(const cell of [k+' mm · '+(i+1)+'차',f(r.duration_s,3),f(r.estimate.mm,3),f(r.world.mm,3),f(r.world.yaw_deg,2)+'°',f(r.approach.last_mm_s,2),r.approach.zero_to_still_ms+' ms'])row.insertCell().textContent=cell;
+ row.cells[0].className=g?'new':'old';
+ if(!r.common_50mm)row.cells[3].className='miss';
+}));
+for(const [i,label] of ['전체','1차','2차','3차'].entries()){
+ const b=document.createElement('button');b.textContent=label;b.onclick=()=>draw(i);document.querySelector('nav').append(b);
+}
+draw(0);
+</script>
+</html>

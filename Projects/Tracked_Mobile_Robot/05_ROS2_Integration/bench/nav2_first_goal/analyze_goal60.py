@@ -6,13 +6,14 @@ import math
 from pathlib import Path
 import re
 import sys
+from unittest.mock import patch
 
 import numpy as np
 from nav2_msgs.action import NavigateToPose
 from nav2_msgs.msg import Costmap
 from rclpy.serialization import deserialize_message
 
-from goal60 import BASELINE, HARNESS, SEED, goal
+from goal60 import BASELINE, HARNESS, SEED, goal, params30, variant
 
 sys.path.insert(0, str(HARNESS))
 import audit as original
@@ -52,14 +53,32 @@ def node_names(graph):
                   for n in graph["nodes"])
 
 
-def contract(directory, run, baseline):
+def trace30(directory):
+    # The archived 28th trial asserts 50 mm in its AMCL checks. Keep the
+    # measurement model and the ROOM-02 setup from original.setup() intact.
+    source = Path(original.audit28.__file__)
+    code = variant(source, "ea7a5f96678a4cb18939b6716367a4d32f40bb10c2f887b0f454d638269059b3", {
+        "run['tolerances']==[.05,.12]": "run['tolerances']==[.03,.12]",
+    })
+    ns = {"__file__": str(source), "__name__": "audit28_goal30"}
+    with patch.object(sys, "path", sys.path.copy()):
+        exec(code, ns)
+    for key in ("SOURCE_DIGEST", "ORIGINAL", "ORIGIN", "CELL"):
+        ns[key] = getattr(original.audit28, key)
+    return ns["trace"](directory)
+
+
+def contract(directory, run, baseline, xy_mm=50):
+    check(xy_mm in (30, 50), "unsupported tolerance")
+    if xy_mm == 30:
+        check((directory/"precise_30mm.yaml").read_bytes() == params30(), "controller file changed")
     grid = original.room
     check(run["sim_time"] and run["mode"] == "arrive" and run["seed"] == SEED
           and run["map_sha256"] == grid.DIGEST and run["reference_sha256"] == grid.REF_HASH
           and run["bt_sha256"] == hashlib.sha256((original.OLD/"tree.xml").read_bytes()).hexdigest()
           and run["command"] == "/tmr27_sim/drive" and run["localization"] == "amcl"
-          and run["versions"] == baseline["versions"] and run["tolerances"] == [.05, .12]
-          and run["xy_override_m"] == .05 and not run["delayed_test"],
+          and run["versions"] == baseline["versions"] and run["tolerances"] == [xy_mm/1000, .12]
+          and run["xy_override_m"] == xy_mm/1000 and not run["delayed_test"],
           "changed simulator or controller inputs")
     graph = run["graph"]
     check(graph["publishers"] == ["tmr27_trial"]
@@ -102,10 +121,11 @@ def final_approach(cmd, odom, world):
                 max_after_zero_mm=round(float(after.max())*1000, 4))
 
 
-def analyze(directory, target, radius, baseline):
+def analyze(directory, target, radius, baseline, xy_mm=50, *, details=False):
     read = original.read
-    run, rel, truth, _, est, scans, _ = original.audit28.trace(directory)
-    contract(directory, run, baseline)
+    trace = trace30 if xy_mm == 30 else original.audit28.trace
+    run, rel, truth, _, est, scans, _ = trace(directory)
+    contract(directory, run, baseline, xy_mm)
     request_check(directory, run, target)
     events = run["events"]
     timeline = read(directory/"timeline.json")
@@ -158,6 +178,15 @@ def analyze(directory, target, radius, baseline):
                    at_distance_mm_time_s_gap_mm=checkpoints,
                    position_difference_mm=round(float(xy_error[-1])*1000, 4),
                    stop=stop, approach=approach, clocks=timings)
+    if details:
+        # Scoring remains fixed across both experiments. Do not use rounded mm.
+        summary["common_50mm"] = pose_error(end, target, [.05, .12])["within"]
+        summary["xy_mm"] = xy_mm
+        # Sample the vicinity of result to distinguish pose updates from motion.
+        summary["result_offsets_ms_estimate_mm_world_mm"] = [
+            [round(float(rel[k]-elapsed)*1000, 3),
+             pose_error(est[k], target, tol)["mm"], pose_error(truth[k], target, tol)["mm"]]
+            for k in np.flatnonzero((rel >= elapsed-.1) & (rel <= elapsed+.25))]
     return summary
 
 
