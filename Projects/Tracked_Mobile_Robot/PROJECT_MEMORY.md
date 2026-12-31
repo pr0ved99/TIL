@@ -8,7 +8,9 @@
 
 [ROOM-02 재생](assets/logs/sensor_design/2026-12-31_drive_room/README.md)은 12월 14일 별도 기록이다. 19회차 마지막 16개 스캔의 지도 일치율은 AMCL 적용 시 69.45%에서 97.40%로 높아졌다. 거울과 가림막 표시 부근은 44.09%까지 낮아졌다. 절대 위치 오차와 현재 장애물 여유는 확인하지 못했다. [89회차 가상 경로 대조](assets/logs/sensor_design/2026-12-31_drive_route/README.md)에서 이 구간과 최소 1.92 m 떨어져 있었다. 위치 차이 10 cm, 방향 차이 15° 이내인 실물 기록은 출발부터 64 cm까지 있었다. 이 비교 조건을 주행 한계로 쓰지 않는다.
 
-[60 cm 목표 주행](assets/logs/sensor_design/2026-12-31_drive_goal60/README.md) · [회차별 비교](assets/logs/sensor_design/2026-12-31_drive_goal60/compare.html)　가상 차체의 정지 오차는 39.815, 50.096, 49.174 mm였다. 세 번 모두 추정 위치는 반경 50 mm 안이었다. 다음 비교 후보는 가상 목표의 위치 허용 반경 30 mm다.
+[60 cm 목표 주행](assets/logs/sensor_design/2026-12-31_drive_goal60/README.md) · [회차별 비교](assets/logs/sensor_design/2026-12-31_drive_goal60/compare.html)　가상 차체의 정지 오차는 39.815, 50.096, 49.174 mm였다. 세 번 모두 추정 위치는 반경 50 mm 안이었다.
+
+[Nav2 위치 허용 반경 50·30 mm 비교](assets/logs/sensor_design/2026-12-31_drive_goal30/README.md) · [거리와 감속 그래프](assets/logs/sensor_design/2026-12-31_drive_goal30/compare.html)　30 mm 설정에서 Gazebo 차체 중심의 오차는 23.255, 32.692, 25.210 mm였고 기존 50 mm 기준으로 3회 모두 통과했다. 마지막 전진 명령의 중앙값은 55.6 → 32.4 mm/s였다. 다음 PC 비교에는 30 mm를 우선 후보로 두며 실행 기본값은 50 mm로 유지했다.
 
 ## 12/31 · DV1 실물 4단계
 

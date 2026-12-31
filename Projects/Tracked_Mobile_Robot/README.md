@@ -20,6 +20,8 @@
 
 [60 cm 목표 주행](assets/logs/sensor_design/2026-12-31_drive_goal60/README.md) · [회차별 비교](assets/logs/sensor_design/2026-12-31_drive_goal60/compare.html)　기존 가상 경로의 60 cm 지점을 새 목표로 지정했다. Nav2가 세 번 모두 도착을 보고했다. 세 번 중 두 번은 Gazebo 차체 중심이 50 mm 안에 멈췄고 2차는 50.096 mm였다. 실물 Nav2 주행은 보류한다.
 
+[Nav2 위치 허용 반경 50·30 mm 비교](assets/logs/sensor_design/2026-12-31_drive_goal30/README.md) · [거리와 감속 그래프](assets/logs/sensor_design/2026-12-31_drive_goal30/compare.html)　같은 60 cm 목표에서 최종 차체 오차 중앙값이 49.17 → 25.21 mm로 줄었다. 30 mm 설정으로 세 번 모두 목표에서 50 mm 안에 멈췄고 도착 시간 중앙값은 0.508초 늘었다. 실물에는 적용하지 않았다.
+
 ## 12/30 · 범용 주행 인터페이스 2단계
 
 [실물 주행과 PC 검사](docs/verification/70_TRK183_and_DV1_2026-12-30_ko.md) · [4단계 계획](05_ROS2_Integration/bench/nav2_first_goal/common_drive.md) · [다음 작업](docs/handoff/NEXT_SESSION_START_PROMPT.md)

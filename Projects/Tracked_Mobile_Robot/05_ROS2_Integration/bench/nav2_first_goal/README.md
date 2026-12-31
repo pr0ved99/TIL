@@ -1,5 +1,7 @@
 # ROOM-02에서 실물 로봇으로 첫 목표에 도착하기
 
+**12/31 · Gazebo**　[Nav2 위치 허용 반경 50·30 mm 비교](../../../assets/logs/sensor_design/2026-12-31_drive_goal30/README.md) · [거리와 감속 그래프](../../../assets/logs/sensor_design/2026-12-31_drive_goal30/compare.html)　[실행기](goal60.py)에 `--xy-mm 30`을 주면 새 설정 파일을 만들고 서버의 응답을 확인한 뒤 목표를 전송한다. 기본값은 50 mm다. [판독기](compare_goal60.py)는 양쪽 모두 50 mm 기준으로 평가한다. 새 설정의 가상 차체 오차 중앙값은 25.21 mm였다.
+
 **12/31 · [저장 자료 대조](../../../assets/logs/sensor_design/2026-12-31_drive_odometry/README.md)**　엔코더 순변화는 USB·무선에서 17건 모두 같았다. 4차 무선 자이로 공백은 최대 300 ms다. [그래프](../../../assets/logs/sensor_design/2026-12-31_drive_odometry/compare.html)에서 누락 시점을 확인할 수 있다.
 
 **12/31 · [EKF 추정 궤적](../../../assets/logs/sensor_design/2026-12-31_drive_ekf/README.md)**　시각 기준별 최종 위치 차이는 최대 0.010 mm였다. 2초 우회전 영상과 EKF의 중심 변위 차이는 약 13 mm로 남았다. [기준점 재측정](../../../assets/logs/sensor_design/2026-12-31_drive_reference/README.md)으로 바뀐 값은 약 0.07 mm다. 12월 14일 LiDAR 동시 기록은 별도 사례다.

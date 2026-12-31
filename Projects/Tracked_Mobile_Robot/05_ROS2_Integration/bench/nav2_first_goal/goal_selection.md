@@ -8,7 +8,9 @@
 
 [기존 경로의 60 cm 지점](../../../assets/logs/sensor_design/2026-12-31_drive_route/stations.csv)은 (0.791, 0.053) m, 방향 +1.23°다. 19회차 671번과 8.72 cm, 4.88° 차이여서 새 가상 목표로 선택했다.
 
-[60 cm 목표 주행](../../../assets/logs/sensor_design/2026-12-31_drive_goal60/README.md) · [회차별 비교](../../../assets/logs/sensor_design/2026-12-31_drive_goal60/compare.html)　새 경로에서 세 번 모두 Nav2가 도착을 보고했다. 2차는 정지 후 추정 위치가 반경 안에 있었지만 차체 중심은 50.096 mm 떨어져 있었다. 0 명령 뒤 최대 변위는 이 회차에서 0.108 mm였다. 다음에는 같은 자세를 목표로 위치 허용 반경만 30 mm로 바꿔 볼 수 있다. 비교 기준은 차체 중심에서 목표까지 50 mm로 유지한다. 실물용 목표는 미정이다.
+[60 cm 목표 주행](../../../assets/logs/sensor_design/2026-12-31_drive_goal60/README.md) · [회차별 비교](../../../assets/logs/sensor_design/2026-12-31_drive_goal60/compare.html)　새 경로에서 세 번 모두 Nav2가 도착을 보고했다. 2차는 정지 후 추정 위치가 반경 안에 있었지만 차체 중심은 50.096 mm 떨어져 있었다. 0 명령 뒤 최대 변위는 이 회차에서 0.108 mm였다.
+
+[Nav2 위치 허용 반경 50·30 mm 비교](../../../assets/logs/sensor_design/2026-12-31_drive_goal30/README.md) · [거리와 감속 그래프](../../../assets/logs/sensor_design/2026-12-31_drive_goal30/compare.html)　30 mm로 설정한 세 번의 주행은 차체 중심 기준 50 mm 이내에 모두 멈췄다. 마지막 전진 명령 중앙값이 32.4 mm/s로 낮아졌다. 다음 PC 비교에는 이 설정을 우선 후보로 두고, 실물용 목표는 보류한다.
 
 ## 현재 기록에서 빠진 동작
 

@@ -1,6 +1,6 @@
 # 다음 세션 시작 프롬프트
 
-## 12/31 · Gazebo 단거리 도착 확인 · 다음 후보는 위치 허용 반경 비교
+## 12/31 · Gazebo 위치 허용 반경 비교 완료
 
 [검증 71](../../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) · [5차 원본](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_05/README.md) · [PC 수정과 수신 조건](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)
 
@@ -17,7 +17,8 @@
 11. [ROOM-02 재생](../../assets/logs/sensor_design/2026-12-31_drive_room/README.md)과 [비교 화면](../../assets/logs/sensor_design/2026-12-31_drive_room/compare.html)에서 12월 14일 19회차의 1,236~1,251번 스캔 일치율이 44.09%였다. 다른 회차의 스캔으로 12월 말 우회전 변위를 확정하지 않는다.
 12. [89회차 경로 대조](../../assets/logs/sensor_design/2026-12-31_drive_route/README.md)에서 최저 일치 구간은 가상 경로와 최소 1.92 m 떨어졌다. [지도](../../assets/logs/sensor_design/2026-12-31_drive_route/compare.html)에서 지정 목표와 가상 정지점을 구분한다. 위치 차이 10 cm, 방향 차이 15° 이내인 실물 기록은 출발부터 64 cm까지 있었다.
 13. [60 cm 목표 주행](../../assets/logs/sensor_design/2026-12-31_drive_goal60/README.md) · [회차별 비교](../../assets/logs/sensor_design/2026-12-31_drive_goal60/compare.html)　같은 가상 출발점에서 (0.791, 0.053) m, +1.23°로 세 번 주행했다. 세 번 모두 도착 후 정지했다. 2차는 추정 46.803 mm, 차체 50.096 mm로 반경 50 mm 판정이 달랐다.
-14. 다음 후보는 같은 가상 목표에서 위치 허용 반경만 50 → 30 mm로 바꾸는 비교다. 가상 차체는 계속 50 mm 기준으로 평가하고 마지막 전진 명령, 회복 동작, 정지 후 위치를 대조한다. 아직 30 mm를 적용하지 않았다. 현재 실물 위치 추정과 정지 여유가 확인될 때까지 실물 Nav2 목표 전송은 보류한다.
+14. [Nav2 위치 허용 반경 50·30 mm 비교](../../assets/logs/sensor_design/2026-12-31_drive_goal30/README.md) · [거리와 감속 그래프](../../assets/logs/sensor_design/2026-12-31_drive_goal30/compare.html)　같은 60 cm 목표로 30 mm 설정을 세 번 실행했다. 정지 후 가상 차체 중심의 오차는 23.255, 32.692, 25.210 mm로 기존 50 mm 기준을 세 번 모두 만족했다. 30 mm 설정이 실물의 정지 오차를 보장하지 않는다.
+15. 추가 반경 조정은 계획하지 않았다. 후속 PC 검토 후보는 30 mm 설정의 마지막 저속 명령을 좌우 CPS로 변환해 기존 구동 자료와 대조하는 것이다. 현재 실물 위치 추정과 정지 여유를 확인하기 전 실물 Nav2 목표 전송은 보류한다.
 
 ## 12/30 · 당시 기록
 
