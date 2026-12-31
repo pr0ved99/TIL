@@ -222,6 +222,7 @@ class FirmwareContractTest(unittest.TestCase):
             "parser_h": STM32_ROOT / "Core" / "Inc" / "uart_frame_parser.h",
             "parser_c": STM32_ROOT / "Core" / "Src" / "uart_frame_parser.c",
             "protocol_c": STM32_ROOT / "Core" / "Src" / "uart_mvp_protocol.c",
+            "fault_inc": STM32_ROOT / "Core" / "Src" / "uart_fault_test.inc",
             "esp_c": ESP32_ROOT / "main" / "uart_bridge_main.c",
         }
         cls.source = {name: read_text(path) for name, path in cls.paths.items()}
@@ -1176,24 +1177,6 @@ class FirmwareContractTest(unittest.TestCase):
 
         protocol_source = self.source["protocol_c"]
         self.assertIn("caseUART_FRAME_TYPE_DISARM:handle_disarm(frame.seq);return;", handle_line)
-        self.assert_tokens_in_order(
-            compact_c(extract_function(protocol_source, "handle_disarm")),
-            "motor_output_stop_all();",
-            "s_vx_mmps = 0;",
-            "s_w_mradps = 0;",
-            "s_state = ROBOT_DISARMED;",
-            "s_last_seq = command_seq;",
-            "if (try_disarm_test_ack(command_seq)) { return; }",
-            'send_ack(command_seq, "DISARM");',
-        )
-        self.assert_tokens_in_order(
-            compact_c(extract_function(protocol_source, "try_disarm_test_ack")),
-            "if(s_wrong_disarm_ack_type_sent == 0u)",
-            "s_wrong_disarm_ack_type_sent = 1u;",
-            'send_ack(command_seq, "ARM");',
-            "return true;",
-            "return false;",
-        )
         # The original adjacency check still detects the pre-existing distance guard.
         self.assertIn("caseUART_FRAME_TYPE_ARM:handle_arm(frame.seq);return;", handle_line)
         arm_case = "caseUART_FRAME_TYPE_ARM:" + compact_c(extract_function(protocol_source, "handle_arm"))
@@ -1255,11 +1238,35 @@ class FirmwareContractTest(unittest.TestCase):
             extract_function(self.source["protocol_c"], "uart_mvp_init")
         )
         self.assertIn("s_state=ROBOT_DISARMED;", protocol_init)
+        self.assertIn("s_cmd_timeout_ms=CMD_TIMEOUT_DEFAULT_MS;", protocol_init)
+
+    def test_uart_fault_replies_follow_shutdown(self) -> None:
+        protocol_source = self.source["protocol_c"]
+        fault_source = self.source["fault_inc"]
+        self.assertIn("uart_fault_reset();", compact_c(extract_function(protocol_source, "uart_mvp_init")))
         self.assertIn(
             "s_wrong_disarm_ack_type_sent=0u;",
-            protocol_init,
+            compact_c(extract_function(fault_source, "uart_fault_reset")),
         )
-        self.assertIn("s_cmd_timeout_ms=CMD_TIMEOUT_DEFAULT_MS;", protocol_init)
+        self.assert_tokens_in_order(
+            compact_c(extract_function(protocol_source, "handle_disarm")),
+            "motor_output_stop_all();",
+            "s_vx_mmps = 0;",
+            "s_w_mradps = 0;",
+            "s_state = ROBOT_DISARMED;",
+            "s_last_seq = command_seq;",
+            "delayed_disarm_ack_schedule(command_seq);",
+            "if (try_disarm_test_ack(command_seq)) { return; }",
+            'send_ack(command_seq, "DISARM");',
+        )
+        self.assert_tokens_in_order(
+            compact_c(extract_function(fault_source, "try_disarm_test_ack")),
+            "if(s_wrong_disarm_ack_type_sent == 0u)",
+            "s_wrong_disarm_ack_type_sent = 1u;",
+            'send_ack(command_seq, "ARM");',
+            "return true;",
+            "return false;",
+        )
 
     def test_command_timeout_forces_disarmed_contract(self) -> None:
         timeout_body = extract_function(
