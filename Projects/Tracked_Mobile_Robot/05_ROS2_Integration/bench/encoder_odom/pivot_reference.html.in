@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>카펫 우회전 · 차체 중앙을 다시 재면 얼마나 달라질까?</title>
+<style>
+*{box-sizing:border-box}
+body{background:#eff3f6;color:#142e42;font:15px/1.6 system-ui,sans-serif;margin:0;word-break:keep-all;font-variant-numeric:tabular-nums}
+main{max-width:980px;margin:auto;padding:30px 22px}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,30px);letter-spacing:-.05em}h2{font-size:18px;margin-bottom:5px}
+small,.note,footer{font-size:13px;color:#50687c}small{font-weight:700;letter-spacing:.05em}
+section{border:1px solid #d5e2e9;background:white;border-radius:14px;margin-top:16px;padding:20px}
+header,nav,.flex{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.flex{justify-content:space-between}
+button{cursor:pointer;font:inherit;font-weight:600;background:white;border:1px solid #bed0db;border-radius:7px;color:inherit;padding:6px 12px}
+button:hover{border-color:#0a655e}button[aria-pressed=true]{background:#153950;color:white;border-color:#153950}
+#bars{margin:16px 0 12px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:13px 16px}
+.track{height:13px;border-radius:3px;background:#edf2f6;position:relative}
+.track i{display:block;height:100%;border-radius:3px;min-width:1px}
+#bars strong{text-align:right}
+#case{color:#14635e;font-weight:650}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:26px;margin-top:16px}
+input{width:100%;accent-color:#087b72;cursor:pointer;margin:14px 0 2px}
+aside{background:#ecf6f4;border-radius:9px;padding:14px 18px;color:#0b504c}
+b{display:block;font-size:26px;margin:2px 0;line-height:1.45}
+output{font-weight:700}aside .track{background:#cce1dd;margin:10px 0 8px}
+footer{margin-top:15px}
+@media(max-width:660px){main{padding:16px 12px}section{padding:15px}#bars{gap:10px 8px;font-size:13px}.grid{grid-template-columns:1fr;gap:12px}button{padding:6px 10px;font-size:14px}header{gap:14px}}
+</style>
+<main>
+<header>
+<div><small>2026.12.29　/　카펫 제자리 우회전</small>
+<h1>차체 중앙을 다시 재면 얼마나 달라질까?</h1></div>
+<nav aria-label="주행 선택"><button id="short">370 ms 중단</button><button id="long">2초 완료</button></nav>
+</header>
+<section>
+<div class="flex"><h2>회전 전후 중앙의 변위</h2><span id="case"></span></div>
+<div id="bars"></div>
+<p id="explain"></p>
+<p class="note">기준점을 바꿀 때는 첫 장면에서 다시 잰 중앙을 기판 특징점으로 추적했다. 외곽 측정은 정지 전후 궤도 끝을 따로 읽었다. EKF는 STM32 시각으로 재생한 기준값이다.</p>
+</section>
+<section>
+<h2>두 기준점이 떨어져 있었다고 가정하면</h2>
+<p id="needed"></p>
+<div class="grid">
+<div>
+<div class="flex"><label for="radius">가정한 기준점 차이의 상한</label><output id="value" for="radius"></output></div>
+<input id="radius" type="range" min="0" max="25" step="0.001" aria-label="기준점 차이 상한 밀리미터">
+<div class="flex note"><span>0 mm</span><span>25 mm</span></div>
+<nav aria-label="기준점 차이 선택">
+<button id="found">다시 잰 값</button><button id="five">5 px</button><button id="required">필요한 최소값</button>
+</nav>
+</div>
+<aside aria-live="polite">그래도 남는 차이의 최솟값
+<b id="gap"></b>
+<div class="track"><i id="remain" style="background:#087b72"></i></div>
+<p id="reduce"></p>
+</aside>
+</div>
+</section>
+<footer>평면에서 기준점이 반경 r 안에 있고 회전각이 θ일 때, 이동 거리의 차이는 최대 2r × sin(|θ| / 2)만큼 줄어든다. 가장 유리한 방향을 가정한 계산이다. 촬영 원근과 부품 높이, 실제 미끄러짐은 따로 구분할 수 없다. 0 mm가 돼도 그 위치에 실제 기준점이 있다는 뜻은 아니다.</footer>
+</main>
+<script>
+const runs=__ROWS__;
+const el=id=>document.getElementById(id), fmt=n=>n.toFixed(2), slider=el('radius');
+let row;
+function update(){
+ const r=Number(slider.value), diff=Math.abs(row.video_mm-row.ekf_mm);
+ const gap=Math.max(0,diff-r*2*Math.sin(Math.abs(row.video_deg)*Math.PI/360));
+ el('value').textContent=fmt(r)+' mm';
+ el('gap').textContent=fmt(gap)+' mm';
+ el('remain').style.width=(100*gap/diff)+'%';
+ el('remain').style.minWidth=gap<.005?'0':'1px';
+ el('reduce').textContent='원래 거리 차이 '+fmt(diff)+' mm에서 최대 '+fmt(diff-gap)+' mm 줄어든다.';
+}
+function setRadius(r){slider.value=r;update()}
+function selectRun(i){
+ row=runs[i];
+ el('long').setAttribute('aria-pressed',i===1);
+ el('short').setAttribute('aria-pressed',i===0);
+ el('case').textContent=row.clip+'　우회전 '+fmt(Math.abs(row.video_deg))+'°';
+ const bars=el('bars');
+ bars.replaceChildren();
+ for(const [name,value,color] of [
+  ['기존 영상',row.video_mm,'#50687c'],['기준점만 변경',row.transferred_mm,'#167e78'],
+  ['궤도 외곽 측정',row.edge_mm,'#3975aa'],['EKF',row.ekf_mm,'#b96621']]){
+  const label=document.createElement('span'), track=document.createElement('div');
+  const fill=document.createElement('i'), number=document.createElement('strong');
+  label.textContent=name; track.className='track'; fill.style.background=color;
+  fill.style.width=(100*value/row.video_mm)+'%'; number.textContent=fmt(value)+' mm';
+  track.append(fill); bars.append(label,track,number);
+ }
+ el('explain').textContent='첫 장면에서 다시 잰 중앙은 기존 점과 '+fmt(Math.hypot(row.frame0_dx_px,row.frame0_dy_px))+' px 차이였다. 외곽 측정 9가지 조건에서는 '+row.edge_min_mm.toFixed(1)+'~'+row.edge_max_mm.toFixed(1)+' mm 이동했다.';
+ el('needed').textContent='기존 영상과 EKF의 거리 차이를 전부 설명하려면 두 점은 최소 '+fmt(row.min_radius_mm)+' mm (약 '+fmt(row.min_radius_px)+' px) 떨어져 있어야 한다.';
+ el('found').onclick=()=>setRadius(Math.hypot(row.frame0_dx_px,row.frame0_dy_px)*row.mm_per_px);
+ el('five').onclick=()=>setRadius(5*row.mm_per_px);
+ el('required').onclick=()=>setRadius(Math.ceil(row.min_radius_mm*1000)/1000);
+ el('found').click();
+}
+el('long').onclick=()=>selectRun(1);
+el('short').onclick=()=>selectRun(0);
+slider.oninput=update;
+selectRun(1);
+</script>
+</html>
