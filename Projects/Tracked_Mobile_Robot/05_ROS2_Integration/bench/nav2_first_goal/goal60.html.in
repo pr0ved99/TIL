@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROOM-02 · 60 cm 지점 도착 비교</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f8;color:#142e42;font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+main{max-width:1120px;margin:auto;padding:30px 22px}
+header,nav,.pair,.legend,.cards{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.pair{justify-content:space-between}
+small,footer,.note{color:#536b7d;font-size:13px}
+.top{color:#116b67;letter-spacing:.1em;font-size:12px;font-weight:750}
+h1{font-size:clamp(24px,3.2vw,32px);letter-spacing:-.04em;margin:3px 0}
+h2{font-size:17px;margin:0;letter-spacing:-.02em}
+p{margin:5px 0 8px}
+nav{gap:5px}
+button{padding:9px 16px;background:white;border:1px solid #b6c8d3;border-radius:8px;font-weight:650;color:#243d55;font-size:15px;cursor:pointer}
+button[aria-pressed=true]{background:#123f57;color:white;border-color:#123f57}
+button:hover{border-color:#13877f}
+.wrap{display:grid;grid-template-columns:1.45fr 1fr;gap:14px}
+.panel,.cards>div{border:1px solid #dce5eb;border-radius:13px;background:white;padding:17px 20px;min-width:0}
+.cards{margin:18px 0 14px;display:grid;grid-template-columns:repeat(4,1fr)}
+.cards>div{padding:13px 18px}
+strong{display:block;font-size:25px;line-height:1.45}
+.row{grid-column:1/-1}
+.legend{font-size:13px;color:#536b7d}
+.a{color:#007b72}.b{color:#6955bd}.c{color:#ae4800}
+svg{display:block;width:100%;font:13px system-ui,sans-serif;fill:#526a7b;overflow:visible}
+#route{margin:2px 0}
+#stop{max-width:370px;margin:auto}
+#speed{margin-top:10px}
+#plots{display:flex;flex-direction:column;gap:14px;min-width:0}
+#plots>.panel{flex:1}
+.explain{padding:12px 14px;background:#f0f6f7;border-radius:8px;font-size:14px}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px;margin-top:10px}
+th,td{text-align:right;padding:8px 12px;border-bottom:1px solid #e2e9ed}
+th:first-child,td:first-child{text-align:left}
+thead{color:#526a7b}
+.selected{background:#edf7f6}
+footer{margin-top:14px}
+@media(max-width:780px){.wrap{display:block}.panel{margin-bottom:12px}#plots{gap:0}.cards{grid-template-columns:repeat(2,1fr)}main{padding:16px 12px}strong{font-size:21px}.panel,.cards>div{padding:13px}button{padding:9px 12px}.legend{gap:8px}#route,#speed{font-size:17px}}
+</style>
+<main>
+<header><div><div class="top">ROOM-02　/　GAZEBO　·　NAV2</div>
+<h1>60 cm 지점에서 어디에 멈췄나</h1></div><nav aria-label="주행 선택"></nav></header>
+<p id="intro"></p>
+<div id="cards" class="cards" aria-live="polite"></div>
+<div class="wrap">
+<div id="plots">
+<section class="panel">
+<div class="pair"><h2>첫 경로와 차체 이동</h2><div class="legend"><b class="b">┄ 첫 계획</b><b class="a">━ 차체</b><span>⊕ 목표</span></div></div>
+<svg id="route" viewBox="0 0 570 136" role="img" aria-label="지도 좌표에서 계획과 가상 차체 이동 비교"></svg>
+<div id="goal" class="note"></div>
+</section>
+<section class="panel">
+<div class="pair"><h2>정지 직전 전진 속도</h2><div class="legend"><b class="b">━ 최종 명령</b><b class="a">━ 오도메트리</b></div></div>
+<svg id="speed" viewBox="0 0 570 192" role="img" aria-label="최종 명령이 0이 된 시점을 기준으로 한 전진 속도"></svg>
+<div id="slow" class="note"></div>
+</section></div>
+<section class="panel">
+<div class="pair"><h2>목표 중심에서 본 정지 위치</h2><small>단위 mm</small></div>
+<p class="legend"><b class="a">● 차체</b><b class="b">◆ 추정</b><span>원 안쪽이 50 mm 이내</span></p>
+<svg id="stop" viewBox="0 0 340 316" role="img" aria-label="가상 차체와 위치 추정값의 목표 반경 비교"></svg>
+<div id="delta" class="explain"></div>
+</section>
+<section class="panel row"><div class="pair"><h2>회차별 비교</h2><small>89회차는 원래 목적지까지 주행한 참고 기록</small></div>
+<div style="overflow-x:auto"><table><thead><tr><th>주행</th><th>결과까지 (초)</th><th>이동 (mm)</th><th>추정 오차 (mm)</th><th>차체 오차 (mm)</th><th>차체 각도 오차</th><th>0 명령 → 정지 표본</th></tr></thead><tbody></tbody></table></div></section>
+</div>
+<footer>시뮬레이션 시간 기준. 거리 오차는 정지한 뒤 목표까지 남은 직선거리다. 추정 위치는 AMCL의 지도 보정값과 오도메트리로 재구성했다.
+0 명령부터 정지 표본까지는 표본 주기의 영향을 받는다. 실물 주행 결과는 포함하지 않았다.</footer>
+</main>
+<script>
+const runs=__RUNS__;
+const el=id=>document.getElementById(id), fmt=(v,k=1)=>v.toFixed(k), nameOf=k=>k==='89'?'89회차':'측정 '+k;
+const teal='#007b72',violet='#6955bd',ink='#233e56',grey='#dbe4ea';
+const line=(x,y,a,b,c=grey,width=1,dash='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+c+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'"/>';
+const label=(x,y,s,align='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+align+'">'+s+'</text>';
+const dot=(x,y,r,c,fill='white')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" stroke="'+c+'" stroke-width="2" fill="'+fill+'"/>';
+const trace=(points,X,Y,color,step=false,dash='')=>{
+ let d=points.map(([x,y],i)=>(i===0?'M':step?'H':'L')+fmt(X(x),2)+(i&&step?'V':',')+fmt(Y(y),2)).join(' ');
+ return '<path d="'+d+'" stroke="'+color+'" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="'+dash+'" fill="none"/>';
+};
+function route(r){
+ const [x,y,h]=r.info.goal_xy_deg, X=t=>42+(t-.15)*496,Y=t=>64-(t-.08)*496;
+ let g='';
+ for(let i=2;i<=11;i+=2)g+=line(X(i/10),15,X(i/10),103)+label(X(i/10),122,fmt(i/10));
+ for(let j=0;j<=2;j++)g+=line(42,Y(j*.08),544,Y(j*.08))+label(36,Y(j*.08)+4,fmt(j*.08,2),'end');
+ g+=trace(r.plan,X,Y,violet,false,'6 4')+trace(r.path,X,Y,teal);
+ const [a,b]=r.path[0], [u,v]=r.info.world_xyyaw;
+ el('route').innerHTML=g+dot(X(a),Y(b),4,teal)+dot(X(u),Y(v),4,teal,teal)+dot(X(x),Y(y),7,ink)
+  +line(X(x)-5,Y(y),X(x)+5,Y(y),ink)+line(X(x),Y(y)-5,X(x),Y(y)+5,ink)+label(551,122,'x (m)','end');
+ el('goal').textContent='목표 ('+fmt(x,3)+', '+fmt(y,3)+') m · 방향 '+fmt(h,2)+'° · 경로 수신 '+r.info.plans+'건';
+}
+function stop(r){
+ const [x,y]=r.info.goal_xy_deg, X=t=>170+2.35*t,Y=t=>153-2.35*t;
+ const pt=([u,v])=>[X((u-x)*1000),Y((v-y)*1000)];
+ let g=dot(X(0),Y(0),117.5,'#7894a0','#eff7f7');
+ for(let i=-50;i<=50;i+=25)g+=line(X(i),Y(56),X(i),Y(-56))+line(X(-56),Y(i),X(56),Y(i))
+  +label(X(i),Y(-64),i)+label(X(-59),Y(i)+4,i,'end');
+ const [a,b]=pt(r.info.world_xyyaw),[u,v]=pt(r.info.estimate_xyyaw);
+ el('stop').innerHTML=g+label(170,14,'+y')+label(322,157,'+x')+line(162,153,178,153,ink,2)+line(170,145,170,161,ink,2)
+  +label(170,178,'목표')+line(a,b,u,v,ink,1.5)+dot(a,b,5,teal,teal)
+  +'<rect x="'+(u-4)+'" y="'+(v-4)+'" width="8" height="8" fill="'+violet+'" stroke="white" transform="rotate(45 '+u+' '+v+')"/>';
+ const m=r.info, diff=m.world.mm-50;
+ el('delta').innerHTML='차체와 추정 위치는 <b>'+fmt(m.position_difference_mm,2)+' mm</b> 떨어져 있어. 차체는 목표 반경 '
+  +(m.world.within?'안쪽으로 ':'<b class="c">바깥쪽으로 ')+fmt(Math.abs(diff),3)+' mm'+(m.world.within?'':'</b>')+' 지점에 멈췄어.';
+}
+function speed(r){
+ const X=t=>46+(t+1.6)*268,Y=t=>151-t*1.16;
+ let g=label(44,15,'mm/s','start');
+ for(let i=0;i<=100;i+=25)g+=line(46,Y(i),555,Y(i))+label(35,Y(i)+4,i,'end');
+ for(let t of [-1.5,-1,-.5,0])g+=line(X(t),25,X(t),151,t===0?ink:grey,1,'4 4')+label(X(t),173,t+' s');
+ el('speed').innerHTML=g+trace(r.cmd,X,Y,violet,true)+trace(r.odom,X,Y,teal)+label(X(0),15,'0 명령');
+ const a=r.info.approach;
+ el('slow').textContent='마지막 전진 명령 '+fmt(a.last_mm_s)+' mm/s · 0 명령 후 최대 변위 '+fmt(a.max_after_zero_mm,3)+' mm';
+}
+const keys=['1','2','3','89'];
+function show(k){
+ const r=runs[k],m=r.info;
+ document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',keys[i]===k));
+ el('cards').innerHTML=[['Nav2 도착 결과','성공','a'],['목표까지 추정 거리',fmt(m.estimate.mm,2)+' mm','b'],
+  ['목표까지 차체 거리',fmt(m.world.mm,3)+' mm',m.world.within?'a':'c'],['0 명령 → 정지 표본',m.approach.zero_to_still_ms+' ms','']].map(([n,v,c])=>'<div><small>'+n+'</small><strong class="'+c+'">'+v+'</strong></div>').join('');
+ document.querySelectorAll('tbody tr').forEach((tr,i)=>tr.classList.toggle('selected',keys[i]===k));
+ route(r);stop(r);speed(r);
+}
+for(const k of keys){
+ const b=document.createElement('button'),r=runs[k].info;
+ b.textContent=nameOf(k);b.onclick=()=>show(k);document.querySelector('nav').append(b);
+ const row=document.querySelector('tbody').insertRow();
+ for(const val of [nameOf(k),fmt(r.duration_s,3),fmt(r.distance_mm),fmt(r.estimate.mm,2),fmt(r.world.mm,3),fmt(r.world.yaw_deg,2)+'°',r.approach.zero_to_still_ms+' ms'])row.insertCell().textContent=val;
+ if(!r.world.within)row.cells[4].className='c';
+}
+const samples=keys.slice(0,3).map(k=>runs[k].info);
+el('intro').textContent='89회차 경로의 60 cm 지점을 새 목표로 지정했어. Nav2는 세 번 모두 도착했고, 차체 중심이 목표 반경 안에 멈춘 건 '+samples.filter(s=>s.world.within).length+'회야.';
+show(keys.find(k=>!runs[k].info.world.within)||'1');
+</script>
+</html>
