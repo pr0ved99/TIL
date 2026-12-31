@@ -29,6 +29,7 @@ int main(int argc, char **argv)
     s_boot_id = 99;
 #if TMR_TRACK183_ENABLED
     wifi_control_owner_init(&s_dv1.owner.slot, s_boot_id);
+    s_wifi_ws_next_session_id = 2;
 #endif
     wifi_ws_session_t sessions[2] = {{.id=1}, {.id=2}};
     s_sessions[0] = &sessions[0];
@@ -41,6 +42,11 @@ int main(int argc, char **argv)
         unsigned before = mock_write_count;
 #if defined(TMR_TRACK183_ENABLED) && TMR_TRACK183_ENABLED
         if (*op == '^') {
+            if (op[1] == '+') {
+                assert(!s_sessions[1]);
+                sessions[1] = (wifi_ws_session_t){.id=++s_wifi_ws_next_session_id};
+                s_sessions[1] = &sessions[1];
+            }
             sessions[1].ros = true;
         } else if (*op == '~') {
             /* Exercise the real WebSocket handler, including parse failures. */
@@ -70,7 +76,17 @@ int main(int argc, char **argv)
 #endif
                 bool accepted = parsed && pv_admit_locked(s_sessions[m.session == 2], &m);
                 printf("WS %u\n", accepted);
-            } else if (*op == '!') {
+            }
+#if TMR_TRACK183_ENABLED
+            else if (*op == '!' && op[1] == '2') {
+                /* Mirror session retirement without freeing the host's stack storage. */
+                assert(s_sessions[1] && sessions[1].ros);
+                preview_closed_locked(sessions[1].id);
+                if (preview_owner.session == sessions[1].id) preview_owner.retired = true;
+                s_sessions[1] = NULL;
+            }
+#endif
+            else if (*op == '!') {
                 preview_closed_locked(1);
             } else if (*op == '$') {
                 preview_transport_lost_locked();
