@@ -16,6 +16,8 @@
 
 [EKF 시각 비교](assets/logs/sensor_design/2026-12-31_drive_ekf/README.md) · [회차별 추정 궤적](assets/logs/sensor_design/2026-12-31_drive_ekf/compare.html)　같은 USB 자료에 두 시각 기준을 적용한 최종 위치 차이는 최대 0.010 mm였다. 2초 우회전 때 중심 변위는 영상 약 13.12 mm, EKF 약 0.18 mm다. [기준점 재측정](assets/logs/sensor_design/2026-12-31_drive_reference/README.md) 후에도 영상 변위는 13.05 mm였다. [거리 비교](assets/logs/sensor_design/2026-12-31_drive_reference/compare.html) 실물 Nav2 목표 주행은 보류한다.
 
+[ROOM-02 위치 추정 재생](assets/logs/sensor_design/2026-12-31_drive_room/README.md) · [지도와 스캔 비교](assets/logs/sensor_design/2026-12-31_drive_room/compare.html)　지도 제작에 쓰지 않은 12월 14일 기록 세 건을 평가했다. 19회차에서 AMCL 보정을 적용하자 지도 점유 칸에서 10 cm 안에 든 LiDAR 점의 비율이 86.59%에서 91.55%로 높아졌다. 가장 낮은 16개 스캔은 44.09%였다.
+
 ## 12/30 · 범용 주행 인터페이스 2단계
 
 [실물 주행과 PC 검사](docs/verification/70_TRK183_and_DV1_2026-12-30_ko.md) · [4단계 계획](05_ROS2_Integration/bench/nav2_first_goal/common_drive.md) · [다음 작업](docs/handoff/NEXT_SESSION_START_PROMPT.md)

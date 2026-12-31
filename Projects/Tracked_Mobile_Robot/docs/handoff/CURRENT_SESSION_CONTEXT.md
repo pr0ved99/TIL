@@ -22,7 +22,9 @@
 
 [USB 기록의 EKF 재생](../../assets/logs/sensor_design/2026-12-31_drive_ekf/README.md) · [그래프](../../assets/logs/sensor_design/2026-12-31_drive_ekf/compare.html)　17건 × 10가지 갱신 시점에서 시각 기준만 바꾸면 최종 위치 차이가 최대 0.010 mm였다. 2초 우회전 영상의 중앙 이동 추정 13.12 mm에 두 EKF 결과는 약 0.18 mm다. 당시 PC 검사 93건이 통과했다.
 
-[영상 기준점 대조](../../assets/logs/sensor_design/2026-12-31_drive_reference/README.md) · [거리 비교](../../assets/logs/sensor_design/2026-12-31_drive_reference/compare.html)　ROS base_footprint와 영상 모두 궤도 중앙을 기준으로 했다. 2초 회차에서 첫 프레임의 중앙은 약 0.11 mm 차이였다. 거리 차이를 전부 설명하려면 평면상 최소 19.40 mm가 필요하다. 기준점을 다시 잡은 13.05 mm와 궤도 외곽에서 측정한 10.92 mm도 차이가 있어 미끄러짐의 크기는 확정할 수 없다. PC 검사 100건 통과. 보드와 EKF 설정은 유지하고 다음은 ROOM-02 지도와 기존 LiDAR·오도메트리 동시 기록을 대조한다. 실물 Nav2 목표 전송은 보류한다.
+[영상 기준점 대조](../../assets/logs/sensor_design/2026-12-31_drive_reference/README.md) · [거리 비교](../../assets/logs/sensor_design/2026-12-31_drive_reference/compare.html)　ROS base_footprint와 영상 모두 궤도 중앙을 기준으로 했다. 2초 회차에서 첫 프레임의 중앙은 약 0.11 mm 차이였다. 거리 차이를 전부 설명하려면 평면상 최소 19.40 mm가 필요하다. 기준점을 다시 잡은 13.05 mm와 궤도 외곽에서 측정한 10.92 mm도 차이가 있어 미끄러짐의 크기는 확정할 수 없다. PC 검사 100건 통과. 보드와 EKF 설정은 유지했다.
+
+[ROOM-02 위치 추정 재생](../../assets/logs/sensor_design/2026-12-31_drive_room/README.md) · [비교 화면](../../assets/logs/sensor_design/2026-12-31_drive_room/compare.html)　12월 14일 지도 제작과 별도인 19·24·25회차에서 초기 정렬에 쓴 스캔을 빼고 4,471개를 평가했다. 직전 스캔까지의 AMCL 보정을 적용해 19회차 전체 일치율은 86.59 → 91.55%, 마지막 16개는 69.45 → 97.40%였다. 거울과 가림막 표시 부근 1,236~1,251번은 44.09%로 낮았다. PC 검사 119건 통과. 다음은 [89회차 후보 경로](../../assets/logs/sensor_design/2026-12-17_sensor_link_89/README.md)와 이 구간을 지도에서 대조한다. 실물 위치와 정지 여유가 확인되지 않아 Nav2 목표 전송은 보류한다.
 
 ## 12/31 · DV1 주행 중 PI 적용과 UART 회신 대기 분리
 

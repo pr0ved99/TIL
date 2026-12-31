@@ -4,7 +4,9 @@
 
 [17건 재생](assets/logs/sensor_design/2026-12-31_drive_odometry/README.md)에서 USB와 무선 엔코더 순변화가 일치했다. USB 자이로 515개 중 단독 4차의 4개가 ESP32 이력에서 빠졌다. 누락 위치는 미확정이다. 제어 소켓만으로 정지 후까지 관측할 수 없어 USB 기록을 사용했다.
 
-[EKF 재생](assets/logs/sensor_design/2026-12-31_drive_ekf/README.md)에서 STM32와 PC 시각 기준의 최종 위치 차이는 최대 0.010 mm, 각도 차이는 최대 0.178°다. 절대 위치 정확도로 해석하지 않는다. 별도 12월 14일 기록은 스캔 1,348건 모두 앞뒤 위치가 있었다. 이번 17건에 대응하는 스캔은 미확보다. [우회전 영상 재측정](assets/logs/sensor_design/2026-12-31_drive_reference/README.md)에서 궤도 외곽 중앙과 ROS base_footprint의 정의가 일치했다. 2초 회전에서 기준점을 다시 잡으면 13.12 → 13.05 mm, 궤도 외곽의 전후 직접 비교는 10.92 mm, EKF는 0.18 mm다. 원점이나 궤간을 바꾸지 않고 다음은 ROOM-02 지도와 기존 동시 기록을 대조한다.
+[EKF 재생](assets/logs/sensor_design/2026-12-31_drive_ekf/README.md)에서 STM32와 PC 시각 기준의 최종 위치 차이는 최대 0.010 mm, 각도 차이는 최대 0.178°다. 절대 위치 정확도로 해석하지 않는다. 별도 12월 14일 기록은 스캔 1,348건 모두 앞뒤 위치가 있었다. 이번 17건에 대응하는 스캔은 미확보다. [우회전 영상 재측정](assets/logs/sensor_design/2026-12-31_drive_reference/README.md)에서 궤도 외곽 중앙과 ROS base_footprint의 정의가 일치했다. 2초 회전에서 기준점을 다시 잡으면 13.12 → 13.05 mm, 궤도 외곽의 전후 직접 비교는 10.92 mm, EKF는 0.18 mm다. 원점과 궤간은 유지한다.
+
+[ROOM-02 재생](assets/logs/sensor_design/2026-12-31_drive_room/README.md)은 12월 14일 별도 기록이다. 19회차 마지막 16개 스캔의 지도 일치율은 AMCL 적용 시 69.45%에서 97.40%로 높아졌다. 거울과 가림막 표시 부근은 44.09%까지 낮아졌다. 절대 위치 오차와 현재 장애물 여유는 확인하지 못했다. 다음은 [첫 목표 후보 경로](assets/logs/sensor_design/2026-12-17_sensor_link_89/README.md)와 일치율 저하 구간을 대조한다.
 
 ## 12/31 · DV1 실물 4단계
 
