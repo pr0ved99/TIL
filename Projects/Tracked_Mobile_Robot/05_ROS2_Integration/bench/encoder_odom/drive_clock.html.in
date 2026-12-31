@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>궤도 주행 실측 · 센서별 시각과 이동량</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf2f6;color:#193149;font:15px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+main{max-width:1070px;margin:auto;padding:30px 22px}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(22px,3vw,30px);letter-spacing:-.04em}h2{font-size:18px}
+small,.note,footer{font-size:13px;color:#526980}
+small{letter-spacing:.04em;font-weight:650}
+section{background:#fff;border:1px solid #d7e2eb;border-radius:13px;margin-top:14px;padding:18px 22px}
+button,select{border:1px solid #bccddb;border-radius:7px;padding:7px 12px;cursor:pointer;background:white;color:inherit;font:inherit}
+select{width:min(64vw,260px)}button:hover{background:#dce9f0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.stats div{border-left:3px solid #d6e1ec;padding-left:13px}
+.stats div:first-child{border-color:#007a71}.stats div:nth-child(2){border-color:#aa5518}
+b{font-size:clamp(19px,2.7vw,27px);display:block;line-height:1.35}
+.w{color:#007a71}.g{color:#aa5518}.warn{color:#a62c37}
+#text{margin-top:14px}svg{display:block;width:100%;font:12px system-ui,sans-serif}
+#plot{margin:10px 0}#sub{line-height:1.8}
+footer{margin-top:14px}strong{font-weight:650}
+@media(max-width:650px){main{padding:14px 10px}.stats{grid-template-columns:repeat(2,1fr);gap:12px}section{padding:14px 12px}.row{gap:3px}nav{width:100%}}
+</style>
+<main>
+<header>
+<div><small>TRACKED MOBILE ROBOT　/　2026.12.29–31</small><h1>센서별 시각과 이동량</h1></div>
+<nav><button id="prev" aria-label="이전 기록">‹</button><select id="case" aria-label="실측 기록"></select><button id="next" aria-label="다음 기록">›</button></nav>
+</header>
+<section aria-live="polite">
+<div class="stats">
+<div><span class="note">엔코더 회전각</span><b class="w" id="wheel"></b></div>
+<div><span class="note">자이로 적분각 · USB</span><b class="g" id="gyro"></b></div>
+<div><span class="note">궤도 평균 순이동</span><b id="dist"></b></div>
+<div><span class="note">무선 자이로 / USB</span><b id="ratio"></b></div>
+</div>
+<p id="text"></p><p class="note" id="details"></p>
+</section>
+<section>
+<div class="row"><h2>누적 회전각과 표본 시각</h2>
+<p class="note"><strong class="w">━ 엔코더</strong>　<strong class="g">┅ 자이로 USB</strong>　<span class="warn">× 무선 누락</span></p></div>
+<svg id="plot" role="img" aria-label="STM32 기준 누적 회전각과 엔코더, USB 및 무선 자이로 표본 위치"></svg>
+<p class="note">가로축은 STM32 출력 시작 기준 경과 시간(초)이다. 음영은 모터 출력 구간이다. 오른쪽으로 돌면 각도가 감소한다. ×는 같은 시각과 순번의 USB 표본이 무선 이력에서 빠진 자리다.</p>
+</section>
+<section><div class="row"><h2>기록 경로 비교</h2><span class="note" id="id"></span></div><div id="sub"></div></section>
+<footer>저장 자료 전용 · 엔코더는 미끄러짐 없는 궤도를 가정한다. 자이로 시각은 STM32의 패킷 수신 시각이다. 두 센서의 절대 측정 시차와 실제 정지거리는 확정하지 않았다.</footer>
+</main>
+<script>
+const runs=__RUNS__;
+const $=id=>document.getElementById(id), pick=$('case');
+const fmt=v=>v.toFixed(2).replace('-','−'), put=(id,s)=>$(id).textContent=s;
+const names={straight:'직진 9% · 영상',pivot_2131600825:'우회전 370 ms · 영상',pivot_3772543110:'우회전 2초 · 영상',
+ ros2_handoff:'인계 1차 · 브라우저',ros2_handoff_02:'인계 2차 · 브라우저',ros2_handoff_03:'인계 3차 · 브라우저 1',
+ ros2_handoff_03_end:'인계 3차 · 브라우저 2'};
+runs.forEach(({summary:s},i)=>{
+ let name=names[s.run]||((s.run.startsWith('ros2_')?'ROS 2 단독 ':'브라우저 ')+Number(s.run.slice(-2))+'차');
+ pick.add(new Option((i+1)+' / '+runs.length+'　'+name,i));
+});
+pick.selectedIndex=runs.findIndex(r=>r.summary.run==='ros2_turn_04');
+function plot(){
+ const {wheel,gyro,summary:s}=runs[pick.selectedIndex], svg=$('plot');
+ const w=Math.max(svg.clientWidth,248), h=w>550?330:284, x0=62, x1=w-20, y1=h-116;
+ const angles=wheel.concat(gyro).map(p=>p[1]);
+ const low=Math.min(0,...angles), high=Math.max(0,...angles), gap=(high-low||1)*.1;
+ const x=ms=>x0+(x1-x0)*(ms+850)/(s.duration_ms+1800);
+ const y=v=>12+(y1-12)*(high+gap-v)/(high-low+2*gap);
+ const text=(a,b,v,anchor='end')=>'<text x="'+a+'" y="'+b+'" text-anchor="'+anchor+'" fill="#526980">'+v+'</text>';
+ let html='<rect x="'+x(0)+'" width="'+(x(s.duration_ms)-x(0))+'" y="8" height="'+(h-37)+'" fill="#eaf1fa"/>';
+ for(let i=0;i<5;i++){
+   const v=low+(high-low)*i/4;
+   html+='<path d="M'+x0+' '+y(v)+'H'+x1+'" stroke="#cbd8e4"/>'+text(x0-7,y(v)+4,fmt(v)+'°');
+ }
+ for(const [data,color,dash] of [[wheel,'#007a71',''],[gyro,'#aa5518','6 4']]){
+   html+='<polyline points="'+data.map(([ms,v])=>x(ms)+','+y(v)).join(' ')+'" fill="none" stroke-width="2.5" stroke="'+color+'" stroke-dasharray="'+dash+'"/>';
+ }
+ for(const [row,name,data,color] of [[0,'엔코더',wheel,'#007a71'],[1,'USB',gyro,'#aa5518'],[2,'무선',gyro,'#496581']]){
+   const b=y1+21+row*24;
+   html+=text(x0-7,b+4,name)+'<path d="M'+x0+' '+b+'H'+x1+'" stroke="#e1e7ee"/>';
+   for(const [ms,v,seen,seq] of data){
+     const a=x(ms);
+     html+=row===2&&!seen?'<path d="M'+(a-4)+' '+(b-4)+'l8 8m0 -8l-8 8" stroke="#b62136" stroke-width="2.5"><title>'+ms+' ms · 순번 '+seq+'</title></path>':
+      '<circle cx="'+a+'" cy="'+b+'" r="2.7" fill="'+color+'"><title>'+ms+' ms</title></circle>';
+   }
+ }
+ const step=w>600?500:1000;
+ for(let ms=-step;ms<=s.duration_ms+850;ms+=step){
+  if(ms>=-800)html+=text(x(ms),h-7,ms/1000,'middle');
+ }
+ svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.innerHTML=html;
+}
+function show(){
+ const s=runs[pick.selectedIndex].summary;
+ put('wheel',fmt(s.wheel_deg)+'°');put('gyro',fmt(s.gyro_usb_deg)+'°');put('dist',fmt(s.forward_mm)+' mm');
+ put('ratio',s.wifi_gyro_n+' / '+s.gyro_n);$('ratio').className=s.wifi_seq_missing?'warn':'';
+ let msg='엔코더와 자이로의 회전각 차이는 '+fmt(Math.abs(s.diff_deg))+'°다.';
+ if(s.wifi_seq_missing)msg='무선에서 순번 '+s.wifi_seq_missing.split(' ').join('·')+'이 빠져 표본 간격이 최대 '+s.wifi_gyro_max_ms+' ms로 늘었다. 무선 각도 계산을 보류했다.';
+ if(s.run==='ros2_turn_07')msg='처음에 오른쪽으로 살짝 움직인 뒤 대부분 돌아왔다. 정지 후 두 추정각은 모두 0°에 가깝다.';
+ if(s.run==='ros2_turn_09')msg='제어 소켓이 닫힌 뒤에도 USB와 무선 이력이 남아 정지 뒤 값까지 대조했다.';
+ if(s.video_deg!==null)msg='영상 회전각 '+fmt(s.video_deg)+'° · 영상 중앙 변위 '+fmt(s.video_shift_mm)+' mm · 궤도 오도메트리의 평면 변위 '+fmt(Math.hypot(s.x_mm,s.y_mm))+' mm';
+ if(s.video_forward_mm!==null)msg='영상 전진량 '+fmt(s.video_forward_mm)+' mm · 궤도 환산 '+fmt(s.forward_mm)+' mm. 영상의 축척 오차가 있어 정밀도 보증에는 쓸 수 없다.';
+ put('text',msg);put('details','출력 '+s.duration_ms+' ms　/　종료 사유 '+s.reason+'　/　좌 '+fmt(s.left_mm)+' mm　/　우 '+fmt(s.right_mm)+' mm');
+ put('id','명령 번호 '+s.base);
+ const lines=['엔코더 표본 간격 '+s.wheel_min_ms+'~'+s.wheel_max_ms+' ms · 자이로 USB '+s.gyro_min_ms+'~'+s.gyro_max_ms+' ms',
+ '출력 중 각 엔코더 표본에서 가장 가까운 자이로 수신 시각까지 최대 '+s.nearest_max_ms+' ms',
+ '같은 자이로 표본의 무선 이력 페이지와 USB 수신 시차 중앙값 '+s.page_minus_usb_med_ms+' ms'];
+ if(s.socket)lines.push('ROS 2 조작창 수신 '+s.socket_frames+'건 · '+(s.socket==='continuous'?'기록 구간 연속':s.socket_checked+'번째 상태에서 재생 중단')+' · 최종 상태 시각은 출력 종료 대비 '+s.socket_last_tel_rel_off_ms+' ms');
+ $('sub').replaceChildren(...lines.map(v=>{const p=document.createElement('p');p.textContent=v;return p;}));plot();
+}
+function move(d){pick.selectedIndex=(pick.selectedIndex+runs.length+d)%runs.length;show();}
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);pick.onchange=show;
+window.addEventListener('resize',plot);show();
+</script>
+</html>
