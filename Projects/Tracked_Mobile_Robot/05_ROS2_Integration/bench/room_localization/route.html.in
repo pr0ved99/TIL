@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>ROOM-02 · 첫 목표 경로와 실물 스캔</title>
+<style>
+*{box-sizing:border-box}body{background:#eff3f6;margin:0;font:15px/1.5 system-ui,sans-serif;color:#172f43;word-break:keep-all;font-variant-numeric:tabular-nums}
+main{max-width:1150px;margin:auto;padding:22px}section{background:#fff;border:1px solid #d5e1e8;border-radius:15px;padding:17px;min-width:0}
+h1,h2,p{margin:0}h1{font-size:clamp(22px,3vw,28px);letter-spacing:-.04em}h2{font-size:17px}
+header,.row,nav,.key{display:flex;flex-wrap:wrap;align-items:center;gap:7px 12px}header,.row{justify-content:space-between}
+header{margin-bottom:16px}small,.note,footer,.key{font-size:13px;color:#4e667a}small{font-weight:700;letter-spacing:.06em}footer{margin-top:12px}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}aside{display:grid;min-width:0;gap:12px}
+button{background:#fff;border:1px solid #bfced8;color:inherit;font:inherit;cursor:pointer;padding:6px 10px;border-radius:7px}
+button:hover{border-color:#16796b}button[aria-pressed=true]{background:#193e52;border-color:#193e52;color:#fff}
+nav{gap:6px}input{accent-color:#007a6a}label{cursor:pointer}canvas{display:block;width:100%}#map{aspect-ratio:1;margin:12px auto}
+.key i{background:var(--c);margin-right:5px;display:inline-block;width:10px;height:10px;border-radius:50%}
+#graph{height:158px;cursor:crosshair}#slide{display:block;width:100%;margin:13px 0}
+#focus{font-size:18px;font-weight:bold}.teal{color:#006f62}.gold{color:#9f5106}
+#distance{font-size:24px;font-weight:bold;color:#ae3950}
+#numbers{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}
+#numbers>div{padding:3px 10px;border-left:3px solid;font-size:14px}#numbers b{font-size:19px;display:block}#numbers span{display:block;color:#415a70;font-size:13px}
+#desc{background:#edf4f8;border-radius:9px;padding:10px 12px;margin-top:12px;font-size:14px;min-height:62px}
+@media(max-width:840px){.layout{grid-template-columns:1fr}main{padding:12px}section{padding:13px}button{font-size:14px;padding:6px 9px}#map{max-width:500px}#numbers b{font-size:17px}#numbers>div{padding:2px 6px}}
+</style>
+<main>
+<header><div><small>ROOM-02　/　NAV2　/　89회차</small><h1>첫 목표까지 비슷한 자세로 지나간 기록이 있을까?</h1></div>
+<nav aria-label="지도 범위"><button id="area">두 구간 보기</button><button id="zoom">경로 확대</button></nav></header>
+<div class="layout">
+<section>
+<div class="row"><h2>가상 경로와 최저 일치 구간</h2><span id="distance"></span></div>
+<p class="note" id="caption"></p>
+<canvas id="map" role="img" aria-label="ROOM-02 지도에서 본 89회차 가상 주행, 19회차 추정 궤적, 가장 일치율이 낮은 16개 스캔의 위치"></canvas>
+<div class="key">
+<span><i style="--c:#174da1"></i>가상 차체</span><span><i style="--c:#8799aa"></i>19회차 추정 궤적</span><span><i style="--c:#ba364f"></i>최저 일치 구간</span>
+<span><i style="--c:#364855"></i>점유</span><span><i style="--c:#e2e9ee"></i>미관측</span>
+<label><input type="checkbox" id="plans">계획선 14개</label>
+</div>
+</section>
+<aside>
+<section>
+<div class="row"><h2>가장 가까운 실물 기록</h2><b id="focus"></b></div>
+<p class="note">가로축은 출발 후 이동 거리, 세로축은 실물 기록까지 거리입니다. 단위는 cm입니다.</p>
+<canvas id="graph" role="img" aria-label="가로축은 출발 후 이동 거리, 세로축은 실물 기록과의 거리 차이. 단위는 cm"></canvas>
+<input type="range" id="slide" min="0" value="0" aria-label="경로 지점과 별도 목표점">
+<nav aria-label="위치 선택"><button id="start">출발</button><button id="middle">60 cm</button><button id="stop">가상 정지점</button><button id="goal">지정 목표</button></nav>
+<div id="numbers">
+<div class="gold">위치만 비교<b id="any"></b><span id="anyInfo"></span></div>
+<div class="teal">방향 차이 ≤ 15°<b id="aligned"></b><span id="alignedInfo"></span></div>
+</div>
+<p id="desc" aria-live="polite"></p>
+</section>
+<section><h2 id="counts"></h2>
+<p id="extent"></p>
+<p class="note">위치 차이 10 cm와 방향 차이 15°는 기록을 비교하기 위해 선택한 값입니다. 마지막 목표는 가상 차체가 멈춘 위치와 달라 별도로 표시했습니다. 그래프는 정지점에서 끝납니다.</p>
+</section>
+</aside>
+</div>
+<footer>12월 14일 실물 19·24·25회차의 AMCL 추정 자세와 12월 17일 Gazebo 주행을 ROOM-02에서 비교했습니다. 지도에서 오른쪽은 +X, 위쪽은 +Y입니다. 추정 위치에는 오차가 있습니다. 실물 로봇의 주행 가능 여부와 정지 여유는 확인되지 않았습니다.</footer>
+</main>
+<script>
+const data=__DATA__;
+const el=id=>document.getElementById(id), s=data.summary, weak=s.worst19, rows=data.records, end=rows.length-1;
+const blue='#174da1',red='#b52e4e',gold='#bc640a',teal='#007868',ink='#173954';
+let zoom=false,index=end+1;
+el('slide').max=end+1;
+el('distance').textContent=weak.distance_m.toFixed(2)+' m';
+el('caption').textContent='19회차 '+weak.first+'~'+weak.last+'번 위치와 89회차 가상 차체 중심 경로의 최단 거리';
+el('counts').textContent='방향까지 비슷한 지점 '+s.coverage.aligned.count+' / '+rows.length+'개';
+const intervals=s.coverage.aligned.spans_cm.map(([a,b])=>a+'~'+b+' cm').join(', ');
+el('extent').textContent='위치만 보면 '+s.coverage.any.count+'곳에 10 cm 이내의 기록이 있습니다. 방향까지 가까운 지점은 출발 기준 '+(intervals||'없음')+'입니다.';
+function draw(id){
+ const c=el(id),w=c.clientWidth,h=c.clientHeight;
+ c.width=w*2;c.height=h*2;
+ const ctx=c.getContext('2d');ctx.scale(2,2);ctx.lineJoin=ctx.lineCap='round';ctx.textBaseline='middle';
+ ctx.font='12px system-ui';
+ function line(pts,color,width=1,dash=[]){
+  ctx.beginPath();ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=width;
+  pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();ctx.setLineDash([]);
+ }
+ function dot([x,y],r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+ function label([x,y],text,color=ink,align='center'){
+  ctx.textAlign=align;ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.strokeText(text,x,y);
+  ctx.fillStyle=color;ctx.fillText(text,x,y);
+ }
+ return {ctx,w,h,line,dot,label};
+}
+function map(r){
+ const {ctx,w,h,line,dot,label}=draw('map');
+ const [x0,yTop,size]=zoom?[-.10,.91,1.55]:[-.56,.91,3.54],k=w/size;
+ const xy=([x,y])=>[(x-x0)*k,(yTop-y)*k];
+ const [ox,oy]=data.origin, g=data.step;
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+ data.grid.forEach((row,j)=>[...row].forEach((cell,i)=>{
+  if(cell=='.')return;
+  const [x,y]=xy([ox+i*g,oy+(j+1)*g]);ctx.fillStyle=cell=='#'?'#364855':'#e2e9ee';
+  ctx.fillRect(Math.floor(x),Math.floor(y),Math.ceil(x+g*k)-Math.floor(x),Math.ceil(y+g*k)-Math.floor(y));
+ }));
+ line(data.track.map(xy),'#8799aa',1.6);
+ if(el('plans').checked)for(const plan of data.plans)line(plan.map(xy),'#8460b9aa',1.6);
+ if(!zoom){
+  for(const [key,name] of [['mirror','거울'],['barrier','가림막']]){
+   const pts=data.marks[key].map(xy);line(pts,'#9c4d17',3);
+   const [x,y]=pts[0];label([x+6,y+(key=='mirror'?16:8)],name,'#783817','left');
+  }
+  const a=xy(weak.route_xy),b=xy(weak.scan_xy);
+  line([a,b],red,1.8,[4,4]);dot(b,7,red);dot(b,3,'white');
+  label([b[0]-12,b[1]+4],weak.pct.toFixed(2)+'%',red,'right');
+  label([(a[0]+b[0])/2+8,(a[1]+b[1])/2],weak.distance_m.toFixed(2)+' m',red,'left');
+ }
+ line(data.world.map(xy),blue,3);
+ const start=xy(s.sim.start),goal=xy(s.sim.goal);
+ label([start[0]-4,start[1]-22],'출발',blue,'right');
+ label([goal[0]+(zoom?18:4),goal[1]-(zoom?38:26)],'목표',blue,'left');
+ dot(start,4,blue);dot(goal,5,blue);dot(goal,3,'white');
+ function arrow(p,color,length){
+  const a=xy(p),dx=Math.cos(p[2]),dy=-Math.sin(p[2]),x=a[0]+dx*length,y=a[1]+dy*length;
+  line([a,[x,y]],color,2.6);dot(a,3.5,color);
+  line([[x-5*dx+4*dy,y-5*dy-4*dx],[x,y],[x-5*dx-4*dy,y-5*dy+4*dx]],color,2.6);
+ }
+ if(zoom){
+  ctx.beginPath();ctx.arc(...xy(r.pose),s.near_m*k,0,2*Math.PI);ctx.fillStyle='#174da114';ctx.fill();ctx.lineWidth=1;ctx.strokeStyle=blue;ctx.stroke();
+  for(const [key,col] of [['any',gold],['aligned',teal]]){
+   if(!r[key])continue;
+   const p=r[key].xy_yaw;line([xy(r.pose),xy(p)],col,1.4,[3,3]);
+   arrow(p,col,key==='any'?23:16);
+  }
+ }else dot(xy(r.pose),8,'#ffffffcc');
+ arrow(r.pose,blue,17);
+ const len=zoom ? .2 : .5;line([[14,h-17],[14+len*k,h-17]],"white",6);line([[14,h-17],[14+len*k,h-17]],ink,3);label([14+len*k/2,h-32],len*100+' cm');
+}
+function graph(){
+ const {w,h,line,label,dot}=draw('graph');
+ const x=n=>30+(w-47)*n/rows[end].at_cm, y=n=>h-25-(h-38)*n/36;
+ for(const n of [0,10,20,30]){
+  line([[x(0),y(n)],[w-14,y(n)]],n===10?'#69808e':'#d5e1e7',1,n===10?[4,3]:[]);
+  label([23,y(n)],n,ink,'right');
+ }
+ for(const n of [0,20,40,60,80])label([x(n),h-10],n);
+ label([w-2,h-10],'cm',ink,'right');
+ for(const [key,col] of [['any',gold],['aligned',teal]]){
+  line(rows.filter(r=>r[key]).map(r=>[x(r.at_cm),y(r[key].cm)]),col,key==='any'?4:2);
+  if(index<=end&&rows[index][key])dot([x(rows[index].at_cm),y(rows[index][key].cm)],4,col);
+ }
+ if(index<=end){const u=x(rows[index].at_cm);line([[u,8],[u,h-25]],blue,1.4,[3,4])}
+}
+function render(){
+ const r=index>end?s.goal:rows[index];
+ el('focus').textContent=index>end?'지정 목표':r.at_cm.toFixed(index===end?2:0)+' cm';
+ el('slide').value=index;
+ for(const [name,i] of [['start',0],['middle',60],['stop',end],['goal',end+1]])el(name).setAttribute('aria-pressed',index===i);
+ el('area').setAttribute('aria-pressed',!zoom);el('zoom').setAttribute('aria-pressed',zoom);
+ for(const key of ['any','aligned']){
+  const a=r[key];
+  el(key).textContent=a?a.cm.toFixed(2)+' cm':'해당 기록 없음';
+  el(key+'Info').textContent=a?a.case+'회차 '+a.scan+'번 · '+a.deg.toFixed(1)+'° 차이':'';
+ }
+ el('desc').textContent=(r.aligned?.near?'위치와 방향이 모두 가까운 실물 기록이 있습니다.':r.any.near?'가까운 위치를 지났지만 바라본 방향이 다릅니다.':'이 지점에서 10 cm 이내에 기록된 실물 자세가 없습니다.')+
+  (zoom?' 원은 반경 10 cm, 화살표는 차체 방향입니다.':' 경로를 확대하면 두 방향을 비교할 수 있습니다.');
+ map(r);graph();
+}
+for(const [name,i] of [['start',0],['middle',60],['stop',end],['goal',end+1]])el(name).onclick=()=>{index=i;zoom=true;render()};
+el('slide').oninput=e=>{index=Number(e.target.value);zoom=true;render()};
+el('graph').onclick=e=>{
+ const at=Math.max(0,Math.min(1,(e.offsetX-30)/(el('graph').clientWidth-47)))*rows[end].at_cm;
+ index=rows.reduce((best,r,i)=>Math.abs(r.at_cm-at)<Math.abs(rows[best].at_cm-at)?i:best,0);zoom=true;render();
+};
+el('area').onclick=()=>{zoom=false;render()};el('zoom').onclick=()=>{zoom=true;render()};
+el('plans').onchange=render;window.onresize=render;render();
+</script>
+</html>
