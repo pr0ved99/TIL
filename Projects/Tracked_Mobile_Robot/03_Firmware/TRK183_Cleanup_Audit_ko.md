@@ -1,10 +1,10 @@
 # 지금 쓰는 주행 코드와 이전 시험 코드 구분
 
-2026-12-31 · TRK183 · [파일별 확인표](TRK183_File_Inventory_ko.md) · [실물 검증 71](../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) · [펌웨어 안내](README.md)
+2027-01-01 · TRK183 · [파일별 확인표](TRK183_File_Inventory_ko.md) · [실물 검증 71](../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) · [펌웨어 안내](README.md)
 
-**지금은 [현행 주행 흐름](#1-pi-우회전-한-번을-따라가는-순서)부터 읽으면 된다.** STM32의 이전 듀티 시험 본문 901줄을 [duty_bench.inc](stm32_uart_mvp/Core/Src/duty_bench.inc)로 옮겼다. UART 처리 파일은 2,832줄에서 1,932줄로 줄었다. TRK183에서는 원래 이 부분을 컴파일하지 않았다. 실행 속도나 메모리 사용량이 개선됐다고 판단할 근거는 없다.
+**지금은 [현행 주행 흐름](#1-pi-우회전-한-번을-따라가는-순서)부터 읽으면 된다.** STM32의 이전 듀티 시험 본문 901줄을 [duty_bench.inc](stm32_uart_mvp/Core/Src/duty_bench.inc)로 옮겼다. 이후 [UART 응답 오류 시험 13개](stm32_uart_mvp/Core/Src/uart_fault_test.inc)를 별도로 분리했다. UART 처리 파일은 2,832줄에서 1,932줄을 거쳐 1,680줄이 됐다. TRK183에서 이전 듀티 시험과 오류 응답 본문은 전처리 단계에서 빠진다. 실행 속도나 메모리 사용량이 개선됐다고 판단할 근거는 없다.
 
-**분리 전 조사**　두 앱과 공용 코드의 파일 116개 중 7개는 양쪽 빌드에서 모두 빠졌고, STM32의 다른 두 구현 파일은 컴파일 목록에만 남거나 최종 링크에서 함수가 빠졌다. 이 9개 중 ESP32의 `ui/link44.inc`는 현행 PC 검사 준비에 필요하다. 나머지 8개는 이전 시험과 함께 분리할 후보다. STM32와 ESP32에서 본문을 각각 한 파일로 분리해 전체가 118개로 늘었다. 6절은 STM32 UART, 7절은 ESP32 화면의 변경 내용과 PC 검증 결과다.
+**분리 전 조사**　두 앱과 공용 코드의 파일 116개 중 7개는 양쪽 빌드에서 모두 빠졌고, STM32의 다른 두 구현 파일은 컴파일 목록에만 남거나 최종 링크에서 함수가 빠졌다. 이 9개 중 ESP32의 `ui/link44.inc`는 현행 PC 검사 준비에 필요하다. 나머지 8개는 이전 시험과 함께 분리할 후보다. STM32에서 두 파일, ESP32에서 한 파일을 분리해 전체가 119개로 늘었다. 6~8절에 듀티 시험, 브라우저 화면, UART 응답 오류 시험을 분리한 근거가 있다.
 
 ## 1. PI 우회전 한 번을 따라가는 순서
 
@@ -14,10 +14,10 @@
 |---|---|---|
 | 1 | 누가 명령하는가 | ESP32의 [두 접속 주소](esp32_wifi_link/main/wifi_link_main.c#L965-L976)는 브라우저와 ROS 2를 구분한다. [브라우저 선택](esp32_wifi_link/main/ui/track183.inc#L362-L367)에서 PI는 DV1, PWM과 P는 TX1으로 간다. |
 | 2 | 다른 연결에서 현재 명령을 덮을 수 있는가 | [제어권과 준비 조건](esp32_wifi_link/main/bench/bench_owner.inc#L96-L157), [입력 수락](esp32_wifi_link/main/bench/drive_input.inc#L34-L64), [시작 전송](esp32_wifi_link/main/bench/drive_begin_tx.inc#L62), [교환](esp32_wifi_link/main/bench/drive_exchange.inc#L62)을 본다. |
-| 3 | STM32가 어느 경로로 받는가 | [주 루프](stm32_uart_mvp/Core/Src/main.c#L1568-L1592)에서 엔코더·선제 차단·K1·UART 순서를 보고 [handle_line](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1520-L1549) → [dv_line](stm32_uart_mvp/Core/Src/drive_runtime.inc#L336) → [dv_set](stm32_uart_mvp/Core/Src/drive_runtime.inc#L244)을 따라간다. |
+| 3 | STM32가 어느 경로로 받는가 | [주 루프](stm32_uart_mvp/Core/Src/main.c#L1568-L1592)에서 엔코더·선제 차단·K1·UART 순서를 보고 [handle_line](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1282-L1311) → [dv_line](stm32_uart_mvp/Core/Src/drive_runtime.inc#L336) → [dv_set](stm32_uart_mvp/Core/Src/drive_runtime.inc#L244)을 따라간다. |
 | 4 | 속도를 어느 시점에 PWM으로 바꾸는가 | [air48_guard](stm32_uart_mvp/Core/Src/air48.inc#L159-L224)에서 [g179_observe](stm32_uart_mvp/Core/Src/ground179.inc#L109-L187)를 거쳐 [trk_update](stm32_uart_mvp/Core/Src/track183.inc#L95-L136)가 계산 시점을 정한다. DV1은 [dv_compute_pi](stm32_uart_mvp/Core/Src/drive_runtime.inc#L216-L240)에서 좌우 목표 한 쌍을 읽고 [trk_speed_pair → trk_regulate](stm32_uart_mvp/Core/Src/track183.inc#L56-L150)로 계산한다. 계산 도중 새 UART 바이트가 들어오면 적분을 되돌리고 적용을 미룬다. |
 | 5 | 실제 출력과 정지는 어디서 결정하는가 | [air48_start](stm32_uart_mvp/Core/Src/air48.inc#L374-L472)가 기한과 출력 조건을 확인한다. [trk_write](stm32_uart_mvp/Core/Src/track183.inc#L19-L25)가 모터 출력을 요청한다. [air48_trip](stm32_uart_mvp/Core/Src/air48.inc#L40-L70)이 양쪽 출력을 먼저 끄고 [dv_off와 dv_observe_stop](stm32_uart_mvp/Core/Src/drive_runtime.inc#L83-L134)이 종료 사유와 정지 표본을 처리한다. |
-| 6 | PC에서 왜 정지 확인과 반납을 구분하는가 | STM32의 [회신 선택](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L587-L615)과 ESP32의 [회신 처리](esp32_wifi_link/main/bench/drive_exchange.inc#L3-L62)를 읽는다. [회신 해석](shared/drive_feedback_rx.h), [보낸 요청과 대조](shared/drive_feedback_match.h), [순서와 이력 관리](shared/drive_feedback_history.h)가 각각 맡는 일을 구분한다. 제어 연결을 닫은 [9차 기록](../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_09/README.md)은 USB·무선 관측으로 정지를 확인했다. |
+| 6 | PC에서 왜 정지 확인과 반납을 구분하는가 | STM32의 [회신 선택](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L544-L572)과 ESP32의 [회신 처리](esp32_wifi_link/main/bench/drive_exchange.inc#L3-L62)를 읽는다. [회신 해석](shared/drive_feedback_rx.h), [보낸 요청과 대조](shared/drive_feedback_match.h), [순서와 이력 관리](shared/drive_feedback_history.h)가 각각 맡는 일을 구분한다. 제어 연결을 닫은 [9차 기록](../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_09/README.md)은 USB·무선 관측으로 정지를 확인했다. |
 
 ### 이름으로 판단하면 틀리기 쉬운 곳
 
@@ -46,10 +46,10 @@
 
 ## 3. 한 파일에 같이 들어간 코드와 정리 순서
 
-1. **STM32 이전 듀티 시험 분리 완료 · 583349ee**　[1184~1186행](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1184-L1186)에 조건과 포함문을 뒀다. [동시 사용 금지 검사](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L94-L114)와 [공통 DISARM 처리](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1326-L1350)는 유지했다. 이전 시험의 진입점과 변경 전후는 6절에서 확인할 수 있다.
+1. **STM32 이전 듀티 시험 분리 완료 · 583349ee**　[1074~1076행](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1074-L1076)에 조건과 포함문을 뒀다. [동시 사용 금지 검사](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L91-L98)와 [공통 DISARM 처리](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1090-L1118)는 유지했다. 이전 시험의 진입점과 변경 전후는 6절에서 확인할 수 있다.
 2. **ESP32 이전 시험 화면 분리 완료 · a8f0925e**　[선택기](esp32_wifi_link/main/ui/duty_page.inc#L1-L8)에서 현재 [TRK183](esp32_wifi_link/main/ui/track183.inc), [공중·지면 시험](esp32_wifi_link/main/ui/air48.inc), [기본 TMR 176](esp32_wifi_link/main/ui/duty176.inc)을 구분한다. 선택 조건과 호출 순서는 7절에서 확인할 수 있다.
-3. **남은 후보는 STM32의 통신 오류 주입 코드다.** [파일 앞부분](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L35-L72)의 시험 플래그 14개는 모두 0이다. [오류 응답을 만드는 부분](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1188-L1325)과 [PC의 비정상 응답 시험](tests/uart_late_ack_candidate.py)이 연결돼 있다. 정상 PING·DISARM 회신과 시험 전용 응답을 일괄 제거하면 안 된다.
-4. **기존 주행 명령과 공통 제어권 코드는 보류한다.** STM32의 [일반 프레임 입구](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1578-L1606)는 PING·DISARM만 허용한다. 앞에서 분기하는 DV1·TX1과 E41은 별도로 처리한다. ELF에는 여전히 `drive_command_map`과 `distance_move_*`가 있고 거리 상태는 [주기 검사](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1808-L1812)와 [종료](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1326-L1341)에서도 참조한다. ESP32에서도 `begin_bench_trial`은 ELF에 있으나 현행 [메시지 검사](esp32_wifi_link/main/bench/bench_ws_parser.inc#L86-L110)는 PV_SELECT를 거절한다. [이전 선택 함수](esp32_wifi_link/main/bench/bench_owner.inc#L196-L201)도 차단돼 있다. 기존 함수의 존재만으로 외부에서 기동할 수 있다고 판단할 수 없다.
+3. **STM32 응답 오류 시험 분리 완료 · eab2dd71**　[시험 설정](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L35-L54)은 통신 13개와 모터 출력 1개다. [통신 시험 본문](stm32_uart_mvp/Core/Src/uart_fault_test.inc)은 [조건부 포함문](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L813-L815)을 통해서만 들어간다. 8절에서 응답이 달라져도 정지가 먼저 실행되는 이유를 확인할 수 있다.
+4. **기존 주행 명령과 공통 제어권 코드는 보류한다.** STM32의 [일반 프레임 입구](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1340-L1368)는 PING·DISARM만 허용한다. 앞에서 분기하는 DV1·TX1과 E41은 별도로 처리한다. ELF에는 여전히 `drive_command_map`과 `distance_move_*`가 있고 거리 상태는 [주기 검사](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1556-L1560)와 [종료](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1090-L1104)에서도 참조한다. ESP32에서도 `begin_bench_trial`은 ELF에 있으나 현행 [메시지 검사](esp32_wifi_link/main/bench/bench_ws_parser.inc#L86-L110)는 PV_SELECT를 거절한다. [이전 선택 함수](esp32_wifi_link/main/bench/bench_owner.inc#L196-L201)도 차단돼 있다. 기존 함수의 존재만으로 외부에서 기동할 수 있다고 판단할 수 없다.
 
 **복습 중 주의할 주석**　로컬 `motor_output.c` 첫 부분의 ‘최대 20%’ 메모는 [TRK183의 출력 상한 정의](shared/motor_limits.h#L4-L9)와 다르다. TRK183은 900‰, 나머지는 200‰다. 지난 우회전의 18%는 개별 계획 상한이다. 로컬 [encoder_speed.c](stm32_uart_mvp/Core/Src/encoder_speed.c#L46)의 32비트 카운터 최댓값 메모에도 숫자가 빠져 있다. 부호 없는 32비트 최댓값은 4,294,967,295다. 두 메모는 작업 중인 원본에 그대로 뒀다.
 
@@ -99,11 +99,11 @@ python3 -m pytest -q -p no:cacheprovider --maxfail=1 \
 
 **역할**　이전 시험의 `preview_intercept()`가 명령 순서와 사용 가능 여부를 판단하고 `preview_poll()`이 시험 상태와 유효 시간을 확인한다. 공중 시험과 예전 지면 시험이 함께 들어 있다.
 
-**연결**　[handle_line()](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1549-L1552)이 파싱한 명령을 [preview_intercept()](stm32_uart_mvp/Core/Src/duty_bench.inc#L753-L802)에 전달한다. [uart_mvp_process()](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1893-L1910)가 수신 처리 뒤 [preview_poll()](stm32_uart_mvp/Core/Src/duty_bench.inc#L804-L815)을 호출한다. 두 호출 모두 이전 시험을 켠 경우에만 남는다.
+**연결**　[handle_line()](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1311-L1314)이 파싱한 명령을 [preview_intercept()](stm32_uart_mvp/Core/Src/duty_bench.inc#L753-L802)에 전달한다. [uart_mvp_process()](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1641-L1658)가 수신 처리 뒤 [preview_poll()](stm32_uart_mvp/Core/Src/duty_bench.inc#L804-L815)을 호출한다. 두 호출 모두 이전 시험을 켠 경우에만 남는다.
 
 **변경**　이전 시험은 UART 파일 안의 상태와 정적 함수를 함께 쓴다. 같은 폴더의 `.inc`를 원래 자리에서 읽으면 선언 순서와 접근 범위가 유지된다. 독립적인 `.c`로 나눌 때 필요한 상태 전달 함수나 빌드 대상 추가가 없다. 대신 이 파일은 혼자 컴파일할 수 없다.
 
-**교체 범위**　[기존 1184~2086행](https://github.com/pr0ved99/TIL/blob/62ba191fc2d66b2f3a132dd2bcc88a971990f78c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1184-L2086)을 아래 [세 줄](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1184-L1186)로 바꿨다. 첫 줄과 마지막 줄은 그대로다. 앞뒤 함수와 설정은 유지했다.
+**교체 범위**　[기존 1184~2086행](https://github.com/pr0ved99/TIL/blob/62ba191fc2d66b2f3a132dd2bcc88a971990f78c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1184-L2086)을 아래 [세 줄](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1074-L1076)로 바꿨다. 첫 줄과 마지막 줄은 그대로다. 앞뒤 함수와 설정은 유지했다.
 
 ```c
 #if TMR_DUTY_BENCH_ENABLED
@@ -111,7 +111,7 @@ python3 -m pytest -q -p no:cacheprovider --maxfail=1 \
 #endif
 ```
 
-**실행 흐름**　TRK183에서는 [main.h의 듀티 시험 옵션](stm32_uart_mvp/Core/Inc/main.h#L89-L94)이 0이므로 전처리기가 위 포함문을 건너뛴다. [DV1 분기](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1520-L1549)에서 PI 요청을 먼저 처리한다. 이전 시험 옵션을 켠 사본에서는 [선택](stm32_uart_mvp/Core/Src/duty_bench.inc#L654-L681) → ARM → 속도 0 명령 → 시작 대기 순서다. ARM을 기다리는 중 300 ms가 되거나 비상정지 입력이 들어오면 [허가 검사](stm32_uart_mvp/Core/Src/duty_bench.inc#L111-L131)가 실패한다. 이때 다음 주기 검사에서 [preview_close()](stm32_uart_mvp/Core/Src/duty_bench.inc#L96-L109)가 출력을 끈다. DISARM은 시험 상태를 닫은 뒤 공통 처리기로 이어진다.
+**실행 흐름**　TRK183에서는 [main.h의 듀티 시험 옵션](stm32_uart_mvp/Core/Inc/main.h#L89-L94)이 0이므로 전처리기가 위 포함문을 건너뛴다. [DV1 분기](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1282-L1311)에서 PI 요청을 먼저 처리한다. 이전 시험 옵션을 켠 사본에서는 [선택](stm32_uart_mvp/Core/Src/duty_bench.inc#L654-L681) → ARM → 속도 0 명령 → 시작 대기 순서다. ARM을 기다리는 중 300 ms가 되거나 비상정지 입력이 들어오면 [허가 검사](stm32_uart_mvp/Core/Src/duty_bench.inc#L111-L131)가 실패한다. 이때 다음 주기 검사에서 [preview_close()](stm32_uart_mvp/Core/Src/duty_bench.inc#L96-L109)가 출력을 끈다. DISARM은 시험 상태를 닫은 뒤 공통 처리기로 이어진다.
 
 ### PC에서 비교한 결과
 
@@ -192,4 +192,51 @@ python3 -B -m pytest -q -p no:cacheprovider 03_Firmware/tests/track_183/test_pag
   cd 03_Firmware/tests &&
   python3 -B -m pytest -q -p no:cacheprovider track_183 history_c47/test_c47.py air_drive_c48/test_c48.py k1_voltage_c25/test_c25.py air_link_c44/test_c44.py ../../04_PC_Serial_Control/tests/test_link_history_c47.py
 )
+```
+
+## 8. STM32 UART 응답 오류 시험 분리 · eab2dd71
+
+**먼저 볼 곳은 [handle_disarm()](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1090-L1118)이다.** STM32는 거리 이동을 취소하고 양쪽 출력을 끈다. 이어서 목표 속도를 0으로 만들고 비상정지 잠금 여부에 따라 상태를 갱신한다. 이 순서를 끝낸 뒤 응답을 보낸다. 지연 시험을 켜도 500 ms 늦어지는 것은 응답뿐이다. 응답 자체가 차체의 물리적 정지까지 증명하지는 않는다.
+
+### 평소 코드에서 빠지는 부분
+
+[설정 14개](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L35-L54)는 모두 `0U`다. 이전 PC 검사에서는 임시 사본의 이 설정들을 바꿔 시험하므로 이름과 위치를 같은 소스에 유지했다. 이 중 통신 시험 13개만 [새 파일](stm32_uart_mvp/Core/Src/uart_fault_test.inc#L1-L279)로 묶었다. 모터 출력 시험은 [특정 CMD에서 양쪽에 100‰를 적용하는 코드](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1022-L1044)다. 고정 PWM을 적용하는 별도 기능이므로 이번 분리 범위에서 제외했다.
+
+| 시험 대상 | 개수 | 시험에서 바꾸는 값 | 소스 |
+|---|---:|---|---|
+| DISARM 응답 형식 | 9 | 이전 순번, ARM으로 잘못 회신, 순번 중복, 끝 쉼표, 32비트 범위 초과, 잘린 이름, 중간 CR, 제어 문자, 과도한 길이 | [try_disarm_test_ack](stm32_uart_mvp/Core/Src/uart_fault_test.inc#L164-L279) |
+| DISARM 응답 시각 | 1 | 정지 조건을 만족한 첫 회신만 500 ms 지연하고 처리 시각을 유지 | [조건 검사와 전송](stm32_uart_mvp/Core/Src/uart_fault_test.inc#L104-L143) |
+| PING 응답 | 2 | 첫 PONG의 순번을 하나 줄이거나 PONG을 모두 생략 | [try_test_pong](stm32_uart_mvp/Core/Src/uart_fault_test.inc#L145-L162) |
+| CMD 응답 | 1 | 조건을 연속으로 만족한 열 번째 속도 0 명령의 ACK를 기동당 한 번 생략 | [drop_cmd_ack_once](stm32_uart_mvp/Core/Src/uart_fault_test.inc#L52-L76) |
+
+**기존 코드**　직전 로컬 커밋 `1ea36eeb`의 UART 파일에는 상태 변수 159~168행과 226~241행, CMD 응답 누락 856~880행, 지연 1144~1181행, PONG 처리 1192~1204행, 비정상 DISARM 응답 1211~1324행, 초기화 1654~1670행이 흩어져 있었다. 설정이 모두 꺼져도 일회성 상태 10개와 초기화, 항상 거짓을 반환하는 시험 함수와 호출이 전처리 결과에 남았다.
+
+**역할**　`uart_mvp_protocol.c`는 명령 검증과 정지, 정상 응답을 맡고 `uart_fault_test.inc`는 시험에 필요한 상태와 응답 변경만 맡는다.
+
+**연결**　[설정 조합](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L56-L98)을 먼저 검사한다. 주행 프로필과 시험 설정이 동시에 켜지면 전처리가 실패한다. 시험용 빌드에서는 [초기화](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1416-L1418) 이후 [CMD](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1067-L1071), [PING·DISARM·ARM](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1078-L1124), [지연 응답 처리](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1660-L1662)에서 필요한 함수만 호출한다.
+
+**변경**　통신 시험이 하나라도 선택된 경우에만 본문을 포함한다. 이 방식은 정적 변수의 접근 범위를 유지하며 빌드 대상에 새 C 파일을 추가할 필요가 없다.
+
+**교체 범위**　기존 856~880행 자리에 둔 [현재 813~815행](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L813-L815) 전체다. 바로 앞의 명령 만료 처리와 뒤의 거리 표본 처리는 유지했다. 다른 호출 지점도 이미 반영했다.
+
+```c
+#if UART_MVP_REPLY_FAULTS
+#include "uart_fault_test.inc"
+#endif
+```
+
+### 확인 범위
+
+- [PC 모의 UART](tests/uart_fault/test_uart_fault_modes.py)에서 같은 입력을 정상 설정과 14개 설정별로 분리 전후에 재생했다. 15개 기록 모두 UART 바이트, 명령 순번, 상태, 좌우 PWM이 일치했다. 과도한 길이 시험은 기존대로 ACK 앞부분을 대기열에 넣고 X 256개와 줄바꿈은 동기 전송한다. PC에서는 꼬리가 먼저 관측됐다. 실물에서 단일 장문 프레임으로 수신되는지는 확인하지 않았다.
+- TRK183, AIR48, GND179~181, AIR182, SENSOR, 이전 듀티 진단 끔·켬의 9가지 설정에서 PC 문법 검사를 통과했다. 기존 전처리 결과에서 위 상태 10개와 초기화, 빈 시험 함수와 호출을 제외하면 각 설정의 나머지 코드가 같았다. TRK183과 시험 14개를 하나씩 함께 켠 조합은 모두 거절했다.
+- 주행·듀티·단일 출력 검사 411건, 신규 UART 15건과 정지 순서 1건이 통과했다. 별도 [기존 계약 검사](tests/test_firmware_contract.py)는 21건 통과·6건 실패에서 22건 통과·6건 실패가 됐다. 추가된 정지 순서 검사를 포함한 결과다. 실패 항목은 분리 전후 동일하며 ESP 브리지 시험 설정, 엔코더 API, 주 루프와 ARM 처리 순서에 대한 옛 코드 가정, 출력 상한 정의 위치와 송신 버퍼 크기다.
+- `1e1d3c56`에서 [지연](tests/test_uart_late_ack.py)과 [누락](tests/test_uart_cmd_ack_drop.py) 검사에 필요한 거리 이동 모듈, 헤더와 모의 송신 완료 처리를 보완했다. 두 검사 모두 분리 전부터 `distance_move.h`가 누락돼 있었다. 기존 판정 조건 그대로 11개와 8개 묶음이 통과했다. 잘못된 설정값과 각각 13가지 충돌도 거절했다.
+- PC 검사는 실제 UART 지연이나 기계적 정지 거리를 측정하지 않는다. 보드 빌드, 설치, 실물 구동은 진행하지 않았다.
+
+프로젝트 폴더에서 정상 응답과 오류 응답을 비교하는 명령이다.
+
+```bash
+python3 -B -m pytest -q -p no:cacheprovider 03_Firmware/tests/uart_fault 03_Firmware/tests/test_firmware_contract.py::FirmwareContractTest::test_uart_fault_replies_follow_shutdown
+python3 -B 03_Firmware/tests/test_uart_late_ack.py --saved
+python3 -B 03_Firmware/tests/test_uart_cmd_ack_drop.py --saved
 ```

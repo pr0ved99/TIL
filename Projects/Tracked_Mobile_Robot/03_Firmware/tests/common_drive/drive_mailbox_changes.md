@@ -962,7 +962,7 @@ static void link44_poll(uint32_t now);
 - **역할**　송신기가 사용할 DV1 함수의 형식을 선언한다.
 - **연결**　uart_tx_poll보다 뒤에서 포함되는 drive_runtime.inc의 두 함수를 연결한다.
 - **변경**　TRK183을 켠 구성에서만 DV1 회신을 확인하고 가져올 수 있게 한다.
-- **교체 범위**　[uart_mvp_protocol.c 기존 367~367행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L367)을 아래 전체로 바꾼다. 앞뒤 코드는 유지한다. 교체 후 367~371행이다.
+- **교체 범위**　[uart_mvp_protocol.c 기존 367~367행](https://github.com/pr0ved99/TIL/blob/cf2df20fb2f461f0909a94407f0238c49d0a88ed/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L367)을 아래 전체로 바꾼다. 앞뒤 코드는 유지한다. 교체 후 367~371행이다.
 
 ~~~c
 static void link44_poll(uint32_t now);
@@ -986,7 +986,7 @@ static uint16_t dv_take_feedback(char *out, size_t size);
 - **역할**　전송이 끝난 UART에 다음 프레임 한 건을 건넨다.
 - **연결**　일반 응답 다음, 기존 회신과 TEL 앞에서 dv_take_feedback을 호출한다.
 - **변경**　UART가 비고 수신 중인 줄이 없을 때만 DV1 회신을 만든다. 이미 전송 중인 바이트는 바꾸지 않는다.
-- **교체 범위**　[uart_mvp_protocol.c 기존 585~586행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L589)을 아래 전체로 바꾼다. 앞뒤 코드는 유지한다. 교체 후 589~597행이다.
+- **교체 범위**　[uart_mvp_protocol.c 기존 585~586행](https://github.com/pr0ved99/TIL/blob/cf2df20fb2f461f0909a94407f0238c49d0a88ed/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L589)을 아래 전체로 바꾼다. 앞뒤 코드는 유지한다. 교체 후 589~597행이다.
 
 ~~~c
 #if TMR_K1_RUNTIME_ENABLED && TMR_SENSOR_LINK_BENCH_ENABLED

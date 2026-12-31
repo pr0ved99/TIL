@@ -145,7 +145,7 @@ static uint16_t track183_take_monitor(void)
 }
 ```
 
-### 3. 진단 송신부 포함 · [uart_mvp_protocol.c 반영 후 417~426행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L417-L426)
+### 3. 진단 송신부 포함 · [uart_mvp_protocol.c 반영 후 417~426행](https://github.com/pr0ved99/TIL/blob/29e58318be2fe76eed39893e1f1888d2aa4735a3/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L417-L426)
 
 기존 코드
 
@@ -264,7 +264,7 @@ int uart_mvp_format_k1(char *out, unsigned size, const k1_voltage_report_t *samp
 }
 ```
 
-### 7. uart_tx_poll · [uart_mvp_protocol.c 반영 후 587~596행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L587-L596)
+### 7. uart_tx_poll · [uart_mvp_protocol.c 반영 후 587~596행](https://github.com/pr0ved99/TIL/blob/29e58318be2fe76eed39893e1f1888d2aa4735a3/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L587-L596)
 
 기존 코드
 

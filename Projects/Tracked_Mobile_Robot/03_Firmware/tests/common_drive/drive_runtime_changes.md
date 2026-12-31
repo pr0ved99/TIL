@@ -1184,9 +1184,9 @@ static void stm_uart_handle_line(const char *line)
 
 함수와 상태　`pair41_offer` · `handle_line` · `uart_mvp_init` · `process_rx`
 
-### [uart_mvp_protocol.c 393~404행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L393-L404)
+### [uart_mvp_protocol.c 393~404행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L393-L404)
 
-기존 코드　`ee41d8e2`의 [uart_mvp_protocol.c 393~398행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L393-L398) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [uart_mvp_protocol.c 393~398행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L393-L398) · 링크는 현재 작업 파일을 연다.
 
 ~~~c
     if (m->esp && now - pair41.confirmed_ms >= SENSOR41_EXPIRY) pair41_clear();
@@ -1200,7 +1200,7 @@ static void stm_uart_handle_line(const char *line)
 - **역할**　STM32의 UART 수신과 센서 회차 알림을 맡는다.
 - **연결**　센서 송신에서 지원을 표시하고 입력 한 줄을 DV1 또는 기존 처리기로 보낸다.
 - **변경**　S41 전송에 성공했고 확장 공간이 있는지 확인한다. 부팅한 보드가 새 형식을 지원하는지 구별하고 서로 다른 명령을 한 세션에 섞지 않는다.
-- **교체 범위**　기준본 393~398행을 [uart_mvp_protocol.c 393~404행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L393-L404)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 393~398행을 [uart_mvp_protocol.c 393~404행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L393-L404)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
     if (m->esp && now - pair41.confirmed_ms >= SENSOR41_EXPIRY) pair41_clear();

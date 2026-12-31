@@ -869,7 +869,7 @@ BEGIN을 한 번 보내고 이력을 기록한다. 기존 UART 태스크가 hist
 
 STM32의 UART 수신과 센서 회차 알림을 맡는다. 센서 송신에서 지원을 표시하고 입력 한 줄을 DV1 또는 기존 처리기로 보낸다.
 
-### [uart_mvp_protocol.c 393~404행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L393-L404)
+### [uart_mvp_protocol.c 393~404행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L393-L404)
 
 - **396행**　`#if TMR_TRACK183_ENABLED`\
   이 보드의 TRK183 기능을 선택했을 때만 포함한다.

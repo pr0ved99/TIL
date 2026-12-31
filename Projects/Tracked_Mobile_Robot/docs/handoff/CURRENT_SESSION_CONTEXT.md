@@ -1,8 +1,14 @@
 # Current Session Context
 
+## 1/1 · STM32 UART 응답 오류 시험 분리
+
+[1월 1일 기록](../progress/2027-01-01_progress.md) · [변경 근거와 검증](../../03_Firmware/TRK183_Cleanup_Audit_ko.md) 8절　`eab2dd71`에서 UART 오류 시험 13개를 분리했다. 모터 출력 시험은 기존 위치에 남았다. 모두 꺼져 있고 TRK183과 동시에 켜면 전처리가 거절한다. `1e1d3c56`에서 지연·누락 PC 검사도 복구했다. 보드 설치판은 그대로다.
+
+다음 복습은 [UART 진입점](../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1282-L1314)에서 DV1 분기를 찾아 PI 목표와 출력을 따라간다. [정지 처리](../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1090-L1118)는 응답보다 먼저 출력을 끈다.
+
 ## 12/31 저녁 · STM32 이전 듀티 시험과 ESP32 시험 화면 분리 완료
 
-[현행 PI 흐름과 변경 근거](../../03_Firmware/TRK183_Cleanup_Audit_ko.md) · [파일별 확인표](../../03_Firmware/TRK183_File_Inventory_ko.md)　`583349ee`에서 [기존 본문 901줄](../../03_Firmware/stm32_uart_mvp/Core/Src/duty_bench.inc)을 분리했다. [UART 진입점](../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1520-L1552) → `drive_runtime.inc` → `track183.inc` 순서로 복습할 수 있다. 현행 PC 검사도 이전 화면을 참조하므로 시험 폴더를 일괄 이동하지 않는다.
+[현행 PI 흐름과 변경 근거](../../03_Firmware/TRK183_Cleanup_Audit_ko.md) · [파일별 확인표](../../03_Firmware/TRK183_File_Inventory_ko.md)　`583349ee`에서 [기존 본문 901줄](../../03_Firmware/stm32_uart_mvp/Core/Src/duty_bench.inc)을 분리했다. [UART 진입점](../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1282-L1314) → `drive_runtime.inc` → `track183.inc` 순서로 복습할 수 있다. 현행 PC 검사도 이전 화면을 참조하므로 시험 폴더를 일괄 이동하지 않는다.
 
 `a8f0925e`에서 [ESP32 화면 선택](../../03_Firmware/esp32_wifi_link/main/ui/duty_page.inc#L1-L8)과 [TMR 176 본문](../../03_Firmware/esp32_wifi_link/main/ui/duty176.inc)을 분리했다. 8개 설정의 HTML이 각각 분리 전과 같고 PC 검사 575건을 통과했다. `82cc98bf`부터 C-47 안내는 당시 버전과 대조한다. 보드 설치판은 그대로다.
 

@@ -38,7 +38,7 @@
 | 3 | `uart_tx_poll → dv_finish_feedback` | HAL 호출 직전 시각과 반환 결과를 받아 성공한 `A`만 `dv.ack`과 `dv.ack_tx_ms`로 확정한다. |
 | 4 | `dv_set` | 현재 목표가 살아 있는지 먼저 검사한다. 새 SET이 인용한 회신 번호와 세션을 검증하고 경과 상한에서 `hold`를 뺀 만큼만 차감한다. |
 
-적용·정지 상태를 알리는 `E`는 기준을 바꾸지 않는다. 송신 요청이 거절되면 [기존 UART 오류 처리](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L487-L501)가 출력을 끈다. HAL이 시작을 승인한 뒤 전송이 끝나지 않는 경우에도 기존 `s_tx_started_ms` 기반 감시는 유지한다. [PI 적용과 회신 대기 분리](drive_mailbox.md), 20 ms PWM 적용 기한, 300 ms 통신 감시와 비상정지 처리는 그대로다.
+적용·정지 상태를 알리는 `E`는 기준을 바꾸지 않는다. 송신 요청이 거절되면 [기존 UART 오류 처리](https://github.com/pr0ved99/TIL/blob/744dc8700e77bf0f337a167a4ccb3425e01b626a/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L487-L501)가 출력을 끈다. HAL이 시작을 승인한 뒤 전송이 끝나지 않는 경우에도 기존 `s_tx_started_ms` 기반 감시는 유지한다. [PI 적용과 회신 대기 분리](drive_mailbox.md), 20 ms PWM 적용 기한, 300 ms 통신 감시와 비상정지 처리는 그대로다.
 
 ## 검증 결과와 통과 기준
 
@@ -334,7 +334,7 @@ static uint16_t dv_take_feedback(char *out, size_t size);
 - **역할**　송신 스케줄러가 아래에서 정의되는 DV1 회신 함수를 호출할 수 있게 한다.
 - **연결**　`TMR_TRACK183_ENABLED`일 때만 `uart_tx_poll`과 `drive_runtime.inc`의 세 함수를 연결한다.
 - **변경**　한 번에 회신을 꺼내던 함수의 선언을 준비와 결과 처리 두 선언으로 바꾼다. 대기 여부 검사와 조건부 컴파일 범위는 유지한다.
-- **교체 범위**　[`uart_mvp_protocol.c` 기존 368~371행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L368-L372) 전체를 교체한다. 앞의 `link44_poll` 선언과 뒤의 `TMR_DRIVE_LINK_ENABLED` 블록 부분은 유지한다. 현재 368~372행이다.
+- **교체 범위**　[`uart_mvp_protocol.c` 기존 368~371행](https://github.com/pr0ved99/TIL/blob/744dc8700e77bf0f337a167a4ccb3425e01b626a/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L368-L372) 전체를 교체한다. 앞의 `link44_poll` 선언과 뒤의 `TMR_DRIVE_LINK_ENABLED` 블록 부분은 유지한다. 현재 368~372행이다.
 
 ~~~c
 #if TMR_TRACK183_ENABLED
@@ -448,7 +448,7 @@ static void uart_tx_poll(void){
 - **역할**　진행 중인 송신을 감시하고 다음 프레임을 골라 인터럽트 방식 송신을 요청한다.
 - **연결**　`uart_mvp_process`에서 호출한다. DV1 프레임은 `dv_prepare_feedback`으로 만들고 `HAL_UART_Transmit_IT` 반환값에 따라 `dv_finish_feedback`으로 건넨다. 송신 완료 인터럽트는 기존대로 완료 표시만 갱신한다.
 - **변경**　`dv_selected`로 이번 프레임의 종류를 구분한다. 기존 송신 감시용 `s_tx_started_ms`를 저장한 뒤 DV1일 때만 HAL 호출 직전에 시각을 다시 읽는다. 실패하면 먼저 `uart_tx_force_safe`를 실행한다. 다른 프레임의 우선순위와 감시 기준은 그대로다.
-- **교체 범위**　[`uart_mvp_protocol.c` 기존 559~650행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L560-L662) 전체를 교체한다. 앞의 `uart_tx_select_gyro`와 뒤의 `uart_sendf` 부분은 유지한다. 현재 560~662행이다.
+- **교체 범위**　[`uart_mvp_protocol.c` 기존 559~650행](https://github.com/pr0ved99/TIL/blob/744dc8700e77bf0f337a167a4ccb3425e01b626a/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L560-L662) 전체를 교체한다. 앞의 `uart_tx_select_gyro`와 뒤의 `uart_sendf` 부분은 유지한다. 현재 560~662행이다.
 
 ~~~c
 static void uart_tx_poll(void){

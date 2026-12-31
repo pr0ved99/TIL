@@ -1,5 +1,7 @@
 # 진행 기록
 
+[1월 1일 STM32 UART 응답 오류 시험 분리](2027-01-01_progress.md)　통신 시험 13개를 분리하고 PC에서 분리 전후의 응답과 PWM을 비교했다. [시험 목록과 정지 처리 순서](../../03_Firmware/TRK183_Cleanup_Audit_ko.md) 8절
+
 [12월 31일 ROOM-02 재생](../../assets/logs/sensor_design/2026-12-31_drive_room/README.md) · [구간별 비교 화면](../../assets/logs/sensor_design/2026-12-31_drive_room/compare.html)　별도 기록 3건을 평가했다. [첫 목표 경로 대조](../../assets/logs/sensor_design/2026-12-31_drive_route/README.md)와 [지도](../../assets/logs/sensor_design/2026-12-31_drive_route/compare.html)에 실물 기록의 방향 차이를, [진행 기록](2026-12-31_progress.md)에 목표 선정 근거를 남겼다.
 
 [60 cm 목표 주행](../../assets/logs/sensor_design/2026-12-31_drive_goal60/README.md) · [회차별 비교](../../assets/logs/sensor_design/2026-12-31_drive_goal60/compare.html)　Gazebo에서 새 경로로 세 번 모두 도착했다. 차체 중심이 반경 50 mm 안에 멈춘 경우는 두 번이었다.

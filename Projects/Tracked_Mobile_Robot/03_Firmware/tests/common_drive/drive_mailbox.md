@@ -27,7 +27,7 @@
 | --- | --- | --- |
 | 접수 | 검증을 통과한 SET의 세션·목표 순번·좌우 CPS·남은 유효시간을 한 번에 갱신한다. `accepted_seq`가 올라간다. | [dv_set](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L244) |
 | 적용 | 완전한 속도 구간에서 기한을 시작한다. 수신이 끝나면 가장 최근 목표 한 쌍으로 PI를 계산한다. 부호를 포함한 모터 출력과 TIM4 비교값을 확인한 뒤 `applied_seq`를 갱신한다. 같은 PWM이면 다시 쓰지 않는다. | [trk_update](../../stm32_uart_mvp/Core/Src/track183.inc#L95) · [dv_compute_pi](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L216) · [air48_start](../../stm32_uart_mvp/Core/Src/air48.inc#L374) · [dv_applied](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L325) |
-| 회신 | UART가 비고 수신 중인 줄이 없을 때 요청 번호와 CRC, 최신 상태를 한 프레임으로 만들어 송신한다. 전송 중인 버퍼는 다음 상태가 바뀌어도 유지된다. | [uart_tx_poll](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L560) · [dv_prepare_feedback · dv_finish_feedback](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L35-L57) |
+| 회신 | UART가 비고 수신 중인 줄이 없을 때 요청 번호와 CRC, 최신 상태를 한 프레임으로 만들어 송신한다. 전송 중인 버퍼는 다음 상태가 바뀌어도 유지된다. | [uart_tx_poll](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L517) · [dv_prepare_feedback · dv_finish_feedback](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L35-L57) |
 
 직접 회신 A가 아직 대기 중이면 다음 SET을 접수하지 않는다. 적용·차단이 먼저 일어나면 A에 최신 상태를 반영한다. A를 이미 꺼낸 뒤의 상태 변화는 통지 E로 보낸다. 유효한 END는 자체 요청을 기준으로 종료한다. 회신이 밀려도 목표 수명은 늘어나지 않는다. 적용 기록은 모터 모듈과 타이머의 일치를 뜻한다. 궤도의 실제 움직임은 엔코더와 관측으로 따로 확인한다.
 
@@ -36,7 +36,7 @@
 - **수신과 기한**　미완성 줄이나 미처리 바이트가 있으면 쓰기를 보류한다. 계산 도중 수신이 시작되면 양쪽 적분값을 복구한다. 재계산해도 최초 예약 시각은 유지한다. 20 ms에 이르면 차단한다. 쓰기 직후 수신이 겹치는 기존 오류 검사도 유지한다.
 - **최초 기동과 정지**　기동 전에는 회신 대기까지 확인한다. 방향 전환은 양쪽 출력을 내리고 정지와 방향 설정 단계를 거친다. 출력 차단 `OUTPUT_OFF`와 두 속도 구간으로 판정한 `STOPPED`는 분리한다. ESP32의 정지 표본 대조도 유지한다.
 - **보호**　목표 수명 최대 200 ms, 통신 기한 300 ms, 과속·전압·비상정지·센서와 출력 검사는 유지한다. [K1과 자이로 송신 우선순위](k1_priority.md), ESP32, 브라우저, ROS 2 입력, UART 형식과 PI 수식도 그대로다.
-- **실행 구조**　[기존 메인 루프](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1893)에서 목표·회신 상태를 한 곳에서 읽고 쓴다. 수신 인터럽트는 바이트를 큐에 넣는다. RTOS 작업이나 독립 타이머 제어 루프를 추가하지 않았다. 메인 루프 자체가 지연되거나 실제로 수신이 길어지면 여전히 차단될 수 있다.
+- **실행 구조**　[기존 메인 루프](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1641)에서 목표·회신 상태를 한 곳에서 읽고 쓴다. 수신 인터럽트는 바이트를 큐에 넣는다. RTOS 작업이나 독립 타이머 제어 루프를 추가하지 않았다. 메인 루프 자체가 지연되거나 실제로 수신이 길어지면 여전히 차단될 수 있다.
 
 ## PC 비교 결과
 

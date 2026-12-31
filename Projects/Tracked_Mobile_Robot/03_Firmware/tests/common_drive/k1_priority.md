@@ -36,7 +36,7 @@
 
 ## 소스 변경 내역
 
-기존 행 번호는 Git `21271cef` 기준이다. 링크는 현재 파일에 맞췄다. 각 코드 블록은 해당 범위 전체다.
+기존 행 번호는 Git `21271cef` 기준이다. UART 링크는 반영 당시 `a4fef447`의 파일에 맞췄다. 각 코드 블록은 해당 범위 전체다.
 
 ### 1. 세 표본이 공유하는 50 ms 상수
 
@@ -53,7 +53,7 @@
 - **역할**　`uart_tx_poll()`은 전송 중인 프레임의 완료를 확인하고 다음 한 프레임을 선택한다.
 - **연결**　TEL·자이로·K1의 만료 검사와 새 순서 판단 함수가 같은 기한을 읽는다.
 - **변경**　세 곳의 50을 `UART_TX_SAMPLE_MAX_MS`로 모았다. 순서 판단과 실제 폐기 기준이 달라지는 것을 방지한다.
-- **교체 범위**　기존 312~314행을 [현재 312~315행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L312-L315)으로 교체했다. 바로 아래 `s_tx_frame`부터는 유지한다.
+- **교체 범위**　기존 312~314행을 [반영 당시 312~315행](https://github.com/pr0ved99/TIL/blob/a4fef447eae8dc3eb23b917b7796ef32569af09b/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L312-L315)으로 교체했다. 바로 아래 `s_tx_frame`부터는 유지한다.
 
 ```c
 #define UART_TX_RESPONSE_SLOTS 4U
@@ -71,7 +71,7 @@
 - **역할**　자이로 슬롯을 이번 호출에서 선택할지 결정한다. 표본을 지우거나 모터 출력을 바꾸지 않는다.
 - **연결**　`uart_tx_poll()`이 TEL 처리 뒤에 호출한다. 참이면 자이로를 검사한다. 거짓이면 다음 K1 분기로 진행한다.
 - **변경**　주행 중에는 K1 시각과 자이로 시각을 같은 STM32 시계로 비교한다. 이미 만료한 자이로가 유효한 K1을 한 번 더 기다리게 하지 않는다. 더 오래된 자이로는 선로 점유 시간을 올림해 K1의 여유 시간과 비교한다.
-- **교체 범위**　기존 530행 `uart_tx_poll()` 바로 앞에 [현재 531~553행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L531-L553)을 추가했다. 앞의 `uart_tx_enqueue()`는 유지한다.
+- **교체 범위**　기존 530행 `uart_tx_poll()` 바로 앞에 [반영 당시 531~553행](https://github.com/pr0ved99/TIL/blob/a4fef447eae8dc3eb23b917b7796ef32569af09b/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L531-L553)을 추가했다. 앞의 `uart_tx_enqueue()`는 유지한다.
 
 ```c
 #if TMR_GYRO_STREAM_ENABLED
@@ -196,7 +196,7 @@ static void uart_tx_poll(void){
 - **역할**　전송 완료·오류·정지 조건을 확인하고, 한 번에 한 프레임만 UART 인터럽트 송신에 넘긴다.
 - **연결**　`uart_mvp_process()`가 호출한다. 송신 완료 인터럽트가 다음 호출에 완료 사실을 전달한다. `link44_poll()`의 감시와 응답 우선순위는 그대로다.
 - **변경**　자이로 길이만 보던 조건을 선택 함수로 바꿨다. 전송할 표본의 나이를 원래 시각에서 다시 확인한다. 나이가 정확히 50 ms이면 전송할 수 있고, 51 ms이면 폐기한다.
-- **교체 범위**　기존 530~614행 전체를 [현재 555~639행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L555-L639)으로 교체했다. 뒤의 `uart_sendf()`는 유지한다.
+- **교체 범위**　기존 530~614행 전체를 [반영 당시 555~639행](https://github.com/pr0ved99/TIL/blob/a4fef447eae8dc3eb23b917b7796ef32569af09b/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L555-L639)으로 교체했다. 뒤의 `uart_sendf()`는 유지한다.
 
 ```c
 static void uart_tx_poll(void){

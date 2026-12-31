@@ -1,6 +1,6 @@
 # DV1 · 시작 승인 직후 첫 상태 보고에 새 엔코더 표본 싣기
 
-2026-12-31 · [실물 1차와 원본](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_01/README.md) · [수정한 STM32 함수](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1893-L1932) · [이전판 비교](replay_arm_edge_before.py) · [수정판 검사](../track_183/test_drive_arm_edge.py)
+2026-12-31 · [실물 1차와 원본](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_01/README.md) · [수정한 STM32 함수](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1641-L1680) · [이전판 비교](replay_arm_edge_before.py) · [수정판 검사](../track_183/test_drive_arm_edge.py)
 
 **STM32 소스 반영과 PC 검사를 마쳤다.** 새로 승인된 주행의 첫 상태 보고가 엔코더를 읽는 시점과 겹칠 때만 보고를 잠깐 미룬다. 브라우저 PI와 ROS 2는 같은 DV1 경로를 쓴다. ESP32, 제어권 검사, PI 계산과 보호 기한은 그대로다. [STM32 Debug 빌드와 Run 후 통신](../../../assets/logs/sensor_design/2026-12-31_common_drive/arm_sample_idle/README.md)을 확인했다. [실물 2차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_02/README.md)에서 PC가 첫 속도 요청 전에 취소했다. [실물 3차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_03/README.md)에서 첫 ARMED 표식과 승인 순번, 첫 SET 접수 및 이후 적용을 확인했다. 1차와 똑같은 시점에 첫 표본을 보류했는지는 알 수 없다.
 
@@ -14,7 +14,7 @@
 | 25,932 ms | 주행 시작 요청인 BEGIN을 수락했다. | 보드 상태가 ARMED로 바뀌었다. 이 시각은 TEL의 시각에서 명령 나이 2 ms를 뺀 값이다. |
 | 25,934 ms | 100 ms마다 보내는 상태 보고 TEL의 차례가 왔다. | 이전 코드는 현재 ARMED 상태와 5 ms 전 엔코더 표본을 한 줄에 담았다. |
 
-[엔코더 카운트는 5 ms 간격으로 갱신](../../stm32_uart_mvp/Core/Src/main.c#L316-L341)하며 [해당 시점의 승인 번호를 보관한다](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1713-L1720). [dv_open](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L181-L199)은 승인 번호를 기준 순번 + 1로 설정한다. 이미 읽은 표본에는 과거의 상태가 남는다.
+[엔코더 카운트는 5 ms 간격으로 갱신](../../stm32_uart_mvp/Core/Src/main.c#L316-L341)하며 [해당 시점의 승인 번호를 보관한다](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1461-L1468). [dv_open](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L181-L199)은 승인 번호를 기준 순번 + 1로 설정한다. 이미 읽은 표본에는 과거의 상태가 남는다.
 
 ESP32는 [ARMED와 승인 번호의 일치](../../esp32_wifi_link/main/bench/bench_owner.inc#L95-L115)를 확인한다. PC 재현에서는 불일치가 발생하자 [drive_exchange_locked](../../esp32_wifi_link/main/bench/drive_exchange.inc#L85-L94)가 `link_inputs`로 제어권을 닫고 취소를 보냈다. 이어서 [drive_set_locked](../../esp32_wifi_link/main/bench/drive_input.inc#L34-L46)가 첫 속도 요청을 `owner`로 거절했다.
 
@@ -22,7 +22,7 @@ ESP32는 [ARMED와 승인 번호의 일치](../../esp32_wifi_link/main/bench/ben
 
 ## 함수별 변경 1곳
 
-### uart_mvp_process · [uart_mvp_protocol.c](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1915-L1930)
+### uart_mvp_process · [uart_mvp_protocol.c](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1663-L1678)
 
 **기존 코드**　`744dc870` 기준 2801~2810행. TRK183도 마지막 `#else`를 사용해서 주기만 되면 바로 보고했다.
 
@@ -43,11 +43,11 @@ ESP32는 [ARMED와 승인 번호의 일치](../../esp32_wifi_link/main/bench/ben
 
 **역할**　`uart_mvp_process()`는 수신 바이트와 명령을 처리하고, 주행 상태를 확인하며, 정기 보고와 송신 작업을 진행한다.
 
-**연결**　[메인 루프](../../stm32_uart_mvp/Core/Src/main.c#L1572-L1585)가 엔코더 갱신과 비상정지 확인 뒤 호출한다. [send_tel](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L725-L765)이 보고를 만들고 ESP32가 이를 읽는다.
+**연결**　[메인 루프](../../stm32_uart_mvp/Core/Src/main.c#L1572-L1585)가 엔코더 갱신과 비상정지 확인 뒤 호출한다. [send_tel](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L682-L722)이 보고를 만들고 ESP32가 이를 읽는다.
 
 **변경**　DV1이 활성화돼 있고 첫 승인 표본을 기다리는 동안만 `send_tel` 호출을 보류한다. 블로킹 대기나 함수 조기 종료 없이 마지막 `uart_tx_poll()`까지 실행한다.
 
-**교체 범위**　기존 2801~2810행 전체를 아래 [현재 소스 1915~1930행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1915-L1930)으로 교체했다. 위쪽 지연 회신 처리와 아래쪽 `uart_tx_poll();`은 유지한다. 소스에 이미 적용됐다.
+**교체 범위**　기존 2801~2810행 전체를 아래 [현재 소스 1663~1678행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1663-L1678)으로 교체했다. 위쪽 지연 회신 처리와 아래쪽 `uart_tx_poll();`은 유지한다. 소스에 이미 적용됐다.
 
 ~~~c
     if((HAL_GetTick() - s_last_tel_ms) >= TEL_PERIOD_MS){

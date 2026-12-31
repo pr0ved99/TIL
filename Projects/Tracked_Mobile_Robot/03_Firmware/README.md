@@ -1,6 +1,8 @@
 # 펌웨어 앱과 검사 안내
 
-**복습 시작 · [PI 우회전 한 번을 따라가는 순서](TRK183_Cleanup_Audit_ko.md)**　실제 PI는 STM32의 [trk_regulate](stm32_uart_mvp/Core/Src/track183.inc#L67-L93)에서 계산한다. [파일별 확인표](TRK183_File_Inventory_ko.md)에서 현재 코드와 이전 시험 전용 코드를 구분할 수 있다. 이전 듀티 시험은 [별도 파일](stm32_uart_mvp/Core/Src/duty_bench.inc)로 옮겼다. [UART 파일의 세 줄](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1184-L1186)에서 포함 조건을 볼 수 있다.
+**복습 시작 · [PI 우회전 한 번을 따라가는 순서](TRK183_Cleanup_Audit_ko.md)**　실제 PI는 STM32의 [trk_regulate](stm32_uart_mvp/Core/Src/track183.inc#L67-L93)에서 계산한다. [파일별 확인표](TRK183_File_Inventory_ko.md)에서 현재 코드와 이전 시험 전용 코드를 구분할 수 있다. 이전 듀티 시험은 [별도 파일](stm32_uart_mvp/Core/Src/duty_bench.inc)로 옮겼다. [UART 파일의 세 줄](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1074-L1076)에서 포함 조건을 볼 수 있다.
+
+**1/1 · UART 통신 읽기**　[정상 PING과 DISARM](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1078-L1118)을 먼저 본다. [오류 시험 13개](stm32_uart_mvp/Core/Src/uart_fault_test.inc)는 TRK183에서 제외된다. [분리 근거와 검증](TRK183_Cleanup_Audit_ko.md) 8절에 설정별 동작을 정리했다.
 
 **ESP32 화면 읽기**　[선택기 8줄](esp32_wifi_link/main/ui/duty_page.inc#L1-L8)에서 [현재 TRK183 화면](esp32_wifi_link/main/ui/track183.inc), [공중·지면 시험 화면](esp32_wifi_link/main/ui/air48.inc), [이전 TMR 176 화면](esp32_wifi_link/main/ui/duty176.inc)으로 나뉜다. 전처리 조건과 8개 설정의 비교 결과는 [복습 문서](TRK183_Cleanup_Audit_ko.md) 7절에 있다.
 

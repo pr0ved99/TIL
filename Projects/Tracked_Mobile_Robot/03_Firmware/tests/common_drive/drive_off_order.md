@@ -1,6 +1,6 @@
 # DV1 · 출력 종료 회신을 먼저 보내는 이유
 
-2026-12-31 · [ROS 2 우회전 3차 원본과 분석](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_03/README.md) · [수정한 STM32 소스](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1414-L1428) · [분할 수신 검사](../track_183/test_drive_off_order.py)
+2026-12-31 · [ROS 2 우회전 3차 원본과 분석](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_03/README.md) · [수정한 STM32 소스](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1176-L1190) · [분할 수신 검사](../track_183/test_drive_off_order.py)
 
 **STM32가 이미 PWM을 끈 뒤, ESP32에 종료 사유를 먼저 알린다.** 수신 중인 속도 명령이 끝나기를 기다리다 정기 상태 보고가 앞서는 경우를 고쳤다. STM32 소스에 반영했다. 아래 코드를 다시 입력할 필요는 없다. ESP32와 PC 주행 코드는 그대로다.
 
@@ -31,7 +31,7 @@ static bool dv_feedback_pending(void);
 - **역할**　`dv_feedback_ready()`가 현재 회신을 보낼 차례인지 판정한다.
 - **연결**　위쪽의 `uart_tx_poll()`에서 아래쪽 함수 정의를 참조할 수 있게 미리 선언한다.
 - **변경**　송신부가 호출할 함수의 선언을 교체한다. 기존 함수 정의는 `drive_runtime.inc`에 남는다.
-- **교체 범위**　[기존 369~369행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L369-L369)만 아래 한 줄로 교체했다. 위의 `#if`와 아래의 `dv_prepare_feedback` 선언은 유지한다.
+- **교체 범위**　[기존 369~369행](https://github.com/pr0ved99/TIL/blob/6580d83a0f94ddfca56ffc4be8c8bcd60ace4ec2/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L369-L369)만 아래 한 줄로 교체했다. 위의 `#if`와 아래의 `dv_prepare_feedback` 선언은 유지한다.
 
 ~~~c
 static bool dv_feedback_ready(void);
@@ -49,12 +49,12 @@ static bool dv_feedback_ready(void);
     }
 ~~~
 
-**변경 이유**　기존 조건은 조립 중인 줄이나 읽지 않은 바이트가 하나라도 있으면 모든 DV1 회신을 보류했다. 뒤에 있는 [TEL 송신 분기](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L608-L616)는 이 제약이 없어 먼저 선택될 수 있었다.
+**변경 이유**　기존 조건은 조립 중인 줄이나 읽지 않은 바이트가 하나라도 있으면 모든 DV1 회신을 보류했다. 뒤에 있는 [TEL 송신 분기](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L565-L573)는 이 제약이 없어 먼저 선택될 수 있었다.
 
 - **역할**　`uart_tx_poll()`은 이전 전송 완료와 오류를 확인한 뒤 USART1로 내보낼 프레임 하나를 고른다.
-- **연결**　[메인 루프의 UART 처리](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1893-L1932)가 수신 처리 전후에 호출한다. 선택된 DV1 회신은 `dv_prepare_feedback()`이 만들고 HAL 송신 시작 결과를 `dv_finish_feedback()`이 기록한다.
-- **변경**　분기 조건만 새 함수로 바꿨다. 이미 송신 중인 프레임은 끝까지 보내며, [기존 응답 대기열](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L587-L592)의 우선순위도 유지한다.
-- **교체 범위**　[기존 596~600행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L596-L600)이다. 앞쪽 응답 처리와 아래의 `#endif`는 유지한다.
+- **연결**　[메인 루프의 UART 처리](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1641-L1680)가 수신 처리 전후에 호출한다. 선택된 DV1 회신은 `dv_prepare_feedback()`이 만들고 HAL 송신 시작 결과를 `dv_finish_feedback()`이 기록한다.
+- **변경**　분기 조건만 새 함수로 바꿨다. 이미 송신 중인 프레임은 끝까지 보내며, [기존 응답 대기열](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L544-L549)의 우선순위도 유지한다.
+- **교체 범위**　[기존 596~600행](https://github.com/pr0ved99/TIL/blob/6580d83a0f94ddfca56ffc4be8c8bcd60ace4ec2/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L596-L600)이다. 앞쪽 응답 처리와 아래의 `#endif`는 유지한다.
 
 ~~~c
     else if (dv_feedback_ready()) {
@@ -77,7 +77,7 @@ static bool dv_feedback_ready(void);
 - **역할**　`dv_feedback_ready()`는 송신 가능 여부만 반환한다. 출력, 수신 버퍼, 회신 순번은 바꾸지 않는다.
 - **연결**　`air48.inc`가 포함하는 `drive_runtime.inc`에서 `dv`와 기존 판정 함수를 정의한다. 이 정의가 보이는 위치에 새 함수를 두고 변경 2에서 호출한다.
 - **변경**　종료 중이고 출력이 꺼졌으며 종료 사유가 확정된 회신만 수신 줄 완성을 기다리지 않는다. 직접 응답 `A`와 후속 알림 `E` 모두 같은 기준을 쓴다.
-- **교체 범위**　[기존 2314행](https://github.com/pr0ved99/TIL/blob/6580d83a0f94ddfca56ffc4be8c8bcd60ace4ec2/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2314)을 [현재 소스 1414~1428행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1414-L1428)으로 교체했다. 첫 줄의 include는 한 번만 남기고 기존 `#else`는 유지한다.
+- **교체 범위**　[기존 2314행](https://github.com/pr0ved99/TIL/blob/6580d83a0f94ddfca56ffc4be8c8bcd60ace4ec2/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2314)을 [현재 소스 1176~1190행](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1176-L1190)으로 교체했다. 첫 줄의 include는 한 번만 남기고 기존 `#else`는 유지한다.
 
 ~~~c
 #include "air48.inc"
