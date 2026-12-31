@@ -12,7 +12,9 @@
 
 [단독 9차](assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_09/README.md)에서는 주행 중 ROS 2 제어 소켓을 닫았다. STM32는 총 312 ms 출력 뒤 정지했고 이후 2,198건 모두 PWM 0이었다. 이 범위에서 4단계를 마쳤다.
 
-[주행 17건 분석](assets/logs/sensor_design/2026-12-31_drive_odometry/README.md) · [회전각과 표본 시각 그래프](assets/logs/sensor_design/2026-12-31_drive_odometry/compare.html)　모든 회차에서 USB와 무선의 좌우 엔코더 순변화가 일치했다. 단독 4차 무선 이력에서 자이로 4개가 빠졌다. 다음은 USB 기록으로 EKF의 위치 추정을 대조하는 일이다. 실물 Nav2 목표 주행은 보류한다.
+[주행 17건 분석](assets/logs/sensor_design/2026-12-31_drive_odometry/README.md) · [회전각과 표본 시각 그래프](assets/logs/sensor_design/2026-12-31_drive_odometry/compare.html)　모든 회차에서 USB와 무선의 좌우 엔코더 순변화가 일치했다. 단독 4차 무선 이력에서 자이로 4개가 빠졌다.
+
+[EKF 시각 비교](assets/logs/sensor_design/2026-12-31_drive_ekf/README.md) · [회차별 추정 궤적](assets/logs/sensor_design/2026-12-31_drive_ekf/compare.html)　같은 USB 자료에 두 시각 기준을 적용한 최종 위치 차이는 최대 0.010 mm였다. 2초 우회전 때 중심 변위는 영상 약 13.12 mm, EKF 약 0.18 mm다. 다음은 영상과 차체 좌표의 기준점 대조다. 실물 Nav2 목표 주행은 보류한다.
 
 ## 12/30 · 범용 주행 인터페이스 2단계
 

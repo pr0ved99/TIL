@@ -1,6 +1,6 @@
 # 범용 주행 인터페이스 완성 계획
 
-**12월 31일 · 4단계 카펫 우회전 확인 완료**　[9차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_09/README.md)에서 ROS 2 제어 소켓이 끊기자 STM32가 출력을 끄고 정지했다. 차단 후 추가 PWM은 없었다. [실측 17건 대조](../../../assets/logs/sensor_design/2026-12-31_drive_odometry/README.md) 후 USB 엔코더·자이로를 위치 추정 재생 후보로 정했다.
+**12월 31일 · 4단계 카펫 우회전 확인 완료**　[9차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_09/README.md)에서 ROS 2 제어 소켓이 끊기자 STM32가 출력을 끄고 정지했다. 차단 후 추가 PWM은 없었다. [실측 17건 대조](../../../assets/logs/sensor_design/2026-12-31_drive_odometry/README.md) 후 [USB 기반 EKF 재생](../../../assets/logs/sensor_design/2026-12-31_drive_ekf/README.md)까지 마쳤다. 우회전 때 영상과 EKF의 중심 변위 차이가 남았다.
 
 **[12월 31일 ROS 2 단독 우회전 8차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_08/README.md)**　최대 5초로 설정하고 1.830초 출력 후 버튼 해제로 종료했다. 실제 정지·재출발 없음과 PC의 LINK_OK·STOPPED·RELEASE를 확인했다.
 

@@ -18,7 +18,9 @@
 
 4단계는 제어 소켓 유실 범위에서 마쳤다. 재접속 뒤 과거 명령 거부는 PC 모의 검사까지다. 이번 1회 조작은 종료됐다. 자동 접속·구동은 없다.
 
-[실측 17건](../../assets/logs/sensor_design/2026-12-31_drive_odometry/README.md)의 USB 카운터와 무선 엔코더 순변화가 모두 일치했다. 단독 4차는 USB 자이로 36개 중 무선 32개, 최대 공백 300 ms다. 제어 상태를 PC에서 재생하면 17번째에 자이로 불연속으로 중단된다. 다음은 USB 기록을 이용한 EKF 시각·궤적 대조다. 실제 Nav2 목표 전송은 보류한다.
+[실측 17건](../../assets/logs/sensor_design/2026-12-31_drive_odometry/README.md)의 USB 카운터와 무선 엔코더 순변화가 모두 일치했다. 단독 4차는 USB 자이로 36개 중 무선 32개, 최대 공백 300 ms다. 제어 상태를 PC에서 재생하면 17번째에 자이로 불연속으로 중단된다.
+
+[USB 기록의 EKF 재생](../../assets/logs/sensor_design/2026-12-31_drive_ekf/README.md) · [그래프](../../assets/logs/sensor_design/2026-12-31_drive_ekf/compare.html)　17건 × 10가지 갱신 시점에서 시각 기준만 바꾸면 최종 위치 차이가 최대 0.010 mm였다. 2초 우회전 영상의 중앙 이동 추정 13.12 mm에 두 EKF 결과는 약 0.18 mm다. 다음은 차체 기준점 대조다. PC 검사 93건 통과, 보드·EKF 설정 유지, 실제 Nav2 목표 전송은 보류한다.
 
 ## 12/31 · DV1 주행 중 PI 적용과 UART 회신 대기 분리
 
