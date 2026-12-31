@@ -1,6 +1,6 @@
 # Verification Documentation
 
-**12/31 · [검증 71 · DV1 인계와 단독 우회전](71_DV1_ROS2_Turn_2026-12-31_ko.md)**　ROS 2 좌우 0 인계와 반납, 별도 단독 우회전과 정지를 확인했다. 4차의 PC 수신은 LINK_OK 전에 끝났다. 단독 5차에서는 PC가 시간 종료·정지·정상 반납을 확인했다. 마지막 SET이 거절된 경우의 반납은 모의 검증까지다. [6차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_06/README.md)는 feedback·FAULT 정지이며 정상 취소 확인은 남았다.
+**12/31 · [검증 71 · DV1 인계와 단독 우회전](71_DV1_ROS2_Turn_2026-12-31_ko.md)**　ROS 2 좌우 0 인계와 반납, 별도 단독 우회전과 정지를 확인했다. 4차의 PC 수신은 LINK_OK 전에 끝났다. 단독 5차에서는 PC가 시간 종료·정지·정상 반납을 확인했다. 마지막 SET이 거절된 경우의 반납은 모의 검증까지다. [6차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_06/README.md)와 [7차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_07/README.md)는 feedback·FAULT 정지였다. 7차는 해제 입력보다 먼저 출력이 꺼졌다. 정상 취소는 미확인이다.
 
 **12/30 · [검증 70 · TRK183과 DV1](70_TRK183_and_DV1_2026-12-30_ko.md)**　PI 우회전과 직진의 시간 종료를 확인했다. 범용 명령의 목표 337쌍과 DV1 송신 4종은 PC 검사까지다. 다음은 수신 형식과 CRC다.
 

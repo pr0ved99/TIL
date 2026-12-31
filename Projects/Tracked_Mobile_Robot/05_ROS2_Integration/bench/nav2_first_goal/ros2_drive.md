@@ -85,7 +85,13 @@ ROS 2 Jazzy 환경에서는 `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`, `ROS_STAT
 | 전송 경로 전체 유실 통지 | FAULT | LINK_UNCONFIRMED · transport_lost |
 | 양방향 UART 중단 | TARGET_EXPIRED | LINK_UNCONFIRMED · end_timeout |
 
-10건 모두 출력이 꺼진 후 새 소켓에서 이전 속도 요청을 거부했고, 이전 UART BEGIN과 SET을 다시 전달해도 재기동하지 않았다. 6차와 같은 카운트 변화로 END를 먼저 처리하면 RELEASE, 왼쪽 0카운트를 먼저 검사하면 FAULT가 나왔다. 같은 시점에서 왼쪽만 1카운트로 바꾸면 RELEASE였다. 이 세 비교는 모의 입력이며 실제 전송 지연을 복제하지 않았다. TRK183 PC 검사 302건을 통과했다. 수정한 PC의 실물 취소와 통신 유실 시험은 남았다.
+10건 모두 출력이 꺼진 후 새 소켓에서 이전 속도 요청을 거부했고, 이전 UART BEGIN과 SET을 다시 전달해도 재기동하지 않았다. 6차와 같은 카운트 변화로 END를 먼저 처리하면 RELEASE, 왼쪽 0카운트를 먼저 검사하면 FAULT가 나왔다. 같은 시점에서 왼쪽만 1카운트로 바꾸면 RELEASE였다. 이 세 비교는 모의 입력이며 실제 전송 지연을 복제하지 않았다. TRK183 PC 검사 302건을 통과했다.
+
+### 7차에 취소 요청을 보내지 않은 이유
+
+[실물 7차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_07/README.md)에서 PC는 세션 시작 후 1,167 ms에 이미 OUTPUT_OFF·FAULT를 받았다. 마우스를 놓은 시점은 약 1,533 ms였다. 종료가 진행 중이라 새 SET이나 RELEASE를 보내지 않고 두 정지 표본까지 받았다. 최종 LINK_ABORTED·STOPPED·FAULT는 정상 취소로 인정하지 않는다.
+
+[첫 PI 계산 시점 비교](../../../03_Firmware/tests/track_183/test_drive_no_restart.py)에서 7차의 100 ms 카운트 변화 세 쌍을 적용했다. 모의 시간으로 출력 후 250 ms에 취소하면 255 ms에 RELEASE로 종료했다. 650 ms로 늦추면 300 ms에 feedback으로 먼저 멈추고 END는 없었다. 실제 입력 지연을 재현한 수치는 아니다. TRK183 검사 304건과 ROS 2 검사 136건이 통과했다. 실물에서 취소 회신과 연결 유실 후 재출발 방지는 미확인이다.
 
 ### 마지막 속도 요청과 시간 종료가 겹칠 때
 

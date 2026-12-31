@@ -6,7 +6,7 @@
 
 두 보드의 TRK183 설치판에서 브라우저와 ROS 2가 DV1을 통해 같은 PI 제어기를 쓴다. 브라우저 주행 직후 **ROS 2 속도 0 인계와 반납**을 확인했다. [ROS 2 단독 5차](assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_05/README.md)에서도 2초 출력·정지와 PC의 정상 반납 회신 수신을 확인했다.
 
-[4차 기록](assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_04/README.md)에서 마지막 속도 요청 거절 뒤 PC가 수신을 끝냈다. [PC 수정판](05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)은 재전송 없이 정지 확인을 기다린다. 5차에서는 마지막 요청도 승인됐다. [6차](assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_06/README.md)는 302 ms 뒤 왼쪽 속도 0으로 정지했고 재출발이 없었다. 정상 취소 회신은 없었다. 이후 PC 취소 송신을 수정했다. 수정판의 수동 취소와 연결 유실 후 정지는 실물 확인이 남았다. Nav2 목표 도착은 미검증이다.
+[4차 기록](assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_04/README.md)에서 마지막 속도 요청 거절 뒤 PC가 수신을 끝냈다. [PC 수정판](05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)은 재전송 없이 정지 확인을 기다린다. 5차에서는 마지막 요청도 승인됐다. [6차](assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_06/README.md)는 302 ms 뒤 왼쪽 속도 0으로 정지했고 재출발이 없었다. 정상 취소 회신은 없었다. 이후 PC 취소 송신을 수정했다. [7차](assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_07/README.md)는 버튼을 놓기 전에 왼쪽 속도가 0이 되어 300 ms에 멈췄다. 수정판의 수동 취소와 연결 유실 후 정지는 실물 확인이 남았다. Nav2 목표 도착은 미검증이다.
 
 ## 12/30 · 범용 주행 인터페이스 2단계
 

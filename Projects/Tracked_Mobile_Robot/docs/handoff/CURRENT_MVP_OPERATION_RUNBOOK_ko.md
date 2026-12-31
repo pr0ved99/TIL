@@ -5,8 +5,8 @@
 [설치와 실측](../../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) · [실제 화면 예시](../../03_Firmware/tests/track_183/preview.png) · [ROS 2 조작창](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)
 
 - [ESP32 32eed90d](../../assets/logs/sensor_design/2026-12-31_common_drive/dispatch_idle/README.md)와 [STM32 62ba191f](../../assets/logs/sensor_design/2026-12-31_common_drive/off_order_idle/README.md)를 사용했다. 브라우저 PI와 ROS 2 중 한 주체만 DV1 제어권을 얻는다. 기존 수동 PWM·P는 TX1이다.
-- 6차는 두 USB로 보드에 전원을 공급한 카펫 시험이다. 마지막 100건은 양쪽 저전압·S0 잠금·좌우 PWM과 속도 0이었다. 15시 30분 25초 PC 기록 종료 뒤 두 USB 직렬 장치는 인식됐다. 재개할 때 실제 배선과 배터리 분리 상태를 확인한다. 과전류·과열 자동 차단은 없다.
-- 5차는 시간 종료·실제 정지·PC 반납까지 확인했다. [6차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_06/README.md)는 짧은 우회전 후 정지·재출발 없음, 종료 사유는 feedback·FAULT다. 이후 PC만 수정했다. 실물에서 정상 취소와 연결 유실 후 정지는 아직 확인하지 않았다. 세션 종료 후 자동 재시도나 이전 명령 재전송은 없다. 이전 조작 허용은 그 회차에 한정한다.
+- 7차는 두 USB로 보드에 전원을 공급한 카펫 시험이다. 마지막 100건은 양쪽 저전압·S0 잠금·좌우 PWM과 속도 0이었다. 15시 46분 24초 PC 기록 종료 뒤 두 USB 직렬 장치는 인식됐다. 재개할 때 실제 배선과 배터리 분리 상태를 확인한다. 과전류·과열 자동 차단은 없다.
+- 5차는 시간 종료·실제 정지·PC 반납까지 확인했다. [6차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_06/README.md)는 짧은 우회전 후 정지·재출발 없음, 종료 사유는 feedback·FAULT다. 이후 PC만 수정했다. [7차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_07/README.md)는 해제 입력 전에 feedback으로 종료했다. 7차 1회 조작은 끝났다. 실물에서 정상 취소와 연결 유실 후 정지는 아직 확인하지 않았다. 세션 종료 후 자동 재시도나 이전 명령 재전송은 없다. 이전 조작 허용은 그 회차에 한정한다.
 
 ## 12/30 · DV1 설치 전 운용 이력
 

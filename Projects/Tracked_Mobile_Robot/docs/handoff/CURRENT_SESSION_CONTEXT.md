@@ -1,6 +1,6 @@
 # Current Session Context
 
-## 12/31 오후 · ROS 2 단독 6차 정지와 PC 취소 처리
+## 12/31 오후 · ROS 2 단독 7차 기동 정지와 취소 확인 범위
 
 [검증 71](../../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) · [31일 근거](../progress/2026-12-31_progress.md) · [다음 대화](NEXT_SESSION_START_PROMPT.md)
 
@@ -8,7 +8,11 @@
 
 [6차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_06/README.md)는 같은 설치판으로 진행했다. 사용자가 잠깐 우회전·정지·재출발 없음을 확인했다. 302 ms에 왼쪽 속도 0으로 feedback 정지했고 PC는 LINK_ABORTED·STOPPED·FAULT를 받았다. 마지막 100건은 저전압·S0 잠금·좌우 0이었다. 15시 30분 25초 기록 종료 뒤 두 USB는 인식됐다.
 
-[PC 취소 처리](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md) 1ea5ee06은 미완료 수신 중에도 버튼을 확인한다. 보드 변경은 없다. 4단계는 수정 PC의 정상 취소와 연결 유실 뒤 재출발 방지 실측이 남았다. 이전 1회 허용은 종료됐으며 자동 접속·구동은 없다.
+[PC 취소 처리](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md) 1ea5ee06은 미완료 수신 중에도 버튼을 확인한다. 보드 변경은 없다.
+
+[7차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_07/README.md)는 사용자가 오른쪽으로 조금 움직인 뒤 정지했다고 확인했다. STM32는 첫 PI 계산 시점에 왼쪽 속도 0으로 300 ms 만에 출력을 껐다. PC가 OUTPUT_OFF·FAULT를 먼저 받아 마우스를 놓아도 RELEASE를 전송하지 않았다. 이후 2,308건에 추가 PWM이 없었다. 종료 중 차체를 만지거나 옮겼다는 사용자 보고를 별도로 기록했다. 15시 46분 24초 기록 종료 시 마지막 100건은 MATCH·비상정지·양쪽 저전압·좌우 0이었다. 두 USB는 계속 인식됐다.
+
+카펫 기동과 취소 응답을 따로 검증한다. 4단계는 수정 PC의 정상 취소와 연결 유실 뒤 재출발 방지 실측이 남았다. 이전 1회 허용은 종료됐으며 자동 접속·구동은 없다.
 
 ## 12/31 · DV1 주행 중 PI 적용과 UART 회신 대기 분리
 

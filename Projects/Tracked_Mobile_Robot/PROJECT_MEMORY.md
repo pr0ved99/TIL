@@ -4,7 +4,7 @@
 
 - [검증 71](docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) · 설치 근거는 STM32 62ba191f, ESP32 32eed90d. TRK183에서 PI는 DV1, PWM·P는 TX1이다. 원본 목표 200 ms, PWM 적용 20 ms, UART 감시 300 ms를 구분한다. 회신 도착 시간으로 출력 적용 시각을 대신하지 않는다.
 - [같은 기동의 인계](assets/logs/sensor_design/2026-12-31_common_drive/ros2_handoff_03/README.md)에서 ROS 2 좌우 0 적용과 반납을 확인했다. [단독 4차](assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_04/README.md)는 2초 출력·정지까지 확인했다. 무선 정지 증거만으로 PC가 LINK_OK를 받았다고 판단하지 않는다.
-- [수정한 PC](05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md) c264b3af로 [단독 5차](assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_05/README.md)에서 LINK_OK·STOPPED·TIME_LIMIT와 두 정지 표본을 받았다. 속도 요청 38건 모두 승인됐다. [단독 6차](assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_06/README.md)는 302 ms 뒤 feedback·FAULT로 정지했고 재출발은 없었다. 정상 취소로 집계하지 않는다. PC 1ea5ee06은 SET 승인 대기 중에도 RELEASE를 보낸다. 수정 후 수동 취소와 통신 유실은 모의 검증까지다. 실물 시험은 사용자가 직접 조작한다. 이전 1회 승인을 다음 구동에 재사용하지 않는다.
+- [수정한 PC](05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md) c264b3af로 [단독 5차](assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_05/README.md)에서 LINK_OK·STOPPED·TIME_LIMIT와 두 정지 표본을 받았다. 속도 요청 38건 모두 승인됐다. [단독 6차](assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_06/README.md)는 302 ms 뒤 feedback·FAULT로 정지했고 재출발은 없었다. 정상 취소로 집계하지 않는다. PC 1ea5ee06은 SET 승인 대기 중에도 RELEASE를 보낸다. 수정 후 [7차](assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_07/README.md)는 해제 입력 약 366 ms 전에 PC가 OUTPUT_OFF·FAULT를 수신했다. 6·7차 모두 첫 PI 계산에서 왼쪽 0 CPS로 끝났다. 정상 취소와 통신 유실은 모의 검증까지다. 실물 시험은 사용자가 직접 조작한다. 이전 1회 승인을 다음 구동에 재사용하지 않는다.
 
 ## 12/30 · 초기 설치와 송신 검사 당시 기록
 

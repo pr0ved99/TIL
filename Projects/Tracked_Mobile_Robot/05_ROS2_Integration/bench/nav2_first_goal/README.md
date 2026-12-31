@@ -1,6 +1,6 @@
 # ROOM-02에서 실물 로봇으로 첫 목표에 도착하기
 
-**12/31 · [ROS 2 단독 우회전 실측](../../../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　[공통 PI 4단계](common_drive.md)에서 시간 종료와 정지를 확인했다. [PC 수신 처리](ros2_drive.md) 수정 후 5차에서 정상 반납까지 확인했다. 6차는 feedback 정지 후 재출발이 없었다. PC 수정 뒤 정상 취소와 연결 유실의 실물 검증이 남았다. 사용자가 조작한 시험이며 Nav2 자율주행은 아직 보류다.
+**12/31 · [ROS 2 단독 우회전 실측](../../../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　[공통 PI 4단계](common_drive.md)에서 시간 종료와 정지를 확인했다. [PC 수신 처리](ros2_drive.md) 수정 후 5차에서 정상 반납까지 확인했다. 6·7차는 feedback 정지 후 추가 PWM이 없었다. PC 수정 뒤 정상 취소와 연결 유실의 실물 검증이 남았다. 사용자가 조작한 시험이며 Nav2 자율주행은 아직 보류다.
 
 **12/30 · [범용 주행 UART 형식 초안](drive_wire.md)**　[BEGIN 저장본](../../../03_Firmware/shared/drive_begin.h)으로 시작 메시지 세 건을 대조했다. [SET 저장본](../../../03_Firmware/shared/drive_set.h#L21-L53)으로 [기존 목표 337쌍](../../../assets/logs/sensor_design/2026-12-30_common_drive/README.md)을 두 주체별로 89바이트씩 변환해 확인했다. [END 저장본](../../../03_Firmware/shared/drive_end.h)과 [FEEDBACK 저장본](../../../03_Firmware/shared/drive_feedback_wire.h)으로 종료 요청 10건과 회신 1,237건을 대조했다. [전후 비교](../../../03_Firmware/tests/common_drive/wire_common.md)에서 설정별 1,931건이 모두 일치했다. 다음은 수신 형식과 CRC 검사다. 실제 두 보드는 기존 TRK183이다.
 

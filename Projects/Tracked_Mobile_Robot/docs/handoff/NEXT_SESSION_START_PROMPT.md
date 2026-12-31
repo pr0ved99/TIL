@@ -1,6 +1,6 @@
 # 다음 세션 시작 프롬프트
 
-## 12/31 · 다음은 PC 취소 처리 변경 뒤 실제 RELEASE 확인
+## 12/31 · 기동 정지와 수동 취소를 분리해 확인
 
 [검증 71](../../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) · [5차 원본](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_05/README.md) · [PC 수정과 수신 조건](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)
 
@@ -8,7 +8,8 @@
 2. STM32 62ba191f, ESP32 32eed90d, PC c264b3af를 사용했다. 5차는 속도 요청 38건 모두 승인됐다. 4차와 같은 마지막 SET 거절 이후의 수신은 모의 검사에서 확인했다.
 3. 재개 시 [운용 범위](CURRENT_MVP_OPERATION_RUNBOOK_ko.md)와 실제 배선·상태를 대조한다. 시험은 사용자와 범위를 다시 정한 뒤 직접 조작할 때만 진행한다. 접속이나 재구동을 자동으로 시작하지 않는다.
 4. [6차 원본](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_06/README.md)은 짧은 우회전·정지·재출발 없음, 종료 사유는 feedback·FAULT다. [PC 1ea5ee06](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)에서 회신 대기 중 취소를 수정했다. 두 보드를 재설치할 필요가 없다.
-5. 다음에 범위를 정하면 새 PC에서 기동 후 취소 1회로 END 순번과 OUTPUT_OFF·STOPPED·RELEASE, 두 정지 표본, 재출발 없음을 확인한다. 통신 유실은 PC 검사까지다. 실물에서는 별도 범위를 합의한다. Nav2 목표 주행은 보류한다.
+5. [7차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_07/README.md)는 마우스 해제보다 PC의 OUTPUT_OFF 수신이 약 366 ms 빨랐다. 6·7차 모두 첫 PI 계산에 왼쪽 0 CPS로 멈췄다. 같은 카펫 우회전을 반복하기 전에 기존 성공 기록에서 양쪽이 계속 움직였던 조건을 고른다. 기동과 취소를 분리하고 보호 기준은 유지한다.
+6. 실제 취소는 사용자 조작으로 보낸 END와 같은 번호의 OUTPUT_OFF·STOPPED, RELEASE·LINK_OK, 정지 표본 두 건과 재출발 없음을 대조한다. 실물 통신 유실 시험은 별도 범위다. Nav2 목표 주행은 보류한다.
 
 ## 12/30 · 당시 기록
 
