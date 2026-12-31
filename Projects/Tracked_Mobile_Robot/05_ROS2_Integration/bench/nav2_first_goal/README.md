@@ -4,7 +4,7 @@
 
 **12/31 · [EKF 추정 궤적](../../../assets/logs/sensor_design/2026-12-31_drive_ekf/README.md)**　시각 기준별 최종 위치 차이는 최대 0.010 mm였다. 2초 우회전 영상과 EKF의 중심 변위 차이는 약 13 mm로 남았다. [기준점 재측정](../../../assets/logs/sensor_design/2026-12-31_drive_reference/README.md)으로 바뀐 값은 약 0.07 mm다. 12월 14일 LiDAR 동시 기록은 별도 사례다.
 
-**12/31 · [ROOM-02와 별도 주행 기록 비교](../../../assets/logs/sensor_design/2026-12-31_drive_room/README.md)**　[19회차 지도](../../../assets/logs/sensor_design/2026-12-31_drive_room/compare.html)에서 마지막 16개 스캔은 AMCL 보정 후 97.40%가 일치했다. 거울과 가림막 표시 부근의 1,236~1,251번은 44.09%였다. 다음은 [89회차 첫 목표 후보 경로](../../../assets/logs/sensor_design/2026-12-17_sensor_link_89/README.md)와 이 구간을 대조한다. 절대 위치와 실제 정지 여유는 아직 확인하지 못했다.
+**12/31 · [ROOM-02와 별도 주행 기록 비교](../../../assets/logs/sensor_design/2026-12-31_drive_room/README.md)**　[19회차 지도](../../../assets/logs/sensor_design/2026-12-31_drive_room/compare.html)에서 마지막 16개 스캔은 AMCL 보정 후 97.40%가 일치했다. 거울과 가림막 표시 부근의 1,236~1,251번은 44.09%였다. [89회차 가상 경로 대조](../../../assets/logs/sensor_design/2026-12-31_drive_route/README.md)에서 최저 일치 구간까지 거리는 최소 1.92 m였다. [지점별 비교](../../../assets/logs/sensor_design/2026-12-31_drive_route/compare.html)에서 지정 목표와 비슷한 방향으로 접근한 기록은 가장 가까운 것도 34.5 cm 떨어졌다. 다음 후보는 [경로상 60 cm 지점](goal_selection.md)까지의 Gazebo 모의 주행이다. 절대 위치와 실제 정지 여유는 아직 확인하지 못했다.
 
 **12/31 · [ROS 2 단독 우회전 실측](../../../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　[공통 PI 4단계](common_drive.md)에서 시간 종료와 정지를 확인했다. [PC 수신 처리](ros2_drive.md) 수정 후 5차에서 정상 반납까지 확인했다. 6·7차는 feedback 정지 후 추가 PWM이 없었다. 8차는 버튼 해제 후 정상 정지와 반납을 확인했다. 9차는 ROS 2 제어 소켓 종료 후 정지와 재출발 없음을 확인했다. 사용자가 조작한 시험이며 Nav2 자율주행은 아직 보류다.
 

@@ -1,6 +1,6 @@
 # TMR ROS 2 시뮬레이션 인터페이스
 
-**12/31 · [ROOM-02 위치 추정 재생](../assets/logs/sensor_design/2026-12-31_drive_room/README.md)**　지도 제작과 별도인 세 회차에서 AMCL 보정 전후를 비교했다. [구간별 지도](../assets/logs/sensor_design/2026-12-31_drive_room/compare.html)에서 오도메트리만 사용한 경우와 보정한 경우를 바꿔 볼 수 있다. [재생 코드](bench/room_localization/replay_room.py)는 로컬 PC에서 센서와 좌표 변환만 사용한다.
+**12/31 · [ROOM-02 위치 추정 재생](../assets/logs/sensor_design/2026-12-31_drive_room/README.md)**　지도 제작과 별도인 세 회차에서 AMCL 보정 전후를 비교했다. [구간별 지도](../assets/logs/sensor_design/2026-12-31_drive_room/compare.html)에서 오도메트리만 사용한 경우와 보정한 경우를 바꿔 볼 수 있다. [재생 코드](bench/room_localization/replay_room.py)는 로컬 PC에서 센서와 좌표 변환만 사용한다. [89회차 경로 대조](../assets/logs/sensor_design/2026-12-31_drive_route/README.md) · [지점별 방향 차이](../assets/logs/sensor_design/2026-12-31_drive_route/compare.html)
 
 **12/31 · [주행 17건의 오도메트리와 표본 시각](../assets/logs/sensor_design/2026-12-31_drive_odometry/README.md)**　USB와 무선의 엔코더 순변화가 일치했다. ROS 2 단독 4차에서 무선 자이로 4개가 빠져 USB 기록을 [EKF 시각 비교](../assets/logs/sensor_design/2026-12-31_drive_ekf/README.md)에 사용했다. [회차별 그래프](../assets/logs/sensor_design/2026-12-31_drive_odometry/compare.html) · [영상 중앙과 base_footprint 대조](../assets/logs/sensor_design/2026-12-31_drive_reference/README.md)
 

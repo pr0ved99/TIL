@@ -1,6 +1,6 @@
 # 다음 세션 시작 프롬프트
 
-## 12/31 · ROOM-02 위치 추정 재생 완료 · 다음은 첫 목표 후보 경로 대조
+## 12/31 · 첫 목표 경로 대조 완료 · 다음 후보는 Gazebo 단거리 도착 비교
 
 [검증 71](../../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) · [5차 원본](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_05/README.md) · [PC 수정과 수신 조건](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)
 
@@ -15,7 +15,8 @@
 9. [EKF 재생](../../assets/logs/sensor_design/2026-12-31_drive_ekf/README.md)에서 두 시각 기준의 최종 위치 차이는 최대 0.010 mm였다. 12월 14일 별도 스캔 1,348건은 모두 앞뒤 위치가 있었으나 이번 17건의 동시 스캔은 미확보다.
 10. [우회전 기준점 대조](../../assets/logs/sensor_design/2026-12-31_drive_reference/README.md)에서 중앙을 다시 잡았을 때 2초 회차의 영상 변위는 13.05 mm였다. 외곽 직접 측정은 10.92 mm, EKF는 0.18 mm였다. 영상 원근과 높이 영향을 분리하지 못했다. 차체 원점과 EKF 설정은 유지한다.
 11. [ROOM-02 재생](../../assets/logs/sensor_design/2026-12-31_drive_room/README.md)과 [비교 화면](../../assets/logs/sensor_design/2026-12-31_drive_room/compare.html)에서 12월 14일 19회차의 1,236~1,251번 스캔 일치율이 44.09%였다. 다른 회차의 스캔으로 12월 말 우회전 변위를 확정하지 않는다.
-12. 다음은 [89회차 첫 목표 후보](../../assets/logs/sensor_design/2026-12-17_sensor_link_89/README.md) 경로와 일치율이 낮았던 구간을 ROOM-02 지도에서 대조한다. 일치율은 절대 위치 정확도나 장애물 여유를 보장하지 않는다. 실물 위치 추정과 정지 여유를 확인하기 전 Nav2 목표 전송은 보류한다.
+12. [89회차 경로 대조](../../assets/logs/sensor_design/2026-12-31_drive_route/README.md)에서 최저 일치 구간은 가상 경로와 최소 1.92 m 떨어졌다. [지도](../../assets/logs/sensor_design/2026-12-31_drive_route/compare.html)에서 지정 목표와 가상 정지점을 구분한다. 위치 차이 10 cm, 방향 차이 15° 이내인 실물 기록은 출발부터 64 cm까지 있었다.
+13. 다음 후보는 [89회차](../../assets/logs/sensor_design/2026-12-17_sensor_link_89/README.md)와 같은 가상 출발점에서 경로상 60 cm 지점 (0.791, 0.053) m, 방향 +1.23°를 새 목적지로 지정하고 Gazebo에서 경로와 감속·정지를 비교하는 것이다. 아직 실행하지 않았다. 실물 위치 추정과 정지 여유를 확인하기 전 실물 Nav2 목표 전송은 보류한다.
 
 ## 12/30 · 당시 기록
 
