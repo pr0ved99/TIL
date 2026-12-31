@@ -1,5 +1,11 @@
 # Tracked Mobile Robot Project Memory
 
+## 1/1 · 주행 소스를 읽을 때의 기준
+
+- [실물 DV1](docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)은 STM32 `62ba191f`와 ESP32 `32eed90d`로 확인했다. 5차 시간 종료와 8차 수동 취소는 PC까지 정상 반납했다. 9차는 제어 소켓을 닫은 뒤 독립 기록과 육안으로 정지를 확인했다. 무선망 전체가 끊긴 경우와 실물 재접속은 미검증이다.
+- [현행 소스](03_Firmware/TRK183_Drive_Names_ko.md)는 이전 시험 분리와 이름 변경을 거쳤다. DV1 통신 형식과 제어 한계는 유지했다. PC 검사에서 변경 전과 같은 계약 검사 6건이 실패했다. 변경 후 보드 빌드와 설치는 하지 않았다. 과거 문서는 당시 커밋을 기준으로 읽는다.
+- 노트북에서는 [PI 해설](03_Firmware/tests/common_drive/drive_pi_walkthrough.md)로 접수·출력 적용·실제 속도를 구분한다. [마감 기록](docs/progress/2027-01-01_progress.md)에 대조 범위와 미결을 남겼다.
+
 ## 12/31 · Nav2 입력 후보
 
 [17건 재생](assets/logs/sensor_design/2026-12-31_drive_odometry/README.md)에서 USB와 무선 엔코더 순변화가 일치했다. USB 자이로 515개 중 단독 4차의 4개가 ESP32 이력에서 빠졌다. 누락 위치는 미확정이다. 제어 소켓만으로 정지 후까지 관측할 수 없어 USB 기록을 사용했다.

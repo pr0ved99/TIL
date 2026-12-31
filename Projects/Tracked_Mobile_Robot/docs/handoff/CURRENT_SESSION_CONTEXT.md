@@ -1,5 +1,13 @@
 # Current Session Context
 
+## 1/1 마감 · 노트북에서 재개
+
+[마감 기록](../progress/2027-01-01_progress.md) · [다음 세션](NEXT_SESSION_START_PROMPT.md)
+
+마지막 실물 시험은 [9차 제어 소켓 종료](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_09/README.md)다. 사용자가 정지·재출발 없음·전원 종료를 확인했다. 이후의 Gazebo 비교와 펌웨어 정리는 PC에서 진행했다. 현재 소스는 미설치 상태다.
+
+다음에는 오른쪽 목표 −500 CPS와 입력 −460 CPS가 어떻게 −155‰가 되는지 따라간다. 주행 관련 검사와 별개로 [기존 계약 검사](../../03_Firmware/tests/test_firmware_contract.py) 6건은 변경 전후 모두 실패했다. 원인과 수정 범위는 미확정이다.
+
 ## 1/1 · 주행 코드 이름 변경
 
 [현행 PI 코드 72줄 해설](../../03_Firmware/tests/common_drive/drive_pi_walkthrough.md) · [대조표와 PI 예제](../../03_Firmware/TRK183_Drive_Names_ko.md) · [검사 결과](../progress/2027-01-01_progress.md)　`1cac07e6`에서 보드 소스 파일 5개와 함수 14개의 이름을 바꾸고 PI 변수에 단위를 표시했다. `80466e4d`에서 과거 안내서가 당시 소스를 가리키도록 연결했다. 설치판은 그대로다. 현행 소스에서 `drive_handle_frame`부터 `track_apply_duty`까지 따라가면 된다.

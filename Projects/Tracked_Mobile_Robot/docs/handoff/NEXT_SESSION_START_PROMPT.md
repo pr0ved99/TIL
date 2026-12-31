@@ -1,5 +1,13 @@
 # 다음 세션 시작 프롬프트
 
+## 1/1 마감 · PI 계산부터 복습
+
+1. [한 줄 해설](../../03_Firmware/tests/common_drive/drive_pi_walkthrough.md)에서 오른쪽 목표 −500 CPS와 가상 입력 −460 CPS를 놓고 첫 두 출력이 왜 −155‰, −156‰인지 계산한다. [이름 대조표](../../03_Firmware/TRK183_Drive_Names_ko.md)에서 예전 함수 이름을 찾을 수 있다.
+2. `accepted_seq`가 갱신된 뒤 `applied_seq`가 바뀌는 지점을 확인한다. 두 순번이 같아도 실제 회전과 정지는 엔코더·정지 보고에서 따로 확인한다.
+3. [실물 시험 기록](../verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)은 이름 변경 전 설치판 기준이다. [현재 소스 검사](../progress/2027-01-01_progress.md)의 기존 실패 6건을 구분해 둔다. 보드 빌드·설치와 구동은 이번 복습 범위에 없다.
+
+Nav2로 돌아갈 때는 [30 mm 비교](../../assets/logs/sensor_design/2026-12-31_drive_goal30/README.md)의 마지막 저속 명령을 좌우 CPS로 환산해 기존 데이터와 비교할 수 있다. 실물 목표 전송은 보류한다.
+
 ## 12/31 · Gazebo 위치 허용 반경 비교 완료
 
 [검증 71](../../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) · [5차 원본](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_05/README.md) · [PC 수정과 수신 조건](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)

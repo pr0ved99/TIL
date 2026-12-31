@@ -1,5 +1,7 @@
 # 분야별 문서 색인
 
+**1/1 · [펌웨어 복습](../03_Firmware/tests/common_drive/drive_pi_walkthrough.md)**　[현재 소스와 설치판](progress/2027-01-01_progress.md) · [이름 대조표](../03_Firmware/TRK183_Drive_Names_ko.md) · [재개 순서](handoff/NEXT_SESSION_START_PROMPT.md)
+
 **12/31 · [검증 71 · DV1 실물 우회전](verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　[31일 진행](progress/2026-12-31_progress.md) · [재개 순서](handoff/NEXT_SESSION_START_PROMPT.md). 제어권 인계와 ROS 2 단독 주행 결과를 나눴다.
 
 **12/30 · [검증 70 · 실물 주행과 PC 검증](verification/70_TRK183_and_DV1_2026-12-30_ko.md)**　[범용 주행 계획](../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md) · [30일 진행](progress/2026-12-30_progress.md) · [재개 순서](handoff/NEXT_SESSION_START_PROMPT.md)

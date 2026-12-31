@@ -2,7 +2,7 @@
 
 [차트를 원본 크기로 열기](../../assets/reports/progress/2026-11-27_project_gantt/tmr_gantt.svg) · [마일스톤별 예상·완료일](2026-11-27_TMR_Milestone_Deadlines_ko.md) · [일자별 작업 계획](2026-11-27_TMR_Daily_Plan_ko.md)
 
-![TMR 전체 간트 차트. 위는 2026년 5월 24일부터 12월 31일까지 확인한 실적, 아래는 12월 28일부터 2027년 2월 실물 Nav2 시연과 최종 인수까지의 계획이다. 상세 날짜와 근거는 아래 표에 있다.](../../assets/reports/progress/2026-11-27_project_gantt/tmr_gantt.svg)
+![TMR 전체 간트 차트. 위는 2026년 5월 24일부터 2027년 1월 1일까지 확인한 실적, 아래는 2026년 12월 28일부터 2027년 2월 실물 Nav2 시연과 최종 인수까지의 계획이다. 상세 날짜와 근거는 아래 표에 있다.](../../assets/reports/progress/2026-11-27_project_gantt/tmr_gantt.svg)
 
 **시작점은 프로젝트 이름으로 목표·범위와 부품 목록을 저장한 2026년 5월 24일**로 잡았다. 날짜별 진행일지는 6월 8일부터 있다. 실적 막대의 양 끝은 해당 작업을 확인한 대표 기록일이다. 중간의 휴식일과 다른 작업일도 포함하므로 막대 길이로 투입 시간이나 완료율을 계산할 수는 없다. [5월 24일 원본](https://github.com/pr0ved99/TIL/blob/1352a6ec3bd82b81481df188741cc65c13e073e6/Projects/Tracked_Mobile_Robot/00_Project_Charter/01_Goal_and_Scope.md) · [6월 8일 첫 진행일지](../progress/2026-06-08_progress.md)
 
@@ -55,6 +55,8 @@
 | PI 주행·영상 대조 | 2026-12-29 | 2026-12-29 | 실적 | 카펫 우회전과 직진에서 영상과 센서 보고를 비교했다. [실측](../verification/70_TRK183_and_DV1_2026-12-30_ko.md) |
 | 범용 주행 목표·DV1 송신 | 2026-12-29 | 2026-12-30 | 실적 | PC에서 좌우 목표와 송신 4종을 대조했다. [계획](../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md) |
 | DV1 연결·ROS 2 우회전 | 2026-12-30 | 2026-12-31 | 실적 | 같은 기동에서 ROS 2 좌우 0 인계와 반납, 별도 우회전 2초·정지를 확인했다. [검증 71](../verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) |
+| Gazebo 60 cm 목표 비교 | 2026-12-31 | 2026-12-31 | 실적 | 반경 50·30 mm에서 각각 세 번씩 가상 차체 정지 위치를 비교했다. [비교 결과](../../assets/logs/sensor_design/2026-12-31_drive_goal30/README.md) |
+| 주행 코드 정리·PI 복습 | 2026-12-31 | 2027-01-01 | 실적 | 과거 시험을 분리하고 이름과 해설을 대조했다. PC에서 확인했다. [1월 1일 기록](../progress/2027-01-01_progress.md) |
 
 ## 앞으로의 계획
 
