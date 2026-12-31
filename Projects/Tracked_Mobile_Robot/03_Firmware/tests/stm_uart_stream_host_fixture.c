@@ -5,6 +5,10 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
+#ifdef HOST_ACK_TX_IT
+#include "main.h"
+HAL_StatusTypeDef HAL_UART_Transmit_IT(UART_HandleTypeDef *, const uint8_t *, uint16_t);
+#endif
 #include "uart_mvp_protocol.c"
 #include "wifi_control_executor.h"
 
@@ -31,6 +35,19 @@ HAL_StatusTypeDef HAL_UART_Transmit(UART_HandleTypeDef *uart, uint8_t *p,
     host_tx[host_tx_len] = '\0';
     return HAL_OK;
 }
+#ifdef HOST_ACK_TX_IT
+/* Current protocol queues TX. This fixture completes the simulated IRQ immediately. */
+HAL_StatusTypeDef HAL_UART_Transmit_IT(UART_HandleTypeDef *uart, const uint8_t *p, uint16_t n)
+{
+    HAL_StatusTypeDef status = HAL_UART_Transmit(uart, (uint8_t *)p, n, 0);
+    uart_mvp_on_tx_complete(uart);
+    return status;
+}
+static inline void uart_mvp_set_encoder_cps(int32_t left, int32_t right)
+{
+    uart_mvp_set_encoder_sample(left, right, 0, 0, host_ms, true);
+}
+#endif
 void motor_output_stop_all(void) { host_output = (motor_output_applied_t){0}; }
 motor_output_applied_t motor_output_get_applied(void) { return host_output; }
 HAL_StatusTypeDef motor_output_set_signed(int16_t left, int16_t right)
@@ -60,7 +77,16 @@ static void feed(const char *text)
         uart_mvp_process();
     }
 }
-static void tick(uint32_t value) { host_ms = value; uart_mvp_process(); }
+static void tick(uint32_t value)
+{
+    host_ms = value;
+    uart_mvp_process();
+#ifdef HOST_ACK_TX_IT
+    /* At 500 ms the delayed ACK and TEL can both be due. Service the
+     * completion from HAL_UART_Transmit_IT before observing the second frame. */
+    uart_tx_poll();
+#endif
+}
 static wifi_control_tx_t stop_frame(uint32_t seq)
 {
     wifi_control_executor_t executor;

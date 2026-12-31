@@ -35,10 +35,10 @@ def run():
           or shutil.which("tcc") or shutil.which("gcc") or shutil.which("clang"))
     if not cc:
         raise SystemExit("NOT RUN: set WIFI_CONTROL_HOST_CC to native compiler")
-    stm_names = ("uart_mvp_protocol", "uart_frame_parser", "ring_buffer", "drive_command_mapper")
+    stm_names = ("uart_mvp_protocol", "uart_frame_parser", "ring_buffer", "drive_command_mapper", "distance_move")
     esp_names = tuple("wifi_control_" + n for n in ("contract", "ticket", "owner", "state", "executor"))
     paths = [base.STM / d / (n + ext) for n in stm_names for d, ext in (("Inc", ".h"), ("Src", ".c"))]
-    paths += [base.STM / "Inc/motor_output.h"]
+    paths += [base.STM / "Inc/motor_output.h", base.STM / "Src/uart_fault_test.inc"]
     paths += [base.ESP / (n + ext) for n in esp_names for ext in (".h", ".c")]
     originals = {p: p.read_bytes() for p in paths}
     source = prepare() if args.candidate else STM.read_text(encoding="utf-8")
@@ -56,7 +56,9 @@ def run():
         def compile_source(text):
             (work / STM.name).write_text(text, encoding="utf-8")
             exe = work / ("late_ack.exe" if os.name == "nt" else "late_ack")
-            command = [cc, "-Wall", "-Werror", "-I", str(work), str(work / "uart_late_ack_host_fixture.c")]
+            command = [cc, "-Wall", "-Werror", "-I", str(work), "-DHOST_ACK_TX_IT",
+                       "-I", str(base.STM / "Src"), "-I", str(base.STM / "Inc"),
+                       str(work / "uart_late_ack_host_fixture.c")]
             command += [str(work / (n + ".c")) for n in stm_names[1:] + esp_names]
             result = subprocess.run(command + ["-o", str(exe)], capture_output=True, text=True, timeout=30)
             return result, exe
