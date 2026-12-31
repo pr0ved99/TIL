@@ -3,7 +3,11 @@
 from datetime import datetime, timezone
 import json
 import os
+import socket
+import sys
+import threading
 import time
+from types import SimpleNamespace
 
 import pytest
 
@@ -181,6 +185,85 @@ def test_release():
     assert len(ws.out) == 4 and "RELEASE" in ws.out[-1]
 
 
+@pytest.mark.parametrize("outcome", ["RELEASE", "FAULT", "disconnect"])
+def test_release_during_blocked_set_ack(outcome):
+    """Turn 06. The final SET ACK cannot be a prerequisite for cancellation."""
+    ws = session()
+    recv, send = ws.recv, ws.send
+    up, sent = threading.Event(), threading.Event()
+    issuer = threading.get_ident()
+
+    def delayed_ack():
+        if ws.queue[0].get("q") == 2:
+            up.set()
+            # Remove clock races: withhold the ACK until we see RELEASE.
+            assert sent.wait(0.5), "RELEASE waited for SET ACK"
+            if outcome == "disconnect":
+                raise EOFError("no stop response")
+        return recv()
+
+    def write(wire):
+        assert threading.get_ident() == issuer
+        send(wire)
+        if wire.startswith("BV,RELEASE,"):
+            sent.set()
+
+    ws.recv, ws.send = delayed_ack, write
+    if outcome == "FAULT":
+        ws.queue[-1].update(phase="LINK_ABORTED", reason="FAULT")
+    def hold():
+        return not up.is_set()
+
+    if outcome == "RELEASE":
+        assert play(ws, hold=hold) == "RELEASE"
+    elif outcome == "FAULT":
+        with pytest.raises(RuntimeError, match="stop confirmed: FAULT"):
+            play(ws, hold=hold)
+    else:
+        with pytest.raises(EOFError, match="no stop response"):
+            play(ws, hold=hold)
+    assert [m.split(",")[1] for m in ws.out[1:]] == ["DV1_RUN", "DV1_SET", "RELEASE"]
+    assert ws.out[-1].endswith("q=3,sel=1")
+
+
+def test_release_while_websocket_frame_is_partial():
+    """Exercise the actual WebSocket client's read/write locks over local sockets."""
+    websocket = pytest.importorskip("websocket")
+    ws = session()
+    up = threading.Event()
+    client, server = socket.socketpair()
+    with client, server:
+        rx, tx = websocket.WebSocket(), websocket.WebSocket()
+        rx.sock, tx.sock = client, server
+        client.settimeout(0.5)
+        server.settimeout(0.5)
+        recv, send = ws.recv, ws.send
+        ack = websocket.ABNF.create_frame(
+            json.dumps(ws.queue[5]), websocket.ABNF.OPCODE_TEXT
+        )
+        ack.mask_value = 0
+        frame = ack.format()
+
+        def read():
+            if ws.queue[0].get("q") != 2:
+                return recv()
+            ws.queue.pop(0)
+            server.sendall(frame[:-1])
+            up.set()
+            return rx.recv()
+
+        def write(msg):
+            send(msg)
+            if msg.startswith("BV,RELEASE,"):
+                rx.send(msg)
+                assert tx.recv() == msg
+                server.sendall(frame[-1:])
+
+        ws.recv, ws.send = read, write
+        assert play(ws, hold=lambda: not up.is_set()) == "RELEASE"
+        assert len(ws.out) == 4
+
+
 def test_release_during_dds():
     ws = session()
     held = True
@@ -194,6 +277,29 @@ def test_release_during_dds():
     with pytest.raises((ValueError, IndexError)):
         play(ws, LetGo(), lambda: held)
     assert not any("DV1_SET" in m for m in ws.out) and "RELEASE" in ws.out[-1]
+
+
+def test_button_up_after_set_encoding_leaves_no_ack_gap(monkeypatch):
+    ws = session()
+    # The server sees RUN and RELEASE only. Its next ACK has to be q=2.
+    del ws.queue[8]
+    for row in ws.queue:
+        if row.get("kind") == "pv_state" and row.get("source") == "ros2":
+            row.update(accepted=0, applied=0, goal=[0, 0])
+    ws.queue[6].update(left_pwm=0, right_pwm=0)
+    held = True
+    update = turn.Drive.update
+
+    def cancel_after_encoding(*args):
+        nonlocal held
+        wire = update(*args)
+        if wire and wire.startswith("BV,DV1_SET,"):
+            held = False
+        return wire
+
+    monkeypatch.setattr(turn.Drive, "update", cancel_after_encoding)
+    assert play(ws, hold=lambda: held) == "RELEASE"
+    assert len(ws.out) == 3 and ws.out[-1] == "BV,RELEASE,b=9,s=3,q=2,sel=1"
 
 
 def test_not_pressed():
@@ -242,6 +348,40 @@ def test_lost_connection():
     with pytest.raises(IndexError):
         play(ws)
     assert sum("DV1_SET" in m for m in ws.out) == 1 and "RELEASE" in ws.out[-1]
+
+
+@pytest.mark.parametrize("write_lost", [False, True])
+def test_disconnect_after_set_never_reopens_or_confirms(tmp_path, monkeypatch, write_lost):
+    ws = session()
+    connect, close = [], []
+    recv, send = ws.recv, ws.send
+
+    def opened(*args, **kwargs):
+        connect.append(args)
+        return ws
+
+    def disconnected():
+        if len(ws.out) >= 3:
+            raise ConnectionResetError("lost after SET")
+        return recv()
+
+    def write(msg):
+        send(msg)
+        if write_lost and msg.startswith("BV,RELEASE,"):
+            raise BrokenPipeError("release not delivered")
+
+    monkeypatch.setattr(turn, "only_monitor", lambda: True)
+    monkeypatch.setattr(turn, "ready", lambda folder: (9, 81))
+    monkeypatch.setitem(sys.modules, "websocket", SimpleNamespace(create_connection=opened))
+    ws.recv, ws.send = disconnected, write
+    ws.close = lambda **kwargs: close.append(kwargs)
+    with pytest.raises(BrokenPipeError if write_lost else ConnectionResetError):
+        turn.run(tmp_path, Samples(), (9, 81), lambda: True, lambda msg: None)
+    assert len(connect) == len(close) == 1
+    assert [s.split(",")[1] for s in ws.out[1:]] == ["DV1_RUN", "DV1_SET", "RELEASE"]
+    rows = [json.loads(s) for s in (tmp_path / "turn.jsonl").read_text().splitlines()]
+    assert "error" in rows[-1] and not any(r.get("done") for r in rows)
+    assert sum("sent" in r for r in rows) == (3 if write_lost else 4)
 
 
 @pytest.mark.parametrize("age", [0, 1, 99, 100, 200])

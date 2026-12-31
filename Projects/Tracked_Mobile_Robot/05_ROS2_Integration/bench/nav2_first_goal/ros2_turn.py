@@ -1,5 +1,6 @@
 """One hold-to-run ROS 2 carpet turn. Offline unless explicitly started by an operator."""
 
+from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import datetime
 import json
 from pathlib import Path
@@ -15,6 +16,7 @@ from ros2_zero import HOST, PLAN, ZERO, check_status, only_monitor, recording_ac
 
 TURN = (0.0, 0.0, 0.0, 0.0, 0.0, -0.39)
 EXPECTED = "WGIFR9Oj2MCZ89Oj2MCZ8F_F_3w20500509774"
+HOLD_POLL_SECONDS = 0.005
 
 
 def ready(folder, now=None):
@@ -86,7 +88,12 @@ def active_status(x, boots):
 
 
 def execute(ws, boots, source, held, note, display):
-    """One session. Poll the physical hold again after DDS and just before sending."""
+    """One reader, one command owner. Never read ahead or reconnect."""
+    with ThreadPoolExecutor(max_workers=1, thread_name_prefix="dv1-rx") as reader:
+        return _execute(ws, boots, source, held, note, display, reader)
+
+
+def _execute(ws, boots, source, held, note, display, reader):
     d = Drive(PLAN)
     require(d.plan == EXPECTED and settings(d.plan)["seconds"] == 2, "wrong plan")
     start = time.monotonic()
@@ -97,17 +104,28 @@ def execute(ws, boots, source, held, note, display):
         ws.send(validate(d, wire))
         note(sent=wire)
 
+    def check_hold():
+        if not d.closing and not held():
+            require(began, "released before BEGIN")
+            send(d.release())
+            display("정지 요청 · S0 잠금 → S1 OFF")
+
+    def receive():
+        # A SET acknowledgement can arrive after button-up. Keep the same
+        # read and its timeout alive, but let the command owner send RELEASE.
+        check_hold()
+        frame = reader.submit(ws.recv)
+        while began and not d.closing and not wait([frame], timeout=HOLD_POLL_SECONDS).done:
+            check_hold()
+        return json.loads(frame.result())
+
     try:
         require(held(), "released before start")
         ws.send("HELLO")
         note(sent="HELLO")
         while not d.finished:
             require(time.monotonic() - start < 4.5, "stop not confirmed")
-            if not held() and not d.closing:
-                require(began, "released before BEGIN")
-                send(d.release())
-                display("정지 요청 · S0 잠금 → S1 OFF")
-            x = json.loads(ws.recv())
+            x = receive()
             note(received=x)
             now = time.monotonic()
             if x.get("source") == "STM_UART":
@@ -151,7 +169,7 @@ def execute(ws, boots, source, held, note, display):
             if wire:
                 if not d.closing and not held():
                     require(began, "released before BEGIN")
-                    wire = d.release()
+                    wire = d.release(replace_unsent_set=True)
                 send(wire)
                 if d.q == 1:
                     began = True
@@ -193,6 +211,7 @@ def run(folder, source, boots, held, display):
                 timeout=RUN_WAIT_SECONDS,
                 http_no_proxy=[HOST],
                 redirect_limit=0,
+                enable_multithread=True,
             )
             try:
                 return execute(ws, boots, source, held, note, display)
@@ -288,8 +307,8 @@ def operator(folder, source, action=run):
     def cancel(event=None):
         if started is not None and not done:
             if not stop.is_set():
+                stop.set()
                 log("release")
-            stop.set()
             button.configure(bg="#ffdc83", text="S0 잠금 → S1 OFF")
 
     def close():

@@ -44,8 +44,14 @@ class Drive:
         self._last_op = op
         return f"BV,{op},b={self.boot},s={self.ws},q={self.q},{tail}"
 
-    def release(self):
+    def release(self, *, replace_unsent_set=False):
         if self.q and not self.finished and not self.closing:
+            if replace_unsent_set:
+                # Only before the first write attempt. An in-flight SET owns
+                # its sequence even if its ACK has not arrived.
+                if self._last_op != "DV1_SET" or self.q != self.last_ack + 1:
+                    raise ValueError("no unsent SET to replace")
+                self.q -= 1
             self.closing = True
             return self.frame("RELEASE", "sel=1")
 
