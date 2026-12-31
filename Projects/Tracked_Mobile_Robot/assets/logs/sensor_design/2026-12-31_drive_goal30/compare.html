@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROOM-02 · Nav2 도착 반경 비교</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f7;color:#183449;font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+main{max-width:1170px;margin:auto;padding:30px}
+h1{font-size:clamp(24px,3vw,32px);letter-spacing:-.04em;margin:3px 0}
+h2{font-size:17px;margin:0;letter-spacing:-.02em}
+p{margin:6px 0}
+header,.line,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.line{justify-content:space-between}
+.tag{font-size:12px;letter-spacing:.1em;color:#0b7069;font-weight:700}
+small,footer{color:#536b7d;font-size:13px}
+a{color:#135d7c;text-underline-offset:4px}
+.panels,#cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+#cards{grid-template-columns:repeat(4,1fr)}
+article,#cards>div{min-width:0;border-radius:13px;background:white;border:1px solid #d8e3eb;padding:18px 20px}
+#cards>div{padding:14px 17px}
+#cards p{margin:4px 0;font-size:clamp(19px,2vw,25px);font-weight:700;letter-spacing:-.02em}
+#cards i{font:normal 16px system-ui;color:#7892a0}
+.old{color:#6855ad}.new{color:#00766a}.miss{color:#ac4600}
+nav{gap:4px}
+button{border:1px solid #c8d5df;padding:7px 11px;border-radius:7px;background:white;color:#234c65;font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+button:hover{border-color:#027d72}
+button[aria-pressed=true]{background:#16455f;color:white;border-color:#16455f}
+.show{min-height:37px}
+svg{width:100%;display:block;overflow:visible;margin:7px 0;font:13px system-ui,sans-serif;fill:#516a7b}
+.help{font-size:13px;color:#506678}
+#detail{display:flex;align-items:center;margin-top:12px;padding:10px 14px;min-height:62px;font-size:14px;border-radius:8px;background:#eff5f7}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:7px;white-space:nowrap}
+th,td{text-align:right;padding:8px 11px;border-bottom:1px solid #e3eaee}
+th:first-child,td:first-child{text-align:left}
+thead{color:#526a7b}
+tr.selected{background:#eff7f6}
+footer{margin-top:13px}
+@media(max-width:870px){.panels{grid-template-columns:1fr}#cards{grid-template-columns:repeat(2,1fr)}main{padding:15px}article,#cards>div{padding:14px}#cards,.panels{gap:9px}.show{min-height:0}svg{font-size:15px}}
+@media(max-width:450px){main{padding:12px}article,#cards>div{padding:12px}#cards p{font-size:17px}#cards i{font-size:13px}small,.help{font-size:12px}button{padding:6px 9px}svg{font-size:16px}}
+</style>
+<main>
+<header>
+<div><div class="tag">ROOM-02　/　GAZEBO　·　NAV2</div>
+<h1>60 cm 지점 도착 반경 비교</h1></div>
+<div><b class="old">● 50 mm 설정</b>　<b class="new">● 30 mm 설정</b></div>
+</header>
+<p>같은 목표로 각 3회 주행했다. Nav2는 여섯 번 모두 도착을 보고했다. 차체의 정지 위치는 두 설정 모두 50 mm 기준으로 평가했다.</p>
+<section id="cards"></section>
+<div class="panels">
+<article>
+<div class="line show"><h2>정지 후 목표까지 남은 거리</h2><small>왼쪽일수록 목표에 가까움</small></div>
+<svg id="distance" viewBox="0 0 490 235" role="img" aria-label="설정별 차체 중심과 추정 위치에서 목표까지 거리"></svg>
+<div class="help">● 차체 중심　◇ 추정 위치　┊ 차체 판정 기준 50 mm</div>
+</article>
+<article>
+<div class="line show"><h2>정지 직전 전진 명령</h2><nav aria-label="회차 선택"></nav></div>
+<svg id="speed" viewBox="0 0 490 235" role="img" aria-label="0 명령 기준으로 정렬한 여섯 회차 전진 속도 명령"></svg>
+<div class="help">마지막으로 속도 명령이 0이 된 시각을 0초에 맞췄다.</div>
+</article>
+</div>
+<article>
+<div class="line"><h2>회차별 도착과 정지</h2><small>추정·차체 거리는 정지 후 측정값</small></div>
+<div style="overflow:auto">
+<table><thead><tr><th>설정 · 회차</th><th>도착 시간 (s)</th><th>추정 (mm)</th><th>차체 (mm)</th><th>방향 오차</th><th>마지막 전진 (mm/s)</th><th>0 명령 → 정지 표본</th></tr></thead><tbody></tbody></table>
+</div>
+<div id="detail" aria-live="polite"></div>
+</article>
+<footer>시뮬레이션 시간 기준. 0 명령 이후 정지 표본까지의 시간에는 약 34 ms의 표본 간격이 영향을 준다. 실물 제동 성능은 확인하지 않았다.
+<a href="README.md">측정 방법</a> · <a href="summary.json">수치 원본</a></footer>
+</main>
+<script>
+const {groups,curves}={"groups":{"50":{"stats":{"nav2_success":3,"within_50mm":2,"within_setting":2,"median_mm":49.1742,"max_mm":50.096,"median_duration_s":5.827,"median_last_mm_s":55.6,"median_below80_ms":446.0,"max_displacement_mm":0.1885},"trials":[{"goal_xy_deg":[0.791302851194287,0.05300486229179787,1.2285542147273376],"plans":9,"scans":135,"status":4,"duration_s":5.941,"plan_gap_mm":90.156,"sim_gap_mm":104.656,"distance_mm":560.118,"world_xyyaw":[0.7515104209407786,0.054347604521981945,0.027596648314923852],"world":{"mm":39.8151,"yaw_deg":0.3526,"within":true},"estimate_xyyaw":[0.7440459964930431,0.054897430064091715,0.01933475242572476],"estimate":{"mm":47.2947,"yaw_deg":-0.1208,"within":true},"result_sample_age_ms":9.0,"estimate_at_result":{"mm":47.2947,"yaw_deg":-0.1208,"within":true},"world_at_result":{"mm":39.9093,"yaw_deg":0.3472,"within":true},"at_distance_mm_time_s_gap_mm":[[0,0.016,0.0],[100,1.104,0.773],[200,2.124,0.286],[300,3.11,4.836],[400,4.13,1.631],[500,5.116,3.001]],"position_difference_mm":7.4846,"stop":{"zero_sim_s":10.5,"drift_mm":0.0,"stop_samples":59,"peak_mps":0.1,"peak_radps":0.0783885},"approach":{"zero_s":10.5,"still_s":10.54,"first_move_s":4.626,"below80_ms":446.0,"last_mm_s":55.6,"zero_to_still_ms":40.0,"max_after_zero_mm":0.1885},"clocks":{"final_count":260,"gazebo_count":260,"zero_observations":88,"close_to_gz_zero_host_ms":2.544,"close_to_ros_zero_host_ms":3.228,"close_to_send_host_ms":0.134,"last_smooth_to_close_sim_ms":16.0,"delayed_blocked":0,"post_raw_source_host_ms":[],"post_smooth_source_host_ms":[],"post_smooth_rx_sim_ms":[],"post_final_nonzero":0,"post_gazebo_nonzero":0},"common_50mm":true,"xy_mm":50,"result_offsets_ms_estimate_mm_world_mm":[[-77.0,50.8176,43.4863],[-43.0,48.8489,41.5194],[-9.0,47.2947,39.9093],[25.0,47.2947,39.8151],[59.0,47.2947,39.8151],[93.0,47.2947,39.8151],[127.0,47.2947,39.8151],[161.0,47.2947,39.8151],[195.0,47.2947,39.8151],[229.0,47.2947,39.8151]]},{"goal_xy_deg":[0.791302851194287,0.05300486229179787,1.2285542147273376],"plans":9,"scans":126,"status":4,"duration_s":5.827,"plan_gap_mm":90.156,"sim_gap_mm":104.656,"distance_mm":549.875,"world_xyyaw":[0.7413412481913093,0.05667230759092536,0.03636254100033031],"world":{"mm":50.096,"yaw_deg":0.8549,"within":false},"estimate_xyyaw":[0.7445999556470513,0.04995134284276321,0.015609036904205831],"estimate":{"mm":46.8026,"yaw_deg":-0.3342,"within":true},"result_sample_age_ms":29.0,"estimate_at_result":{"mm":48.3822,"yaw_deg":-0.4118,"within":true},"world_at_result":{"mm":51.777,"yaw_deg":0.7602,"within":false},"at_distance_mm_time_s_gap_mm":[[0,0.018,0.0],[100,1.106,0.729],[200,2.126,0.38],[300,3.112,6.449],[400,4.132,3.481],[500,5.152,7.667]],"position_difference_mm":7.4693,"stop":{"zero_sim_s":9.584,"drift_mm":0.0,"stop_samples":59,"peak_mps":0.1,"peak_radps":0.0716572},"approach":{"zero_s":9.584000000000001,"still_s":9.622,"first_move_s":3.8080000000000003,"below80_ms":504.0,"last_mm_s":51.068,"zero_to_still_ms":38.0,"max_after_zero_mm":0.1082},"clocks":{"final_count":258,"gazebo_count":258,"zero_observations":89,"close_to_gz_zero_host_ms":1.113,"close_to_ros_zero_host_ms":3.552,"close_to_send_host_ms":0.227,"last_smooth_to_close_sim_ms":17.0,"delayed_blocked":0,"post_raw_source_host_ms":[],"post_smooth_source_host_ms":[],"post_smooth_rx_sim_ms":[],"post_final_nonzero":0,"post_gazebo_nonzero":0},"common_50mm":false,"xy_mm":50,"result_offsets_ms_estimate_mm_world_mm":[[-97.0,51.74,55.5402],[-63.0,50.2594,53.6468],[-29.0,48.3822,51.777],[5.0,46.8026,50.1707],[39.0,46.8026,50.096],[73.0,46.8026,50.096],[107.0,46.8026,50.096],[141.0,46.8026,50.096],[175.0,46.8026,50.096],[209.0,46.8026,50.096],[243.0,46.8026,50.096]]},{"goal_xy_deg":[0.791302851194287,0.05300486229179787,1.2285542147273376],"plans":9,"scans":125,"status":4,"duration_s":5.778,"plan_gap_mm":90.156,"sim_gap_mm":104.656,"distance_mm":550.75,"world_xyyaw":[0.7421650331875482,0.05489515079873316,0.024754274352616165],"world":{"mm":49.1742,"yaw_deg":0.1898,"within":true},"estimate_xyyaw":[0.7440607144405701,0.054326139212095954,0.008308180196178919],"estimate":{"mm":47.2606,"yaw_deg":-0.7525,"within":true},"result_sample_age_ms":26.0,"estimate_at_result":{"mm":49.5029,"yaw_deg":-0.8244,"within":true},"world_at_result":{"mm":50.9152,"yaw_deg":0.0955,"within":false},"at_distance_mm_time_s_gap_mm":[[0,0.006,0.0],[100,1.094,0.523],[200,2.114,1.977],[300,3.1,6.218],[400,4.12,6.084],[500,5.14,3.068]],"position_difference_mm":1.9792,"stop":{"zero_sim_s":9.514,"drift_mm":0.0,"stop_samples":59,"peak_mps":0.1,"peak_radps":0.0714156},"approach":{"zero_s":9.514000000000001,"still_s":9.554,"first_move_s":3.782,"below80_ms":302.0,"last_mm_s":59.0,"zero_to_still_ms":40.0,"max_after_zero_mm":0.1374},"clocks":{"final_count":254,"gazebo_count":254,"zero_observations":87,"close_to_gz_zero_host_ms":0.776,"close_to_ros_zero_host_ms":1.901,"close_to_send_host_ms":0.121,"last_smooth_to_close_sim_ms":24.0,"delayed_blocked":0,"post_raw_source_host_ms":[],"post_smooth_source_host_ms":[],"post_smooth_rx_sim_ms":[],"post_final_nonzero":0,"post_gazebo_nonzero":0},"common_50mm":true,"xy_mm":50,"result_offsets_ms_estimate_mm_world_mm":[[-94.0,56.7186,54.9765],[-60.0,53.1042,52.9387],[-26.0,49.5029,50.9152],[8.0,47.2606,49.2428],[42.0,47.2606,49.1742],[76.0,47.2606,49.1742],[110.0,47.2606,49.1742],[144.0,47.2606,49.1742],[178.0,47.2606,49.1742],[212.0,47.2606,49.1742],[246.0,47.2606,49.1742]]}]},"30":{"stats":{"nav2_success":3,"within_50mm":3,"within_setting":2,"median_mm":25.2104,"max_mm":32.6922,"median_duration_s":6.335,"median_last_mm_s":32.422,"median_below80_ms":1022.0,"max_displacement_mm":0.1147},"trials":[{"goal_xy_deg":[0.791302851194287,0.05300486229179787,1.2285542147273376],"plans":10,"scans":137,"status":4,"duration_s":6.335,"plan_gap_mm":90.156,"sim_gap_mm":104.656,"distance_mm":576.855,"world_xyyaw":[0.768270751328174,0.05621542924652253,0.034995280106402085],"world":{"mm":23.2548,"yaw_deg":0.7765,"within":true},"estimate_xyyaw":[0.760114743140792,0.053759894209077876,0.02378174463046446],"estimate":{"mm":31.1972,"yaw_deg":0.134,"within":false},"result_sample_age_ms":31.0,"estimate_at_result":{"mm":29.4283,"yaw_deg":0.1442,"within":true},"world_at_result":{"mm":24.0898,"yaw_deg":0.7645,"within":true},"at_distance_mm_time_s_gap_mm":[[0,0.014,0.0],[100,1.102,0.687],[200,2.088,0.62],[300,3.074,3.808],[400,4.094,1.829],[500,5.114,3.061]],"position_difference_mm":8.5176,"stop":{"zero_sim_s":10.736,"drift_mm":0.0,"stop_samples":59,"peak_mps":0.1,"peak_radps":0.0817912},"approach":{"zero_s":10.736,"still_s":10.778,"first_move_s":4.434,"below80_ms":1022.0,"last_mm_s":31.238,"zero_to_still_ms":42.0,"max_after_zero_mm":0.0439},"clocks":{"final_count":284,"gazebo_count":284,"zero_observations":90,"close_to_gz_zero_host_ms":0.463,"close_to_ros_zero_host_ms":3.823,"close_to_send_host_ms":0.078,"last_smooth_to_close_sim_ms":6.0,"delayed_blocked":0,"post_raw_source_host_ms":[],"post_smooth_source_host_ms":[],"post_smooth_rx_sim_ms":[],"post_final_nonzero":0,"post_gazebo_nonzero":0},"common_50mm":true,"xy_mm":30,"result_offsets_ms_estimate_mm_world_mm":[[-99.0,31.8484,26.4832],[-65.0,30.5842,25.2334],[-31.0,29.4283,24.0898],[3.0,28.6177,23.2603],[37.0,28.6177,23.2548],[71.0,28.9268,23.2548],[105.0,29.8033,23.2548],[139.0,30.6807,23.2548],[173.0,31.1972,23.2548],[207.0,31.1972,23.2548],[241.0,31.1972,23.2548]]},{"goal_xy_deg":[0.791302851194287,0.05300486229179787,1.2285542147273376],"plans":10,"scans":139,"status":4,"duration_s":6.243,"plan_gap_mm":90.156,"sim_gap_mm":104.656,"distance_mm":567.267,"world_xyyaw":[0.7586544282015448,0.05469646456985598,0.03265925800007948],"world":{"mm":32.6922,"yaw_deg":0.6427,"within":false},"estimate_xyyaw":[0.7631354847901063,0.05332105503565484,0.016049944811066447],"estimate":{"mm":28.1691,"yaw_deg":-0.309,"within":true},"result_sample_age_ms":17.0,"estimate_at_result":{"mm":28.7525,"yaw_deg":-0.3224,"within":true},"world_at_result":{"mm":33.3121,"yaw_deg":0.6271,"within":false},"at_distance_mm_time_s_gap_mm":[[0,0.004,0.0],[100,1.092,0.397],[200,2.112,4.022],[300,3.098,13.012],[400,4.084,11.641],[500,5.138,8.047]],"position_difference_mm":4.6874,"stop":{"zero_sim_s":10.898,"drift_mm":0.0,"stop_samples":58,"peak_mps":0.1,"peak_radps":0.0705942},"approach":{"zero_s":10.898000000000001,"still_s":10.914,"first_move_s":4.694,"below80_ms":946.0,"last_mm_s":32.422,"zero_to_still_ms":16.0,"max_after_zero_mm":0.1121},"clocks":{"final_count":277,"gazebo_count":277,"zero_observations":89,"close_to_gz_zero_host_ms":0.305,"close_to_ros_zero_host_ms":0.961,"close_to_send_host_ms":0.059,"last_smooth_to_close_sim_ms":28.0,"delayed_blocked":0,"post_raw_source_host_ms":[],"post_smooth_source_host_ms":[],"post_smooth_rx_sim_ms":[],"post_final_nonzero":0,"post_gazebo_nonzero":0},"common_50mm":true,"xy_mm":30,"result_offsets_ms_estimate_mm_world_mm":[[-85.0,31.227,35.7813],[-51.0,29.9343,34.4907],[-17.0,28.7525,33.3121],[17.0,28.1691,32.6922],[51.0,28.1691,32.6922],[85.0,28.1691,32.6922],[119.0,28.1691,32.6922],[153.0,28.1691,32.6922],[187.0,28.1691,32.6922],[221.0,28.1691,32.6922]]},{"goal_xy_deg":[0.791302851194287,0.05300486229179787,1.2285542147273376],"plans":10,"scans":137,"status":4,"duration_s":6.38,"plan_gap_mm":90.156,"sim_gap_mm":104.656,"distance_mm":574.918,"world_xyyaw":[0.7663148716275543,0.05634598613395832,0.04420057176241571],"world":{"mm":25.2104,"yaw_deg":1.304,"within":true},"estimate_xyyaw":[0.7621593776500859,0.05273857465155426,0.025679169426407984],"estimate":{"mm":29.1447,"yaw_deg":0.2428,"within":true},"result_sample_age_ms":2.0,"estimate_at_result":{"mm":29.1447,"yaw_deg":0.2428,"within":true},"world_at_result":{"mm":25.2117,"yaw_deg":1.304,"within":true},"at_distance_mm_time_s_gap_mm":[[0,0.02,0.0],[100,1.108,0.322],[200,2.094,2.446],[300,3.114,9.902],[400,4.1,9.075],[500,5.12,3.268]],"position_difference_mm":5.5029,"stop":{"zero_sim_s":10.696,"drift_mm":0.0,"stop_samples":59,"peak_mps":0.1,"peak_radps":0.0803744},"approach":{"zero_s":10.696000000000002,"still_s":10.71,"first_move_s":4.385000000000001,"below80_ms":1022.0,"last_mm_s":36.188,"zero_to_still_ms":14.0,"max_after_zero_mm":0.1147},"clocks":{"final_count":278,"gazebo_count":278,"zero_observations":88,"close_to_gz_zero_host_ms":0.564,"close_to_ros_zero_host_ms":1.647,"close_to_send_host_ms":0.104,"last_smooth_to_close_sim_ms":16.0,"delayed_blocked":0,"post_raw_source_host_ms":[],"post_smooth_source_host_ms":[],"post_smooth_rx_sim_ms":[],"post_final_nonzero":0,"post_gazebo_nonzero":0},"common_50mm":true,"xy_mm":30,"result_offsets_ms_estimate_mm_world_mm":[[-70.0,31.1249,27.2139],[-36.0,29.9045,26.0105],[-2.0,29.1447,25.2117],[32.0,29.1447,25.2104],[66.0,29.1447,25.2104],[100.0,29.1447,25.2104],[134.0,29.1447,25.2104],[168.0,29.1447,25.2104],[202.0,29.1447,25.2104],[236.0,29.1447,25.2104]]}]}},"curves":{"50":[[[-1.55,99.822],[-1.514,98.753],[-1.48,99.374],[-1.445,99.955],[-1.41,99.547],[-1.379,100.0],[-1.344,98.015],[-1.309,98.119],[-1.274,99.125],[-1.239,95.425],[-1.204,98.984],[-1.169,98.078],[-1.134,99.886],[-1.099,98.973],[-1.064,99.255],[-1.028,99.201],[-0.995,98.267],[-0.96,94.001],[-0.925,94.308],[-0.891,93.21],[-0.857,92.829],[-0.821,91.354],[-0.787,88.513],[-0.752,87.546],[-0.717,88.123],[-0.682,88.361],[-0.646,86.046],[-0.612,87.851],[-0.576,83.759],[-0.548,82.135],[-0.516,83.577],[-0.481,80.173],[-0.446,78.902],[-0.411,73.882],[-0.376,66.872],[-0.343,68.364],[-0.308,65.43],[-0.278,62.709],[-0.243,60.489],[-0.208,60.668],[-0.173,61.115],[-0.14,60.149],[-0.106,56.399],[-0.07,58.61],[-0.036,55.6],[0.0,0.0],[0.015,0.0],[0.026,0.0],[0.05,0.0],[0.061,0.0],[0.096,0.0],[0.101,0.0],[0.131,0.0],[0.15,0.0],[0.166,0.0]],[[-1.541,99.036],[-1.506,98.601],[-1.471,99.82],[-1.436,98.764],[-1.401,99.381],[-1.368,99.95],[-1.333,99.559],[-1.298,100.0],[-1.263,98.042],[-1.228,98.16],[-1.198,99.434],[-1.164,95.675],[-1.129,99.061],[-1.094,97.932],[-1.059,99.384],[-1.024,98.182],[-0.989,98.524],[-0.954,97.855],[-0.919,97.613],[-0.884,92.603],[-0.849,92.662],[-0.814,91.744],[-0.779,90.842],[-0.743,89.248],[-0.708,85.512],[-0.674,84.038],[-0.644,84.181],[-0.609,84.943],[-0.574,82.646],[-0.539,83.921],[-0.504,79.318],[-0.469,77.591],[-0.433,78.495],[-0.399,75.101],[-0.364,73.803],[-0.331,68.83],[-0.296,61.934],[-0.262,63.458],[-0.226,60.384],[-0.191,57.946],[-0.158,55.66],[-0.123,55.778],[-0.088,56.027],[-0.053,54.871],[-0.017,51.068],[0.0,0.0],[0.011,0.0],[0.016,0.0],[0.047,0.0],[0.066,0.0],[0.082,0.0],[0.115,0.0],[0.116,0.0],[0.149,0.0],[0.166,0.0]],[[-1.54,99.992],[-1.504,100.0],[-1.469,99.006],[-1.437,98.559],[-1.402,99.835],[-1.367,98.653],[-1.331,99.31],[-1.297,99.969],[-1.262,99.442],[-1.233,100.0],[-1.197,97.925],[-1.163,96.312],[-1.128,98.56],[-1.093,94.421],[-1.059,98.262],[-1.024,97.346],[-0.989,99.142],[-0.954,98.274],[-0.919,98.717],[-0.887,98.205],[-0.851,97.858],[-0.816,92.961],[-0.783,93.057],[-0.748,91.941],[-0.712,91.177],[-0.68,89.547],[-0.645,86.561],[-0.61,85.552],[-0.575,85.421],[-0.539,85.61],[-0.511,83.601],[-0.476,86.207],[-0.441,82.936],[-0.406,81.846],[-0.371,83.718],[-0.337,80.116],[-0.302,78.516],[-0.267,73.398],[-0.232,66.361],[-0.199,67.805],[-0.164,64.7],[-0.13,62.166],[-0.095,59.862],[-0.06,59.602],[-0.026,59.0],[0.0,0.0],[0.009,0.0],[0.036,0.0],[0.044,0.0],[0.079,0.0],[0.086,0.0],[0.114,0.0],[0.136,0.0],[0.149,0.0]]],"30":[[[-1.53,97.565],[-1.498,97.119],[-1.467,95.001],[-1.435,94.374],[-1.401,95.712],[-1.369,96.772],[-1.338,95.12],[-1.306,98.059],[-1.274,94.425],[-1.242,93.556],[-1.21,94.91],[-1.179,92.271],[-1.148,91.361],[-1.118,86.982],[-1.084,80.02],[-1.052,81.345],[-1.022,78.761],[-0.991,75.705],[-0.959,73.324],[-0.926,73.05],[-0.894,73.228],[-0.863,71.708],[-0.831,68.035],[-0.796,70.137],[-0.762,67.045],[-0.727,63.861],[-0.694,63.644],[-0.66,64.794],[-0.626,58.946],[-0.594,55.79],[-0.56,55.84],[-0.526,56.802],[-0.494,56.762],[-0.459,55.477],[-0.428,51.323],[-0.394,49.107],[-0.362,49.601],[-0.327,46.112],[-0.295,48.562],[-0.263,46.091],[-0.23,42.729],[-0.195,38.778],[-0.162,39.241],[-0.128,37.282],[-0.097,37.809],[-0.067,35.08],[-0.035,31.238],[0.0,0.0],[0.007,0.0],[0.015,0.0],[0.035,0.0],[0.064,0.0],[0.066,0.0],[0.097,0.0],[0.114,0.0],[0.128,0.0],[0.162,0.0],[0.165,0.0]],[[-1.548,99.46],[-1.515,98.44],[-1.481,94.709],[-1.448,95.425],[-1.415,94.798],[-1.38,94.764],[-1.347,93.631],[-1.313,90.945],[-1.281,90.021],[-1.248,90.817],[-1.216,91.289],[-1.181,89.228],[-1.148,91.003],[-1.113,87.163],[-1.081,85.375],[-1.047,87.485],[-1.014,84.597],[-0.981,83.635],[-0.946,78.854],[-0.913,71.998],[-0.88,73.49],[-0.847,70.385],[-0.813,67.764],[-0.779,65.476],[-0.745,65.346],[-0.712,65.199],[-0.678,63.385],[-0.645,59.027],[-0.612,60.719],[-0.578,57.303],[-0.543,53.881],[-0.508,53.514],[-0.477,54.35],[-0.444,48.132],[-0.414,44.981],[-0.383,45.246],[-0.349,46.926],[-0.316,47.283],[-0.282,46.453],[-0.251,42.627],[-0.218,40.686],[-0.185,41.509],[-0.155,38.289],[-0.124,40.952],[-0.093,38.853],[-0.061,35.747],[-0.029,32.422],[0.0,0.0],[0.002,0.0],[0.006,0.0],[0.038,0.0],[0.052,0.0],[0.071,0.0],[0.102,0.0],[0.105,0.0],[0.14,0.0],[0.152,0.0]],[[-1.525,94.861],[-1.491,95.718],[-1.456,95.135],[-1.423,95.135],[-1.388,94.056],[-1.354,91.403],[-1.32,90.685],[-1.288,91.56],[-1.254,91.974],[-1.219,89.837],[-1.184,87.784],[-1.151,87.784],[-1.119,85.768],[-1.086,86.771],[-1.054,83.169],[-1.022,76.531],[-0.991,76.531],[-0.959,68.533],[-0.925,70.207],[-0.893,67.032],[-0.861,64.589],[-0.828,62.334],[-0.797,62.319],[-0.764,62.256],[-0.733,60.597],[-0.702,56.786],[-0.67,59.19],[-0.638,56.498],[-0.604,52.845],[-0.572,52.936],[-0.539,54.009],[-0.505,48.672],[-0.474,46.412],[-0.44,48.099],[-0.405,50.827],[-0.372,50.827],[-0.337,50.181],[-0.305,44.553],[-0.271,44.553],[-0.238,45.073],[-0.203,44.701],[-0.171,44.701],[-0.137,42.894],[-0.102,39.523],[-0.067,35.719],[-0.034,36.188],[0.0,0.0],[0.017,0.0],[0.034,0.0],[0.054,0.0],[0.066,0.0],[0.102,0.0],[0.104,0.0],[0.134,0.0],[0.154,0.0],[0.17,0.0]]]}};
+const colors={'50':'#6855ad','30':'#00766a'}, keys=['50','30'];
+const el=id=>document.getElementById(id), f=(n,p=2)=>n.toFixed(p);
+const a=groups['50'].stats,b=groups['30'].stats;
+const metrics=[
+ ['차체 50 mm 이내',a.within_50mm+' / 3',b.within_50mm+' / 3','공통 기준 통과 횟수'],
+ ['목표까지 남은 거리 중앙값',f(a.median_mm),f(b.median_mm),'mm'],
+ ['도착 시간 중앙값',f(a.median_duration_s,3),f(b.median_duration_s,3),'초 · 목표 요청부터 결과까지'],
+ ['마지막 전진 명령 중앙값',f(a.median_last_mm_s,1),f(b.median_last_mm_s,1),'mm/s']
+];
+el('cards').innerHTML=metrics.map(([t,v,w,u])=>'<div><small>'+t+'</small><p><span class="old">'+v+'</span> <i>→</i> <span class="new">'+w+'</span></p><small>'+u+'</small></div>').join('');
+const line=(x,y,u,v,c='#dce6ea',s=1,d='')=>'<line x1="'+x+'" x2="'+u+'" y1="'+y+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+s+'" stroke-dasharray="'+d+'"/>';
+const label=(x,y,t,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+t+'</text>';
+function draw(active){
+ const X=t=>65+t*6.3, Y=i=>31+i*28+(i>2?16:0);
+ let d='<rect x="'+X(50)+'" y="12" width="63" height="193" fill="#fff4e6"/>';
+ for(let v=0;v<=60;v+=10)d+=line(X(v),12,X(v),205,v===50?'#9f5724':'#dce6ea',1,v===50?'5 3':'')+label(X(v),225,v);
+ d+=line(4,109,443,109)+label(488,225,'mm','end');
+ const U=t=>51+(t+1.55)*250,V=v=>199-v*1.6;
+ let s=label(51,19,'mm/s','start')+label(U(0),19,'0 명령');
+ for(let v=0;v<=100;v+=25)s+=line(51,V(v),482,V(v))+label(42,V(v)+4,v,'end');
+ for(const t of [-1.5,-1,-.5,0])s+=line(U(t),28,U(t),199,t===0?'#274c60':'#dce6ea',1,'4 3')+label(U(t),225,t+' s');
+ keys.forEach((k,g)=>groups[k].trials.forEach((r,i)=>{
+  const j=3*g+i, y=Y(j), x=X(r.world.mm),z=X(r.estimate.mm),c=colors[k], selected=!active||i+1===active;
+  d+=label(51,y+4,k+' · '+(i+1),'end')+'<g opacity="'+(selected?1:.35)+'">'+line(z,y,x,y,c,2)
+    +'<circle cx="'+x+'" cy="'+y+'" r="6" fill="'+c+'"/>'
+    +'<rect x="'+(z-4)+'" y="'+(y-4)+'" width="8" height="8" transform="rotate(45 '+z+' '+y+')" stroke="'+c+'" fill="white" stroke-width="2"/></g>';
+  if(selected){
+   const path=curves[k][i].map(([t,v],n)=>(n?'H':'M')+f(U(t))+(n?'V':',')+f(V(v))).join('');
+   s+='<path d="'+path+'" stroke="'+c+'" fill="none" stroke-width="'+(active?2.8:1.8)+'" opacity="'+(active?1:.75)+'"/>';
+  }
+  document.querySelectorAll('tbody tr')[j].classList.toggle('selected',!!active&&selected);
+ }));
+ el('speed').innerHTML=s;el('distance').innerHTML=d;
+ document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',active===i));
+ el('detail').textContent=active?keys.map(k=>{
+  const r=groups[k].trials[active-1];
+  return k+' mm 설정은 결과 직전 추정 거리 '+f(r.estimate_at_result.mm)+' mm, 정지 후 추정 거리 '+f(r.estimate.mm)+' mm, 차체 거리 '+f(r.world.mm)+' mm였다.';
+ }).join(' '):'30 mm 설정에서 차체가 목표 반경 30 mm 안에 멈춘 경우는 '+b.within_setting+'회였다. 위에서 회차를 선택하면 두 조건의 속도 명령과 도착 전후의 추정 거리를 비교할 수 있다.';
+}
+keys.forEach((k,g)=>groups[k].trials.forEach((r,i)=>{
+ const row=document.querySelector('tbody').insertRow();
+ for(const cell of [k+' mm · '+(i+1)+'차',f(r.duration_s,3),f(r.estimate.mm,3),f(r.world.mm,3),f(r.world.yaw_deg,2)+'°',f(r.approach.last_mm_s,2),r.approach.zero_to_still_ms+' ms'])row.insertCell().textContent=cell;
+ row.cells[0].className=g?'new':'old';
+ if(!r.common_50mm)row.cells[3].className='miss';
+}));
+for(const [i,label] of ['전체','1차','2차','3차'].entries()){
+ const b=document.createElement('button');b.textContent=label;b.onclick=()=>draw(i);document.querySelector('nav').append(b);
+}
+draw(0);
+</script>
+</html>

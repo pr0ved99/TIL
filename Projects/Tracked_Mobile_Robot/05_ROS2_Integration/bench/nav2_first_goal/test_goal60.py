@@ -120,3 +120,16 @@ class GoalArrival(unittest.TestCase):
             self.assertTrue(r["estimate"]["within"])
             self.assertEqual(r["clocks"]["post_gazebo_nonzero"], 0)
             self.assertTrue(r["stop"]["stop_samples"] > 50)
+
+    def test_both_tolerances_replay(self):
+        root = goal60.LOG/"2026-12-31_drive_goal30"
+        groups = compare.comparison(root)
+        self.assertEqual(groups, json.loads((root/"summary.json").read_text()))
+        self.assertEqual(compare.render(root, groups), (root/"compare.html").read_text())
+        self.assertEqual(groups["50"]["stats"]["within_50mm"], 2)
+        self.assertEqual(groups["30"]["stats"]["within_50mm"], 3)
+        self.assertEqual(groups["30"]["stats"]["within_setting"], 2)
+        for group in groups.values():
+            self.assertEqual(group["stats"]["nav2_success"], 3)
+            for row in group["trials"]:
+                self.assertEqual(row["clocks"]["post_gazebo_nonzero"], 0)

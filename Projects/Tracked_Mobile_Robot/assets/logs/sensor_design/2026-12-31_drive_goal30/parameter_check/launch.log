@@ -1,0 +1,13 @@
+ready_world 1.001
+active 3.34
+Traceback (most recent call last):
+  File "/home/pvd/workspace/github-repos/TIL/Projects/Tracked_Mobile_Robot/05_ROS2_Integration/bench/nav2_first_goal/goal60.py", line 100, in <module>
+    launch(args.directory.resolve(), args.xy_mm)
+  File "/home/pvd/workspace/github-repos/TIL/Projects/Tracked_Mobile_Robot/05_ROS2_Integration/bench/nav2_first_goal/goal60.py", line 92, in launch
+    exec(runner30(), {"__file__": args[0], "__name__": "__main__"})
+  File "/home/pvd/workspace/github-repos/TIL/Projects/Tracked_Mobile_Robot/assets/logs/sensor_design/2026-12-14_sensor_link_30/run.py", line 355, in <module>
+    simulate(node,args,args.output)
+  File "/home/pvd/workspace/github-repos/TIL/Projects/Tracked_Mobile_Robot/assets/logs/sensor_design/2026-12-14_sensor_link_30/run.py", line 254, in simulate
+    assert measured==[.05,.12],measured
+           ^^^^^^^^^^^^^^^^^^^
+AssertionError: [0.05, 0.12]
