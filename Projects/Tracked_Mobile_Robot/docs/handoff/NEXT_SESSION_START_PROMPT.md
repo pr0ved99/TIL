@@ -1,6 +1,6 @@
 # 다음 세션 시작 프롬프트
 
-## 12/31 · DV1 4단계 실측 완료 · Nav2 전 오도메트리와 시각 대조
+## 12/31 · DV1과 센서 시각 대조 완료 · 다음은 저장한 USB 자료로 EKF 확인
 
 [검증 71](../../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) · [5차 원본](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_05/README.md) · [PC 수정과 수신 조건](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)
 
@@ -11,7 +11,8 @@
 5. [7차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_07/README.md)는 마우스 해제보다 PC의 OUTPUT_OFF 수신이 약 366 ms 빨랐다. 6·7차 모두 첫 PI 계산에 왼쪽 0 CPS로 멈췄다. 8차는 같은 구간에서 좌 +25·우 −19카운트였다. 기동 차이의 원인은 미확정이다.
 6. [8차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_08/README.md)는 PC 849f7100의 5초 상한에서 출력 1,830 ms 후 사용자가 취소했다. 같은 번호의 END·OUTPUT_OFF·STOPPED 및 PC의 LINK_OK·STOPPED·RELEASE와 재출발 없음을 확인했다. 이 1회 조작은 끝났다.
 7. [9차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_09/README.md)에서 ROS 2 제어 소켓만 끊었다. STM32 cancel, ESP32 OUTPUT_OFF·STOPPED, 차단 후 2,198건 모두 PWM 0이다. 사용자가 우회전·정지·재출발 없음과 종료를 확인했다. 최종 두 보드 대조 상태는 CANCEL이다. 재접속 뒤 이전 명령 거부는 [PC 모의 검사](../../03_Firmware/tests/track_183/test_drive_no_restart.py)에서만 확인했다.
-8. 다음은 [기존 오도메트리 기록](../../assets/logs/sensor_design/2026-12-29_track_odometry/README.md)과 실측 주행 기록에서 좌우 이동량과 자이로·엔코더의 표본 시각을 대조한다. 위치 추정과 정지 여유를 확인하기 전 실물 Nav2 목표 주행은 보류한다.
+8. [17건의 오도메트리와 센서 시각](../../assets/logs/sensor_design/2026-12-31_drive_odometry/README.md)을 대조했다. 4차 무선 자이로가 4개 빠지고 9차는 정지 전에 제어 연결이 닫혔다. USB 엔코더와 자이로는 모두 이어졌다.
+9. 기존 USB 원본을 재생해 STM32 표본 시각과 PC 수신 시각을 적용한 EKF 입력과 궤적을 비교한다. LiDAR 스캔과 함께 확인할 기록이 있는지 찾는다. 위치 추정과 정지 여유를 확인하기 전 실물 Nav2 목표 주행은 보류한다.
 
 ## 12/30 · 당시 기록
 

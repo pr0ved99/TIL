@@ -1,5 +1,9 @@
 # Tracked Mobile Robot Project Memory
 
+## 12/31 · Nav2 입력 후보
+
+[17건 재생](assets/logs/sensor_design/2026-12-31_drive_odometry/README.md)에서 USB와 무선 엔코더 순변화가 일치했다. USB 자이로 515개 중 단독 4차의 4개가 ESP32 이력에서 빠졌다. 누락 위치는 미확정이다. 제어 소켓만으로 정지 후까지 관측할 수 없어 USB 기록으로 EKF를 먼저 확인한다. 회전 중 차체 중심 변위와 센서의 절대 시차는 미검증이다.
+
 ## 12/31 · DV1 실물 4단계
 
 - [검증 71](docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) · 설치 근거는 STM32 62ba191f, ESP32 32eed90d. TRK183에서 PI는 DV1, PWM·P는 TX1이다. 원본 목표 200 ms, PWM 적용 20 ms, UART 감시 300 ms를 구분한다. 회신 도착 시간으로 출력 적용 시각을 대신하지 않는다.
