@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>궤도 주행 실측 · EKF 추정 궤적과 시각 차이</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf2f6;color:#193149;font:15px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+main{max-width:1070px;margin:auto;padding:30px 22px}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(22px,3vw,30px);letter-spacing:-.04em}h2{font-size:18px}
+small,.note,footer{font-size:13px;color:#526980}
+small{letter-spacing:.04em;font-weight:650}
+section{background:#fff;border:1px solid #d7e2eb;border-radius:13px;margin-top:14px;padding:18px 22px}
+button,select{border:1px solid #bccddb;border-radius:7px;padding:7px 12px;cursor:pointer;background:white;color:inherit;font:inherit}
+select{width:min(64vw,260px)}button:hover{background:#dce9f0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.stats div{border-left:3px solid #d6e1ec;padding-left:13px}
+.stats div:first-child{border-color:#007a71}.stats div:nth-child(2){border-color:#aa5518}
+b{font-size:clamp(19px,2.7vw,27px);display:block;line-height:1.35}
+.w{color:#007a71}.g{color:#aa5518}.warn{color:#a62c37}
+#text{margin-top:14px}svg{display:block;width:100%;font:12px system-ui,sans-serif}
+#plot{margin:10px 0}#sub{line-height:1.8}
+footer{margin-top:14px}strong{font-weight:650}
+@media(max-width:650px){main{padding:14px 10px}.stats{grid-template-columns:repeat(2,1fr);gap:12px}section{padding:14px 12px}.row{gap:3px}nav{width:100%}}
+#mode{width:auto}svg{margin:5px 0}#plot{margin:4px 0 0}
+#diff{margin-bottom:0}#details{margin-top:5px}
+@media(max-width:420px){#case{max-width:60vw} .stats div{padding-left:7px} section{padding:12px 10px}}
+</style>
+<main>
+<header>
+<div><small>TRACKED MOBILE ROBOT　/　2026.12.29–31</small><h1>EKF 추정 궤적과 시각 차이</h1></div>
+<nav><button id="prev" aria-label="이전 기록">‹</button><select id="case" aria-label="실측 기록"></select><button id="next" aria-label="다음 기록">›</button></nav>
+</header>
+<section aria-live="polite">
+<div class="stats">
+<div><span class="note">STM32 시각 · 최종 각도</span><b class="w" id="stm"></b></div>
+<div><span class="note">PC 시각 · 최종 각도</span><b class="g" id="pc"></b></div>
+<div><span class="note">STM32 시각 · 변위</span><b id="move"></b></div>
+<div><span class="note">영상 기준</span><b id="video"></b></div>
+</div>
+<p id="text"></p><p class="note" id="details"></p>
+</section>
+<section>
+<div class="row">
+<select id="mode" aria-label="비교할 값"><option value="angle">회전각 (°)</option><option value="xy">시작점에서 거리 (mm)</option><option value="x">전방 X (mm)</option><option value="y">좌측 Y (mm)</option></select>
+<p class="note"><strong class="w">━ STM32 표본 시각</strong>　<strong class="g">┅ PC 수신 시각</strong></p>
+</div>
+<svg id="plot" role="img" aria-label="두 시각 기준으로 계산한 궤적"></svg>
+<p class="note">두 추정값의 차이 · 절댓값</p>
+<svg id="diff" role="img" aria-label="같은 시점의 두 추정값 차이"></svg>
+<p class="note">가로축은 출력 시작 기준 경과 시간(초), 음영은 모터 출력 구간이다. 두 선이 겹치는 곳은 아래 차이 그래프로 확인할 수 있다. 우회전은 음수다.</p>
+</section>
+<section><h2>필터 갱신 시점을 바꾼 결과</h2>
+<p id="summary"></p>
+<p class="note">그래프와 위쪽 숫자는 출력 시작에 30 Hz 갱신을 맞춘 경우다. 갱신을 약 3.33 ms씩 옮긴 10가지 조건에서 시각 기준만 바꿔 차이를 비교했다. 각도와 위치의 최댓값은 서로 다른 조건에서 나올 수 있다.</p>
+</section>
+<footer>저장한 USB 표본으로 재생 · STM32 자이로 시각은 패킷 수신 시각이다. 영상 수치는 같은 회차에서 추정한 변화량이다. 위치와 각도의 실제 오차는 확정하지 않았다.</footer>
+</main>
+<script>
+const runs=__RUNS__;
+const $=id=>document.getElementById(id), pick=$('case');
+const fmt=v=>v.toFixed(2).replace('-','−'), put=(id,s)=>$(id).textContent=s;
+const names={straight:'직진 9% · 영상',pivot_2131600825:'우회전 370 ms · 영상',pivot_3772543110:'우회전 2초 · 영상',
+ ros2_handoff:'인계 1차 · 브라우저',ros2_handoff_02:'인계 2차 · 브라우저',ros2_handoff_03:'인계 3차 · 브라우저 1',
+ ros2_handoff_03_end:'인계 3차 · 브라우저 2'};
+runs.forEach(({summary:s},i)=>{
+ let name=names[s.run]||((s.run.startsWith('ros2_')?'ROS 2 단독 ':'브라우저 ')+Number(s.run.slice(-2))+'차');
+ pick.add(new Option((i+1)+' / '+runs.length+'　'+name,i));
+});
+pick.selectedIndex=2;
+const n=(v,k=2)=>v.toFixed(k).replace('-','−');
+function chart(id, data, duration, digits, unit){
+ const svg=$(id), w=Math.max(255,svg.clientWidth), x0=66, x1=w-12;
+ const diff=id==='diff', h=diff?122:220, y0=12,y1=h-31;
+ const lo=Math.min(0,...data.flat().map(p=>p[1])), hi=Math.max(0,...data.flat().map(p=>p[1]));
+ const x=t=>x0+(x1-x0)*(t+800)/(duration+1750);
+ const y=v=>y1-(v-lo)*(y1-y0)/(hi-lo||1);
+ const label=(a,b,v,anchor='end')=>'<text x="'+a+'" y="'+b+'" text-anchor="'+anchor+'" fill="#526980">'+v+'</text>';
+ let s='<rect x="'+x(0)+'" y="'+y0+'" width="'+(x(duration)-x(0))+'" height="'+(y1-y0)+'" fill="#e7f0fa"/>';
+ const ticks=diff?2:4;
+ for(let i=0;i<=ticks;i++){
+   const v=lo+((hi-lo)||1)*i/ticks;
+   s+='<path d="M'+x0+' '+y(v)+' H'+x1+'" stroke="#ccdae5"/>'+label(x0-8,y(v)+4,n(v,digits)+unit);
+ }
+ const step=w<620?1000:500;
+ for(let ms=-500;ms<=duration+950;ms+=500){
+   if(ms%step===0)s+=label(x(ms),h-10,n(ms/1000,ms%1000?1:0),'middle');
+ }
+ data.forEach((line,i)=>{
+   const c=diff?'#415d9b':i?'#aa5518':'#007a71';
+   s+='<polyline points="'+line.map(([t,v])=>x(t)+','+y(v)).join(' ')+'" stroke="'+c+'" stroke-width="'+(i?2:2.6)+'" stroke-dasharray="'+(i?'6 5':'none')+'" stroke-linejoin="round" fill="none"/>';
+ });
+ svg.setAttribute('viewBox','0 0 '+w+' '+h);
+ svg.innerHTML=s;
+}
+function plot(){
+ const {summary:s,path}=runs[pick.selectedIndex], mode=$('mode').value;
+ const read=(r,k)=>mode==='angle'?r[k+2]:mode==='xy'?Math.hypot(r[k],r[k+1]):mode==='x'?r[k]:r[k+1];
+ const a=path.map(r=>[r[0],read(r,1)]),b=path.map(r=>[r[0],read(r,4)]);
+ const d=a.map(([t,v],i)=>[t,Math.abs(v-b[i][1])]);
+ const unit=mode==='angle'?'°':'';
+ chart('plot',[a,b],s.duration_ms,2,unit);
+ chart('diff',[d],s.duration_ms,Math.max(...d.map(v=>v[1]))<.01?4:3,unit);
+}
+function show(){
+ const s=runs[pick.selectedIndex].summary;
+ put('stm',fmt(s.stm_yaw_deg)+'°');put('pc',fmt(s.pc_yaw_deg)+'°');
+ put('move',fmt(s.stm_shift_mm)+' mm');
+ put('video',s.video_mm!==null?fmt(s.video_mm)+' mm':s.video_deg!==null?fmt(s.video_deg)+'°':'없음');
+ let text='두 시각 기준에서 계산한 최종 각도 차이는 '+n(Math.abs(s.stm_yaw_deg-s.pc_yaw_deg),3)+'°다.';
+ if(s.video_mm!==null)text='영상에서 본 전진 거리는 '+fmt(s.video_mm)+' mm, EKF의 전방 이동량은 STM32 시각 기준 '+fmt(s.stm_x_mm)+' mm, PC 시각 기준 '+fmt(s.pc_x_mm)+' mm다.';
+ if(s.video_deg!==null)text='영상에서 차체 중심은 약 '+fmt(s.video_shift_mm)+' mm 이동했다. EKF는 STM32 시각 기준 '+fmt(s.stm_shift_mm)+' mm, PC 시각 기준 '+fmt(s.pc_shift_mm)+' mm로 추정했다.';
+ if(s.run==='ros2_turn_04')text+=' 무선에서 빠졌던 자이로 4개도 USB 기록에는 남아 있다.';
+ put('text',text);put('details','출력 '+s.duration_ms+' ms　·　속도 '+s.wheel_n+'개　·　각속도 '+s.imu_n+'개　·　명령 번호 '+s.base);
+ put('summary','두 시각 기준의 최종 차이는 최대 '+n(s.max_end_yaw_deg,3)+'°와 '+n(s.max_end_xy_mm,4)+' mm다. 재생 도중에는 최대 '+n(s.max_peak_yaw_deg,3)+'°와 '+n(s.max_peak_xy_mm,4)+' mm까지 벌어졌다.');
+ $('mode').value=s.run==='straight'?'x':'angle';plot();
+}
+$('mode').onchange=plot;
+function move(d){pick.selectedIndex=(pick.selectedIndex+runs.length+d)%runs.length;show();}
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);pick.onchange=show;
+window.addEventListener('resize',plot);show();
+</script>
+</html>
