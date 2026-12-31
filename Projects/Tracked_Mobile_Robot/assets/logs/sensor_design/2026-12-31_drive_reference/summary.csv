@@ -1,0 +1,3 @@
+clip,run,duration_ms,ref_x,ref_y,video_deg,video_mm,ekf_mm,ekf_max_mm,frame0_dx_px,frame0_dy_px,max_offset_mm,transferred_mm,transferred_min_mm,transferred_max_mm,edge_dx_px,edge_dy_px,edge_mm,edge_min_mm,edge_max_mm,left_tips_mm,right_tips_mm,mm_per_px,min_radius_mm,max_radius_mm,min_radius_px,gap_5px_mm
+IMG_0457,pivot_2131600825,370,546,973,-5.73987,1.17635,0.257588,0.261717,0.5,-0.5,0.303978,1.146139,1.146139,1.154671,-1.867314,-1.143921,0.941391,0.931974,1.039757,1.185485,0.85897,0.429889,9.174982,14.319656,21.342662,0.699392
+IMG_0458,pivot_3772543110,2000,576,993,-38.9794,13.124378,0.178067,0.178651,0.0,-0.25,0.240315,13.052697,13.052697,13.13001,-23.33448,-10.034937,10.919509,10.715,11.217771,10.526848,11.362127,0.429889,19.401769,19.935483,45.132012,11.511456
