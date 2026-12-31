@@ -2,13 +2,15 @@
 import argparse
 import os
 from pathlib import Path
-import re
 import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
-FW = HERE.parents[1]
+sys.path.insert(0, str(HERE.parent))
+from air_drive_c48.check import FW, check_guide as compare_guide
+
 BASE = "093b1221"
+REVISION = "8f67791e"
 FILES = {"esp32_wifi_link/main/" + f for f in
          ("ui/link44.inc", "ui/duty_page.inc", "bench/bench_web.inc")}
 TESTS = [
@@ -20,33 +22,9 @@ TESTS = [
 ]
 
 
-def check_guide():
-    doc = (HERE/"README.md").read_text()
-    sections = re.split(r"^## \d+\. ", doc, flags=re.M)[1:]
-    assert sections and len(sections) == doc.count("```c\n")
-    files = {}
-    limit = {}
-    for part in sections:
-        explanation, rest = part.split("```c\n")
-        block = rest.split("```", 1)[0]
-        assert re.findall(r"^\*\*(.+?)\*\*", explanation, re.M) == ["역할", "연결", "변경", "교체 범위"]
-        path, a, b, c, d = re.search(
-            r"\]\(\.\./\.\./([^#]+)#L(\d+)-L(\d+)\).*?기준 (\d+)~(\d+)행", explanation, re.S).groups()
-        a, b, c, d = map(int, (a, b, c, d))
-        assert path in FILES and 1 <= c <= d < limit.get(path, 100000) and 1 <= a <= b
-        limit[path] = c
-        if path not in files:
-            files[path] = subprocess.check_output(
-                ["git", "show", BASE+":./"+path], cwd=FW, text=True).splitlines(True)
-        assert len(files[path]) >= d
-        files[path][c-1:d] = [block]
-        assert "".join((FW/path).read_text().splitlines(True)[a-1:b]) == block, path
-    assert set(files) == FILES
-    for path, lines in files.items():
-        assert "".join(lines) == (FW/path).read_text(), path
-    for path in re.findall(r"\]\(([^#)]+)", doc):
-        assert (HERE/path).is_file(), path
-    print(f"{len(sections)} C-47 blocks verified against {BASE} and {len(files)} saved files", flush=True)
+def check_guide(installed=False):
+    # The C-47 line numbers predate the C-48 selector and the duty176.inc split.
+    compare_guide(HERE, BASE, FILES, set(), None if installed else REVISION, "C-47")
 
 
 if __name__ == "__main__":
@@ -55,8 +33,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bin", type=Path, help="Check the user's existing BIN and sibling ELF")
     parser.add_argument("--guide-only", action="store_true")
+    parser.add_argument("--installed", action="store_true",
+                        help="also require the current source files to match C-47 exactly")
     args = parser.parse_args()
     check_guide()
+    if args.installed or args.bin:
+        check_guide(installed=True)
     if not args.guide_only:
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
         if args.bin:

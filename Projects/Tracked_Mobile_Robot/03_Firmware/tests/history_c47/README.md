@@ -62,12 +62,16 @@ python3 -B 04_PC_Serial_Control/tools/link_history_c47.py TMR_C47_기록.json �
 
 ## 재검사
 
-프로젝트 폴더에서 [대조 스크립트](check.py)를 실행한다. `--guide-only`는 기존 커밋에 다음 블록들을 순서대로 대입해 세 파일 전체와 비교한다. `--bin`은 사용자가 만든 BIN과 같은 위치의 ELF에 PC에서 확인한 화면과 회신 형식이 들어 있는지 확인한다. 두 명령 모두 보드 빌드, 다운로드 또는 보드 연결을 실행하지 않는다.
+[대조 스크립트](check.py)의 `--guide-only`는 `093b1221`에 아래 11개 블록을 적용하고 C-47 당시 커밋 `8f67791e`의 세 파일과 비교한다. 원본의 행 번호는 안내서 복원에 사용한다. 현재 [화면 선택기](../../esp32_wifi_link/main/ui/duty_page.inc#L1-L8)에서 기본 시험 화면을 선택하면 [TMR 176](../../esp32_wifi_link/main/ui/duty176.inc)이 [C-47 패널](../../esp32_wifi_link/main/ui/link44.inc)을 포함한다.
+
+프로젝트 폴더에서 첫 명령으로 당시 코드 설명을 검증하고 두 번째 명령으로 지금 제공되는 기본 시험 화면을 검증한다. 둘 다 PC에서 실행한다.
 
 ```bash
 python3 -B 03_Firmware/tests/history_c47/check.py --guide-only
-python3 -B 03_Firmware/tests/history_c47/check.py --bin "$HOME/.cache/tmr/esp32_wifi_link/build/esp32_wifi_link.bin"
+python3 -B -m pytest -q -p no:cacheprovider 03_Firmware/tests/history_c47/test_c47.py::test_served_page
 ```
+
+`--installed`는 현재 소스 세 파일도 C-47과 완전히 같아야 통과한다. TRK183 작업 트리에서는 불일치가 정상이다. C-47 소스와 해당 빌드가 함께 있을 때만 `--bin`에 BIN 경로를 지정한다. 이 옵션은 현재 소스 대조 후 같은 위치의 ELF와 BIN에서 화면과 회신 형식을 찾는다.
 
 [통신·브라우저 검사](test_c47.py)와 [PC 대조 검사](../../../04_PC_Serial_Control/tests/test_link_history_c47.py)는 정상 완료, 사용자 중단, 응답 누락, 순번 불일치, 저장 차단, 페이지 재진입, PC 관측 누락과 충돌을 다룬다. PC 검사의 통과 기준은 이전 구동 차단과 송신 순서를 유지하고, 전송 전 취소가 재실행되지 않으며, ACK와 정지 표본 두 개를 갖추지 못한 시험을 정지 확인으로 표시하지 않는 것이다.
 
@@ -538,7 +542,7 @@ static struct {
 
 ## 10. connectPreview와 disconnect · 연결 종료 사유
 
-[ui/duty_page.inc 적용본 651~697행](../../esp32_wifi_link/main/ui/duty_page.inc#L651-L697)
+[ui/duty_page.inc 적용본 651~697행](../../esp32_wifi_link/main/ui/duty_page.inc#L651-L697) · [현재 본문](../../esp32_wifi_link/main/ui/duty176.inc#L650-L696)
 
 **역할**　시험 화면, 전압 표시와 기존 WebSocket 한 개를 연결하고 종료 시 타이머를 해제한다.
 
@@ -600,7 +604,7 @@ static struct {
 
 ## 11. PAGE · 시험 범위 안내
 
-[ui/duty_page.inc 적용본 35~35행](../../esp32_wifi_link/main/ui/duty_page.inc#L35-L35)
+[ui/duty_page.inc 적용본 35~35행](../../esp32_wifi_link/main/ui/duty_page.inc#L35-L35) · [현재 본문](../../esp32_wifi_link/main/ui/duty176.inc#L34-L34)
 
 **역할**　현재 사용할 수 있는 통신 확인과 잠긴 구동 메뉴를 구분한다.
 

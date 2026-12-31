@@ -265,6 +265,7 @@ def test_served_page(operator_exe):
     import os
     from hashlib import sha256
     html = c25.invoke(operator_exe, "", "page").encode()
+    assert b"<title>TMR 176 " in html and b"connectPreview();" in html
     assert b"tmr.link.c47" in html and b"C-47" in html and b"C-44.1" not in html
     binary = os.getenv("TMR_C47_BIN")
     if binary:
