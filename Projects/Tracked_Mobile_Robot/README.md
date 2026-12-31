@@ -1,5 +1,7 @@
 # Tracked Mobile Robot
 
+**주행 펌웨어 복습**　[현재 PI 계산 한 줄씩 읽기](03_Firmware/tests/common_drive/drive_pi_walkthrough.md) · [바뀐 파일과 함수 이름](03_Firmware/TRK183_Drive_Names_ko.md)
+
 ## 12/31 · 범용 주행 4단계에서 시간 종료·수동 취소·제어 연결 유실 확인
 
 [검증 71](docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) · [범용 주행 4단계](05_ROS2_Integration/bench/nav2_first_goal/common_drive.md) · [다음 작업](docs/handoff/NEXT_SESSION_START_PROMPT.md)

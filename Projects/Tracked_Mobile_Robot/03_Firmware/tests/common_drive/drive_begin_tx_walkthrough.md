@@ -1,5 +1,7 @@
 # 3-2 · BEGIN 송신 코드 한 줄씩 읽기
 
+**현행 소스**　[주행 코드 대조표](../../TRK183_Drive_Names_ko.md) · [현재 PI 계산을 한 줄씩 읽기](drive_pi_walkthrough.md)　아래 예제는 3-2단계의 `ee41d8e2` 기준이다. [현재 BEGIN 송신 함수](../../esp32_wifi_link/main/bench/drive_begin_tx.inc#L62)는 62행에서 시작한다.
+
 [기존 코드와 변경 이유](drive_begin_tx.md) · [시작 요청 준비의 각 행](drive_link_walkthrough.md)
 
 **처음 읽을 때는 54행 → 66행 → 86행 → 99행 순서로 따라가면 된다.** 54행이 UART 태스크에서 실행된다. 66행에서 한 건을 꺼내고 86행에서 전송할 문자열을 완성한 뒤 99행에서 쓴다. 다음 순회에서는 57행에서 회신을 기다린다.
@@ -8,7 +10,7 @@
 
 공백을 제외한 각 행을 원본 순서로 읽는다. 아래의 행 번호는 각 제목에 연결된 파일을 기준으로 한다.
 
-### [시작 요청을 복사해 두기](../../esp32_wifi_link/main/bench/drive_begin_tx.inc#L1-L21)
+### [시작 요청을 복사해 두기](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_begin_tx.inc#L1-L21)
 
 - **1행**　`/* One queued start under s_stm_lock. Only the UART task consumes it.`\
   공용 잠금 안에서 시작 요청 한 건만 기다릴 수 있다는 주석이다.
@@ -51,7 +53,7 @@
 - **21행**　`}`\
   요청 접수 함수가 끝난다.
 
-### [취소가 언제 들어왔는지 구분하기](../../esp32_wifi_link/main/bench/drive_begin_tx.inc#L23-L39)
+### [취소가 언제 들어왔는지 구분하기](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_begin_tx.inc#L23-L39)
 
 - **23행**　`/* A browser disconnect is local to that tab. Zero cancels either source. */`\
   특정 창 닫힘과 전체 취소를 인자로 구분한다는 주석이다.
@@ -86,7 +88,7 @@
 - **39행**　`}`\
   취소 처리가 끝난다.
 
-### [연속 번호의 시작값 찾기](../../esp32_wifi_link/main/bench/drive_begin_tx.inc#L41-L51)
+### [연속 번호의 시작값 찾기](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_begin_tx.inc#L41-L51)
 
 - **41행**　`/* Peek at the shared cursor without consuming a partial range on failure. */`\
   공용 전송 번호를 확정하기 전에 후보만 계산한다는 주석이다.
@@ -111,7 +113,7 @@
 - **51행**　`}`\
   공용 번호를 변경하지 않고 후보 계산을 마친다.
 
-### [회신을 기다리거나 새 요청을 한 번 보내기](../../esp32_wifi_link/main/bench/drive_begin_tx.inc#L53-L104)
+### [회신을 기다리거나 새 요청을 한 번 보내기](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_begin_tx.inc#L53-L104)
 
 - **53행**　`/* Called with the lock held. Consume each queued request at most once. */`\
   호출자가 잠금을 잡고 진입하며 요청 한 건을 최대 한 번 처리한다는 주석이다.
@@ -214,7 +216,7 @@
 
 `bench_owner.inc`의 상태, 문자열 준비와 기존 시험 검사 부분은 [109~162행 해설](drive_link_walkthrough.md)에서 확인할 수 있다. 나머지 연결 부분은 아래에 모았다.
 
-### [bench/bench_owner.inc](../../esp32_wifi_link/main/bench/bench_owner.inc) · 창과 연결 종료, 수동 정지
+### [bench/bench_owner.inc](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc) · 창과 연결 종료, 수동 정지
 
 - **26행**　`#if TMR_TRACK183_ENABLED`\
   TRK183 구성에서만 취소 함수 선언을 읽는다.
@@ -241,7 +243,7 @@
 - **227행**　`#endif`\
   기존 시험의 정지 접수 코드로 돌아간다.
 
-### [wifi_link_main.c](../../esp32_wifi_link/main/wifi_link_main.c) · 전압 이상, 송신 호출과 독립 정지
+### [wifi_link_main.c](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c) · 전압 이상, 송신 호출과 독립 정지
 
 - **2220행**　`drive_abort_locked(0, "k1_lost");`\
   K1 전압을 무효화할 때 시작 대기 또는 진행 중인 세션을 취소한다.

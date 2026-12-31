@@ -1,16 +1,18 @@
 # 범용 주행 3단계 · 바뀐 펌웨어 한 줄씩 읽기
 
+**현행 소스**　[주행 코드 대조표](../../TRK183_Drive_Names_ko.md) · [현재 PI 계산을 한 줄씩 읽기](drive_pi_walkthrough.md)　아래 예제의 행 번호와 코드 링크는 3단계 당시의 파일을 따른다.
+
 [동작 흐름](drive_runtime.md) · [기존 코드와 새 코드](drive_runtime_changes.md)
 
 **읽기 기준**　이 문서의 코드는 3단계 설치판 `249fbff8` 기준이다. 이후 변경한 목표 갱신과 종료 처리는 [4단계 수정 전후 비교](target_expiry.md)에서 확인한다.
 
 코드 옆 번호는 저장본의 행이다. 새 파일의 비어 있지 않은 모든 행과 기존 파일에서 추가·교체한 행을 읽는다. 삭제한 부분과 문맥은 변경 전후 문서에 있다. 브라우저 코드는 ESP32에 내장된 C 문자열 형태다.
 
-## [bench_ws_parser.inc](../../esp32_wifi_link/main/bench/bench_ws_parser.inc)
+## [bench_ws_parser.inc](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_ws_parser.inc)
 
 WebSocket 본문을 요청 하나로 해석한다. pv_receive가 받은 문자열을 pv_admit_locked가 쓸 후보로 바꾼다.
 
-### [bench_ws_parser.inc 7~17행](../../esp32_wifi_link/main/bench/bench_ws_parser.inc#L7-L17)
+### [bench_ws_parser.inc 7~17행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_ws_parser.inc#L7-L17)
 
 - **10행**　`#endif`\
   선택적으로 컴파일하는 영역이 끝난다.
@@ -23,7 +25,7 @@ WebSocket 본문을 요청 하나로 해석한다. pv_receive가 받은 문자�
 - **14행**　`uint32_t age_ms;`\
   ROS 입력 경과시간을 ms로 저장한다.
 
-### [bench_ws_parser.inc 84~93행](../../esp32_wifi_link/main/bench/bench_ws_parser.inc#L84-L93)
+### [bench_ws_parser.inc 84~93행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_ws_parser.inc#L84-L93)
 
 - **87행**　`#if TMR_TRACK183_ENABLED`\
   이 보드의 TRK183 기능을 선택했을 때만 포함한다.
@@ -34,7 +36,7 @@ WebSocket 본문을 요청 하나로 해석한다. pv_receive가 받은 문자�
 - **90행**　`#endif`\
   선택적으로 컴파일하는 영역이 끝난다.
 
-### [bench_ws_parser.inc 132~150행](../../esp32_wifi_link/main/bench/bench_ws_parser.inc#L132-L150)
+### [bench_ws_parser.inc 132~150행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_ws_parser.inc#L132-L150)
 
 - **135행**　`if (msg.dv1 && msg.op == PV_HOLD) {`\
   DV1 실시간 목표 전용 문법을 적용한다.
@@ -63,11 +65,11 @@ WebSocket 본문을 요청 하나로 해석한다. pv_receive가 받은 문자�
 - **147행**　`} else if (msg.op == PV_HOLD) {`\
   일반 HOLD는 기존 시험 형식으로 계속 읽는다.
 
-## [bench_owner.inc](../../esp32_wifi_link/main/bench/bench_owner.inc)
+## [bench_owner.inc](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc)
 
 동시에 하나의 제어권만 관리한다. 소켓의 요청과 표 발행 시각을 보드 상태에 대조한 후 시작 또는 갱신 함수에 맡긴다.
 
-### [bench_owner.inc 24~59행](../../esp32_wifi_link/main/bench/bench_owner.inc#L24-L59)
+### [bench_owner.inc 24~59행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L24-L59)
 
 - **27행**　`#include "../drive_owner.h"`\
   제어권 전이 함수를 먼저 보이게 한다.
@@ -126,12 +128,12 @@ WebSocket 본문을 요청 하나로 해석한다. pv_receive가 받은 문자�
 - **56행**　`const drive_start_config_t *config);`\
   불변 PI 설정을 받는다.
 
-### [bench_owner.inc 61~67행](../../esp32_wifi_link/main/bench/bench_owner.inc#L61-L67)
+### [bench_owner.inc 61~67행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L61-L67)
 
 - **64행**　`if (id) drive_abort_locked(id == s_dv1.stream.client ? 0 : id, "owner_closed");`\
   닫힌 창이 현재 제어권자이면 출처에 관계없이 취소한다.
 
-### [bench_owner.inc 108~118행](../../esp32_wifi_link/main/bench/bench_owner.inc#L108-L118)
+### [bench_owner.inc 108~118행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L108-L118)
 
 - **111행**　`#if TMR_TRACK183_ENABLED`\
   이 보드의 TRK183 기능을 선택했을 때만 포함한다.
@@ -144,7 +146,7 @@ WebSocket 본문을 요청 하나로 해석한다. pv_receive가 받은 문자�
 - **115행**　`#endif`\
   선택적으로 컴파일하는 영역이 끝난다.
 
-### [bench_owner.inc 284~292행](../../esp32_wifi_link/main/bench/bench_owner.inc#L284-L292)
+### [bench_owner.inc 284~292행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L284-L292)
 
 - **287행**　`#if TMR_TRACK183_ENABLED`\
   이 보드의 TRK183 기능을 선택했을 때만 포함한다.
@@ -153,7 +155,7 @@ WebSocket 본문을 요청 하나로 해석한다. pv_receive가 받은 문자�
 - **289행**　`#endif`\
   선택적으로 컴파일하는 영역이 끝난다.
 
-### [bench_owner.inc 294~313행](../../esp32_wifi_link/main/bench/bench_owner.inc#L294-L313)
+### [bench_owner.inc 294~313행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L294-L313)
 
 - **297행**　`#if TMR_TRACK183_ENABLED`\
   이 보드의 TRK183 기능을 선택했을 때만 포함한다.
@@ -172,11 +174,11 @@ WebSocket 본문을 요청 하나로 해석한다. pv_receive가 받은 문자�
 - **310행**　`#endif`\
   선택적으로 컴파일하는 영역이 끝난다.
 
-## [drive_input.inc](../../esp32_wifi_link/main/bench/drive_input.inc)
+## [drive_input.inc](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_input.inc)
 
 PI 설정을 한 번 확정하고 후속 입력의 허용 범위를 검사한다. pv_admit_locked에서 검사를 통과한 연결이 BEGIN 대기열이나 최신 목표 한 칸을 채운다.
 
-### [drive_input.inc 1~70행](../../esp32_wifi_link/main/bench/drive_input.inc#L1-L70)
+### [drive_input.inc 1~70행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_input.inc#L1-L70)
 
 - **1행**　`/* A disabled browser axis has no settings in TX1. Give it minimum nonzero`\
   화면에서 끈 축에는 기존 TX1 설정값이 없다.
@@ -317,11 +319,11 @@ PI 설정을 한 번 확정하고 후속 입력의 허용 범위를 검사한다
 - **70행**　`}`\
   이 처리 범위를 닫는다.
 
-## [drive_begin_tx.inc](../../esp32_wifi_link/main/bench/drive_begin_tx.inc)
+## [drive_begin_tx.inc](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_begin_tx.inc)
 
 BEGIN을 한 번 보내고 이력을 기록한다. 기존 UART 태스크가 history183_line_locked에 전량 전달된 줄을 넘긴다.
 
-### [drive_begin_tx.inc 1~11행](../../esp32_wifi_link/main/bench/drive_begin_tx.inc#L1-L11)
+### [drive_begin_tx.inc 1~11행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_begin_tx.inc#L1-L11)
 
 - **1행**　`/* Keep the original CRC and the reserved base together in read-only history. */`\
   무선 이력에도 원본 CRC와 기준 번호를 함께 둔다.
@@ -338,16 +340,16 @@ BEGIN을 한 번 보내고 이력을 기록한다. 기존 UART 태스크가 hist
 - **7행**　`}`\
   이 처리 범위를 닫는다.
 
-### [drive_begin_tx.inc 106~112행](../../esp32_wifi_link/main/bench/drive_begin_tx.inc#L106-L112)
+### [drive_begin_tx.inc 106~112행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_begin_tx.inc#L106-L112)
 
 - **109행**　`if (written == n) drive_record_locked(line,(size_t)n-1U);`\
   전량 전달된 BEGIN부터 이력에 남긴다.
 
-## [drive_exchange.inc](../../esp32_wifi_link/main/bench/drive_exchange.inc)
+## [drive_exchange.inc](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_exchange.inc)
 
 회신 대조와 목표 갱신, 제어권 반납을 처리한다. UART 수신과 주기 처리에서 동일한 회신 이력을 보고 다음 요청과 화면 상태를 결정한다.
 
-### [drive_exchange.inc 1~127행](../../esp32_wifi_link/main/bench/drive_exchange.inc#L1-L127)
+### [drive_exchange.inc 1~127행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_exchange.inc#L1-L127)
 
 - **1행**　`/* UART task only. RX has already consumed LF. The match includes both boot`\
   UART 태스크가 줄바꿈을 제거한 뒤 호출한다.
@@ -600,11 +602,11 @@ BEGIN을 한 번 보내고 이력을 기록한다. 기존 UART 태스크가 hist
 - **127행**　`}`\
   이 처리 범위를 닫는다.
 
-## [drive_view.inc](../../esp32_wifi_link/main/bench/drive_view.inc)
+## [drive_view.inc](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_view.inc)
 
 공통 주행 중 읽을 상태 자료를 만든다. pv_snapshot이 각 연결용 JSON을 받아 화면 또는 ROS 2 어댑터에 제공한다.
 
-### [drive_view.inc 1~43행](../../esp32_wifi_link/main/bench/drive_view.inc#L1-L43)
+### [drive_view.inc 1~43행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_view.inc#L1-L43)
 
 - **1행**　`/* One WS status frame for both adapters. Ticket issuance is scoped to the`\
   두 입력 경로가 같은 상태 화면을 쓴다.
@@ -693,11 +695,11 @@ BEGIN을 한 번 보내고 이력을 기록한다. 기존 UART 태스크가 hist
 - **43행**　`}`\
   이 처리 범위를 닫는다.
 
-## [bench_web.inc](../../esp32_wifi_link/main/bench/bench_web.inc)
+## [bench_web.inc](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_web.inc)
 
 브라우저와 ROS 2 연결의 현재 상태를 만든다. 주기 송신기가 연결별로 호출해 최신 센서·세션 정보를 받는다.
 
-### [bench_web.inc 162~171행](../../esp32_wifi_link/main/bench/bench_web.inc#L162-L171)
+### [bench_web.inc 162~171행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_web.inc#L162-L171)
 
 - **165행**　`#if TMR_TRACK183_ENABLED`\
   이 보드의 TRK183 기능을 선택했을 때만 포함한다.
@@ -706,7 +708,7 @@ BEGIN을 한 번 보내고 이력을 기록한다. 기존 UART 태스크가 hist
 - **167행**　`#endif`\
   선택적으로 컴파일하는 영역이 끝난다.
 
-### [bench_web.inc 173~186행](../../esp32_wifi_link/main/bench/bench_web.inc#L173-L186)
+### [bench_web.inc 173~186행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_web.inc#L173-L186)
 
 - **176행**　`#if TMR_TRACK183_ENABLED`\
   이 보드의 TRK183 기능을 선택했을 때만 포함한다.
@@ -725,7 +727,7 @@ BEGIN을 한 번 보내고 이력을 기록한다. 기존 UART 태스크가 hist
 - **183행**　`#endif`\
   선택적으로 컴파일하는 영역이 끝난다.
 
-### [bench_web.inc 252~266행](../../esp32_wifi_link/main/bench/bench_web.inc#L252-L266)
+### [bench_web.inc 252~266행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_web.inc#L252-L266)
 
 - **255행**　`#if TMR_TRACK183_ENABLED`\
   이 보드의 TRK183 기능을 선택했을 때만 포함한다.
@@ -746,11 +748,11 @@ BEGIN을 한 번 보내고 이력을 기록한다. 기존 UART 태스크가 hist
 - **263행**　`#endif`\
   선택적으로 컴파일하는 영역이 끝난다.
 
-## [wifi_link_main.c](../../esp32_wifi_link/main/wifi_link_main.c)
+## [wifi_link_main.c](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c)
 
 소켓과 UART 태스크를 연결하고 상대 보드의 지원 여부를 판별한다. HTTP 경로에서 입력 출처를 정하고 UART에서 받은 기존 센서 정보와 새 회신을 담당 함수에 전달한다.
 
-### [wifi_link_main.c 439~448행](../../esp32_wifi_link/main/wifi_link_main.c#L439-L448)
+### [wifi_link_main.c 439~448행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L439-L448)
 
 - **442행**　`#if TMR_TRACK183_ENABLED`\
   이 보드의 TRK183 기능을 선택했을 때만 포함한다.
@@ -761,14 +763,14 @@ BEGIN을 한 번 보내고 이력을 기록한다. 기존 UART 태스크가 hist
 - **445행**　`#endif`\
   선택적으로 컴파일하는 영역이 끝난다.
 
-### [wifi_link_main.c 725~733행](../../esp32_wifi_link/main/wifi_link_main.c#L725-L733)
+### [wifi_link_main.c 725~733행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L725-L733)
 
 - **728행**　`static esp_err_t ws_receive_from(httpd_req_t *req, bool ros)`\
   두 주소가 같은 수신 코드를 쓰되 출처를 별도 인자로 받는다.
 - **730행**　`(void)ros;`\
   기능을 끈 구성에서도 미사용 매개변수 경고를 피한다.
 
-### [wifi_link_main.c 743~759행](../../esp32_wifi_link/main/wifi_link_main.c#L743-L759)
+### [wifi_link_main.c 743~759행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L743-L759)
 
 - **746행**　`#if TMR_TRACK183_ENABLED`\
   이 보드의 TRK183 기능을 선택했을 때만 포함한다.
@@ -783,7 +785,7 @@ BEGIN을 한 번 보내고 이력을 기록한다. 기존 UART 태스크가 hist
 - **756행**　`if (ros) return ESP_FAIL;`\
   전용 주소에서 이전 형식의 일반 명령으로 빠지는 것을 막는다.
 
-### [wifi_link_main.c 803~813행](../../esp32_wifi_link/main/wifi_link_main.c#L803-L813)
+### [wifi_link_main.c 803~813행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L803-L813)
 
 - **807행**　`static esp_err_t ws_receive(httpd_req_t *req) { return ws_receive_from(req, false); }`\
   기존 주소는 브라우저 입력으로 보낸다.
@@ -794,7 +796,7 @@ BEGIN을 한 번 보내고 이력을 기록한다. 기존 UART 태스크가 hist
 - **810행**　`#endif`\
   선택적으로 컴파일하는 영역이 끝난다.
 
-### [wifi_link_main.c 963~972행](../../esp32_wifi_link/main/wifi_link_main.c#L963-L972)
+### [wifi_link_main.c 963~972행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L963-L972)
 
 - **966행**　`const httpd_uri_t ros_uri = {`\
   ROS 전용 주소를 위한 등록 구조체다.
@@ -805,17 +807,17 @@ BEGIN을 한 번 보내고 이력을 기록한다. 기존 UART 태스크가 hist
 - **969행**　`ESP_ERROR_CHECK(httpd_register_uri_handler(s_server, &ros_uri));`\
   주소를 실제 서버에 등록하고 오류를 확인한다.
 
-### [wifi_link_main.c 2434~2440행](../../esp32_wifi_link/main/wifi_link_main.c#L2434-L2440)
+### [wifi_link_main.c 2434~2440행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2434-L2440)
 
 - **2437행**　`#include "bench/drive_exchange.inc"`\
   UART 송수신과 정지 확인 구현을 포함한다.
 
-### [wifi_link_main.c 2526~2532행](../../esp32_wifi_link/main/wifi_link_main.c#L2526-L2532)
+### [wifi_link_main.c 2526~2532행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2526-L2532)
 
 - **2529행**　`drive_exchange_locked();`\
   기존 UART 주기에서 SET과 END를 처리한다.
 
-### [wifi_link_main.c 2558~2569행](../../esp32_wifi_link/main/wifi_link_main.c#L2558-L2569)
+### [wifi_link_main.c 2558~2569행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2558-L2569)
 
 - **2561행**　`size_t length = strlen(line);`\
   수신한 S41 전체 길이를 구한다.
@@ -830,7 +832,7 @@ BEGIN을 한 번 보내고 이력을 기록한다. 기존 UART 태스크가 hist
 - **2566행**　`bool ok = sensor41_read(line, length, 'S', &in);`\
   기존 센서 응답 형식과 값을 확인한다.
 
-### [wifi_link_main.c 2590~2598행](../../esp32_wifi_link/main/wifi_link_main.c#L2590-L2598)
+### [wifi_link_main.c 2590~2598행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2590-L2598)
 
 - **2593행**　`#endif`\
   선택적으로 컴파일하는 영역이 끝난다.
@@ -839,7 +841,7 @@ BEGIN을 한 번 보내고 이력을 기록한다. 기존 UART 태스크가 hist
 - **2595행**　`s_dv1.peer_boot = !reason && capable ? in.stm : 0;`\
   모든 대조에 성공하고 지원 표기도 있을 때만 기동 번호를 기억한다.
 
-### [wifi_link_main.c 2642~2651행](../../esp32_wifi_link/main/wifi_link_main.c#L2642-L2651)
+### [wifi_link_main.c 2642~2651행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2642-L2651)
 
 - **2645행**　`if (!strncmp(line, "FEEDBACK,DV1,", 13)) {`\
   DV1 응답의 고유 접두어를 확인한다.
@@ -850,7 +852,7 @@ BEGIN을 한 번 보내고 이력을 기록한다. 기존 UART 태스크가 hist
 - **2648행**　`}`\
   이 처리 범위를 닫는다.
 
-### [wifi_link_main.c 2755~2771행](../../esp32_wifi_link/main/wifi_link_main.c#L2755-L2771)
+### [wifi_link_main.c 2755~2771행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2755-L2771)
 
 - **2758행**　`s_stm_rx_line[s_stm_rx_length - 1U] == '\r'`\
   보통의 CRLF 처리 조건을 시작한다.
@@ -865,7 +867,7 @@ BEGIN을 한 번 보내고 이력을 기록한다. 기존 UART 태스크가 hist
 - **2768행**　`if (s_stm_rx_length > 0U && !memchr(s_stm_rx_line, 0, s_stm_rx_length)) {`\
   내부 NUL로 문자열 검사가 잘리는 줄을 거절한다.
 
-## [uart_mvp_protocol.c](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c)
+## [uart_mvp_protocol.c](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c)
 
 STM32의 UART 수신과 센서 회차 알림을 맡는다. 센서 송신에서 지원을 표시하고 입력 한 줄을 DV1 또는 기존 처리기로 보낸다.
 

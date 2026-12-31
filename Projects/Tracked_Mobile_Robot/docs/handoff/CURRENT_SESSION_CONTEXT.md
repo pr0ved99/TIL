@@ -2,7 +2,7 @@
 
 ## 1/1 · 주행 코드 이름 변경
 
-[대조표와 PI 예제](../../03_Firmware/TRK183_Drive_Names_ko.md) · [검사 결과](../progress/2027-01-01_progress.md)　`1cac07e6`에서 보드 소스 파일 5개와 함수 14개의 이름을 바꾸고 PI 변수에 단위를 표시했다. `80466e4d`에서 과거 안내서가 당시 소스를 가리키도록 연결했다. 설치판은 그대로다. 현행 소스에서 `drive_handle_frame`부터 `track_apply_duty`까지 따라가면 된다.
+[현행 PI 코드 72줄 해설](../../03_Firmware/tests/common_drive/drive_pi_walkthrough.md) · [대조표와 PI 예제](../../03_Firmware/TRK183_Drive_Names_ko.md) · [검사 결과](../progress/2027-01-01_progress.md)　`1cac07e6`에서 보드 소스 파일 5개와 함수 14개의 이름을 바꾸고 PI 변수에 단위를 표시했다. `80466e4d`에서 과거 안내서가 당시 소스를 가리키도록 연결했다. 설치판은 그대로다. 현행 소스에서 `drive_handle_frame`부터 `track_apply_duty`까지 따라가면 된다.
 
 ## 1/1 · STM32 UART 응답 오류 시험 분리
 

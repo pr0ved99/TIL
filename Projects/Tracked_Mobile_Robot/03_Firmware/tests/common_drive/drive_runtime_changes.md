@@ -1,18 +1,20 @@
 # 범용 주행 3단계 · 기존 코드와 반영한 코드
 
+**현행 소스**　[주행 코드 대조표](../../TRK183_Drive_Names_ko.md) · [현재 PI 계산을 한 줄씩 읽기](drive_pi_walkthrough.md)　아래 예제의 행 번호와 코드 링크는 3단계 당시의 파일을 따른다.
+
 [동작 흐름과 검증](drive_runtime.md) · [새 코드 한 줄씩 읽기](drive_runtime_walkthrough.md)
 
 **읽기 기준**　이 문서의 코드는 3단계 설치판 `249fbff8` 기준이다. 이후 변경한 목표 갱신과 종료 처리는 [4단계 수정 전후 비교](target_expiry.md)에서 확인한다.
 
 직접 반영한 저장본을 검토하는 문서다. 이전 기준은 로컬 커밋 `ee41d8e2`이다. 행 번호는 위아래를 포함하며 각 블록은 같은 기준본과 비교한다. 여러 변경을 따라 입력할 때에는 같은 파일의 아래쪽부터 본다. 앞뒤가 같은 줄은 위치를 확인하도록 같이 실었다.
 
-## [bench_ws_parser.inc](../../esp32_wifi_link/main/bench/bench_ws_parser.inc)
+## [bench_ws_parser.inc](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_ws_parser.inc)
 
 함수와 상태　`parse_bench_ws_message`
 
-### [bench_ws_parser.inc 7~17행](../../esp32_wifi_link/main/bench/bench_ws_parser.inc#L7-L17)
+### [bench_ws_parser.inc 7~17행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_ws_parser.inc#L7-L17)
 
-기존 코드　`ee41d8e2`의 [bench_ws_parser.inc 7~12행](../../esp32_wifi_link/main/bench/bench_ws_parser.inc#L7-L12) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [bench_ws_parser.inc 7~12행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_ws_parser.inc#L7-L12) · 링크는 당시 기준본을 연다.
 
 ~~~c
     uint32_t boot, session, request, ticket, selection;
@@ -26,7 +28,7 @@
 - **역할**　WebSocket 본문을 요청 하나로 해석한다.
 - **연결**　pv_receive가 받은 문자열을 pv_admit_locked가 쓸 후보로 바꾼다.
 - **변경**　DV1 명령 여부와 원본 나이 필드 존재를 구분한다. 기존 계획 전체와 실시간 부호 있는 속도 두 개를 구분하고, 목표 나이를 검증한다.
-- **교체 범위**　기준본 7~12행을 [bench_ws_parser.inc 7~17행](../../esp32_wifi_link/main/bench/bench_ws_parser.inc#L7-L17)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 7~12행을 [bench_ws_parser.inc 7~17행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_ws_parser.inc#L7-L17)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
     uint32_t boot, session, request, ticket, selection;
@@ -42,9 +44,9 @@
 } pv_message_t;
 ~~~
 
-### [bench_ws_parser.inc 84~93행](../../esp32_wifi_link/main/bench/bench_ws_parser.inc#L84-L93)
+### [bench_ws_parser.inc 84~93행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_ws_parser.inc#L84-L93)
 
-기존 코드　`ee41d8e2`의 [bench_ws_parser.inc 79~84행](../../esp32_wifi_link/main/bench/bench_ws_parser.inc#L79-L84) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [bench_ws_parser.inc 79~84행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_ws_parser.inc#L79-L84) · 링크는 당시 기준본을 연다.
 
 ~~~c
     pv_message_t msg = {0};
@@ -58,7 +60,7 @@
 - **역할**　WebSocket 본문을 요청 하나로 해석한다.
 - **연결**　pv_receive가 받은 문자열을 pv_admit_locked가 쓸 후보로 바꾼다.
 - **변경**　시작 문자열을 새 PI 경로로 분류한다. 기존 계획 전체와 실시간 부호 있는 속도 두 개를 구분하고, 목표 나이를 검증한다.
-- **교체 범위**　기준본 79~84행을 [bench_ws_parser.inc 84~93행](../../esp32_wifi_link/main/bench/bench_ws_parser.inc#L84-L93)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 79~84행을 [bench_ws_parser.inc 84~93행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_ws_parser.inc#L84-L93)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
     pv_message_t msg = {0};
@@ -73,9 +75,9 @@
     else if (take_literal(&cursor, "BV,RELEASE")) msg.op = PV_RELEASE;
 ~~~
 
-### [bench_ws_parser.inc 132~150행](../../esp32_wifi_link/main/bench/bench_ws_parser.inc#L132-L150)
+### [bench_ws_parser.inc 132~150행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_ws_parser.inc#L132-L150)
 
-기존 코드　`ee41d8e2`의 [bench_ws_parser.inc 123~129행](../../esp32_wifi_link/main/bench/bench_ws_parser.inc#L123-L129) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [bench_ws_parser.inc 123~129행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_ws_parser.inc#L123-L129) · 링크는 당시 기준본을 연다.
 
 ~~~c
         return false;
@@ -90,7 +92,7 @@
 - **역할**　WebSocket 본문을 요청 하나로 해석한다.
 - **연결**　pv_receive가 받은 문자열을 pv_admit_locked가 쓸 후보로 바꾼다.
 - **변경**　DV1 실시간 목표 전용 문법을 적용한다. 기존 계획 전체와 실시간 부호 있는 속도 두 개를 구분하고, 목표 나이를 검증한다.
-- **교체 범위**　기준본 123~129행을 [bench_ws_parser.inc 132~150행](../../esp32_wifi_link/main/bench/bench_ws_parser.inc#L132-L150)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 123~129행을 [bench_ws_parser.inc 132~150행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_ws_parser.inc#L132-L150)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
         return false;
@@ -114,13 +116,13 @@
         cursor+=TRK_LEN;
 ~~~
 
-## [bench_owner.inc](../../esp32_wifi_link/main/bench/bench_owner.inc)
+## [bench_owner.inc](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc)
 
 함수와 상태　`s_dv1` · `preview_closed_locked` · `dry44_inputs_locked` · `pv_take_ticket_locked` · `pv_admit_locked`
 
-### [bench_owner.inc 24~59행](../../esp32_wifi_link/main/bench/bench_owner.inc#L24-L59)
+### [bench_owner.inc 24~59행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L24-L59)
 
-기존 코드　`ee41d8e2`의 [bench_owner.inc 24~29행](../../esp32_wifi_link/main/bench/bench_owner.inc#L24-L29) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [bench_owner.inc 24~29행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L24-L29) · 링크는 당시 기준본을 연다.
 
 ~~~c
 }
@@ -134,7 +136,7 @@ static void drive_abort_locked(uint32_t browser, const char *reason);
 - **역할**　동시에 하나의 제어권만 관리한다.
 - **연결**　소켓의 요청과 표 발행 시각을 보드 상태에 대조한 후 시작 또는 갱신 함수에 맡긴다.
 - **변경**　제어권 전이 함수를 먼저 보이게 한다. 출처와 연결, 주행 중의 ARM 표식, 일회용 표 시작 시각을 같은 세션으로 묶는다.
-- **교체 범위**　기준본 24~29행을 [bench_owner.inc 24~59행](../../esp32_wifi_link/main/bench/bench_owner.inc#L24-L59)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 24~29행을 [bench_owner.inc 24~59행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L24-L59)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
 }
@@ -175,9 +177,9 @@ static void drive_abort_locked(uint32_t browser, const char *reason);
 
 ~~~
 
-### [bench_owner.inc 61~67행](../../esp32_wifi_link/main/bench/bench_owner.inc#L61-L67)
+### [bench_owner.inc 61~67행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L61-L67)
 
-기존 코드　`ee41d8e2`의 [bench_owner.inc 31~37행](../../esp32_wifi_link/main/bench/bench_owner.inc#L31-L37) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [bench_owner.inc 31~37행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L31-L37) · 링크는 당시 기준본을 연다.
 
 ~~~c
 static void preview_closed_locked(uint32_t id)
@@ -192,7 +194,7 @@ static void preview_closed_locked(uint32_t id)
 - **역할**　동시에 하나의 제어권만 관리한다.
 - **연결**　소켓의 요청과 표 발행 시각을 보드 상태에 대조한 후 시작 또는 갱신 함수에 맡긴다.
 - **변경**　닫힌 창이 현재 제어권자이면 출처에 관계없이 취소한다. 출처와 연결, 주행 중의 ARM 표식, 일회용 표 시작 시각을 같은 세션으로 묶는다.
-- **교체 범위**　기준본 31~37행을 [bench_owner.inc 61~67행](../../esp32_wifi_link/main/bench/bench_owner.inc#L61-L67)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 31~37행을 [bench_owner.inc 61~67행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L61-L67)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
 static void preview_closed_locked(uint32_t id)
@@ -204,9 +206,9 @@ static void preview_closed_locked(uint32_t id)
         if (s_sessions[i] && s_sessions[i]->id == id) preview_owner.closed[i] = id;
 ~~~
 
-### [bench_owner.inc 108~118행](../../esp32_wifi_link/main/bench/bench_owner.inc#L108-L118)
+### [bench_owner.inc 108~118행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L108-L118)
 
-기존 코드　`ee41d8e2`의 [bench_owner.inc 78~83행](../../esp32_wifi_link/main/bench/bench_owner.inc#L78-L83) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [bench_owner.inc 78~83행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L78-L83) · 링크는 당시 기준본을 연다.
 
 ~~~c
     if (!strcmp(t->state, "DISARMED"))
@@ -220,7 +222,7 @@ static void preview_closed_locked(uint32_t id)
 - **역할**　동시에 하나의 제어권만 관리한다.
 - **연결**　소켓의 요청과 표 발행 시각을 보드 상태에 대조한 후 시작 또는 갱신 함수에 맡긴다.
 - **변경**　시작 또는 활성 단계의 DV1에 한해 ARM 표식을 본다. 출처와 연결, 주행 중의 ARM 표식, 일회용 표 시작 시각을 같은 세션으로 묶는다.
-- **교체 범위**　기준본 78~83행을 [bench_owner.inc 108~118행](../../esp32_wifi_link/main/bench/bench_owner.inc#L108-L118)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 78~83행을 [bench_owner.inc 108~118행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L108-L118)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
     if (!strcmp(t->state, "DISARMED"))
@@ -236,9 +238,9 @@ static void preview_closed_locked(uint32_t id)
     return TMR_C41_SENSOR_ONLY && wifi_control_ready_locked() && !pair41.restart &&
 ~~~
 
-### [bench_owner.inc 142~147행](../../esp32_wifi_link/main/bench/bench_owner.inc#L142-L147)
+### [bench_owner.inc 142~147행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L142-L147)
 
-기존 코드　`ee41d8e2`의 [bench_owner.inc 107~129행](../../esp32_wifi_link/main/bench/bench_owner.inc#L107-L129) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [bench_owner.inc 107~129행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L107-L129) · 링크는 당시 기준본을 연다.
 
 ~~~c
 }
@@ -269,7 +271,7 @@ static inline int drive_prepare_begin_locked(char *out, size_t size, drive_begin
 - **역할**　동시에 하나의 제어권만 관리한다.
 - **연결**　소켓의 요청과 표 발행 시각을 보드 상태에 대조한 후 시작 또는 갱신 함수에 맡긴다.
 - **변경**　기존 상태 구조체는 앞쪽 선언으로 옮겼으므로 이전 사본을 제거한다. 출처와 연결, 주행 중의 ARM 표식, 일회용 표 시작 시각을 같은 세션으로 묶는다.
-- **교체 범위**　기준본 107~129행을 [bench_owner.inc 142~147행](../../esp32_wifi_link/main/bench/bench_owner.inc#L142-L147)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 107~129행을 [bench_owner.inc 142~147행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L142-L147)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
 }
@@ -280,9 +282,9 @@ static inline int drive_prepare_begin_locked(char *out, size_t size, drive_begin
 {
 ~~~
 
-### [bench_owner.inc 284~292행](../../esp32_wifi_link/main/bench/bench_owner.inc#L284-L292)
+### [bench_owner.inc 284~292행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L284-L292)
 
-기존 코드　`ee41d8e2`의 [bench_owner.inc 266~271행](../../esp32_wifi_link/main/bench/bench_owner.inc#L266-L271) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [bench_owner.inc 266~271행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L266-L271) · 링크는 당시 기준본을 연다.
 
 ~~~c
                 ticket.selection != msg->selection) continue;
@@ -296,7 +298,7 @@ static inline int drive_prepare_begin_locked(char *out, size_t size, drive_begin
 - **역할**　동시에 하나의 제어권만 관리한다.
 - **연결**　소켓의 요청과 표 발행 시각을 보드 상태에 대조한 후 시작 또는 갱신 함수에 맡긴다.
 - **변경**　발급 시각을 보관해 표가 이동한 시간도 기한에서 뺀다. 출처와 연결, 주행 중의 ARM 표식, 일회용 표 시작 시각을 같은 세션으로 묶는다.
-- **교체 범위**　기준본 266~271행을 [bench_owner.inc 284~292행](../../esp32_wifi_link/main/bench/bench_owner.inc#L284-L292)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 266~271행을 [bench_owner.inc 284~292행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L284-L292)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
                 ticket.selection != msg->selection) continue;
@@ -310,9 +312,9 @@ static inline int drive_prepare_begin_locked(char *out, size_t size, drive_begin
         }
 ~~~
 
-### [bench_owner.inc 294~313행](../../esp32_wifi_link/main/bench/bench_owner.inc#L294-L313)
+### [bench_owner.inc 294~313행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L294-L313)
 
-기존 코드　`ee41d8e2`의 [bench_owner.inc 273~283행](../../esp32_wifi_link/main/bench/bench_owner.inc#L273-L283) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [bench_owner.inc 273~283행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L273-L283) · 링크는 당시 기준본을 연다.
 
 ~~~c
     return false;
@@ -331,7 +333,7 @@ static bool pv_admit_locked(wifi_ws_session_t *session, const pv_message_t *msg)
 - **역할**　동시에 하나의 제어권만 관리한다.
 - **연결**　소켓의 요청과 표 발행 시각을 보드 상태에 대조한 후 시작 또는 갱신 함수에 맡긴다.
 - **변경**　입력 어댑터를 제어권 검사 뒤에 배치한다. 출처와 연결, 주행 중의 ARM 표식, 일회용 표 시작 시각을 같은 세션으로 묶는다.
-- **교체 범위**　기준본 273~283행을 [bench_owner.inc 294~313행](../../esp32_wifi_link/main/bench/bench_owner.inc#L294-L313)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 273~283행을 [bench_owner.inc 294~313행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L294-L313)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
     return false;
@@ -356,18 +358,18 @@ static bool pv_admit_locked(wifi_ws_session_t *session, const pv_message_t *msg)
     }
 ~~~
 
-## [drive_input.inc](../../esp32_wifi_link/main/bench/drive_input.inc)
+## [drive_input.inc](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_input.inc)
 
 함수와 상태　`drive_axis` · `drive_input_locked`
 
-### [drive_input.inc 1~70행](../../esp32_wifi_link/main/bench/drive_input.inc#L1-L70)
+### [drive_input.inc 1~70행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_input.inc#L1-L70)
 
 기존에는 이 파일이 없었다.
 
 - **역할**　PI 설정을 한 번 확정하고 후속 입력의 허용 범위를 검사한다.
 - **연결**　pv_admit_locked에서 검사를 통과한 연결이 BEGIN 대기열이나 최신 목표 한 칸을 채운다.
 - **변경**　설정 재전송을 없애고 두 출처의 방향 규칙과 원본 시각을 구분한다.
-- **교체 범위**　새 파일 [drive_input.inc 1~70행](../../esp32_wifi_link/main/bench/drive_input.inc#L1-L70) 전체다. 포함 위치는 연결 파일에서 확인한다.
+- **교체 범위**　새 파일 [drive_input.inc 1~70행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_input.inc#L1-L70) 전체다. 포함 위치는 연결 파일에서 확인한다.
 
 ~~~c
 /* A disabled browser axis has no settings in TX1. Give it minimum nonzero
@@ -442,13 +444,13 @@ static bool drive_input_locked(wifi_ws_session_t *s, const pv_message_t *m)
 }
 ~~~
 
-## [drive_begin_tx.inc](../../esp32_wifi_link/main/bench/drive_begin_tx.inc)
+## [drive_begin_tx.inc](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_begin_tx.inc)
 
 함수와 상태　`drive_record_locked` · `drive_begin_step_locked`
 
-### [drive_begin_tx.inc 1~11행](../../esp32_wifi_link/main/bench/drive_begin_tx.inc#L1-L11)
+### [drive_begin_tx.inc 1~11행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_begin_tx.inc#L1-L11)
 
-기존 코드　`ee41d8e2`의 [drive_begin_tx.inc 1~3행](../../esp32_wifi_link/main/bench/drive_begin_tx.inc#L1-L3) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [drive_begin_tx.inc 1~3행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_begin_tx.inc#L1-L3) · 링크는 당시 기준본을 연다.
 
 ~~~c
 /* One queued start under s_stm_lock. Only the UART task consumes it.
@@ -459,7 +461,7 @@ static inline bool drive_queue_begin_locked(drive_owner_t owner, uint32_t client
 - **역할**　BEGIN을 한 번 보내고 이력을 기록한다.
 - **연결**　기존 UART 태스크가 history183_line_locked에 전량 전달된 줄을 넘긴다.
 - **변경**　무선 이력에도 원본 CRC와 기준 번호를 함께 둔다. 제어 요청을 무선으로 다시 읽을 때 원래 기준 번호와 CRC로 목표 및 회신을 묶는다.
-- **교체 범위**　기준본 1~3행을 [drive_begin_tx.inc 1~11행](../../esp32_wifi_link/main/bench/drive_begin_tx.inc#L1-L11)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 1~3행을 [drive_begin_tx.inc 1~11행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_begin_tx.inc#L1-L11)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
 /* Keep the original CRC and the reserved base together in read-only history. */
@@ -475,9 +477,9 @@ static void drive_record_locked(const char *line, size_t len)
 static inline bool drive_queue_begin_locked(drive_owner_t owner, uint32_t client,
 ~~~
 
-### [drive_begin_tx.inc 106~112행](../../esp32_wifi_link/main/bench/drive_begin_tx.inc#L106-L112)
+### [drive_begin_tx.inc 106~112행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_begin_tx.inc#L106-L112)
 
-기존 코드　`ee41d8e2`의 [drive_begin_tx.inc 98~103행](../../esp32_wifi_link/main/bench/drive_begin_tx.inc#L98-L103) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [drive_begin_tx.inc 98~103행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_begin_tx.inc#L98-L103) · 링크는 당시 기준본을 연다.
 
 ~~~c
     xSemaphoreGive(s_stm_lock);
@@ -491,7 +493,7 @@ static inline bool drive_queue_begin_locked(drive_owner_t owner, uint32_t client
 - **역할**　BEGIN을 한 번 보내고 이력을 기록한다.
 - **연결**　기존 UART 태스크가 history183_line_locked에 전량 전달된 줄을 넘긴다.
 - **변경**　전량 전달된 BEGIN부터 이력에 남긴다. 제어 요청을 무선으로 다시 읽을 때 원래 기준 번호와 CRC로 목표 및 회신을 묶는다.
-- **교체 범위**　기준본 98~103행을 [drive_begin_tx.inc 106~112행](../../esp32_wifi_link/main/bench/drive_begin_tx.inc#L106-L112)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 98~103행을 [drive_begin_tx.inc 106~112행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_begin_tx.inc#L106-L112)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
     xSemaphoreGive(s_stm_lock);
@@ -503,18 +505,18 @@ static inline bool drive_queue_begin_locked(drive_owner_t owner, uint32_t client
         drive_abort_locked(0, "ack_timeout");
 ~~~
 
-## [drive_exchange.inc](../../esp32_wifi_link/main/bench/drive_exchange.inc)
+## [drive_exchange.inc](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_exchange.inc)
 
 함수와 상태　`drive_feedback_line` · `drive_still_locked` · `drive_exchange_locked`
 
-### [drive_exchange.inc 1~127행](../../esp32_wifi_link/main/bench/drive_exchange.inc#L1-L127)
+### [drive_exchange.inc 1~127행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_exchange.inc#L1-L127)
 
 기존에는 이 파일이 없었다.
 
 - **역할**　회신 대조와 목표 갱신, 제어권 반납을 처리한다.
 - **연결**　UART 수신과 주기 처리에서 동일한 회신 이력을 보고 다음 요청과 화면 상태를 결정한다.
 - **변경**　초기 승인과 주행 중 명령, 정지 표본을 한 순서로 처리하고 지연된 응답의 재사용을 차단한다.
-- **교체 범위**　새 파일 [drive_exchange.inc 1~127행](../../esp32_wifi_link/main/bench/drive_exchange.inc#L1-L127) 전체다. 포함 위치는 연결 파일에서 확인한다.
+- **교체 범위**　새 파일 [drive_exchange.inc 1~127행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_exchange.inc#L1-L127) 전체다. 포함 위치는 연결 파일에서 확인한다.
 
 ~~~c
 /* UART task only. RX has already consumed LF. The match includes both boot
@@ -646,18 +648,18 @@ static void drive_exchange_locked(void)
 }
 ~~~
 
-## [drive_view.inc](../../esp32_wifi_link/main/bench/drive_view.inc)
+## [drive_view.inc](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_view.inc)
 
 함수와 상태　`drive_view_locked`
 
-### [drive_view.inc 1~43행](../../esp32_wifi_link/main/bench/drive_view.inc#L1-L43)
+### [drive_view.inc 1~43행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_view.inc#L1-L43)
 
 기존에는 이 파일이 없었다.
 
 - **역할**　공통 주행 중 읽을 상태 자료를 만든다.
 - **연결**　pv_snapshot이 각 연결용 JSON을 받아 화면 또는 ROS 2 어댑터에 제공한다.
 - **변경**　관측자에게 상태를 제공하고 갱신용 표는 현재 소유자에게만 발급한다.
-- **교체 범위**　새 파일 [drive_view.inc 1~43행](../../esp32_wifi_link/main/bench/drive_view.inc#L1-L43) 전체다. 포함 위치는 연결 파일에서 확인한다.
+- **교체 범위**　새 파일 [drive_view.inc 1~43행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_view.inc#L1-L43) 전체다. 포함 위치는 연결 파일에서 확인한다.
 
 ~~~c
 /* One WS status frame for both adapters. Ticket issuance is scoped to the
@@ -705,13 +707,13 @@ static int drive_view_locked(wifi_ws_session_t *s, char *dst, size_t size, uint6
 }
 ~~~
 
-## [bench_web.inc](../../esp32_wifi_link/main/bench/bench_web.inc)
+## [bench_web.inc](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_web.inc)
 
 함수와 상태　`pv_snapshot`
 
-### [bench_web.inc 162~171행](../../esp32_wifi_link/main/bench/bench_web.inc#L162-L171)
+### [bench_web.inc 162~171행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_web.inc#L162-L171)
 
-기존 코드　`ee41d8e2`의 [bench_web.inc 162~167행](../../esp32_wifi_link/main/bench/bench_web.inc#L162-L167) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [bench_web.inc 162~167행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_web.inc#L162-L167) · 링크는 당시 기준본을 연다.
 
 ~~~c
     return len;
@@ -725,7 +727,7 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
 - **역할**　브라우저와 ROS 2 연결의 현재 상태를 만든다.
 - **연결**　주기 송신기가 연결별로 호출해 최신 센서·세션 정보를 받는다.
 - **변경**　공통 상태 응답을 만드는 함수를 연결한다. 시작 전에는 새 형식 지원 여부를 알리고 운전 중에는 해당 세션의 회신을 표시한다.
-- **교체 범위**　기준본 162~167행을 [bench_web.inc 162~171행](../../esp32_wifi_link/main/bench/bench_web.inc#L162-L171)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 162~167행을 [bench_web.inc 162~171행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_web.inc#L162-L171)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
     return len;
@@ -740,9 +742,9 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
 static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
 ~~~
 
-### [bench_web.inc 173~186행](../../esp32_wifi_link/main/bench/bench_web.inc#L173-L186)
+### [bench_web.inc 173~186행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_web.inc#L173-L186)
 
-기존 코드　`ee41d8e2`의 [bench_web.inc 169~174행](../../esp32_wifi_link/main/bench/bench_web.inc#L169-L174) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [bench_web.inc 169~174행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_web.inc#L169-L174) · 링크는 당시 기준본을 연다.
 
 ~~~c
     xSemaphoreTake(s_stm_lock,portMAX_DELAY);
@@ -756,7 +758,7 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
 - **역할**　브라우저와 ROS 2 연결의 현재 상태를 만든다.
 - **연결**　주기 송신기가 연결별로 호출해 최신 센서·세션 정보를 받는다.
 - **변경**　세션이 있고 본인이 조회하는 경우를 확인한다. 시작 전에는 새 형식 지원 여부를 알리고 운전 중에는 해당 세션의 회신을 표시한다.
-- **교체 범위**　기준본 169~174행을 [bench_web.inc 173~186행](../../esp32_wifi_link/main/bench/bench_web.inc#L173-L186)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 169~174행을 [bench_web.inc 173~186행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_web.inc#L173-L186)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
     xSemaphoreTake(s_stm_lock,portMAX_DELAY);
@@ -775,9 +777,9 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
                      telemetry_is_stopped(t) && !strcmp(t->state,"DISARMED");
 ~~~
 
-### [bench_web.inc 252~266행](../../esp32_wifi_link/main/bench/bench_web.inc#L252-L266)
+### [bench_web.inc 252~266행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_web.inc#L252-L266)
 
-기존 코드　`ee41d8e2`의 [bench_web.inc 240~245행](../../esp32_wifi_link/main/bench/bench_web.inc#L240-L245) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [bench_web.inc 240~245행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_web.inc#L240-L245) · 링크는 당시 기준본을 연다.
 
 ~~~c
         pv_public.proposed,pv_public.index,pv_public.level,
@@ -791,7 +793,7 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
 - **역할**　브라우저와 ROS 2 연결의 현재 상태를 만든다.
 - **연결**　주기 송신기가 연결별로 호출해 최신 센서·세션 정보를 받는다.
 - **변경**　일반 준비 화면에 DV1 지원 여부를 추가할 조건을 본다. 시작 전에는 새 형식 지원 여부를 알리고 운전 중에는 해당 세션의 회신을 표시한다.
-- **교체 범위**　기준본 240~245행을 [bench_web.inc 252~266행](../../esp32_wifi_link/main/bench/bench_web.inc#L252-L266)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 240~245행을 [bench_web.inc 252~266행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_web.inc#L252-L266)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
         pv_public.proposed,pv_public.index,pv_public.level,
@@ -811,13 +813,13 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
         int more = snprintf(dst + len - 1, room,
 ~~~
 
-## [wifi_link_main.c](../../esp32_wifi_link/main/wifi_link_main.c)
+## [wifi_link_main.c](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c)
 
 함수와 상태　`wifi_ws_session_t` · `ws_receive_from` · `server_start` · `preview_step` · `pair41_accept` · `stm_uart_handle_line` · `stm_uart_handle_byte`
 
-### [wifi_link_main.c 439~448행](../../esp32_wifi_link/main/wifi_link_main.c#L439-L448)
+### [wifi_link_main.c 439~448행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L439-L448)
 
-기존 코드　`ee41d8e2`의 [wifi_link_main.c 439~444행](../../esp32_wifi_link/main/wifi_link_main.c#L439-L444) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [wifi_link_main.c 439~444행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L439-L444) · 링크는 당시 기준본을 연다.
 
 ~~~c
     uint64_t last_accepted_ms;
@@ -831,7 +833,7 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
 - **역할**　소켓과 UART 태스크를 연결하고 상대 보드의 지원 여부를 판별한다.
 - **연결**　HTTP 경로에서 입력 출처를 정하고 UART에서 받은 기존 센서 정보와 새 회신을 담당 함수에 전달한다.
 - **변경**　소켓이 ROS 전용 주소로 들어왔는지 보관한다. 주소와 지원 여부를 명시하고 DV1 원문이 변형된 상태로 수신 검사에 들어가는 일을 막는다.
-- **교체 범위**　기준본 439~444행을 [wifi_link_main.c 439~448행](../../esp32_wifi_link/main/wifi_link_main.c#L439-L448)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 439~444행을 [wifi_link_main.c 439~448행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L439-L448)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
     uint64_t last_accepted_ms;
@@ -846,9 +848,9 @@ static int pv_snapshot(wifi_ws_session_t *s, char *dst, size_t size)
 
 ~~~
 
-### [wifi_link_main.c 725~733행](../../esp32_wifi_link/main/wifi_link_main.c#L725-L733)
+### [wifi_link_main.c 725~733행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L725-L733)
 
-기존 코드　`ee41d8e2`의 [wifi_link_main.c 721~728행](../../esp32_wifi_link/main/wifi_link_main.c#L721-L728) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [wifi_link_main.c 721~728행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L721-L728) · 링크는 당시 기준본을 연다.
 
 ~~~c
     return result;
@@ -864,7 +866,7 @@ static esp_err_t ws_receive(httpd_req_t *req)
 - **역할**　소켓과 UART 태스크를 연결하고 상대 보드의 지원 여부를 판별한다.
 - **연결**　HTTP 경로에서 입력 출처를 정하고 UART에서 받은 기존 센서 정보와 새 회신을 담당 함수에 전달한다.
 - **변경**　두 주소가 같은 수신 코드를 쓰되 출처를 별도 인자로 받는다. 주소와 지원 여부를 명시하고 DV1 원문이 변형된 상태로 수신 검사에 들어가는 일을 막는다.
-- **교체 범위**　기준본 721~728행을 [wifi_link_main.c 725~733행](../../esp32_wifi_link/main/wifi_link_main.c#L725-L733)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 721~728행을 [wifi_link_main.c 725~733행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L725-L733)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
     return result;
@@ -878,9 +880,9 @@ static esp_err_t ws_receive_from(httpd_req_t *req, bool ros)
     if (result != ESP_OK) return result;
 ~~~
 
-### [wifi_link_main.c 743~759행](../../esp32_wifi_link/main/wifi_link_main.c#L743-L759)
+### [wifi_link_main.c 743~759행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L743-L759)
 
-기존 코드　`ee41d8e2`의 [wifi_link_main.c 738~748행](../../esp32_wifi_link/main/wifi_link_main.c#L738-L748) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [wifi_link_main.c 738~748행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L738-L748) · 링크는 당시 기준본을 연다.
 
 ~~~c
     if (pong) return ESP_OK;
@@ -899,7 +901,7 @@ static esp_err_t ws_receive_from(httpd_req_t *req, bool ros)
 - **역할**　소켓과 UART 태스크를 연결하고 상대 보드의 지원 여부를 판별한다.
 - **연결**　HTTP 경로에서 입력 출처를 정하고 UART에서 받은 기존 센서 정보와 새 회신을 담당 함수에 전달한다.
 - **변경**　본문을 해석하기 전에 연결 경로를 소켓에 기록한다. 주소와 지원 여부를 명시하고 DV1 원문이 변형된 상태로 수신 검사에 들어가는 일을 막는다.
-- **교체 범위**　기준본 738~748행을 [wifi_link_main.c 743~759행](../../esp32_wifi_link/main/wifi_link_main.c#L743-L759)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 738~748행을 [wifi_link_main.c 743~759행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L743-L759)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
     if (pong) return ESP_OK;
@@ -921,9 +923,9 @@ static esp_err_t ws_receive_from(httpd_req_t *req, bool ros)
     if (!wifi_command_parse((const char *)payload, frame.len, &request)) {
 ~~~
 
-### [wifi_link_main.c 803~813행](../../esp32_wifi_link/main/wifi_link_main.c#L803-L813)
+### [wifi_link_main.c 803~813행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L803-L813)
 
-기존 코드　`ee41d8e2`의 [wifi_link_main.c 792~797행](../../esp32_wifi_link/main/wifi_link_main.c#L792-L797) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [wifi_link_main.c 792~797행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L792-L797) · 링크는 당시 기준본을 연다.
 
 ~~~c
     if (result != ESP_OK) wifi_control_closed(session->id);
@@ -937,7 +939,7 @@ static void ws_command_results(httpd_handle_t server)
 - **역할**　소켓과 UART 태스크를 연결하고 상대 보드의 지원 여부를 판별한다.
 - **연결**　HTTP 경로에서 입력 출처를 정하고 UART에서 받은 기존 센서 정보와 새 회신을 담당 함수에 전달한다.
 - **변경**　기존 주소는 브라우저 입력으로 보낸다. 주소와 지원 여부를 명시하고 DV1 원문이 변형된 상태로 수신 검사에 들어가는 일을 막는다.
-- **교체 범위**　기준본 792~797행을 [wifi_link_main.c 803~813행](../../esp32_wifi_link/main/wifi_link_main.c#L803-L813)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 792~797행을 [wifi_link_main.c 803~813행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L803-L813)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
     if (result != ESP_OK) wifi_control_closed(session->id);
@@ -953,9 +955,9 @@ static esp_err_t ws_ros_receive(httpd_req_t *req) { return ws_receive_from(req, 
 static void ws_command_results(httpd_handle_t server)
 ~~~
 
-### [wifi_link_main.c 963~972행](../../esp32_wifi_link/main/wifi_link_main.c#L963-L972)
+### [wifi_link_main.c 963~972행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L963-L972)
 
-기존 코드　`ee41d8e2`의 [wifi_link_main.c 947~952행](../../esp32_wifi_link/main/wifi_link_main.c#L947-L952) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [wifi_link_main.c 947~952행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L947-L952) · 링크는 당시 기준본을 연다.
 
 ~~~c
     ESP_ERROR_CHECK(httpd_register_uri_handler(s_server, &page_uri));
@@ -969,7 +971,7 @@ static void ws_command_results(httpd_handle_t server)
 - **역할**　소켓과 UART 태스크를 연결하고 상대 보드의 지원 여부를 판별한다.
 - **연결**　HTTP 경로에서 입력 출처를 정하고 UART에서 받은 기존 센서 정보와 새 회신을 담당 함수에 전달한다.
 - **변경**　ROS 전용 주소를 위한 등록 구조체다. 주소와 지원 여부를 명시하고 DV1 원문이 변형된 상태로 수신 검사에 들어가는 일을 막는다.
-- **교체 범위**　기준본 947~952행을 [wifi_link_main.c 963~972행](../../esp32_wifi_link/main/wifi_link_main.c#L963-L972)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 947~952행을 [wifi_link_main.c 963~972행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L963-L972)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
     ESP_ERROR_CHECK(httpd_register_uri_handler(s_server, &page_uri));
@@ -984,9 +986,9 @@ static void ws_command_results(httpd_handle_t server)
     };
 ~~~
 
-### [wifi_link_main.c 2434~2440행](../../esp32_wifi_link/main/wifi_link_main.c#L2434-L2440)
+### [wifi_link_main.c 2434~2440행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2434-L2440)
 
-기존 코드　`ee41d8e2`의 [wifi_link_main.c 2414~2419행](../../esp32_wifi_link/main/wifi_link_main.c#L2414-L2419) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [wifi_link_main.c 2414~2419행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2414-L2419) · 링크는 당시 기준본을 연다.
 
 ~~~c
 #include "bench/link44.inc"
@@ -1000,7 +1002,7 @@ static void preview_tel_locked(const stm_telemetry_t *tel)
 - **역할**　소켓과 UART 태스크를 연결하고 상대 보드의 지원 여부를 판별한다.
 - **연결**　HTTP 경로에서 입력 출처를 정하고 UART에서 받은 기존 센서 정보와 새 회신을 담당 함수에 전달한다.
 - **변경**　UART 송수신과 정지 확인 구현을 포함한다. 주소와 지원 여부를 명시하고 DV1 원문이 변형된 상태로 수신 검사에 들어가는 일을 막는다.
-- **교체 범위**　기준본 2414~2419행을 [wifi_link_main.c 2434~2440행](../../esp32_wifi_link/main/wifi_link_main.c#L2434-L2440)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 2414~2419행을 [wifi_link_main.c 2434~2440행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2434-L2440)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
 #include "bench/link44.inc"
@@ -1012,9 +1014,9 @@ static void preview_tel_locked(const stm_telemetry_t *tel)
 static void preview_tel_locked(const stm_telemetry_t *tel)
 ~~~
 
-### [wifi_link_main.c 2526~2532행](../../esp32_wifi_link/main/wifi_link_main.c#L2526-L2532)
+### [wifi_link_main.c 2526~2532행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2526-L2532)
 
-기존 코드　`ee41d8e2`의 [wifi_link_main.c 2505~2510행](../../esp32_wifi_link/main/wifi_link_main.c#L2505-L2510) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [wifi_link_main.c 2505~2510행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2505-L2510) · 링크는 당시 기준본을 연다.
 
 ~~~c
     }
@@ -1028,7 +1030,7 @@ static void preview_tel_locked(const stm_telemetry_t *tel)
 - **역할**　소켓과 UART 태스크를 연결하고 상대 보드의 지원 여부를 판별한다.
 - **연결**　HTTP 경로에서 입력 출처를 정하고 UART에서 받은 기존 센서 정보와 새 회신을 담당 함수에 전달한다.
 - **변경**　기존 UART 주기에서 SET과 END를 처리한다. 주소와 지원 여부를 명시하고 DV1 원문이 변형된 상태로 수신 검사에 들어가는 일을 막는다.
-- **교체 범위**　기준본 2505~2510행을 [wifi_link_main.c 2526~2532행](../../esp32_wifi_link/main/wifi_link_main.c#L2526-L2532)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 2505~2510행을 [wifi_link_main.c 2526~2532행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2526-L2532)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
     }
@@ -1040,9 +1042,9 @@ static void preview_tel_locked(const stm_telemetry_t *tel)
         link44_step_locked();
 ~~~
 
-### [wifi_link_main.c 2558~2569행](../../esp32_wifi_link/main/wifi_link_main.c#L2558-L2569)
+### [wifi_link_main.c 2558~2569행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2558-L2569)
 
-기존 코드　`ee41d8e2`의 [wifi_link_main.c 2536~2542행](../../esp32_wifi_link/main/wifi_link_main.c#L2536-L2542) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [wifi_link_main.c 2536~2542행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2536-L2542) · 링크는 당시 기준본을 연다.
 
 ~~~c
 static void pair41_accept(const char *line)
@@ -1057,7 +1059,7 @@ static void pair41_accept(const char *line)
 - **역할**　소켓과 UART 태스크를 연결하고 상대 보드의 지원 여부를 판별한다.
 - **연결**　HTTP 경로에서 입력 출처를 정하고 UART에서 받은 기존 센서 정보와 새 회신을 담당 함수에 전달한다.
 - **변경**　수신한 S41 전체 길이를 구한다. 주소와 지원 여부를 명시하고 DV1 원문이 변형된 상태로 수신 검사에 들어가는 일을 막는다.
-- **교체 범위**　기준본 2536~2542행을 [wifi_link_main.c 2558~2569행](../../esp32_wifi_link/main/wifi_link_main.c#L2558-L2569)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 2536~2542행을 [wifi_link_main.c 2558~2569행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2558-L2569)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
 static void pair41_accept(const char *line)
@@ -1074,9 +1076,9 @@ static void pair41_accept(const char *line)
     const stm_telemetry_t *t = &s_stm_telemetry;
 ~~~
 
-### [wifi_link_main.c 2590~2598행](../../esp32_wifi_link/main/wifi_link_main.c#L2590-L2598)
+### [wifi_link_main.c 2590~2598행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2590-L2598)
 
-기존 코드　`ee41d8e2`의 [wifi_link_main.c 2563~2568행](../../esp32_wifi_link/main/wifi_link_main.c#L2563-L2568) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [wifi_link_main.c 2563~2568행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2563-L2568) · 링크는 당시 기준본을 연다.
 
 ~~~c
         sel67.next = ok ? in.round : 0U;
@@ -1090,7 +1092,7 @@ static void pair41_accept(const char *line)
 - **역할**　소켓과 UART 태스크를 연결하고 상대 보드의 지원 여부를 판별한다.
 - **연결**　HTTP 경로에서 입력 출처를 정하고 UART에서 받은 기존 센서 정보와 새 회신을 담당 함수에 전달한다.
 - **변경**　모든 대조에 성공하고 지원 표기도 있을 때만 기동 번호를 기억한다. 주소와 지원 여부를 명시하고 DV1 원문이 변형된 상태로 수신 검사에 들어가는 일을 막는다.
-- **교체 범위**　기준본 2563~2568행을 [wifi_link_main.c 2590~2598행](../../esp32_wifi_link/main/wifi_link_main.c#L2590-L2598)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 2563~2568행을 [wifi_link_main.c 2590~2598행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2590-L2598)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
         sel67.next = ok ? in.round : 0U;
@@ -1104,9 +1106,9 @@ static void pair41_accept(const char *line)
         pair41_drop_locked(reason);
 ~~~
 
-### [wifi_link_main.c 2642~2651행](../../esp32_wifi_link/main/wifi_link_main.c#L2642-L2651)
+### [wifi_link_main.c 2642~2651행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2642-L2651)
 
-기존 코드　`ee41d8e2`의 [wifi_link_main.c 2612~2617행](../../esp32_wifi_link/main/wifi_link_main.c#L2612-L2617) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [wifi_link_main.c 2612~2617행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2612-L2617) · 링크는 당시 기준본을 연다.
 
 ~~~c
 static void stm_uart_handle_line(const char *line)
@@ -1120,7 +1122,7 @@ static void stm_uart_handle_line(const char *line)
 - **역할**　소켓과 UART 태스크를 연결하고 상대 보드의 지원 여부를 판별한다.
 - **연결**　HTTP 경로에서 입력 출처를 정하고 UART에서 받은 기존 센서 정보와 새 회신을 담당 함수에 전달한다.
 - **변경**　DV1 응답의 고유 접두어를 확인한다. 주소와 지원 여부를 명시하고 DV1 원문이 변형된 상태로 수신 검사에 들어가는 일을 막는다.
-- **교체 범위**　기준본 2612~2617행을 [wifi_link_main.c 2642~2651행](../../esp32_wifi_link/main/wifi_link_main.c#L2642-L2651)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 2612~2617행을 [wifi_link_main.c 2642~2651행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2642-L2651)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
 static void stm_uart_handle_line(const char *line)
@@ -1135,9 +1137,9 @@ static void stm_uart_handle_line(const char *line)
         return;
 ~~~
 
-### [wifi_link_main.c 2755~2771행](../../esp32_wifi_link/main/wifi_link_main.c#L2755-L2771)
+### [wifi_link_main.c 2755~2771행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2755-L2771)
 
-기존 코드　`ee41d8e2`의 [wifi_link_main.c 2721~2733행](../../esp32_wifi_link/main/wifi_link_main.c#L2721-L2733) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [wifi_link_main.c 2721~2733행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2721-L2733) · 링크는 당시 기준본을 연다.
 
 ~~~c
 
@@ -1158,7 +1160,7 @@ static void stm_uart_handle_line(const char *line)
 - **역할**　소켓과 UART 태스크를 연결하고 상대 보드의 지원 여부를 판별한다.
 - **연결**　HTTP 경로에서 입력 출처를 정하고 UART에서 받은 기존 센서 정보와 새 회신을 담당 함수에 전달한다.
 - **변경**　보통의 CRLF 처리 조건을 시작한다. 주소와 지원 여부를 명시하고 DV1 원문이 변형된 상태로 수신 검사에 들어가는 일을 막는다.
-- **교체 범위**　기준본 2721~2733행을 [wifi_link_main.c 2755~2771행](../../esp32_wifi_link/main/wifi_link_main.c#L2755-L2771)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 2721~2733행을 [wifi_link_main.c 2755~2771행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2755-L2771)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
 
@@ -1180,13 +1182,13 @@ static void stm_uart_handle_line(const char *line)
 
 ~~~
 
-## [uart_mvp_protocol.c](../../stm32_uart_mvp/Core/Src/uart_mvp_protocol.c)
+## [uart_mvp_protocol.c](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c)
 
 함수와 상태　`pair41_offer` · `handle_line` · `uart_mvp_init` · `process_rx`
 
 ### [uart_mvp_protocol.c 393~404행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L393-L404)
 
-기존 코드　`ee41d8e2`의 [uart_mvp_protocol.c 393~398행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L393-L398) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [uart_mvp_protocol.c 393~398행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L393-L398) · 링크는 당시 기준본을 연다.
 
 ~~~c
     if (m->esp && now - pair41.confirmed_ms >= SENSOR41_EXPIRY) pair41_clear();
@@ -1644,7 +1646,7 @@ static void dv_line(const char *line, size_t len)
 
 ### [air48.inc 23~33행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L23-L33)
 
-기존 코드　`ee41d8e2`의 [air48.inc 23~28행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L23-L28) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [air48.inc 23~28행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L23-L28) · 링크는 당시 기준본을 연다.
 
 ~~~c
 } air48;
@@ -1676,7 +1678,7 @@ void air48_encoder_time(uint32_t ms, uint32_t left_ms, uint32_t right_ms)
 
 ### [air48.inc 64~70행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L64-L70)
 
-기존 코드　`ee41d8e2`의 [air48.inc 59~64행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L59-L64) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [air48.inc 59~64행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L59-L64) · 링크는 당시 기준본을 연다.
 
 ~~~c
     }
@@ -1704,7 +1706,7 @@ void air48_encoder_time(uint32_t ms, uint32_t left_ms, uint32_t right_ms)
 
 ### [air48.inc 143~152행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L143-L152)
 
-기존 코드　`ee41d8e2`의 [air48.inc 137~142행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L137-L142) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [air48.inc 137~142행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L137-L142) · 링크는 당시 기준본을 연다.
 
 ~~~c
     if (!link_synced || s_tx_fault || s_rx_desync_pending || s_rx_line_mode != UART_RX_COLLECT ||
@@ -1735,7 +1737,7 @@ void air48_encoder_time(uint32_t ms, uint32_t left_ms, uint32_t right_ms)
 
 ### [air48.inc 210~236행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L210-L236)
 
-기존 코드　`ee41d8e2`의 [air48.inc 200~206행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L200-L206) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [air48.inc 200~206행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L200-L206) · 링크는 당시 기준본을 연다.
 
 ~~~c
         !air48_pwm((unsigned)l, (unsigned)-r)) return "output";
@@ -1784,7 +1786,7 @@ void air48_encoder_time(uint32_t ms, uint32_t left_ms, uint32_t right_ms)
 
 ### [air48.inc 324~333행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L324-L333)
 
-기존 코드　`ee41d8e2`의 [air48.inc 294~299행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L294-L299) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [air48.inc 294~299행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L294-L299) · 링크는 당시 기준본을 연다.
 
 ~~~c
 /* This is also called from the TX scheduler. It may stop, never start. */
@@ -1815,7 +1817,7 @@ static void link44_poll(uint32_t now)
 
 ### [air48.inc 349~361행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L349-L361)
 
-기존 코드　`ee41d8e2`의 [air48.inc 315~320행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L315-L320) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [air48.inc 315~320행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L315-L320) · 링크는 당시 기준본을 연다.
 
 ~~~c
  * Never renew the deadline or accept a partial line as a fresh KEEP. */
@@ -1849,7 +1851,7 @@ static bool pivot_start_ready(uint32_t now)
 
 ### [air48.inc 384~397행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L384-L397)
 
-기존 코드　`ee41d8e2`의 [air48.inc 343~348행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L343-L348) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [air48.inc 343~348행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L343-L348) · 링크는 당시 기준본을 연다.
 
 ~~~c
 static void air48_start(void)
@@ -1884,7 +1886,7 @@ static void air48_start(void)
 
 ### [air48.inc 406~412행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L406-L412)
 
-기존 코드　`ee41d8e2`의 [air48.inc 357~363행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L357-L363) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [air48.inc 357~363행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L357-L363) · 링크는 당시 기준본을 연다.
 
 ~~~c
         int l = g179.axis[0].next, r = g179.axis[1].next;
@@ -1913,7 +1915,7 @@ static void air48_start(void)
 
 ### [air48.inc 463~471행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L463-L471)
 
-기존 코드　`ee41d8e2`의 [air48.inc 414~419행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L414-L419) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [air48.inc 414~419행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L414-L419) · 링크는 당시 기준본을 연다.
 
 ~~~c
 #endif
@@ -1943,7 +1945,7 @@ static void air48_start(void)
 
 ### [air48.inc 521~532행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L521-L532)
 
-기존 코드　`ee41d8e2`의 [air48.inc 469~474행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L469-L474) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [air48.inc 469~474행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L469-L474) · 링크는 당시 기준본을 연다.
 
 ~~~c
         air48_trip("write");
@@ -1980,7 +1982,7 @@ static void air48_start(void)
 
 ### [track183.inc 56~62행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L56-L62)
 
-기존 코드　`ee41d8e2`의 [track183.inc 56~62행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L56-L62) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [track183.inc 56~62행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L56-L62) · 링크는 당시 기준본을 연다.
 
 ~~~c
     "}\n"
@@ -2009,7 +2011,7 @@ static void air48_start(void)
 
 ### [track183.inc 220~229행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L220-L229)
 
-기존 코드　`ee41d8e2`의 [track183.inc 220~228행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L220-L228) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [track183.inc 220~228행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L220-L228) · 링크는 당시 기준본을 연다.
 
 ~~~c
     "    view.owner===0&&view.ticket===0&&positive(view.boot)&&positive(view.session)&&\n"
@@ -2043,7 +2045,7 @@ static void air48_start(void)
 
 ### [track183.inc 351~359행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L351-L359)
 
-기존 코드　`ee41d8e2`의 [track183.inc 350~356행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L350-L356) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [track183.inc 350~356행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L350-L356) · 링크는 당시 기준본을 연다.
 
 ~~~c
     "  record={schema:183,mode:'TRK183',wire:'TX1',utc:new Date().toISOString(),...epoch,\n"
@@ -2074,7 +2076,7 @@ static void air48_start(void)
 
 ### [track183.inc 430~467행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L430-L467)
 
-기존 코드　`ee41d8e2`의 [track183.inc 427~436행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L427-L436) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [track183.inc 427~436행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L427-L436) · 링크는 당시 기준본을 연다.
 
 ~~~c
     "  at=now();view=x;el('state').textContent=x.phase;telemetry(x);\n"

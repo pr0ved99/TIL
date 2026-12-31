@@ -1,10 +1,12 @@
 # 3-2 · ESP32가 BEGIN을 한 번만 보내는 과정
 
-**이 문서는 시작 송신을 연결한 시점의 기록이다.** 이후 [회신과 실제 입력 연결](drive_runtime.md)을 추가했다. 최신 소스의 줄별 설명은 [통합 해설](drive_runtime_walkthrough.md)에서 확인한다.
+**현행 소스**　[주행 코드 대조표](../../TRK183_Drive_Names_ko.md) · [현재 PI 계산을 한 줄씩 읽기](drive_pi_walkthrough.md)　아래 예제는 3-2단계의 `ee41d8e2` 기준이다. [현재 BEGIN 송신 함수](../../esp32_wifi_link/main/bench/drive_begin_tx.inc#L62)는 62행에서 시작한다.
 
-[한 줄씩 해설](drive_begin_tx_walkthrough.md) · [시작 요청 준비](drive_link.md) · [제어권](owner.md) · [송신 원본](../../esp32_wifi_link/main/bench/drive_begin_tx.inc)
+**이 문서는 시작 송신을 연결한 시점의 기록이다.** 이후 [회신과 실제 입력 연결](drive_runtime.md)을 추가했다. 통합 당시의 [줄별 해설](drive_runtime_walkthrough.md)과 [현행 코드의 주행 흐름](../../TRK183_Drive_Names_ko.md)을 구분해 읽는다.
 
-**먼저 볼 곳은 [54~104행](../../esp32_wifi_link/main/bench/drive_begin_tx.inc#L54-L104)이다.** PC에서 STM32 기동 번호 22, 회차 8, 전송 번호 100으로 시작한 예를 따라가자.
+[한 줄씩 해설](drive_begin_tx_walkthrough.md) · [시작 요청 준비](drive_link.md) · [제어권](owner.md) · [송신 원본](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_begin_tx.inc)
+
+**먼저 볼 곳은 [54~104행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_begin_tx.inc#L54-L104)이다.** PC에서 STM32 기동 번호 22, 회차 8, 전송 번호 100으로 시작한 예를 따라가자.
 
 1. PC가 모의로 승인한 시작 요청을 한 건 넣는다. 여기서 성공했다는 것은 요청을 맡겼다는 뜻이다. 아직 번호는 쓰지 않았다.
 2. UART 태스크가 요청을 꺼낸다. 요청이 기다린 시간은 50 ms 미만이고, 직전 회차를 받은 뒤 110 ms 미만이어야 한다. 두 기한 중 먼저 오는 쪽을 적용한다. 110 ms는 기존 `SEL67_LIMIT`의 값이다.
@@ -32,7 +34,7 @@
 
 ## 소스 변경 내역
 
-기준 커밋은 `70aa1dad`다. 아래 코드는 이미 저장돼 있다. 변경 전 범위는 이 커밋에서 읽고, 링크는 현재 소스를 연다. 각 범위 밖의 코드는 유지했다.
+기준 커밋은 `70aa1dad`다. 아래 코드는 이미 저장돼 있다. 변경 전 범위는 이 커밋에서 읽고, 교체 범위 링크는 반영 직후의 `ee41d8e2` 소스를 연다. 각 범위 밖의 코드는 유지했다.
 
 ### 1. BEGIN 한 건을 UART에 넘기는 네 함수
 
@@ -41,7 +43,7 @@
 - **역할** `drive_queue_begin_locked()`는 시작 요청을 한 건만 보관한다. `drive_begin_step_locked()`는 첫 전송과 대기 시간을 관리한다.
 - **연결** 입력 경로가 출처를 확인한 뒤 요청을 넣는다. UART 태스크가 요청을 꺼내 [준비 함수](drive_link.md)에 넘긴다. `drive_begin_base()`는 첫 번호를 찾고 `drive_abort_locked()`는 취소 시점을 구분한다.
 - **변경** 같은 요청을 두 번 보내지 않는다. 메시지를 완성하고 기한을 통과한 후에만 번호 범위와 회차를 소비한다.
-- **교체 범위** 새 파일 [`bench/drive_begin_tx.inc` 1~104행](../../esp32_wifi_link/main/bench/drive_begin_tx.inc#L1-L104) 전체다. 기존 시험 파일은 유지한다.
+- **교체 범위** 새 파일 [`bench/drive_begin_tx.inc` 1~104행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/drive_begin_tx.inc#L1-L104) 전체다. 기존 시험 파일은 유지한다.
 
 ```c
 /* One queued start under s_stm_lock. Only the UART task consumes it.
@@ -176,7 +178,7 @@ static void preview_transport_lost_locked(void)
 - **역할** `preview_closed_locked()`는 닫힌 창의 권한을 회수한다. `preview_transport_lost_locked()`는 연결 전체가 끊겼을 때 동작한다.
 - **연결** 기존 웹소켓과 전송 오류 처리에서 잠금을 잡고 호출한다. `drive_abort_locked()`의 정의는 뒤에 포함되므로 선언을 먼저 둔다.
 - **변경** 다른 창을 닫았을 때 현재 주행을 취소하지 않도록 출처와 연결 번호를 함께 비교한다. 전체 단절은 양쪽 출처에 적용한다.
-- **교체 범위** 기존 26~41행을 [`bench/bench_owner.inc` 현재 26~51행](../../esp32_wifi_link/main/bench/bench_owner.inc#L26-L51)으로 교체했다. 앞뒤 구간은 그대로 둔다.
+- **교체 범위** 기존 26~41행을 [`bench/bench_owner.inc` 현재 26~51행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L26-L51)으로 교체했다. 앞뒤 구간은 그대로 둔다.
 
 ```c
 #if TMR_TRACK183_ENABLED
@@ -261,7 +263,7 @@ static bool preview_queue_locked(wifi_ws_session_t *s, uint32_t boot, uint32_t s
 - **역할** `drive_prepare_begin_locked()`가 최종 문자열을 만들고 `preview_queue_locked()`가 기존 시험의 시작을 검사한다.
 - **연결** UART 태스크가 선택한 첫 번호와 절대 기한을 받는다. 요청 출처는 앞서 대기 요청을 만들 때 검사한다. [각 행의 설명](drive_link_walkthrough.md)에 두 구조체의 용도를 적었다.
 - **변경** 대기 요청이 생기는 순간부터 기존 시험을 막는다. 문자열 완성 직후 기한을 다시 확인해 늦은 요청에는 세션 번호를 발급하지 않는다.
-- **교체 범위** 기존 99~142행을 [`bench/bench_owner.inc` 현재 109~162행](../../esp32_wifi_link/main/bench/bench_owner.inc#L109-L162)으로 교체했다. 앞뒤 구간은 그대로 둔다.
+- **교체 범위** 기존 99~142행을 [`bench/bench_owner.inc` 현재 109~162행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L109-L162)으로 교체했다. 앞뒤 구간은 그대로 둔다.
 
 ```c
 #if TMR_TRACK183_ENABLED
@@ -341,7 +343,7 @@ static const char *preview_command_locked(wifi_ws_session_t *s, wifi_command_req
 - **역할** `preview_command_locked()`가 별도의 정지 요청을 접수한다.
 - **연결** 일반 명령 창에서 들어온 DISARM을 먼저 DV1 취소 처리에 넘기고 기존 정지 경로를 계속 실행한다.
 - **변경** 예약 전이면 시작 대기를 지운다. 이미 출력을 요청할 수 있는 단계라면 권한을 회수한다. 명시적인 정지 요청 자체는 두 경우 모두 처리한다.
-- **교체 범위** 기존 202~212행을 [`bench/bench_owner.inc` 현재 222~235행](../../esp32_wifi_link/main/bench/bench_owner.inc#L222-L235)으로 교체했다. 앞뒤 구간은 그대로 둔다.
+- **교체 범위** 기존 202~212행을 [`bench/bench_owner.inc` 현재 222~235행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L222-L235)으로 교체했다. 앞뒤 구간은 그대로 둔다.
 
 ```c
 static const char *preview_command_locked(wifi_ws_session_t *s, wifi_command_request_t *r)
@@ -383,7 +385,7 @@ static void k1_clear(void)
 - **역할** `k1_clear()`가 더 이상 유효하지 않은 전압 정보를 폐기한다.
 - **연결** 수신 파싱 오류가 나면 전압 기록과 대조 회차를 무효화한다. 이때 같은 잠금 안에서 DV1도 취소한다.
 - **변경** 다음에 정상 표본이 들어와도 그 전에 대기하던 요청은 살아나지 않는다.
-- **교체 범위** 기존 2214~2226행을 [`wifi_link_main.c` 현재 2214~2227행](../../esp32_wifi_link/main/wifi_link_main.c#L2214-L2227)으로 교체했다. 앞뒤 구간은 그대로 둔다.
+- **교체 범위** 기존 2214~2226행을 [`wifi_link_main.c` 현재 2214~2227행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2214-L2227)으로 교체했다. 앞뒤 구간은 그대로 둔다.
 
 ```c
 static void k1_clear(void)
@@ -418,7 +420,7 @@ static void k1_clear(void)
 - **역할** `stm_accept_k1()`가 전압, 순번, 시각 간격을 확인한다.
 - **연결** K1 행을 받은 태스크가 직전 표본과 비교해 기존 시험과 DV1의 권한을 각각 회수한다.
 - **변경** 기존 판정식을 유지하고 조건에 걸리면 DV1 대기도 함께 지운다.
-- **교체 범위** 기존 2237~2242행을 [`wifi_link_main.c` 현재 2238~2247행](../../esp32_wifi_link/main/wifi_link_main.c#L2238-L2247)으로 교체했다. 앞뒤 구간은 그대로 둔다.
+- **교체 범위** 기존 2237~2242행을 [`wifi_link_main.c` 현재 2238~2247행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2238-L2247)으로 교체했다. 앞뒤 구간은 그대로 둔다.
 
 ```c
 #if TMR_DRIVE_LINK_ENABLED
@@ -444,7 +446,7 @@ static void k1_clear(void)
 - **역할** `wifi_link_main.c`가 UART 태스크에서 사용할 함수를 포함한다.
 - **연결** 기존 `link44.inc`와 같은 번역 단위에서 번호 발급기와 공용 잠금을 사용한다.
 - **변경** TRK183을 켠 구성에서만 포함한다. CMake에 별도 소스를 등록할 필요가 없다.
-- **교체 범위** 기존 2409~2409행을 [`wifi_link_main.c` 현재 2414~2417행](../../esp32_wifi_link/main/wifi_link_main.c#L2414-L2417)으로 교체했다. 앞뒤 구간은 그대로 둔다.
+- **교체 범위** 기존 2409~2409행을 [`wifi_link_main.c` 현재 2414~2417행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2414-L2417)으로 교체했다. 앞뒤 구간은 그대로 둔다.
 
 ```c
 #include "bench/link44.inc"
@@ -477,7 +479,7 @@ static void preview_stop_only(void)
 - **역할** `preview_stop_only()`는 시작 절차가 완료되기 전에도 정지 프레임을 준비한다.
 - **연결** `preview_step()`이 정지 요청을 확인하면 `dp`에 번호와 상태를 담고 기존 `advance_bench_trial()`이 쓴다.
 - **변경** 확정한 DV1에는 예약한 마지막 번호를 쓴다. DV1이 없는 기존 정지는 원래 발급기를 쓴다.
-- **교체 범위** 기존 2446~2459행을 [`wifi_link_main.c` 현재 2454~2473행](../../esp32_wifi_link/main/wifi_link_main.c#L2454-L2473)으로 교체했다. 앞뒤 구간은 그대로 둔다.
+- **교체 범위** 기존 2446~2459행을 [`wifi_link_main.c` 현재 2454~2473행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2454-L2473)으로 교체했다. 앞뒤 구간은 그대로 둔다.
 
 ```c
 static void preview_stop_only(void)
@@ -515,9 +517,9 @@ static void preview_stop_only(void)
 ```
 
 - **역할** `preview_step()`은 기존 시험의 정리, 새 요청 확인, 정지 처리를 순서대로 실행한다.
-- **연결** [기존 UART 분기](../../esp32_wifi_link/main/wifi_link_main.c#L2808-L2814)가 이 함수를 호출한다. 새 함수는 공유 잠금을 잡은 채 들어가고 돌아온다.
+- **연결** [기존 UART 분기](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2808-L2814)가 이 함수를 호출한다. 새 함수는 공유 잠금을 잡은 채 들어가고 돌아온다.
 - **변경** 기존 구동 분기 앞에 배치해 전송 실패 시 바로 아래 정지 분기에서 처리한다.
-- **교체 범위** 기존 2492~2496행을 [`wifi_link_main.c` 현재 2506~2513행](../../esp32_wifi_link/main/wifi_link_main.c#L2506-L2513)으로 교체했다. 앞뒤 구간은 그대로 둔다.
+- **교체 범위** 기존 2492~2496행을 [`wifi_link_main.c` 현재 2506~2513행](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2506-L2513)으로 교체했다. 앞뒤 구간은 그대로 둔다.
 
 ```c
 #if TMR_TRACK183_ENABLED

@@ -1,6 +1,10 @@
 # 범용 주행 3단계 · 브라우저와 ROS 2가 같은 PI를 쓰는 과정
 
-[변경 전후 코드 47곳](drive_runtime_changes.md) · [바뀐 펌웨어 한 줄씩 읽기](drive_runtime_walkthrough.md) · [ROS 2 입력과 PC 검사](../../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md) · [전체 계획](../../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)
+**현행 코드**　[목표 속도에서 좌우 듀티까지 한 줄씩 읽기](drive_pi_walkthrough.md) · [이전 함수명 찾기](../../TRK183_Drive_Names_ko.md)
+
+**3단계 당시 자료**　[변경 전후 코드 47곳](drive_runtime_changes.md) · [당시 코드 한 줄씩 읽기](drive_runtime_walkthrough.md)
+
+[현재 주행 경로](../../TRK183_Cleanup_Audit_ko.md) · [ROS 2 입력과 PC 검사](../../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md) · [전체 계획](../../../05_ROS2_Integration/bench/nav2_first_goal/common_drive.md)
 
 **[12월 31일 종료 회신 순서 수정](drive_off_order.md)**　ROS 2 단독 우회전 3차에서 정기 상태 보고가 종료 사유보다 먼저 도착해 정상 반납에 실패했다. STM32가 이미 확정한 종료 회신은 미완성 SET이 있어도 상태 보고보다 먼저 보내도록 수정했다. PC 검사와 [STM32 빌드·Run 후 통신 확인](../../../assets/logs/sensor_design/2026-12-31_common_drive/off_order_idle/README.md)을 마쳤다. [실물 4차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_04/README.md)에서 종료 회신이 첫 DISARMED보다 122 ms 앞섰고 STOPPED와 정지 표본 두 건도 확인했다. 마지막 SET 거절 뒤에도 수신을 이어가도록 [PC 처리](../../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)를 보완했다. [실물 5차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_05/README.md)에서 마지막 SET까지 모두 승인됐고 PC가 LINK_OK를 받았다.
 
@@ -27,12 +31,12 @@ STM32                   목표 채택 → 기존 PI 계산 → 출력 검사 →
 
 | 읽을 순서 | 실행 위치 | 확인할 내용 |
 |---|---|---|
-| 1 | [브라우저](../../esp32_wifi_link/main/ui/track_control_page.inc#L347-L356), [ROS 2](../../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.py) | 브라우저는 PI에서 DV1을 쓴다. 수동 PWM·P에는 기존 TX1을 쓴다. ROS 2는 처음에 새 시각의 0 입력을 요구한다. |
-| 2 | [ESP32 입력](../../esp32_wifi_link/main/bench/drive_input.inc#L16-L70) | 연결 주소, 보드 두 개의 기동 번호, 요청 순서, 소유권과 표를 검사한다. S41의 DV1 표시와 기존 보드 대조가 모두 있어야 새 세션을 연다. |
-| 3 | [ESP32 송신](../../esp32_wifi_link/main/bench/drive_exchange.inc#L59-L127) | 기동 출력·시간, 게인·FF·적분 한계·상한은 BEGIN에서 고정한다. 첫 A가 와야 SET을 보낸다. 다음에는 최신 속도 한 쌍만 갱신한다. |
+| 1 | [브라우저 시작](../../esp32_wifi_link/main/ui/track_control_page.inc#L358-L368), [목표 갱신](../../esp32_wifi_link/main/ui/track_control_page.inc#L340-L346), [ROS 2](../../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.py) | 브라우저는 PI에서 DV1을 쓴다. 수동 PWM·P에는 기존 TX1을 쓴다. ROS 2는 처음에 새 시각의 0 입력을 요구한다. |
+| 2 | [시작과 권한 확인](../../esp32_wifi_link/main/bench/drive_input.inc#L64-L98), [목표 수락](../../esp32_wifi_link/main/bench/drive_input.inc#L34-L63) | 연결 주소, 보드 두 개의 기동 번호, 요청 순서, 소유권과 표를 검사한다. S41의 DV1 표시와 기존 보드 대조가 모두 있어야 새 세션을 연다. |
+| 3 | [BEGIN 송신](../../esp32_wifi_link/main/bench/drive_begin_tx.inc#L62-L113), [SET·END 송신](../../esp32_wifi_link/main/bench/drive_exchange.inc#L62-L130) | 기동 출력·시간, 게인·FF·적분 한계·상한은 BEGIN에서 고정한다. 첫 A가 와야 SET을 보낸다. 다음에는 최신 속도 한 쌍만 갱신한다. |
 | 4 | [STM32 SET 검사](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L245) | 마지막 A, 목표 순번, 세션과 잔여 시간을 대조한다. 통과한 목표만 접수한다. 수신 함수는 비영 PWM을 쓰지 않는다. |
-| 5 | [방향 준비](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L316), [기존 PI](../../stm32_uart_mvp/Core/Src/track_controller.inc#L70), [최종 출력](../../stm32_uart_mvp/Core/Src/drive_supervisor.inc#L374) | 출발할 때 0 출력과 현재 세션의 정지 표본을 확인하고 방향을 설정한다. 400 ms 대기 후 기동 출력을 쓰고 완전한 속도 구간부터 기존 PI를 사용한다. |
-| 6 | [STM32 회신](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L30), [ESP32 확인](../../esp32_wifi_link/main/bench/drive_exchange.inc#L3-L57) | 직접 응답 A와 이후 상태 알림 E를 구분한다. 정지 보고와 TEL 두 건이 일치해야 다음 연결로 넘길 수 있다. |
+| 5 | [방향 준비](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L316), [좌우 출력 계산](../../stm32_uart_mvp/Core/Src/track_controller.inc#L148-L163), [한쪽 PI](../../stm32_uart_mvp/Core/Src/track_controller.inc#L70-L99), [최종 출력](../../stm32_uart_mvp/Core/Src/drive_supervisor.inc#L374) | 출발할 때 0 출력과 현재 세션의 정지 표본을 확인하고 방향을 설정한다. 400 ms 대기 후 기동 출력을 쓰고 완전한 속도 구간부터 기존 PI를 사용한다. |
+| 6 | [STM32 회신 준비와 송신 확인](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L30-L70), [ESP32 확인](../../esp32_wifi_link/main/bench/drive_exchange.inc#L3-L57) | 직접 응답 A와 이후 상태 알림 E를 구분한다. 정지 보고와 TEL 두 건이 일치해야 다음 연결로 넘길 수 있다. |
 
 ## 표시를 읽는 법
 
@@ -52,7 +56,7 @@ STM32                   목표 채택 → 기존 PI 계산 → 출력 검사 →
 - **기한**　목표 수명은 200 ms다. 원본의 나이와 표 발행 이후 대기, 전달 지연을 차감한다. STM32는 마지막으로 송신이 승인된 직접 회신 A의 HAL 호출 직전부터 경과를 계산한다. 이 회신의 로컬 대기는 제외하고 송신 처리 시간은 포함한다. 후속 E는 기준을 갱신하지 않는다. 회신 대기는 150 ms, 새 PWM 쓰기 대기는 기존 20 ms다. 시계 여유 2 ms는 설계값이며 실측은 남았다. 전체 시간 제한은 첫 출력 기준이고 일시 정지 후 다시 시작해도 초기화하지 않는다.
 - **목표와 실측**　SET은 1 CPS 단위이고 최대 크기 8,000 CPS를 표현한다. 기존 화면의 계획 입력 간격과 ROS 2의 초기 500 CPS 제한은 별도로 유지한다. 실측 속도 절댓값 1,000 CPS 이상 차단과 기존 전압·비상정지·표본·출력 검사를 유지한다. 제어기의 역방향 피드백·무응답 검사는 계속 적용된다.
 - **정지**　STM32는 카운트 변화가 없고 속도와 PWM이 0인 속도 구간 두 개를 관측한다. ESP32는 종료 사유가 있는 STOPPED와 같은 기동·요청 번호의 TEL 두 건을 100 ms 간격으로 확인한다. 비상정지 종료에서는 ESTOP_ACTIVE 또는 ESTOP_LATCHED인 FAULT 상태 그대로 정지 확인이 가능하다. 잠금은 해제하지 않는다. ESP32의 종료 사유 수신 후 대기는 1.2초다.
-- **기록**　[브라우저 결과](../../esp32_wifi_link/main/ui/track_control_page.inc#L439-L464)는 설정 `planWire`와 최종 `feedback`을 남긴다. [PC 무선 판독기](../../../04_PC_Serial_Control/tools/wifi183.py#L163-L221)는 원문 CRC와 신원을 점검해 `events`와 종류별 마지막 `dv1_begin`, `dv1_ws_set`(4단계 수정본), `dv1_set`, `dv1_end`, `dv1_feedback`을 기록한다. 중간 정지와 재기동이 있으면 마지막 TRK183 요약만으로 전체 구간을 판단할 수 없다. 사건 이력과 TEL을 함께 본다. 보호 중단을 뜻하는 FAULT의 세부 원인은 STM32 요약에서 확인한다.
+- **기록**　[브라우저 시작 시점](../../esp32_wifi_link/main/ui/track_control_page.inc#L365-L367)과 [종료 시점](../../esp32_wifi_link/main/ui/track_control_page.inc#L450-L464)에 각각 설정 `planWire`와 최종 `feedback`을 남긴다. [PC 무선 판독기](../../../04_PC_Serial_Control/tools/wifi183.py#L163-L221)는 원문 CRC와 신원을 점검해 `events`와 종류별 마지막 `dv1_begin`, `dv1_ws_set`(4단계 수정본), `dv1_set`, `dv1_end`, `dv1_feedback`을 기록한다. 중간 정지와 재기동이 있으면 마지막 TRK183 요약만으로 전체 구간을 판단할 수 없다. 사건 이력과 TEL을 함께 본다. 보호 중단을 뜻하는 FAULT의 세부 원인은 STM32 요약에서 확인한다.
 
 ## PC 검증 기록과 남은 일
 

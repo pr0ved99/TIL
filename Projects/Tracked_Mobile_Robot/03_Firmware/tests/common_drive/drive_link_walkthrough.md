@@ -1,10 +1,12 @@
 # 3-2 · ESP32 시작 준비 코드 한 줄씩 읽기
 
-[3-2 전체 흐름과 변경 이유](drive_link.md) · [3-1 저장본](../../esp32_wifi_link/main/drive_owner.h)
+**현행 소스**　[주행 코드 대조표](../../TRK183_Drive_Names_ko.md) · [현재 PI 계산을 한 줄씩 읽기](drive_pi_walkthrough.md)　아래 예제는 3-2단계의 `ee41d8e2` 기준이다. [현재 BEGIN 송신 함수](../../esp32_wifi_link/main/bench/drive_begin_tx.inc#L62)는 62행에서 시작한다.
 
-행 번호는 현재 소스를 따른다. 먼저 B에서 기동 번호를 초기화하고, [UART 송신부](drive_begin_tx_walkthrough.md)가 A를 호출해 예약을 확정한다. 빈 줄은 생략했다.
+[3-2 전체 흐름과 변경 이유](drive_link.md) · [3-1 저장본](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/drive_owner.h)
 
-## [A · BEGIN 준비와 기존 시험의 시작 검사](../../esp32_wifi_link/main/bench/bench_owner.inc#L109-L162)
+행 번호는 3-2단계 송신을 연결한 저장본 `ee41d8e2`을 따른다. 먼저 B에서 기동 번호를 초기화하고, [UART 송신부](drive_begin_tx_walkthrough.md)가 A를 호출해 예약을 확정한다. 빈 줄은 생략했다.
+
+## [A · BEGIN 준비와 기존 시험의 시작 검사](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L109-L162)
 
 - **109행**　`#if TMR_TRACK183_ENABLED`\
   TRK183을 켠 구성에서만 새 상태와 도우미 함수를 컴파일한다.
@@ -105,7 +107,7 @@
 - **162행**　`!preview_session_locked(s, boot, session, request)) return false;`\
   연결과 기동 번호, 세션, 요청 순번 검사를 유지한다. 본문은 163행부터 이어진다.
 
-## [B · app_main() 초기화](../../esp32_wifi_link/main/wifi_link_main.c#L3272-L3277)
+## [B · app_main() 초기화](https://github.com/pr0ved99/TIL/blob/ee41d8e2788c9f4d9451ce030b74e5ebf8e2fe45/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L3272-L3277)
 
 - **3272행**　`s_boot_id = esp_random();`\
   기존 앱에서 ESP32가 기동할 때 쓰는 번호를 만든다. 번호가 0이면 3-1 예약 검사에서 거부된다.

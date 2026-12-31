@@ -1,5 +1,7 @@
 # Embedded Learning Notes
 
+**1/1 · [STM32가 −500 CPS 목표를 PWM으로 바꾸는 과정](../03_Firmware/tests/common_drive/drive_pi_walkthrough.md)**　오른쪽 실측값이 −460 CPS일 때 첫 두 구간의 듀티와 적분을 계산해 본다. 예전 함수명은 [이름 대조표](../03_Firmware/TRK183_Drive_Names_ko.md)에서 찾을 수 있다.
+
 **12/31 · [주행 코드 읽기](../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　[공통 PI 흐름](../03_Firmware/tests/common_drive/drive_runtime.md)과 [종료 회신 순서](../03_Firmware/tests/common_drive/drive_off_order.md)로 PWM 종료와 엔코더 정지, 제어권 반납 시점을 구분한다.
 
 **12/30 · [통신과 제어 흐름](../docs/verification/70_TRK183_and_DV1_2026-12-30_ko.md)**　[공통화 전후](../03_Firmware/tests/common_drive/wire_common.md)를 비교하며 메시지별 판정과 공통 길이·CRC 처리의 경계를 확인한다.

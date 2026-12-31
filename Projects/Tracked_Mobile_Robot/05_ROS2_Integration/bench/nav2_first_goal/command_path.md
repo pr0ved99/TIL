@@ -4,13 +4,15 @@
 
 2026-12-29 · **현재 RViz에서 지정한 목표로 실제 궤도를 구동할 수 없다.** 저장된 ROOM-02 시험의 제어 대상은 Gazebo였다. 같은 명령을 받은 PC 수신기도 모의 PWM까지만 계산했다. 실물에서 확인한 TRK183은 브라우저가 시험을 시작하고 유지한다.
 
-## 명령 한 개를 따라가기
+**현행 코드에서 찾기**　[브라우저의 경로 선택](../../../03_Firmware/esp32_wifi_link/main/ui/track_control_page.inc#L358-L368)에서 PI는 DV1, PWM과 P는 TX1을 사용한다. ROS 2 조작창과 브라우저 PI는 [STM32의 같은 제어 함수](../../../03_Firmware/tests/common_drive/drive_pi_walkthrough.md)로 이어진다.
+
+## DV1 통합 전 명령 한 개를 따라가기
 
 | 구간 | 시작과 전달 | 끝나는 곳 |
 |---|---|---|
 | ROOM-02 89회차 | Nav2 → `/tmr27_sim/controller` → 속도 평활화 → `/tmr30_sim/smoothed` → `OutputGate` → `/tmr27_sim/drive` | [당시 브리지](../../../assets/logs/sensor_design/2026-12-14_sensor_link_28/inputs/bridge.yaml#L1-L5)가 Gazebo의 `/model/tmr/cmd_vel`로 전달 |
 | 같은 시험의 PC 수신기 | [발행 시점에 복사](run_live.py#L39-L62) → [로컬 파이프](live_receiver.py#L22-L65) → [단위 변환 및 전송 간격 검사](../../../assets/logs/sensor_design/2026-12-14_sensor_link_31/bridge.py#L91-L128) | 일반 `ARM/CMD` 처리용 PC 모형. 가상 UART와 타이머를 사용했고 계산한 PWM은 Gazebo에 되돌리지 않았다. |
-| TRK183 실물 | [브라우저의 G와 유지 신호](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L331-L353) → `BV,TX1_RUN`과 `TX1_HOLD` → [ESP32 전용 처리](../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L741-L745) → UART → [STM32 선택·준비·영점 확인](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L557-L606) | [STM32가 시험 설정과 갱신을 확인](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L18-L38)하고 PWM 또는 P·PI 출력을 적용한다. |
+| 당시 TRK183 실물 | [브라우저의 G와 유지 신호](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L331-L353) → `BV,TX1_RUN`과 `TX1_HOLD` → [ESP32 전용 처리](../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L741-L745) → UART → [STM32 선택·준비·영점 확인](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L557-L606) | [STM32가 시험 설정과 갱신을 확인](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L18-L38)하고 PWM 또는 P·PI 출력을 적용한다. |
 
 일반 [tmr_sim 설정](../../src/tmr_sim/config/drive_bridge.yaml#L1-L5)은 `/cmd_vel`을 쓴다. 목적지는 위와 같은 Gazebo 주제다. TRK183의 [GET /api/track183](../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L951)은 기록 조회용이다.
 
@@ -24,7 +26,7 @@
 
 PC 수신기는 속도 0 또는 취소에서 해당 목표를 닫고 `DISARM`을 보낸다. 일반 명령 모형의 [네 가지 유실 상황](../../../assets/logs/sensor_design/2026-12-14_sensor_link_31/results/metrics.json)에서 Nav2 입력 만료 150 ms, 송신자 종료 주입 5 ms, PC 송신 중단 200 ms, UART 유실 300 ms를 각각 확인했다. 서로 독립된 상황이다. 실물 ROS 연동에서는 경로 중간의 일시적인 속도 0과 목표 종료를 구분해야 한다.
 
-**TRK183**은 [현재 두 보드 코드를 PC에서 실행](../../../03_Firmware/tests/track_183/test_command_path.py)했다. 양쪽 전진 9%·제한 2초, 5 ms 간격의 모의 시계, 정지된 엔코더 입력이다. 표의 시각은 이 모형의 기준이며 실제 통신 지연이나 기계적 정지 시간이 아니다.
+**TRK183**은 [당시 두 보드 코드를 PC에서 실행](../../../03_Firmware/tests/track_183/test_command_path.py)했다. 양쪽 전진 9%·제한 2초, 5 ms 간격의 모의 시계, 정지된 엔코더 입력이다. 표의 시각은 이 모형의 기준이며 실제 통신 지연이나 기계적 정지 시간이 아니다.
 
 | 주입 조건 | STM32의 출력 0 | ESP32의 사유와 정지 확인 |
 |---|---|---|

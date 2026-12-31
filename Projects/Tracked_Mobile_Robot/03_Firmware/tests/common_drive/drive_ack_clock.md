@@ -61,7 +61,7 @@ python3 -B -m pytest -p no:cacheprovider -q \
 
 ## 함수별 변경 6곳
 
-기존 행 번호는 `cf2df20f` 기준이다. 각 링크는 교체 후 파일의 해당 위치를 연다. 아래 여섯 블록을 원본 범위에 대입한 결과를 현재 두 파일 전체와 대조했다.
+기존 범위는 수정 전 `cf2df20f`의 소스로, 교체 후 범위는 `744dc870`의 소스로 연결된다. 아래 여섯 블록을 원본 범위에 대입한 결과를 현재 두 파일 전체와 대조했다.
 
 ## drive_runtime.inc
 
@@ -86,7 +86,7 @@ static struct {
 - **역할**　현재 주행 세션, 다음 제어에 쓸 목표, 보낼 회신과 이미 보낸 직접 회신을 보관한다.
 - **연결**　메인 루프에서 `dv_finish_feedback`이 `dv.ack`과 `dv.ack_tx_ms`를 함께 쓰고 `dv_set`이 두 값을 함께 읽는다.
 - **변경**　`ack_ms`를 `ack_tx_ms`로 바꿔 시각의 의미를 명시한다. 기존 필드를 재사용하므로 시각 저장 공간이 추가되지 않는다.
-- **교체 범위**　[`drive_runtime.inc` 기존 9~17행](https://github.com/pr0ved99/TIL/blob/744dc8700e77bf0f337a167a4ccb3425e01b626a/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L9-L17) 전체를 교체한다. 앞의 소유권 주석과 뒤의 `dv_deadline` 부분은 유지한다. 현재 9~17행이다.
+- **교체 범위**　[`drive_runtime.inc` 기존 9~17행](https://github.com/pr0ved99/TIL/blob/cf2df20fb2f461f0909a94407f0238c49d0a88ed/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L9-L17) 전체를 교체한다. 앞의 소유권 주석과 뒤의 `dv_deadline` 부분은 유지한다. [교체 후 9~17행](https://github.com/pr0ved99/TIL/blob/744dc8700e77bf0f337a167a4ccb3425e01b626a/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L9-L17)이다.
 
 ~~~c
 static struct {
@@ -126,7 +126,7 @@ static uint16_t dv_take_feedback(char *out, size_t size)
 - **역할**　보낼 회신을 UART 버퍼에 쓰고, 송신 시작 결과에 따라 다음 SET의 비교 기준을 확정한다.
 - **연결**　`uart_tx_poll`이 송신 전에 `dv_prepare_feedback`을 부른다. 길이가 양수이면 HAL 호출 뒤 `dv_finish_feedback`에 성공 여부와 호출 직전 시각을 넘긴다.
 - **변경**　기존에는 문자열이 만들어지면 송신이 거절돼도 기준 회신이 바뀌었다. 이제 준비 단계에서는 순번과 문자열만 만든다. 형식 오류는 기존대로 처리한다. HAL이 승인한 `A`만 기준 회신과 시각을 함께 바꾼다. `E` 또는 실패 때는 앞의 기준을 보존하고 대기 표시를 지운다.
-- **교체 범위**　[`drive_runtime.inc` 기존 35~48행](https://github.com/pr0ved99/TIL/blob/744dc8700e77bf0f337a167a4ccb3425e01b626a/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L35-L57) 전체를 교체한다. 앞의 `dv_feedback_pending`과 뒤의 `dv_ack` 부분은 유지한다. 현재 35~57행이다.
+- **교체 범위**　[`drive_runtime.inc` 기존 35~48행](https://github.com/pr0ved99/TIL/blob/cf2df20fb2f461f0909a94407f0238c49d0a88ed/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L35-L48) 전체를 교체한다. 앞의 `dv_feedback_pending`과 뒤의 `dv_ack` 부분은 유지한다. [교체 후 35~57행](https://github.com/pr0ved99/TIL/blob/744dc8700e77bf0f337a167a4ccb3425e01b626a/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L35-L57)이다.
 
 ~~~c
 static uint16_t dv_prepare_feedback(char *out, size_t size)
@@ -174,7 +174,7 @@ static void dv_ack(uint32_t tx, uint16_t crc)
 - **역할**　요청을 받아 직접 회신 `A`가 필요하다고 표시한다.
 - **연결**　`dv_open`, `dv_set`과 `dv_line`의 END 처리가 요청 번호와 CRC를 넘긴다. `dv_prepare_feedback`이 나중에 이 값과 당시의 보고 상태를 함께 읽는다.
 - **변경**　예약할 때 시각을 읽던 줄을 뺐다. UART가 TEL을 보내는 중이라면 이때부터 송신 요청까지의 대기가 다음 목표의 지연에 잘못 포함됐기 때문이다.
-- **교체 범위**　[`drive_runtime.inc` 기존 50~57행](https://github.com/pr0ved99/TIL/blob/744dc8700e77bf0f337a167a4ccb3425e01b626a/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L59-L64) 전체를 교체한다. 앞의 회신 처리 함수들과 뒤의 `dv_event` 부분은 유지한다. 현재 59~64행이다.
+- **교체 범위**　[`drive_runtime.inc` 기존 50~57행](https://github.com/pr0ved99/TIL/blob/cf2df20fb2f461f0909a94407f0238c49d0a88ed/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L50-L57) 전체를 교체한다. 앞의 회신 처리 함수들과 뒤의 `dv_event` 부분은 유지한다. [교체 후 59~64행](https://github.com/pr0ved99/TIL/blob/744dc8700e77bf0f337a167a4ccb3425e01b626a/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L59-L64)이다.
 
 ~~~c
 static void dv_ack(uint32_t tx, uint16_t crc)
@@ -254,7 +254,7 @@ static void dv_set(const drive_rx_set_t *s, uint32_t now)
 - **역할**　새 SET의 세션·순번·기한을 검사하고 통과한 목표를 저장한다. 정지와 방향 전환에 필요한 출력 처리도 담당한다.
 - **연결**　`dv_line`이 해석한 SET을 받아 `air48_guard`와 `drive_check_received_set`으로 검사한다. 통과하면 `dv.mailbox`와 접수 순번을 갱신하고 `dv_ack`을 예약한다. 이후 제어 루프가 저장된 목표를 읽는다.
 - **변경**　직전 직접 회신의 송신 요청 시각으로 경과 상한을 계산한다. 32비트 시간 차를 먼저 구한 뒤 64비트로 넓혀 2 ms를 더한다. 기존 목표의 잔여 시간 `left` 검사를 유지하므로 기한이 끝난 뒤의 명령은 구동을 되살릴 수 없다.
-- **교체 범위**　[`drive_runtime.inc` 기존 237~293행](https://github.com/pr0ved99/TIL/blob/744dc8700e77bf0f337a167a4ccb3425e01b626a/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L244-L300) 전체를 교체한다. 앞의 방향 전환 주석과 뒤의 `dv_ready` 및 그 주석 부분은 유지한다. 현재 244~300행이다.
+- **교체 범위**　[`drive_runtime.inc` 기존 237~293행](https://github.com/pr0ved99/TIL/blob/cf2df20fb2f461f0909a94407f0238c49d0a88ed/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L237-L293) 전체를 교체한다. 앞의 방향 전환 주석과 뒤의 `dv_ready` 및 그 주석 부분은 유지한다. [교체 후 244~300행](https://github.com/pr0ved99/TIL/blob/744dc8700e77bf0f337a167a4ccb3425e01b626a/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L244-L300)이다.
 
 ~~~c
 static void dv_set(const drive_rx_set_t *s, uint32_t now)
@@ -334,7 +334,7 @@ static uint16_t dv_take_feedback(char *out, size_t size);
 - **역할**　송신 스케줄러가 아래에서 정의되는 DV1 회신 함수를 호출할 수 있게 한다.
 - **연결**　`TMR_TRACK183_ENABLED`일 때만 `uart_tx_poll`과 `drive_runtime.inc`의 세 함수를 연결한다.
 - **변경**　한 번에 회신을 꺼내던 함수의 선언을 준비와 결과 처리 두 선언으로 바꾼다. 대기 여부 검사와 조건부 컴파일 범위는 유지한다.
-- **교체 범위**　[`uart_mvp_protocol.c` 기존 368~371행](https://github.com/pr0ved99/TIL/blob/744dc8700e77bf0f337a167a4ccb3425e01b626a/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L368-L372) 전체를 교체한다. 앞의 `link44_poll` 선언과 뒤의 `TMR_DRIVE_LINK_ENABLED` 블록 부분은 유지한다. 현재 368~372행이다.
+- **교체 범위**　[`uart_mvp_protocol.c` 기존 368~371행](https://github.com/pr0ved99/TIL/blob/cf2df20fb2f461f0909a94407f0238c49d0a88ed/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L368-L371) 전체를 교체한다. 앞의 `link44_poll` 선언과 뒤의 `TMR_DRIVE_LINK_ENABLED` 블록 부분은 유지한다. [교체 후 368~372행](https://github.com/pr0ved99/TIL/blob/744dc8700e77bf0f337a167a4ccb3425e01b626a/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L368-L372)이다.
 
 ~~~c
 #if TMR_TRACK183_ENABLED
@@ -448,7 +448,7 @@ static void uart_tx_poll(void){
 - **역할**　진행 중인 송신을 감시하고 다음 프레임을 골라 인터럽트 방식 송신을 요청한다.
 - **연결**　`uart_mvp_process`에서 호출한다. DV1 프레임은 `dv_prepare_feedback`으로 만들고 `HAL_UART_Transmit_IT` 반환값에 따라 `dv_finish_feedback`으로 건넨다. 송신 완료 인터럽트는 기존대로 완료 표시만 갱신한다.
 - **변경**　`dv_selected`로 이번 프레임의 종류를 구분한다. 기존 송신 감시용 `s_tx_started_ms`를 저장한 뒤 DV1일 때만 HAL 호출 직전에 시각을 다시 읽는다. 실패하면 먼저 `uart_tx_force_safe`를 실행한다. 다른 프레임의 우선순위와 감시 기준은 그대로다.
-- **교체 범위**　[`uart_mvp_protocol.c` 기존 559~650행](https://github.com/pr0ved99/TIL/blob/744dc8700e77bf0f337a167a4ccb3425e01b626a/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L560-L662) 전체를 교체한다. 앞의 `uart_tx_select_gyro`와 뒤의 `uart_sendf` 부분은 유지한다. 현재 560~662행이다.
+- **교체 범위**　[`uart_mvp_protocol.c` 기존 559~650행](https://github.com/pr0ved99/TIL/blob/cf2df20fb2f461f0909a94407f0238c49d0a88ed/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L559-L650) 전체를 교체한다. 앞의 `uart_tx_select_gyro`와 뒤의 `uart_sendf` 부분은 유지한다. [교체 후 560~662행](https://github.com/pr0ved99/TIL/blob/744dc8700e77bf0f337a167a4ccb3425e01b626a/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L560-L662)이다.
 
 ~~~c
 static void uart_tx_poll(void){

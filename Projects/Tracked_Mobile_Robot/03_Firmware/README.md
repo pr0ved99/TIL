@@ -1,5 +1,7 @@
 # 펌웨어 앱과 검사 안내
 
+**현행 코드 한 줄씩 읽기**　[우회전 목표 −500 CPS에서 오른쪽 듀티 −155‰까지](tests/common_drive/drive_pi_walkthrough.md)에서 방향 부호를 다루는 이유와 적분이 출력에 더해지는 순서를 확인한다.
+
 **이름 찾기**　[주행 파일 5개와 함수 14개 대조표](TRK183_Drive_Names_ko.md)에서 이전 이름과 새 이름, 단위, 호출 순서를 확인할 수 있다.
 
 **복습 시작 · [PI 우회전 한 번을 따라가는 순서](TRK183_Cleanup_Audit_ko.md)**　실제 PI는 STM32의 [track_compute_duty_permille](stm32_uart_mvp/Core/Src/track_controller.inc#L70-L99)에서 계산한다. [파일별 확인표](TRK183_File_Inventory_ko.md)에서 현재 코드와 이전 시험 전용 코드를 구분할 수 있다. 이전 듀티 시험은 [별도 파일](stm32_uart_mvp/Core/Src/duty_bench.inc)로 옮겼다. [UART 파일의 세 줄](stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L1074-L1076)에서 포함 조건을 볼 수 있다.

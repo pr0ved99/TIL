@@ -1,6 +1,6 @@
 # TRK183 펌웨어 구조와 주행 명령 추적
 
-**복습 순서**　[이전 이름과 새 이름](TRK183_Drive_Names_ko.md) → [현재 PI 흐름과 이전 시험 코드 구분](TRK183_Cleanup_Audit_ko.md) → [파일별 확인표](TRK183_File_Inventory_ko.md) 순서로 본다. 아래 현행 소스 링크에는 새 이름을 쓴다.
+**복습 순서**　[이전 이름과 새 이름](TRK183_Drive_Names_ko.md) → [현재 PI 흐름과 이전 시험 코드 구분](TRK183_Cleanup_Audit_ko.md) → [파일별 확인표](TRK183_File_Inventory_ko.md) 순서로 본다. 계산을 직접 따라가려면 [현행 PI 코드 한 줄씩 읽기](tests/common_drive/drive_pi_walkthrough.md)를 연다.
 
 **12/31 · [DV1 실물 검증](../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　PI는 [공통 주행 경로](tests/common_drive/drive_runtime.md), PWM·P는 TX1이다. 아래 2~6절의 함수 줄 번호와 재현 결과는 [DV1 연결 전 원본](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/TRK183_Firmware_Map_ko.md)을 기준으로 한다. 최신 PI 종료 처리는 [출력 종료 회신](tests/common_drive/drive_off_order.md)과 [PC 수신 처리](../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)를 본다.
 
@@ -38,6 +38,8 @@ flowchart TD
 - [ROS 2의 ROOM-02 경로](../05_ROS2_Integration/bench/nav2_first_goal/command_path.md)는 Gazebo와 PC 모의 수신기까지 검증했다. C1의 스캔을 수집하는 기능과 Nav2가 실물 구동권을 갖는 기능은 별개다. STM32는 현재 HAL 메인 루프를 쓰며 CAN, STM32 FreeRTOS 전환, 선택적 LL 전환은 후속 단계다.
 
 ## 2. 어느 코드가 실제로 선택되는가
+
+> 여기부터 6절까지는 DV1 통합 전의 TX1 분석이다. 현행 PI는 [DV1 접수·계산·출력 흐름](tests/common_drive/drive_pi_walkthrough.md)을 따라간다.
 
 [공통 설정](shared/air48.h#L7-L69)에서 구동 프로필은 동시에 하나만 선택한다. 두 보드의 **로컬** 정의는 `TMR_TRACK183_ENABLED=1`, `TMR_AIR48_ENABLED=0`이다. 이 조합에서 `TMR_MANUAL_ENABLED`, `TMR_AXIS_CONTROL_ENABLED`, `TMR_DRIVE_LINK_ENABLED`가 모두 참이다. `air48.inc`라는 이름만 보고 제외하면 주행 상태 머신 전체를 놓친다.
 
