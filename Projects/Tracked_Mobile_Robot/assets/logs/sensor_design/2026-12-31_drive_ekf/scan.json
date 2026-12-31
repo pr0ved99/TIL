@@ -1,0 +1,11 @@
+{
+  "session": "2026-12-14_sensor_link_25/run01/bag",
+  "scans": 1348,
+  "odom_tf_pairs": 4235,
+  "bracketed": 1348,
+  "median_nearest_ms": 8.426221,
+  "max_nearest_ms": 16.480638,
+  "max_bracket_ms": 33.456497,
+  "next_odom_recorded_later": 1348,
+  "max_later_ms": 34.220236
+}
