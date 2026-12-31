@@ -26,7 +26,7 @@
 static bool dv_feedback_pending(void);
 ~~~
 
-**변경 이유**　기존 함수는 회신이 남아 있는지만 알려 준다. 이번에는 전송할 수 있는 상태인지도 검사해야 한다. 기존 [dv_feedback_pending 함수](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L30-L33)는 다른 제어 조건에도 쓰이므로 의미를 유지했다.
+**변경 이유**　기존 함수는 회신이 남아 있는지만 알려 준다. 이번에는 전송할 수 있는 상태인지도 검사해야 한다. 기존 [dv_feedback_pending 함수](https://github.com/pr0ved99/TIL/blob/05c5c1449e8e9dedfc06f0abc37aebbb9a5ad3bb/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L30-L33)는 다른 제어 조건에도 쓰이므로 의미를 유지했다.
 
 - **역할**　`dv_feedback_ready()`가 현재 회신을 보낼 차례인지 판정한다.
 - **연결**　위쪽의 `uart_tx_poll()`에서 아래쪽 함수 정의를 참조할 수 있게 미리 선언한다.
@@ -72,7 +72,7 @@ static bool dv_feedback_ready(void);
 #include "air48.inc"
 ~~~
 
-**변경 이유**　[주행 종료 처리](../../stm32_uart_mvp/Core/Src/air48.inc#L40-L69)는 양쪽 출력을 먼저 끄고 [dv_off](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L83-L103)를 호출한다. 이때 새 속도 목표를 받는 상태가 끝나고 종료 사유가 정해진다. 뒤늦게 완성된 [SET은 종료된 주행에 적용되지 않는다](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L335-L350). 반면 [일시 정지용 0 목표](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L261-L283)도 `OUTPUT_OFF`를 쓸 수 있으므로 상태 이름 하나로 판단하면 안 된다.
+**변경 이유**　[주행 종료 처리](https://github.com/pr0ved99/TIL/blob/05c5c1449e8e9dedfc06f0abc37aebbb9a5ad3bb/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L40-L69)는 양쪽 출력을 먼저 끄고 [dv_off](https://github.com/pr0ved99/TIL/blob/05c5c1449e8e9dedfc06f0abc37aebbb9a5ad3bb/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L83-L103)를 호출한다. 이때 새 속도 목표를 받는 상태가 끝나고 종료 사유가 정해진다. 뒤늦게 완성된 [SET은 종료된 주행에 적용되지 않는다](https://github.com/pr0ved99/TIL/blob/05c5c1449e8e9dedfc06f0abc37aebbb9a5ad3bb/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L335-L350). 반면 [일시 정지용 0 목표](https://github.com/pr0ved99/TIL/blob/05c5c1449e8e9dedfc06f0abc37aebbb9a5ad3bb/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L261-L283)도 `OUTPUT_OFF`를 쓸 수 있으므로 상태 이름 하나로 판단하면 안 된다.
 
 - **역할**　`dv_feedback_ready()`는 송신 가능 여부만 반환한다. 출력, 수신 버퍼, 회신 순번은 바꾸지 않는다.
 - **연결**　`air48.inc`가 포함하는 `drive_runtime.inc`에서 `dv`와 기존 판정 함수를 정의한다. 이 정의가 보이는 위치에 새 함수를 두고 변경 2에서 호출한다.

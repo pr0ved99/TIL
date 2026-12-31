@@ -10,7 +10,7 @@
 |---|---|---|
 | ROOM-02 89회차 | Nav2 → `/tmr27_sim/controller` → 속도 평활화 → `/tmr30_sim/smoothed` → `OutputGate` → `/tmr27_sim/drive` | [당시 브리지](../../../assets/logs/sensor_design/2026-12-14_sensor_link_28/inputs/bridge.yaml#L1-L5)가 Gazebo의 `/model/tmr/cmd_vel`로 전달 |
 | 같은 시험의 PC 수신기 | [발행 시점에 복사](run_live.py#L39-L62) → [로컬 파이프](live_receiver.py#L22-L65) → [단위 변환 및 전송 간격 검사](../../../assets/logs/sensor_design/2026-12-14_sensor_link_31/bridge.py#L91-L128) | 일반 `ARM/CMD` 처리용 PC 모형. 가상 UART와 타이머를 사용했고 계산한 PWM은 Gazebo에 되돌리지 않았다. |
-| TRK183 실물 | [브라우저의 G와 유지 신호](../../../03_Firmware/esp32_wifi_link/main/ui/track183.inc#L331-L353) → `BV,TX1_RUN`과 `TX1_HOLD` → [ESP32 전용 처리](../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L741-L745) → UART → [STM32 선택·준비·영점 확인](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L557-L606) | [STM32가 시험 설정과 갱신을 확인](../../../03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L18-L38)하고 PWM 또는 P·PI 출력을 적용한다. |
+| TRK183 실물 | [브라우저의 G와 유지 신호](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L331-L353) → `BV,TX1_RUN`과 `TX1_HOLD` → [ESP32 전용 처리](../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L741-L745) → UART → [STM32 선택·준비·영점 확인](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L557-L606) | [STM32가 시험 설정과 갱신을 확인](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L18-L38)하고 PWM 또는 P·PI 출력을 적용한다. |
 
 일반 [tmr_sim 설정](../../src/tmr_sim/config/drive_bridge.yaml#L1-L5)은 `/cmd_vel`을 쓴다. 목적지는 위와 같은 Gazebo 주제다. TRK183의 [GET /api/track183](../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L951)은 기록 조회용이다.
 
@@ -35,12 +35,12 @@ PC 수신기는 속도 0 또는 취소에서 해당 목표를 닫고 `DISARM`을
 | 900 ms부터 UART 양방향 유실, DISARM도 전달 실패 | 마지막 요청 835 ms에서 300 ms 뒤인 1,135 ms · `lease` | `link_inputs` · 미확인 |
 
 - ESP32는 [HOLD 만료 200 ms](../../../03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L184-L195)와 [일반 회신 만료 150 ms](../../../03_Firmware/esp32_wifi_link/main/bench/link44.inc#L335-L344)를 구분한다. 두 기준은 [시간 상수](../../../03_Firmware/esp32_wifi_link/main/wifi_control_state.h#L7-L9)를 따른다.
-- STM32는 마지막 유효 요청 시각으로부터 [300 ms](../../../03_Firmware/shared/link44.h#L17)가 지나면 [유효기간 만료](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L130-L144)로 직접 [양쪽 PWM을 끈다](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L35-L51). 이때 통신이 끊긴 ESP32는 정지를 확정할 수 없다.
+- STM32는 마지막 유효 요청 시각으로부터 [300 ms](../../../03_Firmware/shared/link44.h#L17)가 지나면 [유효기간 만료](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L130-L144)로 직접 [양쪽 PWM을 끈다](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L35-L51). 이때 통신이 끊긴 ESP32는 정지를 확정할 수 없다.
 - ESP32는 [DISARM을 보낸 시점부터 1초 이내](../../../03_Firmware/esp32_wifi_link/main/bench/bench_trial.inc#L420-L433)에 회신과 첫 유효 정지 표본을 받아야 한다. 첫 표본을 확보하면 두 번째 표본에만 100 ms를 더 허용한다. [100 ms 간격의 두 표본에서 누계까지 같아야 한다](../../../03_Firmware/esp32_wifi_link/main/bench/link44.inc#L487-L517). [실제 카펫 직진](../../../assets/logs/sensor_design/2026-12-29_sensor_link_183/straight_video/README.md#L23-L31)은 설정 시간 2초에 출력이 끝났고 +18 ms에 회신, +249·349 ms에 좌우 0 CPS를 보고했다. 실물 취소와 통신 유실은 이번에 시험하지 않았다.
 
 ## 12/29 당시 재사용 계획
 
-[112회차의 좌우 목표](../../../assets/logs/sensor_design/2026-12-20_sensor_link_112/commands.csv)는 이미 좌우 비율을 보존하며 최대 500 CPS로 제한했다. 이 후보 172쌍을 10 CPS 단위로 반올림해 [현행 변경 조건](../../../03_Firmware/shared/track183.h#L150-L161)에 각각 대입했다. 인접 171쌍 중 값이 실제로 바뀐 70쌍에서 **14쌍이 거부**됐다. 첫 변경부터 좌우 390·420 → 490·500 CPS로 오른쪽이 80 CPS 증가한다. 현재 P·PI는 축마다 변경 폭 0·10·50·100 CPS만 허용한다. 모든 비교에서 직전 계획을 독립적으로 주었다. 연속 실행 중 발생한 고장 횟수로 해석할 수 없다.
+[112회차의 좌우 목표](../../../assets/logs/sensor_design/2026-12-20_sensor_link_112/commands.csv)는 이미 좌우 비율을 보존하며 최대 500 CPS로 제한했다. 이 후보 172쌍을 10 CPS 단위로 반올림해 [현행 변경 조건](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/shared/track183.h#L150-L161)에 각각 대입했다. 인접 171쌍 중 값이 실제로 바뀐 70쌍에서 **14쌍이 거부**됐다. 첫 변경부터 좌우 390·420 → 490·500 CPS로 오른쪽이 80 CPS 증가한다. 현재 P·PI는 축마다 변경 폭 0·10·50·100 CPS만 허용한다. 모든 비교에서 직전 계획을 독립적으로 주었다. 연속 실행 중 발생한 고장 횟수로 해석할 수 없다.
 
 다음은 기존 [좌우 속도 변환](forward_pair.py)과 PI 계산을 재사용해 **ROS 2 전용 속도 입력과 정지 규칙을 PC에서 연결**하는 일이다. 수동 시험과 소유권을 분리하고 목표별 순번·시각을 검사한다. 속도 0은 즉시 양쪽 출력을 0으로 맞추고, 취소·입력 만료·연결 상실 뒤에는 이전 목표의 명령으로 재출발하지 않아야 한다. 정지 근거가 끊기면 미확인으로 남긴다. 실물 전송과 보드 설정 변경은 진행하지 않았다.
 

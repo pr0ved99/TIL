@@ -929,11 +929,11 @@ STM32의 UART 수신과 센서 회차 알림을 맡는다. 센서 송신에서 �
 - **2698행**　`){`\
   나머지 형식은 기존 CR 제거를 진행한다.
 
-## [drive_runtime.inc](../../stm32_uart_mvp/Core/Src/drive_runtime.inc)
+## [drive_runtime.inc](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc)
 
 한 세션의 기한, 속도 쌍, 정지와 회신을 관리한다. handle_line이 받은 명령을 검사하고 air48_start와 link44_poll이 기존 PI, 출력과 회신을 처리한다.
 
-### [drive_runtime.inc 1~305행](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L1-L305)
+### [drive_runtime.inc 1~305행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L1-L305)
 
 - **1행**　`/* DV1 runs only in the UART task. It borrows the TRK183 guard, encoder`\
   UART 태스크가 DV1 상태를 단독으로 갱신한다.
@@ -1514,11 +1514,11 @@ STM32의 UART 수신과 센서 회차 알림을 맡는다. 센서 송신에서 �
 - **305행**　`}`\
   이 처리 범위를 닫는다.
 
-## [air48.inc](../../stm32_uart_mvp/Core/Src/air48.inc)
+## [air48.inc](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc)
 
 기존 보호 검사·속도 관측·최종 PWM 쓰기를 수행한다. DV1이 고른 목표를 g179_observe와 trk_update로 보내고 쓰기 결과를 회신에 반영한다.
 
-### [air48.inc 23~33행](../../stm32_uart_mvp/Core/Src/air48.inc#L23-L33)
+### [air48.inc 23~33행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L23-L33)
 
 - **26행**　`#endif`\
   선택적으로 컴파일하는 영역이 끝난다.
@@ -1529,12 +1529,12 @@ STM32의 UART 수신과 센서 회차 알림을 맡는다. 센서 송신에서 �
 - **30행**　`#include "drive_runtime.inc"`\
   기존 제어기와 상태를 공유하는 위치에 DV1 처리를 넣는다.
 
-### [air48.inc 64~70행](../../stm32_uart_mvp/Core/Src/air48.inc#L64-L70)
+### [air48.inc 64~70행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L64-L70)
 
 - **67행**　`dv_off(reason);`\
   실제 출력 차단 후 세션을 종료 관측으로 보낸다.
 
-### [air48.inc 143~152행](../../stm32_uart_mvp/Core/Src/air48.inc#L143-L152)
+### [air48.inc 143~152행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L143-L152)
 
 - **146행**　`#if TMR_TRACK183_ENABLED`\
   이 보드의 TRK183 기능을 선택했을 때만 포함한다.
@@ -1545,7 +1545,7 @@ STM32의 UART 수신과 센서 회차 알림을 맡는다. 센서 송신에서 �
 - **149행**　`#endif`\
   선택적으로 컴파일하는 영역이 끝난다.
 
-### [air48.inc 210~236행](../../stm32_uart_mvp/Core/Src/air48.inc#L210-L236)
+### [air48.inc 210~236행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L210-L236)
 
 - **213행**　`#if TMR_TRACK183_ENABLED`\
   이 보드의 TRK183 기능을 선택했을 때만 포함한다.
@@ -1588,7 +1588,7 @@ STM32의 UART 수신과 센서 회차 알림을 맡는다. 센서 송신에서 �
 - **233행**　`#endif`\
   선택적으로 컴파일하는 영역이 끝난다.
 
-### [air48.inc 324~333행](../../stm32_uart_mvp/Core/Src/air48.inc#L324-L333)
+### [air48.inc 324~333행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L324-L333)
 
 - **327행**　`#if TMR_TRACK183_ENABLED`\
   이 보드의 TRK183 기능을 선택했을 때만 포함한다.
@@ -1599,7 +1599,7 @@ STM32의 UART 수신과 센서 회차 알림을 맡는다. 센서 송신에서 �
 - **330행**　`#endif`\
   선택적으로 컴파일하는 영역이 끝난다.
 
-### [air48.inc 349~361행](../../stm32_uart_mvp/Core/Src/air48.inc#L349-L361)
+### [air48.inc 349~361행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L349-L361)
 
 - **352행**　`#if TMR_TRACK183_ENABLED`\
   이 보드의 TRK183 기능을 선택했을 때만 포함한다.
@@ -1616,7 +1616,7 @@ STM32의 UART 수신과 센서 회차 알림을 맡는다. 센서 송신에서 �
 - **358행**　`#endif`\
   선택적으로 컴파일하는 영역이 끝난다.
 
-### [air48.inc 384~397행](../../stm32_uart_mvp/Core/Src/air48.inc#L384-L397)
+### [air48.inc 384~397행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L384-L397)
 
 - **387행**　`#if TMR_TRACK183_ENABLED`\
   이 보드의 TRK183 기능을 선택했을 때만 포함한다.
@@ -1635,12 +1635,12 @@ STM32의 UART 수신과 센서 회차 알림을 맡는다. 센서 송신에서 �
 - **394행**　`#endif`\
   선택적으로 컴파일하는 영역이 끝난다.
 
-### [air48.inc 406~412행](../../stm32_uart_mvp/Core/Src/air48.inc#L406-L412)
+### [air48.inc 406~412행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L406-L412)
 
 - **409행**　`if (dv_deadline(at) || at - dry44.stamp >= LINK44_LEASE || at - air48.last_sample > 20U ||`\
   실제 PWM 쓰기 직전 목표 기한도 다시 검사한다.
 
-### [air48.inc 463~471행](../../stm32_uart_mvp/Core/Src/air48.inc#L463-L471)
+### [air48.inc 463~471행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L463-L471)
 
 - **466행**　`#if TMR_TRACK183_ENABLED`\
   이 보드의 TRK183 기능을 선택했을 때만 포함한다.
@@ -1649,7 +1649,7 @@ STM32의 UART 수신과 센서 회차 알림을 맡는다. 센서 송신에서 �
 - **468행**　`#endif`\
   선택적으로 컴파일하는 영역이 끝난다.
 
-### [air48.inc 521~532행](../../stm32_uart_mvp/Core/Src/air48.inc#L521-L532)
+### [air48.inc 521~532행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L521-L532)
 
 - **524행**　`#if TMR_TRACK183_ENABLED`\
   이 보드의 TRK183 기능을 선택했을 때만 포함한다.
@@ -1664,23 +1664,23 @@ STM32의 UART 수신과 센서 회차 알림을 맡는다. 센서 송신에서 �
 - **529행**　`#endif`\
   선택적으로 컴파일하는 영역이 끝난다.
 
-## [track183.inc](../../esp32_wifi_link/main/ui/track183.inc)
+## [track183.inc](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc)
 
 시험 설정과 사용자의 입력, 수신 상태와 기록을 관리한다. 준비·G 입력으로 요청을 보내고 pv_snapshot 응답으로 다음 갱신과 종료를 결정한다.
 
-### [track183.inc 56~62행](../../esp32_wifi_link/main/ui/track183.inc#L56-L62)
+### [track183.inc 56~62행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L56-L62)
 
 - **59행**　`"<header><div><strong>TMR　/　TRK183　·　PI DV1　/　PWM·P TX1</strong><h1>궤도 주행 통합 시험</h1></div>\n"`\
   화면 제목에 PI와 PWM·P가 사용하는 형식을 구분해 보여 준다.
 
-### [track183.inc 220~229행](../../esp32_wifi_link/main/ui/track183.inc#L220-L229)
+### [track183.inc 220~229행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L220-L229)
 
 - **223행**　`"function targets(){return plan.goal.map((v,i)=>plan.dirs[i]==='R'?-v:v)}\n"`\
   화면에서 고른 후진 방향에 음수 부호를 붙인다.
 - **226행**　`"    view.edit===true&&now()-at<150&&(record?.wire==='DV1'?targets().every((v,i)=>v===view.goal?.[i]):view.plan===encode(plan));\n"`\
   편집 전 DV1의 실제 목표 또는 기존 TX1 계획이 화면과 같은지 확인한다.
 
-### [track183.inc 351~359행](../../esp32_wifi_link/main/ui/track183.inc#L351-L359)
+### [track183.inc 351~359행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L351-L359)
 
 - **354행**　`"  if(plan.mode==='I'&&view.dv1!==true)return lost();\n"`\
   PI 사용 시 상대의 DV1 지원을 명시적으로 요구한다.
@@ -1689,7 +1689,7 @@ STM32의 UART 수신과 센서 회차 알림을 맡는다. 센서 송신에서 �
 - **356행**　`"  send(record.wire==='DV1'?'DV1_RUN':'TX1_RUN',',k='+view.k44+',v='+encode(plan));\n"`\
   PI와 기존 수동 시험에 맞는 시작 명령을 선택한다.
 
-### [track183.inc 430~467행](../../esp32_wifi_link/main/ui/track183.inc#L430-L467)
+### [track183.inc 430~467행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L430-L467)
 
 - **433행**　`"    draw();start();\n"`\
   최신 상태를 그리고 시작 조건을 확인한다.

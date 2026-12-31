@@ -10,7 +10,7 @@ C-66에서 ESP32는 W를 접수했지만 첫 SEL 회신을 확인하기 전에 `
 
 | 순서 | 함수와 입력 전 위치 |
 |---:|---|
-| 1 | STM32 · air67_decline 추가와 link44_request 첫 선택 검사 · [air48.inc 296~317행](../../stm32_uart_mvp/Core/Src/air48.inc#L296-L317) |
+| 1 | STM32 · air67_decline 추가와 link44_request 첫 선택 검사 · [air48.inc 296~317행](https://github.com/pr0ved99/TIL/blob/39e3a5449df11142379d9654e2b805a27d76b0cc/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L296-L317) |
 | 2 | ESP32 · pv_snapshot 종료 자료 복사 · [bench_web.inc 287~288행](../../esp32_wifi_link/main/bench/bench_web.inc#L287-L288) |
 | 3 | ESP32 · pv_snapshot 선택 번호 발급 · [bench_web.inc 166~169행](../../esp32_wifi_link/main/bench/bench_web.inc#L166-L169) |
 | 4 | ESP32 · sel67_t와 전송 여유 선언 · [bench_web.inc 5~5행](../../esp32_wifi_link/main/bench/bench_web.inc#L5-L5) |
@@ -25,7 +25,7 @@ C-66에서 ESP32는 W를 접수했지만 첫 SEL 회신을 확인하기 전에 `
 
 ## 1. STM32 · air67_decline 추가와 link44_request 첫 선택 검사
 
-[stm32_uart_mvp/Core/Src/air48.inc · 입력 후 296~352행](../../stm32_uart_mvp/Core/Src/air48.inc#L296-L352)
+[stm32_uart_mvp/Core/Src/air48.inc · 입력 후 296~352행](https://github.com/pr0ved99/TIL/blob/39e3a5449df11142379d9654e2b805a27d76b0cc/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L296-L352)
 
 **역할**　link44_request가 첫 선택을 검사해 통과한 요청만 기존 SEL 단계로 보낸다. air67_decline은 거부된 요청을 확인해 진단 한 줄을 보낸다.
 

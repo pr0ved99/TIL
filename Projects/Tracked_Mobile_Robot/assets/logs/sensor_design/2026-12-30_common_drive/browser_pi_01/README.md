@@ -8,7 +8,7 @@
 
 - 두 보드 `249fbff8`, PC 통합 기록기 `4e8a3f7a` 한 개와 브라우저 한 탭을 썼다. ROS 2는 실물에 연결하지 않았다. ESP32 기동 965003288, STM32 기동 1413167385, 제어 세션 1, 기준 번호 4155587498이다.
 - 지면 PI, 좌 +500·우 −500 CPS, 기동 15%·250 ms, 상한 18%, 고정 FF 15%, Kp 0.1, Ki 0.2, 자동 적분 한계, 실행 2초였다. USB의 `TRK183`과 무선의 `R183` 모두 `phase=4,on=0,off=0,end=78775,reason=target_expired,changes=0`을 기록했다.
-- [STM32](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L17-L24)는 처음 출력한 시점부터 2초를 센다. 그 전에도 [목표 유효시간 200 ms](../../../../../03_Firmware/shared/drive_target_time.h#L7)는 적용된다. [새 방향 선택](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L252-L272)에는 정지 표본 두 구간이 필요하고, [출력 시작](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L473) 전에는 400 ms를 더 기다린다. 이때도 목표가 갱신돼야 한다.
+- [STM32](https://github.com/pr0ved99/TIL/blob/207a1a1299c687de17772db5a7e36c703d668dd0/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L17-L24)는 처음 출력한 시점부터 2초를 센다. 그 전에도 [목표 유효시간 200 ms](../../../../../03_Firmware/shared/drive_target_time.h#L7)는 적용된다. [새 방향 선택](https://github.com/pr0ved99/TIL/blob/207a1a1299c687de17772db5a7e36c703d668dd0/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L252-L272)에는 정지 표본 두 구간이 필요하고, [출력 시작](https://github.com/pr0ved99/TIL/blob/207a1a1299c687de17772db5a7e36c703d668dd0/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L473) 전에는 400 ms를 더 기다린다. 이때도 목표가 갱신돼야 한다.
 - 사용자가 종료를 보고했다. 23시 04분 17.281초에 비상정지 신호와 J8 하강이 보였다. 23시 05분 37.003초부터 HTTP에서도 두 전압이 모두 낮았다. 마지막 수신은 비상정지·좌우 0이었다. 기록기는 예정된 300초에 종료됐다. USB를 뺀 시각은 알 수 없다.
 
 ## 어디에서 갱신이 끊겼나
@@ -23,7 +23,7 @@
 | 목표 3 q4 | 301 | 370 | 76718 | 76761 |
 | 목표 4 q5 | 430 | 없음 | 없음 | 없음 |
 
-- [브라우저](../../../../../03_Firmware/esp32_wifi_link/main/ui/track183.inc#L439-L464)는 직전 ACK를 받고 새 요청표가 있어도 송신 후 75 ms가 지나야 보낸다. 370 ms에 표 334가 왔지만 앞선 요청과 69 ms 차이라 건너뛰었다. 다음 표 335를 받아 430 ms에 보냈다. 직전 송신과 129 ms 차이다. 브라우저 기록은 `ws.send()`가 반환된 사실까지만 보인다.
+- [브라우저](https://github.com/pr0ved99/TIL/blob/207a1a1299c687de17772db5a7e36c703d668dd0/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L439-L464)는 직전 ACK를 받고 새 요청표가 있어도 송신 후 75 ms가 지나야 보낸다. 370 ms에 표 334가 왔지만 앞선 요청과 69 ms 차이라 건너뛰었다. 다음 표 335를 받아 430 ms에 보냈다. 직전 송신과 129 ms 차이다. 브라우저 기록은 `ws.send()`가 반환된 사실까지만 보인다.
 - 세 번째 SET에는 163 ms가 남아 있었다. STM32는 [전송 시간도 차감](../../../../../03_Firmware/shared/drive_set_timing.h#L25-L43)한다. ESP32에서 이 SET을 송신한 뒤 164 ms 만에 `OUTPUT_OFF · TARGET_EXPIRED`가 도착했다. 네 번째 요청이 언제 ESP32에 도착했는지, 도착 후 거절됐는지는 기록이 없다.
 - 종료 후 Chrome 연결의 `ss` 통계에 재전송 1회·61바이트가 있다. SET 본문 55바이트를 압축 없이 한 프레임에 보냈다면 [RFC 6455 §5.2](https://www.rfc-editor.org/rfc/rfc6455.html#section-5.2)의 헤더와 마스크를 합해 61바이트가 된다. 누적 통계로 어느 요청이 재전송됐는지 특정할 수 없다. 23시 02분 40.550초의 PC 조회 연결 종료는 요청 시작보다 약 65초 앞선 별도 사건이다.
 

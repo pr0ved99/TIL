@@ -5,13 +5,13 @@
 ## 어떤 조건이 먼저 작동했나
 
 - [첫 시험](../carpet_D/README.md)은 출력 전 `first_keep`였다. 이번에는 Wi-Fi의 STM32 시각 27,943 ms에서 START 명령 나이 50 ms를 빼면 수락은 27,893 ms다. USB 2,288행의 출력 시작은 28,293 ms로 정확히 400 ms 뒤다. 출발 전 대기를 통과했고 이번에는 추가 20 ms의 대기 여유를 실제로 썼다는 증거가 없다.
-- [STM32 진행량 비교](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L114-L121)는 [기동 단계 갱신](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/ground180.inc#L39-L78)보다 먼저 실행된다. 낮은 듀티에서 반응이 부족한 축은 다음 단계로 올리지만, 기동을 확인한 축도 당시 출력으로 계속 돌린다. 왼쪽이 계속 진행해 [편차 한도 100](../../../../../03_Firmware/shared/air48.h#L27-L39)에 먼저 도달했다. [ESP32도 같은 한도](../../../../../03_Firmware/esp32_wifi_link/main/bench/link44.inc#L96-L102)를 검사한다.
-- STM32가 28,638 ms에 [양쪽 출력을 끄고 대조 상태를 초기화](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L35-L60)했다. 20% 시작은 명목상 출력 후 400 ms, 전체 출력 기한은 500 ms다. D 요청과 유지 요청 총 8건이 모두 수락됐고 앞선 키 해제 기록은 없다.
+- [STM32 진행량 비교](https://github.com/pr0ved99/TIL/blob/87e9354854ca2adba3e9a3f195cad66f3fe949f3/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L114-L121)는 [기동 단계 갱신](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/ground180.inc#L39-L78)보다 먼저 실행된다. 낮은 듀티에서 반응이 부족한 축은 다음 단계로 올리지만, 기동을 확인한 축도 당시 출력으로 계속 돌린다. 왼쪽이 계속 진행해 [편차 한도 100](../../../../../03_Firmware/shared/air48.h#L27-L39)에 먼저 도달했다. [ESP32도 같은 한도](../../../../../03_Firmware/esp32_wifi_link/main/bench/link44.inc#L96-L102)를 검사한다.
+- STM32가 28,638 ms에 [양쪽 출력을 끄고 대조 상태를 초기화](https://github.com/pr0ved99/TIL/blob/87e9354854ca2adba3e9a3f195cad66f3fe949f3/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L35-L60)했다. 20% 시작은 명목상 출력 후 400 ms, 전체 출력 기한은 500 ms다. D 요청과 유지 요청 총 8건이 모두 수락됐고 앞선 키 해제 기록은 없다.
 - 화면의 [new_offer](../../../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2481-L2491)는 새 대조 요청을 수신한 ESP32의 종료 표시다. 정상 측정 결과 회신 전 중단해 JSON의 `hit=[0,0]`은 비어 있다. USB의 `l=2,r=0`이 실제 중단 시점까지의 판정이다. 정지 확인은 DISARM 회신 28,662 ms와 두 정지 표본 28,843·28,943 ms로 성립했다.
 
 ## [듀티 단계](steps.csv)와 [전류·전압·엔코더](timeline.csv)
 
-우회전 지시 방향의 진행량을 양수로 표시한다. PWM은 왼쪽 전진과 오른쪽 후진 순이다. 단계별 출력은 USB의 적용 단계 수 7, 첫 통과 단계와 [쓰기 규칙](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L322-L361)으로 복원했다. 실측 PWM 파형은 없다.
+우회전 지시 방향의 진행량을 양수로 표시한다. PWM은 왼쪽 전진과 오른쪽 후진 순이다. 단계별 출력은 USB의 적용 단계 수 7, 첫 통과 단계와 [쓰기 규칙](https://github.com/pr0ved99/TIL/blob/87e9354854ca2adba3e9a3f195cad66f3fe949f3/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L322-L361)으로 복원했다. 실측 PWM 파형은 없다.
 
 | 좌 / 우 PWM | 왼쪽 두 구간 증분 | 오른쪽 두 구간 증분 | 판정 |
 |---|---|---|---|

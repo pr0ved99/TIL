@@ -26,7 +26,7 @@ FEEDBACK,DV1,R,0000000B,00000016,00000001,00000067,E,10E7,00000006,00000002,0000
 
 ## 기존 코드와 변경 이유
 
-[STM32 `link44_request()` 642~646행](../../stm32_uart_mvp/Core/Src/air48.inc#L642-L646)에서 기존 요청을 처리한 뒤 회신을 준비한다. 아래는 읽기용이다.
+[STM32 `link44_request()` 642~646행](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L642-L646)에서 기존 요청을 처리한 뒤 회신을 준비한다. 아래는 읽기용이다.
 
 ```c
     int n = link44_format(action, dry44.reply, sizeof dry44.reply, &dry44.id, index, now, true);

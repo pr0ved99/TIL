@@ -398,7 +398,7 @@ static inline bool link44_tag(const char *tag)
 
 ### 3.1　g179_observe · 편차
 
-[ground179.inc 기존 160~166행 · 반영 후 165~171행](../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L165-L171)
+[ground179.inc 기존 160~166행 · 반영 후 165~171행](https://github.com/pr0ved99/TIL/blob/b10204ab27801272a0df37c73f030fefc723d093/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L165-L171)
 
 <details>
 <summary>기존 코드</summary>
@@ -424,7 +424,7 @@ static inline bool link44_tag(const char *tag)
 
 **변경**　우측만 회전하면 좌우 차이가 당연히 커진다. 두 수동 시험에서는 편차로 차단하지 않는다. 각 축의 절대 속도와 변위 제한은 유지한다.
 
-**교체 범위**　[ground179.inc 기존 160~166행](../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L165-L171) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
+**교체 범위**　[ground179.inc 기존 160~166행](https://github.com/pr0ved99/TIL/blob/b10204ab27801272a0df37c73f030fefc723d093/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L165-L171) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
 
 ```c
         a->progress = pos[i];
@@ -440,7 +440,7 @@ static inline bool link44_tag(const char *tag)
 
 ### 3.2　g179_observe · 표본 검사
 
-[ground179.inc 기존 104~136행 · 반영 후 105~141행](../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L105-L141)
+[ground179.inc 기존 104~136행 · 반영 후 105~141행](https://github.com/pr0ved99/TIL/blob/b10204ab27801272a0df37c73f030fefc723d093/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L105-L141)
 
 <details>
 <summary>기존 코드</summary>
@@ -492,7 +492,7 @@ static const char *g179_observe(encoder_sample_t e, uint32_t now, bool pending_i
 
 **변경**　공중에서 정지해야 하는 왼쪽은 카운트나 속도가 달라지면 idle_moved로 남긴다. 오른쪽의 저속과 정체는 관측값으로 남긴다.
 
-**교체 범위**　[ground179.inc 기존 104~136행](../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L105-L141) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
+**교체 범위**　[ground179.inc 기존 104~136행](https://github.com/pr0ved99/TIL/blob/b10204ab27801272a0df37c73f030fefc723d093/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L105-L141) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
 
 ```c
 /* In manual mode a slow or stationary driven track is an observation.
@@ -538,7 +538,7 @@ static const char *g179_observe(encoder_sample_t e, uint32_t now, bool pending_i
 
 ### 3.3　g181_log
 
-[ground179.inc 기존 54~64행 · 반영 후 55~65행](../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L55-L65)
+[ground179.inc 기존 54~64행 · 반영 후 55~65행](https://github.com/pr0ved99/TIL/blob/b10204ab27801272a0df37c73f030fefc723d093/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L55-L65)
 
 <details>
 <summary>기존 코드</summary>
@@ -568,7 +568,7 @@ static int g181_log(char *dst, unsigned size)
 
 **변경**　왼쪽 값 0을 우측 최종 듀티로 오인하지 않도록 오른쪽 크기를 저장하고 빌드 식별자를 붙인다.
 
-**교체 범위**　[ground179.inc 기존 54~64행](../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L55-L65) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
+**교체 범위**　[ground179.inc 기존 54~64행](https://github.com/pr0ved99/TIL/blob/b10204ab27801272a0df37c73f030fefc723d093/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L55-L65) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
 
 ```c
 /* Final summary. The continuous TEL stream is the applied-duty trace. */
@@ -588,7 +588,7 @@ static int g181_log(char *dst, unsigned size)
 
 ### 3.4　g181_keep
 
-[ground179.inc 기존 30~52행 · 반영 후 30~53행](../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L30-L53)
+[ground179.inc 기존 30~52행 · 반영 후 30~53행](https://github.com/pr0ved99/TIL/blob/b10204ab27801272a0df37c73f030fefc723d093/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L30-L53)
 
 <details>
 <summary>기존 코드</summary>
@@ -630,7 +630,7 @@ static bool g181_keep(const char *line, size_t len, unsigned index)
 
 **변경**　기존 왼쪽 기준으로는 왼쪽 0에서 첫 변경을 계산할 수 없다. 오른쪽 절댓값에서 한 단계만 허용하고 왼쪽은 프로필에 맞춰 별도로 예약한다.
 
-**교체 범위**　[ground179.inc 기존 30~52행](../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L30-L53) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
+**교체 범위**　[ground179.inc 기존 30~52행](https://github.com/pr0ved99/TIL/blob/b10204ab27801272a0df37c73f030fefc723d093/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L30-L53) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
 
 ```c
 #if TMR_GROUND180_ENABLED
@@ -663,7 +663,7 @@ static bool g181_keep(const char *line, size_t len, unsigned index)
 
 ### 3.5　g179_pos_t · g179
 
-[ground179.inc 기존 1~28행 · 반영 후 1~28행](../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L1-L28)
+[ground179.inc 기존 1~28행 · 반영 후 1~28행](https://github.com/pr0ved99/TIL/blob/b10204ab27801272a0df37c73f030fefc723d093/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L1-L28)
 
 <details>
 <summary>기존 코드</summary>
@@ -710,7 +710,7 @@ static struct {
 
 **변경**　AR1도 부호가 있는 위치와 회신 버퍼를 사용한다. 반대 부호의 작은 변화가 큰 양수로 해석되지 않는다.
 
-**교체 범위**　[ground179.inc 기존 1~28행](../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L1-L28) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
+**교체 범위**　[ground179.inc 기존 1~28행](https://github.com/pr0ved99/TIL/blob/b10204ab27801272a0df37c73f030fefc723d093/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L1-L28) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
 
 ```c
 /* GD1 PI, GD2 ramp, GD4 / AR1 manual duty. Only the voltage-guarded dispatcher. */
@@ -751,7 +751,7 @@ static struct {
 
 ### 4.1　link44_request · ZERO와 수동 종료
 
-[air48.inc 기존 540~558행 · 반영 후 544~562행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L544-L562)
+[air48.inc 기존 540~558행 · 반영 후 544~562행](https://github.com/pr0ved99/TIL/blob/b10204ab27801272a0df37c73f030fefc723d093/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L544-L562)
 
 <details>
 <summary>기존 코드</summary>
@@ -789,7 +789,7 @@ static struct {
 
 **변경**　오른쪽 후진은 DIR이 RESET이다. 미리 양쪽을 0으로 만든 뒤 확인하고 수동 종료 시에는 DISARM과 정지 표본을 사용한다.
 
-**교체 범위**　[air48.inc 기존 540~558행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L544-L562) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
+**교체 범위**　[air48.inc 기존 540~558행](https://github.com/pr0ved99/TIL/blob/b10204ab27801272a0df37c73f030fefc723d093/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L544-L562) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
 
 ```c
     } else if (index == 2U) {
@@ -817,7 +817,7 @@ static struct {
 
 ### 4.2　link44_request · 선택과 유지
 
-[air48.inc 기존 481~523행 · 반영 후 485~527행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L485-L527)
+[air48.inc 기존 481~523행 · 반영 후 485~527행](https://github.com/pr0ved99/TIL/blob/b10204ab27801272a0df37c73f030fefc723d093/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L485-L527)
 
 <details>
 <summary>기존 코드</summary>
@@ -879,7 +879,7 @@ static struct {
 
 **변경**　AR1 태그와 수동 회신 형식만 허용해 이전 전진·우회전 명령이 실행되지 않게 한다.
 
-**교체 범위**　[air48.inc 기존 481~523행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L485-L527) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
+**교체 범위**　[air48.inc 기존 481~523행](https://github.com/pr0ved99/TIL/blob/b10204ab27801272a0df37c73f030fefc723d093/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L485-L527) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
 
 ```c
             memcpy(id.tag, line + 53, 14);
@@ -931,7 +931,7 @@ static struct {
 
 ### 4.3　air48_start · 첫 출력
 
-[air48.inc 기존 397~438행 · 반영 후 400~442행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L400-L442)
+[air48.inc 기존 397~438행 · 반영 후 400~442행](https://github.com/pr0ved99/TIL/blob/b10204ab27801272a0df37c73f030fefc723d093/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L400-L442)
 
 <details>
 <summary>기존 코드</summary>
@@ -992,7 +992,7 @@ static struct {
 
 **변경**　첫 쓰기부터 좌 0·우 −120‰다. 기존 우회전 모드는 양쪽을 구동한다. 설정값과 기록값을 같은 변수에서 만든다.
 
-**교체 범위**　[air48.inc 기존 397~438행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L400-L442) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
+**교체 범위**　[air48.inc 기존 397~438행](https://github.com/pr0ved99/TIL/blob/b10204ab27801272a0df37c73f030fefc723d093/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L400-L442) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
 
 ```c
     if (!dry44.active || air48.phase != A48_REST || now - air48.since < 400U) return;
@@ -1044,7 +1044,7 @@ static struct {
 
 ### 4.4　air48_start · 사용 중 듀티 변경
 
-[air48.inc 기존 325~350행 · 반영 후 328~353행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L328-L353)
+[air48.inc 기존 325~350행 · 반영 후 328~353행](https://github.com/pr0ved99/TIL/blob/b10204ab27801272a0df37c73f030fefc723d093/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L328-L353)
 
 <details>
 <summary>기존 코드</summary>
@@ -1089,7 +1089,7 @@ static void air48_start(void)
 
 **변경**　오른쪽 기준 10‰ 증감과 프로필이 정한 왼쪽 값만 허용한다. 허용 범위 밖이면 쓰기 전에 중단한다.
 
-**교체 범위**　[air48.inc 기존 325~350행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L328-L353) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
+**교체 범위**　[air48.inc 기존 325~350행](https://github.com/pr0ved99/TIL/blob/b10204ab27801272a0df37c73f030fefc723d093/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L328-L353) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
 
 ```c
 /* Only after the RX queue has been serviced. A partial frame vetoes
@@ -1124,7 +1124,7 @@ static void air48_start(void)
 
 ### 4.5　link44_poll · pivot_start_ready
 
-[air48.inc 기존 287~310행 · 반영 후 290~313행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L290-L313)
+[air48.inc 기존 287~310행 · 반영 후 290~313행](https://github.com/pr0ved99/TIL/blob/b10204ab27801272a0df37c73f030fefc723d093/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L290-L313)
 
 <details>
 <summary>기존 코드</summary>
@@ -1167,7 +1167,7 @@ static bool pivot_start_ready(uint32_t now)
 
 **변경**　수동 프로필은 고정 5초 계획을 사용하지 않는다. 시작 전 KEEP과 입력 지연 검사는 유지한다.
 
-**교체 범위**　[air48.inc 기존 287~310행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L290-L313) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
+**교체 범위**　[air48.inc 기존 287~310행](https://github.com/pr0ved99/TIL/blob/b10204ab27801272a0df37c73f030fefc723d093/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L290-L313) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
 
 ```c
 #if !TMR_MANUAL_ENABLED
@@ -1200,7 +1200,7 @@ static bool pivot_start_ready(uint32_t now)
 
 ### 4.6　air48_guard
 
-[air48.inc 기존 179~187행 · 반영 후 179~190행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L179-L190)
+[air48.inc 기존 179~187행 · 반영 후 179~190행](https://github.com/pr0ved99/TIL/blob/b10204ab27801272a0df37c73f030fefc723d093/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L179-L190)
 
 <details>
 <summary>기존 코드</summary>
@@ -1228,7 +1228,7 @@ static bool pivot_start_ready(uint32_t now)
 
 **변경**　AIR182는 왼쪽 목표가 0인지 먼저 확인한다. 오른쪽 지령은 음수, 타이머 비교값은 절댓값으로 대조한다.
 
-**교체 범위**　[air48.inc 기존 179~187행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L179-L190) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
+**교체 범위**　[air48.inc 기존 179~187행](https://github.com/pr0ved99/TIL/blob/b10204ab27801272a0df37c73f030fefc723d093/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L179-L190) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
 
 ```c
 #if TMR_AXIS_CONTROL_ENABLED
@@ -1249,7 +1249,7 @@ static bool pivot_start_ready(uint32_t now)
 
 ### 4.7　air48_log
 
-[air48.inc 기존 63~70행 · 반영 후 63~70행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L63-L70)
+[air48.inc 기존 63~70행 · 반영 후 63~70행](https://github.com/pr0ved99/TIL/blob/b10204ab27801272a0df37c73f030fefc723d093/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L63-L70)
 
 <details>
 <summary>기존 코드</summary>
@@ -1276,7 +1276,7 @@ int air48_log(char *dst, unsigned size)
 
 **변경**　수동 공중 후진에서도 마지막 듀티와 진행량이 있는 요약을 사용한다.
 
-**교체 범위**　[air48.inc 기존 63~70행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L63-L70) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
+**교체 범위**　[air48.inc 기존 63~70행](https://github.com/pr0ved99/TIL/blob/b10204ab27801272a0df37c73f030fefc723d093/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L63-L70) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
 
 ```c
 int air48_log(char *dst, unsigned size)
@@ -1293,7 +1293,7 @@ int air48_log(char *dst, unsigned size)
 
 ### 4.8　축 제어 코드 선택
 
-[air48.inc 기존 24~26행 · 반영 후 24~26행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L24-L26)
+[air48.inc 기존 24~26행 · 반영 후 24~26행](https://github.com/pr0ved99/TIL/blob/b10204ab27801272a0df37c73f030fefc723d093/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L24-L26)
 
 <details>
 <summary>기존 코드</summary>
@@ -1315,7 +1315,7 @@ int air48_log(char *dst, unsigned size)
 
 **변경**　AR1에서도 공통 엔코더 관찰과 수동 갱신을 사용한다.
 
-**교체 범위**　[air48.inc 기존 24~26행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L24-L26) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
+**교체 범위**　[air48.inc 기존 24~26행](https://github.com/pr0ved99/TIL/blob/b10204ab27801272a0df37c73f030fefc723d093/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L24-L26) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
 
 ```c
 #if TMR_AXIS_CONTROL_ENABLED

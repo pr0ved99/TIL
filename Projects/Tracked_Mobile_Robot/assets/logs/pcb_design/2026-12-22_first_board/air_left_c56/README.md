@@ -13,8 +13,8 @@
 | 모터 전원 투입 전 | STM32 재기동 후 ESP32가 재기동했다. 새 ESP32에서 `MATCH + DISARMED + J7_ONLY` 146건을 확인했다. |
 | 36,134ms | J7과 J8이 모두 높은 첫 ADC 표본. 좌우 누계 0에서 시험을 준비했다. |
 | 58,665ms | USB의 마지막 출력 전 엔코더 원시값은 TIM3 32,768, TIM5 2,147,483,648이다. |
-| 58,695~58,730ms | USB 7,141행의 왼쪽 태그 `MXULF090050143`, `phase=5`, `reason=idle_moved`. 펌웨어의 [출력 시작](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L229-L239)과 [정지 호출](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L28-L39) 기준이다. 단자 파형을 계측하지 않았다. |
-| 58,734ms | ESP32가 받은 상태에 엔코더 시각 58,730ms, 누계 좌 0·우 −1, 속도 둘 다 0, DISARMED가 담겼다. [정지 조건](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L144-L152)은 비선택 쪽 누계 변화 또는 속도 중 하나만 있어도 성립한다. |
+| 58,695~58,730ms | USB 7,141행의 왼쪽 태그 `MXULF090050143`, `phase=5`, `reason=idle_moved`. 펌웨어의 [출력 시작](https://github.com/pr0ved99/TIL/blob/13e0ca0f39c3fe4e5210b20c72f8a467bd4d14af/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L229-L239)과 [정지 호출](https://github.com/pr0ved99/TIL/blob/13e0ca0f39c3fe4e5210b20c72f8a467bd4d14af/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L28-L39) 기준이다. 단자 파형을 계측하지 않았다. |
+| 58,734ms | ESP32가 받은 상태에 엔코더 시각 58,730ms, 누계 좌 0·우 −1, 속도 둘 다 0, DISARMED가 담겼다. [정지 조건](https://github.com/pr0ved99/TIL/blob/13e0ca0f39c3fe4e5210b20c72f8a467bd4d14af/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L144-L152)은 비선택 쪽 누계 변화 또는 속도 중 하나만 있어도 성립한다. |
 | 58,765~58,834ms | USB TIM5도 2,147,483,647로 1 감소했다. 다음 속도 보고에서 오른쪽 −10 CPS가 보였다. |
 | 59,034·59,134ms | 마지막 명령 번호 1,082,162,909에서 좌우 속도 0, 누계 0 / −1 유지. 사용자가 브라우저 JSON을 저장하지 못해 최종 문구와 별도 ACK 수신은 미확인이다. |
 | 109,234~109,334ms | 후단 하강과 S0 잠금 신호 복귀. 정지 기록에서 후단 하강 표본까지 약 50.5초가 지났다. S0를 누른 실제 시각과 차단 지연은 이 기록으로 알 수 없다. |

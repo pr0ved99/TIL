@@ -10,7 +10,7 @@
 
 - USB선 여유가 없어 사용자가 [기존 배터리 단독 구성](../../2026-12-20_sensor_link_122/README.md)으로 전환했다. 두 USB 분리, JP5 E5V·JP1 개방·JP6 장착, XL4015 #1 보드용 2핀 두 개 연결, #2는 AUX5V 전용이다. 이 상태에서 USB 전원을 추가하지 않는다. PC는 Wi-Fi로만 읽었다.
 - 안내는 지면·2초였다. 실물은 카펫이었지만 브라우저 시작·저장 설정, RUN 및 HOLD 132건과 ESP32 무선 기록은 모두 **공중 A·수동 PWM U·FR·기동 0 ms·시간 제한 0초**였다. 양쪽 유지 상한은 12%다. RELEASE까지 133건 모두 수락됐다. 설정이 달라진 이유는 기록에 없다. 지면 설정과 2초 자동 종료 결과로 쓰지 않는다.
-- [공중 전용 검사](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L128-L132)는 정지로 선택한 축에 적용된다. 두 축 모두 방향을 지정했다. [수동 PWM 처리](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L66-L80)에서 P·PI는 동작하지 않고 0초이면 별도 시간 제한이 없다. 이 설정에서 엔코더 무반응만으로 출력이 차단되지 않는다.
+- [공중 전용 검사](https://github.com/pr0ved99/TIL/blob/fe451cfc62ab758204e7bd4ed8c6f9a7ea1b32b0/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L128-L132)는 정지로 선택한 축에 적용된다. 두 축 모두 방향을 지정했다. [수동 PWM 처리](https://github.com/pr0ved99/TIL/blob/fe451cfc62ab758204e7bd4ed8c6f9a7ea1b32b0/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L66-L80)에서 P·PI는 동작하지 않고 0초이면 별도 시간 제한이 없다. 이 설정에서 엔코더 무반응만으로 출력이 차단되지 않는다.
 
 ## 회전이 멎은 시점과 출력이 꺼진 시점
 

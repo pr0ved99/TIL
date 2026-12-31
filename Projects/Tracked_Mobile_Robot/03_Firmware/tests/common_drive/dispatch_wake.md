@@ -345,7 +345,7 @@ static void stm_uart_init(void)
 - **역할**　현재 시험에 쓸 수 있는 요청표와 이미 본 최대 번호를 분리한다.
 - **연결**　`start`에서 기준 번호를 기록하고 `ws.onmessage`에서 받은 새 번호를 `refreshDrive`로 전달한다.
 - **변경**　`driveTicket`은 대기 중인 한 장, `highestTicket`은 중복과 역순을 거르는 값이다. ESP32가 번호를 소진하면 0을 보내므로 번호를 순환시키지 않는다.
-- **교체 범위**　`ui/track183.inc` 원본 212~214행을 [212~215행](../../esp32_wifi_link/main/ui/track183.inc#L212-L215)으로 바꾸고 그 밖의 줄은 유지한다.
+- **교체 범위**　`ui/track183.inc` 원본 212~214행을 [212~215행](https://github.com/pr0ved99/TIL/blob/32eed90d2a09c91ebcb34d54461b1f8a7d7fb39c/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L212-L215)으로 바꾸고 그 밖의 줄은 유지한다.
 
 ~~~c
     "let view,at=-Infinity,epoch,plan,record,prepared=0,pressed=false,held=false,live=false,done=false;\n"
@@ -373,7 +373,7 @@ static void stm_uart_init(void)
 - **역할**　`send`는 전송 순번과 시각을 기록한다. `refreshDrive`는 목표 한 건을 보낼 조건을 검사한다.
 - **연결**　현재 유효한 요청표와 좌우 목표를 읽고 `DV1_SET`을 생성한다. `send`가 실제 WebSocket과 저장용 요청 기록을 담당한다.
 - **변경**　기존 응답 대기가 끝나고 G 유지, 확인란, 포커스와 화면 상태가 모두 맞아야 한다. 수신 후 50 ms 이상 지난 요청표는 버린다. 직전 전송 후 최소 50 ms를 지키고 보내기 직전에 요청표를 소비한다.
-- **교체 범위**　`ui/track183.inc` 원본 329~335행을 [330~346행](../../esp32_wifi_link/main/ui/track183.inc#L330-L346)으로 바꾸고 그 밖의 줄은 유지한다.
+- **교체 범위**　`ui/track183.inc` 원본 329~335행을 [330~346행](https://github.com/pr0ved99/TIL/blob/32eed90d2a09c91ebcb34d54461b1f8a7d7fb39c/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L330-L346)으로 바꾸고 그 밖의 줄은 유지한다.
 
 ~~~c
     "function send(op,suffix){\n"
@@ -412,7 +412,7 @@ static void stm_uart_init(void)
 - **역할**　G를 처음 누르면 제어 모드와 최초 명령을 확정한다.
 - **연결**　준비 상태의 `view.k44`를 시작 요청에 사용한다. 다음 상태의 번호는 이보다 커야 한다.
 - **변경**　PI의 시작 번호를 기록해 시작 요청표를 속도 갱신에 다시 쓰지 않는다. TX1 시작은 그대로다.
-- **교체 범위**　`ui/track183.inc` 원본 353~357행을 [364~368행](../../esp32_wifi_link/main/ui/track183.inc#L364-L368)으로 바꾸고 그 밖의 줄은 유지한다.
+- **교체 범위**　`ui/track183.inc` 원본 353~357행을 [364~368행](https://github.com/pr0ved99/TIL/blob/32eed90d2a09c91ebcb34d54461b1f8a7d7fb39c/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L364-L368)으로 바꾸고 그 밖의 줄은 유지한다.
 
 ~~~c
     "  result.textContent='시험 요청 전송';\n"
@@ -438,7 +438,7 @@ static void stm_uart_init(void)
 - **역할**　25 ms마다 기존 기한과 종료 조건부터 확인한다.
 - **연결**　응답이 50 ms보다 일찍 왔을 때 다음 주기에 `refreshDrive`를 호출한다.
 - **변경**　다음 화면 표본이 없어도 아직 유효한 요청표를 한 번 사용할 수 있다. 종료 중이거나 새 요청표가 없으면 아무것도 보내지 않는다.
-- **교체 범위**　`ui/track183.inc` 원본 391~394행을 [402~405행](../../esp32_wifi_link/main/ui/track183.inc#L402-L405)으로 바꾸고 그 밖의 줄은 유지한다.
+- **교체 범위**　`ui/track183.inc` 원본 391~394행을 [402~405행](https://github.com/pr0ved99/TIL/blob/32eed90d2a09c91ebcb34d54461b1f8a7d7fb39c/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L402-L405)으로 바꾸고 그 밖의 줄은 유지한다.
 
 ~~~c
     "  else if(!prepared&&now()-at>=150)draw();\n"
@@ -468,7 +468,7 @@ static void stm_uart_init(void)
 - **역할**　세션과 요청 순번이 맞는 수락 응답을 처리한다.
 - **연결**　`pv_ack`가 오면 대기를 해제하고 가장 최근의 사용 가능한 표를 확인한다. 다음 `pv_state`가 오면 이전 표부터 지운다.
 - **변경**　거절이나 다른 순번은 기존 중단 경로로 보낸다. 정상 응답이면 다음 표본을 기다리지 않고 재평가한다.
-- **교체 범위**　`ui/track183.inc` 원본 422~430행을 [433~442행](../../esp32_wifi_link/main/ui/track183.inc#L433-L442)으로 바꾸고 그 밖의 줄은 유지한다.
+- **교체 범위**　`ui/track183.inc` 원본 422~430행을 [433~442행](https://github.com/pr0ved99/TIL/blob/32eed90d2a09c91ebcb34d54461b1f8a7d7fb39c/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L433-L442)으로 바꾸고 그 밖의 줄은 유지한다.
 
 ~~~c
     "  if(x.kind==='pv_ack'){\n"
@@ -504,7 +504,7 @@ static void stm_uart_init(void)
 - **역할**　검증을 통과한 `LINK`에서 최신 요청표를 고른다.
 - **연결**　부팅 번호, 소유자, 제어 번호, 상태와 유효성을 검사한 뒤 호출한다. 종료 상태는 위쪽 분기에서 이미 반환한다.
 - **변경**　응답을 기다리는 중에도 새 표를 기억한다. 중복·역순·0은 대기 중인 표를 되살리지 않는다. 사용 가능 여부를 한 함수에서 판정한다.
-- **교체 범위**　`ui/track183.inc` 원본 456~464행을 [468~474행](../../esp32_wifi_link/main/ui/track183.inc#L468-L474)으로 바꾸고 그 밖의 줄은 유지한다.
+- **교체 범위**　`ui/track183.inc` 원본 456~464행을 [468~474행](https://github.com/pr0ved99/TIL/blob/32eed90d2a09c91ebcb34d54461b1f8a7d7fb39c/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L468-L474)으로 바꾸고 그 밖의 줄은 유지한다.
 
 ~~~c
     "    if(x.phase!=='LINK'||!x.fresh)return cancel('state');\n"

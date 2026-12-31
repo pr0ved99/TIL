@@ -35,7 +35,7 @@ SET,DV1,R,0000000B,00000016,00000001,00000066,00000002,167,+0492,+0500,00000002,
         }
 ```
 
-이 문자열은 [649~650행](../../esp32_wifi_link/main/bench/link44.inc#L649-L650)에서 [`link44_format()`](../../shared/link44.h#L37-L51)으로 전달된다. [기존 V·W의 속도 표현](../../shared/track183.h#L107-L117)은 10 CPS 단위라서 492를 정확히 담을 수 없다. 새 공통 경로에서는 PI 설정은 BEGIN에서 한 번 정하고 이후 1 CPS 단위로 목표 한 쌍을 갱신한다. 예전 TX1 시험 코드도 유지한다.
+이 문자열은 [649~650행](../../esp32_wifi_link/main/bench/link44.inc#L649-L650)에서 [`link44_format()`](../../shared/link44.h#L37-L51)으로 전달된다. [기존 V·W의 속도 표현](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/shared/track183.h#L107-L117)은 10 CPS 단위라서 492를 정확히 담을 수 없다. 새 공통 경로에서는 PI 설정은 BEGIN에서 한 번 정하고 이후 1 CPS 단위로 목표 한 쌍을 갱신한다. 예전 TX1 시험 코드도 유지한다.
 
 ## 새 헤더 전체
 

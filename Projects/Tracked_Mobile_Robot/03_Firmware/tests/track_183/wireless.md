@@ -239,7 +239,7 @@ int uart_mvp_format_k1(char *out, unsigned size, const k1_voltage_report_t *samp
 }
 ```
 
-### 6. air48_trip · [air48.inc 반영 후 59~65행](../../stm32_uart_mvp/Core/Src/air48.inc#L59-L65)
+### 6. air48_trip · [air48.inc 반영 후 59~65행](https://github.com/pr0ved99/TIL/blob/29e58318be2fe76eed39893e1f1888d2aa4735a3/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L59-L65)
 
 기존 코드
 

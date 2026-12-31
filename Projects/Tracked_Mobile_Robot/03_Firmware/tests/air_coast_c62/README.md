@@ -14,7 +14,7 @@
 
 ## 적용 순서
 
-[air48.inc](../../stm32_uart_mvp/Core/Src/air48.inc) 다섯 곳을 **아래 번호 순서대로 원본의 아래쪽부터** 교체하고 [main.c](../../stm32_uart_mvp/Core/Src/main.c) 한 곳을 바꾼다. 각 항목의 교체 범위는 입력 전 행 번호다. 제목 아래 링크의 행 번호는 교체 완료 후 위치다. 여섯 곳을 모두 저장한 뒤 함께 검사한다. ESP32, PWM, 속도 계산식과 엔코더 입력 필터는 그대로 둔다.
+[air48.inc](https://github.com/pr0ved99/TIL/blob/9c3dd50bafd0cd0089fede085d50c92e68711663/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc) 다섯 곳을 **아래 번호 순서대로 원본의 아래쪽부터** 교체하고 [main.c](../../stm32_uart_mvp/Core/Src/main.c) 한 곳을 바꾼다. 각 항목의 교체 범위는 입력 전 행 번호다. 제목 아래 링크의 행 번호는 교체 완료 후 위치다. 여섯 곳을 모두 저장한 뒤 함께 검사한다. ESP32, PWM, 속도 계산식과 엔코더 입력 필터는 그대로 둔다.
 
 ## 판정 순서와 한계
 
@@ -31,7 +31,7 @@
 
 ## 1. link44_request
 
-[air48.inc · link44_request](../../stm32_uart_mvp/Core/Src/air48.inc#L302-L309)
+[air48.inc · link44_request](https://github.com/pr0ved99/TIL/blob/9c3dd50bafd0cd0089fede085d50c92e68711663/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L302-L309)
 
 **역할**　새 시험의 선택 번호를 묶고, 선택한 쪽의 엔코더 기준을 저장한 뒤 준비와 정지 회신 순서를 관리한다.
 
@@ -54,7 +54,7 @@
 
 ## 2. air48_guard
 
-[air48.inc · air48_guard](../../stm32_uart_mvp/Core/Src/air48.inc#L171-L190)
+[air48.inc · air48_guard](https://github.com/pr0ved99/TIL/blob/9c3dd50bafd0cd0089fede085d50c92e68711663/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L171-L190)
 
 **역할**　명령 처리와 송신 직전에 입력·통신·센서·출력과 엔코더를 검사한다. 중단 사유가 있으면 호출자가 air48_trip을 실행한다.
 
@@ -89,7 +89,7 @@
 
 ## 3. air48_log
 
-[air48.inc · air48_log](../../stm32_uart_mvp/Core/Src/air48.inc#L60-L80)
+[air48.inc · air48_log](https://github.com/pr0ved99/TIL/blob/9c3dd50bafd0cd0089fede085d50c92e68711663/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L60-L80)
 
 **역할**　보류된 시험 종료 기록 한 건을 ST-LINK USB로 전송할 문자열로 만든다.
 
@@ -125,7 +125,7 @@ int air48_log(char *dst, unsigned size)
 
 ## 4. air48_trip
 
-[air48.inc · air48_trip](../../stm32_uart_mvp/Core/Src/air48.inc#L32-L58)
+[air48.inc · air48_trip](https://github.com/pr0ved99/TIL/blob/9c3dd50bafd0cd0089fede085d50c92e68711663/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L32-L58)
 
 **역할**　시험 종료 시 양쪽 출력을 끄고 최초 사유를 저장한 뒤 시험과 승인 상태를 해제한다.
 
@@ -167,7 +167,7 @@ void air48_trip(const char *reason)
 
 ## 5. air48 상태 구조체
 
-[air48.inc · air48 상태 구조체](../../stm32_uart_mvp/Core/Src/air48.inc#L5-L23)
+[air48.inc · air48 상태 구조체](https://github.com/pr0ved99/TIL/blob/9c3dd50bafd0cd0089fede085d50c92e68711663/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L5-L23)
 
 **역할**　단일 공중 시험의 단계와 시간, 엔코더, ADC 상태를 메인 루프에 보관한다.
 

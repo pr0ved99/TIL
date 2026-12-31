@@ -9,6 +9,9 @@ import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from archived_guide import read_guide, source_at  # noqa: E402
+
 FW = HERE.parents[1]
 BASE = "496ef20c07ff6768df1ebeb33c0cc5b06b6639f2"
 NEW = "stm32_uart_mvp/Core/Src/ground180.inc"
@@ -19,9 +22,14 @@ def baseline(path):
                                    cwd=FW, text=True).splitlines(True)
 
 
-def check_m50():
+def check_m50(*, archived=False):
     """Replay the Z50-to-M50 changes in memory, including the PC reader."""
-    doc = (HERE / "m50.md").read_text()
+    revision = "eddca9bd"
+    doc = read_guide(HERE / "m50.md", revision, "../../../03_Firmware/")
+
+    def expected(path):
+        return source_at(revision, path) if archived else (FW.parent / path).read_text()
+
     parts = re.split(r"^## \d+\. ", doc, flags=re.M)[1:]
     assert len(parts) == 23
     files = {}
@@ -37,17 +45,16 @@ def check_m50():
                 ["git", "show", rev + ":./" + name], cwd=FW.parent, text=True).splitlines(True)
         before, after = re.findall(r"^```\w+\n(.*?)^```\n", part, re.M | re.S)
         assert before == "".join(files[name][int(a)-1:int(b)]), name
-        assert after == "".join((FW.parent/name).read_text().splitlines(True)[int(x)-1:int(y)]), name
+        assert after == "".join(expected(name).splitlines(True)[int(x)-1:int(y)]), name
         files[name][int(a)-1:int(b)] = after.splitlines(True)
     for name, lines in files.items():
-        assert "".join(lines) == (FW.parent/name).read_text(), name
-    print(f"M50 guide matches {len(files)} files in {len(parts)} blocks")
+        assert "".join(lines) == expected(name), name
+    target = revision if archived else "working tree"
+    print(f"M50 guide matches {len(files)} files in {len(parts)} blocks ({target})")
 
 
 def check(installed):
-    doc = (HERE / "README.md").read_text()
-    for link in re.findall(r"\]\((\.\./[^#)]+|[a-z_]+\.py)", doc):
-        assert (HERE / link).is_file(), link
+    doc = read_guide(HERE / "README.md", "51ad0d4d")
     sections = re.split(r"^## \d+\. ", doc, flags=re.M)[1:]
     assert len(sections) == 30
     digests = dict(line.split()[::-1] for line in (HERE / "hashes.txt").read_text().splitlines())
@@ -101,9 +108,11 @@ if __name__ == "__main__":
     if not __debug__:
         sys.exit("Run without -O")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--from-guide", action="store_true", help="run PC tests from the guide in a temporary directory")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--archived", action="store_true", help="compare the M50 guide with its saved Git revision")
+    mode.add_argument("--from-guide", action="store_true", help="run PC tests from the guide in a temporary directory")
     args = parser.parse_args()
     if args.from_guide:
         simulate(check(False))
     else:
-        check_m50()
+        check_m50(archived=args.archived)

@@ -4,13 +4,13 @@
 
 ## 기존 코드와 변경 이유
 
-[STM32 `air48_input_fault()` 140행](../../stm32_uart_mvp/Core/Src/air48.inc#L140)은 유효한 UART 요청이 끊겼는지 확인한다. 아래는 읽기용이다.
+[STM32 `air48_input_fault()` 140행](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L140)은 유효한 UART 요청이 끊겼는지 확인한다. 아래는 읽기용이다.
 
 ```c
     if (active && now - dry44.stamp >= LINK44_LEASE) return "lease";
 ```
 
-[`LINK44_LEASE`는 300 ms](../../shared/link44.h#L17)다. [요청을 정상 처리하면](../../stm32_uart_mvp/Core/Src/air48.inc#L637-L646) STM32가 `dry44.stamp`에 자신의 시각을 저장한다. ESP32가 예전 속도만 계속 중계하면 UART 요청은 정상적으로 도착할 수 있다.
+[`LINK44_LEASE`는 300 ms](../../shared/link44.h#L17)다. [요청을 정상 처리하면](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L637-L646) STM32가 `dry44.stamp`에 자신의 시각을 저장한다. ESP32가 예전 속도만 계속 중계하면 UART 요청은 정상적으로 도착할 수 있다.
 
 새 규칙은 **한 번 생성된 좌우 목표에 총 200 ms**를 준다. 예를 들어 목표가 생긴 뒤 50 ms 만에 PC가 전송하면 남은 시간은 150 ms다. ESP32가 전달에 20 ms, 자체 대기에 10 ms를 반영하면 120 ms를 보낸다. STM32가 전달에 5 ms를 반영하면 115 ms가 남는다. 각 숫자는 계산 예시다. 목표 만료와 통신 두절 중 먼저 발생한 조건을 처리한다.
 
@@ -89,7 +89,7 @@ static inline drive_set_check_t drive_check_set(
 
 PC·ESP32·STM32의 부팅 시각은 서로 다르다. 각 장치의 단조 시계로 계산한 **경과 시간**만 사용한다. STM32의 32비트 밀리초 카운터는 한 주기 이내에서 `(uint32_t)(now - start)`로 차이를 먼저 구한다. 재기동하면 이전 세션을 폐기한다.
 
-단순히 남은 시간만 복사하면 선로에서 보낸 시간이 빠진다. 수신 측이 먼저 번호를 발급하고 송신 측이 그 번호를 받은 뒤 남은 시간을 계산해 돌려주면, 발급부터 회신까지 수신 측에서 잰 시간은 전달 시간의 상한으로 쓸 수 있다. [ESP32의 발급 시각](../../esp32_wifi_link/main/bench/bench_owner.inc#L237-L270)과 [STM32의 응답 시각](../../stm32_uart_mvp/Core/Src/air48.inc#L642-L646)이 참고할 지점이다. 왕복 전체를 빼면 일찍 만료될 수 있으므로 실제 전송 형식과 시간 측정은 별도로 검토한다. 지연 상한을 알 수 없으면 후보를 채택하지 않는다. PC에서 추가 지연이 없도록 구성한 경우에만 0을 사용한다.
+단순히 남은 시간만 복사하면 선로에서 보낸 시간이 빠진다. 수신 측이 먼저 번호를 발급하고 송신 측이 그 번호를 받은 뒤 남은 시간을 계산해 돌려주면, 발급부터 회신까지 수신 측에서 잰 시간은 전달 시간의 상한으로 쓸 수 있다. [ESP32의 발급 시각](../../esp32_wifi_link/main/bench/bench_owner.inc#L237-L270)과 [STM32의 응답 시각](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L642-L646)이 참고할 지점이다. 왕복 전체를 빼면 일찍 만료될 수 있으므로 실제 전송 형식과 시간 측정은 별도로 검토한다. 지연 상한을 알 수 없으면 후보를 채택하지 않는다. PC에서 추가 지연이 없도록 구성한 경우에만 0을 사용한다.
 
 ## PC 확인
 

@@ -22,7 +22,7 @@
 
 ## 계산 대조
 
-[기본 듀티](../../../../../03_Firmware/shared/ground_pi.def)와 [STM32의 trk_regulate 및 trk_update](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L44-L117)를 대조했다. 6·7·8·13번은 기동 250 ms, Kp 0.1 ‰/CPS, Ki 0.2 ‰/(CPS·s), 목표 500 CPS, 유지 상한 90%로 고정됐다. 원본 JSON의 설정·누계·PWM·CPS를 회차별 CSV와 비교했다.
+[기본 듀티](../../../../../03_Firmware/shared/ground_pi.def)와 [STM32의 trk_regulate 및 trk_update](https://github.com/pr0ved99/TIL/blob/979366f3fe4e14a916ec14c3589a3eea3478ddef/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L44-L117)를 대조했다. 6·7·8·13번은 기동 250 ms, Kp 0.1 ‰/CPS, Ki 0.2 ‰/(CPS·s), 목표 500 CPS, 유지 상한 90%로 고정됐다. 원본 JSON의 설정·누계·PWM·CPS를 회차별 CSV와 비교했다.
 
 - 13번의 첫 보정 왼쪽은 670 CPS이므로 오차 −170, 비례 보정 −1.7%p, 적분 보정 −0.34%p로 6.96%다. 오른쪽은 520 CPS이므로 오차 −20, 보정 −0.2%p와 −0.04%p로 8.76%다. 0.1%p 단위 반올림 뒤 7.0%와 8.8%가 된다.
 - 시험판 `29e58318`과 설치판 `cc2eb395`에서 위 C 계산 함수를 추출해 PC에서 각각 실행했다. 적분 초깃값 0, 100 ms 간격으로 13번의 300·400·500 ms 속도를 입력했다. 두 버전 모두 표의 좌우 PWM 세 쌍을 재현했다. 실제 내부 갱신 간격은 별도 기록되지 않았다.

@@ -29,7 +29,7 @@
 
 ## 다음 직진 기록에서 필요한 것
 
-[실물 Nav2 첫 목표](../../../../05_ROS2_Integration/bench/nav2_first_goal/README.md)를 위한 다음 저속 직진 때, STM32 출력 종료와 같은 코드 경로에서 시각을 남기는 표식과 차체 기준점을 한 화면에 담고 표식의 지연과 촬영 간격을 확인한다. TRK183은 이미 [출력 차단 직후 시각을 기록](../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L35-L49)하고 [USB에 off와 종료 사유를 전송](../../../../03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L140-L149)한다. 현재 영상과 시각을 잇는 표식은 추가하지 않았다. 같은 실측의 JSON에서 `stmResult`도 함께 확인한다. 이번에는 펌웨어·주행 설정 변경이나 구동이 없었다.
+[실물 Nav2 첫 목표](../../../../05_ROS2_Integration/bench/nav2_first_goal/README.md)를 위한 다음 저속 직진 때, STM32 출력 종료와 같은 코드 경로에서 시각을 남기는 표식과 차체 기준점을 한 화면에 담고 표식의 지연과 촬영 간격을 확인한다. TRK183은 이미 [출력 차단 직후 시각을 기록](https://github.com/pr0ved99/TIL/blob/a7b571ff5940c5d9e87d302b7bc15812c06c2ce8/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L35-L49)하고 [USB에 off와 종료 사유를 전송](https://github.com/pr0ved99/TIL/blob/a7b571ff5940c5d9e87d302b7bc15812c06c2ce8/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L140-L149)한다. 현재 영상과 시각을 잇는 표식은 추가하지 않았다. 같은 실측의 JSON에서 `stmResult`도 함께 확인한다. 이번에는 펌웨어·주행 설정 변경이나 구동이 없었다.
 
 ## 재생
 

@@ -262,7 +262,7 @@ void uart_mvp_queue_k1(const k1_voltage_report_t *sample)
 }
 ```
 
-## 7. [air48.inc](../../stm32_uart_mvp/Core/Src/air48.inc#L242-L247) · link44_request
+## 7. [air48.inc](https://github.com/pr0ved99/TIL/blob/962a00a63aa9edbe0eb57aff1705b828a2f6a3a5/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L242-L247) · link44_request
 
 **역할** 수신한 시험 요청을 대조하고 단계와 명령 번호를 확인해 회신을 만든다.
 
@@ -270,7 +270,7 @@ void uart_mvp_queue_k1(const k1_voltage_report_t *sample)
 
 **변경** 요청 처리에서는 미확인 인터럽트에 유예를 주지 않는다. 검사 후 시각으로 기한과 요청을 비교한다.
 
-**교체 범위** [air48.inc 원본 199~204행의 반영 위치](../../stm32_uart_mvp/Core/Src/air48.inc#L242-L247) · `950eb31a` 기준 199~204행. 함수 시작부터 dry44.pending 조건까지 바꾼다. 뒤의 세션 선택과 단계 처리 및 reject 레이블을 유지한다.
+**교체 범위** [air48.inc 원본 199~204행의 반영 위치](https://github.com/pr0ved99/TIL/blob/962a00a63aa9edbe0eb57aff1705b828a2f6a3a5/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L242-L247) · `950eb31a` 기준 199~204행. 함수 시작부터 dry44.pending 조건까지 바꾼다. 뒤의 세션 선택과 단계 처리 및 reject 레이블을 유지한다.
 
 ```c
 static void link44_request(const char *line, size_t len, uint32_t now)
@@ -281,7 +281,7 @@ static void link44_request(const char *line, size_t len, uint32_t now)
     if (dry44.pending || (dry44.active && air48.phase == A48_DONE)) goto reject;
 ```
 
-## 8. [air48.inc](../../stm32_uart_mvp/Core/Src/air48.inc#L212-L240) · air48_start
+## 8. [air48.inc](https://github.com/pr0ved99/TIL/blob/962a00a63aa9edbe0eb57aff1705b828a2f6a3a5/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L212-L240) · air48_start
 
 **역할** 정지 대기와 유지 명령 검사를 마친 뒤 선택한 한쪽에 처음 PWM을 쓴다.
 
@@ -289,7 +289,7 @@ static void link44_request(const char *line, size_t len, uint32_t now)
 
 **변경** 첫 쓰기 직전 완전히 검증된 표본만 허용한다. 처리 중 시간이 지났거나 수신 바이트가 생기면 쓰기를 취소한다.
 
-**교체 범위** [air48.inc 원본 173~197행의 반영 위치](../../stm32_uart_mvp/Core/Src/air48.inc#L212-L240) · `950eb31a` 기준 173~197행. 설명 주석과 함수 전체를 교체한다. link44_request는 별도 범위다.
+**교체 범위** [air48.inc 원본 173~197행의 반영 위치](https://github.com/pr0ved99/TIL/blob/962a00a63aa9edbe0eb57aff1705b828a2f6a3a5/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L212-L240) · `950eb31a` 기준 173~197행. 설명 주석과 함수 전체를 교체한다. link44_request는 별도 범위다.
 
 ```c
 /* Only after the RX queue has been serviced. A partial frame vetoes
@@ -323,7 +323,7 @@ static void air48_start(void)
 }
 ```
 
-## 9. [air48.inc](../../stm32_uart_mvp/Core/Src/air48.inc#L196-L210) · link44_poll
+## 9. [air48.inc](https://github.com/pr0ved99/TIL/blob/962a00a63aa9edbe0eb57aff1705b828a2f6a3a5/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L196-L210) · link44_poll
 
 **역할** 시험 실행 중 조건을 반복 확인하고 시간이 끝나면 출력을 끈 뒤 관성 정지 단계로 넘긴다.
 
@@ -331,7 +331,7 @@ static void air48_start(void)
 
 **변경** 출력을 시작하지 않는 검사임을 전달한다. 처리 후 시각을 사용해 구동 종료를 확인한다.
 
-**교체 범위** [air48.inc 원본 157~171행의 반영 위치](../../stm32_uart_mvp/Core/Src/air48.inc#L196-L210) · `950eb31a` 기준 157~171행. 설명 주석과 함수 전체를 교체한다. 다음 air48_start 주석은 유지한다.
+**교체 범위** [air48.inc 원본 157~171행의 반영 위치](https://github.com/pr0ved99/TIL/blob/962a00a63aa9edbe0eb57aff1705b828a2f6a3a5/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L196-L210) · `950eb31a` 기준 157~171행. 설명 주석과 함수 전체를 교체한다. 다음 air48_start 주석은 유지한다.
 
 ```c
 /* This is also called from the TX scheduler. It may stop, never start. */
@@ -351,7 +351,7 @@ static void link44_poll(uint32_t now)
 }
 ```
 
-## 10. [air48.inc](../../stm32_uart_mvp/Core/Src/air48.inc#L89-L194) · air48_input_fault와 air48_guard
+## 10. [air48.inc](https://github.com/pr0ved99/TIL/blob/962a00a63aa9edbe0eb57aff1705b828a2f6a3a5/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L89-L194) · air48_input_fault와 air48_guard
 
 **역할** 비상정지, 통신, 명령 기한, 전압, ADC, 엔코더, 실제 PWM과 기동·정지 조건을 검사한다.
 
@@ -359,7 +359,7 @@ static void link44_poll(uint32_t now)
 
 **변경** 갱신 전후에 입력과 시각을 다시 확인한다. 종료 처리 안에서 이미 기록한 사유를 보존한다. NDTR만 먼저 바뀌면 첫 출력 전의 제한된 송신 검사 한 번만 보류한다.
 
-**교체 범위** [air48.inc 원본 82~155행의 반영 위치](../../stm32_uart_mvp/Core/Src/air48.inc#L89-L194) · `950eb31a` 기준 82~155행. 기존 Never refresh 주석부터 air48_guard 끝까지 교체한다. 바로 위 link44_end는 유지한다.
+**교체 범위** [air48.inc 원본 82~155행의 반영 위치](https://github.com/pr0ved99/TIL/blob/962a00a63aa9edbe0eb57aff1705b828a2f6a3a5/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L89-L194) · `950eb31a` 기준 82~155행. 기존 Never refresh 주석부터 air48_guard 끝까지 교체한다. 바로 위 link44_end는 유지한다.
 
 ```c
 static const char *air48_input_fault(uint32_t now)
@@ -470,7 +470,7 @@ static const char *air48_guard(uint32_t *clock, bool tx_only)
 }
 ```
 
-## 11. [air48.inc](../../stm32_uart_mvp/Core/Src/air48.inc#L50-L62) · air48_log
+## 11. [air48.inc](https://github.com/pr0ved99/TIL/blob/962a00a63aa9edbe0eb57aff1705b828a2f6a3a5/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L50-L62) · air48_log
 
 **역할** 종료 때 저장해 둔 이벤트 한 건을 USB용 문자열로 만든다.
 
@@ -478,7 +478,7 @@ static const char *air48_guard(uint32_t *clock, bool tx_only)
 
 **변경** 기존 필드 뒤에 처리 순번, 인터럽트 완료 순번, DMA 잔여량과 추가 갱신 확인 횟수를 붙인다.
 
-**교체 범위** [air48.inc 원본 46~55행의 반영 위치](../../stm32_uart_mvp/Core/Src/air48.inc#L50-L62) · `950eb31a` 기준 46~55행. 함수 전체를 교체하고 다음 air48_preempt는 유지한다.
+**교체 범위** [air48.inc 원본 46~55행의 반영 위치](https://github.com/pr0ved99/TIL/blob/962a00a63aa9edbe0eb57aff1705b828a2f6a3a5/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L50-L62) · `950eb31a` 기준 46~55행. 함수 전체를 교체하고 다음 air48_preempt는 유지한다.
 
 ```c
 int air48_log(char *dst, unsigned size)
@@ -496,7 +496,7 @@ int air48_log(char *dst, unsigned size)
 }
 ```
 
-## 12. [air48.inc](../../stm32_uart_mvp/Core/Src/air48.inc#L28-L48) · air48_trip
+## 12. [air48.inc](https://github.com/pr0ved99/TIL/blob/962a00a63aa9edbe0eb57aff1705b828a2f6a3a5/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L28-L48) · air48_trip
 
 **역할** 두 출력을 먼저 정지시키고 활성 시험과 재사용 가능한 요청 상태를 해제한다.
 
@@ -504,7 +504,7 @@ int air48_log(char *dst, unsigned size)
 
 **변경** 출력 정지 직후의 DMA 상태를 보관한다. 이미 종료한 시험은 이후 호출에서 덮어쓰지 않는다.
 
-**교체 범위** [air48.inc 원본 25~44행의 반영 위치](../../stm32_uart_mvp/Core/Src/air48.inc#L28-L48) · `950eb31a` 기준 25~44행. 함수 전체를 바꾸고 위의 air48_encoder_time은 유지한다.
+**교체 범위** [air48.inc 원본 25~44행의 반영 위치](https://github.com/pr0ved99/TIL/blob/962a00a63aa9edbe0eb57aff1705b828a2f6a3a5/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L28-L48) · `950eb31a` 기준 25~44행. 함수 전체를 바꾸고 위의 air48_encoder_time은 유지한다.
 
 ```c
 void air48_trip(const char *reason)
@@ -530,7 +530,7 @@ void air48_trip(const char *reason)
 }
 ```
 
-## 13. [air48.inc](../../stm32_uart_mvp/Core/Src/air48.inc#L5-L19) · air48 상태 구조체
+## 13. [air48.inc](https://github.com/pr0ved99/TIL/blob/962a00a63aa9edbe0eb57aff1705b828a2f6a3a5/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L5-L19) · air48 상태 구조체
 
 **역할** 하나의 시험에서 단계, 시간, 움직임, 출력, 종료 기록을 공유한다.
 
@@ -538,7 +538,7 @@ void air48_trip(const char *reason)
 
 **변경** 종료 시점의 ADC 상태, 갱신 확인 횟수와 한 번 보류한 순번을 추가한다.
 
-**교체 범위** [air48.inc 원본 5~16행의 반영 위치](../../stm32_uart_mvp/Core/Src/air48.inc#L5-L19) · `950eb31a` 기준 5~16행. 구조체 전체를 바꾸고 위의 단계 열거형과 아래의 air48_encoder_time을 유지한다.
+**교체 범위** [air48.inc 원본 5~16행의 반영 위치](https://github.com/pr0ved99/TIL/blob/962a00a63aa9edbe0eb57aff1705b828a2f6a3a5/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L5-L19) · `950eb31a` 기준 5~16행. 구조체 전체를 바꾸고 위의 단계 열거형과 아래의 air48_encoder_time을 유지한다.
 
 ```c
 static struct {

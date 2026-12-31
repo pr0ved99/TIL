@@ -22,7 +22,7 @@
 
 ## 원인 후보와 PC 재현
 
-[메인 루프](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L1496-L1506)가 새 ADC 블록을 처리한 뒤 UART를 처리한다. 그사이 하드웨어가 다음 버퍼로 넘어가면 [검사 함수](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L978-L985)의 완료 순번 또는 [읽기 가능 영역](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/k1_runtime.inc#L68-L77)이 직전 발표값과 달라질 수 있다. [공중 시험 제어](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L84-L100)는 이를 다른 센서 조건과 함께 `sensors`로 분류한다. [중단 처리](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L25-L45)가 보드 대조를 초기화한 뒤 [ESP32](../../../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2470-L2481)가 시험 중 새 제안을 받으면 `new_offer`를 표시한다.
+[메인 루프](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L1496-L1506)가 새 ADC 블록을 처리한 뒤 UART를 처리한다. 그사이 하드웨어가 다음 버퍼로 넘어가면 [검사 함수](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L978-L985)의 완료 순번 또는 [읽기 가능 영역](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/k1_runtime.inc#L68-L77)이 직전 발표값과 달라질 수 있다. [공중 시험 제어](https://github.com/pr0ved99/TIL/blob/9668e74873e5e084ff23519923303e0cdcc7dbd1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L84-L100)는 이를 다른 센서 조건과 함께 `sensors`로 분류한다. [중단 처리](https://github.com/pr0ved99/TIL/blob/9668e74873e5e084ff23519923303e0cdcc7dbd1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L25-L45)가 보드 대조를 초기화한 뒤 [ESP32](../../../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2470-L2481)가 시험 중 새 제안을 받으면 `new_offer`를 표시한다.
 
 [PC 모의 시험](../../../../../03_Firmware/tests/air_drive_c48/test_c48.py#L226-L239)과 [ADC 순서 주입](../../../../../03_Firmware/tests/air_drive_c48/stm.c#L71-L98)에서 정상 범위의 동일한 입력으로 실제 C 처리 함수를 실행했다. 실제 시각을 복제하지 않고 ARM 중 100ms 주기의 두 경계에 처리 순서를 배치했다.
 

@@ -6,7 +6,7 @@
 
 ## 출력과 변위
 
-안내한 시간은 2초였다. 두 JSON의 `settings.seconds`, `initial.seconds`와 각각 28개 송신 프레임의 [시간 필드](../../../../../03_Firmware/shared/track183.h#L45-L49)는 모두 5초다. 방향 FR, 수동 PWM, 유지와 상한 각각 12%, 기동 시간 0 ms다. PI는 사용하지 않았다. 회차마다 28개 요청이 수락됐고 구동 중 목표 변경은 없었다.
+안내한 시간은 2초였다. 두 JSON의 `settings.seconds`, `initial.seconds`와 각각 28개 송신 프레임의 [시간 필드](https://github.com/pr0ved99/TIL/blob/69f52b664d36d7954391c60160557336722115ab/Projects/Tracked_Mobile_Robot/03_Firmware/shared/track183.h#L45-L49)는 모두 5초다. 방향 FR, 수동 PWM, 유지와 상한 각각 12%, 기동 시간 0 ms다. PI는 사용하지 않았다. 회차마다 28개 요청이 수락됐고 구동 중 목표 변경은 없었다.
 
 | 항목 | 1회차 | 추가 회차 |
 |---|---:|---:|
@@ -19,7 +19,7 @@
 | 출력 0 직후 첫 상태, 좌 / 우 카운트 | +2,112 / −1,946 | +2,105 / −1,884 |
 | 정지 후 누계, 좌 / 우 카운트 | +2,119 / −1,950 | +2,123 / −1,898 |
 
-두 번 모두 USB의 종료 사유가 `distance`였다. [축별 순변위 한계 2,100](../../../../../03_Firmware/shared/air48.h#L48-L60)에 왼쪽이 먼저 닿았다. [g179_observe](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L141-L173)는 한계에서 즉시 반환하므로 종료행에는 직전 진행량이 남는다. ESP32의 [new_offer](../../../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2493-L2503)는 다음 통신 제안 수신 시의 기록이다.
+두 번 모두 USB의 종료 사유가 `distance`였다. [축별 순변위 한계 2,100](../../../../../03_Firmware/shared/air48.h#L48-L60)에 왼쪽이 먼저 닿았다. [g179_observe](https://github.com/pr0ved99/TIL/blob/69f52b664d36d7954391c60160557336722115ab/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L141-L173)는 한계에서 즉시 반환하므로 종료행에는 직전 진행량이 남는다. ESP32의 [new_offer](../../../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2493-L2503)는 다음 통신 제안 수신 시의 기록이다.
 
 ## 오른쪽 단독 후진과 비교
 
@@ -35,7 +35,7 @@
 
 ## 화면에 ‘정지 미확인’이 남은 이유
 
-두 회차 모두 같은 시험 번호의 DISARM 회신이 도착했다. [정지 근거](../../../../../03_Firmware/esp32_wifi_link/main/bench/bench_web.inc#L52-L70)는 `proof47.stage=2`에서 끝났다. [화면](../../../../../03_Firmware/esp32_wifi_link/main/ui/track183.inc#L369-L377)은 ESP32의 `LINK_UNCONFIRMED`를 표시했다. PC에서 나중에 관측한 정지 표본은 별도로 남긴다.
+두 회차 모두 같은 시험 번호의 DISARM 회신이 도착했다. [정지 근거](../../../../../03_Firmware/esp32_wifi_link/main/bench/bench_web.inc#L52-L70)는 `proof47.stage=2`에서 끝났다. [화면](https://github.com/pr0ved99/TIL/blob/69f52b664d36d7954391c60160557336722115ab/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L369-L377)은 ESP32의 `LINK_UNCONFIRMED`를 표시했다. PC에서 나중에 관측한 정지 표본은 별도로 남긴다.
 
 - ESP32는 [DISARM 전송부터](../../../../../03_Firmware/esp32_wifi_link/main/bench/bench_feedback.inc#L185-L191) [300 ms](../../../../../03_Firmware/esp32_wifi_link/main/wifi_control_state.h#L13)를 센다. [첫 유효 정지 표본을 받아야](../../../../../03_Firmware/esp32_wifi_link/main/bench/link44.inc#L485-L524) `off_seen`이 켜지고 [전체 기한이 500 ms](../../../../../03_Firmware/esp32_wifi_link/main/bench/bench_trial.inc#L419-L432)가 된다. 좌우 출력·속도 0, 같은 정지 번호, 같은 누계의 100 ms 간격 두 표본이 필요하다.
 - **1회차** STM32 회신은 94,028 ms였다. 회신 후 206 ms 표본은 여전히 +50 / −20 CPS였다. 다음 100 ms 주기인 +306 ms에는 첫 표본 기한을 이미 넘는다. PC가 받은 +406·+506 ms 표본은 좌우 PWM·속도 0이고 누계도 동일했다.
@@ -46,6 +46,6 @@
 
 ## 기록 범위
 
-- 압축 안의 `index.html`은 ESP32가 제공한 27,864바이트로, 로컬 ESP32 BIN의 82,640바이트 위치부터 일치했다. [K1 상태 두 줄 고정](../../../../../03_Firmware/esp32_wifi_link/main/ui/track183.inc#L42)을 포함한다. STM32 ELF의 SHA-256은 [직전 빌드](../build.json)와 같다. 실물 화면의 높이 변화는 별도로 측정하지 않았다.
+- 압축 안의 `index.html`은 ESP32가 제공한 27,864바이트로, 로컬 ESP32 BIN의 82,640바이트 위치부터 일치했다. [K1 상태 두 줄 고정](https://github.com/pr0ved99/TIL/blob/69f52b664d36d7954391c60160557336722115ab/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L42)을 포함한다. STM32 ELF의 SHA-256은 [직전 빌드](../build.json)와 같다. 실물 화면의 높이 변화는 별도로 측정하지 않았다.
 - [PC 판독기](../../../../../04_PC_Serial_Control/tools/monitor_c46.py)의 replay로 USB 센서 묶음 4,565건을 복원했다. 자이로 행 2건, 재기동 때 K1 행 1건이 불완전했고 기록 종료 시 마지막 56바이트가 남았다. 모두 출력 구간 밖이었다. Wi-Fi 2,933건 중 각 구동을 포함한 두 ESP32 기동의 상태 1,244건·1,227건에서 err·drop은 0이었다. 재기동 구간의 조회 시간 초과는 총 23건이다.
 - 출력 종료 후 첫 S0 잠금 신호는 각각 약 38.4초와 21.8초 뒤에 관측됐다. 마지막 기록은 S0 잠금, 양쪽 저전압, 좌우 PWM·속도 0이다. 00시 52분 54초에 PC 기록을 종료했다. 00시 55분 33초에 PC에서 두 USB 직렬 장치가 사라진 것을 확인했다. 실제 소등은 별도 확인하지 않았다.

@@ -6,7 +6,7 @@
 
 ## 1. 늦게 보내야 하는 구간
 
-[USB 송신 코드](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L1086-L1228)는 전송 중인 한 줄이 끝나야 다음 줄을 보낼 수 있다. [정지 처리](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L32-L84)는 출력을 끄고 종료 시각·사유부터 저장한다. 진단은 이 기록의 전송이나 정지 회신을 기다리게 하면 안 된다.
+[USB 송신 코드](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L1086-L1228)는 전송 중인 한 줄이 끝나야 다음 줄을 보낼 수 있다. [정지 처리](https://github.com/pr0ved99/TIL/blob/f8a84b271675dfca570a6da1164d1a4a13c9f5e1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L32-L84)는 출력을 끄고 종료 시각·사유부터 저장한다. 진단은 이 기록의 전송이나 정지 회신을 기다리게 하면 안 된다.
 
 | 같은 오른쪽 정상 종료를 재현한 조건 | 전류 블록 완료부터 송신 시작까지 최대 | 전류 송신 시작 사이 최대 간격 | 추가 수신 | USB 오류 |
 |---|---:|---:|---:|---:|

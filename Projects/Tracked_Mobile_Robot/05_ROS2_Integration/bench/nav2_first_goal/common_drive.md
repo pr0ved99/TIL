@@ -71,7 +71,7 @@ ROS 2 → PC에서 차체 속도를 좌우 CPS로 변환 ─┘                 
 
 ### 목표값과 화면 버튼 간격
 
-[브라우저 `encode()`](../../../03_Firmware/esp32_wifi_link/main/ui/track183.inc#L153-L161)는 속도를 10으로 나눠 축마다 세 자리로 보낸다. [공통 `trk_decode()`](../../../03_Firmware/shared/track183.h#L101-L120)는 V·W 형식의 속도를 10배로 복원한다. [`trk_change_ok()`](../../../03_Firmware/shared/track183.h#L150-L161)는 별도로 주행 중 변경 폭을 검사하며 [ESP32](../../../03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L293-L297)와 [STM32](../../../03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L18-L35) 양쪽에서 호출한다.
+[브라우저 `encode()`](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L153-L161)는 속도를 10으로 나눠 축마다 세 자리로 보낸다. [공통 `trk_decode()`](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/shared/track183.h#L101-L120)는 V·W 형식의 속도를 10배로 복원한다. [`trk_change_ok()`](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/shared/track183.h#L150-L161)는 별도로 주행 중 변경 폭을 검사하며 [ESP32](../../../03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L293-L297)와 [STM32](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L18-L35) 양쪽에서 호출한다.
 
 [103회차 기준값](../../../assets/logs/sensor_design/2026-12-18_sensor_link_103/targets.csv)의 `arrive`·`cancel`·`cancel100`에서 양의 정수 목표를 각각 가장 가까운 10 CPS로 반올림해 봤다. 337쌍 중 307쌍에서 한쪽 이상이 바뀌고, 11쌍에서 서로 다른 좌우 목표가 같아졌다. 예를 들어 500·497은 500·500이 된다. 이는 표현 단위의 영향이며 기존 14건의 변경 폭 거부와는 별개다.
 
@@ -134,7 +134,7 @@ STM32가 8번 목표를 접수했지만 7번까지만 적용한 채 종료하면
 ## 명령 규칙 초안
 
 - **시작**　주행 전 모드·기동·FF·Kp·Ki·출력 상한을 정한다. 새 제어권을 부여하면 좌우 목표는 0이다. 수동과 ROS 2의 제어권은 정지 확인 후에만 교체한다.
-- **갱신**　현재 세션과 순번, 유효시간, 좌우 절대 목표를 보낸다. UI의 증감 버튼 단위는 UI에만 둔다. [기존 변경 폭 검사](../../../03_Firmware/shared/track183.h#L150-L161)와 실제 출력 변화 제한을 분리한다. 기동·감속·방향 변경은 STM32가 처리한다. 방향 전환에는 출력 0과 정지 확인이 필요하다.
+- **갱신**　현재 세션과 순번, 유효시간, 좌우 절대 목표를 보낸다. UI의 증감 버튼 단위는 UI에만 둔다. [기존 변경 폭 검사](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/shared/track183.h#L150-L161)와 실제 출력 변화 제한을 분리한다. 기동·감속·방향 변경은 STM32가 처리한다. 방향 전환에는 출력 0과 정지 확인이 필요하다.
 - **일시 정지**　좌우 0은 즉시 두 출력을 0으로 만들고 적분과 대기 중인 구동값을 지운다. 유효한 제어권과 새로운 명령이 있어야 재출발할 수 있다. 한쪽만 0이면 해당 축만 정지한다.
 - **종료**　G 해제·사용자 종료·목표 취소·완료·통신 만료는 세션을 닫는다. ROS 2 속도 0만으로 목표 취소를 추측하지 않는다. PC가 취소·완료 이벤트를 별도로 전달해야 한다. 뒤늦은 명령이나 재접속만으로 주행을 재개할 수 없다.
 - **보호와 회신**　S0·전압·과속·거리·통신 등 기존 보호는 유지한다. 목표 접수, 실제 적용, 출력 차단, 정지 확인을 별도 상태로 남긴다. 회신이 끊기면 정지 미확인으로 표시한다. 정상적인 긴 경로가 현행 거리 제한에 걸리는 문제는 실물 전송 전에 별도로 검토한다.

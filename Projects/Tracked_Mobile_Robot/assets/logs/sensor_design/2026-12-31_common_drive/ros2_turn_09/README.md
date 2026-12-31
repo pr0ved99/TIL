@@ -28,7 +28,7 @@
 
 ## 종료 경로와 범위
 
-ESP32는 [세션 닫힘](../../../../../03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L61-L66)에 [제어권 회수와 정지 요청](../../../../../03_Firmware/esp32_wifi_link/main/bench/drive_begin_tx.inc#L32-L47)을 처리하고 [취소 문자와 DISARM](../../../../../03_Firmware/esp32_wifi_link/main/bench/bench_trial.inc#L501-L503)을 보낸다. STM32는 [0x18 수신](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2725-L2732) 시 [진행 중 출력을 cancel로 종료](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L130-L134)하고 [FAULT로 분류](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L81-L103)한다. 실측된 사유와 예약된 DISARM 번호가 이 경로와 일치한다. 8차의 정상 RELEASE와 구분한다.
+ESP32는 [세션 닫힘](../../../../../03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L61-L66)에 [제어권 회수와 정지 요청](../../../../../03_Firmware/esp32_wifi_link/main/bench/drive_begin_tx.inc#L32-L47)을 처리하고 [취소 문자와 DISARM](../../../../../03_Firmware/esp32_wifi_link/main/bench/bench_trial.inc#L501-L503)을 보낸다. STM32는 [0x18 수신](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2725-L2732) 시 [진행 중 출력을 cancel로 종료](https://github.com/pr0ved99/TIL/blob/05c5c1449e8e9dedfc06f0abc37aebbb9a5ad3bb/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L130-L134)하고 [FAULT로 분류](https://github.com/pr0ved99/TIL/blob/05c5c1449e8e9dedfc06f0abc37aebbb9a5ad3bb/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L81-L103)한다. 실측된 사유와 예약된 DISARM 번호가 이 경로와 일치한다. 8차의 정상 RELEASE와 구분한다.
 
 실물에서는 Wi-Fi와 UART를 유지한 채 제어 소켓만 닫았다. 재접속 후 이전 세션과 명령의 거부는 [PC 모의 검사](../../../../../03_Firmware/tests/track_183/test_drive_no_restart.py)에서만 확인했다. 통신망 전체 단절, 실물에서의 명령 재전송, 정지거리나 최악 정지 지연은 이번에 측정하지 않았다.
 

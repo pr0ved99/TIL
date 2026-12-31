@@ -22,7 +22,7 @@
 
 ## 원인 판단
 
-STM32 시계에서 `25934 − 2 = 25932 ms`가 [시작 수락 시각](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L186-L198)이다. 엔코더 표본은 그보다 3 ms 앞선다. [표본 채취 시점에 승인 번호 저장](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2599-L2606)과 [TEL 작성](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L725-L765)의 시점이 다르다. STM32는 첫 새 표본을 기다릴 수 있으나 ESP32는 [ARMED에 해당하는 승인 번호](../../../../../03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L95-L115)가 일치해야 제어권을 유지한다.
+STM32 시계에서 `25934 − 2 = 25932 ms`가 [시작 수락 시각](https://github.com/pr0ved99/TIL/blob/ed789c3f78c393d6ac2216098863589289e1d808/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L186-L198)이다. 엔코더 표본은 그보다 3 ms 앞선다. [표본 채취 시점에 승인 번호 저장](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2599-L2606)과 [TEL 작성](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L725-L765)의 시점이 다르다. STM32는 첫 새 표본을 기다릴 수 있으나 ESP32는 [ARMED에 해당하는 승인 번호](../../../../../03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L95-L115)가 일치해야 제어권을 유지한다.
 
 같은 상대 시각으로 두 보드의 C 코드를 PC에서 실행했다. 승인 전 표본을 실은 첫 TEL을 받자 ESP32가 `link_inputs`로 세션을 닫고 취소와 DISARM을 송신했다. 이어진 SET은 거절됐다. 같은 시각에 승인 후 표본을 실으면 제어권을 유지하고 SET을 전달했다. 실물의 [압축 TEL](../../../../../03_Firmware/esp32_wifi_link/main/bench/track183_history.inc#L35-L43)에는 승인 표식이 없고 150 ms 주기 상태 조회도 이 한 건을 건너뛰었다. 실물에서 확인된 값은 `owner`와 `cancel`이며 내부 `link_inputs`는 시각과 코드, PC 재현에 근거한 판단이다. 두 보드의 시각을 서로 빼지 않았다.
 

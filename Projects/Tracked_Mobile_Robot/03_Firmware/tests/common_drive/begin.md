@@ -18,7 +18,7 @@ BEGIN,DV1,R,0000000B,00000016,00000001,00000064,00000001,G,I,150,180,100,200,150
 | [왼쪽 설정](../../shared/drive_start_config.h#L13-L20) | `150,180,100,200,150` | 기동 15%, 유지 상한 18%, Kp 0.1, Ki 0.2, FF 직접 지정 15%다. |
 | 오른쪽 설정 | `150,180,100,200,150` | 같은 순서로 오른쪽 값을 따로 읽는다. |
 | [양쪽 공통 설정](../../shared/drive_start_config.h#L22-L31) | `250,00,AUT,AUT` | 기동 250 ms, 시험 시간 제한 0초(별도 제한 없음), 기존 적분 한계다. |
-| [CRC](../../shared/track183.h#L22-L31) | `B3B8` | 앞의 115바이트로 계산한 전송 오류 검사값이다. |
+| [CRC](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/shared/track183.h#L22-L31) | `B3B8` | 앞의 115바이트로 계산한 전송 오류 검사값이다. |
 
 이 예시에는 좌우 목표 속도가 없다. 500 CPS로 직진하려면 이후 `SET`에 `+0500,+0500`을 보낸다. 첫 유효 목표를 받기 전 출력은 0으로 유지하도록 수신부에서 처리할 예정이다.
 
@@ -36,9 +36,9 @@ BEGIN,DV1,R,0000000B,00000016,00000001,00000064,00000001,G,I,150,180,100,200,150
     return n > 0 && (size_t)n < size ? n : 0;
 ```
 
-기존 [TRK183 설정 문자열](../../shared/track183.h#L9-L20)에는 방향과 목표도 들어 있다. 이번에는 앞서 작성한 세션과 PI 설정을 묶어 시작 시점에 한 번만 보낼 수 있게 한다. TX1 함수는 계속 사용하므로 유지한다.
+기존 [TRK183 설정 문자열](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/shared/track183.h#L9-L20)에는 방향과 목표도 들어 있다. 이번에는 앞서 작성한 세션과 PI 설정을 묶어 시작 시점에 한 번만 보낼 수 있게 한다. TX1 함수는 계속 사용하므로 유지한다.
 
-이번 함수는 [ESP32가 이미 예약하는 전송 번호 범위](../../esp32_wifi_link/main/bench/link44.inc#L254-L275)와 [기존 PI 허용 범위](../../shared/track183.h#L54-L70)를 사용한다. 예약 자체, 제어권 확인, 같은 세션의 두 번째 BEGIN 거부, 200 ms 만료 판정은 송수신 상태를 관리하는 코드에서 맡는다. 문자열을 만드는 동안 세션과 모터 상태는 바뀌지 않는다.
+이번 함수는 [ESP32가 이미 예약하는 전송 번호 범위](../../esp32_wifi_link/main/bench/link44.inc#L254-L275)와 [기존 PI 허용 범위](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/shared/track183.h#L54-L70)를 사용한다. 예약 자체, 제어권 확인, 같은 세션의 두 번째 BEGIN 거부, 200 ms 만료 판정은 송수신 상태를 관리하는 코드에서 맡는다. 문자열을 만드는 동안 세션과 모터 상태는 바뀌지 않는다.
 
 ## 새 헤더 전체
 
@@ -142,7 +142,7 @@ static inline int drive_format_begin(char *out, size_t size, const drive_begin_t
 
 1. `drive_begin_option()`은 자동 설정을 `AUT`로, 직접 입력한 0을 `000`으로 쓴다. 자동을 선택하면 대응하는 수동 입력은 [기존 설정 규칙](start_config.md#값을-읽는-법)에 따라 0으로 둔다. 숫자 세 자리와 문자열 끝 `\0`까지 네 칸이 필요하다.
 2. `drive_begin_axis()`는 한 축에서 3자리 값 5개와 쉼표 4개를 합쳐 19바이트를 만든다. 이번 안에서는 두 축의 PI 설정을 모두 준비하고 한쪽 정지는 SET에서 표현한다. 양쪽 기동 듀티와 유지 상한은 각각 1~900‰다. 직접 지정 FF는 해당 축의 유지 상한 이하다. Kp·Ki는 1,000배 정수로 각각 0~300, 0~500이다.
-3. `drive_format_begin()`은 세션 식별자와 환경, [공통 기동 시간 100~500 ms와 시험 제한 0~60초](../../shared/track183.h#L98-L109)를 검사한다. 마지막 전송 번호인 `base + 4095`를 DISARM에 남길 수 있어야 한다. 실제로 예약된 번호인지와 offer가 유효한지는 연결할 때 대조한다.
+3. `drive_format_begin()`은 세션 식별자와 환경, [공통 기동 시간 100~500 ms와 시험 제한 0~60초](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/shared/track183.h#L98-L109)를 검사한다. 마지막 전송 번호인 `base + 4095`를 DISARM에 남길 수 있어야 한다. 실제로 예약된 번호인지와 offer가 유효한지는 연결할 때 대조한다.
 4. `snprintf()`는 버퍼 끝의 `\0`을 제외한 길이를 돌려준다. 본문 115바이트 뒤에 쉼표 1개, CRC 4자리, LF 1개를 덧붙여 **121**을 반환한다. 메모리에는 `\0`까지 최소 122바이트가 필요하다. 버퍼가 작거나 값이 잘못되면 0을 반환한다. 쓸 공간이 있으면 첫 문자를 `\0`으로 지워 직전 줄의 재사용을 막는다. 호출부는 반환값이 0일 때 전송하지 않아야 한다.
 
 ## 확인 범위

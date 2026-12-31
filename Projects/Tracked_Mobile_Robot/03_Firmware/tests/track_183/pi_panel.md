@@ -24,7 +24,7 @@ PI를 선택하고 궤도 방향을 정한 뒤 **PI 설정 · 미리보기**를 
 
 **계산 예시**　왼쪽은 목표 500에서 방향 기준 속도 670을 빼면 −170 CPS다. 이전 적분이 0이고 표본 간격이 100 ms일 때 9 − 1.7 − 0.34 = 6.96%가 되어 +7.0%를 낸다. 후진 중인 오른쪽은 예시 칸에 520을 넣으면 9 − 0.2 − 0.04 = 8.76%가 되어 −8.8%를 낸다. 같은 표본에서 FF만 각각 15%로 바꾸면 +13.0%와 −14.8%다. 이 비교는 주어진 속도에 대한 첫 출력 계산이다. 실제 속도 변화, 정지 원인, 적절한 FF는 추가 실측이 필요하다.
 
-실물 계산은 기존 100~120 ms 유효 표본 간격을 쓴다. 출력이 상한에 닿거나 하한 아래로 더 내려가는 방향이면 그 표본의 적분 갱신을 보류한다. [기존 정지 조건](../../stm32_uart_mvp/Core/Src/ground179.inc#L128-L181), 키 해제, S0, 통신 및 전압 감시를 유지한다. 명령 방향 속도가 0 이하이거나 계산이 0.05% 미만이면 양쪽 출력을 종료한다. **실측 1,000 CPS 또는 순변위 2,100카운트 도달 시 종료한다.** 8,000 CPS와 90%는 입력 한계다. 과전류·과열 자동 차단은 없다.
+실물 계산은 기존 100~120 ms 유효 표본 간격을 쓴다. 출력이 상한에 닿거나 하한 아래로 더 내려가는 방향이면 그 표본의 적분 갱신을 보류한다. [기존 정지 조건](https://github.com/pr0ved99/TIL/blob/bbd2afe4f0ecfcdb557bf84f7695e56895be4f1b/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L128-L181), 키 해제, S0, 통신 및 전압 감시를 유지한다. 명령 방향 속도가 0 이하이거나 계산이 0.05% 미만이면 양쪽 출력을 종료한다. **실측 1,000 CPS 또는 순변위 2,100카운트 도달 시 종료한다.** 8,000 CPS와 90%는 입력 한계다. 과전류·과열 자동 차단은 없다.
 
 ## 입력 순서
 
@@ -68,7 +68,7 @@ static inline bool trk_tag_valid(const char *tag)
 - **역할**　출력을 요청하기 전에 시험의 종류와 원본 검사값을 선택 식별자에 묶는다.
 - **연결**　ESP32에서 만든 식별자를 STM32가 선택과 첫 계획 수신 때 대조한다.
 - **변경**　기존 V2로는 새 필드의 유무를 알 수 없다. W에만 V3를 배정해 PI에서만 통과시킨다. 구형 보드는 V3를 받아들이지 않는다. 실행 중 목표 외 변경을 막는 trk_change_ok는 유지한다.
-- **교체 범위**　[shared/track183.h 원본 90~101행](../../shared/track183.h#L90-L101) 전체를 아래 코드로 교체한다. 다음 줄의 `}`부터는 유지한다.
+- **교체 범위**　[shared/track183.h 원본 90~101행](https://github.com/pr0ved99/TIL/blob/bbd2afe4f0ecfcdb557bf84f7695e56895be4f1b/Projects/Tracked_Mobile_Robot/03_Firmware/shared/track183.h#L90-L101) 전체를 아래 코드로 교체한다. 다음 줄의 `}`부터는 유지한다.
 
 ```c
     const char version = t->text[0]=='W' ? '3' : t->text[0]=='V' ? '2' : '1';
@@ -121,7 +121,7 @@ static inline bool trk_decode(const char *s, size_t n, track183_plan_t *out)
 - **역할**　38자 명령의 형식, 검사값과 수치 범위를 확인하고 완전한 계획만 돌려준다.
 - **연결**　ESP32의 TX1_RUN·TX1_HOLD와 STM32의 trk_keep가 같은 검사를 거친다. 뒤에 남기는 목표·방향·상한 검사가 세 형식 모두에 적용된다.
 - **변경**　회신은 128바이트 버퍼 중 126바이트를 쓴다. 길이를 늘리면 회신이 잘릴 수 있다. W는 기존 고정 영역 23자리만 다시 배치한다. 직접 입력한 FF가 그 축 유지 상한을 넘거나 정지 축에 값이 있으면 거절한다. 기존 T와 V의 단위를 그대로 둔다.
-- **교체 범위**　[shared/track183.h 원본 38~59행](../../shared/track183.h#L38-L59) 전체를 아래 코드로 교체한다. 다음 줄의 `t.goal[i]=trk_num(s+28+i*3);`부터는 유지한다.
+- **교체 범위**　[shared/track183.h 원본 38~59행](https://github.com/pr0ved99/TIL/blob/bbd2afe4f0ecfcdb557bf84f7695e56895be4f1b/Projects/Tracked_Mobile_Robot/03_Firmware/shared/track183.h#L38-L59) 전체를 아래 코드로 교체한다. 다음 줄의 `t.goal[i]=trk_num(s+28+i*3);`부터는 유지한다.
 
 ```c
 /* Each group has at most 30 bits. Reject every non-alphabet byte. */
@@ -218,7 +218,7 @@ typedef struct {
 - **역할**　두 보드가 한 번의 시험에 쓸 계획을 같은 단위로 보관한다.
 - **연결**　ESP32와 STM32가 같은 헤더를 포함한다. trk_decode가 채우고 STM32에서 trk_regulate가 읽는다.
 - **변경**　기존에는 좌우가 kp와 ki를 공유했다. 좌우 FF와 이득, 공통 음·양 적분 한계를 더한다. 0은 실제 0으로 쓰고 1023은 자동 선택으로 구분한다.
-- **교체 범위**　[shared/track183.h 원본 9~20행](../../shared/track183.h#L9-L20) 전체를 아래 코드로 교체한다. 양옆의 기존 코드는 유지한다.
+- **교체 범위**　[shared/track183.h 원본 9~20행](https://github.com/pr0ved99/TIL/blob/bbd2afe4f0ecfcdb557bf84f7695e56895be4f1b/Projects/Tracked_Mobile_Robot/03_Firmware/shared/track183.h#L9-L20) 전체를 아래 코드로 교체한다. 양옆의 기존 코드는 유지한다.
 
 ```c
 /* T and V retain decimal fields. W carries packed PI options in bytes 5..27.
@@ -272,7 +272,7 @@ static int trk_regulate(unsigned i, int cps, unsigned dt)
 - **역할**　기동 뒤 유효한 속도 표본마다 해당 궤도의 유지 듀티 크기를 계산한다.
 - **연결**　trk_update가 명령 방향 속도와 실제 표본 간격을 넘긴다. 반환된 퍼밀에 방향 부호를 붙이고 기존 출력 검사로 넘긴다.
 - **변경**　13번은 같은 500 CPS에서도 첫 오차가 좌 −170과 우 −20으로 달랐다. 축별 FF와 이득으로 이를 따로 조절한다. 합산은 64비트로 하고 적분은 설정한 한계 안에 둔다. 출력이 포화되는 방향의 적분 보류, 낮은 출력 종료, 유지 상한과 구형 계산은 그대로 둔다.
-- **교체 범위**　[stm32_uart_mvp/Core/Src/track183.inc 원본 57~76행](../../stm32_uart_mvp/Core/Src/track183.inc#L57-L76) 전체를 아래 코드로 교체한다. 양옆의 기존 코드는 유지한다.
+- **교체 범위**　[stm32_uart_mvp/Core/Src/track183.inc 원본 57~76행](https://github.com/pr0ved99/TIL/blob/bbd2afe4f0ecfcdb557bf84f7695e56895be4f1b/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L57-L76) 전체를 아래 코드로 교체한다. 양옆의 기존 코드는 유지한다.
 
 ```c
 static int trk_regulate(unsigned i, int cps, unsigned dt)
@@ -310,12 +310,12 @@ static int trk_regulate(unsigned i, int cps, unsigned dt)
 
 ### 05 · PI 설정창 · piOpen · piPreview · piDraft · piBody
 
-**기존 코드**　새 파일이다. [기존 화면의 입력 목록 바로 다음](../../esp32_wifi_link/main/ui/track183.inc#L119-L122)에 10번에서 포함한다.
+**기존 코드**　새 파일이다. [기존 화면의 입력 목록 바로 다음](https://github.com/pr0ved99/TIL/blob/bbd2afe4f0ecfcdb557bf84f7695e56895be4f1b/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L119-L122)에 10번에서 포함한다.
 
 - **역할**　설정창을 만들고 궤도별 초안, 첫 보정값, 저장할 값, 23자리 전송 필드를 관리한다.
 - **연결**　track183.inc의 PAGE 안에서 불린다. piOpen은 본 화면에서 초안을 읽고 piPreview는 첫 계산만 보여준다. 적용하면 piDraft가 확정한 값만 본 화면으로 돌아간다. piBody가 설정을 묶어 encode에 돌려준다.
 - **변경**　기존에는 공통 Kp·Ki만 조절할 수 있고 자동 FF와 적분 한계가 보이지 않았다. 예시 속도는 계산 전용이다. 취소와 Esc는 초안을 버린다. 기존 제어값으로 복원하면 FF와 적분은 자동, Kp 0.1, Ki 0.2다. 목표·기동·유지 상한은 보존한다.
-- **교체 범위**　[기존 화면 파일과 같은 폴더](../../esp32_wifi_link/main/ui/track183.inc#L119-L122)에 `pi183.inc`를 만든다. 새 파일 1행부터 아래 전체를 넣고 기존 화면 파일은 이 단계에서 유지한다.
+- **교체 범위**　[기존 화면 파일과 같은 폴더](https://github.com/pr0ved99/TIL/blob/bbd2afe4f0ecfcdb557bf84f7695e56895be4f1b/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L119-L122)에 `pi183.inc`를 만든다. 새 파일 1행부터 아래 전체를 넣고 기존 화면 파일은 이 단계에서 유지한다.
 
 ```c
     "// All dialog inputs are a draft. Only Apply changes the next plan.\n"
@@ -594,7 +594,7 @@ static int trk_regulate(unsigned i, int cps, unsigned dt)
 - **역할**　통신과 계획, 확인란 상태에 따라 준비 버튼을 제어한다.
 - **연결**　입력 변경과 상태 수신 때마다 준비 가능 여부를 다시 계산한다.
 - **변경**　설정창에서 계산 중에는 준비를 잠근다. 적용하면 기존 sync가 확인란을 초기화한다.
-- **교체 범위**　[esp32_wifi_link/main/ui/track183.inc 원본 240행](../../esp32_wifi_link/main/ui/track183.inc#L240-L240) 전체를 아래 코드로 교체한다. 다음 줄의 `"  stopBtn.disabled=done||ending||idle;\n"`부터는 유지한다.
+- **교체 범위**　[esp32_wifi_link/main/ui/track183.inc 원본 240행](https://github.com/pr0ved99/TIL/blob/bbd2afe4f0ecfcdb557bf84f7695e56895be4f1b/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L240-L240) 전체를 아래 코드로 교체한다. 다음 줄의 `"  stopBtn.disabled=done||ending||idle;\n"`부터는 유지한다.
 
 ```c
     "  arm.disabled=!(idle&&!piBox.open&&ready()&&valid&&check.checked&&!pressed);\n"
@@ -615,7 +615,7 @@ static int trk_regulate(unsigned i, int cps, unsigned dt)
 - **역할**　브라우저의 저장된 설정 한 세트를 다시 읽는다.
 - **연결**　기존 저장 버튼이 남긴 TRK183 키에서 읽어 sync와 readPlan으로 연결한다.
 - **변경**　이전 양식에는 tuning이 없다. 이 경우 기존 이득과 자동 FF로 되돌린다. 손상된 확장 설정은 불러오기 전에 거절한다.
-- **교체 범위**　[esp32_wifi_link/main/ui/track183.inc 원본 195~196행](../../esp32_wifi_link/main/ui/track183.inc#L195-L196) 전체를 아래 코드로 교체한다. 다음 줄의 `"  }catch(e){el('preset').textContent=e.message}\n"`부터는 유지한다.
+- **교체 범위**　[esp32_wifi_link/main/ui/track183.inc 원본 195~196행](https://github.com/pr0ved99/TIL/blob/bbd2afe4f0ecfcdb557bf84f7695e56895be4f1b/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L195-L196) 전체를 아래 코드로 교체한다. 다음 줄의 `"  }catch(e){el('preset').textContent=e.message}\n"`부터는 유지한다.
 
 ```c
     "    const next=data.tuning===undefined?null:data.tuning;\n"
@@ -641,7 +641,7 @@ static int trk_regulate(unsigned i, int cps, unsigned dt)
 - **역할**　화면의 모든 실제 요청값을 검증해 계획을 만든다.
 - **연결**　draw가 준비 가능 여부를 확인하고 arm.onclick이 준비 직전 다시 읽는다.
 - **변경**　기본 PI는 그대로 V를 사용한다. 별도 이득이나 FF·적분을 지정하면 pi를 포함한다. 설정창을 닫은 뒤 메인 화면에서 유지 상한을 낮췄을 때도 FF 초과를 막는다.
-- **교체 범위**　[esp32_wifi_link/main/ui/track183.inc 원본 176~178행](../../esp32_wifi_link/main/ui/track183.inc#L176-L178) 전체를 아래 코드로 교체한다. 다음 줄의 `"}\n"`부터는 유지한다.
+- **교체 범위**　[esp32_wifi_link/main/ui/track183.inc 원본 176~178행](https://github.com/pr0ved99/TIL/blob/bbd2afe4f0ecfcdb557bf84f7695e56895be4f1b/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L176-L178) 전체를 아래 코드로 교체한다. 다음 줄의 `"}\n"`부터는 유지한다.
 
 ```c
     "  const base={surface:el('surface').value,mode:mode(),dirs,goal,cap,ms,seconds:val('seconds'),\n"
@@ -670,7 +670,7 @@ static int trk_regulate(unsigned i, int cps, unsigned dt)
 - **역할**　계획을 통신 문자열로 만들고 기존 CRC를 덧붙인다.
 - **연결**　시작·유지 요청과 화면의 설정 회신 비교에서 모두 사용한다.
 - **변경**　확장 PI일 때만 W의 28자리 접두부를 만든다. 목표 6자리와 CRC 4자리는 기존 위치이므로 운전 중 목표만 변경할 수 있다.
-- **교체 범위**　[esp32_wifi_link/main/ui/track183.inc 원본 154~156행](../../esp32_wifi_link/main/ui/track183.inc#L154-L156) 전체를 아래 코드로 교체한다. 다음 줄의 `"  return body+crc(body);\n"`부터는 유지한다.
+- **교체 범위**　[esp32_wifi_link/main/ui/track183.inc 원본 154~156행](https://github.com/pr0ved99/TIL/blob/bbd2afe4f0ecfcdb557bf84f7695e56895be4f1b/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L154-L156) 전체를 아래 코드로 교체한다. 다음 줄의 `"  return body+crc(body);\n"`부터는 유지한다.
 
 ```c
     "  const body=a.pi?piBody(a)+targets:\n"
@@ -694,7 +694,7 @@ static int trk_regulate(unsigned i, int cps, unsigned dt)
 - **역할**　설정창을 연결하고 화면과 저장 데이터를 동기화한다.
 - **연결**　inputs 배열을 만든 직후 포함한다. settings는 설정 저장과 시험 JSON에서 사용하고 sync는 입력 변경마다 호출한다.
 - **변경**　기존 폼 입력과 별도인 tuning을 같이 기록한다. 예시 속도는 저장하지 않는다. 확장 PI를 쓰면 혼동을 막기 위해 공통 이득 두 칸을 감춘다.
-- **교체 범위**　[esp32_wifi_link/main/ui/track183.inc 원본 121~122행](../../esp32_wifi_link/main/ui/track183.inc#L121-L122) 전체를 아래 코드로 교체한다. 다음 줄의 `"  const u=pwm(), kick=+el('boost').value>0;\n"`부터는 유지한다.
+- **교체 범위**　[esp32_wifi_link/main/ui/track183.inc 원본 121~122행](https://github.com/pr0ved99/TIL/blob/bbd2afe4f0ecfcdb557bf84f7695e56895be4f1b/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L121-L122) 전체를 아래 코드로 교체한다. 다음 줄의 `"  const u=pwm(), kick=+el('boost').value>0;\n"`부터는 유지한다.
 
 ```c
 #include "pi183.inc"
@@ -717,7 +717,7 @@ static int trk_regulate(unsigned i, int cps, unsigned dt)
 - **역할**　PI 제어 전용 버튼과 현재 설정 요약을 배치한다.
 - **연결**　setup 안에 있어 준비 중에는 다른 설정과 함께 잠긴다. sync가 표시를 갱신한다.
 - **변경**　기존 안내 문구 위에 버튼을 둔다. PI를 선택했을 때만 보이게 하고 오른쪽의 종료 버튼은 옮기지 않는다.
-- **교체 범위**　[esp32_wifi_link/main/ui/track183.inc 원본 77행](../../esp32_wifi_link/main/ui/track183.inc#L77-L77) 전체를 아래 코드로 교체한다. 양옆의 기존 코드는 유지한다.
+- **교체 범위**　[esp32_wifi_link/main/ui/track183.inc 원본 77행](https://github.com/pr0ved99/TIL/blob/bbd2afe4f0ecfcdb557bf84f7695e56895be4f1b/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L77-L77) 전체를 아래 코드로 교체한다. 양옆의 기존 코드는 유지한다.
 
 ```c
     "<div class=\"row\" id=\"piBar\" hidden><button type=\"button\" id=\"piOpen\" aria-haspopup=\"dialog\">PI 설정 · 미리보기</button><small id=\"piSummary\"></small></div>\n"

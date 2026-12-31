@@ -20,7 +20,7 @@
 
 카펫 4회 중 오른쪽 명령이 가장 높았던 두 회차는 14%의 첫 25 ms만 기록하고 중단했다. 14% 한 단계를 마치지 못했고 15~20%는 적용하지 않았다.
 
-1·2·4회차는 왼쪽 출력 종료 후 오른쪽만 명령한 단계에서 중단됐다. [방향 감시](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L89-L114)는 이때 두 축 모두에 적용된다. 3회차는 첫 두 구간 합계 54 ms 뒤 갱신이 대기 상태로 들어갔고, 6 ms 뒤 [5 ms 기한](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L76-L84)을 넘어 차단됐다. 이때 통신 두절 여부는 차단 코드만으로 판정할 수 없다. 각 정지 회신 시각의 1.2초 전부터 0.6초 후까지 Wi-Fi 표본은 회차당 12건이고 모두 err·drop 0이었다.
+1·2·4회차는 왼쪽 출력 종료 후 오른쪽만 명령한 단계에서 중단됐다. [방향 감시](https://github.com/pr0ved99/TIL/blob/a4c3abdc06c14f99a1d947baa306080d798aac7f/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L89-L114)는 이때 두 축 모두에 적용된다. 3회차는 첫 두 구간 합계 54 ms 뒤 갱신이 대기 상태로 들어갔고, 6 ms 뒤 [5 ms 기한](https://github.com/pr0ved99/TIL/blob/a4c3abdc06c14f99a1d947baa306080d798aac7f/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L76-L84)을 넘어 차단됐다. 이때 통신 두절 여부는 차단 코드만으로 판정할 수 없다. 각 정지 회신 시각의 1.2초 전부터 0.6초 후까지 Wi-Fi 표본은 회차당 12건이고 모두 err·drop 0이었다.
 
 ## 공중 · 기동 기준 통과와 종료 판정
 

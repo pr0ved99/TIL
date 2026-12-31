@@ -21,7 +21,7 @@
 | 출발할 때 얼마를 줄까 | [카펫 9%·10%는 네 번 모두 첫 PI 보고가 없었어](../../../assets/logs/sensor_design/2026-12-21_sensor_link_178/README.md). 15%에서 출발한 과거 기록은 바닥이 불분명해. | 10%와 15% 사이의 12%를 첫 비교값으로 골랐어. 출발에 필요한 최솟값은 아직 몰라. |
 | 왜 20%를 그대로 쓰지 않을까 | PI 상한이 10%라 출발 20%에서는 보정에 들어갈 때 최소 10%p가 떨어져. [엔코더 시각 340 ms의 PWM 보고값](../../../assets/logs/sensor_design/2026-12-21_sensor_link_177/timeline.csv)은 좌 +4.3%·우 −7.8%였어. | 출발 12%면 상한 때문에 반드시 줄어드는 폭이 2%p로 작아져. 속력 오차에 따라 실제 감소 폭은 더 클 수 있어. |
 | 첫 보정의 기본값은 왜 100 → 89.549 → 79.098‰일까 | [400 CPS에 대응하는 기본값](../../shared/ground_pi.def#L4-L4)은 79.098‰야. 여기서 속력 초과에 따른 보정량을 빼면 첫 구간부터 더 낮아져. | 상한 100‰에서 시작해 두 번째에 두 값의 중간값을 쓰고 세 번째부터 기존 식으로 돌아가. P·I 이득과 상한을 고정해 같은 속력에서 기본값이 만든 차이를 계산할 수 있어. |
-| 왜 기존 공중 제어와 분리할까 | [단측 검사](../../stm32_uart_mvp/Core/Src/air48.inc#L162-L172)는 반대쪽이 움직이면 중단해. | 지면에서는 왼쪽 전진과 오른쪽 후진을 함께 검사해. 통신·전압·정지 확인 절차는 재사용하고 단측 검사는 공중 모드에 남겨. |
+| 왜 기존 공중 제어와 분리할까 | [단측 검사](https://github.com/pr0ved99/TIL/blob/05da6cbbfbb7ac7670885decd25bd21e5582655c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L162-L172)는 반대쪽이 움직이면 중단해. | 지면에서는 왼쪽 전진과 오른쪽 후진을 함께 검사해. 통신·전압·정지 확인 절차는 재사용하고 단측 검사는 공중 모드에 남겨. |
 
 다른 모드의 명령을 거부하고 표본 누락 때 중단하는 코드는 새 구동 경로에 넣은 예방 조치야. 과거 7건이 이런 이유로 멈췄다는 증거는 없어.
 
@@ -231,7 +231,7 @@ enum { LINK44_SIZE = 96, LINK44_COUNT = TMR_DRIVE_LINK_ENABLED ? 96 : 45, LINK44
         int64_t candidate_i = integral + KI_MILLI * error_cps * elapsed_ms;
 ```
 
-비교용 발췌 · [air48.inc 177~196행](../../stm32_uart_mvp/Core/Src/air48.inc#L177-L196)　기존 공중 정지 판정은 한 축의 이전 카운트와 되돌림 시각을 보관했어. 새 g179_settling은 오른쪽 후진까지 진행 방향을 맞춘 뒤 축마다 감소량을 따로 검사해.
+비교용 발췌 · [air48.inc 177~196행](https://github.com/pr0ved99/TIL/blob/05da6cbbfbb7ac7670885decd25bd21e5582655c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L177-L196)　기존 공중 정지 판정은 한 축의 이전 카운트와 되돌림 시각을 보관했어. 새 g179_settling은 오른쪽 후진까지 진행 방향을 맞춘 뒤 축마다 감소량을 따로 검사해.
 
 ```c
     if (air48.phase != A48_COAST || air48.offered) {
@@ -266,7 +266,7 @@ enum { LINK44_SIZE = 96, LINK44_COUNT = TMR_DRIVE_LINK_ENABLED ? 96 : 45, LINK44
 
 **변경**　두 축에 독립적인 적분값과 공동 시간창을 둬. 기본값을 두 단계에 걸쳐 낮춰. 기동을 확인한 뒤에는 한쪽만 멎어도 전체를 중단해. 아래 세 함수는 이 파일 하나에 순서대로 들어가.
 
-**교체 범위**　`stm32_uart_mvp/Core/Src/ground179.inc`을 [air48.inc 23행](../../stm32_uart_mvp/Core/Src/air48.inc#L23-L23)과 같은 폴더에 새로 만들어. 빈 파일 기준 1~1행에 아래 전체를 넣어. 기존 air48.inc는 다음 절에서 수정해.
+**교체 범위**　`stm32_uart_mvp/Core/Src/ground179.inc`을 [air48.inc 23행](https://github.com/pr0ved99/TIL/blob/05da6cbbfbb7ac7670885decd25bd21e5582655c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L23-L23)과 같은 폴더에 새로 만들어. 빈 파일 기준 1~1행에 아래 전체를 넣어. 기존 air48.inc는 다음 절에서 수정해.
 
 ```c
 /* GD1. Included only in the voltage-guarded dispatcher, never the duty bench.
@@ -428,7 +428,7 @@ static const char *g179_observe(encoder_sample_t e, uint32_t now, bool pending_i
 
 **변경**　왼쪽 전진과 오른쪽 후진에 쓰는 두 DIR 레벨을 RESET으로 맞추고 비교값 0을 확인해. 공중은 기존 함수로 처리해.
 
-**교체 범위**　[stm32_uart_mvp/Core/Src/air48.inc](../../stm32_uart_mvp/Core/Src/air48.inc#L378-L379) 기준 378~379행만 양 끝을 포함해 바꿔. 범위 밖은 유지해.
+**교체 범위**　[stm32_uart_mvp/Core/Src/air48.inc](https://github.com/pr0ved99/TIL/blob/05da6cbbfbb7ac7670885decd25bd21e5582655c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L378-L379) 기준 378~379행만 양 끝을 포함해 바꿔. 범위 밖은 유지해.
 
 ```c
         if (!s_encoder_sample.arm_valid || s_encoder_sample.arm_seq != s_encoder_arm_seq) goto reject;
@@ -460,7 +460,7 @@ static const char *g179_observe(encoder_sample_t e, uint32_t now, bool pending_i
 
 **변경**　오른쪽 원점 저장 직후 이전 적분과 진행량, 예약 상태를 모두 초기화해.
 
-**교체 범위**　[stm32_uart_mvp/Core/Src/air48.inc](../../stm32_uart_mvp/Core/Src/air48.inc#L359-L360) 기준 359~360행만 양 끝을 포함해 바꿔. 범위 밖은 유지해.
+**교체 범위**　[stm32_uart_mvp/Core/Src/air48.inc](https://github.com/pr0ved99/TIL/blob/05da6cbbfbb7ac7670885decd25bd21e5582655c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L359-L360) 기준 359~360행만 양 끝을 포함해 바꿔. 범위 밖은 유지해.
 
 ```c
         dry44.right = s_encoder_sample.right_count;
@@ -498,7 +498,7 @@ static const char *g179_observe(encoder_sample_t e, uint32_t now, bool pending_i
 
 **변경**　GD1은 우회전 태그만 통과시키고 고정 시간을 넣어. 공중 태그 해석은 AS1에서만 실행해.
 
-**교체 범위**　[stm32_uart_mvp/Core/Src/air48.inc](../../stm32_uart_mvp/Core/Src/air48.inc#L328-L338) 기준 328~338행만 양 끝을 포함해 바꿔. 범위 밖은 유지해.
+**교체 범위**　[stm32_uart_mvp/Core/Src/air48.inc](https://github.com/pr0ved99/TIL/blob/05da6cbbfbb7ac7670885decd25bd21e5582655c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L328-L338) 기준 328~338행만 양 끝을 포함해 바꿔. 범위 밖은 유지해.
 
 ```c
         else if (len != 85U || memcmp(line, "SEL," TMR_EXCHANGE ",", 8)) goto reject;
@@ -537,7 +537,7 @@ static const char *g179_observe(encoder_sample_t e, uint32_t now, bool pending_i
 
 **변경**　AS1 고정 비교를 빌드에 맞는 3글자 교환 이름으로 바꿔. 원문 길이는 같아.
 
-**교체 범위**　[stm32_uart_mvp/Core/Src/air48.inc](../../stm32_uart_mvp/Core/Src/air48.inc#L301-L301) 기준 301~301행만 양 끝을 포함해 바꿔. 범위 밖은 유지해.
+**교체 범위**　[stm32_uart_mvp/Core/Src/air48.inc](https://github.com/pr0ved99/TIL/blob/05da6cbbfbb7ac7670885decd25bd21e5582655c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L301-L301) 기준 301~301행만 양 끝을 포함해 바꿔. 범위 밖은 유지해.
 
 ```c
     if (s_tx_fault || s_tx_count || len != 85U || memcmp(line, "SEL," TMR_EXCHANGE ",", 8)) return;
@@ -587,7 +587,7 @@ static void air48_start(void)
 
 **변경**　400 ms 정지 대기와 첫 KEEP 검사를 유지해. 지면에서는 +120과 −120으로 출발하고 계산된 다음 값은 5 ms 내에만 적용해. 대기 중 기한이 지나면 양쪽을 꺼.
 
-**교체 범위**　[stm32_uart_mvp/Core/Src/air48.inc](../../stm32_uart_mvp/Core/Src/air48.inc#L268-L294) 기준 268~294행만 양 끝을 포함해 바꿔. 범위 밖은 유지해.
+**교체 범위**　[stm32_uart_mvp/Core/Src/air48.inc](https://github.com/pr0ved99/TIL/blob/05da6cbbfbb7ac7670885decd25bd21e5582655c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L268-L294) 기준 268~294행만 양 끝을 포함해 바꿔. 범위 밖은 유지해.
 
 ```c
 static void air48_start(void)
@@ -676,7 +676,7 @@ static void air48_start(void)
 
 **변경**　기존 단측 판정이 끝나는 위치에 #endif를 넣어. 아래 link44_poll은 양쪽에서 공통으로 써.
 
-**교체 범위**　[stm32_uart_mvp/Core/Src/air48.inc](../../stm32_uart_mvp/Core/Src/air48.inc#L247-L248) 기준 247~248행만 양 끝을 포함해 바꿔. 범위 밖은 유지해.
+**교체 범위**　[stm32_uart_mvp/Core/Src/air48.inc](https://github.com/pr0ved99/TIL/blob/05da6cbbfbb7ac7670885decd25bd21e5582655c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L247-L248) 기준 247~248행만 양 끝을 포함해 바꿔. 범위 밖은 유지해.
 
 ```c
     return NULL;
@@ -686,7 +686,7 @@ static void air48_start(void)
 
 ## 12. air48_guard · 지면 분기
 
-**기존 코드**　공통 ARM 검사 다음에 한쪽을 고르고 [반대쪽의 누계나 속도가 변하면 중단](../../stm32_uart_mvp/Core/Src/air48.inc#L162-L172)했어.
+**기존 코드**　공통 ARM 검사 다음에 한쪽을 고르고 [반대쪽의 누계나 속도가 변하면 중단](https://github.com/pr0ved99/TIL/blob/05da6cbbfbb7ac7670885decd25bd21e5582655c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L162-L172)했어.
 
 ```c
         return "encoder_arm";
@@ -703,7 +703,7 @@ static void air48_start(void)
 
 **변경**　기존 공통 검사를 통과한 뒤 두 축의 부호와 타이머 비교값을 검사하고 g179_observe로 넘겨. #else 다음 단측 경로도 보존해.
 
-**교체 범위**　[stm32_uart_mvp/Core/Src/air48.inc](../../stm32_uart_mvp/Core/Src/air48.inc#L161-L162) 기준 161~162행만 양 끝을 포함해 바꿔. 범위 밖은 유지해.
+**교체 범위**　[stm32_uart_mvp/Core/Src/air48.inc](https://github.com/pr0ved99/TIL/blob/05da6cbbfbb7ac7670885decd25bd21e5582655c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L161-L162) 기준 161~162행만 양 끝을 포함해 바꿔. 범위 밖은 유지해.
 
 ```c
         return "encoder_arm";
@@ -758,7 +758,7 @@ int air48_log(char *dst, unsigned size)
 
 **변경**　첫 PI 지연과 좌우 출력 크기, 적용 횟수, 마지막 진행량을 GND179 한 줄로 남겨. 공중 로그 형식은 유지해.
 
-**교체 범위**　[stm32_uart_mvp/Core/Src/air48.inc](../../stm32_uart_mvp/Core/Src/air48.inc#L60-L80) 기준 60~80행만 양 끝을 포함해 바꿔. 범위 밖은 유지해.
+**교체 범위**　[stm32_uart_mvp/Core/Src/air48.inc](https://github.com/pr0ved99/TIL/blob/05da6cbbfbb7ac7670885decd25bd21e5582655c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L60-L80) 기준 60~80행만 양 끝을 포함해 바꿔. 범위 밖은 유지해.
 
 ```c
 int air48_log(char *dst, unsigned size)
@@ -812,7 +812,7 @@ int air48_log(char *dst, unsigned size)
 
 **변경**　구조체 닫는 줄을 포함해 교체해. GD1 선택 때만 새 파일을 같은 번역 단위로 읽어.
 
-**교체 범위**　[stm32_uart_mvp/Core/Src/air48.inc](../../stm32_uart_mvp/Core/Src/air48.inc#L23-L23) 기준 23~23행만 양 끝을 포함해 바꿔. 범위 밖은 유지해.
+**교체 범위**　[stm32_uart_mvp/Core/Src/air48.inc](https://github.com/pr0ved99/TIL/blob/05da6cbbfbb7ac7670885decd25bd21e5582655c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L23-L23) 기준 23~23행만 양 끝을 포함해 바꿔. 범위 밖은 유지해.
 
 ```c
 } air48;

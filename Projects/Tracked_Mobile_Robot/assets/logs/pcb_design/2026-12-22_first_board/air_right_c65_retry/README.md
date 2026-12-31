@@ -16,7 +16,7 @@
 | 6,211~6,452ms | STM32 회신 누계 53건, `LINK_STOP → LINK_OK`, 정지 증거 3단계, ‘완료 · 정지 확인’ |
 | STM32 시각 | DISARM 회신 22,555ms, 정지 표본 22,634ms와 22,734ms. 회신 후 각각 79ms와 179ms이며 두 표본 간격은 100ms |
 
-[STM32 정지 판정](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L349-L357)은 정지 상태가 200ms 유지되면 REST를 제안하고 교환이 성립한 뒤 400ms 이상 유지되면 DONE을 보낸다. [ESP32 처리](../../../../../03_Firmware/esp32_wifi_link/main/bench/link44.inc#L130-L201)와 [화면 결과 생성](../../../../../03_Firmware/esp32_wifi_link/main/bench/bench_web.inc#L173-L181)을 대조했다. 정상 완료는 DONE 처리와 정지 표본 확인을 모두 거친 결과다. 원본에는 최종 판정과 회신 시각이 남고 개별 UART 프레임은 없다.
+[STM32 정지 판정](https://github.com/pr0ved99/TIL/blob/03485be998db5cf3934853a5b1ebadf19c9a194a/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L349-L357)은 정지 상태가 200ms 유지되면 REST를 제안하고 교환이 성립한 뒤 400ms 이상 유지되면 DONE을 보낸다. [ESP32 처리](../../../../../03_Firmware/esp32_wifi_link/main/bench/link44.inc#L130-L201)와 [화면 결과 생성](../../../../../03_Firmware/esp32_wifi_link/main/bench/bench_web.inc#L173-L181)을 대조했다. 정상 완료는 DONE 처리와 정지 표본 확인을 모두 거친 결과다. 원본에는 최종 판정과 회신 시각이 남고 개별 UART 프레임은 없다.
 
 화면상 첫 출력 0과 첫 속도 0 사이의 240ms에는 속도 계산과 화면 갱신 지연도 포함된다. 기계적 정지 시간이나 제동 거리로 쓸 수 없다. 구동 중 STM32 USB와 HTTP 원본은 확보하지 못했다. 실제 PWM 인가 시간, 정지 직후 카운트 감소량, C-64에서 추가한 감소 허용 분기의 사용 여부, 구동 전류와 온도는 미확인이다.
 

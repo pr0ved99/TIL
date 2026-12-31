@@ -169,7 +169,7 @@ _Static_assert(sizeof(TMR_PIVOT_TAG) == 15 && G179_START + (G180_LEVELS - 1) * G
 
 ## 2. STM32 · 엔코더 판정
 
-[03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc](../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc)
+[03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc](https://github.com/pr0ved99/TIL/blob/28c97c86cf4f9045f885e8eed71e9d3c0dab0bc6/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc)
 
 ### 2.1　g179_observe() · 모드 호출
 
@@ -191,7 +191,7 @@ _Static_assert(sizeof(TMR_PIVOT_TAG) == 15 && G179_START + (G180_LEVELS - 1) * G
 
 **변경**　GD3에서는 구간 판정만 수행한다. 아래 공통 window, coast 및 poll 갱신을 건너뛰지 않는다.
 
-**교체 범위**　[ground179.inc 127~128행](../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L127-L128) 전체를 교체한다. 앞뒤 코드는 유지한다.
+**교체 범위**　[ground179.inc 127~128행](https://github.com/pr0ved99/TIL/blob/28c97c86cf4f9045f885e8eed71e9d3c0dab0bc6/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L127-L128) 전체를 교체한다. 앞뒤 코드는 유지한다.
 
 ```c
 #if TMR_GROUND181_ENABLED
@@ -223,7 +223,7 @@ _Static_assert(sizeof(TMR_PIVOT_TAG) == 15 && G179_START + (G180_LEVELS - 1) * G
 
 **변경**　181은 출력 중 음의 방향 보정 속도를 차단한다. 출력 종료 후에는 기존 정지 확인과 재이동 감시를 유지한다.
 
-**교체 범위**　[ground179.inc 110~111행](../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L110-L111) 전체를 교체한다. 앞뒤 코드는 유지한다.
+**교체 범위**　[ground179.inc 110~111행](https://github.com/pr0ved99/TIL/blob/28c97c86cf4f9045f885e8eed71e9d3c0dab0bc6/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L110-L111) 전체를 교체한다. 앞뒤 코드는 유지한다.
 
 ```c
 #if TMR_GROUND181_ENABLED
@@ -253,7 +253,7 @@ _Static_assert(sizeof(TMR_PIVOT_TAG) == 15 && G179_START + (G180_LEVELS - 1) * G
 
 **변경**　GD2와 같은 부호 계산과 2,100카운트 거리 제한을 쓴다.
 
-**교체 범위**　[ground179.inc 95~97행](../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L95-L97) 전체를 교체한다. 앞뒤 코드는 유지한다.
+**교체 범위**　[ground179.inc 95~97행](https://github.com/pr0ved99/TIL/blob/28c97c86cf4f9045f885e8eed71e9d3c0dab0bc6/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L95-L97) 전체를 교체한다. 앞뒤 코드는 유지한다.
 
 ```c
 #if TMR_GROUND180_ENABLED || TMR_GROUND181_ENABLED
@@ -286,7 +286,7 @@ _Static_assert(sizeof(TMR_PIVOT_TAG) == 15 && G179_START + (G180_LEVELS - 1) * G
 
 **변경**　GD1의 첫 보정 기한과 5 ms 갱신 제한은 GD1에만 둔다. 181은 g181_observe()에서 기한을 적용한다.
 
-**교체 범위**　[ground179.inc 82~88행](../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L82-L88) 전체를 교체한다. 앞뒤 코드는 유지한다.
+**교체 범위**　[ground179.inc 82~88행](https://github.com/pr0ved99/TIL/blob/28c97c86cf4f9045f885e8eed71e9d3c0dab0bc6/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L82-L88) 전체를 교체한다. 앞뒤 코드는 유지한다.
 
 ```c
 #if TMR_GROUND180_ENABLED
@@ -322,7 +322,7 @@ _Static_assert(sizeof(TMR_PIVOT_TAG) == 15 && G179_START + (G180_LEVELS - 1) * G
 
 **변경**　100 ms마다 다섯 번 확인한다. 축별 순증이 음수·0·저속이면 사유를 남기고 중단한다. 마지막 경계는 표본을 기다리지 않고 PWM부터 내린다. windows에는 출력 시작부터의 표본 시각과 해당 구간 좌우 증분을 넣는다.
 
-**교체 범위**　[ground179.inc 24~29행](../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L24-L29) 전체를 교체한다. 앞뒤 코드는 유지한다.
+**교체 범위**　[ground179.inc 24~29행](https://github.com/pr0ved99/TIL/blob/28c97c86cf4f9045f885e8eed71e9d3c0dab0bc6/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L24-L29) 전체를 교체한다. 앞뒤 코드는 유지한다.
 
 ```c
     bool seen, pending;
@@ -425,7 +425,7 @@ _Static_assert(G179_START <= MOTOR_OUTPUT_MAX_DUTY_PERMILLE &&
 
 **변경**　GD3도 지시 방향을 양수로 환산하고 되돌림은 음수로 보존한다.
 
-**교체 범위**　[ground179.inc 1~7행](../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L1-L7) 전체를 교체한다. 앞뒤 코드는 유지한다.
+**교체 범위**　[ground179.inc 1~7행](https://github.com/pr0ved99/TIL/blob/28c97c86cf4f9045f885e8eed71e9d3c0dab0bc6/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L1-L7) 전체를 교체한다. 앞뒤 코드는 유지한다.
 
 ```c
 /* GD1 PI, GD2 ramp, GD3 fixed pulse. Only the voltage-guarded dispatcher. */
@@ -441,7 +441,7 @@ _Static_assert(G179_START <= MOTOR_OUTPUT_MAX_DUTY_PERMILLE &&
 
 ## 3. STM32 · 출력과 정지
 
-[03_Firmware/stm32_uart_mvp/Core/Src/air48.inc](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc)
+[03_Firmware/stm32_uart_mvp/Core/Src/air48.inc](https://github.com/pr0ved99/TIL/blob/28c97c86cf4f9045f885e8eed71e9d3c0dab0bc6/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc)
 
 ### 3.1　air48_start() · 첫 출력
 
@@ -485,7 +485,7 @@ _Static_assert(G179_START <= MOTOR_OUTPUT_MAX_DUTY_PERMILLE &&
 
 **변경**　GD3의 명령은 좌 +120, 우 −140‰로 고정한다. 출력 대조용 applied에는 두 절댓값을 둔다. 기존 인가 시각·오류 처리와 첫 출력 후 재검사를 그대로 이용한다.
 
-**교체 범위**　[air48.inc 377~400행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L377-L400) 전체를 교체한다. 앞뒤 코드는 유지한다.
+**교체 범위**　[air48.inc 377~400행](https://github.com/pr0ved99/TIL/blob/28c97c86cf4f9045f885e8eed71e9d3c0dab0bc6/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L377-L400) 전체를 교체한다. 앞뒤 코드는 유지한다.
 
 ```c
 #if TMR_GROUND180_ENABLED || TMR_GROUND181_ENABLED
@@ -539,7 +539,7 @@ _Static_assert(G179_START <= MOTOR_OUTPUT_MAX_DUTY_PERMILLE &&
 
 **변경**　PI와 램프에서만 이 블록을 컴파일한다.
 
-**교체 범위**　[air48.inc 321~322행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L321-L322) 전체를 교체한다. 앞뒤 코드는 유지한다.
+**교체 범위**　[air48.inc 321~322행](https://github.com/pr0ved99/TIL/blob/28c97c86cf4f9045f885e8eed71e9d3c0dab0bc6/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L321-L322) 전체를 교체한다. 앞뒤 코드는 유지한다.
 
 ```c
 #if TMR_GROUND179_ENABLED || TMR_GROUND180_ENABLED
@@ -579,7 +579,7 @@ static bool g180_start_ready(uint32_t now)
 
 **변경**　시작 검사 함수를 공유하되 각 모드의 수신 번호를 따로 쓴다. 400~420 ms 준비 시간과 KEEP 검사 조건은 유지한다.
 
-**교체 범위**　[air48.inc 292~306행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L292-L306) 전체를 교체한다. 앞뒤 코드는 유지한다.
+**교체 범위**　[air48.inc 292~306행](https://github.com/pr0ved99/TIL/blob/28c97c86cf4f9045f885e8eed71e9d3c0dab0bc6/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L292-L306) 전체를 교체한다. 앞뒤 코드는 유지한다.
 
 ```c
 #if TMR_GROUND180_ENABLED || TMR_GROUND181_ENABLED
@@ -624,7 +624,7 @@ static bool pivot_start_ready(uint32_t now)
 
 **변경**　GD3에는 GND181 전용 로그를 쓴다. 앞쪽 log_pending 검사는 유지한다.
 
-**교체 범위**　[air48.inc 67~68행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L67-L68) 전체를 교체한다. 앞뒤 코드는 유지한다.
+**교체 범위**　[air48.inc 67~68행](https://github.com/pr0ved99/TIL/blob/28c97c86cf4f9045f885e8eed71e9d3c0dab0bc6/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L67-L68) 전체를 교체한다. 앞뒤 코드는 유지한다.
 
 ```c
 #if TMR_GROUND181_ENABLED

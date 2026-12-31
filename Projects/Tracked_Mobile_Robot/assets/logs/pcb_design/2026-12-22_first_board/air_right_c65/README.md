@@ -19,12 +19,12 @@
 
 - 표는 HTTP 표본이다. W를 누른 시각, 사용자가 키를 놓은 시각, 보드 간 UART 프레임 시각은 직접 기록되지 않았다. `CANCEL`은 ESP32의 [보드 대조 회신 취소](../../../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2508-L2520)다. 이 표시만으로 사용자가 중단했는지는 알 수 없다. 번호 변화 +4096은 [시험 번호 한 묶음 예약](../../../../../03_Firmware/esp32_wifi_link/main/bench/link44.inc#L62-L100) 후 마지막 번호로 DISARM을 처리한 흐름과 맞는다.
 - STM32 66,000~67,000ms의 100ms 평균 10건에서 J7·J8은 12.47~12.48V였다. 직전 20건 평균 대비 44mV/A로 환산한 전류 차이는 J3·J4 각각 절댓값 최대 4.2mA·6.1mA 이내였다. 이 비교로 순간 피크나 전류계 정확도를 판단할 수 없다. USB 엔코더 원시값은 차단 뒤 176,764ms에 좌 −1·우 +1로 바뀌기 전까지 그대로였다.
-- 첫 기동에서 오버런 누계 1건을 확인했다. STM32 재기동 뒤 진단 290건에서 `err/irq/ore/lost`는 모두 0이었다. 시험 구간 ESP32 부팅 번호는 784588544로 일정했다. USB에 `AIR48` 종료 행이 없었다. [air48_trip](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L32-L47)은 시험 활성화 전에 돌아가므로 첫 요청 거부 사유가 남지 않을 수 있다.
+- 첫 기동에서 오버런 누계 1건을 확인했다. STM32 재기동 뒤 진단 290건에서 `err/irq/ore/lost`는 모두 0이었다. 시험 구간 ESP32 부팅 번호는 784588544로 일정했다. USB에 `AIR48` 종료 행이 없었다. [air48_trip](https://github.com/pr0ved99/TIL/blob/abee5799eaa64f0b9f374880106557095f581528/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L32-L47)은 시험 활성화 전에 돌아가므로 첫 요청 거부 사유가 남지 않을 수 있다.
 - USB에서 양쪽 고전압은 57,234~172,634ms에 관측됐다. 첫 취소 표시로부터 약 106초 뒤인 01:27:11.341에 S0 활성 신호를 처음 관측했다. 이후 01:28:34.812에 HTTP 양쪽 저전압으로 복귀했다. 마지막 응답은 S0 활성, J7 29.242mV·J8 16.357mV, 좌우 PWM·속도 0이었다. 사용자는 분리를 보고했고 USB 수신은 끝났다. S1·배터리·알람의 개별 상태는 원격으로 판별할 수 없다. 미기동 시 즉시 차단을 우선하고 결과 저장은 차단 뒤에 한다.
 
 ## 시한 경계 재현
 
-[공유 상수](../../../../../03_Firmware/shared/sensor_pair.h#L8-L9)는 대조 주기 200ms, 허용 시간 150ms다. [ESP32](../../../../../03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L81-L92)는 대조 메시지를 받은 시점부터 계산하고 [STM32](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L296-L306)는 자신이 보낸 시점부터 계산한다. [화면용 번호 발급](../../../../../03_Firmware/esp32_wifi_link/main/bench/bench_web.inc#L163-L171)이 끝나도 먼저 보낸 번호가 돌아올 수 있다.
+[공유 상수](../../../../../03_Firmware/shared/sensor_pair.h#L8-L9)는 대조 주기 200ms, 허용 시간 150ms다. [ESP32](../../../../../03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L81-L92)는 대조 메시지를 받은 시점부터 계산하고 [STM32](https://github.com/pr0ved99/TIL/blob/abee5799eaa64f0b9f374880106557095f581528/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L296-L306)는 자신이 보낸 시점부터 계산한다. [화면용 번호 발급](../../../../../03_Firmware/esp32_wifi_link/main/bench/bench_web.inc#L163-L171)이 끝나도 먼저 보낸 번호가 돌아올 수 있다.
 
 PC에서 ESP32가 대조 메시지 수신 후 80ms에 화면용 번호를 발급하고 139ms에 오른쪽 요청을 접수한 상황을 만들었다. 시각은 합성값이다. 각 검사는 독립 실행하며 선택 회신을 구동 단계로 전달하지 않는다.
 

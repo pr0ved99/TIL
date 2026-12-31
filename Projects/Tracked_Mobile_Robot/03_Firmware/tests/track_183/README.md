@@ -258,7 +258,7 @@ enum { G179_START = 120, G179_CAP = 100, G179_GOAL = 400,
 
 ### 3.1　track183_plan_t · trk_crc · trk_num · trk_decode · trk_start_valid · trk_tag · trk_tag_valid · trk_change_ok
 
-기존 파일 없음 · [track183.h 반영 후 1~107행](../../../03_Firmware/shared/track183.h#L1-L107)
+기존 파일 없음 · [track183.h 반영 후 1~107행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/shared/track183.h#L1-L107)
 
 <details>
 <summary>기존 코드</summary>
@@ -276,7 +276,7 @@ enum { G179_START = 120, G179_CAP = 100, G179_GOAL = 400,
 
 **변경**　단일 정수 퍼센트로는 0.1%p와 좌우 독립 설정을 표현할 수 없다. 고정 폭 정수, CRC, 수치 범위, 정지 축 0, 기동과 유지 조건, 한 단계 조절을 분리해 검사한다. CRC는 전송 오류 검출용이다.
 
-**교체 범위**　새 파일 전체를 추가한다. [track183.h 반영 후 1~107행](../../../03_Firmware/shared/track183.h#L1-L107)
+**교체 범위**　새 파일 전체를 추가한다. [track183.h 반영 후 1~107행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/shared/track183.h#L1-L107)
 
 ```c
 #ifndef TMR_TRACK183_H
@@ -525,7 +525,7 @@ static inline int link44_format(const char *action, char *out, size_t size, cons
 
 ### 6.1　g179_observe · 출력 계산
 
-[ground179.inc 기존 169~177행](https://github.com/pr0ved99/TIL/blob/4af29c013b4458a97778c7a538049bf23dbbaf6c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L169-L177) · [ground179.inc 반영 후 176~189행](../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L176-L189)
+[ground179.inc 기존 169~177행](https://github.com/pr0ved99/TIL/blob/4af29c013b4458a97778c7a538049bf23dbbaf6c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L169-L177) · [ground179.inc 반영 후 176~189행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L176-L189)
 
 <details>
 <summary>기존 코드</summary>
@@ -553,7 +553,7 @@ static inline int link44_format(const char *action, char *out, size_t size, cons
 
 **변경**　공통 시간·속도 검사를 유지하며 수동 저속에 따른 종료와 PI의 피드백 상실을 서로 구분한다.
 
-**교체 범위**　기존 169~177행만 교체하고 앞뒤는 유지한다. [ground179.inc 반영 후 176~189행](../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L176-L189)
+**교체 범위**　기존 169~177행만 교체하고 앞뒤는 유지한다. [ground179.inc 반영 후 176~189행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L176-L189)
 
 ```c
     if (pos[0] >= pos[1] + G179_SKEW || pos[1] >= pos[0] + G179_SKEW) return "skew";
@@ -576,7 +576,7 @@ static inline int link44_format(const char *action, char *out, size_t size, cons
 
 ### 6.2　g179_observe · 정지 축
 
-[ground179.inc 기존 125~130행](https://github.com/pr0ved99/TIL/blob/4af29c013b4458a97778c7a538049bf23dbbaf6c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L125-L130) · [ground179.inc 반영 후 127~137행](../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L127-L137)
+[ground179.inc 기존 125~130행](https://github.com/pr0ved99/TIL/blob/4af29c013b4458a97778c7a538049bf23dbbaf6c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L125-L130) · [ground179.inc 반영 후 127~137행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L127-L137)
 
 <details>
 <summary>기존 코드</summary>
@@ -601,7 +601,7 @@ static inline int link44_format(const char *action, char *out, size_t size, cons
 
 **변경**　AIR182는 왼쪽만 비활성이었다. 공중에서는 X로 설정한 축의 움직임을 감시한다. 지면에서 끌리는 축은 기록하며 양쪽 절대 속도와 변위 제한은 유지한다.
 
-**교체 범위**　기존 125~130행만 교체하고 앞뒤는 유지한다. [ground179.inc 반영 후 127~137행](../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L127-L137)
+**교체 범위**　기존 125~130행만 교체하고 앞뒤는 유지한다. [ground179.inc 반영 후 127~137행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L127-L137)
 
 ```c
 #endif
@@ -621,7 +621,7 @@ static inline int link44_format(const char *action, char *out, size_t size, cons
 
 ### 6.3　통합 제어 함수 포함
 
-[ground179.inc 기존 29~34행](https://github.com/pr0ved99/TIL/blob/4af29c013b4458a97778c7a538049bf23dbbaf6c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L29-L34) · [ground179.inc 반영 후 29~36행](../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L29-L36)
+[ground179.inc 기존 29~34행](https://github.com/pr0ved99/TIL/blob/4af29c013b4458a97778c7a538049bf23dbbaf6c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L29-L34) · [ground179.inc 반영 후 29~36행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L29-L36)
 
 <details>
 <summary>기존 코드</summary>
@@ -646,7 +646,7 @@ _Static_assert(G181_MAX * 10 <= MOTOR_OUTPUT_MAX_DUTY_PERMILLE, "manual PWM cap"
 
 **변경**　새 코드가 기존 GD4의 고정 방향 산술과 함께 컴파일되지 않도록 전용 분기를 둔다.
 
-**교체 범위**　기존 29~34행만 교체하고 앞뒤는 유지한다. [ground179.inc 반영 후 29~36행](../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L29-L36)
+**교체 범위**　기존 29~34행만 교체하고 앞뒤는 유지한다. [ground179.inc 반영 후 29~36행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L29-L36)
 
 ```c
 
@@ -667,7 +667,7 @@ _Static_assert(G181_MAX * 10 <= MOTOR_OUTPUT_MAX_DUTY_PERMILLE, "manual PWM cap"
 
 ### 7.1　trk_write · trk_keep · trk_initial · trk_regulate · trk_update · trk_write_ok · trk_log
 
-기존 파일 없음 · [track183.inc 반영 후 1~130행](../../../03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L1-L130)
+기존 파일 없음 · [track183.inc 반영 후 1~130행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L1-L130)
 
 <details>
 <summary>기존 코드</summary>
@@ -685,7 +685,7 @@ _Static_assert(G181_MAX * 10 <= MOTOR_OUTPUT_MAX_DUTY_PERMILLE, "manual PWM cap"
 
 **변경**　기존 우회전은 좌우가 묶이고 부호가 고정됐다. 좌우 부호와 크기를 분리하고 방향 핀은 ZERO부터 고정한다. PWM은 목표를 직접 쓰고 P와 PI는 속도 부호를 보정해 축별로 계산한다. 적분은 포화 방향으로 더 쌓지 않는다. 종료 시 원인과 양쪽 최종 출력을 보존한다.
 
-**교체 범위**　새 파일 전체를 추가한다. [track183.inc 반영 후 1~130행](../../../03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L1-L130)
+**교체 범위**　새 파일 전체를 추가한다. [track183.inc 반영 후 1~130행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L1-L130)
 
 ```c
 /* TX1 runs inside the guarded UART task. Only air48_start may apply PWM. */
@@ -828,7 +828,7 @@ static int trk_log(char *dst, unsigned size)
 
 ### 8.1　link44_request · ZERO
 
-[air48.inc 기존 544~553행](https://github.com/pr0ved99/TIL/blob/4af29c013b4458a97778c7a538049bf23dbbaf6c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L544-L553) · [air48.inc 반영 후 593~604행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L593-L604)
+[air48.inc 기존 544~553행](https://github.com/pr0ved99/TIL/blob/4af29c013b4458a97778c7a538049bf23dbbaf6c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L544-L553) · [air48.inc 반영 후 593~604행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L593-L604)
 
 <details>
 <summary>기존 코드</summary>
@@ -857,7 +857,7 @@ static int trk_log(char *dst, unsigned size)
 
 **변경**　모든 방향이 RESET 두 개로 표현되지는 않는다. 좌측 후진과 우측 전진은 SET으로 두고 두 CCR이 0인지 확인한다.
 
-**교체 범위**　기존 544~553행만 교체하고 앞뒤는 유지한다. [air48.inc 반영 후 593~604행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L593-L604)
+**교체 범위**　기존 544~553행만 교체하고 앞뒤는 유지한다. [air48.inc 반영 후 593~604행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L593-L604)
 
 ```c
     } else if (index == 2U) {
@@ -878,7 +878,7 @@ static int trk_log(char *dst, unsigned size)
 
 ### 8.2　link44_request · 요청과 시험 상태
 
-[air48.inc 기존 495~522행](https://github.com/pr0ved99/TIL/blob/4af29c013b4458a97778c7a538049bf23dbbaf6c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L495-L522) · [air48.inc 반영 후 529~571행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L529-L571)
+[air48.inc 기존 495~522행](https://github.com/pr0ved99/TIL/blob/4af29c013b4458a97778c7a538049bf23dbbaf6c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L495-L522) · [air48.inc 반영 후 529~571행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L529-L571)
 
 <details>
 <summary>기존 코드</summary>
@@ -925,7 +925,7 @@ static int trk_log(char *dst, unsigned size)
 
 **변경**　이전 목표, 적분, 시간, 순번이 새 시험에 남지 않도록 한다. 선택 태그와 불일치하는 최초 유지 요청은 출력 전에 거부한다.
 
-**교체 범위**　기존 495~522행만 교체하고 앞뒤는 유지한다. [air48.inc 반영 후 529~571행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L529-L571)
+**교체 범위**　기존 495~522행만 교체하고 앞뒤는 유지한다. [air48.inc 반영 후 529~571행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L529-L571)
 
 ```c
         if (why) {
@@ -977,7 +977,7 @@ static int trk_log(char *dst, unsigned size)
 
 ### 8.3　link44_request · 재선택
 
-[air48.inc 기존 473~485행](https://github.com/pr0ved99/TIL/blob/4af29c013b4458a97778c7a538049bf23dbbaf6c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L473-L485) · [air48.inc 반영 후 499~519행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L499-L519)
+[air48.inc 기존 473~485행](https://github.com/pr0ved99/TIL/blob/4af29c013b4458a97778c7a538049bf23dbbaf6c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L473-L485) · [air48.inc 반영 후 499~519행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L499-L519)
 
 <details>
 <summary>기존 코드</summary>
@@ -1009,7 +1009,7 @@ static int trk_log(char *dst, unsigned size)
 
 **변경**　기존에는 한 번 사용하면 계속 bound가 됐다. 같은 ESP 기동, 이전 종료 번호와 일치, 직전 로그 소비, 더 큰 세션·공지·명령 번호를 모두 요구한다.
 
-**교체 범위**　기존 473~485행만 교체하고 앞뒤는 유지한다. [air48.inc 반영 후 499~519행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L499-L519)
+**교체 범위**　기존 473~485행만 교체하고 앞뒤는 유지한다. [air48.inc 반영 후 499~519행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L499-L519)
 
 ```c
     if (initial) {
@@ -1039,7 +1039,7 @@ static int trk_log(char *dst, unsigned size)
 
 ### 8.4　air48_start · 최초 출력
 
-[air48.inc 기존 421~442행](https://github.com/pr0ved99/TIL/blob/4af29c013b4458a97778c7a538049bf23dbbaf6c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L421-L442) · [air48.inc 반영 후 438~468행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L438-L468)
+[air48.inc 기존 421~442행](https://github.com/pr0ved99/TIL/blob/4af29c013b4458a97778c7a538049bf23dbbaf6c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L421-L442) · [air48.inc 반영 후 438~468행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L438-L468)
 
 <details>
 <summary>기존 코드</summary>
@@ -1080,7 +1080,7 @@ static int trk_log(char *dst, unsigned size)
 
 **변경**　기존 기동값 한 쌍을 계획에 따라 선택한다. 기동 시간 0인 PWM은 유지값으로 시작한다. TIMER와 대조할 상태에도 실제 부호를 저장한다.
 
-**교체 범위**　기존 421~442행만 교체하고 앞뒤는 유지한다. [air48.inc 반영 후 438~468행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L438-L468)
+**교체 범위**　기존 421~442행만 교체하고 앞뒤는 유지한다. [air48.inc 반영 후 438~468행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L438-L468)
 
 ```c
 #if TMR_AXIS_CONTROL_ENABLED
@@ -1120,7 +1120,7 @@ static int trk_log(char *dst, unsigned size)
 
 ### 8.5　air48_start · 유지 출력 쓰기
 
-[air48.inc 기존 369~380행](https://github.com/pr0ved99/TIL/blob/4af29c013b4458a97778c7a538049bf23dbbaf6c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L369-L380) · [air48.inc 반영 후 384~397행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L384-L397)
+[air48.inc 기존 369~380행](https://github.com/pr0ved99/TIL/blob/4af29c013b4458a97778c7a538049bf23dbbaf6c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L369-L380) · [air48.inc 반영 후 384~397행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L384-L397)
 
 <details>
 <summary>기존 코드</summary>
@@ -1151,7 +1151,7 @@ static int trk_log(char *dst, unsigned size)
 
 **변경**　후진 축을 0%로 내릴 때 signed 함수는 DIR을 바꾸며 양쪽 PWM을 잠시 차단한다. 선택 당시 DIR을 유지해 다른 축의 출력을 보존한다.
 
-**교체 범위**　기존 369~380행만 교체하고 앞뒤는 유지한다. [air48.inc 반영 후 384~397행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L384-L397)
+**교체 범위**　기존 369~380행만 교체하고 앞뒤는 유지한다. [air48.inc 반영 후 384~397행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L384-L397)
 
 ```c
 #if TMR_GROUND180_ENABLED
@@ -1174,7 +1174,7 @@ static int trk_log(char *dst, unsigned size)
 
 ### 8.6　air48_start · 갱신 직전
 
-[air48.inc 기존 343~353행](https://github.com/pr0ved99/TIL/blob/4af29c013b4458a97778c7a538049bf23dbbaf6c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L343-L353) · [air48.inc 반영 후 352~368행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L352-L368)
+[air48.inc 기존 343~353행](https://github.com/pr0ved99/TIL/blob/4af29c013b4458a97778c7a538049bf23dbbaf6c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L343-L353) · [air48.inc 반영 후 352~368행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L352-L368)
 
 <details>
 <summary>기존 코드</summary>
@@ -1204,7 +1204,7 @@ static int trk_log(char *dst, unsigned size)
 
 **변경**　좌우 독립 제어에는 단일 1%p 차이 검사가 맞지 않는다. 변경 폭은 수신 시 검사하고 쓰기 직전에는 지연·방향·출력 한도를 확인한다.
 
-**교체 범위**　기존 343~353행만 교체하고 앞뒤는 유지한다. [air48.inc 반영 후 352~368행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L352-L368)
+**교체 범위**　기존 343~353행만 교체하고 앞뒤는 유지한다. [air48.inc 반영 후 352~368행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L352-L368)
 
 ```c
         if (s_line_len || ring_buffer_available(&s_rx_rb)) return;
@@ -1230,7 +1230,7 @@ static int trk_log(char *dst, unsigned size)
 
 ### 8.7　air48_guard
 
-[air48.inc 기존 180~191행](https://github.com/pr0ved99/TIL/blob/4af29c013b4458a97778c7a538049bf23dbbaf6c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L180-L191) · [air48.inc 반영 후 182~200행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L182-L200)
+[air48.inc 기존 180~191행](https://github.com/pr0ved99/TIL/blob/4af29c013b4458a97778c7a538049bf23dbbaf6c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L180-L191) · [air48.inc 반영 후 182~200행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L182-L200)
 
 <details>
 <summary>기존 코드</summary>
@@ -1261,7 +1261,7 @@ static int trk_log(char *dst, unsigned size)
 
 **변경**　오른쪽을 항상 음수로 해석하던 계산을 바꾼다. 출력은 부호까지, CCR은 절댓값 기준으로 두 축 모두 일치해야 한다.
 
-**교체 범위**　기존 180~191행만 교체하고 앞뒤는 유지한다. [air48.inc 반영 후 182~200행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L182-L200)
+**교체 범위**　기존 180~191행만 교체하고 앞뒤는 유지한다. [air48.inc 반영 후 182~200행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L182-L200)
 
 ```c
     const bool run = active && air48.phase == A48_RUN;
@@ -1289,7 +1289,7 @@ static int trk_log(char *dst, unsigned size)
 
 ### 8.8　air48_log
 
-[air48.inc 기존 63~72행](https://github.com/pr0ved99/TIL/blob/4af29c013b4458a97778c7a538049bf23dbbaf6c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L63-L72) · [air48.inc 반영 후 63~74행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L63-L74)
+[air48.inc 기존 63~72행](https://github.com/pr0ved99/TIL/blob/4af29c013b4458a97778c7a538049bf23dbbaf6c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L63-L72) · [air48.inc 반영 후 63~74행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L63-L74)
 
 <details>
 <summary>기존 코드</summary>
@@ -1318,7 +1318,7 @@ int air48_log(char *dst, unsigned size)
 
 **변경**　기존 단일 듀티 로그는 독립 방향과 크기를 담지 못한다. TRK183에서는 trk_log가 두 부호를 모두 남긴다.
 
-**교체 범위**　기존 63~72행만 교체하고 앞뒤는 유지한다. [air48.inc 반영 후 63~74행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L63-L74)
+**교체 범위**　기존 63~72행만 교체하고 앞뒤는 유지한다. [air48.inc 반영 후 63~74행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L63-L74)
 
 ```c
 int air48_log(char *dst, unsigned size)
@@ -2612,7 +2612,7 @@ static const char PAGE[] =
 
 ### 18.1　PAGE · sync · readPlan · encode · candidate · start · cancel · tick · ws.onmessage
 
-기존 파일 없음 · [track183.inc 반영 후 1~395행](../../../03_Firmware/esp32_wifi_link/main/ui/track183.inc#L1-L395)
+기존 파일 없음 · [track183.inc 반영 후 1~395행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L1-L394)
 
 <details>
 <summary>기존 코드</summary>
@@ -2630,7 +2630,7 @@ static const char PAGE[] =
 
 **변경**　좌우 조합과 제어법을 바꿀 때마다 소스를 수정하던 문제를 해결한다. 기존에는 기동 번호가 표시될 때 K1 상태 문구가 한 줄에서 두 줄로 늘어나 시험 설정이 밀렸다. 상태 칸을 두 줄 높이로 고정하고 그보다 긴 내용은 칸 안에서 스크롤할 수 있게 했다. 설정을 불러와도 확인란은 해제한다. 응답 지연·창 이탈·키 해제 시 유지 요청을 끊으며 정지 증거가 없으면 다음 시험을 허용하지 않는다.
 
-**교체 범위**　새 파일 전체를 추가한다. [track183.inc 반영 후 1~395행](../../../03_Firmware/esp32_wifi_link/main/ui/track183.inc#L1-L395)
+**교체 범위**　새 파일 전체를 추가한다. [track183.inc 반영 후 1~395행](https://github.com/pr0ved99/TIL/blob/b34c9f2f028f5de8ef4b8836d4fb549952e95e96/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L1-L394)
 
 ```c
 static const char PAGE[] =

@@ -7,6 +7,9 @@ import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from archived_guide import read_guide  # noqa: E402
+
 FW = HERE.parents[1]
 BASE = "597f7d5c"
 NEW = {
@@ -46,7 +49,11 @@ def source(path, ref):
 
 def render_guide(folder, base, paths, new):
     """Apply the numbered replacements in memory, including their destination checks."""
-    doc = (folder/"README.md").read_text()
+    revision = {
+        "air_drive_c48": "e60d9b2f", "air_adc_c55": "962a00a6", "air_coast_c62": "9c3dd50b",
+        "air_stop_c64": "29daa81d", "air_start_c67": "39e3a544",
+    }[folder.name]
+    doc = read_guide(folder / "README.md", revision)
     locations = []
     sections = re.split(r"^## \d+\. ", doc, flags=re.M)[1:]
     assert sections and len(sections) == doc.count("```c\n")
@@ -70,8 +77,6 @@ def render_guide(folder, base, paths, new):
     result = {path: "".join(lines) for path, lines in files.items()}
     for path, a, b, block in locations:
         assert "".join(result[path].splitlines(True)[a-1:b]) == block, path
-    for path in re.findall(r"\]\(([^#)]+)", doc):
-        assert (folder/path).is_file(), path
     return result, len(sections)
 
 

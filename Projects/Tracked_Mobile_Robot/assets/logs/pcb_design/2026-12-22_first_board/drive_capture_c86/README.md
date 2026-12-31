@@ -62,7 +62,7 @@
 
 [현 빌드 조건](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L56-L72)에서 RAW는 QUALITY에 의존하고 QUALITY와 AIR48은 함께 켤 수 없다. [송신부](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/k1_runtime.inc#L139-L226)와 [PC 판독기](../../../../../04_PC_Serial_Control/tools/adc_raw.py#L82-L135)는 201번부터 40개 연속 요약과 즉시 전송을 전제로 한다. 기존 형식에 지연 전송을 섞으면 검사가 깨진다. 차단과 C-78 판독기는 유지한다.
 
-- **보드 내부**　별도 저장 기능이 필요하면 [기존 DMA 읽기 검사](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/k1_runtime.inc#L395-L466) 사이에서만 선택해 복사하고 검사 성공 후 확정한다. 구동 중 문자열 생성·추가 USB 송신을 피한다. 시험 종료와 기존 정지 처리가 우선이다. 오류로 일부만 남으면 완료로 표시하지 않는다. [기존 감시](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L106-L169)의 출력·정지·통신·20 ms 처리 간격 조건은 완화하지 않는다.
+- **보드 내부**　별도 저장 기능이 필요하면 [기존 DMA 읽기 검사](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/k1_runtime.inc#L395-L466) 사이에서만 선택해 복사하고 검사 성공 후 확정한다. 구동 중 문자열 생성·추가 USB 송신을 피한다. 시험 종료와 기존 정지 처리가 우선이다. 오류로 일부만 남으면 완료로 표시하지 않는다. [기존 감시](https://github.com/pr0ved99/TIL/blob/b6bfd07bf3f1c1d2e4e468342a71c6fc0e88d022/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L106-L169)의 출력·정지·통신·20 ms 처리 간격 조건은 완화하지 않는다.
 - **PC**　지연 전송은 기동 ID·시험 번호·방향·구간·실제 수집 순번과 시각·선택표 버전·조각 번호·무결성 검사를 구분한다. 전송 시각으로 수집 시각을 대체하지 않는다. 재기동·중복·누락·다른 시험 혼입 시 결합하지 않는다.
 - **외부 계측**　[장비 기록](../../../../../00_Project_Charter/02_Component_Inventory.md#L23)에 따르면 11월 19일에는 오실로스코프를 이용할 수 없었다. 이후 확보한 근거는 이번 검토에 없다. [전류 검증 명세 8절](../../../../../09_Electrical_Design/22_Current_Channel_Verification_Spec_2026-10-27_ko.md#L147-L159)의 FX2는 PWM 등 디지털 시점 대응에 쓸 수 있다. UT210E의 눈으로 읽은 표시만으로는 스캔별 기준 전류를 얻지 못한다. 별도 계측이 가능해지면 독립 전류와 전원 전압, PWM·ADC 공통 마커를 같은 회차에 기록하고 시간 오차와 대역폭을 함께 남긴다.
 

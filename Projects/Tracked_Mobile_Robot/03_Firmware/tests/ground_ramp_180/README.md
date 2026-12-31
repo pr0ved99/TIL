@@ -466,7 +466,7 @@ static const char *g179_observe(encoder_sample_t e, uint32_t now, bool pending_i
 
 **변경**　GD2는 500 ms와 새 KEEP 기한을 확인한다. 기존 역방향·거리·속력·진행차 검사를 거친 후 매 표본을 g180_observe로 보낸다. GD1에는 기존 PI 분기를 유지한다.
 
-**교체 범위**　[`stm32_uart_mvp/Core/Src/ground179.inc` 반영 후 64~151행](../../stm32_uart_mvp/Core/Src/ground179.inc#L64-L151)　기존 60~134행을 교체하고 범위 밖은 유지한다.
+**교체 범위**　[`stm32_uart_mvp/Core/Src/ground179.inc` 반영 후 64~151행](https://github.com/pr0ved99/TIL/blob/51ad0d4d2e1efff027c7a3bf5b92464aa2173c81/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L64-L151)　기존 60~134행을 교체하고 범위 밖은 유지한다.
 
 ```c
 static const char *g179_observe(encoder_sample_t e, uint32_t now, bool pending_irq)
@@ -617,7 +617,7 @@ static int g179_pi(g179_axis_t *a, uint32_t dt, unsigned n)
 
 **변경**　GD2 빌드에서만 ground180.inc를 포함한다. 기존 g179_pi는 GD1 전용으로 남긴다.
 
-**교체 범위**　[`stm32_uart_mvp/Core/Src/ground179.inc` 반영 후 1~45행](../../stm32_uart_mvp/Core/Src/ground179.inc#L1-L45)　기존 1~41행을 교체하고 범위 밖은 유지한다.
+**교체 범위**　[`stm32_uart_mvp/Core/Src/ground179.inc` 반영 후 1~45행](https://github.com/pr0ved99/TIL/blob/51ad0d4d2e1efff027c7a3bf5b92464aa2173c81/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L1-L45)　기존 1~41행을 교체하고 범위 밖은 유지한다.
 
 ```c
 /* GD1 / GD2. Included only in the voltage-guarded dispatcher, never the duty bench.
@@ -763,7 +763,7 @@ static int g179_pi(g179_axis_t *a, uint32_t dt, unsigned n)
 
 **변경**　선택 시 상태를 초기화한다. P는 각 축의 마지막 인가 단계를 담는다. 서로 다르면 낮은 번호 쪽은 이미 0%다. Z는 양쪽이 꺼진 후의 이력이다. 200 ms 정숙 후 R을 보내며 REST와 DONE 절차를 유지한다.
 
-**교체 범위**　[`stm32_uart_mvp/Core/Src/air48.inc` 반영 후 453~547행](../../stm32_uart_mvp/Core/Src/air48.inc#L453-L547)　기존 393~471행을 교체하고 범위 밖은 유지한다.
+**교체 범위**　[`stm32_uart_mvp/Core/Src/air48.inc` 반영 후 453~547행](https://github.com/pr0ved99/TIL/blob/51ad0d4d2e1efff027c7a3bf5b92464aa2173c81/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L453-L547)　기존 393~471행을 교체하고 범위 밖은 유지한다.
 
 ```c
         else if (now - m->ms >= SENSOR41_WAIT) why = "expired";
@@ -947,7 +947,7 @@ static void air48_start(void)
 
 **변경**　첫 PWM 전에는 400~419 ms 범위에서 UART 준비를 확인한다. 이후 새 KEEP과 5 ms 기한을 확인하고 두 방향 핀을 RESET으로 유지한 채 비교값만 갱신한다. 오른쪽을 0으로 설정할 때 방향 변경 대기로 왼쪽까지 끊는 일을 피한다.
 
-**교체 범위**　[`stm32_uart_mvp/Core/Src/air48.inc` 반영 후 292~416행](../../stm32_uart_mvp/Core/Src/air48.inc#L292-L416)　기존 290~356행을 교체하고 범위 밖은 유지한다.
+**교체 범위**　[`stm32_uart_mvp/Core/Src/air48.inc` 반영 후 292~416행](https://github.com/pr0ved99/TIL/blob/51ad0d4d2e1efff027c7a3bf5b92464aa2173c81/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L292-L416)　기존 290~356행을 교체하고 범위 밖은 유지한다.
 
 ```c
 #if TMR_GROUND180_ENABLED
@@ -1105,7 +1105,7 @@ static void air48_start(void)
 
 **변경**　두 지면 모드 모두 왼쪽 양수·오른쪽 음수와 두 비교 레지스터를 검산한다.
 
-**교체 범위**　[`stm32_uart_mvp/Core/Src/air48.inc` 반영 후 177~187행](../../stm32_uart_mvp/Core/Src/air48.inc#L177-L187)　기존 175~185행을 교체하고 범위 밖은 유지한다.
+**교체 범위**　[`stm32_uart_mvp/Core/Src/air48.inc` 반영 후 177~187행](https://github.com/pr0ved99/TIL/blob/51ad0d4d2e1efff027c7a3bf5b92464aa2173c81/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L177-L187)　기존 175~185행을 교체하고 범위 밖은 유지한다.
 
 ```c
 #if TMR_PIVOT_ENABLED
@@ -1152,7 +1152,7 @@ int air48_log(char *dst, unsigned size)
 
 **변경**　GD2에서는 g180_log를 선택한다. 이전 모드의 레코드는 유지한다.
 
-**교체 범위**　[`stm32_uart_mvp/Core/Src/air48.inc` 반영 후 63~78행](../../stm32_uart_mvp/Core/Src/air48.inc#L63-L78)　기존 63~76행을 교체하고 범위 밖은 유지한다.
+**교체 범위**　[`stm32_uart_mvp/Core/Src/air48.inc` 반영 후 63~78행](https://github.com/pr0ved99/TIL/blob/51ad0d4d2e1efff027c7a3bf5b92464aa2173c81/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L63-L78)　기존 63~76행을 교체하고 범위 밖은 유지한다.
 
 ```c
 int air48_log(char *dst, unsigned size)
@@ -1194,7 +1194,7 @@ int air48_log(char *dst, unsigned size)
 
 **변경**　두 지면 모드에 공통 코드를 연결한다. 공중 및 SENSOR에는 추가하지 않는다.
 
-**교체 범위**　[`stm32_uart_mvp/Core/Src/air48.inc` 반영 후 23~26행](../../stm32_uart_mvp/Core/Src/air48.inc#L23-L26)　기존 23~26행을 교체하고 범위 밖은 유지한다.
+**교체 범위**　[`stm32_uart_mvp/Core/Src/air48.inc` 반영 후 23~26행](https://github.com/pr0ved99/TIL/blob/51ad0d4d2e1efff027c7a3bf5b92464aa2173c81/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L23-L26)　기존 23~26행을 교체하고 범위 밖은 유지한다.
 
 ```c
 } air48;

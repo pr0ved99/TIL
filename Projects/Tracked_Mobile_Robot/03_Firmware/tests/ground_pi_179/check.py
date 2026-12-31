@@ -12,6 +12,9 @@ import sys
 from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from archived_guide import read_guide  # noqa: E402
+
 FW = HERE.parents[1]
 BASE = "05da6cbb"
 NEW = "stm32_uart_mvp/Core/Src/ground179.inc"
@@ -44,7 +47,7 @@ def check_before(history, path, start, end, number):
 def render():
     hashes = dict(line.split(maxsplit=1)[::-1] for line in (HERE/"hashes.txt").read_text().splitlines())
     assert len(hashes) == 15 and NEW in hashes
-    doc = (HERE/"README.md").read_text()
+    doc = read_guide(HERE / "README.md", BASE)
     sections = re.split(r"^## (\d+)\. ", doc, flags=re.M)[1:]
     assert len(sections) == 2 * doc.count("### 교체 코드 · 입력용\n") == 148
     lines, limit = {}, {}
@@ -70,8 +73,6 @@ def render():
             lines[path] = [""] if path == NEW else list(original(path))
         assert end <= len(lines[path])
         lines[path][start-1:end] = [text]
-    for link in re.findall(r"\]\(([^#)]+)", doc):
-        assert (HERE/link).is_file(), link
     files = {path: "".join(body) for path, body in lines.items()}
     assert files.keys() == hashes.keys()
     for path, body in files.items():

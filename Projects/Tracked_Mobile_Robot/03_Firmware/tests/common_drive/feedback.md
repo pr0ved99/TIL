@@ -17,7 +17,7 @@
 
 ## 기존 코드와 변경 이유
 
-[STM32 `air48_trip()` 35~39행](../../stm32_uart_mvp/Core/Src/air48.inc#L35-L39)의 시작 부분이다. 아래는 읽기용이다.
+[STM32 `air48_trip()` 35~39행](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L35-L39)의 시작 부분이다. 아래는 읽기용이다.
 
 ```c
 void air48_trip(const char *reason)
@@ -27,13 +27,13 @@ void air48_trip(const char *reason)
     air48.end_ms = HAL_GetTick();
 ```
 
-기존 [`trk_keep()`](../../stm32_uart_mvp/Core/Src/track183.inc#L20-L36)는 설정을 접수한다. [출력 쓰기 성공 후](../../stm32_uart_mvp/Core/Src/air48.inc#L393-L403)에 적용값을 기록한다. 종료할 때는 [STM32가 사유를 남기고](../../stm32_uart_mvp/Core/Src/air48.inc#L48-L53), [ESP32가 정지 회신 뒤 100 ms 간격의 두 표본](../../esp32_wifi_link/main/bench/link44.inc#L484-L518)으로 양쪽 속도와 누계까지 대조한다. 새 공통 응답은 이 시점들을 구분한다. 기존 판정 코드는 유지한다.
+기존 [`trk_keep()`](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L20-L36)는 설정을 접수한다. [출력 쓰기 성공 후](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L393-L403)에 적용값을 기록한다. 종료할 때는 [STM32가 사유를 남기고](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L48-L53), [ESP32가 정지 회신 뒤 100 ms 간격의 두 표본](../../esp32_wifi_link/main/bench/link44.inc#L484-L518)으로 양쪽 속도와 누계까지 대조한다. 새 공통 응답은 이 시점들을 구분한다. 기존 판정 코드는 유지한다.
 
 ## 새 헤더 전체
 
 - **역할** `drive_end_request_t`는 어느 세션을 왜 끝내는지 담는다. `drive_feedback_t`는 접수·적용 순번과 현재 상태, 종료 사유를 담는다. `drive_end_stop_reported()`는 종료를 기다리던 세션의 정지 보고인지 판정한다.
 - **연결** [기존 세션 자료형과 대조 함수](../../shared/drive_session.h#L14-L38)를 사용한다. 이후 수신부가 통신 순서와 응답의 유효성을 확인하고, 종료 중인 세션의 식별자와 응답을 함수에 전달한다. 결과는 종료 처리에 쓴다.
-- **변경** [기존 종료 사유 기록](../../stm32_uart_mvp/Core/Src/track183.inc#L140-L149)에 더해 어떤 목표까지 실제로 적용했는지 표현한다. 일시 정지나 이전 세션의 응답으로 현재 종료를 확정할 수 없도록 구분한다.
+- **변경** [기존 종료 사유 기록](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L140-L149)에 더해 어떤 목표까지 실제로 적용했는지 표현한다. 일시 정지나 이전 세션의 응답으로 현재 종료를 확정할 수 없도록 구분한다.
 - **교체 범위** [`drive_session.h` 옆](../../shared)에 새 파일 `drive_feedback.h`를 만들고 1~52행에 아래 전체를 입력한다. 기존 헤더에서 삭제할 행은 없다.
 
 ```c

@@ -11,8 +11,8 @@
 | 상대 시각 | 관측 내용 |
 |---|---|
 | −30ms | USB에서 TIM3 32,768, TIM5 2,147,483,648. 둘 다 이번 기동의 초기값이다. |
-| 0ms | [출력 요청](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L229-L239) 왼쪽 90‰, 오른쪽 0‰. |
-| +35ms | 엔코더 누계 좌 0·우 −1, 속도 둘 다 0 CPS. [우측 정지 검사](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L144-L176)에서 `idle_moved`가 발생해 [양쪽 출력을 차단](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L28-L39)했다. 이 시각은 변화를 감지한 시각이다. |
+| 0ms | [출력 요청](https://github.com/pr0ved99/TIL/blob/826354885a4e4fc716cf8f1018e32c77b3eab483/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L229-L239) 왼쪽 90‰, 오른쪽 0‰. |
+| +35ms | 엔코더 누계 좌 0·우 −1, 속도 둘 다 0 CPS. [우측 정지 검사](https://github.com/pr0ved99/TIL/blob/826354885a4e4fc716cf8f1018e32c77b3eab483/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L144-L176)에서 `idle_moved`가 발생해 [양쪽 출력을 차단](https://github.com/pr0ved99/TIL/blob/826354885a4e4fc716cf8f1018e32c77b3eab483/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L28-L39)했다. 이 시각은 변화를 감지한 시각이다. |
 | +39ms | 위 엔코더 표본을 담은 상태가 `DISARMED`·PWM 0/0을 보고했다. 같은 시각에 전류 평균 585번이 완성됐다. |
 | +70ms | USB에서 TIM3 그대로, TIM5 2,147,483,647. 원시 카운터에서도 오른쪽 한 카운트 감소를 확인했다. |
 | +135ms | 우측 속도 −10 CPS, 누계는 여전히 −1이다. [누계 갱신 주기는 5ms, 속도 계산 주기는 100ms](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L284-L320)다. 이 속도는 동일한 한 카운트의 지연 보고와 맞는다. |

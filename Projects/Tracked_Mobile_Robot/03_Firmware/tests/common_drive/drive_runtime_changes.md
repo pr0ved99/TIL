@@ -1317,18 +1317,18 @@ static void stm_uart_handle_line(const char *line)
             if(s_line_len > UART_FRAME_MAX_LEN){
 ~~~
 
-## [drive_runtime.inc](../../stm32_uart_mvp/Core/Src/drive_runtime.inc)
+## [drive_runtime.inc](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc)
 
 함수와 상태　`dv_open` · `dv_set` · `dv_line` · `dv_ready` · `dv_applied` · `dv_off` · `dv_observe_stop`
 
-### [drive_runtime.inc 1~305행](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L1-L305)
+### [drive_runtime.inc 1~305행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L1-L305)
 
 기존에는 이 파일이 없었다.
 
 - **역할**　한 세션의 기한, 속도 쌍, 정지와 회신을 관리한다.
 - **연결**　handle_line이 받은 명령을 검사하고 air48_start와 link44_poll이 기존 PI, 출력과 회신을 처리한다.
 - **변경**　BEGIN에서 설정을 고정하고 SET에서 양쪽 목표만 바꾼다. 출력 차단과 정지 증거를 분리한다.
-- **교체 범위**　새 파일 [drive_runtime.inc 1~305행](../../stm32_uart_mvp/Core/Src/drive_runtime.inc#L1-L305) 전체다. 포함 위치는 연결 파일에서 확인한다.
+- **교체 범위**　새 파일 [drive_runtime.inc 1~305행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L1-L305) 전체다. 포함 위치는 연결 파일에서 확인한다.
 
 ~~~c
 /* DV1 runs only in the UART task. It borrows the TRK183 guard, encoder
@@ -1638,13 +1638,13 @@ static void dv_line(const char *line, size_t len)
 }
 ~~~
 
-## [air48.inc](../../stm32_uart_mvp/Core/Src/air48.inc)
+## [air48.inc](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc)
 
 함수와 상태　`air48_trip` · `air48_input_fault` · `air48_guard` · `link44_poll` · `pivot_start_ready` · `air48_start`
 
-### [air48.inc 23~33행](../../stm32_uart_mvp/Core/Src/air48.inc#L23-L33)
+### [air48.inc 23~33행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L23-L33)
 
-기존 코드　`ee41d8e2`의 [air48.inc 23~28행](../../stm32_uart_mvp/Core/Src/air48.inc#L23-L28) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [air48.inc 23~28행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L23-L28) · 링크는 현재 작업 파일을 연다.
 
 ~~~c
 } air48;
@@ -1658,7 +1658,7 @@ void air48_encoder_time(uint32_t ms, uint32_t left_ms, uint32_t right_ms)
 - **역할**　기존 보호 검사·속도 관측·최종 PWM 쓰기를 수행한다.
 - **연결**　DV1이 고른 목표를 g179_observe와 trk_update로 보내고 쓰기 결과를 회신에 반영한다.
 - **변경**　보호 함수가 뒤에 정의되어도 새 구현에서 호출할 수 있게 한다. 동일한 PI 계산과 기존 출력 검사를 재사용하고 기한, 적용 순번과 종료 관측을 연결한다.
-- **교체 범위**　기준본 23~28행을 [air48.inc 23~33행](../../stm32_uart_mvp/Core/Src/air48.inc#L23-L33)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 23~28행을 [air48.inc 23~33행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L23-L33)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
 } air48;
@@ -1674,9 +1674,9 @@ static const char *air48_guard(uint32_t *clock, bool tx_only);
 void air48_encoder_time(uint32_t ms, uint32_t left_ms, uint32_t right_ms)
 ~~~
 
-### [air48.inc 64~70행](../../stm32_uart_mvp/Core/Src/air48.inc#L64-L70)
+### [air48.inc 64~70행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L64-L70)
 
-기존 코드　`ee41d8e2`의 [air48.inc 59~64행](../../stm32_uart_mvp/Core/Src/air48.inc#L59-L64) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [air48.inc 59~64행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L59-L64) · 링크는 현재 작업 파일을 연다.
 
 ~~~c
     }
@@ -1690,7 +1690,7 @@ void air48_encoder_time(uint32_t ms, uint32_t left_ms, uint32_t right_ms)
 - **역할**　기존 보호 검사·속도 관측·최종 PWM 쓰기를 수행한다.
 - **연결**　DV1이 고른 목표를 g179_observe와 trk_update로 보내고 쓰기 결과를 회신에 반영한다.
 - **변경**　실제 출력 차단 후 세션을 종료 관측으로 보낸다. 동일한 PI 계산과 기존 출력 검사를 재사용하고 기한, 적용 순번과 종료 관측을 연결한다.
-- **교체 범위**　기준본 59~64행을 [air48.inc 64~70행](../../stm32_uart_mvp/Core/Src/air48.inc#L64-L70)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 59~64행을 [air48.inc 64~70행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L64-L70)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
     }
@@ -1702,9 +1702,9 @@ void air48_encoder_time(uint32_t ms, uint32_t left_ms, uint32_t right_ms)
 #endif
 ~~~
 
-### [air48.inc 143~152행](../../stm32_uart_mvp/Core/Src/air48.inc#L143-L152)
+### [air48.inc 143~152행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L143-L152)
 
-기존 코드　`ee41d8e2`의 [air48.inc 137~142행](../../stm32_uart_mvp/Core/Src/air48.inc#L137-L142) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [air48.inc 137~142행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L137-L142) · 링크는 현재 작업 파일을 연다.
 
 ~~~c
     if (!link_synced || s_tx_fault || s_rx_desync_pending || s_rx_line_mode != UART_RX_COLLECT ||
@@ -1718,7 +1718,7 @@ void air48_encoder_time(uint32_t ms, uint32_t left_ms, uint32_t right_ms)
 - **역할**　기존 보호 검사·속도 관측·최종 PWM 쓰기를 수행한다.
 - **연결**　DV1이 고른 목표를 g179_observe와 trk_update로 보내고 쓰기 결과를 회신에 반영한다.
 - **변경**　현재 목표와 총 시간 기한을 확인한다. 동일한 PI 계산과 기존 출력 검사를 재사용하고 기한, 적용 순번과 종료 관측을 연결한다.
-- **교체 범위**　기준본 137~142행을 [air48.inc 143~152행](../../stm32_uart_mvp/Core/Src/air48.inc#L143-L152)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 137~142행을 [air48.inc 143~152행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L143-L152)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
     if (!link_synced || s_tx_fault || s_rx_desync_pending || s_rx_line_mode != UART_RX_COLLECT ||
@@ -1733,9 +1733,9 @@ void air48_encoder_time(uint32_t ms, uint32_t left_ms, uint32_t right_ms)
     if (!air48_high) return "voltage";
 ~~~
 
-### [air48.inc 210~236행](../../stm32_uart_mvp/Core/Src/air48.inc#L210-L236)
+### [air48.inc 210~236행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L210-L236)
 
-기존 코드　`ee41d8e2`의 [air48.inc 200~206행](../../stm32_uart_mvp/Core/Src/air48.inc#L200-L206) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [air48.inc 200~206행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L200-L206) · 링크는 현재 작업 파일을 연다.
 
 ~~~c
         !air48_pwm((unsigned)l, (unsigned)-r)) return "output";
@@ -1750,7 +1750,7 @@ void air48_encoder_time(uint32_t ms, uint32_t left_ms, uint32_t right_ms)
 - **역할**　기존 보호 검사·속도 관측·최종 PWM 쓰기를 수행한다.
 - **연결**　DV1이 고른 목표를 g179_observe와 trk_update로 보내고 쓰기 결과를 회신에 반영한다.
 - **변경**　아직 방향을 준비 중인 무출력 구간을 처리한다. 동일한 PI 계산과 기존 출력 검사를 재사용하고 기한, 적용 순번과 종료 관측을 연결한다.
-- **교체 범위**　기준본 200~206행을 [air48.inc 210~236행](../../stm32_uart_mvp/Core/Src/air48.inc#L210-L236)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 200~206행을 [air48.inc 210~236행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L210-L236)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
         !air48_pwm((unsigned)l, (unsigned)-r)) return "output";
@@ -1782,9 +1782,9 @@ void air48_encoder_time(uint32_t ms, uint32_t left_ms, uint32_t right_ms)
     const unsigned pm = active && air48.phase == A48_RUN ? air48.plan.value : 0U;
 ~~~
 
-### [air48.inc 324~333행](../../stm32_uart_mvp/Core/Src/air48.inc#L324-L333)
+### [air48.inc 324~333행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L324-L333)
 
-기존 코드　`ee41d8e2`의 [air48.inc 294~299행](../../stm32_uart_mvp/Core/Src/air48.inc#L294-L299) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [air48.inc 294~299행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L294-L299) · 링크는 현재 작업 파일을 연다.
 
 ~~~c
 /* This is also called from the TX scheduler. It may stop, never start. */
@@ -1798,7 +1798,7 @@ static void link44_poll(uint32_t now)
 - **역할**　기존 보호 검사·속도 관측·최종 PWM 쓰기를 수행한다.
 - **연결**　DV1이 고른 목표를 g179_observe와 trk_update로 보내고 쓰기 결과를 회신에 반영한다.
 - **변경**　대기 중인 A 또는 E를 송신 칸에 올린다. 동일한 PI 계산과 기존 출력 검사를 재사용하고 기한, 적용 순번과 종료 관측을 연결한다.
-- **교체 범위**　기준본 294~299행을 [air48.inc 324~333행](../../stm32_uart_mvp/Core/Src/air48.inc#L324-L333)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 294~299행을 [air48.inc 324~333행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L324-L333)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
 /* This is also called from the TX scheduler. It may stop, never start. */
@@ -1813,9 +1813,9 @@ static void link44_poll(uint32_t now)
     if (why) {
 ~~~
 
-### [air48.inc 349~361행](../../stm32_uart_mvp/Core/Src/air48.inc#L349-L361)
+### [air48.inc 349~361행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L349-L361)
 
-기존 코드　`ee41d8e2`의 [air48.inc 315~320행](../../stm32_uart_mvp/Core/Src/air48.inc#L315-L320) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [air48.inc 315~320행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L315-L320) · 링크는 현재 작업 파일을 연다.
 
 ~~~c
  * Never renew the deadline or accept a partial line as a fresh KEEP. */
@@ -1829,7 +1829,7 @@ static bool pivot_start_ready(uint32_t now)
 - **역할**　기존 보호 검사·속도 관측·최종 PWM 쓰기를 수행한다.
 - **연결**　DV1이 고른 목표를 g179_observe와 trk_update로 보내고 쓰기 결과를 회신에 반영한다.
 - **변경**　DV1의 첫 출력 준비 조건을 구분한다. 동일한 PI 계산과 기존 출력 검사를 재사용하고 기한, 적용 순번과 종료 관측을 연결한다.
-- **교체 범위**　기준본 315~320행을 [air48.inc 349~361행](../../stm32_uart_mvp/Core/Src/air48.inc#L349-L361)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 315~320행을 [air48.inc 349~361행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L349-L361)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
  * Never renew the deadline or accept a partial line as a fresh KEEP. */
@@ -1847,9 +1847,9 @@ static bool pivot_start_ready(uint32_t now)
         return false;
 ~~~
 
-### [air48.inc 384~397행](../../stm32_uart_mvp/Core/Src/air48.inc#L384-L397)
+### [air48.inc 384~397행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L384-L397)
 
-기존 코드　`ee41d8e2`의 [air48.inc 343~348행](../../stm32_uart_mvp/Core/Src/air48.inc#L343-L348) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [air48.inc 343~348행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L343-L348) · 링크는 현재 작업 파일을 연다.
 
 ~~~c
 static void air48_start(void)
@@ -1863,7 +1863,7 @@ static void air48_start(void)
 - **역할**　기존 보호 검사·속도 관측·최종 PWM 쓰기를 수행한다.
 - **연결**　DV1이 고른 목표를 g179_observe와 trk_update로 보내고 쓰기 결과를 회신에 반영한다.
 - **변경**　시작 또는 방향 변경 중 검사한다. 동일한 PI 계산과 기존 출력 검사를 재사용하고 기한, 적용 순번과 종료 관측을 연결한다.
-- **교체 범위**　기준본 343~348행을 [air48.inc 384~397행](../../stm32_uart_mvp/Core/Src/air48.inc#L384-L397)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 343~348행을 [air48.inc 384~397행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L384-L397)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
 static void air48_start(void)
@@ -1882,9 +1882,9 @@ static void air48_start(void)
         const char *why = air48_guard(&now, false);
 ~~~
 
-### [air48.inc 406~412행](../../stm32_uart_mvp/Core/Src/air48.inc#L406-L412)
+### [air48.inc 406~412행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L406-L412)
 
-기존 코드　`ee41d8e2`의 [air48.inc 357~363행](../../stm32_uart_mvp/Core/Src/air48.inc#L357-L363) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [air48.inc 357~363행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L357-L363) · 링크는 현재 작업 파일을 연다.
 
 ~~~c
         int l = g179.axis[0].next, r = g179.axis[1].next;
@@ -1899,7 +1899,7 @@ static void air48_start(void)
 - **역할**　기존 보호 검사·속도 관측·최종 PWM 쓰기를 수행한다.
 - **연결**　DV1이 고른 목표를 g179_observe와 trk_update로 보내고 쓰기 결과를 회신에 반영한다.
 - **변경**　실제 PWM 쓰기 직전 목표 기한도 다시 검사한다. 동일한 PI 계산과 기존 출력 검사를 재사용하고 기한, 적용 순번과 종료 관측을 연결한다.
-- **교체 범위**　기준본 357~363행을 [air48.inc 406~412행](../../stm32_uart_mvp/Core/Src/air48.inc#L406-L412)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 357~363행을 [air48.inc 406~412행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L406-L412)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
         int l = g179.axis[0].next, r = g179.axis[1].next;
@@ -1911,9 +1911,9 @@ static void air48_start(void)
             return;
 ~~~
 
-### [air48.inc 463~471행](../../stm32_uart_mvp/Core/Src/air48.inc#L463-L471)
+### [air48.inc 463~471행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L463-L471)
 
-기존 코드　`ee41d8e2`의 [air48.inc 414~419행](../../stm32_uart_mvp/Core/Src/air48.inc#L414-L419) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [air48.inc 414~419행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L414-L419) · 링크는 현재 작업 파일을 연다.
 
 ~~~c
 #endif
@@ -1927,7 +1927,7 @@ static void air48_start(void)
 - **역할**　기존 보호 검사·속도 관측·최종 PWM 쓰기를 수행한다.
 - **연결**　DV1이 고른 목표를 g179_observe와 trk_update로 보내고 쓰기 결과를 회신에 반영한다.
 - **변경**　쓰기 성공 후 계산에 실제로 사용한 목표 번호를 기록한다. 동일한 PI 계산과 기존 출력 검사를 재사용하고 기한, 적용 순번과 종료 관측을 연결한다.
-- **교체 범위**　기준본 414~419행을 [air48.inc 463~471행](../../stm32_uart_mvp/Core/Src/air48.inc#L463-L471)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 414~419행을 [air48.inc 463~471행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L463-L471)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
 #endif
@@ -1941,9 +1941,9 @@ static void air48_start(void)
     }
 ~~~
 
-### [air48.inc 521~532행](../../stm32_uart_mvp/Core/Src/air48.inc#L521-L532)
+### [air48.inc 521~532행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L521-L532)
 
-기존 코드　`ee41d8e2`의 [air48.inc 469~474행](../../stm32_uart_mvp/Core/Src/air48.inc#L469-L474) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [air48.inc 469~474행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L469-L474) · 링크는 현재 작업 파일을 연다.
 
 ~~~c
         air48_trip("write");
@@ -1957,7 +1957,7 @@ static void air48_start(void)
 - **역할**　기존 보호 검사·속도 관측·최종 PWM 쓰기를 수행한다.
 - **연결**　DV1이 고른 목표를 g179_observe와 trk_update로 보내고 쓰기 결과를 회신에 반영한다.
 - **변경**　첫 출력 성공 시에만 DV1 이력을 갱신한다. 동일한 PI 계산과 기존 출력 검사를 재사용하고 기한, 적용 순번과 종료 관측을 연결한다.
-- **교체 범위**　기준본 469~474행을 [air48.inc 521~532행](../../stm32_uart_mvp/Core/Src/air48.inc#L521-L532)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 469~474행을 [air48.inc 521~532행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L521-L532)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
         air48_trip("write");
@@ -1974,13 +1974,13 @@ static void air48_start(void)
 
 ~~~
 
-## [track183.inc](../../esp32_wifi_link/main/ui/track183.inc)
+## [track183.inc](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc)
 
 함수와 상태　`PAGE` · `targets` · `editable` · `start` · `ws.onmessage`
 
-### [track183.inc 56~62행](../../esp32_wifi_link/main/ui/track183.inc#L56-L62)
+### [track183.inc 56~62행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L56-L62)
 
-기존 코드　`ee41d8e2`의 [track183.inc 56~62행](../../esp32_wifi_link/main/ui/track183.inc#L56-L62) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [track183.inc 56~62행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L56-L62) · 링크는 현재 작업 파일을 연다.
 
 ~~~c
     "}\n"
@@ -1995,7 +1995,7 @@ static void air48_start(void)
 - **역할**　시험 설정과 사용자의 입력, 수신 상태와 기록을 관리한다.
 - **연결**　준비·G 입력으로 요청을 보내고 pv_snapshot 응답으로 다음 갱신과 종료를 결정한다.
 - **변경**　화면 제목에 PI와 PWM·P가 사용하는 형식을 구분해 보여 준다. PI에서 목표만 갱신하고 접수와 적용을 분리해 보여 준다. 기존 PWM·P 동작을 보존한다.
-- **교체 범위**　기준본 56~62행을 [track183.inc 56~62행](../../esp32_wifi_link/main/ui/track183.inc#L56-L62)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 56~62행을 [track183.inc 56~62행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L56-L62)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
     "}\n"
@@ -2007,9 +2007,9 @@ static void air48_start(void)
     "<div class=\"grid\">\n"
 ~~~
 
-### [track183.inc 220~229행](../../esp32_wifi_link/main/ui/track183.inc#L220-L229)
+### [track183.inc 220~229행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L220-L229)
 
-기존 코드　`ee41d8e2`의 [track183.inc 220~228행](../../esp32_wifi_link/main/ui/track183.inc#L220-L228) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [track183.inc 220~228행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L220-L228) · 링크는 현재 작업 파일을 연다.
 
 ~~~c
     "    view.owner===0&&view.ticket===0&&positive(view.boot)&&positive(view.session)&&\n"
@@ -2026,7 +2026,7 @@ static void air48_start(void)
 - **역할**　시험 설정과 사용자의 입력, 수신 상태와 기록을 관리한다.
 - **연결**　준비·G 입력으로 요청을 보내고 pv_snapshot 응답으로 다음 갱신과 종료를 결정한다.
 - **변경**　화면에서 고른 후진 방향에 음수 부호를 붙인다. PI에서 목표만 갱신하고 접수와 적용을 분리해 보여 준다. 기존 PWM·P 동작을 보존한다.
-- **교체 범위**　기준본 220~228행을 [track183.inc 220~229행](../../esp32_wifi_link/main/ui/track183.inc#L220-L229)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 220~228행을 [track183.inc 220~229행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L220-L229)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
     "    view.owner===0&&view.ticket===0&&positive(view.boot)&&positive(view.session)&&\n"
@@ -2041,9 +2041,9 @@ static void air48_start(void)
     "  if(!editable())return null;\n"
 ~~~
 
-### [track183.inc 351~359행](../../esp32_wifi_link/main/ui/track183.inc#L351-L359)
+### [track183.inc 351~359행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L351-L359)
 
-기존 코드　`ee41d8e2`의 [track183.inc 350~356행](../../esp32_wifi_link/main/ui/track183.inc#L350-L356) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [track183.inc 350~356행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L350-L356) · 링크는 현재 작업 파일을 연다.
 
 ~~~c
     "  record={schema:183,mode:'TRK183',wire:'TX1',utc:new Date().toISOString(),...epoch,\n"
@@ -2058,7 +2058,7 @@ static void air48_start(void)
 - **역할**　시험 설정과 사용자의 입력, 수신 상태와 기록을 관리한다.
 - **연결**　준비·G 입력으로 요청을 보내고 pv_snapshot 응답으로 다음 갱신과 종료를 결정한다.
 - **변경**　PI 사용 시 상대의 DV1 지원을 명시적으로 요구한다. PI에서 목표만 갱신하고 접수와 적용을 분리해 보여 준다. 기존 PWM·P 동작을 보존한다.
-- **교체 범위**　기준본 350~356행을 [track183.inc 351~359행](../../esp32_wifi_link/main/ui/track183.inc#L351-L359)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 350~356행을 [track183.inc 351~359행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L351-L359)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
     "  record={schema:183,mode:'TRK183',wire:'TX1',utc:new Date().toISOString(),...epoch,\n"
@@ -2072,9 +2072,9 @@ static void air48_start(void)
     "  if(arm.disabled||!check.checked||!ready()||pressed||document.hidden)return;\n"
 ~~~
 
-### [track183.inc 430~467행](../../esp32_wifi_link/main/ui/track183.inc#L430-L467)
+### [track183.inc 430~467행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L430-L467)
 
-기존 코드　`ee41d8e2`의 [track183.inc 427~436행](../../esp32_wifi_link/main/ui/track183.inc#L427-L436) · 링크는 현재 작업 파일을 연다.
+기존 코드　`ee41d8e2`의 [track183.inc 427~436행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L427-L436) · 링크는 현재 작업 파일을 연다.
 
 ~~~c
     "  at=now();view=x;el('state').textContent=x.phase;telemetry(x);\n"
@@ -2092,7 +2092,7 @@ static void air48_start(void)
 - **역할**　시험 설정과 사용자의 입력, 수신 상태와 기록을 관리한다.
 - **연결**　준비·G 입력으로 요청을 보내고 pv_snapshot 응답으로 다음 갱신과 종료를 결정한다.
 - **변경**　최신 상태를 그리고 시작 조건을 확인한다. PI에서 목표만 갱신하고 접수와 적용을 분리해 보여 준다. 기존 PWM·P 동작을 보존한다.
-- **교체 범위**　기준본 427~436행을 [track183.inc 430~467행](../../esp32_wifi_link/main/ui/track183.inc#L430-L467)으로 교체한다. 범위 밖은 그대로 둔다.
+- **교체 범위**　기준본 427~436행을 [track183.inc 430~467행](https://github.com/pr0ved99/TIL/blob/249fbff852791349db38a9000c69f5d6da9cd1d1/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L430-L467)으로 교체한다. 범위 밖은 그대로 둔다.
 
 ~~~c
     "  at=now();view=x;el('state').textContent=x.phase;telemetry(x);\n"

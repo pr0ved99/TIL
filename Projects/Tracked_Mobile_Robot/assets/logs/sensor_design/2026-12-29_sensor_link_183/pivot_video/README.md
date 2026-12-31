@@ -24,10 +24,10 @@
 
 카펫·USB 보드 전원, 지면 PI, 왼쪽 전진·오른쪽 후진, 500 CPS, 기동 15% 250 ms, FF 직접 지정 15%, Kp 0.1·Ki 0.2, 기존 적분 한계, 시간 제한 2초다. 안내한 유지 상한은 [이전 시험](../pi_fixed15_right/README.md)과 같은 18%였다. 이번에는 JSON과 무선 설정 양쪽에서 각각 48%와 90%를 확인했다. 표의 PWM은 약 100 ms마다 받은 값이라 표본 사이의 최댓값은 알 수 없다.
 
-1. [STM32의 trk_update](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L85-L125)는 출력 갱신이 대기 상태로 20 ms 이상 남으면 `apply_late`로 종료한다. 두 번째는 설정 시간이 먼저 만료됐다. [air48_trip](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L35-L65)이 모터 출력을 끄고 사유를 보존한다.
+1. [STM32의 trk_update](https://github.com/pr0ved99/TIL/blob/239ff22360223dc6dc8c60b4c32b8d5af4a8eb0a/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L85-L125)는 출력 갱신이 대기 상태로 20 ms 이상 남으면 `apply_late`로 종료한다. 두 번째는 설정 시간이 먼저 만료됐다. [air48_trip](https://github.com/pr0ved99/TIL/blob/239ff22360223dc6dc8c60b4c32b8d5af4a8eb0a/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L35-L65)이 모터 출력을 끄고 사유를 보존한다.
 2. [STM32 송신 순서](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L588-L594)상 다음 기동 대조 요청 S41이 결과 보고 R183보다 먼저 나갈 수 있다. [ESP32의 pair41_accept](../../../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2519-L2529)는 시험이 정지 처리 단계에 들어가기 전에 S41을 받으면 `new_offer`를 기록한다. 두 시험에서 무선 기록 순번은 각각 4401→4402, 3052→3053으로 `new_offer` 다음에 R183이 들어왔다. 정지 확인은 두 건 모두 성공했다.
 3. [PC 재현 검사](../../../../../03_Firmware/tests/track_183/test_pi_panel.py#L272-L320) `7ad24cf8`에서 첫 회차의 두 속도 구간을 넣으면 18%와 48% 모두 첫 보정은 +15.1% / −15.8%, 다음 후보는 +16.8% / −16.7%다. 실측에서 반영된 변경은 첫 보정까지다. 별도 모의 검사에서 유지 명령 수신을 PI 갱신에 걸쳐 나누고 상태 송신 완료를 늦췄다. 19 ms에 풀면 `time`, 20 ms에 풀면 `apply_late`였으며 둘 다 ESP32에 `new_offer`가 남았다.
-4. [출력 적용부](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L347-L364)가 회신 대기나 미처리 수신 데이터 때문에 갱신을 미룰 수 있다. 실물의 바이트별 수신·송신 완료 시각은 기록되지 않아 실제 지연 원인은 미확정이다. 다음 수정 후보는 같은 시험 번호의 R183 사유와 정지 확인을 화면에서 따로 보여 주는 것이다. 기한·PI·펌웨어·궤간은 변경하지 않았다.
+4. [출력 적용부](https://github.com/pr0ved99/TIL/blob/239ff22360223dc6dc8c60b4c32b8d5af4a8eb0a/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L347-L364)가 회신 대기나 미처리 수신 데이터 때문에 갱신을 미룰 수 있다. 실물의 바이트별 수신·송신 완료 시각은 기록되지 않아 실제 지연 원인은 미확정이다. 다음 수정 후보는 같은 시험 번호의 R183 사유와 정지 확인을 화면에서 따로 보여 주는 것이다. 기한·PI·펌웨어·궤간은 변경하지 않았다.
 
 ## 영상과 주행 기록
 

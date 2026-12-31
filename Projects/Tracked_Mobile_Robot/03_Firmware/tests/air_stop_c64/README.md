@@ -1,6 +1,6 @@
 # C-64 · 공중 단측 전진 후 정지 판정
 
-**입력 순서**　`540db65d` 기준으로 STM32 [air48.inc](../../stm32_uart_mvp/Core/Src/air48.inc) 한 곳과 ESP32 [bench/link44.inc](../../esp32_wifi_link/main/bench/link44.inc) 네 곳을 1~5 순서로 바꾼다. ESP32는 파일 아래쪽부터 입력한다. 다섯 곳을 저장한 뒤 함께 대조한다. 맨 아래에 ESP32 공중 시험용 빌드 설정을 따로 적었다.
+**입력 순서**　`540db65d` 기준으로 STM32 [air48.inc](https://github.com/pr0ved99/TIL/blob/29daa81d84df6b931b57d0ffc5b2fca7293522d9/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc) 한 곳과 ESP32 [bench/link44.inc](../../esp32_wifi_link/main/bench/link44.inc) 네 곳을 1~5 순서로 바꾼다. ESP32는 파일 아래쪽부터 입력한다. 다섯 곳을 저장한 뒤 함께 대조한다. 맨 아래에 ESP32 공중 시험용 빌드 설정을 따로 적었다.
 
 [C-63 기록](../../../assets/logs/pcb_design/2026-12-22_first_board/air_right_c63/README.md)에서 PWM 종료 55ms 후 첫 감소, 65ms 후 두 번째 감소가 있었다. 이후 165ms에 2,296카운트, 269ms에 −20 CPS였다. 2,300에서 2,296까지의 차이는 관측값이다. 중간의 모든 표본과 실제 역방향 이동 원인은 확인하지 못했다.
 
@@ -8,7 +8,7 @@
 
 | 순서 | 입력 전 위치 | 교체할 부분 |
 |---|---|---|
-| 1 | [STM32 176~190행](../../stm32_uart_mvp/Core/Src/air48.inc#L176-L190) | `air48_guard`의 역회전 판정 |
+| 1 | [STM32 176~190행](https://github.com/pr0ved99/TIL/blob/29daa81d84df6b931b57d0ffc5b2fca7293522d9/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L176-L190) | `air48_guard`의 역회전 판정 |
 | 2 | [ESP32 200~210행](../../esp32_wifi_link/main/bench/link44.inc#L200-L210) | `link44_tel_locked`의 상태 표본 처리 |
 | 3 | [ESP32 69~71행](../../esp32_wifi_link/main/bench/link44.inc#L69-L71) | `link44_begin_locked`의 시험별 초기화 |
 | 4 | [ESP32 12~29행](../../esp32_wifi_link/main/bench/link44.inc#L12-L29) | `air48_telemetry_locked` 전체와 바로 위 주석 |
@@ -18,7 +18,7 @@
 
 ## 1. STM32 · air48_guard
 
-[air48.inc · air48_guard](../../stm32_uart_mvp/Core/Src/air48.inc#L176-L214)
+[air48.inc · air48_guard](https://github.com/pr0ved99/TIL/blob/29daa81d84df6b931b57d0ffc5b2fca7293522d9/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L176-L214)
 
 **역할**　출력·센서·통신을 확인하고 엔코더 변화에 따라 관찰을 계속할지, 즉시 중단할지 정한다.
 
@@ -193,7 +193,7 @@ static bool air48_telemetry_locked(const stm_telemetry_t *t)
 ## 정지 확인과 실패 처리
 
 1. STM32가 정해진 5초에 PWM을 끈다. 이후 카운트가 변하거나 속도가 0이 아닌 동안에는 `still`을 계속 갱신한다. 제한을 벗어나면 시험을 중단한다.
-2. 마지막 갱신 후 200ms가 지나면 다음 요청에 `REST`를 제안한다. ESP32가 이를 확인하고 같은 기준에서 400ms가 지나면 `DONE`을 보낼 수 있다. `REST` 이후 움직임은 허용하지 않는다. [기존 지연과 확인 처리](../../stm32_uart_mvp/Core/Src/air48.inc#L296-L335)를 유지한다.
+2. 마지막 갱신 후 200ms가 지나면 다음 요청에 `REST`를 제안한다. ESP32가 이를 확인하고 같은 기준에서 400ms가 지나면 `DONE`을 보낼 수 있다. `REST` 이후 움직임은 허용하지 않는다. [기존 지연과 확인 처리](https://github.com/pr0ved99/TIL/blob/29daa81d84df6b931b57d0ffc5b2fca7293522d9/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L296-L335)를 유지한다.
 3. ESP32는 `DISARM` 전송 후 회신과 정지 표본을 확인한다. [기존 시간 제한](../../esp32_wifi_link/main/bench/bench_trial.inc#L419-L434)대로 첫 유효 표본은 명령 전송 후 300ms 미만에 들어와야 한다. 그때에만 총 500ms 미만까지 두 번째 표본을 기다린다. 두 표본은 STM32 시각 기준 100ms 간격이고 좌우 누계가 각각 같으며 PWM과 속도가 0이어야 한다.
 4. 정상 완료와 정지 확인이 모두 있어야 화면에 ‘완료 · 정지 확인’이 나온다. 중단된 시험에도 정지가 확인될 수 있다. 정지 근거가 누락되면 ‘정지 미확인’을 유지한다.
 

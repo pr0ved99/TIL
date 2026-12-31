@@ -570,7 +570,7 @@ static void air48_start(void)
 
 **변경**　첫 PWM 전에는 400~419 ms 범위에서 UART 준비를 확인한다. 이후 새 KEEP과 5 ms 기한을 확인하고 두 방향 핀을 RESET으로 유지한 채 비교값만 갱신한다. 오른쪽을 0으로 설정할 때 방향 변경 대기로 왼쪽까지 끊는 일을 피한다.
 
-**교체 범위**　기존 292~408행 전체를 [반영본 292~416행](../../stm32_uart_mvp/Core/Src/air48.inc#L292-L416)으로 교체하고 나머지 코드를 유지한다.
+**교체 범위**　기존 292~408행 전체를 [반영본 292~416행](https://github.com/pr0ved99/TIL/blob/51ad0d4d2e1efff027c7a3bf5b92464aa2173c81/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L292-L416)으로 교체하고 나머지 코드를 유지한다.
 
 ```c
 #if TMR_GROUND180_ENABLED

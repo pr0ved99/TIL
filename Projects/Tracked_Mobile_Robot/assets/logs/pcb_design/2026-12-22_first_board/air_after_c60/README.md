@@ -18,7 +18,7 @@
 ## 오른쪽에서 왜 멈췄나
 
 - **직접 기록된 이유**는 [ESP32의 UART 송신 직전 재검사](../../../../../03_Firmware/esp32_wifi_link/main/bench/link44.inc#L74-L82)에서 요청이 더 이상 대기 중이지 않거나 [통신 준비 조건](../../../../../03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L81-L91)이 맞지 않은 것이다. 두 경우가 같은 문구를 쓴다. 두 번째 구동을 뜻하는 AIR48 종료 줄이나 우측 PWM은 없었다. PC에서 요청 수락 후 UART 처리를 50ms 늦춰 같은 문구와 선택 미송신을 재현했다. 실제로 어느 조건이 실패했는지는 저장한 값으로 구분되지 않는다.
-- **별도로 STM32가 같은 기동에서 두 번째 시험을 막는다.** 두 JSON의 정지 증명에 STM32 번호 2693840144가 동일하다. [첫 선택에서 저장한 값](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L242-L267)은 [종료](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L28-L48) 후에도 남는다. PC에서 왼쪽 완료 뒤 ESP32만 새로 시작하면 ESP32가 오른쪽 선택 프레임을 보내더라도 STM32가 선택 회신 없이 출력을 0으로 유지했다. 이 검사는 이번 ESP32 중단 문구의 직접 원인을 특정하지 않는다.
+- **별도로 STM32가 같은 기동에서 두 번째 시험을 막는다.** 두 JSON의 정지 증명에 STM32 번호 2693840144가 동일하다. [첫 선택에서 저장한 값](https://github.com/pr0ved99/TIL/blob/917363a4d66c88e4b27c34a8d6900f7924026149/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L242-L267)은 [종료](https://github.com/pr0ved99/TIL/blob/917363a4d66c88e4b27c34a8d6900f7924026149/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L28-L48) 후에도 남는다. PC에서 왼쪽 완료 뒤 ESP32만 새로 시작하면 ESP32가 오른쪽 선택 프레임을 보내더라도 STM32가 선택 회신 없이 출력을 0으로 유지했다. 이 검사는 이번 ESP32 중단 문구의 직접 원인을 특정하지 않는다.
 
 ## 조작·종료와 기록 경계
 

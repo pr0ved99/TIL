@@ -6,7 +6,7 @@
 
 ## 한 쌍이 지나가는 과정
 
-[도착 기록의 두 번째 목표](../../../assets/logs/sensor_design/2026-12-30_common_drive/targets.csv#L3)는 **왼쪽 492, 오른쪽 500 CPS**다. 이전 [브라우저의 encode()](../../../03_Firmware/esp32_wifi_link/main/ui/track183.inc#L153-L161)는 속도를 10으로 나눠 보내고 [STM32가 쓰는 trk_decode()](../../../03_Firmware/shared/track183.h#L101-L120)는 10을 곱한다. V·W 형식에서 492와 가장 가까운 값은 490이다. [ESP32는 목표 갱신에 시험 설정 문자열 전체](../../../03_Firmware/esp32_wifi_link/main/bench/link44.inc#L631-L653)를 실어 보낸다.
+[도착 기록의 두 번째 목표](../../../assets/logs/sensor_design/2026-12-30_common_drive/targets.csv#L3)는 **왼쪽 492, 오른쪽 500 CPS**다. 이전 [브라우저의 encode()](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L153-L161)는 속도를 10으로 나눠 보내고 [STM32가 쓰는 trk_decode()](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/shared/track183.h#L101-L120)는 10을 곱한다. V·W 형식에서 492와 가장 가까운 값은 490이다. [ESP32는 목표 갱신에 시험 설정 문자열 전체](../../../03_Firmware/esp32_wifi_link/main/bench/link44.inc#L631-L653)를 실어 보낸다.
 
 제안한 형식에서는 처음에 PI 설정을 한 번 보낸다. 다음 줄부터는 좌우 목표를 1 CPS 단위로 함께 갱신한다. 예시에서 원본이 생긴 뒤 33 ms가 지나 167 ms가 남았다. 아래는 `SET` 한 줄이다. 마지막 줄바꿈도 전송한다.
 
@@ -34,7 +34,7 @@ SET,DV1,R,0000000B,00000016,00000001,00000066,00000002,167,+0492,+0500,00000002,
 | ESP → STM | `END` | 종료 사유 | 63 | 5.469 ms |
 | STM → ESP | `FEEDBACK` | 회신 구분, 요청 CRC, 회신 번호, 접수 순번, 적용 순번, 상태, 종료 사유 | 116 | 10.069 ms |
 
-- **BEGIN**　[기존 준비 조건과 유효한 보드 대조](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L495-L544)를 통과한 새 세션에만 허용한다. 환경은 공중 `A` 또는 지면 `G`, 모드는 PI `I`다. [각 축의 기동‰, 상한‰, Kp×1000, Ki×1000, FF‰](../../../03_Firmware/tests/common_drive/start_config.md#값을-읽는-법)는 각각 세 자리다. FF 자동은 `AUT`, 직접 지정 0은 `000`이다. 기동 시간은 세 자리, 제한 초는 두 자리다. 적분 한계는 `AUT,AUT` 또는 세 자리 크기 두 개다. 기존 PI 설정 범위를 유지한다. 시작 시 목표와 출력은 0이며 첫 유효 목표를 200 ms 안에 받아야 한다. 같은 세션의 재설정은 거부한다.
+- **BEGIN**　[기존 준비 조건과 유효한 보드 대조](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L495-L544)를 통과한 새 세션에만 허용한다. 환경은 공중 `A` 또는 지면 `G`, 모드는 PI `I`다. [각 축의 기동‰, 상한‰, Kp×1000, Ki×1000, FF‰](../../../03_Firmware/tests/common_drive/start_config.md#값을-읽는-법)는 각각 세 자리다. FF 자동은 `AUT`, 직접 지정 0은 `000`이다. 기동 시간은 세 자리, 제한 초는 두 자리다. 적분 한계는 `AUT,AUT` 또는 세 자리 크기 두 개다. 기존 PI 설정 범위를 유지한다. 시작 시 목표와 출력은 0이며 첫 유효 목표를 200 ms 안에 받아야 한다. 같은 세션의 재설정은 거부한다.
 - **SET**　남은 시간은 `001`~`200`, 경과 하한은 `000`~`199`다. 각 목표는 부호와 네 자리 숫자로 최대 ±8,000 CPS까지 표현한다. `+0000`은 그 축 정지 요청이며 `-0000`은 거부한다. 허용 속도와 실제 보호 기준은 별도로 적용한다. 양쪽 0은 적분과 대기 목표를 지우고 출력을 끈다. 유효한 세션은 유지한다. 방향 전환에는 정지 확인이 필요하다.
 - **END**　조작 해제 `RELEASE`, 취소 `CANCEL`, 완료 `COMPLETE`를 구분한다. ESP32가 입력 유실을 감지하면 `SOURCE_LOST`를 보낼 수 있도록 제안한다. 목표 순번과 남은 시간은 필요 없다. 명령권을 회수하고 대기 중인 목표와 적분을 지운다. 진행 중인 요청의 회신을 기다리며 차단을 늦추지 않는다. 전송 중단이나 순서 불일치 때도 [기존 CAN·LF](../../../03_Firmware/esp32_wifi_link/main/wifi_control_executor.h#L7-L14)와 독립 DISARM 경로를 유지한다.
 - **FEEDBACK**　요청마다 즉시 한 번 보내는 `A`와 이후 상태가 바뀌면 보내는 `E`를 구분한다. `A`는 요청 처리 결과이고 `E`는 추가 요청이 없어도 전송한다. 전송 번호와 요청 CRC는 처리한 요청에서 가져온다. 회신 번호는 세션에서 1부터 증가한다. 접수·적용 순번은 해당 목표가 없을 때 0이며 적용 순번은 접수 순번을 넘을 수 없다. 상태는 `NONE`, `ACCEPTED`, `APPLIED`, `OUTPUT_OFF`, `STOPPED`다. 사유는 `NONE`, END의 네 사유, `TIME_LIMIT`, `TARGET_EXPIRED`, `UART_TIMEOUT`, `ESTOP`, `FAULT` 중 하나다. 실제 CPS·PWM·엔코더 값은 기존 상태 기록에 유지한다.
@@ -52,7 +52,7 @@ STM32가 목표 2까지 받았고 실제 제어에 사용한 마지막 목표는
 
 ## 전달 시간을 반영하는 방법
 
-**200 ms는 원본 한 건에 주어진 전체 시간이다.** [기존 300 ms UART 감시와 20 ms 처리 검사](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L147-L151)는 독립적으로 유지한다. 새 목표를 검사하기 전 현재 세션 기한을 먼저 확인한다. 만료 시 후속 목표를 거부하고, 입력이 없는 동안에도 만료를 감시한다.
+**200 ms는 원본 한 건에 주어진 전체 시간이다.** [기존 300 ms UART 감시와 20 ms 처리 검사](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L147-L151)는 독립적으로 유지한다. 새 목표를 검사하기 전 현재 세션 기한을 먼저 확인한다. 만료 시 후속 목표를 거부하고, 입력이 없는 동안에도 만료를 감시한다.
 
 ESP32가 직전 접수 회신을 받은 뒤 다음 목표를 보낼 때까지 기다리는 시간을 전부 UART 지연에 포함하면 약 80 ms의 갱신 간격까지 두 번 차감할 수 있다. 그래서 **직전 회신을 기준점으로 삼는 방법**을 제안한다.
 
@@ -66,7 +66,7 @@ ESP32가 직전 접수 회신을 받은 뒤 다음 목표를 보낼 때까지 �
 ## 현재 버퍼와 호환 범위
 
 - [STM32 USART1](../../../03_Firmware/stm32_uart_mvp/Core/Src/usart.c#L42-L48)과 [ESP32 UART](../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L993-L1003)는 115200 bps, 8N1이다. LF를 포함한 바이트 수에 10을 곱하고 115200으로 나눠 초를 계산했다. [128바이트 버퍼](../../../03_Firmware/shared/link44.h#L17-L51)에서 끝의 NUL 한 자리를 남긴다. 가장 긴 줄은 121바이트다. SET 한 줄과 가장 긴 회신 한 줄을 순서대로 보내는 데 드는 선로 시간은 약 17.8 ms다. 큐·다른 통신·실행 지연은 별도다.
-- [기존 CRC 계산](../../../03_Firmware/shared/track183.h#L22-L31)을 종류 첫 글자부터 마지막 데이터 글자까지 적용한다. CRC 앞의 쉼표와 CRC, LF는 계산에서 뺀다. ASCII만 쓰고 공백·CR·여분 필드·잘린 줄·잘못된 CRC는 거부한다. CRC는 전송 오류를 찾는 용도다.
+- [기존 CRC 계산](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/shared/track183.h#L22-L31)을 종류 첫 글자부터 마지막 데이터 글자까지 적용한다. CRC 앞의 쉼표와 CRC, LF는 계산에서 뺀다. ASCII만 쓰고 공백·CR·여분 필드·잘린 줄·잘못된 CRC는 거부한다. CRC는 전송 오류를 찾는 용도다.
 - [기존 전송 번호](../../../03_Firmware/shared/link44.h#L17-L51)는 예약된 범위에서 한 칸씩 증가하고 마지막 `base + 4095`는 DISARM용으로 남긴다. 목표 순번은 같은 세션에서 이전보다 크면 된다. 번호를 소진하면 새 세션이 필요하다. 중복이나 다른 세션의 요청·회신은 권한 또는 목표 기한을 갱신하지 않는다. 다음 SET은 직전 요청에 맞는 `A`를 확인한 뒤 가장 최신 목표로 만든다. 종료는 우선 처리한다.
 - **선택 이유**　기존 TX1의 38자 설정 안에 필드를 더 압축하면 이미 쓰는 브라우저와 파서가 함께 바뀐다. 별도 버전을 사용하면 새 PI 메시지를 로그에서 직접 읽을 수 있다. 대신 양쪽에 새 해석기가 필요하다. 2단계 당시 설치판은 DV1을 처리할 수 없었다. 현재 [STM32 분기](../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L2413-L2419)는 DV1을 별도로 처리한다. 준비 절차에서 양쪽 지원 여부·세션·기동 번호·offer·허용 설정을 대조하고, 형식이 다르면 구동을 열지 않는다.
 

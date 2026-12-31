@@ -21,7 +21,7 @@
 
 ## 왜 멈췄고 왜 정지 미확인인가
 
-1. **출력 종료**. 마지막 구동 표본에서 [순변위 상한](../../../../03_Firmware/shared/air48.h#L43-L55)까지 15카운트가 남았다. 이후 같은 기동에서 오른쪽 누계가 −2,116이었다. [STM32의 distance 차단](../../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L135-L138)이 가장 유력하다. 같은 회차의 STM32 USB 종료행과 J4 전류 기록이 없어 직접적인 차단 사유와 전류는 미확인이다.
+1. **출력 종료**. 마지막 구동 표본에서 [순변위 상한](../../../../03_Firmware/shared/air48.h#L43-L55)까지 15카운트가 남았다. 이후 같은 기동에서 오른쪽 누계가 −2,116이었다. [STM32의 distance 차단](https://github.com/pr0ved99/TIL/blob/4af29c013b4458a97778c7a538049bf23dbbaf6c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L135-L138)이 가장 유력하다. 같은 회차의 STM32 USB 종료행과 J4 전류 기록이 없어 직접적인 차단 사유와 전류는 미확인이다.
 2. **화면 판정**. 브라우저 기준 3,840 ms에 [새 S41 수신 처리](../../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2482-L2493)로 `LINK_STOP / new_offer`가 표시됐다. 이것만으로 통신 단절을 확정할 수 없다. 3,900 ms에는 PWM 0·오른쪽 −700 CPS, 3,959 ms부터 마지막 4,140 ms까지는 PWM 0·오른쪽 +10 CPS가 표시됐다. 이 구간에는 STM32 tick이 없어 같은 값의 반복을 독립 표본으로 세지 않았다.
 3. **정지 확인 조건**. [회신 기록](../../../../03_Firmware/esp32_wifi_link/main/bench/bench_web.inc#L51-L72)은 `stage=2, ack=22099, first=0, second=0`이다. DISARM 회신을 받았지만 [100 ms 간격으로 PWM과 속도가 0이고 누계가 같은 두 표본](../../../../03_Firmware/esp32_wifi_link/main/bench/link44.inc#L442-L467)을 기한 안에 확인하지 못했다. 두 시각은 쌍이 완성될 때만 저장된다. 정확한 물리적 정지 시간은 구할 수 없다.
 

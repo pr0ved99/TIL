@@ -37,9 +37,9 @@ ESP32는 SET 16건을 썼다. 웹 수신부터 UART 쓰기 기록까지 1~4 ms, 
 
 ## PC에서 재현한 지연 경로
 
-1. [PI 계산](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L85)이 새 PWM을 예약한다. [실제 출력 함수](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L400)는 수신이 아직 진행 중이거나 회신이 송신을 기다리면 적용을 미룬다. 송신이 시작되면 회신 대기 표시가 해제된다.
+1. [PI 계산](https://github.com/pr0ved99/TIL/blob/cf2df20fb2f461f0909a94407f0238c49d0a88ed/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L85)이 새 PWM을 예약한다. [실제 출력 함수](https://github.com/pr0ved99/TIL/blob/cf2df20fb2f461f0909a94407f0238c49d0a88ed/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L400)는 수신이 아직 진행 중이거나 회신이 송신을 기다리면 적용을 미룬다. 송신이 시작되면 회신 대기 표시가 해제된다.
 2. [UART 송신기](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L555)는 이미 시작한 상태 행 TEL을 마친 뒤 회신을 꺼낸다. 48,934 ms의 TEL을 브라우저 표본과 형식으로 복원하면 289바이트다. 115200 8N1에서 한 줄을 내보내는 데 약 25.09 ms가 걸린다.
-3. SET 16이 이 경계에 걸리도록 모의했다. 적용이 20 ms 밀리면 [정지 처리](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L41)가 미송신 접수 회신을 지운다. 모의 STM32가 16번 종료 이벤트를 보내도 [ESP32의 공통 대조 코드](../../../../../03_Firmware/shared/drive_feedback_match.h#L47)는 마지막으로 확인한 15번과 일치하지 않아 무시한다.
+3. SET 16이 이 경계에 걸리도록 모의했다. 적용이 20 ms 밀리면 [정지 처리](https://github.com/pr0ved99/TIL/blob/cf2df20fb2f461f0909a94407f0238c49d0a88ed/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L41)가 미송신 접수 회신을 지운다. 모의 STM32가 16번 종료 이벤트를 보내도 [ESP32의 공통 대조 코드](../../../../../03_Firmware/shared/drive_feedback_match.h#L47)는 마지막으로 확인한 15번과 일치하지 않아 무시한다.
 
 | TEL 송신 중인 시간 | SET 16 수신과 계산 시점 | PC 결과 |
 | ---: | --- | --- |

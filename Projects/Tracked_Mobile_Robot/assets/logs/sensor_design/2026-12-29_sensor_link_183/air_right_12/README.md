@@ -20,7 +20,7 @@ STM32 USB 종료행의 시험 번호와 JSON의 `start67.base`가 3621832458로 
 
 ## 화면의 new_offer
 
-- [STM32 시간 검사](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L66-L74)가 `time`을 반환했다. [출력 차단과 세션 정리](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L35-L61) 후 [S41 제안 전송](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L384-L398)이 다시 가능하다.
+- [STM32 시간 검사](https://github.com/pr0ved99/TIL/blob/502e5ca2a629759f9d1ff5ffdd45472f0cd56180/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L66-L74)가 `time`을 반환했다. [출력 차단과 세션 정리](https://github.com/pr0ved99/TIL/blob/502e5ca2a629759f9d1ff5ffdd45472f0cd56180/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L35-L61) 후 [S41 제안 전송](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L384-L398)이 다시 가능하다.
 - [ESP32의 pair41_accept](../../../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2493-L2504)는 진행 중 새 제안을 받으면 `new_offer`로 중단 처리한다. JSON에서 요청 1~22는 수락됐고 마지막 유지 요청 23과 종료 요청 24는 거절됐다. 화면은 `LINK_ABORTED`와 ‘종료 · new_offer · 정지 확인’을 기록했다.
 - 이 화면만으로는 시간 만료와 다른 중단을 구분할 수 없다. 이번에는 USB에서 원인을 확인했다. `new_offer`를 일괄 성공으로 해석하지 않는다. 구동 중 S41 갱신이 멈춰 대조 칸이 STALE로 보인 구간에도 STM32 상태는 계속 수신됐다.
 

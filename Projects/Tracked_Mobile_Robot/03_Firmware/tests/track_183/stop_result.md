@@ -11,7 +11,7 @@
 | IMG_0457 | `new_offer` | `apply_late` | STM32 출력 갱신 지연 · 370 ms · 정지 확인 |
 | IMG_0458 | `new_offer` | `time` | STM32 설정 시간 도달 · 2000 ms · 정지 확인 |
 
-370 ms는 첫 PWM 출력부터 차단까지 걸린 시간이다. [STM32의 `trk_update()`](../../stm32_uart_mvp/Core/Src/track183.inc#L85-L92)는 보정값이 적용 대기 상태로 20 ms 이상 남으면 `apply_late`를 반환한다. 이번 변경은 **표시와 저장**에 한정한다. 20 ms 기한, PI 계산, PWM 차단 및 정지 판정은 그대로 둔다. 첫 시험에서 갱신이 지연된 근본 원인은 아직 확인되지 않았다.
+370 ms는 첫 PWM 출력부터 차단까지 걸린 시간이다. [STM32의 `trk_update()`](https://github.com/pr0ved99/TIL/blob/9125390e6a3560925a83f55437547ee722a105b4/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L85-L92)는 보정값이 적용 대기 상태로 20 ms 이상 남으면 `apply_late`를 반환한다. 이번 변경은 **표시와 저장**에 한정한다. 20 ms 기한, PI 계산, PWM 차단 및 정지 판정은 그대로 둔다. 첫 시험에서 갱신이 지연된 근본 원인은 아직 확인되지 않았다.
 
 ESP32가 기존 무선 기록에서 이번 시험의 종료 행을 찾아 화면으로 보낸다. 브라우저는 기동 번호와 시험 번호를 대조하고 원문을 검사한다. 정지 여부는 기존 DISARM 회신과 두 표본으로 별도 판정한다. 정지 확인만으로 모터 전원 차단 여부까지 알 수는 없다.
 
@@ -74,7 +74,7 @@ ESP32가 기존 무선 기록에서 이번 시험의 종료 행을 찾아 화면
 
 ## 2. `ws.onmessage`에서 정지 판정과 종료 사유 분리
 
-[ui/track183.inc · 기존 389~400행](../../esp32_wifi_link/main/ui/track183.inc#L389-L400)
+[ui/track183.inc · 기존 389~400행](https://github.com/pr0ved99/TIL/blob/9125390e6a3560925a83f55437547ee722a105b4/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L389-L400)
 
 <details>
 <summary>기존 코드</summary>
@@ -99,7 +99,7 @@ ESP32가 기존 무선 기록에서 이번 시험의 종료 행을 찾아 화면
 - **역할** 웹소켓으로 받은 기동·진행·종료 상태와 명령 회신을 검사해 화면을 갱신한다.
 - **연결** ESP32가 보낸 마지막 `pv_state`인 `x`를 정지 판정 결과와 함께 4번의 `finish()`에 전달한다.
 - **변경** 기존에는 `x.reason`을 종료 문구에 바로 넣어 서로 다른 두 시험이 똑같이 보였다. 이제 정지 확인·미확인 모두 원본 상태를 넘긴다. `LINK_STOP` 대기, 첫 표본 1,000 ms 미만, 두 번째 표본과의 간격 100 ms, 현재 PWM·속도 0 조건은 유지한다.
-- **교체 범위** [기존 389~400행](../../esp32_wifi_link/main/ui/track183.inc#L389-L400) 전체를 교체한다. `LINK_UNCONFIRMED` 검사부터 `LINK_OK`·`LINK_ABORTED` 처리의 닫는 `}`까지다. 위의 소유권 검사와 아래 `if(x.phase!=='LINK'||!x.fresh)`는 유지한다.
+- **교체 범위** [기존 389~400행](https://github.com/pr0ved99/TIL/blob/9125390e6a3560925a83f55437547ee722a105b4/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L389-L400) 전체를 교체한다. `LINK_UNCONFIRMED` 검사부터 `LINK_OK`·`LINK_ABORTED` 처리의 닫는 `}`까지다. 위의 소유권 검사와 아래 `if(x.phase!=='LINK'||!x.fresh)`는 유지한다.
 
 ```c
     "  if(x.phase==='LINK_UNCONFIRMED')return finish('정지 미확인',false,x);\n"
@@ -117,7 +117,7 @@ ESP32가 기존 무선 기록에서 이번 시험의 종료 행을 찾아 화면
 
 ## 3. `ws.onmessage`에서 늦게 도착한 종료 행 보충
 
-[ui/track183.inc · 기존 368행](../../esp32_wifi_link/main/ui/track183.inc#L368)
+[ui/track183.inc · 기존 368행](https://github.com/pr0ved99/TIL/blob/9125390e6a3560925a83f55437547ee722a105b4/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L368)
 
 <details>
 <summary>기존 코드</summary>
@@ -131,7 +131,7 @@ ESP32가 기존 무선 기록에서 이번 시험의 종료 행을 찾아 화면
 - **역할** 같은 수신 함수가 종료 뒤 도착한 상태도 구분한다.
 - **연결** `finish()`가 먼저 끝났을 때 마지막 `view`와 이후 수신한 `x`를 대조한다. 같은 시험의 누락된 사유만 `showEnd()`로 넘긴다.
 - **변경** 기존에는 `done`이면 이후 상태를 모두 버렸다. 이제 ESP32 기동·세션·소유자·축·종료 상태와 STM32 기동·시험·정지 번호가 모두 같을 때 첫 유효 행만 한 번 보충한다. `stopConfirmed`와 다음 시험 버튼은 그대로 둔다. 새 명령을 보내지 않는다.
-- **교체 범위** [기존 368행](../../esp32_wifi_link/main/ui/track183.inc#L368) 한 줄 전체를 교체한다. 위쪽 `STM_UART`·`ESP_ONLY` 처리와 아래쪽 `tick();`는 유지한다.
+- **교체 범위** [기존 368행](https://github.com/pr0ved99/TIL/blob/9125390e6a3560925a83f55437547ee722a105b4/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L368) 한 줄 전체를 교체한다. 위쪽 `STM_UART`·`ESP_ONLY` 처리와 아래쪽 `tick();`는 유지한다.
 
 ```c
     "  if(done){\n"
@@ -153,7 +153,7 @@ ESP32가 기존 무선 기록에서 이번 시험의 종료 행을 찾아 화면
 
 ## 4. `readEnd()`·`showEnd()` 추가와 `finish()` 교체
 
-[ui/track183.inc · 기존 281~290행](../../esp32_wifi_link/main/ui/track183.inc#L281-L290)
+[ui/track183.inc · 기존 281~290행](https://github.com/pr0ved99/TIL/blob/9125390e6a3560925a83f55437547ee722a105b4/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L281-L290)
 
 <details>
 <summary>기존 코드</summary>
@@ -176,7 +176,7 @@ ESP32가 기존 무선 기록에서 이번 시험의 종료 행을 찾아 화면
 - **역할** `readEnd()`가 종료 행을 검사하고 `showEnd()`가 결과를 표시한다. `finish()`는 종료 상태와 저장·다음 시험 버튼을 확정한다.
 - **연결** 2번과 3번에서 호출한다. `record`는 기존 JSON 저장 버튼이 그대로 내보낸다. 연결 종료나 화면 대기 시간 초과로 `finish()`가 호출되면 마지막 상태를 재사용하지 않는다.
 - **변경** 기존에는 종료 문구와 확인 여부만 저장했다. 이제 [PC 판독기](../../../04_PC_Serial_Control/tools/monitor_c46.py#L55-L73)와 같은 형식·범위를 검사하고 CRC와 시험 번호를 대조한다. `phase=5`의 출력 시간은 32비트 시각이 한 바퀴 넘어가도 `(off-on)>>>0`으로 구한다. 출력 전 종료는 따로 표시한다. 읽을 수 없는 행은 `종료 사유 미확인`으로 남기며 정지 증거에 영향을 주지 않는다.
-- **교체 범위** [기존 281~290행](../../esp32_wifi_link/main/ui/track183.inc#L281-L290) 전체를 교체한다. `function finish(text,confirmed=false){`부터 해당 함수의 닫는 `}`까지를 세 함수로 교체한다. 위 `telemetry()`와 아래 `function lost(){`는 유지한다.
+- **교체 범위** [기존 281~290행](https://github.com/pr0ved99/TIL/blob/9125390e6a3560925a83f55437547ee722a105b4/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L281-L290) 전체를 교체한다. `function finish(text,confirmed=false){`부터 해당 함수의 닫는 `}`까지를 세 함수로 교체한다. 위 `telemetry()`와 아래 `function lost(){`는 유지한다.
 
 ```c
     "function readEnd(x){\n"

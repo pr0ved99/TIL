@@ -26,7 +26,7 @@
 
 1. [ESP32의 pair41_accept](../../../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2471-L2505)는 시험 중 `S41`로 시작하는 행을 받으면 형식·번호 검사 결과를 적용하기 전에 [첫 취소 사유](../../../../../03_Firmware/esp32_wifi_link/main/bench/bench_trial.inc#L48-L62)를 `new_offer`로 남긴다. 새 사용자 명령이나 보드 재기동을 의미하지 않는다. 그 행이 정상 프레임이었는지도 JSON에서는 확인할 수 없다.
 2. [ESP32가 유효한 회신을 받을 때마다](../../../../../03_Firmware/esp32_wifi_link/main/bench/link44.inc#L123-L166) [SEL → ARM → ZERO → START](../../../../../03_Firmware/shared/link44.h#L24-L40) 순서로 진행한다. 회신 0이면 ARM도 전송할 수 없다. [STM32](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L384-L414)는 시험이 활성화되면 주기 대조 메시지 발행을 멈춘다.
-3. 우선 조사 대상은 **선택 요청의 남은 시간**이다. [STM32](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L296-L310)는 S41 생성부터, [ESP32](../../../../../03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L80-L92)는 수신 처리부터 [150ms 미만](../../../../../03_Firmware/shared/sensor_pair.h#L9)을 허용한다. [웹 번호 발급](../../../../../03_Firmware/esp32_wifi_link/main/bench/bench_web.inc#L160-L174)을 마지막 50ms 동안 멈춰도 이미 발급한 번호가 돌아올 수 있다. [115200 8N1](../../../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L983-L986)에서 S41 47바이트와 SEL 86바이트의 순수 전송 시간 합은 약 11.55ms다. 수신 처리와 대기 시간은 별도다. ESP32에 남은 시간이 STM32에서 이미 소진될 수 있다. 브라우저의 126ms와 이 기한은 기준점이 다르다.
+3. 우선 조사 대상은 **선택 요청의 남은 시간**이다. [STM32](https://github.com/pr0ved99/TIL/blob/6f07207ab0feae5986744b47b01e5e6f2a1c678a/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L296-L310)는 S41 생성부터, [ESP32](../../../../../03_Firmware/esp32_wifi_link/main/bench/bench_owner.inc#L80-L92)는 수신 처리부터 [150ms 미만](../../../../../03_Firmware/shared/sensor_pair.h#L9)을 허용한다. [웹 번호 발급](../../../../../03_Firmware/esp32_wifi_link/main/bench/bench_web.inc#L160-L174)을 마지막 50ms 동안 멈춰도 이미 발급한 번호가 돌아올 수 있다. [115200 8N1](../../../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L983-L986)에서 S41 47바이트와 SEL 86바이트의 순수 전송 시간 합은 약 11.55ms다. 수신 처리와 대기 시간은 별도다. ESP32에 남은 시간이 STM32에서 이미 소진될 수 있다. 브라우저의 126ms와 이 기한은 기준점이 다르다.
 
 ## PC에서 원인별로 분리한 결과
 
@@ -42,7 +42,7 @@
 
 비교한 필드는 단계, 회신 수, 사유, 정지 확인 단계, 좌우 PWM과 속도다. 정지 표본 간격은 실측에 맞춰 구성했다. PC 모형은 실물의 지연 분포나 각 원인의 발생 확률을 측정하지 않는다.
 
-**다음 진단**은 ESP32에서 선택 발송 시 대조 메시지 수신 후 경과 시간, 첫 S41 유효성·번호와 처리 결과를 저장하고 STM32에서 선택 수신 시점의 대조 경과 시간과 최초 거부 조건을 남기는 것이다. [현재 air48_trip](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L32-L47)은 선택 전에는 바로 반환해 초기 거부 사유를 남기지 않는다. 대조 번호 초기화는 여러 거부 경로에서 일어나므로 양쪽 자료를 같은 요청 번호로 맞춰야 한다. 펌웨어, 기한, 구동 조건을 변경하지 않았다.
+**다음 진단**은 ESP32에서 선택 발송 시 대조 메시지 수신 후 경과 시간, 첫 S41 유효성·번호와 처리 결과를 저장하고 STM32에서 선택 수신 시점의 대조 경과 시간과 최초 거부 조건을 남기는 것이다. [현재 air48_trip](https://github.com/pr0ved99/TIL/blob/6f07207ab0feae5986744b47b01e5e6f2a1c678a/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L32-L47)은 선택 전에는 바로 반환해 초기 거부 사유를 남기지 않는다. 대조 번호 초기화는 여러 거부 경로에서 일어나므로 양쪽 자료를 같은 요청 번호로 맞춰야 한다. 펌웨어, 기한, 구동 조건을 변경하지 않았다.
 
 이 폴더에서 C-64 소스 기준으로 아래 검사를 실행한다. 원본 3건의 해시와 주요 상태를 대조하고 PC 시험 12건을 확인한다.
 

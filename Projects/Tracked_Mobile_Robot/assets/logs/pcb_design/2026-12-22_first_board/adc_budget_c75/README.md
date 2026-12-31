@@ -51,7 +51,7 @@ PC 수신 묶음과 STM32 송신 시점은 다르다. 위 표는 과거 수신�
 | 40 / 20,000 / 300 | 0.667 ms | 0.238 ms | 0.464 ms | 1.369% |
 | 80 / 40,000 / 600 | 1.333 ms | 0.476 ms | 0.929 ms | 2.738% |
 
-기존 `SENSOR_LINK` 17,035건에서 보고된 최대 메인 루프 간격은 5 ms, 엔코더 갱신 간격은 8 ms였다. `LINK_ERR` 1,702건에서 관측한 센서 큐 깊이는 최대 1/4, `lost`는 모두 0이었다. 1초 간격의 큐 보고로 중간의 최대 깊이를 알 수는 없다. [엔코더 설정](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L80-L83)은 5 ms, [구동 중 검사](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L108-L156)는 20 ms 초과를 감시한다. 과거 전체 최대치와 차단 기준의 차이를 가용 시간으로 잡지 않는다.
+기존 `SENSOR_LINK` 17,035건에서 보고된 최대 메인 루프 간격은 5 ms, 엔코더 갱신 간격은 8 ms였다. `LINK_ERR` 1,702건에서 관측한 센서 큐 깊이는 최대 1/4, `lost`는 모두 0이었다. 1초 간격의 큐 보고로 중간의 최대 깊이를 알 수는 없다. [엔코더 설정](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/main.c#L80-L83)은 5 ms, [구동 중 검사](https://github.com/pr0ved99/TIL/blob/002a70a5b7e8b909fae52a2902361bec1630d7eb/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L108-L156)는 20 ms 초과를 감시한다. 과거 전체 최대치와 차단 기준의 차이를 가용 시간으로 잡지 않는다.
 
 ## 4. 제안 형식과 누락 구분
 

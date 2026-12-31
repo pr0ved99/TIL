@@ -7,8 +7,8 @@
 ## 조건과 실제 설정
 
 - 동일한 통합 기록기 한 개와 브라우저 입력 경로를 사용했다. ROS 2 주행 연결은 없었다. 웹 파일은 `TMR_TRK183_1798641842185.json`, PC 시험은 `trial-1057720314-3566155662-1314992072.json`이다. 양쪽 기동 번호와 제어 세션 1이 일치한다.
-- 지면 PI, 좌 +500·우 −500 CPS, 양쪽 기동 15% 250 ms, 상한 18%, 직접 FF 15%, Kp 0.1, Ki 0.2, 자동 적분 한계다. 계획은 2초였고 브라우저와 실제 BEGIN은 **5초**였다. [전체 시간 제한](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L17-L24)은 첫 출력부터 세므로 이번 중단과 무관하다.
-- 브라우저의 최소 송신 간격은 50 ms다. [직전 응답과 새 표를 기다리는 조건](../../../../../03_Firmware/esp32_wifi_link/main/ui/track183.inc#L459-L462)이 있고 50 ms 주기 송신을 보장하지 않는다.
+- 지면 PI, 좌 +500·우 −500 CPS, 양쪽 기동 15% 250 ms, 상한 18%, 직접 FF 15%, Kp 0.1, Ki 0.2, 자동 적분 한계다. 계획은 2초였고 브라우저와 실제 BEGIN은 **5초**였다. [전체 시간 제한](https://github.com/pr0ved99/TIL/blob/99812b2a84b1768c2b35419625c596b7489babf2/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L17-L24)은 첫 출력부터 세므로 이번 중단과 무관하다.
+- 브라우저의 최소 송신 간격은 50 ms다. [직전 응답과 새 표를 기다리는 조건](https://github.com/pr0ved99/TIL/blob/99812b2a84b1768c2b35419625c596b7489babf2/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L459-L462)이 있고 50 ms 주기 송신을 보장하지 않는다.
 
 ## 목표가 어디까지 갔나
 
@@ -30,7 +30,7 @@
 
 1. [명령 경과 시간](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L303-L309)과 TEL의 마지막 명령 번호로 STM32 접수 시각을 복원했다. 세 번째는 51935 − 56 = 51879 ms, 네 번째는 52035 − 79 = 51956 ms다.
 2. 네 번째의 출발값은 200 ms다. [ESP32](../../../../../03_Firmware/esp32_wifi_link/main/bench/drive_exchange.inc#L98-L109)는 요청표 발행 이후 경과와 시계 여유를 차감해 126 ms를 전송했다. 이는 무선 전송만 74 ms 걸렸다는 뜻이 아니다.
-3. [STM32 접수](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L194-L210)와 [기한 계산](../../../../../03_Firmware/shared/drive_set_timing.h#L30-L44)은 직전 ACK를 기준으로 전달 시간의 상한을 차감한다. 세 번째 접수와 같은 밀리초에 ACK를 만들었다고 놓으면 (51956 − 51879) + 2 − 36 = 43 ms다. 36은 네 번째 SET의 `hold_ms`다. 126 − 43 = **83 ms**가 남아 51956 + 83 = **52039 ms**가 된다. USB와 무선의 실제 종료 시각과 일치한다.
+3. [STM32 접수](https://github.com/pr0ved99/TIL/blob/99812b2a84b1768c2b35419625c596b7489babf2/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L194-L210)와 [기한 계산](../../../../../03_Firmware/shared/drive_set_timing.h#L30-L44)은 직전 ACK를 기준으로 전달 시간의 상한을 차감한다. 세 번째 접수와 같은 밀리초에 ACK를 만들었다고 놓으면 (51956 − 51879) + 2 − 36 = 43 ms다. 36은 네 번째 SET의 `hold_ms`다. 126 − 43 = **83 ms**가 남아 51956 + 83 = **52039 ms**가 된다. USB와 무선의 실제 종료 시각과 일치한다.
 4. 저장된 다섯 번째 SET을 같은 C 함수에 넣은 PC 경계 검사에서 STM32 시각 52038 ms는 접수, 52039·52040 ms는 만료였다. 이 세 시각은 가정한 입력이다. 이미 끝난 제어 세션을 새 명령으로 되살리지 않는 규칙을 확인했다.
 
 ## 정지와 기록 한계

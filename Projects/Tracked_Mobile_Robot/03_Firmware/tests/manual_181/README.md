@@ -187,7 +187,7 @@ enum { LINK44_SIZE = 96, LINK44_LEASE = 300, LINK44_SPAN = 4096,
 
 ### 3.1　g179_observe
 
-[ground179.inc 기존 134~235행 · 반영 후 104~202행](../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L104-L202)
+[ground179.inc 기존 134~235행 · 반영 후 104~202행](https://github.com/pr0ved99/TIL/blob/8c327f80bbbf238368ee1f547a891bf5ce0371e3/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L104-L202)
 
 <details>
 <summary>기존 코드</summary>
@@ -308,7 +308,7 @@ static const char *g179_observe(encoder_sample_t e, uint32_t now, bool pending_i
 
 **변경**　GD4에서는 표시용 진행량과 차이로 정지를 결정하지 않는다. GD1의 기동 판정·PI와 GD2의 측정은 원래 분기에 둔다. 표본 불일치와 과속·거리 검사는 별도로 남긴다.
 
-**교체 범위**　[ground179.inc 기존 134~235행](../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L104-L202) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
+**교체 범위**　[ground179.inc 기존 134~235행](https://github.com/pr0ved99/TIL/blob/8c327f80bbbf238368ee1f547a891bf5ce0371e3/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L104-L202) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
 
 ```c
 /* In GD4, slow, zero, reverse and unequal counts are observations.
@@ -416,7 +416,7 @@ static const char *g179_observe(encoder_sample_t e, uint32_t now, bool pending_i
 
 ### 3.2　g181_observe 교체 · g181_keep와 g181_log
 
-[ground179.inc 기존 1~94행 · 반영 후 1~64행](../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L1-L64)
+[ground179.inc 기존 1~94행 · 반영 후 1~64행](https://github.com/pr0ved99/TIL/blob/8c327f80bbbf238368ee1f547a891bf5ce0371e3/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L1-L64)
 
 <details>
 <summary>기존 코드</summary>
@@ -529,7 +529,7 @@ static int g181_log(char *dst, unsigned size)
 
 **변경**　고정 시간창과 slow·stalled 분기를 없앤다. 이전과 같은 요청은 유지하고 한 단계 변화만 예약한다. 실제 PWM은 요청을 읽는 중에 쓰지 않는다.
 
-**교체 범위**　[ground179.inc 기존 1~94행](../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L1-L64) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
+**교체 범위**　[ground179.inc 기존 1~94행](https://github.com/pr0ved99/TIL/blob/8c327f80bbbf238368ee1f547a891bf5ce0371e3/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L1-L64) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
 
 ```c
 /* GD1 PI, GD2 ramp, GD4 manual duty. Only the voltage-guarded dispatcher. */
@@ -606,7 +606,7 @@ static int g181_log(char *dst, unsigned size)
 
 ### 4.1　link44_request
 
-[air48.inc 기존 451~576행 · 반영 후 458~592행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L458-L592)
+[air48.inc 기존 451~576행 · 반영 후 458~592행](https://github.com/pr0ved99/TIL/blob/8c327f80bbbf238368ee1f547a891bf5ce0371e3/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L458-L592)
 
 <details>
 <summary>기존 코드</summary>
@@ -751,7 +751,7 @@ reject:
 
 **변경**　수동 시험의 매 갱신에 듀티를 싣는다. 고정 시간 종료 후 쓰던 REST·DONE은 이 모드에서 사용하지 않는다. 표준 취소와 DISARM 처리는 유지한다.
 
-**교체 범위**　[air48.inc 기존 451~576행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L458-L592) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
+**교체 범위**　[air48.inc 기존 451~576행](https://github.com/pr0ved99/TIL/blob/8c327f80bbbf238368ee1f547a891bf5ce0371e3/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L458-L592) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
 
 ```c
 static void link44_request(const char *line, size_t len, uint32_t now)
@@ -895,7 +895,7 @@ reject:
 
 ### 4.2　air48_start
 
-[air48.inc 기존 325~432행 · 반영 후 327~439행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L327-L439)
+[air48.inc 기존 325~432행 · 반영 후 327~439행](https://github.com/pr0ved99/TIL/blob/8c327f80bbbf238368ee1f547a891bf5ce0371e3/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L327-L439)
 
 <details>
 <summary>기존 코드</summary>
@@ -1022,7 +1022,7 @@ static void air48_start(void)
 
 **변경**　첫 출력을 +120·−120‰로 통일한다. 유효한 요청이 있을 때만 양쪽 크기를 함께 10‰ 바꾼다. 미완성 수신 중에는 올리지 않는다.
 
-**교체 범위**　[air48.inc 기존 325~432행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L327-L439) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
+**교체 범위**　[air48.inc 기존 325~432행](https://github.com/pr0ved99/TIL/blob/8c327f80bbbf238368ee1f547a891bf5ce0371e3/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L327-L439) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
 
 ```c
 static void air48_start(void)
@@ -1144,7 +1144,7 @@ static void air48_start(void)
 
 ### 4.3　link44_poll
 
-[air48.inc 기존 279~292행 · 반영 후 279~294행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L279-L294)
+[air48.inc 기존 279~292행 · 반영 후 279~294행](https://github.com/pr0ved99/TIL/blob/8c327f80bbbf238368ee1f547a891bf5ce0371e3/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L279-L294)
 
 <details>
 <summary>기존 코드</summary>
@@ -1177,7 +1177,7 @@ static void link44_poll(uint32_t now)
 
 **변경**　기존 5초 자동 종료를 수동 시험에 적용하지 않는다. 명령 만료와 센서 검사는 매회 실행한다.
 
-**교체 범위**　[air48.inc 기존 279~292행](../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L279-L294) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
+**교체 범위**　[air48.inc 기존 279~292행](https://github.com/pr0ved99/TIL/blob/8c327f80bbbf238368ee1f547a891bf5ce0371e3/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L279-L294) 양 끝을 포함해 교체한다. 이 범위 밖은 유지한다.
 
 ```c
 static void link44_poll(uint32_t now)

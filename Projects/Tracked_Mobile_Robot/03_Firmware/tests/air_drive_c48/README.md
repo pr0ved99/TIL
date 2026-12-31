@@ -310,7 +310,7 @@ void air48_trip(const char *reason);
 #endif
 ```
 
-## 5. [air48.inc 1~1행](../../stm32_uart_mvp/Core/Src/air48.inc#L1-L273) · link44_request() · air48_guard() · air48_start() · link44_poll() · air48_trip()
+## 5. [air48.inc 1~1행](https://github.com/pr0ved99/TIL/blob/e60d9b2fc2d876564e7f4670430fc1d45fa31e2a/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L1-L273) · link44_request() · air48_guard() · air48_start() · link44_poll() · air48_trip()
 
 **역할**　공중 시험 한 건의 선택, 준비, 출력, 감속, 정지와 실패를 관리한다. 각 함수의 판단은 앞의 표에 정리했다.
 

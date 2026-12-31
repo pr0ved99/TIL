@@ -18,7 +18,7 @@
 
 ## 기존 코드와 변경 이유
 
-현재 [브라우저 시작](../../esp32_wifi_link/main/ui/track183.inc#L346-L354)과 [유지 요청](../../esp32_wifi_link/main/ui/track183.inc#L447-L451)은 모두 `encode(plan)`으로 전체 시험 설정을 보낸다. [기존 `track183_plan_t` 14~20행](../../shared/track183.h#L14-L20)은 아래처럼 설정과 목표를 한곳에 담는다. 읽기용으로 남겨 둔다.
+현재 [브라우저 시작](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L346-L354)과 [유지 요청](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L447-L451)은 모두 `encode(plan)`으로 전체 시험 설정을 보낸다. [기존 `track183_plan_t` 14~20행](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/shared/track183.h#L14-L20)은 아래처럼 설정과 목표를 한곳에 담는다. 읽기용으로 남겨 둔다.
 
 ```c
 typedef struct {
@@ -30,13 +30,13 @@ typedef struct {
 } track183_plan_t;
 ```
 
-[`trk_change_ok()`](../../shared/track183.h#L150-L161)는 앞 28바이트가 같은지 검사한다. 여기에는 모드와 방향도 포함된다. 새 설계에서는 모드와 PI 설정을 시작할 때 저장하고, 방향은 각 목표의 부호로 표현한다. 전진에서 회전으로 경로가 바뀌어도 PI 모드는 유지된다. 부호가 바뀌는 축의 출력 0과 정지 확인은 STM32가 별도로 처리할 부분이다.
+[`trk_change_ok()`](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/shared/track183.h#L150-L161)는 앞 28바이트가 같은지 검사한다. 여기에는 모드와 방향도 포함된다. 새 설계에서는 모드와 PI 설정을 시작할 때 저장하고, 방향은 각 목표의 부호로 표현한다. 전진에서 회전으로 경로가 바뀌어도 PI 모드는 유지된다. 부호가 바뀌는 축의 출력 0과 정지 확인은 STM32가 별도로 처리할 부분이다.
 
 ## 새 헤더 전체
 
 - **역할** `drive_mode_t`는 제어 방식을 나타낸다. `drive_pi_axis_t`는 한쪽 궤도의 설정이고, `drive_start_config_t`는 좌우 설정과 양쪽이 공유하는 값을 묶는다.
 - **연결** 이후 `BEGIN` 수신부가 검증한 설정을 세션에 저장한다. `SET` 수신부는 세션과 순번·유효시간을 확인하고 [`drive_speed_target_t`](../../shared/drive_speed_target.h#L6-L10)를 갱신한다. STM32 제어 루프는 두 값을 함께 읽는다. 이번 입력은 자료형 선언까지다.
-- **변경** [기존 14~20행](../../shared/track183.h#L14-L20)에서 시작 설정만 나눴다. 방향·목표·통신용 원문과 실행 중 누적되는 적분값은 제외했다. [기존 모드 문자](../../esp32_wifi_link/main/ui/track183.inc#L66-L68)를 유지한다. 첫 공통 경로에서 허용할 모드는 PI 하나다. 수동 PWM과 P는 기존 TRK183에서 계속 사용한다.
+- **변경** [기존 14~20행](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/shared/track183.h#L14-L20)에서 시작 설정만 나눴다. 방향·목표·통신용 원문과 실행 중 누적되는 적분값은 제외했다. [기존 모드 문자](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L66-L68)를 유지한다. 첫 공통 경로에서 허용할 모드는 PI 하나다. 수동 PWM과 P는 기존 TRK183에서 계속 사용한다.
 - **교체 범위** [`drive_speed_target.h` 옆](../../shared)에 새 파일 `drive_start_config.h`를 만든다. 1~33행에 아래 블록 전체를 입력한다. 기존 파일에서 교체하거나 지울 행은 없다.
 
 ```c
@@ -79,7 +79,7 @@ typedef struct {
 
 | 필드 | 의미 | 카펫 예시의 저장값 |
 |---|---|---|
-| `mode` | [제어 선택](../../esp32_wifi_link/main/ui/track183.inc#L67)의 문자에 이름을 붙인 값 | `DRIVE_MODE_PI` → `'I'` |
+| `mode` | [제어 선택](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L67)의 문자에 이름을 붙인 값 | `DRIVE_MODE_PI` → `'I'` |
 | `left`, `right` | 서로 독립적인 좌우 설정 | 이번 예시에서는 양쪽 값이 같음 |
 | `launch_pm`, `cap_pm` | 기동 듀티와 유지 상한. 1‰는 0.1% | 150, 180 |
 | `kp_milli`, `ki_milli` | 화면의 이득에 1,000을 곱한 정수 | 100, 200 |
@@ -87,7 +87,7 @@ typedef struct {
 | `boost_ms`, `time_limit_s` | 기동 시간은 ms, 시험 시간 제한은 초 | 250, 2 |
 | `auto_i_limits`, `i_minus_pm`, `i_plus_pm` | 기존 적분 한계 사용 여부와 음·양 방향의 보정 폭. 두 폭은 모두 양의 크기 또는 0으로 저장 | `true`, 0, 0 |
 
-자동을 선택하면 해당 수동 설정 필드는 0으로 두고 계산에서 제외한다. `ff_auto = false`이고 `ff_pm = 0`이면 직접 지정한 0%다. [기존 STM32 계산](../../stm32_uart_mvp/Core/Src/track183.inc#L57-L82)처럼 자동 FF를 선택하면 목표에 따라 기본 출력이 달라진다. 고정되는 것은 FF를 선택한 방식이다. 적분값과 최종 PWM도 주행 중 계속 변한다.
+자동을 선택하면 해당 수동 설정 필드는 0으로 두고 계산에서 제외한다. `ff_auto = false`이고 `ff_pm = 0`이면 직접 지정한 0%다. [기존 STM32 계산](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L57-L82)처럼 자동 FF를 선택하면 목표에 따라 기본 출력이 달라진다. 고정되는 것은 FF를 선택한 방식이다. 적분값과 최종 PWM도 주행 중 계속 변한다.
 
 ## 저장 후 확인
 

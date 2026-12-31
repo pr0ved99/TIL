@@ -14,7 +14,7 @@
 | DV1 첫 판 | [249fbff8](../browser_pi_01/README.md) | 965003288 | 18% · 2초 | 3개 접수, 적용 전 만료 |
 | DV1 수정판 | [d28d10d5](../browser_pi_02/README.md) | 1057720314 | 18% · 5초 | 4개 접수, 적용 전 만료 |
 
-다섯 건은 지면 PI 우회전, 양쪽 목표 크기 500 CPS, 기동 15% 250 ms, 고정 FF 15%, Kp 0.1, Ki 0.2와 자동 적분 한계가 같다. 상한과 시간은 저장본을 따랐다. 수정판의 5초 제한은 [첫 출력부터 계산](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L17-L24)하므로 시작 전 만료를 설명하지 않는다. 주행 중 성능 비교에는 쓰지 않았다.
+다섯 건은 지면 PI 우회전, 양쪽 목표 크기 500 CPS, 기동 15% 250 ms, 고정 FF 15%, Kp 0.1, Ki 0.2와 자동 적분 한계가 같다. 상한과 시간은 저장본을 따랐다. 수정판의 5초 제한은 [첫 출력부터 계산](https://github.com/pr0ved99/TIL/blob/5b5a9693662d4ba577eb841289415411e8b9c79b/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L17-L24)하므로 시작 전 만료를 설명하지 않는다. 주행 중 성능 비교에는 쓰지 않았다.
 
 ## 센서와 상태
 
@@ -52,7 +52,7 @@
 
 STM32 접수 시각은 [TEL 시각에서 명령 나이를 뺀 값](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/uart_mvp_protocol.c#L303-L309)이다. 마지막 사전 상태 이후 1초까지 TEL로 보인 연속 순번만 사용했다. TX1은 준비 교환이 끝난 인덱스 4부터, DV1은 목표 1부터다. TEL 사이에 들어와 보이지 않는 순번과 회신이 없는 목표는 추정하지 않았다.
 
-**절차가 달라졌다.** TX1은 [브라우저 HOLD](../../../../../03_Firmware/esp32_wifi_link/main/ui/track183.inc#L478-L483)로 제어권을 유지하는 동안 [ESP32가 저장된 계획을 120 ms 기준으로 다시 전송](../../../../../03_Firmware/esp32_wifi_link/main/bench/link44.inc#L609-L655)했다. STM32에는 기존 300 ms 통신 기한과 기동 시점의 220 ms 검사 등이 있었다. DV1은 [새 목표와 직전 수락 회신이 있어야 다음 SET을 전송](../../../../../03_Firmware/esp32_wifi_link/main/bench/drive_exchange.inc#L97-L125)한다. 기존 통신 기한에 더해 [목표 200 ms](../../../../../03_Firmware/shared/drive_target_time.h#L7)에서 요청표 발행 이후 경과와 전달 시간 상한을 차감한다. 이 규칙은 DV1 첫 판과 수정판이 같다.
+**절차가 달라졌다.** TX1은 [브라우저 HOLD](https://github.com/pr0ved99/TIL/blob/5b5a9693662d4ba577eb841289415411e8b9c79b/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L478-L483)로 제어권을 유지하는 동안 [ESP32가 저장된 계획을 120 ms 기준으로 다시 전송](../../../../../03_Firmware/esp32_wifi_link/main/bench/link44.inc#L609-L655)했다. STM32에는 기존 300 ms 통신 기한과 기동 시점의 220 ms 검사 등이 있었다. DV1은 [새 목표와 직전 수락 회신이 있어야 다음 SET을 전송](../../../../../03_Firmware/esp32_wifi_link/main/bench/drive_exchange.inc#L97-L125)한다. 기존 통신 기한에 더해 [목표 200 ms](../../../../../03_Firmware/shared/drive_target_time.h#L7)에서 요청표 발행 이후 경과와 전달 시간 상한을 차감한다. 이 규칙은 DV1 첫 판과 수정판이 같다.
 
 수정판은 브라우저 최소 간격을 75에서 50 ms로 줄이고 ESP32에 웹 요청 판정 기록을 추가했다. STM32는 종료 회신을 먼저 준비한다. [실제 4→5번](../browser_pi_02/README.md)에서 브라우저 송신 간격은 89 ms, ESP32 웹 수신 간격은 84 ms였다. 같은 ESP32에서 수신부터 UART 쓰기 기록까지 3 ms에서 18 ms로 늘어 기록 간격은 84 + 18 − 3 = **99 ms**가 됐다. 네 번째 수락 회신은 다섯 번째 웹 수신 51 ms 전에 이미 ESP32에 있었다. 따라서 그 18 ms를 직전 STM32 회신 대기로 설명할 수 없다.
 

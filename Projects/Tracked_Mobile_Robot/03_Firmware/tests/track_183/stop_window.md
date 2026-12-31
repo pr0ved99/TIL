@@ -136,7 +136,7 @@ static void air48_stopped_locked(const stm_telemetry_t *t, uint64_t now)
 }
 ```
 
-### 3. `ws.onmessage` · [ui/track183.inc](../../esp32_wifi_link/main/ui/track183.inc#L374-L380)
+### 3. `ws.onmessage` · [ui/track183.inc](https://github.com/pr0ved99/TIL/blob/9f4587aa45325866e0e44dc10e7f45aef50c1544/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L374-L380)
 
 <details>
 <summary>기존 코드</summary>

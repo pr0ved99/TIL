@@ -17,7 +17,7 @@
 | PWM 종료 기준 | +11ms에 오른쪽 누계 2,215, +48ms에 2,220. HTTP 상태는 +116ms에 30카운트/초, +316ms에 0 | 정지 확인까지 후속 USB 표본은 2,220 유지. `back=0`으로 카운트 감소 허용 분기는 이번에 사용되지 않았다. |
 | 정지 판정 | STM32 `phase=7,reason=done`은 +759ms. 정지 명령 회신은 +761ms, 이어서 55ms와 155ms 뒤 두 표본 확인 | 브라우저는 요청 후 6,490ms에 `proof47.stage=3`으로 종료했다. 판정과 통신에 걸린 시간을 기계적 정지 시간으로 사용할 수 없다. |
 
-ESP32 기동 번호 3439039846, STM32 식별 번호 2167696903, 시험 시작 번호 797544955와 정지 명령 번호 797549050을 대조했다. [ESP32 전송 검사](../../../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2286-L2305)와 [STM32 선택 판정](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L313-L352)은 서로 다른 시계를 쓴다. [브라우저용 번호 발급 시점](../../../../../03_Firmware/esp32_wifi_link/main/bench/bench_web.inc#L170-L184)과 요청 접수 시점도 구분한다.
+ESP32 기동 번호 3439039846, STM32 식별 번호 2167696903, 시험 시작 번호 797544955와 정지 명령 번호 797549050을 대조했다. [ESP32 전송 검사](../../../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2286-L2305)와 [STM32 선택 판정](https://github.com/pr0ved99/TIL/blob/ec43ee896a1008e566e3c72a0557a56fb91b303e/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L313-L352)은 서로 다른 시계를 쓴다. [브라우저용 번호 발급 시점](../../../../../03_Firmware/esp32_wifi_link/main/bench/bench_web.inc#L170-L184)과 요청 접수 시점도 구분한다.
 
 ## 전류와 전압
 

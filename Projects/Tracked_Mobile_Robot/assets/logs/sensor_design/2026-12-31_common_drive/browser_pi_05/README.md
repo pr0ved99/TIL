@@ -30,7 +30,7 @@ ESP32 시각으로 BEGIN 이후 SET을 집계했다. SET 기록 시점은 `uart_
 | 인접한 SET 기록 간격 | 39 | 57 ms | 66 ms | 76 ms |
 | SET 기록 → 해당 접수 회신 수신 | 39 | 19 ms | 20 ms | 43 ms |
 
-- 16번 목표는 25 ms 뒤 접수 회신이 왔다. 37번은 43 ms 뒤 한 회신에 접수 37·적용 37·`APPLIED`가 함께 들어왔다. [회신을 보내기 전에 최신 상태를 반영하는 코드](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L29-L62)와 일치한다. 이 왕복 시간에는 전송과 회신 대기도 들어간다. STM32 내부에서 속도 표본 검증 후 PWM 적용까지의 20 ms 기한과 직접 비교할 수 없다.
+- 16번 목표는 25 ms 뒤 접수 회신이 왔다. 37번은 43 ms 뒤 한 회신에 접수 37·적용 37·`APPLIED`가 함께 들어왔다. [회신을 보내기 전에 최신 상태를 반영하는 코드](https://github.com/pr0ved99/TIL/blob/55493c21144022be90264552d9d5183199247f2c/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/drive_runtime.inc#L29-L62)와 일치한다. 이 왕복 시간에는 전송과 회신 대기도 들어간다. STM32 내부에서 속도 표본 검증 후 PWM 적용까지의 20 ms 기한과 직접 비교할 수 없다.
 - 마지막 접수 순번은 39, 적용 순번은 38이다. 40번 SET 기록 1 ms 뒤 39번의 시간 종료 회신이 도착했다. 40번의 개별 접수 회신은 없었다. ESP32가 [종료와 교차한 요청을 정리](../../../../../03_Firmware/esp32_wifi_link/main/bench/drive_exchange.inc#L13-L25)하고 39번의 정지 회신을 대조했다. 40번이 STM32에 도달한 시각은 알 수 없다.
 - SET은 모두 같은 목표였다. PWM 변경 횟수는 속도 표본에 따라 듀티를 실제로 바꾼 횟수다. 접수·적용 순번과 구분한다. 출력 중 TEL의 명령 나이 최댓값은 53 ms다.
 

@@ -28,13 +28,13 @@
 - 기존 `T` 명령과 `V1`은 유지한다. 예전 속도 계획의 `300500`은 300·500 CPS, 새 계획의 같은 여섯 자리는 3,000·5,000 CPS다. PWM은 계속 원래 퍼밀 단위를 쓴다. 같은 시험 도중 두 형식의 혼용은 거부한다.
 - [회신 형식](../../shared/link44.h#L36-L54)은 128바이트 버퍼에 줄바꿈까지 126바이트를 쓴다. 양쪽을 네 자리로 늘리면 문자열 종료 공간이 부족하다. 10 CPS 단위로 바꾸면 현재 계획 38자, 검사값 위치와 회신 길이가 유지된다.
 - 기존 [기본 듀티 표](../../shared/ground_pi.def)는 다른 시험에서도 공유한다. TRK183 안에서만 기존 세 점을 그대로 쓰고 그 사이를 보간한다. 500 CPS를 넘겨도 기본 듀티는 9%이며 속도 오차에 따른 보정만 커진다. 이 결정은 고속에서의 실제 듀티 관계를 검증할 때까지 쓸 임시 계산이다. 목표를 높이는 것만으로 카펫 좌회전 정체가 해결됐다고 볼 수 없다.
-- [STM32 실측 판정](../../stm32_uart_mvp/Core/Src/ground179.inc#L142-L155), [ESP32 실측 대조](../../esp32_wifi_link/main/bench/link44.inc#L127-L148), [보호 기준값](../../shared/air48.h#L45-L62), `trk_update`의 기동 후 속도 피드백 검사, 비상정지·통신·전압 조건은 수정하지 않는다.
+- [STM32 실측 판정](https://github.com/pr0ved99/TIL/blob/cc2eb395d35dd349bce6ea222e1f91cd03accefb/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L142-L155), [ESP32 실측 대조](../../esp32_wifi_link/main/bench/link44.inc#L127-L148), [보호 기준값](../../shared/air48.h#L45-L62), `trk_update`의 기동 후 속도 피드백 검사, 비상정지·통신·전압 조건은 수정하지 않는다.
 
 <a id="shared"></a>
 
 ## 공용 헤더 · 양쪽 보드
 
-[03_Firmware/shared/track183.h](../../shared/track183.h)
+[03_Firmware/shared/track183.h](https://github.com/pr0ved99/TIL/blob/cc2eb395d35dd349bce6ea222e1f91cd03accefb/Projects/Tracked_Mobile_Robot/03_Firmware/shared/track183.h)
 
 ### 01 · trk_change_ok
 
@@ -62,7 +62,7 @@ static inline bool trk_change_ok(const track183_plan_t *a, const track183_plan_t
 - **역할** 구동 도중 새 목표와 직전 목표의 차이만 검사한다.
 - **연결** ESP32는 화면 요청을 받을 때, STM32는 유지 명령을 적용하기 전에 호출한다.
 - **변경** 속도 변경 폭을 좌우 각각 0·10·50·100 CPS로 제한한다. 0은 해당 축을 유지할 때 쓴다. 앞 28자 대조는 유지하므로 제어 방식이나 속도 단위를 구동 중에 바꿀 수 없다. PWM의 기존 4가지 조절 폭도 유지한다.
-- **교체 범위** [track183.h 기존 96~106행](../../shared/track183.h#L96-L106) 전체. 아래의 헤더 종료 지시문은 유지한다.
+- **교체 범위** [track183.h 기존 96~106행](https://github.com/pr0ved99/TIL/blob/cc2eb395d35dd349bce6ea222e1f91cd03accefb/Projects/Tracked_Mobile_Robot/03_Firmware/shared/track183.h#L96-L106) 전체. 아래의 헤더 종료 지시문은 유지한다.
 
 ```c
 static inline bool trk_change_ok(const track183_plan_t *a, const track183_plan_t *b)
@@ -102,7 +102,7 @@ static inline bool trk_tag_valid(const char *tag)
 - **역할** 선택 단계에서 세션에 사용할 14자 식별자의 형식을 검사한다.
 - **연결** 공용 link44_tag가 문자열을 넘긴다. STM32는 첫 유지 명령에서 다시 생성한 식별자와도 비교한다.
 - **변경** V2는 P와 PI에만 허용한다. 기존 PWM과 구형 속도 계획은 V1을 유지한다.
-- **교체 범위** [track183.h 기존 87~94행](../../shared/track183.h#L87-L94) 전체. 아래 trk_change_ok는 앞서 바꾼 상태로 둔다.
+- **교체 범위** [track183.h 기존 87~94행](https://github.com/pr0ved99/TIL/blob/cc2eb395d35dd349bce6ea222e1f91cd03accefb/Projects/Tracked_Mobile_Robot/03_Firmware/shared/track183.h#L87-L94) 전체. 아래 trk_change_ok는 앞서 바꾼 상태로 둔다.
 
 ```c
 static inline bool trk_tag_valid(const char *tag)
@@ -135,7 +135,7 @@ static inline void trk_tag(const track183_plan_t *t, char tag[15])
 - **역할** 시험 방향과 제어 방식, 속도 단위 버전, 최초 계획의 검사값을 한 식별자로 묶는다.
 - **연결** ESP32가 선택 명령에 넣고 STM32의 trk_keep가 같은 값인지 확인한다.
 - **변경** 새 속도 계획에 V2를 붙인다. 구형 STM32는 V2 선택 단계에서 거부하므로 800을 800 CPS로 오인해 구동하지 않는다.
-- **교체 범위** [track183.h 기존 82~85행](../../shared/track183.h#L82-L85) 전체. 다음 trk_tag_valid는 유지한다.
+- **교체 범위** [track183.h 기존 82~85행](https://github.com/pr0ved99/TIL/blob/cc2eb395d35dd349bce6ea222e1f91cd03accefb/Projects/Tracked_Mobile_Robot/03_Firmware/shared/track183.h#L82-L85) 전체. 다음 trk_tag_valid는 유지한다.
 
 ```c
 static inline void trk_tag(const track183_plan_t *t, char tag[15])
@@ -196,7 +196,7 @@ static inline bool trk_decode(const char *s, size_t n, track183_plan_t *out)
 - **역할** 한 번에 받은 38자 시험 계획을 확인하고 제어에 사용할 수치로 복원한다.
 - **연결** ESP32의 WebSocket 요청 처리와 STM32의 trk_keep가 같은 헤더를 사용한다. 두 보드 모두 goal에 실제 CPS를 저장한다.
 - **변경** 새 V 형식의 활성 축은 010~800을 100~8,000 CPS로 복원한다. 정지 축 X는 계속 000이다. T 형식의 P·PI는 과거 300·400·500만 허용한다. 검사값은 변환 전 원문으로 검사하며 PWM은 T 형식만 쓴다.
-- **교체 범위** [track183.h 기존 38~73행](../../shared/track183.h#L38-L73) 전체. 앞의 trk_num과 뒤의 trk_start_valid는 유지한다.
+- **교체 범위** [track183.h 기존 38~73행](https://github.com/pr0ved99/TIL/blob/cc2eb395d35dd349bce6ea222e1f91cd03accefb/Projects/Tracked_Mobile_Robot/03_Firmware/shared/track183.h#L38-L73) 전체. 앞의 trk_num과 뒤의 trk_start_valid는 유지한다.
 
 ```c
 static inline bool trk_decode(const char *s, size_t n, track183_plan_t *out)
@@ -247,7 +247,7 @@ static inline bool trk_decode(const char *s, size_t n, track183_plan_t *out)
 
 ## STM32 · 속도 보정
 
-[03_Firmware/stm32_uart_mvp/Core/Src/track183.inc](../../stm32_uart_mvp/Core/Src/track183.inc)
+[03_Firmware/stm32_uart_mvp/Core/Src/track183.inc](https://github.com/pr0ved99/TIL/blob/cc2eb395d35dd349bce6ea222e1f91cd03accefb/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/track183.inc)
 
 ### 05 · trk_base_milli · trk_regulate
 
@@ -285,7 +285,7 @@ static int trk_regulate(unsigned i, int cps, unsigned dt)
 - **역할** trk_base_milli가 목표에 해당하는 기본 듀티를 구한다. trk_regulate는 속도 오차에 따른 P·I 보정을 더해 축별 PWM 크기를 반환한다.
 - **연결** 기동 후 trk_update가 방향을 반영한 양의 CPS와 100~120 ms 구간 길이를 넘긴다. 반환값에 방향을 붙이고 기존 출력 검사를 거친다.
 - **변경** 기존 표 밖에서 0을 반환하는 문제와 32비트 곱셈 넘침을 함께 해결한다. 목표 8,000, 실측 10, Kp 입력 0.300이면 기본값과 P항의 내부 합이 2,487,000,000이다. 오차부터 64비트로 계산한 뒤 제한 후에만 int로 바꾼다. 0·300·400·500 사이를 직선으로 잇고, 500 이상에서는 기본값 9%를 유지한다. 표 바깥은 임시 처리이며 고속 실측 보정값은 없다. 적분 제한과 포화 방지 조건은 유지한다.
-- **교체 범위** [track183.inc 기존 44~64행](../../stm32_uart_mvp/Core/Src/track183.inc#L44-L64) 전체. 기존 주석부터 함수 끝까지 바꿔 두 함수로 만든다. 다음 trk_update는 유지한다.
+- **교체 범위** [track183.inc 기존 44~64행](https://github.com/pr0ved99/TIL/blob/cc2eb395d35dd349bce6ea222e1f91cd03accefb/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/track183.inc#L44-L64) 전체. 기존 주석부터 함수 끝까지 바꿔 두 함수로 만든다. 다음 trk_update는 유지한다.
 
 ```c
 /* TRK183 only. Retain the original three calibration points.
@@ -327,7 +327,7 @@ static int trk_regulate(unsigned i, int cps, unsigned dt)
 
 ## ESP32 · 시험 화면
 
-[03_Firmware/esp32_wifi_link/main/ui/track183.inc](../../esp32_wifi_link/main/ui/track183.inc)
+[03_Firmware/esp32_wifi_link/main/ui/track183.inc](https://github.com/pr0ved99/TIL/blob/cc2eb395d35dd349bce6ea222e1f91cd03accefb/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc)
 
 ### 06 · 조절 폭 이벤트
 
@@ -345,7 +345,7 @@ static int trk_regulate(unsigned i, int cps, unsigned dt)
 - **역할** 조절 폭을 선택하는 즉시 버튼의 활성 상태를 다시 계산한다.
 - **연결** 체크박스와 두 메뉴는 기존 draw를 호출한다.
 - **변경** 상한 근처에서 100 CPS 대신 10 CPS를 선택했을 때 증가 버튼이 즉시 갱신된다. 변경만으로 목표를 보내지 않는다.
-- **교체 범위** [track183.inc 기존 309행](../../esp32_wifi_link/main/ui/track183.inc#L309-L309) 전체. 위 arm.onclick과 아래 stopBtn.onclick은 유지한다.
+- **교체 범위** [track183.inc 기존 309행](https://github.com/pr0ved99/TIL/blob/cc2eb395d35dd349bce6ea222e1f91cd03accefb/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L309-L309) 전체. 위 arm.onclick과 아래 stopBtn.onclick은 유지한다.
 
 ```c
     "check.onchange=el('step').onchange=el('speedStep').onchange=draw;\n"
@@ -374,7 +374,7 @@ static int trk_regulate(unsigned i, int cps, unsigned dt)
 - **역할** 버튼이나 방향키로 바꿀 다음 좌우 목표를 계산한다.
 - **연결** 화면의 draw와 adjust가 호출한다. 다음 유지 명령에서 encode가 바뀐 목표를 보낸다.
 - **변경** 속도도 화면에서 선택한 폭을 따른다. 두 축을 함께 바꿀 때 하나라도 범위를 벗어나면 양쪽 모두 기존 값을 유지한다. 이전 목표의 회신을 기다리는 조건도 남긴다.
-- **교체 범위** [track183.inc 기존 207~214행](../../esp32_wifi_link/main/ui/track183.inc#L207-L214) 전체. 아래 adjust는 유지한다.
+- **교체 범위** [track183.inc 기존 207~214행](https://github.com/pr0ved99/TIL/blob/cc2eb395d35dd349bce6ea222e1f91cd03accefb/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L207-L214) 전체. 아래 adjust는 유지한다.
 
 ```c
     "function candidate(which,delta){\n"
@@ -403,7 +403,7 @@ static int trk_regulate(unsigned i, int cps, unsigned dt)
 - **역할** 유효한 입력만 모아 브라우저의 시험 계획을 만든다.
 - **연결** 화면 표시, 저장, 불러오기, 준비 버튼에서 공통으로 호출한다.
 - **변경** 숫자 입력칸에 이미 쓰는 val로 빈칸·범위·10 CPS 간격을 검사한다. 정지 축은 앞에서 0으로 처리한다.
-- **교체 범위** [track183.inc 기존 162행](../../esp32_wifi_link/main/ui/track183.inc#L162-L162) 전체. readPlan 안에서 n을 정하는 한 줄만 바꾼다.
+- **교체 범위** [track183.inc 기존 162행](https://github.com/pr0ved99/TIL/blob/cc2eb395d35dd349bce6ea222e1f91cd03accefb/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L162-L162) 전체. readPlan 안에서 n을 정하는 한 줄만 바꾼다.
 
 ```c
     "    const n=pwm()?val('duty'+s,10):val('speed'+s);\n"
@@ -430,7 +430,7 @@ static int trk_regulate(unsigned i, int cps, unsigned dt)
 - **역할** 화면의 설정을 검사값이 붙은 38자 명령으로 만든다.
 - **연결** 첫 요청과 유지 요청, 현재 목표 반영 확인, JSON 변경 이력에 같은 변환을 쓴다.
 - **변경** 속도 모드에서만 V를 붙이고 좌우 목표를 각각 10으로 나눈다. 화면과 JSON의 goal은 실제 CPS를 유지한다. 기동값·상한·PWM 목표의 퍼밀 단위는 그대로다.
-- **교체 범위** [track183.inc 기존 145~150행](../../esp32_wifi_link/main/ui/track183.inc#L145-L150) 전체. 앞의 crc와 뒤의 readPlan은 유지한다.
+- **교체 범위** [track183.inc 기존 145~150행](https://github.com/pr0ved99/TIL/blob/cc2eb395d35dd349bce6ea222e1f91cd03accefb/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L145-L150) 전체. 앞의 crc와 뒤의 readPlan은 유지한다.
 
 ```c
     "function encode(a){\n"
@@ -462,7 +462,7 @@ static int trk_regulate(unsigned i, int cps, unsigned dt)
 - **역할** 제어 방식에 맞춰 입력칸과 안내 문구를 갱신한다.
 - **연결** 제어 방식·방향·설정을 바꾸면 호출하며 아래의 기존 확인란 해제와 draw 호출은 유지한다.
 - **변경** PWM 퍼센트포인트와 CPS 조절 폭을 분리한다. 목표 상한과 실측 차단 기준을 한 화면에 표시한다.
-- **교체 범위** [track183.inc 기존 124~126행](../../esp32_wifi_link/main/ui/track183.inc#L124-L126) 전체. sync 안의 세 줄만 바꾼다. 다음 axes 호출은 유지한다.
+- **교체 범위** [track183.inc 기존 124~126행](https://github.com/pr0ved99/TIL/blob/cc2eb395d35dd349bce6ea222e1f91cd03accefb/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L124-L126) 전체. sync 안의 세 줄만 바꾼다. 다음 axes 호출은 유지한다.
 
 ```c
     "  el('pwmStepLabel').hidden=!u;\n"
@@ -489,7 +489,7 @@ static int trk_regulate(unsigned i, int cps, unsigned dt)
 - **역할** 왼쪽과 오른쪽의 목표 입력칸을 생성한다.
 - **연결** 기존 speedL·speedR 식별자를 유지하므로 저장한 300·400·500 설정을 읽을 수 있다.
 - **변경** 세 가지 선택지를 숫자 입력으로 바꾼다. 기본 목표는 400 CPS다. 최대값을 기본값으로 넣지 않는다.
-- **교체 범위** [track183.inc 기존 113행](../../esp32_wifi_link/main/ui/track183.inc#L113-L113) 전체. 바로 앞 dutyRow와 아래 meters 코드는 유지한다.
+- **교체 범위** [track183.inc 기존 113행](https://github.com/pr0ved99/TIL/blob/cc2eb395d35dd349bce6ea222e1f91cd03accefb/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L113-L113) 전체. 바로 앞 dutyRow와 아래 meters 코드는 유지한다.
 
 ```c
     "    '<label id=\"speedRow'+s+'\">목표 (CPS)<input id=\"speed'+s+'\" type=\"number\" min=\"100\" max=\"8000\" step=\"10\" value=\"400\" required></label></div>');\n"
@@ -511,7 +511,7 @@ static int trk_regulate(unsigned i, int cps, unsigned dt)
 - **역할** 실시간 조절 폭을 고르는 두 메뉴를 만든다.
 - **연결** sync가 해당 모드의 메뉴만 보여 주고 candidate가 활성 메뉴의 값을 읽는다.
 - **변경** 속도 조절 폭을 10·50·100 CPS로 고를 수 있다. 기존 기본 폭 100 CPS를 유지한다.
-- **교체 범위** [track183.inc 기존 87행](../../esp32_wifi_link/main/ui/track183.inc#L87-L87) 전체. 위 캔버스 범위와 아래 adjust 영역은 그대로 둔다.
+- **교체 범위** [track183.inc 기존 87행](https://github.com/pr0ved99/TIL/blob/cc2eb395d35dd349bce6ea222e1f91cd03accefb/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L87-L87) 전체. 위 캔버스 범위와 아래 adjust 영역은 그대로 둔다.
 
 ```c
     "<div class=\"row\"><b id=\"unit\">유지 듀티 요청</b>\n"

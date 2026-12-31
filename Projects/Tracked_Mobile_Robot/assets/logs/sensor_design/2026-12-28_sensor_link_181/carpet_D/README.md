@@ -13,7 +13,7 @@
 | 0~99 ms | 99 ms | 16 (162 CPS) | 18 (182 CPS) | 양쪽 통과 |
 | 99~199 ms | 100 ms | 5 (50 CPS) | 3 (30 CPS) | 오른쪽 2카운트 부족 |
 
-- [STM32 구간 판정](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L40)은 두 번째 구간에서 `slow_r`를 반환했다. [출력 종료](../../../../../03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L35) 시점은 보드 시각 22,143 ms, 시작은 21,943 ms다. 종료 직전 양쪽 누계는 각각 21카운트였다. 500 ms 중 남은 세 구간은 측정하지 않았다.
+- [STM32 구간 판정](https://github.com/pr0ved99/TIL/blob/3e2b173b8bb0839c74fa3110cba559a6008c1bd1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/ground179.inc#L40)은 두 번째 구간에서 `slow_r`를 반환했다. [출력 종료](https://github.com/pr0ved99/TIL/blob/3e2b173b8bb0839c74fa3110cba559a6008c1bd1/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L35) 시점은 보드 시각 22,143 ms, 시작은 21,943 ms다. 종료 직전 양쪽 누계는 각각 21카운트였다. 500 ms 중 남은 세 구간은 측정하지 않았다.
 - [ESP32의 새 통신 제안 처리](../../../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L2481)는 진행 중 새 제안을 받으면 `new_offer`를 표시한다. JSON에는 ‘중단 · 정지 확인 · new_offer’가 남았다. STM32가 기록한 직접 차단 사유와 구분한다. 정지 요청 회신은 22,194 ms, 정지 표본은 22,442 ms와 22,542 ms다.
 - 시작 직전 엔코더 누계는 좌 0·우 +9, 22,442 ms 표본은 좌 +11·우 −6이다. 시작점 기준 지시 방향 순증은 좌 11·우 15로 줄었다. 차단 직전 대비 각각 10·6카운트 되돌아왔다. 이 값만으로 실제 궤도 이동 거리나 미끄러짐을 구분할 수 없다.
 

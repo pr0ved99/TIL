@@ -18,7 +18,7 @@
 
 ## 1. ESP32 화면 · ws.onmessage의 DV1 갱신
 
-**기존 코드**　`207a1a12`의 `track183.inc` 459~462행이다. 반영된 위치는 [track183.inc 459~462행](../../esp32_wifi_link/main/ui/track183.inc#L459-L462)이다.
+**기존 코드**　`207a1a12`의 `track183.inc` 459~462행이다. 반영된 위치는 [track183.inc 459~462행](https://github.com/pr0ved99/TIL/blob/d28d10d599a84876e2eb1b438d14fb3c21ba3938/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L459-L462)이다.
 
 ~~~c
     "    if(!awaiting&&held&&positive(x.k44)&&now()-sentAt>=75){\n"
@@ -32,7 +32,7 @@
 - **역할**　브라우저에서 누르고 있는 G와 현재 설정을 좌우 CPS로 바꾼다.
 - **연결**　ESP32 상태의 새 요청표 `k44`를 받아 `send()`가 `DV1_SET`을 전송한다.
 - **변경**　최소 간격만 75에서 50 ms로 바꿨다. 50 ms마다 강제로 보내는 타이머는 없다. ACK 대기, 키 유지, 요청표 검사를 모두 통과해야 한다.
-- **교체 범위**　`track183.inc` 기존 459~462행을 [track183.inc 459~462행](../../esp32_wifi_link/main/ui/track183.inc#L459-L462)으로 교체했다. 아래쪽 TX1의 75 ms 조건은 유지했다.
+- **교체 범위**　`track183.inc` 기존 459~462행을 [track183.inc 459~462행](https://github.com/pr0ved99/TIL/blob/d28d10d599a84876e2eb1b438d14fb3c21ba3938/Projects/Tracked_Mobile_Robot/03_Firmware/esp32_wifi_link/main/ui/track183.inc#L459-L462)으로 교체했다. 아래쪽 TX1의 75 ms 조건은 유지했다.
 
 ~~~c
     "    if(!awaiting&&held&&positive(x.k44)&&now()-sentAt>=50){\n"
@@ -357,7 +357,7 @@ static bool pv_admit_locked(wifi_ws_session_t *session, const pv_message_t *msg)
 
 ## 8. STM32 · link44_poll()
 
-**기존 코드**　`207a1a12`의 `air48.inc` 332~336행이다. 반영된 위치는 [air48.inc 332~340행](../../stm32_uart_mvp/Core/Src/air48.inc#L332-L340)이다.
+**기존 코드**　`207a1a12`의 `air48.inc` 332~336행이다. 반영된 위치는 [air48.inc 332~340행](https://github.com/pr0ved99/TIL/blob/d28d10d599a84876e2eb1b438d14fb3c21ba3938/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L332-L340)이다.
 
 ~~~c
     const char *why = air48_guard(&now, true);
@@ -372,7 +372,7 @@ static bool pv_admit_locked(wifi_ws_session_t *session, const pv_message_t *msg)
 - **역할**　주행 조건 위반을 검사하고 두 모터 출력을 차단한다.
 - **연결**　`uart_tx_poll()`에서 호출한다. `air48_trip()`이 끈 뒤 `dv_off()`가 만든 종료 사건을 `dv_publish()`가 회신 대기열에 넣는다.
 - **변경**　기존에는 함수 입구에서만 대기열에 넣었다. 그 뒤 만들어진 종료 사건보다 다음 연결 확인 S41이 먼저 나가 ESP32가 `link_inputs`로 종료했다. 차단 직후 한 번 더 호출하면 같은 송신 순서에서 S41보다 회신이 우선한다. 대기 중인 회신은 덮어쓰지 않는다.
-- **교체 범위**　`air48.inc` 기존 332~336행을 [air48.inc 332~340행](../../stm32_uart_mvp/Core/Src/air48.inc#L332-L340)으로 교체했다. 앞쪽의 기존 호출, 비활성 검사와 뒤쪽 수동 시험 분기는 유지했다.
+- **교체 범위**　`air48.inc` 기존 332~336행을 [air48.inc 332~340행](https://github.com/pr0ved99/TIL/blob/d28d10d599a84876e2eb1b438d14fb3c21ba3938/Projects/Tracked_Mobile_Robot/03_Firmware/stm32_uart_mvp/Core/Src/air48.inc#L332-L340)으로 교체했다. 앞쪽의 기존 호출, 비활성 검사와 뒤쪽 수동 시험 분기는 유지했다.
 
 ~~~c
     const char *why = air48_guard(&now, true);
