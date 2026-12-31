@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>ROOM-02 · 세 기록의 LiDAR와 지도 대조</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:#193147;font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums;word-break:keep-all}
+main{max-width:1120px;margin:auto;padding:24px}header,.row,nav,.key{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+header,.row{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:clamp(22px,3vw,28px);letter-spacing:-.04em}h2{font-size:17px}
+small,.note,footer{font-size:13px;color:#4c6579}small{font-weight:700;letter-spacing:.05em}
+button,select{border:1px solid #b7ccd9;border-radius:7px;color:inherit;background:#fff;padding:7px 11px;cursor:pointer;font:inherit}
+button:hover{border-color:#00786f}button[aria-pressed=true]{background:#17384c;border-color:#17384c;color:#fff}
+.grid{display:grid;grid-template-columns:1.12fr 1fr;gap:15px;margin:16px 0;align-items:start}
+section{background:#fff;border:1px solid #d4e2eb;border-radius:14px;padding:17px;min-width:0}
+aside{display:grid;gap:14px;min-width:0}
+canvas{display:block;width:100%}#map{max-height:510px;aspect-ratio:1;object-fit:contain;margin:10px auto}#chart{height:137px;cursor:crosshair}
+.key{font-size:13px;gap:6px 14px}.key i{display:inline-block;width:10px;height:10px;background:var(--col);border-radius:50%;margin-right:5px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.stats div{border-left:3px solid;padding-left:12px}.stats b{font-size:25px;display:block}
+.info{background:#eaf5f2;color:#124d48;border-radius:9px;padding:12px;margin:10px 0}
+#where{font-size:14px;color:#536b7d}#pct{font-size:22px;line-height:1.1}
+input[type=range]{accent-color:#007e75;width:100%;display:block;margin:15px 0}#window{min-width:0;max-width:100%;flex:1}
+label{display:block;cursor:pointer}input[type=checkbox]{accent-color:#137f77}
+footer{margin-bottom:15px}.blue{color:#375dac}.teal{color:#00796d}
+@media(max-width:810px){.grid{grid-template-columns:1fr}.grid,aside{gap:10px}main{padding:12px}section{padding:13px}button,select{font-size:14px;padding:7px 8px}header{gap:12px}#map{max-height:460px}}
+</style>
+<main>
+<header><div><small>ROOM-02　/　2026.12.14 실물 기록 재생</small><h1>LiDAR 거리점이 지도와 얼마나 겹쳤나?</h1></div>
+<nav aria-label="기록 선택"><button id="c19">19 · 방 주행</button><button id="c24">24 · 정지</button><button id="c25">25 · 직진과 좌회전</button></nav></header>
+<div class="grid">
+<section>
+<div class="row"><h2 id="frame"></h2><b id="pct"></b></div>
+<div id="where"></div>
+<canvas id="map" role="img" aria-label="지도와 추정 경로, 선택한 스캔의 거리점"></canvas>
+<div class="key">
+<span><i style="--col:#008070"></i>10 cm 이내</span><span><i style="--col:#ca413c"></i>10 cm 초과</span>
+<span><i style="--col:#354657"></i>점유 칸</span><span><i style="--col:#e7edf1"></i>미관측</span>
+<span><i style="--col:#ba6a00"></i>거울</span><span><i style="--col:#2b6fcc"></i>가림막</span>
+</div>
+</section>
+<aside>
+<section>
+<div class="row"><h2>회차 전체 · 10 cm 이내 비율</h2><span class="note" id="count"></span></div>
+<div class="stats"><div class="blue">오도메트리만<b id="fixed"></b></div><div class="teal">AMCL 보정 포함<b id="prior"></b></div></div>
+<canvas id="chart" role="img" aria-label="경과 시간별 지도 일치율 비교. 클릭하면 가장 가까운 저장 장면을 표시한다."></canvas>
+<p class="note">위 그래프는 보정 지도의 전체 스캔을 보여 준다. 그래프를 클릭하거나 아래에서 대표 장면을 고를 수 있다.</p>
+</section>
+<section>
+<nav aria-label="지도 표시 방식"><button id="m0">오도메트리</button><button id="m1">AMCL</button><button id="m2">AMCL · 원본 지도</button></nav>
+<input id="slide" type="range" min="0" value="0" aria-label="대표 장면">
+<nav><button id="prev" aria-label="이전 장면">←</button><select id="window" aria-label="비교 구간"></select><button id="next" aria-label="다음 장면">→</button></nav>
+<p class="info" id="details"></p>
+<label><input type="checkbox" id="highlight"> 표시선을 10 cm 이상 넘어간 점에 테두리 표시</label>
+<p class="note" id="method"></p>
+</section>
+</aside>
+</div>
+<footer>거리점에서 가장 가까운 점유 칸 중심까지의 거리로 계산했다. 위치 오차나 주행 가능 여부를 나타내지 않는다. 각 회차의 처음 12개 스캔으로만 시작 위치를 찾고, 이후에는 매 스캔 직전까지 받은 보정값을 적용했다. 지도는 당시 기록보다 나중에 제작됐다. 오른쪽이 지도 +X, 위쪽이 +Y다. 지도 영역 밖의 점도 집계에 포함한다.</footer>
+</main>
+<script>
+const data=__DATA__;
+const el=id=>document.getElementById(id);
+const labels={first16:"처음 16개",worst16:"AMCL 일치율이 가장 낮은 16개",last16:"마지막 16개",forward_before:"직진 전",forward_during:"직진 중",forward_after:"직진 후",turn_before:"좌회전 전",turn_during:"좌회전 중",turn_after:"좌회전 후"};
+const colors=['#375dac','#00796d'], percent=x=>(Math.round(x*100)/100).toFixed(2)+'%';
+let run,mode=1,idx=0;
+function plot(){
+ const c=el('chart'), w=c.clientWidth, h=c.clientHeight;
+ c.width=w*2;c.height=h*2;
+ const pen=c.getContext('2d');pen.scale(2,2);
+ const x=t=>32+(w-45)*t/run.track.at(-1)[0], y=p=>109-.96*p;
+ pen.font='12px system-ui';pen.textAlign='right';
+ for(const level of [0,50,100]){
+  pen.fillStyle='#526982';pen.fillText(level,26,y(level)+4);pen.fillStyle='#d9e3e8';pen.fillRect(32,y(level),w-43,1);
+ }
+ pen.fillStyle='#526982';pen.fillText('0초',43,129);pen.fillText(Math.round(run.track.at(-1)[0])+'초',w-9,129);
+ for(const a of [0,1]){
+  pen.strokeStyle=colors[a];pen.lineWidth=1.35;pen.beginPath();
+  run.track.forEach(r=>pen.lineTo(x(r[0]),y(r[7+a])));pen.stroke();
+ }
+ const t=run.track[run.shots[idx].i];pen.fillStyle='#192f43';pen.fillRect(x(t[0])-1,4,2,109);
+}
+function draw(){
+ const shot=run.shots[idx],r=run.track[shot.i], j=mode===0?1:4, yaw=r[j+2];
+ const mask=[1,2,8][mode], grid=mode===2?data.raw:data.grid;
+ const c=el('map'), n=grid.length;
+ c.height=c.width=1160;
+ const g=c.getContext('2d'), x=u=>(u-data.origin[0])*10/data.step+5,y=v=>1160-(v-data.origin[1])*10/data.step;
+ grid.forEach((row,i)=>[...row].forEach((v,k)=>{
+   g.fillStyle=v==='#'?'#354657':v==='?'?'#e7edf1':'#fbfaf4';g.fillRect(k*10+5,(n-i-1)*10,10,10);
+ }));
+ for(const [name,[a,b]] of Object.entries(data.marks)){
+  g.strokeStyle=name==='mirror'?'#e59d1f':'#357cf3';g.lineWidth=8;g.beginPath();
+  g.moveTo(x(a[0]),y(a[1]));g.lineTo(x(b[0]),y(b[1]));g.stroke();
+ }
+ g.strokeStyle=colors[mode===0?0:1];g.lineWidth=4;g.beginPath();
+ run.track.slice(0,shot.i+1).forEach(p=>g.lineTo(x(p[j]),y(p[j+1])));g.stroke();
+ g.save();g.translate(x(r[j]),y(r[j+1]));g.rotate(-yaw);
+ g.fillStyle='#152c46';g.fillRect(-27,-27,54,54);g.fillStyle='#fff';g.beginPath();
+ g.moveTo(24,0);g.lineTo(-12,-14);g.lineTo(-12,14);g.fill();
+ for(const [a,b,f] of shot.points){
+  g.fillStyle=f&mask?'#008070':'#ca413c';g.beginPath();g.arc(a/5,-b/5,4.4,0,Math.PI*2);g.fill();
+  if(el('highlight').checked && (f&4)){g.lineWidth=2;g.strokeStyle='#301935';g.stroke()}
+ }
+ g.restore();
+ g.fillStyle='#20364b';g.fillRect(33,1110,100,6);g.font='26px system-ui';g.fillText('0.5 m',40,1100);
+ el('frame').textContent='스캔 '+(shot.i+data.first)+'　·　'+r[0].toFixed(2)+'초';
+ el('where').textContent=['오도메트리 · 보정 지도','AMCL · 보정 지도','AMCL · 원본 지도'][mode]+'　'+shot.points.length+'점';
+ el('pct').textContent=percent(r[7+mode]);
+ const key=Object.keys(run.jumps).find(k=>run.jumps[k]===shot.i), group=run.windows[key];
+ const figures=group?[group.fixed.pct,group.amcl.pct,group.raw.pct]:r.slice(7);
+ el('details').textContent=(group?'스캔 '+group.first+'~'+group.last+'에서 ':'이 장면에서 ')+'오도메트리 '+percent(figures[0])+' → AMCL '+percent(figures[1])+'. 같은 AMCL 자세를 보정 전 지도에 겹치면 '+percent(figures[2])+'다.';
+ el('method').textContent='테두리는 AMCL 자세에서 본 거울·가림막 방향을 기준으로 한다. ‘원본 지도’도 같은 AMCL 자세와 표시선을 쓴다. 왼쪽 지도 수치는 한 장면, 구간 수치는 해당 구간 전체를 기준으로 한다.';
+ el('slide').value=idx;el('prev').disabled=idx===0;el('next').disabled=idx===run.shots.length-1;
+ for(let i=0;i<3;i++)el('m'+i).setAttribute('aria-pressed',mode===i);
+ el('window').value=key||'';
+ plot();
+}
+function jump(i){idx=run.shots.findIndex(s=>s.i===i);draw()}
+function choose(i){
+ run=data.runs[i];
+ for(const a of data.runs)el('c'+a.case).setAttribute('aria-pressed',a===run);
+ el('count').textContent=run.track.length.toLocaleString('ko-KR')+'개 스캔';
+ el('fixed').textContent=percent(run.windows.all.fixed.pct);el('prior').textContent=percent(run.windows.all.amcl.pct);
+ el('slide').max=run.shots.length-1;
+ el('window').replaceChildren(new Option('대표 장면 선택',''));
+ for(const key of Object.keys(run.jumps))el('window').add(new Option(labels[key],key));
+ jump(run.jumps[i===0?'last16':i===1?'first16':'turn_after']);
+}
+data.runs.forEach((a,i)=>el('c'+a.case).onclick=()=>choose(i));
+for(let i=0;i<3;i++)el('m'+i).onclick=()=>{mode=i;draw()};
+el('prev').onclick=()=>{idx--;draw()};el('next').onclick=()=>{idx++;draw()};
+el('window').onchange=e=>{if(e.target.value)jump(run.jumps[e.target.value])};
+el('slide').oninput=e=>{idx=Number(e.target.value);draw()};el('highlight').onchange=draw;
+el('chart').onclick=e=>{
+ const t=(e.offsetX-32)/(el('chart').clientWidth-45)*run.track.at(-1)[0];
+ const delta=s=>Math.abs(run.track[s.i][0]-t);
+ jump(run.shots.reduce((a,b)=>delta(a)<delta(b)?a:b).i);
+};
+window.addEventListener('resize',plot);
+choose(0);
+</script>
+</html>
