@@ -91,7 +91,13 @@ ROS 2 Jazzy 환경에서는 `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`, `ROS_STAT
 
 [실물 7차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_07/README.md)에서 PC는 세션 시작 후 1,167 ms에 이미 OUTPUT_OFF·FAULT를 받았다. 마우스를 놓은 시점은 약 1,533 ms였다. 종료가 진행 중이라 새 SET이나 RELEASE를 보내지 않고 두 정지 표본까지 받았다. 최종 LINK_ABORTED·STOPPED·FAULT는 정상 취소로 인정하지 않는다.
 
-[첫 PI 계산 시점 비교](../../../03_Firmware/tests/track_183/test_drive_no_restart.py)에서 7차의 100 ms 카운트 변화 세 쌍을 적용했다. 모의 시간으로 출력 후 250 ms에 취소하면 255 ms에 RELEASE로 종료했다. 650 ms로 늦추면 300 ms에 feedback으로 먼저 멈추고 END는 없었다. 실제 입력 지연을 재현한 수치는 아니다. TRK183 검사 304건과 ROS 2 검사 136건이 통과했다. 실물에서 취소 회신과 연결 유실 후 재출발 방지는 미확인이다.
+[첫 PI 계산 시점 비교](../../../03_Firmware/tests/track_183/test_drive_no_restart.py)에서 7차의 100 ms 카운트 변화 세 쌍을 적용했다. 모의 시간으로 출력 후 250 ms에 취소하면 255 ms에 RELEASE로 종료했다. 650 ms로 늦추면 300 ms에 feedback으로 먼저 멈추고 END는 없었다. 실제 입력 지연을 재현한 수치는 아니다. TRK183 검사 304건과 ROS 2 검사 136건이 통과했다. 7차까지 정상 취소는 모의 검사에서만 확인했다.
+
+### 8차에서 확인한 주행 중 취소
+
+[8차 원본](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_08/README.md)의 시작 설정에 5초가 들어갔다. PC가 RUN 1건과 SET 33건의 승인을 받은 뒤 사용자가 우회전 도중 버튼을 놓았다. PC는 RELEASE 한 건을 보내고 추가 SET을 보내지 않았다. 해제부터 송신 기록까지 약 4.2 ms, OUTPUT_OFF 수신까지 약 77 ms, LINK_OK·STOPPED·RELEASE 수신까지 약 547 ms였다. 마지막 SET 승인은 해제보다 약 13 ms 빨랐다.
+
+STM32는 1,830 ms 동안 출력했다. 무선 END와 두 종료 회신 번호는 모두 1996993620이었다. 차단 후 100 ms 간격의 두 정지 표본과 추가 PWM 없음을 확인했다. 사용자 관찰도 우회전 후 정지·재출발 없음이었다. 5초 연속 출력, SET 승인 대기 중 취소와 실물 연결 유실은 이번 기록의 확인 범위 밖이다. TRK183 PC 검사 306건과 ROS 2 검사 146건이 통과했다.
 
 ### 마지막 속도 요청과 시간 종료가 겹칠 때
 
