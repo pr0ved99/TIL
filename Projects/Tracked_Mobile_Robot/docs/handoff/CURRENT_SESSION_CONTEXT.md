@@ -1,5 +1,9 @@
 # Current Session Context
 
+## 12/31 저녁 · 펌웨어 복습 전 조사
+
+[현행 PI 실행 순서와 정리 후보](../../03_Firmware/TRK183_Cleanup_Audit_ko.md) · [파일별 확인표](../../03_Firmware/TRK183_File_Inventory_ko.md)　설치판과 소스는 그대로다. 현행 PC 검사도 이전 화면을 참조하므로 시험 폴더를 일괄 이동하지 않는다. 복습은 `drive_runtime.inc`와 `track183.inc`부터 시작할 수 있다. STM32 이전 듀티 시험 903줄 분리는 제안 단계다.
+
 ## 12/31 오후 · DV1 4단계 카펫 우회전과 제어 소켓 유실 확인 완료
 
 [검증 71](../../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) · [31일 근거](../progress/2026-12-31_progress.md) · [다음 대화](NEXT_SESSION_START_PROMPT.md)

@@ -1,5 +1,7 @@
 # TRK183 펌웨어 구조와 주행 명령 추적
 
+**설치판을 복습할 때**　[현재 PI 흐름과 이전 시험 코드 구분](TRK183_Cleanup_Audit_ko.md)에서 시작한다. 이전 시험 번호가 붙은 `air48.inc`와 `ground179.inc` 중 지금도 호출되는 부분은 [파일별 확인표](TRK183_File_Inventory_ko.md)에 표시했다.
+
 **12/31 · [DV1 실물 검증](../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　PI는 [공통 주행 경로](tests/common_drive/drive_runtime.md), PWM·P는 TX1이다. 아래 2~6절의 함수 줄 번호와 재현 결과는 [DV1 연결 전 원본](https://github.com/pr0ved99/TIL/blob/45e0feed348a4a6b832349ce5d821e59d9f35251/Projects/Tracked_Mobile_Robot/03_Firmware/TRK183_Firmware_Map_ko.md)을 기준으로 한다. 최신 PI 종료 처리는 [출력 종료 회신](tests/common_drive/drive_off_order.md)과 [PC 수신 처리](../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)를 본다.
 
 2026-12-30 · [프로젝트 목표](../00_Project_Charter/01_Goal_and_Scope.md) · [시스템 경계](../01_System_Architecture/11_System_Block_Diagram_and_Interface_Map_ko.md) · [설치와 검증 70](../docs/verification/70_TRK183_and_DV1_2026-12-30_ko.md) · [PC 추적기](tests/track_183/trace_tx1.py)
