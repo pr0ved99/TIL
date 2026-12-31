@@ -1,6 +1,6 @@
 # Handoff Notes
 
-**12/31 · [DV1 실물 확인](../verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　[현재 상태](CURRENT_SESSION_CONTEXT.md) · [재개 순서](NEXT_SESSION_START_PROMPT.md) · [운용 범위](CURRENT_MVP_OPERATION_RUNBOOK_ko.md). 단독 5차에서 PC가 반납 응답을 받았다. 취소·통신 유실 뒤 재출발 방지 확인이 남았다.
+**12/31 · [DV1 실물 확인](../verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　[현재 상태](CURRENT_SESSION_CONTEXT.md) · [재개 순서](NEXT_SESSION_START_PROMPT.md) · [운용 범위](CURRENT_MVP_OPERATION_RUNBOOK_ko.md). 단독 5차에서 PC가 반납 응답을 받았다. 6차는 feedback 정지 후 재출발이 없었다. PC 수정 뒤 정상 취소와 연결 유실은 실물 확인이 남았다.
 
 **12/30 · [TRK183 설치판과 DV1 개발 범위](../verification/70_TRK183_and_DV1_2026-12-30_ko.md)**　[현재 상태](CURRENT_SESSION_CONTEXT.md)와 [다음 대화](NEXT_SESSION_START_PROMPT.md)에서 2단계 수신 검사부터 재개한다.
 

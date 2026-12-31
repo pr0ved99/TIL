@@ -61,6 +61,32 @@ ROS 2 Jazzy 환경에서는 `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`, `ROS_STAT
 
 **[실물 5차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_05/README.md)**　수정 PC가 시간 종료 뒤 같은 세션의 LINK_OK·STOPPED·TIME_LIMIT와 두 정지 표본을 직접 받았다. ESP32가 속도 요청 38건을 모두 승인해 4차의 거절 상황은 발생하지 않았다.
 
+### 주행 버튼을 놓으면 언제 종료 요청을 보내나
+
+[실물 6차](../../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_06/README.md)에서 사용자가 마우스를 놓은 뒤 PC가 마지막 SET 승인을 받고 RELEASE 송신을 기록하기까지 약 59 ms가 걸렸다. STM32는 302 ms 동안 출력한 뒤 왼쪽 속도 0 때문에 feedback으로 출력을 껐다. 정지는 확인됐고 정상 취소 회신은 없었다.
+
+| 상황 | 이전 PC | [변경한 우회전 창](ros2_turn.py) |
+|---|---|---|
+| SET 전송 후 회신 대기 중 버튼 해제 | 같은 실행 흐름에서 수신을 마쳐야 버튼 해제를 처리했다. | 수신 하나만 별도 스레드에 맡긴다. 명령을 관리하는 쪽은 기다리는 동안 약 5 ms 간격으로 버튼 상태를 확인해 RELEASE를 한 번 보낸다. |
+| SET을 만들었지만 쓰기 직전에 버튼 해제 | 전송하지 않은 SET도 순번을 차지해 승인 번호가 건너뛰었다. | [Drive.release](ros2_drive.py)는 쓰기를 시도하기 전인 경우에만 그 순번으로 RELEASE를 보낸다. 송신한 SET의 승인이 늦으면 다음 번호를 쓴다. |
+| 최종 회신이나 연결이 끊김 | 정지 미확인 | 새 연결·새 RUN·이전 속도 재전송 없이 종료한다. FAULT가 담긴 STOPPED는 정지 확인과 비정상 종료를 함께 기록한다. |
+
+제어권, 명령 순번과 송신은 계속 한 곳에서 관리한다. 수신을 재시작하지 않고 진행 중인 읽기의 결과를 같은 순서로 검사한다. 5 ms는 PC에서 수신을 기다릴 때 버튼을 확인하는 간격이다. 운영체제 스케줄링, DDS 표본 획득, 소켓 쓰기나 보드 정지 시간까지 보장하지 않는다. 기존 수신 대기 180 ms, 목표 유효시간 200 ms, 보드의 보호와 PI 설정은 유지했다.
+
+**[PC 검사](test_ros2_turn.py)**　SET 승인을 RELEASE 뒤로 미룬 세 경우가 수정 전에는 모두 실패했다. 수정 후 정상 취소만 성공으로 분류했고 FAULT와 단절은 실패로 남았다. 로컬 소켓에서 실제 websocket-client 1.9.0으로 승인의 마지막 바이트를 보류해도 RELEASE를 먼저 받았다. 로컬 ROS 2와 가상 화면을 포함해 136건이 통과했다.
+
+**[두 보드 코드의 PC 검사](../../../03_Firmware/tests/track_183/test_drive_no_restart.py)**　실제 UART 처리 코드에 가상 시간·엔코더를 연결했다. 기동 전과 출력 중 각각 다섯 경우를 재생했다. 연결이 닫히면 관측용 세션에서 결과를 읽었다.
+
+| 입력 | STM32 회신 | ESP32 관측 |
+|---|---|---|
+| 버튼 해제 요청 | RELEASE | LINK_OK |
+| 속도만 갱신 중단 | TARGET_EXPIRED | LINK_ABORTED |
+| 제어 WebSocket 닫힘 | FAULT | LINK_UNCONFIRMED · owner_closed |
+| 전송 경로 전체 유실 통지 | FAULT | LINK_UNCONFIRMED · transport_lost |
+| 양방향 UART 중단 | TARGET_EXPIRED | LINK_UNCONFIRMED · end_timeout |
+
+10건 모두 출력이 꺼진 후 새 소켓에서 이전 속도 요청을 거부했고, 이전 UART BEGIN과 SET을 다시 전달해도 재기동하지 않았다. 6차와 같은 카운트 변화로 END를 먼저 처리하면 RELEASE, 왼쪽 0카운트를 먼저 검사하면 FAULT가 나왔다. 같은 시점에서 왼쪽만 1카운트로 바꾸면 RELEASE였다. 이 세 비교는 모의 입력이며 실제 전송 지연을 복제하지 않았다. TRK183 PC 검사 302건을 통과했다. 수정한 PC의 실물 취소와 통신 유실 시험은 남았다.
+
 ### 마지막 속도 요청과 시간 종료가 겹칠 때
 
 PC는 아직 주행 중이라는 화면 정보를 보고 마지막 속도를 보냈다. ESP32가 이 요청을 받았을 때는 이미 STM32가 출력을 끈 상태였다. 종료 회신과 늦은 요청의 거절은 모두 유효하다. PC는 두 정보를 따로 처리해야 한다.

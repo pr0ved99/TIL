@@ -1,13 +1,14 @@
 # 다음 세션 시작 프롬프트
 
-## 12/31 · 다음은 취소와 연결 유실 뒤 재출발 방지 확인
+## 12/31 · 다음은 PC 취소 처리 변경 뒤 실제 RELEASE 확인
 
 [검증 71](../../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) · [5차 원본](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_05/README.md) · [PC 수정과 수신 조건](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)
 
 1. 브라우저 종료 뒤 같은 기동에서 ROS 2의 좌우 0 인계·반납을 확인했다. ROS 2 단독 5차도 2초 우회전·정지 후 PC가 LINK_OK·STOPPED·TIME_LIMIT와 두 정지 표본을 받았다.
 2. STM32 62ba191f, ESP32 32eed90d, PC c264b3af를 사용했다. 5차는 속도 요청 38건 모두 승인됐다. 4차와 같은 마지막 SET 거절 이후의 수신은 모의 검사에서 확인했다.
 3. 재개 시 [운용 범위](CURRENT_MVP_OPERATION_RUNBOOK_ko.md)와 실제 배선·상태를 대조한다. 시험은 사용자와 범위를 다시 정한 뒤 직접 조작할 때만 진행한다. 접속이나 재구동을 자동으로 시작하지 않는다.
-4. 우선 기존 PC 검사에서 조작 취소와 통신 유실을 구분한다. 마지막 목표를 다시 쓰지 않고 새 입력 없이 재출발하지 않는지, 종료 사유와 정지 근거가 남는지 확인한다. 실물 결과는 별도로 기록한다. Nav2 목표 주행은 아직 보류다.
+4. [6차 원본](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_06/README.md)은 짧은 우회전·정지·재출발 없음, 종료 사유는 feedback·FAULT다. [PC 1ea5ee06](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)에서 회신 대기 중 취소를 수정했다. 두 보드를 재설치할 필요가 없다.
+5. 다음에 범위를 정하면 새 PC에서 기동 후 취소 1회로 END 순번과 OUTPUT_OFF·STOPPED·RELEASE, 두 정지 표본, 재출발 없음을 확인한다. 통신 유실은 PC 검사까지다. 실물에서는 별도 범위를 합의한다. Nav2 목표 주행은 보류한다.
 
 ## 12/30 · 당시 기록
 
