@@ -7,7 +7,7 @@ import time
 import tkinter as tk
 
 from ros2_local import LocalTwist, require
-from ros2_turn import Motion, ready, recording_active, run
+from ros2_turn import Motion, TURN_PLANS, ready, recording_active, run, turn_plan
 
 # Physical input -> one direction for the entire press. No key roll-over.
 PAD = {
@@ -30,9 +30,12 @@ def caption(parent, text, size=14, color=INK, *, bold=False, **kw):
 class ManualPad:
     """All Tk calls stay on the main thread. Only a live press can start a worker."""
 
-    def __init__(self, root, folder=None, source=None, action=run, *, only=None):
+    def __init__(self, root, folder=None, source=None, action=run, *, only=None, seconds=2):
         self.root, self.folder, self.source, self.action = root, folder, source, action
         require(only is None or isinstance(only, Motion), "unknown direction")
+        require(seconds == 2 or only is Motion.RIGHT, "five seconds requires right turn only")
+        turn_plan(seconds, only or Motion.RIGHT)
+        self.seconds = seconds
         self.only = only
         self.live = folder is not None
         self.boots = None
@@ -109,7 +112,8 @@ class ManualPad:
             value.pack(side="right")
             self.values.append(value)
         tk.Frame(info, height=1, bg=KEY).pack(fill="x", pady=9)
-        caption(info, "지면 PI   ·   최대 2초", 14, bold=True).pack(anchor="w")
+        self.limit = caption(info, f"지면 PI   ·   최대 {self.seconds}초", 14, bold=True)
+        self.limit.pack(anchor="w")
         caption(info, "기동 15%   ·   PWM 상한 18%", 13, MUTED).pack(anchor="w")
 
         self.status = caption(root, "방향키나 버튼을 누르고 있는 동안 목표값을 표시해요.",
@@ -221,7 +225,8 @@ class ManualPad:
         if self.stop.is_set():
             return False
         now = time.monotonic()
-        if now - self.pulse > 0.14 or now - self.started >= 3.5 or not recording_active(self.folder):
+        if (now - self.pulse > 0.14 or now - self.started >= self.seconds + 1.5
+                or not recording_active(self.folder)):
             self.stop.set()
         return not self.stop.is_set()
 
@@ -229,7 +234,8 @@ class ManualPad:
         try:
             require(self.only in (None, motion), "direction outside selected trial")
             result = self.action(self.folder, self.source, boots, self._held,
-                                 lambda msg: self.messages.put((False, msg)), motion=motion)
+                                 lambda msg: self.messages.put((False, msg)),
+                                 motion=motion, seconds=self.seconds)
             require(result in ("RELEASE", "TIME_LIMIT"), "missing stop confirmation")
             message = f"{result}  ·  정지 확인"
         except Exception as exc:
@@ -293,7 +299,7 @@ class ManualPad:
                 self.root.destroy()
                 return
             self._standby()
-        elif self.motion and now - self.started >= 2.0:
+        elif self.motion and now - self.started >= self.seconds:
             self.cancel()
         self.timer = self.root.after(20 if self.worker or not self.live else 100, self._poll)
 
@@ -304,7 +310,11 @@ def main():
                         help="enable one real motion with a fresh active combined recording")
     parser.add_argument("--only", choices=("w", "a", "s", "d"), type=str.lower,
                         help="limit this session to the direction of one key")
+    parser.add_argument("--seconds", type=int, choices=tuple(TURN_PLANS), default=2,
+                        help="output time limit (default 2, 5 requires --only d)")
     args = parser.parse_args()
+    if args.seconds != 2 and args.only != "d":
+        parser.error("--seconds 5 requires --only d")
     folder = args.operator
     local = None
     if folder is not None:
@@ -316,7 +326,7 @@ def main():
             time.sleep(0.4)
             local._exchange(0.0)
         root = tk.Tk()
-        ManualPad(root, folder, local, only=KEYS.get(args.only))
+        ManualPad(root, folder, local, only=KEYS.get(args.only), seconds=args.seconds)
         root.mainloop()
     finally:
         if local:

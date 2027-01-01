@@ -44,10 +44,10 @@ def pump(root, done):
     assert done()
 
 
-def live(root, folder, action=None, arm=True, only=None):
+def live(root, folder, action=None, arm=True, only=None, seconds=2):
     steps = []
 
-    def run(folder, source, boots, held, display, *, motion):
+    def run(folder, source, boots, held, display, *, motion, seconds):
         assert boots == (9, 81)
         steps.append(motion)
         until = time.monotonic() + .9
@@ -60,7 +60,8 @@ def live(root, folder, action=None, arm=True, only=None):
         return "RELEASE"
 
     write_status(folder)
-    pad = manual.ManualPad(root, folder, Samples(), action=action or run, only=only)
+    pad = manual.ManualPad(root, folder, Samples(), action=action or run, only=only,
+                           seconds=seconds)
     focus(root)
     if arm:
         pad.arm.invoke()
@@ -199,10 +200,41 @@ def test_preview_times_out_and_requires_key_up(root):
     assert pad.motion is Motion.FORWARD
 
 
-@pytest.mark.parametrize("motion,key", [
-    (Motion.FORWARD, "Up"), (Motion.REVERSE, "s"), (Motion.LEFT, "Left"), (Motion.RIGHT, "d")
+@pytest.mark.parametrize("only", [None, Motion.LEFT, Motion.FORWARD, Motion.REVERSE])
+def test_five_seconds_needs_right_only(root, only):
+    with pytest.raises(ValueError, match="right turn only"):
+        manual.ManualPad(root, only=only, seconds=5)
+
+
+def test_five_second_preview(root):
+    pad = manual.ManualPad(root, only=Motion.RIGHT, seconds=5)
+    focus(root)
+    root.event_generate("<KeyPress-d>")
+    pad.started -= 4
+    timer = pad.timer
+    pump(root, lambda: pad.timer != timer)
+    assert pad.motion is Motion.RIGHT and "최대 5초" in pad.limit["text"]
+    pad.started -= 1
+    pump(root, lambda: pad.motion is None)
+    assert pad.worker is None
+
+
+def test_five_second_hold_guard(root, tmp_path):
+    pad, steps = live(root, tmp_path, only=Motion.RIGHT, seconds=5)
+    root.event_generate("<KeyPress-d>")
+    pump(root, lambda: len(steps) > 0)
+    pad.started -= 4
+    assert pad._held()
+    pad.started -= 2.5
+    pump(root, lambda: pad.finished)
+    assert steps == [Motion.RIGHT, "up"]
+
+
+@pytest.mark.parametrize("motion,key,seconds", [
+    (Motion.FORWARD, "Up", 2), (Motion.REVERSE, "s", 2), (Motion.LEFT, "Left", 2),
+    (Motion.RIGHT, "d", 2), (Motion.RIGHT, "d", 5),
 ])
-def test_pad_to_log_releases_while_set_ack_pending(root, tmp_path, monkeypatch, motion, key):
+def test_pad_to_log_releases_while_set_ack_pending(root, tmp_path, monkeypatch, motion, key, seconds):
     import websocket
     import ros2_turn
     from test_ros2_motion import motion_socket
@@ -226,7 +258,8 @@ def test_pad_to_log_releases_while_set_ack_pending(root, tmp_path, monkeypatch, 
     ws.close = lambda timeout: None
     monkeypatch.setattr(ros2_turn, "only_monitor", lambda: True)
     monkeypatch.setattr(websocket, "create_connection", lambda *args, **kw: ws)
-    pad, _ = live(root, tmp_path, manual.run, arm=False)
+    pad, _ = live(root, tmp_path, manual.run, arm=False, seconds=seconds,
+                  only=motion if seconds == 5 else None)
     for event in ["<Enter>", "<ButtonPress-1>", "<ButtonRelease-1>"]:
         pad.arm.event_generate(event, x=8, y=8)
     root.update()
@@ -241,7 +274,8 @@ def test_pad_to_log_releases_while_set_ack_pending(root, tmp_path, monkeypatch, 
     left, right = motion.goals
     assert f",l={left},r={right}," in ws.out[2]
     log = [json.loads(line) for line in (tmp_path / "turn.jsonl").read_text().splitlines()]
-    assert log[0]["direction"] == motion.name and log[0]["seconds"] == 2
+    assert log[0]["direction"] == motion.name and log[0]["seconds"] == seconds
+    assert ws.out[1].endswith(",v=" + ros2_turn.turn_plan(seconds, motion))
     assert log[-1]["done"] and log[-1]["reason"] == "RELEASE"
 
 
