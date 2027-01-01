@@ -1,6 +1,7 @@
 """Offline ROS adapter, interlock, and one-shot UI checks with no hardware endpoint."""
 
 from datetime import datetime, timezone
+import gc
 import json
 import os
 import socket
@@ -467,6 +468,16 @@ def test_dds(tmp_path):
         source.close()
 
 
+@pytest.fixture
+def collect_tk_on_main_thread():
+    yield
+    # Destroyed test windows can remain in callback cycles. Reclaim them here
+    # before a later socket worker can trigger Tcl_AsyncDelete on its thread.
+    assert threading.current_thread() is threading.main_thread()
+    gc.collect()
+
+
+@pytest.mark.usefixtures("collect_tk_on_main_thread")
 @pytest.mark.skipif(os.environ.get("TMR_TEST_XVFB") != "1", reason="virtual GUI only")
 @pytest.mark.parametrize("event", ["<ButtonRelease-1>", "<FocusOut>", "<Leave>"])
 @pytest.mark.parametrize("limit", [2, 5])
@@ -627,6 +638,7 @@ def test_drop_does_not_accept_long_duration():
     assert not ws.out and not ws.cuts
 
 
+@pytest.mark.usefixtures("collect_tk_on_main_thread")
 @pytest.mark.skipif(os.environ.get("TMR_TEST_XVFB") != "1", reason="virtual GUI only")
 def test_drop_ui_never_claims_stop(tmp_path, monkeypatch):
     import tkinter as tk
