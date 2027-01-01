@@ -13,7 +13,7 @@ from nav2_msgs.action import NavigateToPose
 from nav2_msgs.msg import Costmap
 from rclpy.serialization import deserialize_message
 
-from goal60 import BASELINE, HARNESS, SEED, goal, params30, variant
+from goal60 import BASELINE, HARNESS, SEED, dv1_twist, goal, params30, variant
 
 sys.path.insert(0, str(HARNESS))
 import audit as original
@@ -32,7 +32,7 @@ def pose_error(p, target, tolerance):
                 within=bool(mm <= 1000*tolerance[0] and abs(angle) <= tolerance[1]))
 
 
-def request_check(directory, run, target):
+def request_check(directory, run, target, *, progress_abort=False):
     req = deserialize_message((directory/"goal.cdr").read_bytes(), NavigateToPose.Goal)
     result = deserialize_message((directory/"result.cdr").read_bytes(), NavigateToPose.Result)
     p = req.pose.pose.position
@@ -42,6 +42,14 @@ def request_check(directory, run, target):
           np.allclose([p.x, p.y, p.z, q.x, q.y, q.z, q.w],
                       [*target[:2], 0., 0., 0., math.sin(a), math.cos(a)], rtol=0., atol=1e-9)
           and np.allclose(run["goal_xy_deg"], target, atol=1e-9, rtol=0.), "wrong destination")
+    if progress_abort:
+        from nav2_msgs.action import FollowPath
+        check(run["code"] == result.error_code == FollowPath.Result.FAILED_TO_MAKE_PROGRESS
+              and run["status"] == 6 and result.error_msg == run["message"]
+              and run["latched_reason"] == "result"
+              and "Failed to make progress" in (directory/"controller_server.log").read_text(),
+              "expected an explicit progress abort")
+        return
     check(run["code"] == result.error_code == 0 and run["status"] == 4
           and result.error_msg == run["message"] and run["latched_reason"] == "result",
           "navigation did not finish normally")
@@ -68,10 +76,17 @@ def trace30(directory):
     return ns["trace"](directory)
 
 
-def contract(directory, run, baseline, xy_mm=50):
+def contract(directory, run, baseline, xy_mm=50, *, dv1_progress_mm=None):
     check(xy_mm in (30, 50), "unsupported tolerance")
+    if dv1_progress_mm is None:
+        check("dv1_progress" not in run, "unexpected DV1 mode")
+    else:
+        check(xy_mm == 30 and dv1_progress_mm in (500, 200)
+              and run.get("dv1_progress") == [dv1_progress_mm/1000, 10.0],
+              "unexpected DV1 progress checker")
     if xy_mm == 30:
-        check((directory/"precise_30mm.yaml").read_bytes() == params30(), "controller file changed")
+        check((directory/"precise_30mm.yaml").read_bytes() == params30(dv1_progress_mm or 500),
+              "controller file changed")
     grid = original.room
     check(run["sim_time"] and run["mode"] == "arrive" and run["seed"] == SEED
           and run["map_sha256"] == grid.DIGEST and run["reference_sha256"] == grid.REF_HASH
@@ -121,15 +136,30 @@ def final_approach(cmd, odom, world):
                 max_after_zero_mm=round(float(after.max())*1000, 4))
 
 
-def analyze(directory, target, radius, baseline, xy_mm=50, *, details=False):
+def expected_dv1_output(timeline):
+    """Project the upstream values for the old gate audit. Preserve actual outputs and times."""
+    expected = []
+    closed = False
+    for event in timeline:
+        if event["kind"] == "result":
+            closed = True
+        if event["kind"] == "smooth" and not closed:
+            event = dict(event, value=list(dv1_twist(event["value"])))
+        expected.append(event)
+    return expected
+
+
+def analyze(directory, target, radius, baseline, xy_mm=50, *, details=False,
+            dv1_progress_mm=None, progress_abort=False):
     read = original.read
     trace = trace30 if xy_mm == 30 else original.audit28.trace
     run, rel, truth, _, est, scans, _ = trace(directory)
-    contract(directory, run, baseline, xy_mm)
-    request_check(directory, run, target)
+    contract(directory, run, baseline, xy_mm, dv1_progress_mm=dv1_progress_mm)
+    request_check(directory, run, target, progress_abort=progress_abort)
     events = run["events"]
     timeline = read(directory/"timeline.json")
-    timings = original.clocks(timeline, read(directory/"gazebo_command.json"), run)
+    audit_rows = expected_dv1_output(timeline) if dv1_progress_mm is not None else timeline
+    timings = original.clocks(audit_rows, read(directory/"gazebo_command.json"), run)
 
     def series(name):
         rows = np.asarray(read(directory/(name+".json")))

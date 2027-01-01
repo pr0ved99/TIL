@@ -11,9 +11,10 @@ from goal60 import BASELINE, LOG, goal
 PREVIOUS = LOG/"2026-12-31_drive_goal60"
 
 
-def verify_inputs(root):
+def verify_inputs(root, *, extra=()):
     """Check each source before decoding, including controller settings where present."""
-    actual = sorted(p for i in range(1, 4) for p in (root/f"run{i}").iterdir())
+    groups = ("run1", "run2", "run3", *extra)
+    actual = sorted(p for name in groups for p in (root/name).iterdir())
     expected = "".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(root)}\n"
                        for p in actual)
     check(expected == (root/"evidence.sha256").read_text(), f"evidence differs in {root}")

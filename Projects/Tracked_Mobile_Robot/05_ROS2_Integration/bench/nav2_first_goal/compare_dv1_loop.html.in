@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROOM-02 · 500 CPS 제한과 Nav2 도착 비교</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f2f5f7;color:#182e3f;font:15px/1.55 system-ui,sans-serif;margin:0;font-variant-numeric:tabular-nums;word-break:keep-all}
+main{max-width:1200px;margin:26px auto;padding:0 20px 28px}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+small{font-weight:720;color:#086b61;letter-spacing:1.4px}
+h1{font-size:clamp(22px,3vw,32px);margin:2px 0;letter-spacing:-.04em}
+h2{font-size:17px;margin:0}
+p{margin:6px 0;color:#455e70}
+section,article{background:white;border:1px solid #d8e2e9;border-radius:12px;min-width:0;padding:16px 20px}
+section{margin:15px 0}
+.plots,.numbers{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.numbers{grid-template-columns:repeat(3,1fr);margin:15px 0}
+.numbers article{padding:13px 18px;font-size:14px;color:#415868}
+.numbers strong{display:block;font-size:24px;line-height:1.3;margin-top:5px}
+.blue{color:#3457aa}.orange{color:#ae500e}.green{color:#007465}
+nav{gap:4px}button{font:inherit;background:white;padding:7px 16px;border:1px solid #c6d5df;border-radius:8px;color:#183e56;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#18425a;border-color:#18425a}
+button:hover{outline:2px solid #87bdcb}
+.legend{display:flex;flex-wrap:wrap;gap:4px 23px;font-weight:650;margin:12px 0 10px;font-size:14px}
+svg{display:block;width:100%;min-width:392px;font:13px system-ui;fill:#455e70}
+.scroller{overflow-x:auto}
+.note{font-size:14px;line-height:1.55}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap;margin:9px 0}
+th,td{text-align:right;padding:7px 12px;border-bottom:1px solid #e1e9ee}
+th{font-size:13px;color:#51677c}th:first-child,td:first-child{text-align:left}
+tr.current{background:#f0f7fa}
+footer{font-size:13px;color:#526979}
+@media(max-width:895px){.plots{grid-template-columns:1fr}.numbers strong{font-size:20px}}
+@media(max-width:660px){main{padding:0 12px}.numbers{grid-template-columns:1fr;gap:6px}.numbers article{display:flex;align-items:center;justify-content:space-between}.numbers strong{font-size:18px;margin:0}article,section{padding:12px}}
+</style>
+<main>
+<header>
+<div><small>ROOM-02　/　GAZEBO + NAV2</small>
+<h1>500 CPS에서 60 cm 목표까지</h1></div>
+<nav aria-label="기존 주행과 제한 주행의 기록 선택">
+<button type="button">1차</button><button type="button">2차</button><button type="button">3차</button>
+</nav>
+</header>
+<p>기존 진행 기준에서는 10초 안에 50 cm를 가야 해. 500 CPS의 직진 한계는 10초에 약 43.3 cm야. 진행 기준만 20 cm로 바꾸고 목표 허용 반경은 30 mm로 유지했어.</p>
+<div class="numbers">
+<article>Nav2 도착 횟수<strong class="green" id="success"></strong></article>
+<article>소요 시간 중앙값<strong id="time"></strong></article>
+<article>정지 오차 중앙값<strong id="error"></strong></article>
+</div>
+<div class="legend"><span class="blue">━ 기존 · 진행 50 cm</span><span class="orange">┅ 500 CPS · 진행 50 cm · 중단 1건</span><span class="green">━ 500 CPS · 진행 20 cm</span></div>
+<div class="plots">
+<article>
+<h2>가상 차체 중심에서 목표까지 남은 거리</h2>
+<div class="scroller"><svg id="distance" viewBox="0 0 510 254" role="img" aria-label="목표 요청 이후의 거리와 10초 진행 실패 지점"></svg></div>
+<p class="note" id="distanceText"></p>
+</article>
+<article>
+<h2>정지 명령 직전 1.5초의 전진 속도 명령</h2>
+<div class="scroller"><svg id="speed" viewBox="0 0 510 254" role="img" aria-label="마지막 0 명령을 기준으로 정렬한 Gazebo 전진 명령"></svg></div>
+<p class="note" id="speedText"></p>
+</article>
+</div>
+<section>
+<div class="row"><h2>회차별 도착 결과</h2><span class="note">성공한 두 조건의 행을 회차별로 강조했어.</span></div>
+<div class="scroller">
+<table><thead><tr><th>조건</th><th>Nav2</th><th>소요 시간</th><th>이동 거리</th><th>정지 오차</th><th>방향 오차</th><th>마지막 속도</th></tr></thead>
+<tbody id="rows"></tbody></table>
+</div>
+<footer>각 회차는 독립 실행이야. 주황색 중단 기록은 모든 회차에 같은 한 건을 표시했어. 시간은 시뮬레이션 기준이며 거리와 방향은 Gazebo 차체 좌표로 측정했어. 모터의 PI 제어와 통신 지연은 포함하지 않았어.</footer>
+</section>
+</main>
+<script>
+const {curves,results}=__DATA__;
+const el=id=>document.getElementById(id), buttons=[...document.querySelectorAll("button")];
+const ref=results.reference.stats, dv=results.dv1.stats, failed=results.progress500;
+const change=(a,b,d,u)=>'<span class="blue">'+a.toFixed(d)+'</span> → <span class="green">'+b.toFixed(d)+' '+u+'</span>';
+el("success").textContent=dv.success+" / 3회";
+el("time").innerHTML=change(ref.duration_s,dv.duration_s,3,"초");
+el("error").innerHTML=change(ref.remaining_mm,dv.remaining_mm,2,"mm");
+function row(r,c,label,i){
+  return '<tr data-index="'+i+'"><td class="'+c+'">'+label+'</td><td>'+(r.status===4?"도착":"진행 실패")+'</td><td>'+r.duration_s.toFixed(3)+' s</td><td>'+r.distance_mm.toFixed(1)+' mm</td><td>'+r.world.mm.toFixed(2)+' mm</td><td>'+r.world.yaw_deg.toFixed(2)+'°</td><td>'+r.approach.last_mm_s.toFixed(1)+' mm/s</td></tr>';
+}
+el("rows").innerHTML=results.reference.trials.map((r,i)=>row(r,"blue","기존 · "+(i+1)+"차",i)).join("")+
+row(failed,"orange","500 CPS · 진행 50 cm",-1)+results.dv1.trials.map((r,i)=>row(r,"green","500 CPS · 진행 20 cm · "+(i+1)+"차",i)).join("");
+function plot(id,i){
+  const distance=id==="distance",key=distance?"remaining":"speed";
+  const [xmin,xmax,ymax]=distance?[0,15,600]:[-1.5,.15,100];
+  const x=t=>54+(t-xmin)/(xmax-xmin)*435,y=v=>217-v/ymax*181;
+  let html='<text x="13" y="18">'+(distance?"mm":"mm/s")+'</text>';
+  for(const v of (distance?[0,150,300,450,600]:[0,25,50,75,100])){
+    html+='<path stroke="#dce5ea" d="M54 '+y(v)+'H489"/><text x="45" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>';
+  }
+  for(const t of (distance?[0,3,6,9,12,15]:[-1.5,-1,-.5,0])){
+    html+='<text x="'+x(t)+'" y="239" text-anchor="middle">'+t+'초</text>';
+  }
+  if(distance) html+='<rect x="54" y="'+y(30)+'" width="435" height="'+(217-y(30))+'" fill="#d9f2ea"/>';
+  for(const [c,color,dash] of [[curves.reference[i],"#3457aa",""],[curves.dv1[i],"#007465",""],[curves.progress500,"#ae500e","6 4"]]){
+    const p=c[key].filter(([t,v])=>t>=xmin && t<=xmax);
+    let d="M"+x(p[0][0])+" "+y(p[0][1]);
+    for(const [t,v] of p.slice(1))d+=distance?"L"+x(t)+" "+y(v):"H"+x(t)+"V"+y(v);
+    html+='<path stroke="'+color+'" stroke-width="2.6" fill="none" stroke-dasharray="'+dash+'" d="'+d+'"/>';
+  }
+  if(distance){
+    const a=x(failed.duration_s),b=y(failed.world.mm);
+    html+='<circle cx="'+a+'" cy="'+b+'" r="4.5" fill="#ae500e"/><text x="'+(a+8)+'" y="'+(b-12)+'" fill="#904100">'+failed.world.mm.toFixed(1)+' mm 남음</text>';
+  }
+  el(id).innerHTML=html;
+}
+function choose(i){
+  buttons.forEach((b,n)=>b.setAttribute("aria-pressed",n===i));
+  document.querySelectorAll("tbody tr").forEach(r=>r.classList.toggle("current",Number(r.dataset.index)===i));
+  const r=results.dv1.trials[i], before=results.reference.trials[i];
+  plot("distance",i);plot("speed",i);
+  el("distanceText").textContent="초록색 띠는 목표까지 30 mm 이내인 구간이야. 진행 기준을 조정한 "+(i+1)+"차에서는 "+r.duration_s.toFixed(3)+"초 만에 도착했고, 정지 오차는 "+r.world.mm.toFixed(2)+" mm였어.";
+  el("speedText").textContent="0초가 각 주행의 마지막 정지 명령이야. 0 직전 속도는 기존 "+before.approach.last_mm_s.toFixed(1)+" mm/s, 진행 기준을 조정한 주행 "+r.approach.last_mm_s.toFixed(1)+" mm/s였어.";
+}
+buttons.forEach((btn,i)=>btn.onclick=()=>choose(i));
+choose(0);
+</script>
+</html>

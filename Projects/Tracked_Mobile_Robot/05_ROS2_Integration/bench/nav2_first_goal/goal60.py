@@ -34,7 +34,7 @@ def goal():
 
 
 def variant(source, digest, changes):
-    """Adapt only pinned numeric settings in an immutable archived script."""
+    """Apply reviewed, single-occurrence substitutions without editing the archive."""
     raw = source.read_bytes()
     if hashlib.sha256(raw).hexdigest() != digest:
         raise ValueError(f"Review archived input before use: {source}")
@@ -46,35 +46,73 @@ def variant(source, digest, changes):
     return compile(code, str(source), "exec")
 
 
-def params30():
-    """Reproduce the exact controller file with a single setting changed."""
+def params30(progress_mm=500):
+    """Use the archived 30 mm checker, with an optional simulation progress radius."""
     source = HARNESS.with_name("2026-12-14_sensor_link_27")/"inputs/precise.yaml"
     raw = source.read_bytes()
     old = b"      xy_goal_tolerance: 0.05\n"
     if (hashlib.sha256(raw).hexdigest() !=
             "c8682a2e717a10010b433f1521cc56c0bc6be75fc14d5f2b3eca8b7b0ea8815c" or raw.count(old) != 1):
         raise ValueError("Unexpected controller template")
-    return raw.replace(old, b"      xy_goal_tolerance: 0.03\n")
+    raw = raw.replace(old, b"      xy_goal_tolerance: 0.03\n")
+    if progress_mm == 500:
+        return raw
+    radius = b"      required_movement_radius: 0.5\n"
+    if progress_mm != 200 or raw.count(radius) != 1:
+        raise ValueError("Unexpected progress radius")
+    return raw.replace(radius, b"      required_movement_radius: 0.2\n")
 
 
-def write_params30(out):
+def write_params30(out, progress_mm=500):
     target = out/"precise_30mm.yaml"
     with target.open("xb") as f:
-        f.write(params30())
+        f.write(params30(progress_mm))
     return target
 
 
-def runner30():
+def dv1_twist(values):
+    """Project the two integer ROS/DV1 targets back into Gazebo body velocities."""
+    from drive_converter import Identity, ros2_set
+    from ros2_drive import MM_PER_COUNT
+
+    target = ros2_set(Identity("ros2", 1, 1, 1), 1, 0, 0, values,
+                      mm_per_count=MM_PER_COUNT)
+    left, right = target.left_cps, target.right_cps
+    if max(abs(left), abs(right)) > 500:
+        raise ValueError("unexpected DV1 replay limit")
+    return ((left+right)*MM_PER_COUNT/2000, 0., 0., 0., 0.,
+            (right-left)*MM_PER_COUNT/233)
+
+
+def runner30(dv1_progress_mm=None):
     # Preserve the 50 ms heartbeat, MPPI model, angular tolerance and graph checks.
+    changes = {
+        "xy_override_m=.05": "xy_override_m=.03",
+        "params=BASE/'precise.yaml'": "params=write_params30(out)",
+        "measured==[.05,.12]": "measured==[.03,.12]",
+    }
+    if dv1_progress_mm is not None:
+        if dv1_progress_mm not in (500, 200):
+            raise ValueError("Unexpected progress radius")
+        # Keep the original gate, its zero latch and the original single publisher.
+        changes.update({
+            "def send(values_,reason):":
+                "def send(values_,reason):\n        values_=dv1_twist(values_)",
+            "params=BASE/'precise.yaml'": f"params=write_params30(out,{dv1_progress_mm})",
+            "measured==[.05,.12]": f"measured==[.03,.12,{dv1_progress_mm/1000},10.0]",
+            "measured=[v.double_value":
+                "names+=['progress_checker.required_movement_radius',"
+                "'progress_checker.movement_time_allowance']\n        measured=[v.double_value",
+            "run['tolerances']=measured":
+                "run['tolerances']=measured[:2]\n        run['dv1_progress']=measured[2:]",
+        })
     return variant(HARNESS/"run.py",
-                   "6a0272816fcb9a2daf427259bbd9bb75994a4fdf467fa5f6076496f0f593efff", {
-                       "xy_override_m=.05": "xy_override_m=.03",
-                       "params=BASE/'precise.yaml'": "params=write_params30(out)",
-                       "measured==[.05,.12]": "measured==[.03,.12]",
-                   })
+                   "6a0272816fcb9a2daf427259bbd9bb75994a4fdf467fa5f6076496f0f593efff", changes)
 
 
-def launch(directory, xy_mm=50):
+def launch(directory, xy_mm=50, dv1_progress_mm=None):
+    if dv1_progress_mm is not None and (xy_mm != 30 or dv1_progress_mm not in (500, 200)):
+        raise ValueError("DV1 simulation requires 30 mm XY and 500 or 200 mm progress")
     if xy_mm not in (30, 50):
         raise ValueError("Choose 30 or 50 mm")
     if not __debug__ or directory.exists():
@@ -106,7 +144,8 @@ def launch(directory, xy_mm=50):
         if xy_mm == 50:
             runpy.run_path(args[0], run_name="__main__")
         else:
-            exec(runner30(), {"__file__": args[0], "__name__": "__main__",
+            exec(runner30(dv1_progress_mm), {"__file__": args[0], "__name__": "__main__",
+                              "dv1_twist": dv1_twist,
                               "write_params30": write_params30})
 
 
@@ -114,5 +153,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="New output directory (run via local_dds.py)")
     parser.add_argument("--xy-mm", type=int, choices=(30, 50), default=50)
+    parser.add_argument("--dv1-progress-mm", type=int, choices=(500, 200),
+                        help="Apply DV1 kinematics to the 30 mm simulation with this progress radius")
     args = parser.parse_args()
-    launch(args.directory.resolve(), args.xy_mm)
+    launch(args.directory.resolve(), args.xy_mm, args.dv1_progress_mm)
