@@ -1,0 +1,38 @@
+{
+  "travel": {
+    "accepted": 281,
+    "applied": 280,
+    "counts": [
+      6601,
+      6656
+    ],
+    "off_ms": 14130,
+    "stopped_ms": 14380,
+    "terminal_ms": 14430,
+    "owner_free_ms": 14480,
+    "reason": "RELEASE",
+    "phase": "LINK_OK",
+    "sets": 281,
+    "max_input_age_ms": 35,
+    "cut_ms": 14121,
+    "goal_cm": 60,
+    "status": 4,
+    "code": 0,
+    "duration_ms": 14121,
+    "distance_mm": 572.562,
+    "drift_mm": 0.0,
+    "world": {
+      "mm": 29.7227,
+      "yaw_deg": 0.0128,
+      "within": true
+    },
+    "estimate": {
+      "mm": 28.5582,
+      "yaw_deg": -0.3499,
+      "within": true
+    },
+    "delayed_blocked": 0,
+    "zeros": 88,
+    "post_nonzero": 0
+  }
+}

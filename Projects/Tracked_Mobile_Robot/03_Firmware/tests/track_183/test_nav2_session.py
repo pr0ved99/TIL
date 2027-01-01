@@ -162,19 +162,23 @@ def test_room02(boards, monkeypatch):
     # The firmware fixture and the archived Gazebo launcher each use a different prepare.py.
     monkeypatch.delitem(sys.modules, "prepare", raising=False)
     case = os.environ["TMR_GZ_SESSION_CASE"]
-    assert case in ("arrive", "cancel", "progress", "distance")
+    # The historical distance fault remains available in the offline audit.
+    assert case in ("arrive", "cancel", "progress", "travel")
     out = Path(os.environ["TMR_GZ_SESSION_DIR"]).resolve()/case
     host = NativeSession(boards)
     goal60.launch(out, 30, 500 if case == "progress" else 200,
                   session=host, cancel=case == "cancel", station_cm=15 if case == "arrive" else 60,
                   force_abort=case == "progress")
     assert host.pc.cause == {"arrive":"succeeded", "cancel":"cancel", "progress":"failed",
-                             "distance":"controller_stop"}[case]
-    assert host.pc.returned == (case != "distance") and host.pwm == (0, 0)
+                             "travel":"succeeded"}[case]
+    assert host.pc.returned and host.pwm == (0, 0)
     assert host.log["after_close"][1]["owner"] == 0
     assert host.log["result"][1:] == {"arrive":[4, 0], "progress":[6, 105],
-                                      "cancel":[5, 0], "distance":[5, 0]}[case]
-    assert host.log["stm_stop"][1] == ("distance" if case == "distance" else "dv_end")
+                                      "cancel":[5, 0], "travel":[4, 0]}[case]
+    assert host.log["stm_stop"][1] == "dv_end"
+    if case == "travel":
+        left, right = map(int, host.log["views"][-1][1]["counts"])
+        assert min(left, right) > 2100
 
 
 def test_pause_keeps_one_session_and_cancel_latches(boards):

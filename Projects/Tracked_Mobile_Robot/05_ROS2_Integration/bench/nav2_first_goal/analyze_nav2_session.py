@@ -17,7 +17,9 @@ from goal60 import BASELINE, HARNESS, LOG, goal, variant
 from ros2_drive import MM_PER_COUNT
 
 HERE = LOG/"2027-01-02_nav2_session"
+TRAVEL = LOG/"2027-01-02_nav2_travel"
 CASES = dict(arrive="succeeded", cancel="cancel", progress="failed", distance="controller_stop")
+OUTCOMES = {**CASES, "travel": "succeeded"}
 MS = 1_000_000
 
 
@@ -70,7 +72,7 @@ def transfers(data, samples, cut, fault):
     return targets, txs, max(ages)
 
 
-def feedback(data, txs, targets, cut, fault):
+def feedback(data, txs, targets, cut, fault, *, travel=False):
     """A SET in flight at a distance trip need not have reached the STM32."""
     replies, end = [], []
     accepted = applied = 0
@@ -107,7 +109,10 @@ def feedback(data, txs, targets, cut, fault):
           and all(v["fresh"] and not any(v[k] for k in ("left", "right", "lc", "rc"))
                   for v in (view, idle)), "missing owner retirement or stop")
     counts = list(map(int, view["counts"]))
-    check((max(map(abs, counts)) >= 2100) == fault, "unexpected distance guard")
+    if travel:
+        check(len(counts) == 2 and min(counts) > 2100, "both tracks must cross the bench limit")
+    else:
+        check((max(map(abs, counts)) >= 2100) == fault, "unexpected distance guard")
     pwm = data["pwm"]
     check(pwm[0] == [0, 0, 0] and all(0 <= p <= 180 for _, *pair in pwm for p in pair)
           and any(l and r for _, l, r in pwm) and pwm[-1][0] <= off and pwm[-1][1:] == [0, 0],
@@ -139,13 +144,13 @@ def session_check(data, rows, run, case):
     events = {r["kind"]: r["sim_ns"] for r in rows}
     check(UUID(hex=data["goal"]).int and begin == events["accepted"]
           and data["result"] == [events["result"], run["status"], run["code"]]
-          and data["stop_ns"] == events[run["latched_reason"]] and data["cause"] == CASES[case]
+          and data["stop_ns"] == events[run["latched_reason"]] and data["cause"] == OUTCOMES[case]
           and data["returned"] is (not fault) and data["abort"] == ("FAULT" if fault else None),
           "action/session mismatch")
     cut = (data["stop_ns"]-begin)//MS
     samples = [(r["sim_ns"]-begin, r["value"]) for r in rows if r["kind"] == "smooth"]
     targets, txs, max_age = transfers(data, samples, cut, fault)
-    replies, result = feedback(data, txs, targets, cut, fault)
+    replies, result = feedback(data, txs, targets, cut, fault, travel=case == "travel")
     output = {}
     frames = [(rows[i-1], r) for i, r in enumerate(rows) if r["kind"] == "out_forward"]
     times = [t for t, _ in replies]
@@ -199,17 +204,20 @@ def trial(folder, case, baseline, radius):
     return result
 
 
-def comparison(root):
+def comparison(root, *, travel=False):
     if not __debug__:
         raise RuntimeError("Archived checks require assertions")
-    verify_inputs(root, groups=CASES)
+    cases = ("travel",) if travel else CASES
+    verify_inputs(root, groups=cases)
     radius = original.setup()
     baseline = original.read(BASELINE/"run.json")
-    return {case: trial(root/case, case, baseline, radius) for case in CASES}
+    return {case: trial(root/case, case, baseline, radius) for case in cases}
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("root", type=Path, nargs="?", default=HERE)
+    parser.add_argument("root", type=Path, nargs="?")
+    parser.add_argument("--travel", action="store_true", help="audit the 60 cm ROS ground run")
     args = parser.parse_args()
-    print(json.dumps(comparison(args.root), indent=2, allow_nan=False))
+    root = args.root or (TRAVEL if args.travel else HERE)
+    print(json.dumps(comparison(root, travel=args.travel), indent=2, allow_nan=False))

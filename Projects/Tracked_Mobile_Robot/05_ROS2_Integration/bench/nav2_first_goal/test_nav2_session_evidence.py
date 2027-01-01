@@ -61,3 +61,28 @@ def test_reject_inconsistent_evidence_even_without_digest(corruption):
         data["returned"] = True
     with pytest.raises(ValueError):
         audit.session_check(data, rows, run, case)
+
+
+@pytest.mark.parametrize("root", [audit.TRAVEL, audit.TRAVEL/"recheck"])
+def test_ground_travel_goal(root):
+    saved = audit.comparison(root, travel=True)
+    assert saved == json.loads((root/"summary.json").read_text())
+    run = saved["travel"]
+    assert (run["status"], run["code"], run["reason"]) == (4, 0, "RELEASE")
+    assert run["goal_cm"] == 60 and min(run["counts"]) > 2100
+    assert run["world"]["within"] and run["estimate"]["within"]
+    assert run["post_nonzero"] == 0
+
+
+def test_travel_rejects_a_track_below_the_old_limit():
+    folder = audit.TRAVEL/"travel"
+    data, rows, run = (json.loads((folder/f"{name}.json").read_text())
+                       for name in ("session", "timeline", "run"))
+    data["views"][-1][1]["counts"][1] = 2099
+    with pytest.raises(ValueError, match="both tracks"):
+        audit.session_check(data, rows, run, "travel")
+
+
+def test_reproduce_before_and_after_plot():
+    from nav2_travel_plot import render as travel_plot
+    assert travel_plot() == (audit.TRAVEL/"compare.html").read_text()
