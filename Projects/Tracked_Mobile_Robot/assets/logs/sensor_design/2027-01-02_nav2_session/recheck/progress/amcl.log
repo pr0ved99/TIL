@@ -1,0 +1,22 @@
+[INFO] [1798829193.615740261] [amcl]: 
+	amcl lifecycle node launched. 
+	Waiting on external lifecycle transitions to activate
+	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[INFO] [1798829193.616176803] [amcl]: Creating
+[INFO] [1798829193.966370898] [amcl]: Configuring
+[INFO] [1798829193.966489682] [amcl]: initTransforms
+[INFO] [1798829193.975091979] [amcl]: initPubSub
+[INFO] [1798829193.982605976] [amcl]: Subscribed to map topic.
+[INFO] [1798829194.276644428] [amcl]: Received a 115 X 116 map @ 0.050 m/pix
+[INFO] [1798829194.380461981] [amcl]: Activating
+[INFO] [1798829194.380499292] [amcl]: initialPoseReceived
+[INFO] [1798829194.380587017] [amcl]: Setting pose (1.590000): 0.192 0.071 0.000
+[INFO] [1798829194.380965750] [amcl]: Creating bond (amcl) to lifecycle manager.
+[INFO] [1798829194.440000464] [amcl]: createLaserObject
+[INFO] [1798829206.977045846] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [1798829206.977147136] [amcl]: Running Nav2 LifecycleNode rcl preshutdown (amcl)
+[INFO] [1798829206.977198814] [amcl]: Deactivating
+[INFO] [1798829206.977217399] [amcl]: Destroying bond (amcl) to lifecycle manager.
+[INFO] [1798829206.987364494] [amcl]: Cleaning up
+[INFO] [1798829206.988774930] [amcl]: Destroying bond (amcl) to lifecycle manager.
+[INFO] [1798829206.991401305] [amcl]: Destroying

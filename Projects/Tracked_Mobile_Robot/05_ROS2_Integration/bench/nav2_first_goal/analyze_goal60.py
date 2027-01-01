@@ -32,7 +32,7 @@ def pose_error(p, target, tolerance):
                 within=bool(mm <= 1000*tolerance[0] and abs(angle) <= tolerance[1]))
 
 
-def request_check(directory, run, target, *, progress_abort=False):
+def request_check(directory, run, target, *, progress_abort=False, cancelled=False):
     req = deserialize_message((directory/"goal.cdr").read_bytes(), NavigateToPose.Goal)
     result = deserialize_message((directory/"result.cdr").read_bytes(), NavigateToPose.Result)
     p = req.pose.pose.position
@@ -42,6 +42,12 @@ def request_check(directory, run, target, *, progress_abort=False):
           np.allclose([p.x, p.y, p.z, q.x, q.y, q.z, q.w],
                       [*target[:2], 0., 0., 0., math.sin(a), math.cos(a)], rtol=0., atol=1e-9)
           and np.allclose(run["goal_xy_deg"], target, atol=1e-9, rtol=0.), "wrong destination")
+    if cancelled:
+        check(not progress_abort and run["code"] == result.error_code == 0
+              and run["status"] == 5 and run["cancel_ack"] == 0 and run["cancel_matched"] is True
+              and run["latched_reason"] == "cancel" and run["message"] == result.error_msg,
+              "unexpected cancellation")
+        return
     if progress_abort:
         from nav2_msgs.action import FollowPath
         check(run["code"] == result.error_code == FollowPath.Result.FAILED_TO_MAKE_PROGRESS
@@ -76,24 +82,27 @@ def trace30(directory):
     return ns["trace"](directory)
 
 
-def contract(directory, run, baseline, xy_mm=50, *, dv1_progress_mm=None):
+def contract(directory, run, baseline, xy_mm=50, *, dv1_progress_mm=None,
+             delayed_cancel=False, force_abort=False):
     check(xy_mm in (30, 50), "unsupported tolerance")
     if dv1_progress_mm is None:
         check("dv1_progress" not in run, "unexpected DV1 mode")
     else:
         check(xy_mm == 30 and dv1_progress_mm in (500, 200)
-              and run.get("dv1_progress") == [dv1_progress_mm/1000, 10.0],
+              and run.get("dv1_progress") == [dv1_progress_mm/1000, 2.0 if force_abort else 10.0],
               "unexpected DV1 progress checker")
     if xy_mm == 30:
-        check((directory/"precise_30mm.yaml").read_bytes() == params30(dv1_progress_mm or 500),
+        check((directory/"precise_30mm.yaml").read_bytes() ==
+              params30(dv1_progress_mm or 500, force_abort=force_abort),
               "controller file changed")
     grid = original.room
-    check(run["sim_time"] and run["mode"] == "arrive" and run["seed"] == SEED
+    check(run["sim_time"] and run["mode"] == ("cancel" if delayed_cancel else "arrive")
+          and run["seed"] == SEED
           and run["map_sha256"] == grid.DIGEST and run["reference_sha256"] == grid.REF_HASH
           and run["bt_sha256"] == hashlib.sha256((original.OLD/"tree.xml").read_bytes()).hexdigest()
           and run["command"] == "/tmr27_sim/drive" and run["localization"] == "amcl"
           and run["versions"] == baseline["versions"] and run["tolerances"] == [xy_mm/1000, .12]
-          and run["xy_override_m"] == xy_mm/1000 and not run["delayed_test"],
+          and run["xy_override_m"] == xy_mm/1000 and run["delayed_test"] is delayed_cancel,
           "changed simulator or controller inputs")
     graph = run["graph"]
     check(graph["publishers"] == ["tmr27_trial"]

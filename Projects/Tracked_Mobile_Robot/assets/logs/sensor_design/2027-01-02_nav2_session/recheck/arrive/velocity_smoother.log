@@ -1,0 +1,14 @@
+[INFO] [1798829137.734097556] [velocity_smoother]: 
+	velocity_smoother lifecycle node launched. 
+	Waiting on external lifecycle transitions to activate
+	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[INFO] [1798829138.208464145] [velocity_smoother]: Configuring velocity smoother
+[INFO] [1798829140.918007360] [velocity_smoother]: Activating
+[INFO] [1798829140.919299513] [velocity_smoother]: Creating bond (velocity_smoother) to lifecycle manager.
+[INFO] [1798829152.579776986] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [1798829152.579866644] [velocity_smoother]: Running Nav2 LifecycleNode rcl preshutdown (velocity_smoother)
+[INFO] [1798829152.579914204] [velocity_smoother]: Deactivating
+[INFO] [1798829152.579934222] [velocity_smoother]: Destroying bond (velocity_smoother) to lifecycle manager.
+[INFO] [1798829152.590132313] [velocity_smoother]: Cleaning up
+[INFO] [1798829152.590215700] [velocity_smoother]: Destroying bond (velocity_smoother) to lifecycle manager.
+[INFO] [1798829152.592372722] [velocity_smoother]: Destroying

@@ -1,0 +1,30 @@
+[INFO] [1798828892.477647060] [lifecycle_manager]: Creating
+[INFO] [1798828892.482460253] [lifecycle_manager]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[INFO] [1798828892.765959813] [lifecycle_manager]: [34m[1mStarting managed nodes bringup...[0m[0m
+[INFO] [1798828892.766005328] [lifecycle_manager]: [34m[1mConfiguring map_server[0m[0m
+[INFO] [1798828892.773067115] [lifecycle_manager]: [34m[1mConfiguring room_reference[0m[0m
+[INFO] [1798828892.780875007] [lifecycle_manager]: [34m[1mConfiguring amcl[0m[0m
+[INFO] [1798828892.797758988] [lifecycle_manager]: [34m[1mConfiguring planner_server[0m[0m
+[INFO] [1798828892.830028730] [lifecycle_manager]: [34m[1mConfiguring controller_server[0m[0m
+[INFO] [1798828892.880124888] [lifecycle_manager]: [34m[1mConfiguring velocity_smoother[0m[0m
+[INFO] [1798828892.884227613] [lifecycle_manager]: [34m[1mConfiguring bt_navigator[0m[0m
+[INFO] [1798828892.944370207] [lifecycle_manager]: [34m[1mActivating map_server[0m[0m
+[INFO] [1798828893.048082660] [lifecycle_manager]: Server map_server connected with bond.
+[INFO] [1798828893.048124259] [lifecycle_manager]: [34m[1mActivating room_reference[0m[0m
+[INFO] [1798828893.151309980] [lifecycle_manager]: Server room_reference connected with bond.
+[INFO] [1798828893.151369993] [lifecycle_manager]: [34m[1mActivating amcl[0m[0m
+[INFO] [1798828893.256280272] [lifecycle_manager]: Server amcl connected with bond.
+[INFO] [1798828893.256335576] [lifecycle_manager]: [34m[1mActivating planner_server[0m[0m
+[INFO] [1798828895.613092904] [lifecycle_manager]: Server planner_server connected with bond.
+[INFO] [1798828895.613160481] [lifecycle_manager]: [34m[1mActivating controller_server[0m[0m
+[INFO] [1798828895.772173973] [lifecycle_manager]: Server controller_server connected with bond.
+[INFO] [1798828895.772287066] [lifecycle_manager]: [34m[1mActivating velocity_smoother[0m[0m
+[INFO] [1798828895.880331946] [lifecycle_manager]: Server velocity_smoother connected with bond.
+[INFO] [1798828895.880393512] [lifecycle_manager]: [34m[1mActivating bt_navigator[0m[0m
+[INFO] [1798828895.998510418] [lifecycle_manager]: Server bt_navigator connected with bond.
+[INFO] [1798828895.998553830] [lifecycle_manager]: [34m[1mManaged nodes are active[0m[0m
+[INFO] [1798828895.998570331] [lifecycle_manager]: [34m[1mCreating bond timer...[0m[0m
+[INFO] [1798828904.613788594] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [1798828904.613867452] [lifecycle_manager]: Running Nav2 LifecycleManager rcl preshutdown (lifecycle_manager)
+[INFO] [1798828904.613887801] [lifecycle_manager]: [34m[1mTerminating bond timer...[0m[0m
+[INFO] [1798828904.697114520] [lifecycle_manager]: Destroying lifecycle_manager

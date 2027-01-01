@@ -1,0 +1,146 @@
+{
+  "arrive": {
+    "accepted": 70,
+    "applied": 68,
+    "counts": [
+      1422,
+      1403
+    ],
+    "off_ms": 3545,
+    "stopped_ms": 3780,
+    "terminal_ms": 3830,
+    "owner_free_ms": 3880,
+    "reason": "RELEASE",
+    "phase": "LINK_OK",
+    "sets": 70,
+    "max_input_age_ms": 34,
+    "cut_ms": 3537,
+    "goal_cm": 15,
+    "status": 4,
+    "code": 0,
+    "duration_ms": 3537,
+    "distance_mm": 121.077,
+    "drift_mm": 0.0,
+    "world": {
+      "mm": 28.9365,
+      "yaw_deg": -0.0188,
+      "within": true
+    },
+    "estimate": {
+      "mm": 27.9596,
+      "yaw_deg": 0.054,
+      "within": true
+    },
+    "delayed_blocked": 0,
+    "zeros": 87,
+    "post_nonzero": 0
+  },
+  "cancel": {
+    "accepted": 39,
+    "applied": 38,
+    "counts": [
+      662,
+      648
+    ],
+    "off_ms": 2005,
+    "stopped_ms": 2280,
+    "terminal_ms": 2330,
+    "owner_free_ms": 2380,
+    "reason": "RELEASE",
+    "phase": "LINK_OK",
+    "sets": 39,
+    "max_input_age_ms": 32,
+    "cut_ms": 1999,
+    "goal_cm": 60,
+    "status": 5,
+    "code": 0,
+    "duration_ms": 2010,
+    "distance_mm": 55.638,
+    "drift_mm": 0.0,
+    "world": {
+      "mm": 544.1778,
+      "yaw_deg": -1.5473,
+      "within": false
+    },
+    "estimate": {
+      "mm": 545.0263,
+      "yaw_deg": -1.524,
+      "within": false
+    },
+    "delayed_blocked": 3,
+    "zeros": 92,
+    "post_nonzero": 0
+  },
+  "progress": {
+    "accepted": 40,
+    "applied": 38,
+    "counts": [
+      695,
+      680
+    ],
+    "off_ms": 2070,
+    "stopped_ms": 2280,
+    "terminal_ms": 2330,
+    "owner_free_ms": 2380,
+    "reason": "RELEASE",
+    "phase": "LINK_OK",
+    "sets": 40,
+    "max_input_age_ms": 35,
+    "cut_ms": 2065,
+    "goal_cm": 60,
+    "status": 6,
+    "code": 105,
+    "duration_ms": 2065,
+    "distance_mm": 58.254,
+    "drift_mm": 0.0,
+    "world": {
+      "mm": 541.5618,
+      "yaw_deg": -1.5607,
+      "within": false
+    },
+    "estimate": {
+      "mm": 542.6191,
+      "yaw_deg": -1.5195,
+      "within": false
+    },
+    "delayed_blocked": 0,
+    "zeros": 89,
+    "post_nonzero": 0
+  },
+  "distance": {
+    "accepted": 96,
+    "applied": 96,
+    "counts": [
+      2101,
+      2070
+    ],
+    "off_ms": 4885,
+    "stopped_ms": 5180,
+    "terminal_ms": 5230,
+    "owner_free_ms": 5280,
+    "reason": "FAULT",
+    "phase": "LINK_ABORTED",
+    "sets": 97,
+    "max_input_age_ms": 34,
+    "cut_ms": 4932,
+    "goal_cm": 60,
+    "status": 5,
+    "code": 0,
+    "duration_ms": 4946,
+    "distance_mm": 180.062,
+    "drift_mm": 0.0,
+    "world": {
+      "mm": 419.7971,
+      "yaw_deg": -1.9751,
+      "within": false
+    },
+    "estimate": {
+      "mm": 417.4368,
+      "yaw_deg": -1.9708,
+      "within": false
+    },
+    "delayed_blocked": 0,
+    "zeros": 91,
+    "post_nonzero": 0
+  }
+}
