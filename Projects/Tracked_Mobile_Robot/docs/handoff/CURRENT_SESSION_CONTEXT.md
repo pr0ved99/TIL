@@ -1,10 +1,16 @@
 # Current Session Context
 
+## 1/2 · [ROS 2 지면 주행의 거리 제한 조정](../../assets/logs/sensor_design/2027-01-02_nav2_travel/README.md)
+
+`b89e224f`에서 STM32가 승인한 DV1 ROS 2 지면 세션에만 2,100카운트 시험 제한을 해제했다. Nav2와 ROS 2 수동 주행 모두 해당한다. 브라우저 시험은 기존 기준을 유지한다. [교체 코드와 적용 범위](../../03_Firmware/tests/common_drive/ros_ground_travel.md)에 설명했다. ESP32 변경은 없다.
+
+`214563dd`의 [수정 전후 비교](../../assets/logs/sensor_design/2027-01-02_nav2_travel/compare.html)에서 60 cm 모의 목표에 두 번 도착했다. 가상 차체 위치 오차 20.0 / 29.7 mm, RELEASE·정지·제어권 반납, 이후 속도 176건 모두 0이다. 실물은 17차까지의 이전 설치판이다. [다음 단계](NEXT_SESSION_START_PROMPT.md)는 사용자의 STM32 Debug 빌드와 결과 대조다.
+
 ## 1/2 · [Nav2 목표와 DV1 제어권 연결](../../assets/logs/sensor_design/2027-01-02_nav2_session/README.md)
 
 PC 구현 `0cef404d`, 두 묶음 원본·판독·[비교 그래프](../../assets/logs/sensor_design/2027-01-02_nav2_session/compare.html) `3753f70d`. 목표 승인 후 새 속도 0으로 시작한다. 주행 중 0과 목표 종료를 구분했다. 15 cm 도착·취소·강제 진행 실패·거리 제한을 각각 두 번 실행했다. 8회 모두 두 보드 모의 환경에서 정지와 연결 종료 후 제어권 해제를 확인했다. PC 검사 91건과 모의 보드 검사 31건 통과.
 
-**현재의 제약**　이전 속도 환산 시험에서 도착한 60 cm 목표에 STM32 이동 감시를 포함하자 두 번 모두 왼쪽 2,101카운트에서 `distance`로 출력을 차단했다. 가상 차체 이동은 180.06 / 179.62 mm였다. `FAULT`를 받으면 Nav2를 취소하고 자동 재시작하지 않는다. [다음 작업](NEXT_SESSION_START_PROMPT.md)은 시험용 거리 제한의 적용 범위를 검토하는 것이다. 현재 두 보드 소스와 실물 송신기는 그대로다.
+**수정 전 관측**　이전 속도 환산 시험에서 도착한 60 cm 목표에 STM32 이동 감시를 포함하자 두 번 모두 왼쪽 2,101카운트에서 `distance`로 출력을 차단했다. 가상 차체 이동은 180.06 / 179.62 mm였다. `FAULT`를 받으면 Nav2를 취소하고 자동 재시작하지 않는다. 이 시점까지는 펌웨어에 변경이 없었다.
 
 ## 1/2 · [Gazebo 60 cm 목표 · 500 CPS 폐루프 비교](../../assets/logs/sensor_design/2027-01-02_nav2_dv1_loop/README.md)
 

@@ -1,5 +1,7 @@
 # ROOM-02에서 실물 로봇으로 첫 목표에 도착하기
 
+**1/2 · [ROS 2 지면 주행의 60 cm 목표 재확인](../../../assets/logs/sensor_design/2027-01-02_nav2_travel/README.md)**　[수정 전후 그래프](../../../assets/logs/sensor_design/2027-01-02_nav2_travel/compare.html)에서 STM32 시험 거리 제한으로 약 18 cm에 멈춘 두 기록과 변경 후 두 기록을 비교한다. 변경 후에는 두 번 모두 Nav2 도착과 제어권 반납을 확인했다. PC 모의 시험이며 보드 적용은 남아 있다. 새 기록은 `analyze_nav2_session.py --travel`로 검증한다.
+
 **1/2 · [Nav2 목표와 DV1 제어권](../../../assets/logs/sensor_design/2027-01-02_nav2_session/README.md)**　PC에서 STM32·ESP32 제어 코드를 연결했다. 15 cm 목표는 두 번 도착했다. 60 cm에서는 기존 2,100카운트 제한으로 약 18 cm에서 멈췄다. [비교 그래프](../../../assets/logs/sensor_design/2027-01-02_nav2_session/compare.html)에서 정상 도착·취소·진행 실패·거리 제한을 비교한다. 실물 송신과 펌웨어 변경은 없다.
 
 **1/2 · [Gazebo에서 DV1의 500 CPS 제한으로 60 cm 목표 주행](../../../assets/logs/sensor_design/2027-01-02_nav2_dv1_loop/README.md)**　기존 10초·50 cm 진행 조건은 429 mm를 주행한 뒤 오류 105로 종료됐다. 모의 진행 거리를 20 cm로 바꾸자 3/3회 도착했다. [거리와 마지막 속도 비교](../../../assets/logs/sensor_design/2027-01-02_nav2_dv1_loop/compare.html)에서 중단 회차와 기존 속도 조건도 볼 수 있다. 아직 실물 전송은 없다.

@@ -1,10 +1,10 @@
 # 다음 세션 시작 프롬프트
 
-## 1/2 · [Nav2 목표별 DV1 제어권 연결 완료](../../assets/logs/sensor_design/2027-01-02_nav2_session/README.md)
+## 1/2 · [60 cm 목표 모의 주행 후](../../assets/logs/sensor_design/2027-01-02_nav2_travel/README.md)
 
-다음은 60 cm 목표에서 확인한 거리 제한의 처리 방침을 정하는 일이다. [공용 한도와 거리 함수](../../03_Firmware/shared/air48.h#L42-L61), [STM32 기준점과 검사](../../03_Firmware/stm32_uart_mvp/Core/Src/drive_motion_monitor.inc#L109-L151), ESP32에서 사용하는 경로를 대조한다. 시험 프로필과 일반 목표 주행에 각각 어떤 한도를 둘지, 회전과 후진 때 기준점을 어떻게 다룰지 먼저 설명한다. 기존 거리 제한을 유지한 상태에서 PC로 검토한다.
+[변경 전](../../assets/logs/sensor_design/2027-01-02_nav2_session/README.md) 두 번 모두 왼쪽 2,101카운트에서 중단했다. 사용자 요청으로 [STM32 코드와 기록기](../../03_Firmware/tests/common_drive/ros_ground_travel.md)를 수정했고 같은 목표가 두 번 성공했다. 브라우저 시험의 거리 제한, 속도·시간·명령 만료·전압·비상정지 보호를 유지했다.
 
-[재확인 기록](../../assets/logs/sensor_design/2027-01-02_nav2_session/recheck/summary.json)에서도 왼쪽 2,101카운트에서 출력 차단 후 목표를 취소했다. 실물 주행 허용은 17차까지였다. 새 펌웨어 반영이나 실물 시험은 포함하지 않았다.
+다음은 사용자가 CubeIDE에서 기존 `TMR_TRACK183_ENABLED=1`·`TMR_AIR48_ENABLED=0`으로 STM32만 Debug Build한 뒤 새 ELF를 대조하는 일이다. ESP32 빌드는 필요 없다. 이번에 보드 빌드·설치·구동은 하지 않았다. 실물 주행 허용은 DV1 17차로 끝났으며 실물 Nav2 송신과 제동 거리 검증은 남아 있다.
 
 ## 1/2 · [Gazebo 500 CPS 폐루프 비교 완료](../../assets/logs/sensor_design/2027-01-02_nav2_dv1_loop/README.md)
 
