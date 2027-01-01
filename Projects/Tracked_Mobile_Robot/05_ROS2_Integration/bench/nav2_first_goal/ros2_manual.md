@@ -48,6 +48,16 @@ python3 -B ros2_manual.py
 
 [통신 검사 규칙](ros2_drive.md)에 따라 기록 폴더의 `turn.jsonl`에 방향, 시작 설정, ROS 표본과 송수신 순서, 결과 또는 예외가 남는다. 기존 파일이 있는 폴더는 재사용하지 않는다.
 
+### 첫 시작 번호를 고르는 기준
+
+ESP32는 STM32와 대조한 상태 표본 S41이 충분히 최근일 때만 시작 번호 `k44`를 발급한다. 발급 후 PC까지 전달되는 동안에도 시간이 흐른다. 그래서 [PC 조작기](ros2_turn.py)는 [StartWindow](ros2_start.py)로 `WAIT` 수신 시점과 첫 `DV1_RUN` 송신 직전에 표본 나이를 추정한다. 같은 기동에서 준비 확인에 쓴 직전 2초의 HTTP 기록과 현재 연결에서 받은 상태만 이용한다.
+
+- ESP32의 발급 기준과 같이 **110 ms에서 한 회신 주기 50 ms를 뺀 60 ms 미만**일 때만 시작 번호를 사용한다. 추정치가 60 ms 이상이면 그 번호를 건너뛴다. 같은 S41에 번호만 바뀌어도 사용하지 않는다.
+- 키를 유지하고 있다면 같은 연결에서 다음 S41과 더 큰 시작 번호를 기다린다. 새 번호로 속도 0 표본부터 다시 준비한다. `HELLO` 직전부터 계산한 기존 700 ms 기한은 연장하지 않는다. 기동 변경, 연결 이상 등 기존 중단 조건도 유지한다.
+- 대기 중 키 해제를 확인하거나 기한이 끝나면 시작 요청을 보내지 않고 ‘시작 요청 미전송 · 정지 미확인’으로 끝낸다. 이미 시작 요청을 한 번 보냈다면 새 번호로 재시도하지 않는다. 그 뒤의 키 해제는 기존 취소 절차를 따른다.
+
+`turn.jsonl`에서 `skipped_k44`는 건너뛴 번호이고 `sent`의 `DV1_RUN`은 실제로 보낸 요청이다. 두 기록에는 S41 시각 `s41_ms`와 추정 나이 `estimated_age_ms`가 붙는다. PC에서 통과해도 ESP32로 돌아가는 전송과 내부 처리 중 기한이 만료될 수 있다.
+
 ## PC와 실물 확인 범위
 
 [16차 실물 기록](../../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_16/README.md)에서는 ESP32가 시작 기한 만료를 보고했다. 속도 명령과 실제 구동이 없었다. 이후 PC가 이 사유를 표시하도록 수정하고 원본 재생과 PC 검사 323건을 통과했다. 통합 창 주행 중 D키 해제는 실물에서 아직 확인하지 못했다.
@@ -72,7 +82,7 @@ ROS 2 Jazzy와 Tk, pytest, websocket-client, Xvfb가 준비된 PC에서 위 조�
   export TMR_LOCAL_DDS_TEST=1 TMR_TEST_XVFB=1
   xvfb-run -a ~/.cache/tmr/dv1-ros/bin/python3 -B -m pytest -q -p no:cacheprovider \
     test_ros2_turn.py test_ros2_zero.py test_ros2_drive.py test_ros2_end.py \
-    test_ros2_motion.py test_ros2_manual.py
+    test_ros2_motion.py test_ros2_manual.py test_ros2_start.py
 )
 (
   cd ../../../03_Firmware/tests

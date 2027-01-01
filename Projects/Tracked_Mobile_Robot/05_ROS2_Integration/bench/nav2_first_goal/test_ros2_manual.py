@@ -326,3 +326,62 @@ def test_single_direction_session(root, tmp_path, allowed, requested, keyboard):
     root.event_generate(f"<KeyRelease-{key}>" if keyboard else "<ButtonRelease-1>")
     pump(root, lambda: pad.finished)
     assert steps == [allowed, "up"]
+
+
+@pytest.mark.parametrize("key_up", [True, False])
+def test_manual_stale_ticket_waits_for_fresh_pair_or_key_up(root, tmp_path, monkeypatch, key_up):
+    """Use Tk key events, the real preflight file and one in-memory WS."""
+    import websocket
+    import ros2_turn
+    from test_ros2_motion import motion_socket
+
+    ws = motion_socket(500, -500)
+    delayed, resume, started = threading.Event(), threading.Event(), threading.Event()
+    current, idle = ws.queue[:2]
+    # The last HTTP sample projects ESP uptime at about 9500 ms. First WS
+    # status was generated earlier, when the age field still looked good.
+    early = dict(current, uptime_ms=9420, pair41=dict(current["pair41"], ms=10200, age_ms=44))
+    ws.queue[:2] = [early, dict(idle, k44=121), current, idle]
+    recv, send = ws.recv, ws.send
+
+    def receive():
+        if ws.queue[0] is current:
+            delayed.set()
+            assert resume.wait(.45)
+        if ws.queue[0].get("q") == 2:
+            started.set()
+            assert released.wait(.45)
+        return recv()
+
+    released = threading.Event()
+
+    def collect(wire):
+        send(wire)
+        if wire.startswith("BV,RELEASE,"):
+            released.set()
+
+    ws.recv, ws.send, ws.close = receive, collect, lambda timeout: None
+    monkeypatch.setattr(ros2_turn, "only_monitor", lambda: True)
+    monkeypatch.setattr(websocket, "create_connection", lambda *args, **kw: ws)
+    pad, _ = live(root, tmp_path, manual.run, only=Motion.RIGHT, seconds=5)
+    root.event_generate("<KeyPress-d>")
+    pump(root, delayed.is_set)
+    assert ws.out == ["HELLO"]
+    if key_up:
+        root.event_generate("<KeyRelease-d>")
+        pump(root, pad.stop.is_set)
+    resume.set()
+    if not key_up:
+        pump(root, started.is_set)
+        root.event_generate("<KeyRelease-d>")
+    pump(root, lambda: pad.finished)
+    assert not pad.enabled
+    log = [json.loads(line) for line in (tmp_path / "turn.jsonl").read_text().splitlines()]
+    assert [row["skipped_k44"] for row in log if "skipped_k44" in row] == [121]
+    if key_up:
+        assert ws.out == ["HELLO"] and not any("twist" in event for event in log)
+        assert "시작 요청 미전송" in pad.status["text"] and "정지 미확인" in pad.status["text"]
+    else:
+        assert len(ws.out) == 4 and ",q=1,k=123," in ws.out[1]
+        assert "DV1_SET" in ws.out[2] and "RELEASE" in ws.out[3]
+        assert log[-1]["done"] and log[-1]["reason"] == "RELEASE"

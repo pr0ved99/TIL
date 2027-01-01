@@ -13,8 +13,13 @@ import time
 
 from ros2_drive import RUN_WAIT_SECONDS, Drive, settings
 from ros2_local import LocalTwist, require
+from ros2_start import StartWindow
 from ros2_zero import HOST, PLAN, ZERO, check_status, only_monitor, recording_active
 from wifi183 import crc
+
+
+class StartNotSent(ValueError):
+    """The press ended or the initial ticket deadline passed before RUN."""
 
 
 class BeginTimeout(ValueError):
@@ -61,7 +66,7 @@ def turn_plan(seconds, motion=Motion.RIGHT):
     return body + crc(body)
 
 
-def ready(folder, now=None):
+def ready(folder, now=None, *, window=None):
     """Only the current boot pair, two continuous seconds of idle and a live USB file."""
     with (folder / "status.jsonl").open("rb") as f:
         f.seek(max(0, (folder / "status.jsonl").stat().st_size - 48000))
@@ -73,6 +78,7 @@ def ready(folder, now=None):
     usb = (folder / "raw.bin").stat().st_mtime
     if now is None:
         now = time.time()
+    anchor = time.monotonic()
     require(
         rows and recording_active(folder, now) and 0 <= now - usb < 0.5, "no monitor"
     )
@@ -85,6 +91,9 @@ def ready(folder, now=None):
         require(0 <= previous - at < 0.45 and r["pair41"]["drive"], "stale status")
         check_status(r, boots)
         require(r["last_seq"] == last["last_seq"], "command changed")
+        if window is not None:
+            # Convert the existing HTTP receipt times once, before opening WS.
+            window.observe(r, anchor - (now - at))
         if last["stm_t_ms"] - r["stm_t_ms"] >= 2000:
             return boots
         previous = at
@@ -145,29 +154,51 @@ def moving_tick(status, view):
 
 
 def execute(ws, boots, source, held, note, display, *, seconds=2, drop_control=False,
-            motion=Motion.RIGHT):
+            motion=Motion.RIGHT, window=None):
     """One reader, one command owner. Never read ahead or reconnect."""
     require(not drop_control or (seconds == 2 and motion is Motion.RIGHT),
             "disconnect test requires two seconds and right turn")
     with ThreadPoolExecutor(max_workers=1, thread_name_prefix="dv1-rx") as reader:
-        return _execute(ws, boots, source, held, note, display, reader, seconds, drop_control, motion)
+        return _execute(ws, boots, source, held, note, display, reader, seconds, drop_control,
+                        motion, window if window is not None else StartWindow())
 
 
-def _execute(ws, boots, source, held, note, display, reader, seconds, drop_control, motion):
+def _execute(ws, boots, source, held, note, display, reader, seconds, drop_control, motion, window):
     d = Drive(turn_plan(seconds, motion), observe_rejected_stop=not drop_control)
     start = time.monotonic()
+    ticket_deadline = start + 0.7
     last_status = last_set = None
     telemetry = previous_tick = None
     dropped = False
     began = False
 
+    def check_start_deadline(now):
+        if now >= ticket_deadline:
+            raise StartNotSent("no ticket")
+
     def send(wire):
-        ws.send(validate(d, wire, seconds, motion=motion))
-        note(sent=wire)
+        nonlocal began
+        wire = validate(d, wire, seconds, motion=motion)
+        if not began:
+            # Encoding, ROS and the input check can use up the first offer.
+            if not held():
+                raise StartNotSent("released before BEGIN")
+            now = time.monotonic()
+            check_start_deadline(now)
+            if not window.usable(now, note):
+                return False
+            ws.send(wire)
+            began = True
+            note(sent=wire, s41_ms=window.offer, estimated_age_ms=window.age_ms)
+        else:
+            ws.send(wire)
+            note(sent=wire)
+        return True
 
     def check_hold():
         if not d.closing and not held():
-            require(began, "released before BEGIN")
+            if not began:
+                raise StartNotSent("released before BEGIN")
             send(d.release())
             display("정지 요청 · S0 잠금 → S1 OFF")
 
@@ -187,13 +218,17 @@ def _execute(ws, boots, source, held, note, display, reader, seconds, drop_contr
         while not d.finished:
             require(time.monotonic() - start < seconds + 2.5, "stop not confirmed")
             x = receive()
+            received = time.monotonic()
             note(received=x)
             now = time.monotonic()
+            if not began:
+                check_start_deadline(now)
             if x.get("source") == "STM_UART":
                 if began:
                     active_status(x, boots, motion)
                 else:
                     check_status(x, boots)
+                    window.observe(x, received)
                 last_status = now
                 telemetry = x
                 continue
@@ -213,9 +248,8 @@ def _execute(ws, boots, source, held, note, display, reader, seconds, drop_contr
             sample = None
             if x["kind"] == "pv_state":
                 if not began:
-                    require(now - start < 0.7, "no ticket")
                     require(x["phase"] == "WAIT" and not x["owner"], "control busy")
-                    if not x.get("k44"):
+                    if not window.candidate(telemetry, x) or not window.usable(now, note):
                         continue
                 if x["phase"] == "LINK_STOP":
                     display("출력 종료 · 놓고 S0 잠금 → S1 OFF")
@@ -252,15 +286,16 @@ def _execute(ws, boots, source, held, note, display, reader, seconds, drop_contr
                         continue
             wire = d.update(x, sample, time.time_ns())
             if wire:
-                if not d.closing and not held():
-                    require(began, "released before BEGIN")
+                if began and not d.closing and not held():
                     wire = d.release(replace_unsent_set=True)
-                send(wire)
+                if not send(wire):
+                    # Only an unsent RUN can be discarded. Keep the same
+                    # socket, ticket observations and absolute deadline.
+                    d = Drive(d.plan, observe_rejected_stop=not drop_control)
+                    continue
                 if d.rejected_set is not None:
                     display("속도 요청 거절 · S0 잠금 → S1 OFF")
-                if d.q == 1:
-                    began = True
-                elif not d.closing:
+                if d.q > 1 and not d.closing:
                     last_set = time.monotonic()
             if d.finished:
                 require(x["reason"] in ("TIME_LIMIT", "RELEASE"), "abnormal stop")
@@ -297,8 +332,9 @@ def run(folder, source, boots, held, display, *, seconds=2, drop_control=False,
             note(pressed=datetime.now().astimezone().isoformat(), boots=boots,
                  seconds=seconds, plan=turn_plan(seconds, motion), drop_control=drop_control,
                  direction=motion.name)
+            window = StartWindow()
             require(
-                only_monitor() and ready(folder) == boots and held(),
+                only_monitor() and ready(folder, window=window) == boots and held(),
                 "preflight changed",
             )
             ws = websocket.create_connection(
@@ -310,7 +346,8 @@ def run(folder, source, boots, held, display, *, seconds=2, drop_control=False,
             )
             try:
                 return execute(ws, boots, source, held, note, display,
-                               seconds=seconds, drop_control=drop_control, motion=motion)
+                               seconds=seconds, drop_control=drop_control, motion=motion,
+                               window=window)
             finally:
                 ws.close(timeout=0.15)
         except Exception as exc:

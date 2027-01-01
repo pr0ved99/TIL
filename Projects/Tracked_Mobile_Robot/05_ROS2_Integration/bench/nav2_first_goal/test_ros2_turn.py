@@ -23,7 +23,8 @@ class Samples:
 
 def session():
     ws = Loop()
-    ws.queue[0]["pair41"]["drive"] = True
+    ws.queue[0].update(uptime_ms=10000)
+    ws.queue[0]["pair41"].update(drive=True, ms=10400, age_ms=1)
     ws.queue[6]["pair41"]["drive"] = True
     ws.queue[6].update(left_pwm=150, right_pwm=-150)
     for v in ws.queue:
@@ -422,7 +423,7 @@ def test_disconnect_after_set_never_reopens_or_confirms(tmp_path, monkeypatch, w
             raise BrokenPipeError("release not delivered")
 
     monkeypatch.setattr(turn, "only_monitor", lambda: True)
-    monkeypatch.setattr(turn, "ready", lambda folder: (9, 81))
+    write_status(tmp_path)
     monkeypatch.setitem(sys.modules, "websocket", SimpleNamespace(create_connection=opened))
     ws.recv, ws.send = disconnected, write
     ws.close = lambda **kwargs: close.append(kwargs)
@@ -457,7 +458,8 @@ def write_status(folder, n=18):
             t = datetime.fromtimestamp(now - (n - i) * 0.15, tz=timezone.utc)
             print(
                 json.dumps(
-                    dict(base, stm_t_ms=150 * i, local_time=t.isoformat(), last_seq=22)
+                    dict(base, stm_t_ms=150 * i, uptime_ms=9500 - (n - i) * 150,
+                         local_time=t.isoformat(), last_seq=22)
                 ),
                 file=f,
             )
@@ -593,7 +595,7 @@ def test_drop_only_command_stream_after_motion(tmp_path, monkeypatch):
 
     ws.close = lambda **kwargs: None
     monkeypatch.setattr(turn, "only_monitor", lambda: True)
-    monkeypatch.setattr(turn, "ready", lambda folder: (9, 81))
+    write_status(tmp_path)
     monkeypatch.setitem(sys.modules, "websocket", SimpleNamespace(create_connection=open_socket))
     result = turn.run(tmp_path, Samples(), (9, 81), lambda: True, lambda msg: None,
                       drop_control=True)
