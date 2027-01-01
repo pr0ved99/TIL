@@ -145,6 +145,10 @@ PC는 아직 주행 중이라는 화면 정보를 보고 마지막 속도를 보
 
 [통합 창 전진 기록](../../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_forward_14/README.md)에서는 목표 +500 / +500 CPS 요청 43건을 ESP32가 모두 승인했고 STM32의 종료 회신에 마지막 접수 43번과 적용 41번이 남았다. PC가 LINK_STOP·OUTPUT_OFF를 받고 552 ms 뒤 LINK_OK·STOPPED·TIME_LIMIT를 확인했다. 요청 처리와 별개로 실제 속도는 후반에도 목표보다 높았다.
 
+### 15차에서 후진 요청을 모두 승인한 경우
+
+[통합 창 후진 기록](../../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_reverse_15/README.md)에서 양쪽 −500 CPS로 37건을 보냈고 모두 승인됐다. STM32의 마지막 접수 순번은 37번, 적용 순번은 36번이었다. PC가 LINK_STOP·OUTPUT_OFF를 받고 416 ms 뒤 LINK_OK·STOPPED·TIME_LIMIT를 확인했다. 전압 하강 중 수집 파일이 나뉜 시점은 이 회신 이후다.
+
 ### RUN 응답 전에 도착하는 화면 정보
 
 ESP32의 [주기 상태 전송](../../../03_Firmware/esp32_wifi_link/main/wifi_link_main.c#L859-L896)과 [요청별 응답](../../../03_Firmware/esp32_wifi_link/main/bench/bench_web.inc#L124-L136)은 따로 온다. PC가 시작을 요청한 직후에도 ESP32가 이미 보낸 대기 정보가 도착할 수 있다.
