@@ -1,5 +1,9 @@
 # Tracked Mobile Robot Project Memory
 
+## 1/2 · [통합 수동 조작기](05_ROS2_Integration/bench/nav2_first_goal/ros2_manual.md)
+
+[기존 창의 11차 우회전](assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_11/README.md) 실측과 구분한다. PC에서 방향을 고르고 DV1 시작과 SET의 부호를 대조한다. 미리보기는 연결 없이 반복할 수 있다. 실물 모드는 한 방향 1회, 목표 절댓값 500 CPS·PWM 상한 18%·최대 2초다. 네 방향의 입력과 정지 처리를 PC에서 확인했고 두 보드 설치판은 유지했다.
+
 ## 1/1 · 주행 소스를 읽을 때의 기준
 
 - [실물 DV1](docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)은 STM32 `62ba191f`와 ESP32 `32eed90d`로 확인했다. 5차 시간 종료와 8차 수동 취소는 PC까지 정상 반납했다. 9차는 제어 소켓을 닫은 뒤 독립 기록과 육안으로 정지를 확인했다. 무선망 전체가 끊긴 경우와 실물 재접속은 미검증이다.

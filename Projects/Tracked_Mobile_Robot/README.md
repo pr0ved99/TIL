@@ -1,5 +1,7 @@
 # Tracked Mobile Robot
 
+**1/2 · [ROS 2 통합 수동 조작기](05_ROS2_Integration/bench/nav2_first_goal/ros2_manual.md)**　노트북에서 네 방향을 미리 볼 수 있다. 송신은 기본으로 꺼져 있다. 통합 창은 PC 검사를 통과했고 실물 시험은 남아 있다.
+
 **1/2 · [ROS 2 우회전 11차](assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_11/README.md)**　2초 구동 후 PC에서 정지와 제어권 반납을 확인했다. 속도 요청 37건 모두 승인됐다. [진행 기록](docs/progress/2027-01-02_progress.md)
 
 **1/1 · [진행 기록](docs/progress/2027-01-01_progress.md)**　시험 코드 분리와 이름 변경 후 [두 보드 설치와 USB 준비 잠금](assets/logs/sensor_design/2027-01-01_drive_refactor/README.md)을 확인했다. [1/1 우회전 10차](assets/logs/sensor_design/2027-01-01_drive_refactor/ros2_turn_10/README.md)에서 2초 구동과 정지는 확인했고 PC 반납 회신은 받지 못했다. [Gazebo에서 비교한 30 mm](assets/logs/sensor_design/2026-12-31_drive_goal30/README.md)는 다음 PC 검토용 후보다.
