@@ -17,6 +17,10 @@ from ros2_zero import HOST, PLAN, ZERO, check_status, only_monitor, recording_ac
 from wifi183 import crc
 
 
+class BeginTimeout(ValueError):
+    """The ESP32 expired the pending start before it could write BEGIN."""
+
+
 class Motion(Enum):
     """Each run has one fixed Twist and one independently checked signed target."""
 
@@ -196,6 +200,15 @@ def _execute(ws, boots, source, held, note, display, reader, seconds, drop_contr
             require(
                 last_status is not None and now - last_status < 0.25, "stale status"
             )
+            # Before BEGIN is committed, drive_view reports the empty session
+            # (stm=control=0). Fail closed with the cause from our own RUN.
+            if (began and d.q == 1 and not d.identity and x.get("kind") == "pv_state"
+                    and x.get("phase") == "LINK_UNCONFIRMED"
+                    and x.get("reason") == "begin_timeout" and x.get("source") == "ros2"
+                    and x.get("boot") == d.boot and x.get("session") == d.ws
+                    and x.get("owner") == d.ws and x.get("sel") == 1
+                    and x.get("stm") == 0 and x.get("control") == 0):
+                raise BeginTimeout("begin_timeout")
             require((x["boot"], x.get("stm", boots[1])) == boots, "boards changed")
             sample = None
             if x["kind"] == "pv_state":

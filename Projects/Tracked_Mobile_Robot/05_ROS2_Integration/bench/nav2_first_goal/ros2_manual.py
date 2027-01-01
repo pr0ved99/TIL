@@ -7,7 +7,7 @@ import time
 import tkinter as tk
 
 from ros2_local import LocalTwist, require
-from ros2_turn import Motion, TURN_PLANS, ready, recording_active, run, turn_plan
+from ros2_turn import BeginTimeout, Motion, TURN_PLANS, ready, recording_active, run, turn_plan
 
 # Physical input -> one direction for the entire press. No key roll-over.
 PAD = {
@@ -240,7 +240,8 @@ class ManualPad:
             message = f"{result}  ·  정지 확인"
         except Exception as exc:
             print("DV1", repr(exc), flush=True)
-            message = "중단  ·  정지 미확인  ·  즉시 S0 잠금 → S1 OFF"
+            reason = "시작 기한 만료 (begin_timeout)" if isinstance(exc, BeginTimeout) else "중단"
+            message = f"{reason}  ·  정지 미확인  ·  즉시 S0 잠금 → S1 OFF"
         self.stop.set()
         self.messages.put((True, message))
 

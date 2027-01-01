@@ -186,6 +186,16 @@ def test_no_confirmation_on_failure(root, tmp_path):
     assert "정지 미확인" in pad.status["text"] and not pad.enabled
 
 
+def test_start_timeout_keeps_stop_unconfirmed(root, tmp_path):
+    def fail(*args, **kwargs):
+        raise manual.BeginTimeout("begin_timeout")
+    pad, _ = live(root, tmp_path, fail, only=Motion.RIGHT, seconds=5)
+    root.event_generate("<KeyPress-d>")
+    pump(root, lambda: pad.finished)
+    assert "begin_timeout" in pad.status["text"] and "정지 미확인" in pad.status["text"]
+    assert "S0 잠금" in pad.status["text"] and not pad.enabled
+
+
 def test_preview_times_out_and_requires_key_up(root):
     pad = manual.ManualPad(root)
     focus(root)

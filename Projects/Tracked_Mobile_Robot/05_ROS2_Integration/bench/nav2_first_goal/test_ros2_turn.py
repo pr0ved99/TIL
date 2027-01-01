@@ -58,6 +58,28 @@ def queued_wait(ws, **change):
     return [ws.queue[0], view]
 
 
+@pytest.mark.parametrize("change", [
+    {}, dict(boot=10), dict(stm=82), dict(session=4), dict(owner=4),
+    dict(source="browser"), dict(control=1), dict(reason="link_inputs"),
+])
+def test_uncommitted_begin_diagnosis_does_not_retry(change):
+    ws = session()
+    failure = dict(ws.queue[3], phase="LINK_UNCONFIRMED", reason="begin_timeout",
+                   stm=0, control=0, accepted=0, applied=0, state="NONE")
+    failure.update(change)
+    ws.queue[3:] = [ws.queue[0], failure]
+    ws.queue[2:2] = queued_wait(ws)
+    with pytest.raises(ValueError) as error:
+        play(ws, seconds=5)
+    if change:
+        assert str(error.value) == "boards changed"
+    else:
+        assert isinstance(error.value, turn.BeginTimeout)
+        assert str(error.value) == "begin_timeout"
+    assert ws.out == ["HELLO", f"BV,DV1_RUN,b=9,s=3,q=1,k=123,v={turn.turn_plan(5)}",
+                      "BV,RELEASE,b=9,s=3,q=2,sel=1"]
+
+
 def test_wait_before_ack_does_not_resend_or_sample():
     ws = session()
     del ws.queue[8]
