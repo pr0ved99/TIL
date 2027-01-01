@@ -418,3 +418,25 @@ def test_invalid_ws_input_preserves_next_tel(bad):
     h = History()
     h.accept(page("WSSET," + bad, tel()), AT)
     assert h.errors == 1 and not h.trials and len(h.rows) == 1
+
+
+@pytest.mark.parametrize("left,right", [(2100, -2100), (-6730, 6774), (2147483647, -2147483647)])
+def test_ros_ground_result_over_usb_and_wifi(left, right):
+    body = ("TRK183,base=70,phase=5,on=20,off=14500,end=14500,reason=dv_end,"
+            f"changes=144,l=120,r=-120,src=R,dl={left},dr={right}")
+    result = mon.track183((body + "\r\n").encode())
+    assert (result["gd_last_l_count"], result["gd_last_r_count"]) == (left, right)
+    h = History()
+    h.accept(page(seal("R183,55," + body)), AT)
+    trial, = h.trials.values()
+    assert not h.errors and trial["stm_result"] == result
+
+
+@pytest.mark.parametrize("suffix", [
+    "dl=2100,dr=0", "dl=0,dr=-2100", "src=B,dl=1,dr=1", "src=R,dl=2147483648,dr=0",
+    "src=R,dl=0,dr=-2147483648", "src=R,src=R,dl=0,dr=0",
+])
+def test_only_scoped_ros_ground_counts_are_extended(suffix):
+    raw = END.split("55,")[1].split("dl=")[0] + suffix + "\r\n"
+    with pytest.raises(ValueError, match="TRK183"):
+        mon.track183(raw.encode())

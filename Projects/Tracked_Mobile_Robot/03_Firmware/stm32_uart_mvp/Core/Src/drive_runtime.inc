@@ -171,6 +171,7 @@ static void dv_open(const drive_rx_begin_t *rx, uint32_t now)
     dv.reply.report.session = b->session;
     dv.mailbox.remaining_ms = DRIVE_TARGET_VALID_MS;
     dv_configure(&b->config, b->surface);
+    trk.ros_ground = b->session.owner == DRIVE_OWNER_ROS2 && b->surface == 'G';
     dry44.id = (link44_id_t){.esp=m->esp, .stm=m->stm, .session=b->session.session_id,
                               .base=b->base, .offer=m->round};
     dry44.bound_esp = m->esp;

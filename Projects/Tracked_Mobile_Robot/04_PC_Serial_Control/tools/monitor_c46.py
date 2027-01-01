@@ -54,15 +54,18 @@ def elapsed(now, old):
 
 def track183(raw):
     """Signed final output and net encoder deltas, scoped by the command base."""
+    ros_ground = b",src=R," in raw
+    # Older terminal records and all bench runs keep their original limits.
+    counts = (rb"src=R,dl=(-?\d{1,10}),dr=(-?\d{1,10})\r\n" if ros_ground
+              else rb"dl=(-?\d{1,4}),dr=(-?\d{1,4})\r\n")
     m = re.fullmatch(
         rb"TRK183,base=(\d{1,10}),phase=([1-5]),on=(\d{1,10}),off=(\d{1,10}),end=(\d{1,10}),"
-        rb"reason=([a-z_]{1,24}),changes=(\d{1,5}),l=(-?\d{1,3}),r=(-?\d{1,3}),"
-        rb"dl=(-?\d{1,4}),dr=(-?\d{1,4})\r\n", raw)
+        rb"reason=([a-z_]{1,24}),changes=(\d{1,5}),l=(-?\d{1,3}),r=(-?\d{1,3})," + counts, raw)
     require(m, "TRK183 format")
     base, phase, on, off, end, why, changes, lpm, rpm, dl, dr = (
         v.decode() if i == 5 else int(v) for i, v in enumerate(m.groups()))
     require(0 < base <= UINT32_MAX - 4095 and max(on, off, end) <= UINT32_MAX and
-            max(abs(lpm), abs(rpm)) <= 900 and max(abs(dl), abs(dr)) < 2100,
+            max(abs(lpm), abs(rpm)) <= 900 and max(abs(dl), abs(dr)) < (2**31 if ros_ground else 2100),
             "TRK183 range")
     if phase == 5:
         require(off == end and (lpm or rpm), "TRK183 output")

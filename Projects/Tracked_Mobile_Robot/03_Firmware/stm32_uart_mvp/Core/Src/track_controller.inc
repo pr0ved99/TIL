@@ -1,7 +1,7 @@
 /* TX1 runs inside the guarded UART task. Only air48_start may apply PWM. */
 static struct {
     track_control_plan_t plan;
-    bool configured, tracking;
+    bool configured, tracking, ros_ground;
     int integral[2];
 } trk;
 
@@ -183,9 +183,10 @@ static int trk_log(char *dst, unsigned size)
 {
     return snprintf(dst,size,
         "TRK183,base=%lu,phase=%u,on=%lu,off=%lu,end=%lu,reason=%s,"
-        "changes=%u,l=%d,r=%d,dl=%ld,dr=%ld\r\n",
+        "changes=%u,l=%d,r=%d,%sdl=%ld,dr=%ld\r\n",
         (unsigned long)dry44.id.base,air48.end_phase,(unsigned long)air48.on,
         (unsigned long)air48.off,(unsigned long)air48.end_ms,air48.reason,
         g179.updates,g179.axis[0].applied,g179.axis[1].applied,
+        trk.ros_ground ? "src=R," : "",
         (long)g179.axis[0].progress,-(long)g179.axis[1].progress);
 }

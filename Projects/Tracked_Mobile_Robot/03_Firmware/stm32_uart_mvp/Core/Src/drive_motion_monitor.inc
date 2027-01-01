@@ -104,8 +104,22 @@ static bool g179_settling(g179_axis_t *a, uint32_t pos, uint32_t ms, uint32_t no
 }
 #endif
 
+#if TMR_TRACK183_ENABLED
+/* Only a validated ground ROS session can travel beyond the bench range.
+ * Subtract in unsigned space. Both signed results must be safe to negate. */
+static bool track_position(int64_t from, int64_t to, int32_t *pos)
+{
+    if (!trk.ros_ground) return g180_position(from, to, pos);
+    const uint64_t magnitude = to < from ? (uint64_t)from - (uint64_t)to :
+                                           (uint64_t)to - (uint64_t)from;
+    if (magnitude > INT32_MAX) return false;
+    *pos = to < from ? -(int32_t)magnitude : (int32_t)magnitude;
+    return true;
+}
+#endif
+
 /* In manual mode a slow or stationary driven track is an observation.
- * Every profile still checks the encoder sample, travel and absolute speed. */
+ * Every profile checks the encoder sample, position range and absolute speed. */
 static const char *drive_monitor_motion(encoder_sample_t e, uint32_t now, bool pending_irq)
 {
     const bool run = air48.phase == A48_RUN, coast = air48.phase >= A48_COAST;
@@ -140,7 +154,10 @@ static const char *drive_monitor_motion(encoder_sample_t e, uint32_t now, bool p
     }
     for (unsigned i = 0; i < 2; ++i) {
         g179_axis_t *a = &g179.axis[i];
-#if TMR_GROUND180_ENABLED || TMR_MANUAL_ENABLED
+#if TMR_TRACK183_ENABLED
+        if (!track_position(i ? raw[i] : origin[i], i ? origin[i] : raw[i], &pos[i]))
+            return "distance";
+#elif TMR_GROUND180_ENABLED || TMR_MANUAL_ENABLED
         if (!g180_position(i ? raw[i] : origin[i], i ? origin[i] : raw[i], &pos[i]))
             return "distance";
 #else
@@ -161,7 +178,7 @@ static const char *drive_monitor_motion(encoder_sample_t e, uint32_t now, bool p
         } else if (pos[i] < a->progress || cps[i] < 0) return "reverse";
 #endif
         if (window) {
-            int32_t delta = (int32_t)pos[i] - (int32_t)a->anchor;
+            const int64_t delta = (int64_t)pos[i] - (int64_t)a->anchor;
             if (delta * 1000 / (int32_t)dt != cps[i]) return "window";
 #if TMR_GROUND179_ENABLED
             if (run && g179.good >= 2U && (!delta || !cps[i])) return "stalled";

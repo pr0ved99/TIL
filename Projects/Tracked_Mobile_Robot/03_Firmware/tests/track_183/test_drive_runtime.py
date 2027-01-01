@@ -13,7 +13,7 @@ from test_pi_panel import wire
 
 def exercise(pair, who=1, command=lambda t: (500,-497), release=1650,
              fault='', seconds=0, start=320, ticket=1, ros_adapter=False, period=100,
-             queued_wait=False, motion=Motion.RIGHT):
+             queued_wait=False, motion=Motion.RIGHT, expire_at=1150):
     stm,esp = pair
     q = 1
     if who == 2:
@@ -54,7 +54,7 @@ def exercise(pair, who=1, command=lambda t: (500,-497), release=1650,
                 return trace,requests,states,replies,t
             if x['phase']=='LINK' and x['k44'] and (t-50)%period==0:
                 # q=1 is RUN. Leave exactly three SETs on the simulated UART.
-                if not ((fault=='expire' and t>=1150) or
+                if not ((fault=='expire' and t>=expire_at) or
                         (fault=='prestart_expire' and q>=4)):
                     q+=1
                     if t>=release:
@@ -412,3 +412,38 @@ def test_manual_direction_on_both_boards(boards, motion, release, reason):
     assert sum(f",STOPPED,{reason}," in row for row in replies) == 1
     assert (states[-1]["phase"], states[-1]["reason"]) == ("LINK_OK", reason)
     assert trace[-1][1:] == (0, 0)
+
+
+@pytest.mark.parametrize("motion", list(Motion))
+def test_dv1_ros_ground_passes_bench_distance(boards, motion):
+    from monitor_c46 import track183
+    trace, requests, states, _, end = exercise(
+        boards, who=2, motion=motion, command=lambda _: motion.goals,
+        period=50, seconds=12, release=7100)
+    assert sum(cmd.startswith("BEGIN,DV1,R,") for cmd in requests) == 1
+    assert any(t >= 7000 and l and r for t, l, r in trace)
+    assert (states[-1]["phase"], states[-1]["reason"]) == ("LINK_OK", "RELEASE")
+    line, = boards[0](end + 1, "?")
+    parsed = track183((line + "\r\n").encode())
+    left, right = motion.goals
+    assert ",src=R," in line and parsed["gd_last_l_count"] * left > 0
+    assert parsed["gd_last_r_count"] * right > 0 and abs(parsed["gd_last_r_count"]) > 2100
+
+
+def test_dv1_browser_still_trips_bench_distance(boards):
+    trace, _, states, _, end = exercise(boards, who=1, period=50, seconds=12, release=7100)
+    assert (states[-1]["phase"], states[-1]["reason"]) == ("LINK_ABORTED", "FAULT")
+    assert all(not l and not r for _, l, r in trace[-10:])
+    line, = boards[0](end + 1, "?")
+    assert "reason=distance," in line and ",src=" not in line
+
+
+@pytest.mark.parametrize("fault,reason", [("", "TIME_LIMIT"), ("expire", "TARGET_EXPIRED")])
+def test_dv1_ros_still_stops_after_crossing_bench_distance(boards, fault, reason):
+    trace, _, states, replies, end = exercise(
+        boards, who=2, period=50, seconds=7, release=9000, fault=fault, expire_at=7100)
+    assert any(t >= 7000 and l and r for t, l, r in trace)
+    assert any(f",OUTPUT_OFF,{reason}," in line for line in replies)
+    assert states[-1]["reason"] == reason and not any(trace[-1][1:])
+    line, = boards[0](end + 1, "?")
+    assert ",src=R," in line and abs(int(line.rsplit("dr=", 1)[1])) > 2100
