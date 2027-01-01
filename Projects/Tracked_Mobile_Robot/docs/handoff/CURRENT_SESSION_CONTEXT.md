@@ -1,5 +1,11 @@
 # Current Session Context
 
+## 1/2 · [DV1 첫 시작 번호 선택 · PC 수정과 11~16차 재생](../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_start_window/README.md)
+
+PC `dee66e51`에서 첫 시작 요청 전에 S41의 나이를 두 번 확인한다. 60 ms 이상이면 키를 유지하는 동안 기존 700 ms 안에 같은 연결의 새 표본과 새 번호를 기다린다. 이미 보낸 요청은 재시도하지 않는다. 보드와 시간 제한은 그대로다.
+
+16차의 첫 표본은 ESP32에서 44 ms, PC 수신 시 약 102 ms로 추정됐다. 11·13·15차도 첫 번호를 건너뛰었다. PC 검사 350건과 원본 대조가 통과했다. 추가 구동은 없었다. 새 번호로 실제 출발하는지와 통합 창의 주행 중 D 해제는 [다음 확인 대상](NEXT_SESSION_START_PROMPT.md)이다.
+
 ## 1/2 · [통합 창 16차 · 시작 기한 만료](../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_16/README.md)
 
 우회전 전용 5초 선택을 추가했다. 사용자 D 입력 1회 후 ESP32가 STM32로 BEGIN을 쓰기 전에 `begin_timeout`을 보고했다. SET 0건, 새 기동의 상태 1,598건 모두 PWM 0이었다. 사용자 미기동·전원 종료 보고와 S0 잠금·양쪽 저전압·좌우 0을 확인했다. 조작창과 기록기는 종료했다.
