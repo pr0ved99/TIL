@@ -125,7 +125,11 @@ PC는 아직 주행 중이라는 화면 정보를 보고 마지막 속도를 보
 2. PC는 즉시 RELEASE를 한 번 보내고 차단 안내를 표시한다. 추가 SET·재시도·재연결은 없다. ESP32가 이미 입력을 닫아 이 RELEASE도 거절할 수 있다. 이때 같은 세션의 해당 순번 거절 한 건만 별도로 기록한다. 두 거절 모두 정지를 증명하지 않는다.
 3. [Drive._check_rejected_stop](ros2_drive.py)은 같은 세션에서 유효한 LINK_STOP과 TIME_LIMIT를 먼저 요구한다. 새 티켓은 0이어야 하며 종료 중 접수·적용 순번은 바뀌면 안 된다. 이후 LINK_OK·STOPPED·TIME_LIMIT, 좌우 PWM·CPS 0, 100 ms 간격의 정지 표본과 마지막 시각이 일치해야 반납 완료로 처리한다. 원인이 달라지거나 기존 수신 기한 안에 증거가 모이지 않으면 완료로 기록하지 않는다.
 
-[원본 재생](test_ros2_end.py)에서 RELEASE까지 송신한 내용이 10차와 모두 일치했다. 원본에는 RELEASE 응답과 LINK_OK가 없어 결과는 미확인이다. [두 보드 모의 검사](../../../03_Firmware/tests/track_183/test_drive_off_order.py)에서는 ESP32가 RELEASE까지 거절한 뒤 정상 정지 보고가 오는 순서를 추가로 검증했다. 두 보드 펌웨어, 송신 주기, 제한시간은 그대로다. 수정 후 실물 반납은 아직 확인하지 않았다.
+[원본 재생](test_ros2_end.py)에서 RELEASE까지 송신한 내용이 10차와 모두 일치했다. 원본에는 RELEASE 응답과 LINK_OK가 없어 결과는 미확인이다. [두 보드 모의 검사](../../../03_Firmware/tests/track_183/test_drive_off_order.py)에서는 ESP32가 RELEASE까지 거절한 뒤 정상 정지 보고가 오는 순서를 추가로 검증했다. 두 보드 펌웨어, 송신 주기, 제한시간은 그대로다.
+
+### 11차에서 마지막 SET이 승인된 경우
+
+[수정한 PC의 실물 기록](../../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_11/README.md)에서 ESP32는 OUTPUT_OFF 수신 33 ms 전에 마지막 SET을 받았다. PC가 37건의 속도 요청 승인을 모두 받았고 마지막 승인 1 ms 뒤 LINK_STOP, 그로부터 540 ms 뒤 LINK_OK·STOPPED·TIME_LIMIT를 받았다. 승인된 요청의 정상 반납을 확인했다. 10차처럼 거절 후 반납을 기다리는 처리는 이번에 실행되지 않았다.
 
 ### RUN 응답 전에 도착하는 화면 정보
 

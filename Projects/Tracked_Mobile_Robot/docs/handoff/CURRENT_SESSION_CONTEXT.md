@@ -1,10 +1,14 @@
 # Current Session Context
 
+## 1/2 · [ROS 2 우회전 11차](../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_11/README.md)
+
+PC `cb1ed716`과 1/1에 설치한 두 보드로 2초 구동 후 LINK_OK·STOPPED·TIME_LIMIT를 확인했다. 37건 모두 승인돼 마지막 요청 거절 후의 반납은 모의 검사만 통과한 상태다. 사용자가 우회전·전원 종료를 보고했고 마지막 USB 100행은 S0 잠금·양쪽 저전압·좌우 0이었다. [진행 기록](../progress/2027-01-02_progress.md)
+
 ## 1/1 밤 · [정리 후 ROS 2 우회전 10차](../../assets/logs/sensor_design/2027-01-01_drive_refactor/ros2_turn_10/README.md)
 
 기존 5차와 같은 2초 출력과 17회 갱신, 우회전 뒤 정지·재출발 없음을 확인했다. 보드가 시간 종료한 직후 마지막 SET이 거절됐다. PC는 거절을 LINK_STOP보다 먼저 받아 반납 확인을 마치지 못했다. 재시도는 없었다.
 
-[PC 우회전 창](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)은 이후 같은 상황에서 RELEASE를 한 번 보내고 원래 기한까지 정지·반납 회신을 확인하도록 수정했다. 10차 원본은 반납 미확인으로 유지했고 모의 검사에서 두 도착 순서를 검증했다. 펌웨어 변경은 없으며 수정판의 실물 반납은 미검증이다.
+[PC 우회전 창](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)은 이후 같은 상황에서 RELEASE를 한 번 보내고 원래 기한까지 정지·반납 회신을 확인하도록 수정했다. 10차 원본은 반납 미확인으로 유지했고 모의 검사에서 두 도착 순서를 검증했다. 이때 펌웨어 변경은 없었다. 1/2에 수정한 PC로 실물 반납을 확인했다.
 
 ## 1/1 오후 · TRK183 두 보드 설치 후 USB 대기 확인
 

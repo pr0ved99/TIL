@@ -1,5 +1,7 @@
 # 진행 기록
 
+[1월 2일 ROS 2 우회전 11차](2027-01-02_progress.md)　2초 시간 종료 후 PC가 정지·반납 회신을 받았다. 10차의 마지막 요청 거절은 재현되지 않았다.
+
 [1월 1일 주행 코드 복습](2027-01-01_progress.md)　[현행 PI 계산 해설](../../03_Firmware/tests/common_drive/drive_pi_walkthrough.md)과 [이름 대조표](../../03_Firmware/TRK183_Drive_Names_ko.md)를 연결하고, 3단계 해설의 코드와 해당 버전의 원문을 대조했다.
 
 [1월 1일 STM32 UART 응답 오류 시험 분리](2027-01-01_progress.md)　통신 시험 13개를 분리하고 PC에서 분리 전후의 응답과 PWM을 비교했다. [시험 목록과 정지 처리 순서](../../03_Firmware/TRK183_Cleanup_Audit_ko.md) 8절

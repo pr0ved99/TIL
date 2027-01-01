@@ -1,5 +1,7 @@
 # Tracked Mobile Robot
 
+**1/2 · [ROS 2 우회전 11차](assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_11/README.md)**　2초 구동 후 PC에서 정지와 제어권 반납을 확인했다. 속도 요청 37건 모두 승인됐다. [진행 기록](docs/progress/2027-01-02_progress.md)
+
 **1/1 · [진행 기록](docs/progress/2027-01-01_progress.md)**　시험 코드 분리와 이름 변경 후 [두 보드 설치와 USB 준비 잠금](assets/logs/sensor_design/2027-01-01_drive_refactor/README.md)을 확인했다. [1/1 우회전 10차](assets/logs/sensor_design/2027-01-01_drive_refactor/ros2_turn_10/README.md)에서 2초 구동과 정지는 확인했고 PC 반납 회신은 받지 못했다. [Gazebo에서 비교한 30 mm](assets/logs/sensor_design/2026-12-31_drive_goal30/README.md)는 다음 PC 검토용 후보다.
 
 **주행 펌웨어 복습**　[현재 PI 계산 한 줄씩 읽기](03_Firmware/tests/common_drive/drive_pi_walkthrough.md) · [바뀐 파일과 함수 이름](03_Firmware/TRK183_Drive_Names_ko.md)

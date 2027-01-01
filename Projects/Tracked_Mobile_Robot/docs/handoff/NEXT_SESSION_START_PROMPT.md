@@ -1,8 +1,12 @@
 # 다음 세션 시작 프롬프트
 
+## 1/2 · [11차 PC 반납 확인 완료](../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_11/README.md)
+
+다음 후보는 통합 수동 조작기의 방향별 목표 변환과 키 해제 시 종료 처리를 PC 모형에서 확인하는 것이다. 11차는 전부 승인된 경우다. 이후 다른 시험에서 마지막 요청 거절이 발생하면 LINK_STOP과 LINK_OK까지 수신했는지 대조한다. 이번 실물 허용 범위는 한 번으로 끝났다.
+
 ## 1/1 밤 · [10차 종료 회신 순서](../../assets/logs/sensor_design/2027-01-01_drive_refactor/ros2_turn_10/README.md)
 
-10차 실물 비교와 [PC 수신 처리 수정·재생 검사](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)를 마쳤다. 원본에 없는 PC의 LINK_OK와 독립 기록의 보드 정지를 구분한다. 추가 구동은 승인되지 않았다. 다음 실물 비교가 정해지면 기존 두 보드를 그대로 쓰고, PC에 마지막 SET 응답과 LINK_STOP, LINK_OK·STOPPED·TIME_LIMIT가 어떻게 도착했는지 확인한다.
+10차 실물 비교와 [PC 수신 처리 수정·재생 검사](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)를 마쳤다. 원본에 없는 PC의 LINK_OK와 독립 기록의 보드 정지를 구분한다. 1/2에 기존 두 보드를 그대로 쓰고 11차의 마지막 SET 응답과 LINK_STOP, LINK_OK·STOPPED·TIME_LIMIT 순서를 확인했다.
 
 ## 1/1 오후 · 설치 당시 계획
 
