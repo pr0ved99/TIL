@@ -17,8 +17,8 @@ from test_ros2_zero import Loop
 
 
 class Samples:
-    def _exchange(self, yaw):
-        return time.time_ns(), (0.0,) * 5 + (yaw,)
+    def _exchange(self, yaw, *, linear=0.0):
+        return time.time_ns(), (linear, 0.0, 0.0, 0.0, 0.0, yaw)
 
 
 def session():
@@ -67,9 +67,9 @@ def test_wait_before_ack_does_not_resend_or_sample():
     calls = []
 
     class Check(Samples):
-        def _exchange(self, yaw):
+        def _exchange(self, yaw, *, linear=0.0):
             calls.append(yaw)
-            return super()._exchange(yaw)
+            return super()._exchange(yaw, linear=linear)
 
     def before_recv():
         if ws.queue[0].get("q") == 1:
@@ -298,10 +298,10 @@ def test_release_during_dds():
     held = True
 
     class LetGo(Samples):
-        def _exchange(self, yaw):
+        def _exchange(self, yaw, *, linear=0.0):
             nonlocal held
             held = not yaw
-            return super()._exchange(yaw)
+            return super()._exchange(yaw, linear=linear)
 
     with pytest.raises((ValueError, IndexError)):
         play(ws, LetGo(), lambda: held)

@@ -6,18 +6,19 @@ import pytest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'05_ROS2_Integration'/'bench'/'nav2_first_goal'))
 from ros2_drive import Drive
+from ros2_turn import Motion, turn_plan
 from test_track183 import boards, bridge, driver, gate, old, profile
 from test_pi_panel import wire
 
 
 def exercise(pair, who=1, command=lambda t: (500,-497), release=1650,
              fault='', seconds=0, start=320, ticket=1, ros_adapter=False, period=100,
-             queued_wait=False):
+             queued_wait=False, motion=Motion.RIGHT):
     stm,esp = pair
     q = 1
     if who == 2:
         esp(start+549,'^')
-    plan = wire(seconds=seconds,cap=(180,180))
+    plan = wire(dirs=motion.directions, seconds=seconds,cap=(180,180))
     if who==2 and ticket==1:
         ticket=old.snapshot(esp,start+549,2)['k44']
     if ros_adapter:
@@ -67,7 +68,7 @@ def exercise(pair, who=1, command=lambda t: (500,-497), release=1650,
                         assert adapter.q==q-1
                         adapter.update(dict(kind='pv_ack',boot=99,session=who,q=q-1,accepted=True),None,0)
                         msg=adapter.release() if t>=release else adapter.update(
-                            x,(t*10**6,(0,0,0,0,0,-.39)),t*10**6)
+                            x,(t*10**6,motion.twist),t*10**6)
                         assert msg
                     outgoing+=esp(now,msg)
         for line in back:
@@ -98,7 +99,6 @@ def exercise(pair, who=1, command=lambda t: (500,-497), release=1650,
 
 @pytest.mark.parametrize("seconds", [2, 5])
 def test_ros_turn_with_wait_before_run_ack(boards, seconds):
-    from ros2_turn import turn_plan
     assert turn_plan(seconds) == wire(seconds=seconds, cap=(180, 180))
     trace, requests, states, replies, _ = exercise(
         boards, who=2, ros_adapter=True, queued_wait=True, period=50,
@@ -394,3 +394,21 @@ def test_dv1_stamped_source():
     assert adapter.update(x,None,1_040_000_000) is None
     assert adapter.update(x,stamped(msg),1_060_000_000).startswith('BV,RELEASE,')
     assert adapter.release() is None
+
+@pytest.mark.parametrize("motion", list(Motion))
+@pytest.mark.parametrize("release,reason", [(1650, "RELEASE"), (5000, "TIME_LIMIT")])
+def test_manual_direction_on_both_boards(boards, motion, release, reason):
+    # Independent wire encoder and simulated registers of both firmware images.
+    assert turn_plan(2, motion) == wire(dirs=motion.directions, seconds=2, cap=(180, 180))
+    trace, requests, states, replies, _ = exercise(
+        boards, who=2, ros_adapter=True, motion=motion, period=50, seconds=2, release=release)
+    left, right = motion.goals
+    sets = [cmd for cmd in requests if cmd.startswith("SET,DV1,R,")]
+    assert sets and all(f",{left:+05d},{right:+05d}," in cmd for cmd in sets)
+    active = [(t, l, r) for t, l, r in trace if l or r]
+    assert active and all(0 < l * left <= 180 * 500 and 0 < r * right <= 180 * 500
+                          for _, l, r in active)
+    assert [row[0] for row in active] == list(range(900, min(release + 5, 2900), 5))
+    assert sum(f",STOPPED,{reason}," in row for row in replies) == 1
+    assert (states[-1]["phase"], states[-1]["reason"]) == ("LINK_OK", reason)
+    assert trace[-1][1:] == (0, 0)

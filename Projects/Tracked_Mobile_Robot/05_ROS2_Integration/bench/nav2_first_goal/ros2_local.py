@@ -1,4 +1,4 @@
-"""Private ROS 2 loop for the two manual DV1 checks. No robot connection."""
+"""Private ROS 2 loop for manual DV1 checks. No robot connection."""
 
 from collections import deque
 import os
@@ -41,12 +41,13 @@ class LocalTwist:
             TwistStamped, topic, lambda m: self.samples.append(stamped(m)), qos
         )
 
-    def _exchange(self, yaw):
+    def _exchange(self, yaw, *, linear=0.0):
         require(
             self.sub.get_publisher_count() == self.pub.get_subscription_count() == 1,
             "unexpected ROS graph",
         )
         msg = self.msg()
+        msg.twist.linear.x = linear
         msg.twist.angular.z = yaw
         msg.header.stamp = self.source.get_clock().now().to_msg()
         self.samples.clear()
@@ -55,7 +56,7 @@ class LocalTwist:
         require(
             self.samples
             and self.samples[0] == stamped(msg)
-            and self.samples[0][1] == (0.0,) * 5 + (yaw,),
+            and self.samples[0][1] == (linear, 0.0, 0.0, 0.0, 0.0, yaw),
             "no matching TwistStamped",
         )
         return self.samples.popleft()

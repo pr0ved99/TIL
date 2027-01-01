@@ -1,7 +1,8 @@
-"""One hold-to-run ROS 2 carpet turn. Offline unless explicitly started by an operator."""
+"""Bounded DV1 motion runner and the original right-turn-only operator window."""
 
 from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import datetime
+from enum import Enum
 import json
 from pathlib import Path
 import queue
@@ -13,18 +14,47 @@ import time
 from ros2_drive import RUN_WAIT_SECONDS, Drive, settings
 from ros2_local import LocalTwist, require
 from ros2_zero import HOST, PLAN, ZERO, check_status, only_monitor, recording_active
+from wifi183 import crc
 
-TURN = (0.0, 0.0, 0.0, 0.0, 0.0, -0.39)
+
+class Motion(Enum):
+    """Each run has one fixed Twist and one independently checked signed target."""
+
+    FORWARD = (0.045, 0.0, 500, 500)
+    REVERSE = (-0.045, 0.0, -500, -500)
+    LEFT = (0.0, 0.39, -500, 500)
+    RIGHT = (0.0, -0.39, 500, -500)
+
+    @property
+    def twist(self):
+        linear, yaw, _, _ = self.value
+        return (linear, 0.0, 0.0, 0.0, 0.0, yaw)
+
+    @property
+    def goals(self):
+        return self.value[2:]
+
+    @property
+    def directions(self):
+        return "".join("F" if goal > 0 else "R" for goal in self.goals)
+
+
+TURN = Motion.RIGHT.twist
 EXPECTED = "WGIFR9Oj2MCZ89Oj2MCZ8F_F_3w20500509774"
 TURN_PLANS = {2: EXPECTED, 5: "WGIFR9Oj2MCZ89Oj2MCZ8F_F_3w50500508E30"}
 HOLD_POLL_SECONDS = 0.005
 
 
-def turn_plan(seconds):
+def turn_plan(seconds, motion=Motion.RIGHT):
     require(type(seconds) is int and seconds in TURN_PLANS, "wrong turn duration")
     plan = TURN_PLANS[seconds]
     require(PLAN == EXPECTED and settings(plan)["seconds"] == seconds, "wrong plan")
-    return plan
+    require(isinstance(motion, Motion), "unknown direction")
+    if motion is Motion.RIGHT:
+        return plan
+    require(seconds == 2, "manual motion requires two seconds")
+    body = plan[:3] + motion.directions + plan[5:34]
+    return body + crc(body)
 
 
 def ready(folder, now=None):
@@ -57,22 +87,23 @@ def ready(folder, now=None):
     raise ValueError("waiting for idle")
 
 
-def validate(d, wire, seconds=2):
+def validate(d, wire, seconds=2, *, motion=Motion.RIGHT):
     """Whitelist the actual frame immediately before each write."""
+    plan = turn_plan(seconds, motion)
+    require(d.plan == plan, "unexpected drive profile")
     prefix = rf"b={d.boot},s={d.ws},q={d.q},"
     if d.closing:
         pattern = rf"BV,RELEASE,{prefix}sel=1"
     elif d.q == 1:
-        pattern = rf"BV,DV1_RUN,{prefix}k=[1-9][0-9]*,v={turn_plan(seconds)}"
+        pattern = rf"BV,DV1_RUN,{prefix}k=[1-9][0-9]*,v={re.escape(plan)}"
     else:
-        pattern = (
-            rf"BV,DV1_SET,{prefix}k=[1-9][0-9]*,sel=1,l=500,r=-500,age=[0-9]{{1,2}}"
-        )
+        left, right = motion.goals
+        pattern = rf"BV,DV1_SET,{prefix}k=[1-9][0-9]*,sel=1,l={left},r={right},age=[0-9]{{1,2}}"
     require(re.fullmatch(pattern, wire), "unexpected outgoing frame")
     return wire
 
 
-def active_status(x, boots):
+def active_status(x, boots, motion=Motion.RIGHT):
     p, k = x["pair41"], x["k1"]
     require(
         (x["boot_id"], p["stm"]) == boots
@@ -89,8 +120,8 @@ def active_status(x, boots):
         and k["age_ms"] < 300
         and k["state"] == "BOTH_HIGH"
         and all(10500000 <= k[key] <= 13000000 for key in ("j7_uv", "j8_uv"))
-        and 0 <= x["left_pwm"] <= 180
-        and -180 <= x["right_pwm"] <= 0,
+        and all(type(pwm) is int and abs(pwm) <= 180 and pwm * goal >= 0
+                for pwm, goal in zip((x["left_pwm"], x["right_pwm"]), motion.goals)),
         "board guard",
     )
 
@@ -109,15 +140,17 @@ def moving_tick(status, view):
     return None
 
 
-def execute(ws, boots, source, held, note, display, *, seconds=2, drop_control=False):
+def execute(ws, boots, source, held, note, display, *, seconds=2, drop_control=False,
+            motion=Motion.RIGHT):
     """One reader, one command owner. Never read ahead or reconnect."""
-    require(not drop_control or seconds == 2, "disconnect test requires two seconds")
+    require(not drop_control or (seconds == 2 and motion is Motion.RIGHT),
+            "disconnect test requires two seconds and right turn")
     with ThreadPoolExecutor(max_workers=1, thread_name_prefix="dv1-rx") as reader:
-        return _execute(ws, boots, source, held, note, display, reader, seconds, drop_control)
+        return _execute(ws, boots, source, held, note, display, reader, seconds, drop_control, motion)
 
 
-def _execute(ws, boots, source, held, note, display, reader, seconds, drop_control):
-    d = Drive(turn_plan(seconds), observe_rejected_stop=not drop_control)
+def _execute(ws, boots, source, held, note, display, reader, seconds, drop_control, motion):
+    d = Drive(turn_plan(seconds, motion), observe_rejected_stop=not drop_control)
     start = time.monotonic()
     last_status = last_set = None
     telemetry = previous_tick = None
@@ -125,7 +158,7 @@ def _execute(ws, boots, source, held, note, display, reader, seconds, drop_contr
     began = False
 
     def send(wire):
-        ws.send(validate(d, wire, seconds))
+        ws.send(validate(d, wire, seconds, motion=motion))
         note(sent=wire)
 
     def check_hold():
@@ -154,7 +187,7 @@ def _execute(ws, boots, source, held, note, display, reader, seconds, drop_contr
             now = time.monotonic()
             if x.get("source") == "STM_UART":
                 if began:
-                    active_status(x, boots)
+                    active_status(x, boots, motion)
                 else:
                     check_status(x, boots)
                 last_status = now
@@ -198,11 +231,9 @@ def _execute(ws, boots, source, held, note, display, reader, seconds, drop_contr
                 ):
                     if not held():
                         continue
-                    yaw = TURN[5] if began else 0.0
-                    sample = source._exchange(yaw)
-                    require(
-                        sample[1] == (TURN if began else ZERO), "unexpected ROS sample"
-                    )
+                    expected = motion.twist if began else ZERO
+                    sample = source._exchange(expected[5], linear=expected[0])
+                    require(sample[1] == expected, "unexpected ROS sample")
                     note(stamp=sample[0], twist=sample[1])
                     if not held():
                         continue
@@ -230,10 +261,12 @@ def _execute(ws, boots, source, held, note, display, reader, seconds, drop_contr
             send(d.release())
 
 
-def run(folder, source, boots, held, display, *, seconds=2, drop_control=False):
+def run(folder, source, boots, held, display, *, seconds=2, drop_control=False,
+        motion=Motion.RIGHT):
     import websocket
 
-    require(not drop_control or seconds == 2, "disconnect test requires two seconds")
+    require(not drop_control or (seconds == 2 and motion is Motion.RIGHT),
+            "disconnect test requires two seconds and right turn")
     start = time.monotonic()
     with (folder / "turn.jsonl").open("x", buffering=1) as log:
 
@@ -249,7 +282,8 @@ def run(folder, source, boots, held, display, *, seconds=2, drop_control=False):
 
         try:
             note(pressed=datetime.now().astimezone().isoformat(), boots=boots,
-                 seconds=seconds, plan=turn_plan(seconds), drop_control=drop_control)
+                 seconds=seconds, plan=turn_plan(seconds, motion), drop_control=drop_control,
+                 direction=motion.name)
             require(
                 only_monitor() and ready(folder) == boots and held(),
                 "preflight changed",
@@ -263,7 +297,7 @@ def run(folder, source, boots, held, display, *, seconds=2, drop_control=False):
             )
             try:
                 return execute(ws, boots, source, held, note, display,
-                               seconds=seconds, drop_control=drop_control)
+                               seconds=seconds, drop_control=drop_control, motion=motion)
             finally:
                 ws.close(timeout=0.15)
         except Exception as exc:
