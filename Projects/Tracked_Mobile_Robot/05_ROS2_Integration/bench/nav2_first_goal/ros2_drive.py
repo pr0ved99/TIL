@@ -23,7 +23,7 @@ RUN_WAIT_SECONDS = 0.18  # One receive budget, never renewed by periodic WAIT fr
 
 
 class Drive:
-    def __init__(self, plan):
+    def __init__(self, plan, *, observe_rejected_stop=False):
         config = settings(plan)
         if not plan.startswith("WGI") or "X" in config["directions"]:
             raise ValueError("expected a TRK183 W plan for two ground PI axes")
@@ -35,6 +35,10 @@ class Drive:
         self.finished = self.closing = False
         self.last_ack = 0
         self.rejected_set = None
+        self.rejected_release = None
+        self._observe_rejected_stop = observe_rejected_stop and self._timed
+        self._applied_before_set = 0
+        self._off_sequences = None
         self._last_op = None
         self._at_limit = False
         self._wait_until = None
@@ -55,6 +59,55 @@ class Drive:
             self.closing = True
             return self.frame("RELEASE", "sel=1")
 
+    def _ack(self, x):
+        q = x["q"]
+        if type(q) is not int or q > self.q:
+            raise ValueError("rejected or unordered acknowledgement")
+        rejected = (x["accepted"] is False and x.get("finished_sel") == 0
+                    and x.get("aborted_sel") == 0)
+        if self.rejected_set is not None:
+            # A rejected SET closes this ESP session to further input. Its
+            # one cleanup RELEASE may also be refused. Neither is an ACK.
+            if (rejected and self.rejected_release is None and self.closing
+                    and self._last_op == "RELEASE" and q == self.q == self.rejected_set + 1):
+                self.rejected_release = q
+                return None
+            raise ValueError("rejected or unordered acknowledgement")
+        if q != self.last_ack + 1:
+            raise ValueError("rejected or unordered acknowledgement")
+        if x["accepted"] is True:
+            self.last_ack = q
+            self._wait_until = None
+            return None
+        if rejected and self._last_op == "DV1_SET" and q == self.q:
+            if self._at_limit:
+                self.rejected_set = q
+                return None
+            if self._observe_rejected_stop and self._applied_before_set and not self.closing:
+                # Preserve immediate RELEASE. The bounded turn reader can
+                # still observe OUTPUT_OFF and STOPPED on this same socket.
+                self.rejected_set = q
+                return self.release()
+        raise ValueError("rejected or unordered acknowledgement")
+
+    def _check_rejected_stop(self, x):
+        if self._last_op == "RELEASE":
+            seq = x.get("accepted"), x.get("applied")
+            if (not all(type(v) is int for v in seq)
+                    or not self._applied_before_set <= seq[1] <= seq[0] <= self.rejected_set - 2
+                    or x.get("k44") != 0 or x.get("reason") != "TIME_LIMIT"):
+                raise ValueError("invalid end after rejected SET")
+            if self._off_sequences is None:
+                if not self._at_limit:
+                    raise ValueError("missing output-off report")
+                self._off_sequences = seq
+            if seq != self._off_sequences:
+                raise ValueError("terminal sequences changed")
+            if x["phase"] == "LINK_OK" and x.get("tick") != x["still"][1]:
+                raise ValueError("stale stop evidence")
+        if not self._at_limit and (x["phase"] != "LINK_OK" or x.get("reason") != "TIME_LIMIT"):
+            raise ValueError("end changed after rejected SET")
+
     def update(self, x, sample, now_ns):
         """Return one text frame or None. sample is (source time ns, six SI values)."""
         if self.finished or x.get("kind") not in ("pv_ack", "pv_state"):
@@ -62,22 +115,7 @@ class Drive:
         if self.q and (x["boot"],x["session"]) != (self.boot,self.ws):
             raise ValueError("ESP or socket changed")
         if x["kind"] == "pv_ack":
-            if (self.rejected_set is not None or type(x["q"]) is not int
-                    or x["q"] != self.last_ack+1 or x["q"] > self.q):
-                raise ValueError("rejected or unordered acknowledgement")
-            if x["accepted"] is not True:
-                # A final SET can cross the board's time limit. Only keep
-                # listening after a matched output-off report. Never retry
-                # the SET, advance last_ack or treat rejection as a stop.
-                if (x["accepted"] is False and self._at_limit
-                        and self._last_op == "DV1_SET" and x["q"] == self.q
-                        and x.get("finished_sel") == 0 and x.get("aborted_sel") == 0):
-                    self.rejected_set = x["q"]
-                    return None
-                raise ValueError("rejected or unordered acknowledgement")
-            self.last_ack = x["q"]
-            self._wait_until = None
-            return None
+            return self._ack(x)
         if not x.get("dv1") or not x.get("fresh") or not x.get("drive"):
             raise ValueError("DV1 unavailable")
         if not self.q:
@@ -116,9 +154,8 @@ class Drive:
         self._at_limit = (self._timed and x["phase"] == "LINK_STOP"
                           and x.get("reason") == "TIME_LIMIT" and x.get("k44") == 0
                           and x.get("state") in ("OUTPUT_OFF", "STOPPED"))
-        if self.rejected_set is not None and not self._at_limit:
-            if x["phase"] != "LINK_OK" or x.get("reason") != "TIME_LIMIT":
-                raise ValueError("end changed after rejected SET")
+        if self.rejected_set is not None:
+            self._check_rejected_stop(x)
         if x["phase"] in ("LINK_OK","LINK_ABORTED"):
             if (x["state"] != "STOPPED" or x["reason"] == "NONE" or
                     (x["still"][1]-x["still"][0]) % 2**32 != 100 or
@@ -143,6 +180,12 @@ class Drive:
         target = ros2_set(identity,self.q,0,age,values,mm_per_count=MM_PER_COUNT)
         if target is None:
             return self.release()
+        applied, accepted = x.get("applied"), x.get("accepted")
+        self._applied_before_set = (
+            applied if type(applied) is int and type(accepted) is int
+            and 0 < applied <= accepted < self.q and x.get("state") in ("ACCEPTED", "APPLIED")
+            and x.get("reason") == "NONE" else 0
+        )
         return self.frame("DV1_SET",f"k={x['k44']},sel=1,l={target.left_cps},r={target.right_cps},age={age}")
 
 

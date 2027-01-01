@@ -4,6 +4,7 @@
 
 - [실물 DV1](docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)은 STM32 `62ba191f`와 ESP32 `32eed90d`로 확인했다. 5차 시간 종료와 8차 수동 취소는 PC까지 정상 반납했다. 9차는 제어 소켓을 닫은 뒤 독립 기록과 육안으로 정지를 확인했다. 무선망 전체가 끊긴 경우와 실물 재접속은 미검증이다.
 - [현행 소스](03_Firmware/TRK183_Drive_Names_ko.md)는 이전 시험 분리와 이름 변경을 거쳤다. DV1 통신 형식과 제어 한계는 유지했다. PC 검사에서 변경 전과 같은 계약 검사 6건이 실패했다. 1월 1일 오후에 [두 보드 빌드·설치와 USB 준비 잠금](assets/logs/sensor_design/2027-01-01_drive_refactor/README.md)을 확인했다. 변경 후 [10차 우회전](assets/logs/sensor_design/2027-01-01_drive_refactor/ros2_turn_10/README.md)에서 2초 출력과 정지를 확인했다. PC는 마지막 SET 거절 후 반납 확인을 마치지 못했다. 과거 문서는 당시 커밋을 기준으로 읽는다.
+- [10차 이후 PC 우회전 창](05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)은 종료 보고보다 SET 거절이 먼저 와도 RELEASE 한 번을 보낸 뒤 기존 기한 안에서 정지·반납을 확인한다. 원본 재생과 모의 검사를 마쳤고 실물에서는 아직 확인하지 않았다.
 - 노트북에서는 [PI 해설](03_Firmware/tests/common_drive/drive_pi_walkthrough.md)로 접수·출력 적용·실제 속도를 구분한다. [마감 기록](docs/progress/2027-01-01_progress.md)에 대조 범위와 미결을 남겼다.
 
 ## 12/31 · Nav2 입력 후보

@@ -2,11 +2,11 @@
 
 ## 1/1 밤 · [10차 종료 회신 순서](../../assets/logs/sensor_design/2027-01-01_drive_refactor/ros2_turn_10/README.md)
 
-실물 비교는 끝났다. 원본에 없는 PC의 LINK_OK와 독립 기록의 보드 정지를 구분한다. 추가 구동은 승인되지 않았다.
+10차 실물 비교와 [PC 수신 처리 수정·재생 검사](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)를 마쳤다. 원본에 없는 PC의 LINK_OK와 독립 기록의 보드 정지를 구분한다. 추가 구동은 승인되지 않았다. 다음 실물 비교가 정해지면 기존 두 보드를 그대로 쓰고, PC에 마지막 SET 응답과 LINK_STOP, LINK_OK·STOPPED·TIME_LIMIT가 어떻게 도착했는지 확인한다.
 
 ## 1/1 오후 · 설치 당시 계획
 
-[두 보드 설치와 USB 대기 확인](../../assets/logs/sensor_design/2027-01-01_drive_refactor/README.md)은 끝났다. 이후 10차에서 구동했다. 실물 시험 범위를 새로 정하면 [기존 ROS 2 우회전 5차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_05/README.md)의 목표·출력 시간·정지·제어권 반납과 비교한다. 이후 통합 수동 조작기에서 방향별 목표와 키 해제 처리를 PC로 검증할 수 있다.
+[두 보드 설치와 USB 대기 확인](../../assets/logs/sensor_design/2027-01-01_drive_refactor/README.md)을 마치고 10차에서 [기존 ROS 2 우회전 5차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_05/README.md)의 목표·출력 시간·정지·제어권 반납과 비교했다. 이후 통합 수동 조작기에서 방향별 목표와 키 해제 처리를 PC로 검증할 수 있다.
 
 ## 1/1 새벽 마감 · PI 계산 복습
 

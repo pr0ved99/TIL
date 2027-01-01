@@ -117,7 +117,7 @@ def execute(ws, boots, source, held, note, display, *, seconds=2, drop_control=F
 
 
 def _execute(ws, boots, source, held, note, display, reader, seconds, drop_control):
-    d = Drive(turn_plan(seconds))
+    d = Drive(turn_plan(seconds), observe_rejected_stop=not drop_control)
     start = time.monotonic()
     last_status = last_set = None
     telemetry = previous_tick = None
@@ -212,12 +212,17 @@ def _execute(ws, boots, source, held, note, display, reader, seconds, drop_contr
                     require(began, "released before BEGIN")
                     wire = d.release(replace_unsent_set=True)
                 send(wire)
+                if d.rejected_set is not None:
+                    display("속도 요청 거절 · S0 잠금 → S1 OFF")
                 if d.q == 1:
                     began = True
                 elif not d.closing:
                     last_set = time.monotonic()
             if d.finished:
                 require(x["reason"] in ("TIME_LIMIT", "RELEASE"), "abnormal stop")
+                if d.rejected_set is not None:
+                    note(rejected_set=d.rejected_set, rejected_release=d.rejected_release,
+                         last_ack=d.last_ack)
                 note(done=True, reason=x["reason"], applied=x["applied"])
                 return x["reason"]
     finally:

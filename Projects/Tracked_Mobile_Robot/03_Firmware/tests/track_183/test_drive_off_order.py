@@ -62,11 +62,12 @@ def test_terminal_feedback_before_disarmed_tel(boards, owner, prefix):
     assert stm.status[2:4] == ["0", "0"]
 
 
-def test_ros_set_rejected_after_time_limit(boards):
-    """Turn 04 ordering, including the ESP WebSocket rejection and next snapshots."""
+@pytest.mark.parametrize("reject_first", [False, True], ids=["turn04", "turn10"])
+def test_ros_set_rejected_after_time_limit(boards, reject_first):
+    """Deliver the actual ESP rejection on either side of the periodic snapshot."""
     stm, esp = boards
     esp(869, "^")
-    pc = Drive(PLAN)
+    pc = Drive(PLAN, observe_rejected_stop=True)
     pending, replies, delayed = [], [], None
     for t in range(320, 4100, 5):
         now = t + 550
@@ -74,6 +75,17 @@ def test_ros_set_rejected_after_time_limit(boards):
         if t == 320 or t % 50 == 0:
             view = old.snapshot(esp, now, 2)
             ns = t * 1_000_000
+            if (reject_first and delayed and not pc.closing
+                    and view["phase"] == "LINK_STOP"):
+                ack, = esp(now, "~2" + delayed)
+                assert json.loads(ack)["accepted"] is False
+                release = pc.update(json.loads(ack), None, ns)
+                assert release.startswith("BV,RELEASE,")
+                assert pc.rejected_set == pc.last_ack + 1 == pc.q - 1
+                cleanup, = esp(now, "~2" + release)
+                assert json.loads(cleanup)["accepted"] is False
+                assert pc.update(json.loads(cleanup), None, ns) is None
+                assert pc.closing and not pc.finished and pc.release() is None
             cmd = pc.update(view, (ns, ZERO if not pc.q else TURN), ns)
             if cmd:
                 assert delayed is None
@@ -92,6 +104,7 @@ def test_ros_set_rejected_after_time_limit(boards):
                 assert pc.rejected_set == pc.last_ack + 1 == pc.q and not pc.finished
             if pc.finished:
                 assert pc.rejected_set and pc.release() is None
+                assert (pc.rejected_release is not None) == reject_first
                 assert (view["phase"], view["state"], view["reason"]) == (
                     "LINK_OK", "STOPPED", "TIME_LIMIT")
                 assert view["still"][1] - view["still"][0] == 100
