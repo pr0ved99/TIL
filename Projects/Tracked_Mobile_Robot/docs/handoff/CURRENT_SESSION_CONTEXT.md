@@ -1,12 +1,16 @@
 # Current Session Context
 
+## 1/2 · [통합 조작기 실물 우회전 12차](../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_12/README.md)
+
+PC `eb95291e`의 우회전 전용 설정과 기존 보드로 2초 출력 후 정지·반납을 확인했다. 마지막 SET과 RELEASE 거절 후에도 PC가 같은 세션의 LINK_OK까지 받았다. 사용자는 우회전·양쪽 정지·재출발 없음·전원 종료를 확인했다. 두 USB는 기록 종료 시 인식됐고 PC 조작기와 기록기는 닫았다. 이번 허용은 종료했다. [다음 작업](NEXT_SESSION_START_PROMPT.md)
+
 ## 1/2 · [통합 수동 조작기 PC 확인](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_manual.md)
 
-기본 실행은 송신 없는 미리보기다. W·A·S·D와 방향키, 마우스로 좌우 목표를 확인할 수 있다. ROS 2·조작창 275건과 보드 제어 코드 PC 검사 114건을 통과했다. 실물 모드는 조작 준비 후 새 입력 한 번만 받는다. 새 창을 실물에 연결하거나 보드를 변경하지 않았다. [다음 작업](NEXT_SESSION_START_PROMPT.md)
+기본 실행은 송신 없는 미리보기다. W·A·S·D와 방향키, 마우스로 좌우 목표를 확인할 수 있다. ROS 2·조작창 275건과 보드 제어 코드 PC 검사 114건을 통과했다. 실물 모드는 조작 준비 후 새 입력 한 번만 받는다. 이 단계는 PC 검사만 했고 이후 12차에서 실물을 확인했다. [다음 작업](NEXT_SESSION_START_PROMPT.md)
 
 ## 1/2 · [ROS 2 우회전 11차](../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_11/README.md)
 
-PC `cb1ed716`과 1/1에 설치한 두 보드로 2초 구동 후 LINK_OK·STOPPED·TIME_LIMIT를 확인했다. 37건 모두 승인돼 마지막 요청 거절 후의 반납은 모의 검사만 통과한 상태다. 사용자가 우회전·전원 종료를 보고했고 마지막 USB 100행은 S0 잠금·양쪽 저전압·좌우 0이었다. [진행 기록](../progress/2027-01-02_progress.md)
+PC `cb1ed716`과 1/1에 설치한 두 보드로 2초 구동 후 LINK_OK·STOPPED·TIME_LIMIT를 확인했다. 37건 모두 승인돼 이때까지 마지막 요청 거절 후의 반납은 모의 검사만 통과한 상태였다. 사용자가 우회전·전원 종료를 보고했고 마지막 USB 100행은 S0 잠금·양쪽 저전압·좌우 0이었다. [진행 기록](../progress/2027-01-02_progress.md)
 
 ## 1/1 밤 · [정리 후 ROS 2 우회전 10차](../../assets/logs/sensor_design/2027-01-01_drive_refactor/ros2_turn_10/README.md)
 

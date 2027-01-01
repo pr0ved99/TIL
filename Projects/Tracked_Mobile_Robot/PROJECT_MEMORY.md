@@ -2,13 +2,13 @@
 
 ## 1/2 · [통합 수동 조작기](05_ROS2_Integration/bench/nav2_first_goal/ros2_manual.md)
 
-[기존 창의 11차 우회전](assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_11/README.md) 실측과 구분한다. PC에서 방향을 고르고 DV1 시작과 SET의 부호를 대조한다. 미리보기는 연결 없이 반복할 수 있다. 실물 모드는 한 방향 1회, 목표 절댓값 500 CPS·PWM 상한 18%·최대 2초다. 네 방향의 입력과 정지 처리를 PC에서 확인했고 두 보드 설치판은 유지했다.
+[기존 창의 11차 우회전](assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_11/README.md) 실측과 구분한다. PC에서 방향을 고르고 DV1 시작과 SET의 부호를 대조한다. 미리보기는 연결 없이 반복할 수 있다. 실물 모드는 한 방향 1회, 목표 절댓값 500 CPS·PWM 상한 18%·최대 2초다. 두 보드 설치판을 유지하고 [12차 통합 창 우회전](assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_12/README.md)에서 2초 구동과 정지·반납을 확인했다. PC가 마지막 SET과 RELEASE 거절을 모두 받았고 같은 세션의 LINK_OK·STOPPED·TIME_LIMIT까지 확인했다. 전진·후진·좌회전과 통합 창 조기 해제는 PC 검사 범위다.
 
 ## 1/1 · 주행 소스를 읽을 때의 기준
 
 - [실물 DV1](docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)은 STM32 `62ba191f`와 ESP32 `32eed90d`로 확인했다. 5차 시간 종료와 8차 수동 취소는 PC까지 정상 반납했다. 9차는 제어 소켓을 닫은 뒤 독립 기록과 육안으로 정지를 확인했다. 무선망 전체가 끊긴 경우와 실물 재접속은 미검증이다.
 - [현행 소스](03_Firmware/TRK183_Drive_Names_ko.md)는 이전 시험 분리와 이름 변경을 거쳤다. DV1 통신 형식과 제어 한계는 유지했다. PC 검사에서 변경 전과 같은 계약 검사 6건이 실패했다. 1월 1일 오후에 [두 보드 빌드·설치와 USB 준비 잠금](assets/logs/sensor_design/2027-01-01_drive_refactor/README.md)을 확인했다. 변경 후 [10차 우회전](assets/logs/sensor_design/2027-01-01_drive_refactor/ros2_turn_10/README.md)에서 2초 출력과 정지를 확인했다. PC는 마지막 SET 거절 후 반납 확인을 마치지 못했다. 과거 문서는 당시 커밋을 기준으로 읽는다.
-- [10차 이후 PC 우회전 창](05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)은 종료 보고보다 SET 거절이 먼저 와도 RELEASE 한 번을 보낸 뒤 기존 기한 안에서 정지·반납을 확인한다. [1/2 실물 11차](assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_11/README.md)에서 2초 구동 후 정지와 반납까지 확인했다. 속도 요청 37건이 모두 승인되어 거절 후 반납은 모의 검사에서만 확인했다.
+- [10차 이후 PC 우회전 창](05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)은 종료 보고보다 SET 거절이 먼저 와도 RELEASE 한 번을 보낸 뒤 기존 기한 안에서 정지·반납을 확인한다. [1/2 실물 11차](assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_11/README.md)에서 2초 구동 후 정지와 반납까지 확인했다. 11차는 속도 요청 37건이 모두 승인됐고, 거절 후 반납은 12차에서 확인했다.
 - 노트북에서는 [PI 해설](03_Firmware/tests/common_drive/drive_pi_walkthrough.md)로 접수·출력 적용·실제 속도를 구분한다. [마감 기록](docs/progress/2027-01-01_progress.md)에 대조 범위와 미결을 남겼다.
 
 ## 12/31 · Nav2 입력 후보

@@ -131,7 +131,11 @@ PC는 아직 주행 중이라는 화면 정보를 보고 마지막 속도를 보
 
 ### 11차에서 마지막 SET이 승인된 경우
 
-[수정한 PC의 실물 기록](../../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_11/README.md)에서 ESP32는 OUTPUT_OFF 수신 33 ms 전에 마지막 SET을 받았다. PC가 37건의 속도 요청 승인을 모두 받았고 마지막 승인 1 ms 뒤 LINK_STOP, 그로부터 540 ms 뒤 LINK_OK·STOPPED·TIME_LIMIT를 받았다. 승인된 요청의 정상 반납을 확인했다. 10차처럼 거절 후 반납을 기다리는 처리는 이번에 실행되지 않았다.
+[수정한 PC의 실물 기록](../../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_11/README.md)에서 ESP32는 OUTPUT_OFF 수신 33 ms 전에 마지막 SET을 받았다. PC가 37건의 속도 요청 승인을 모두 받았고 마지막 승인 1 ms 뒤 LINK_STOP, 그로부터 540 ms 뒤 LINK_OK·STOPPED·TIME_LIMIT를 받았다. 승인된 요청의 정상 반납을 확인했다. 11차에서는 거절 후 반납을 기다리는 처리가 실행되지 않았다.
+
+### 12차에서 SET과 RELEASE 거절 뒤 반납을 확인한 경우
+
+[통합 창 우회전 실물 기록](../../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_12/README.md)에서 ESP32는 OUTPUT_OFF를 받고 29 ms 후 마지막 SET을 거절했다. PC는 q=40 거절 직후 RELEASE q=41 한 건을 보냈다. 이 요청도 거절됐지만 같은 세션을 유지해 첫 거절 391 ms 후 LINK_OK·STOPPED·TIME_LIMIT를 받았다. 출력은 2,000 ms에 종료됐고 추가 SET은 없었다. 10차 자체의 미확인 판정은 유지한다.
 
 ### RUN 응답 전에 도착하는 화면 정보
 
