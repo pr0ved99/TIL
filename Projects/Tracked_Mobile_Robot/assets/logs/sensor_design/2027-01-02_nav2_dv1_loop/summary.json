@@ -1,0 +1,1227 @@
+{
+  "reference": {
+    "trials": [
+      {
+        "goal_xy_deg": [
+          0.791302851194287,
+          0.05300486229179787,
+          1.2285542147273376
+        ],
+        "plans": 10,
+        "scans": 137,
+        "status": 4,
+        "duration_s": 6.335,
+        "plan_gap_mm": 90.156,
+        "sim_gap_mm": 104.656,
+        "distance_mm": 576.855,
+        "world_xyyaw": [
+          0.768270751328174,
+          0.05621542924652253,
+          0.034995280106402085
+        ],
+        "world": {
+          "mm": 23.2548,
+          "yaw_deg": 0.7765,
+          "within": true
+        },
+        "estimate_xyyaw": [
+          0.760114743140792,
+          0.053759894209077876,
+          0.02378174463046446
+        ],
+        "estimate": {
+          "mm": 31.1972,
+          "yaw_deg": 0.134,
+          "within": false
+        },
+        "result_sample_age_ms": 31.0,
+        "estimate_at_result": {
+          "mm": 29.4283,
+          "yaw_deg": 0.1442,
+          "within": true
+        },
+        "world_at_result": {
+          "mm": 24.0898,
+          "yaw_deg": 0.7645,
+          "within": true
+        },
+        "at_distance_mm_time_s_gap_mm": [
+          [
+            0,
+            0.014,
+            0.0
+          ],
+          [
+            100,
+            1.102,
+            0.687
+          ],
+          [
+            200,
+            2.088,
+            0.62
+          ],
+          [
+            300,
+            3.074,
+            3.808
+          ],
+          [
+            400,
+            4.094,
+            1.829
+          ],
+          [
+            500,
+            5.114,
+            3.061
+          ]
+        ],
+        "position_difference_mm": 8.5176,
+        "stop": {
+          "zero_sim_s": 10.736,
+          "drift_mm": 0.0,
+          "stop_samples": 59,
+          "peak_mps": 0.1,
+          "peak_radps": 0.0817912
+        },
+        "approach": {
+          "zero_s": 10.736,
+          "still_s": 10.778,
+          "first_move_s": 4.434,
+          "last_mm_s": 31.238,
+          "zero_to_still_ms": 42.0,
+          "max_after_zero_mm": 0.0439,
+          "below40_ms": 195.0,
+          "one_second_before_mm_s": 78.761
+        },
+        "clocks": {
+          "final_count": 284,
+          "gazebo_count": 284,
+          "zero_observations": 90,
+          "close_to_gz_zero_host_ms": 0.463,
+          "close_to_ros_zero_host_ms": 3.823,
+          "close_to_send_host_ms": 0.078,
+          "last_smooth_to_close_sim_ms": 6.0,
+          "delayed_blocked": 0,
+          "post_raw_source_host_ms": [],
+          "post_smooth_source_host_ms": [],
+          "post_smooth_rx_sim_ms": [],
+          "post_final_nonzero": 0,
+          "post_gazebo_nonzero": 0
+        },
+        "common_50mm": true,
+        "xy_mm": 30,
+        "result_offsets_ms_estimate_mm_world_mm": [
+          [
+            -99.0,
+            31.8484,
+            26.4832
+          ],
+          [
+            -65.0,
+            30.5842,
+            25.2334
+          ],
+          [
+            -31.0,
+            29.4283,
+            24.0898
+          ],
+          [
+            3.0,
+            28.6177,
+            23.2603
+          ],
+          [
+            37.0,
+            28.6177,
+            23.2548
+          ],
+          [
+            71.0,
+            28.9268,
+            23.2548
+          ],
+          [
+            105.0,
+            29.8033,
+            23.2548
+          ],
+          [
+            139.0,
+            30.6807,
+            23.2548
+          ],
+          [
+            173.0,
+            31.1972,
+            23.2548
+          ],
+          [
+            207.0,
+            31.1972,
+            23.2548
+          ],
+          [
+            241.0,
+            31.1972,
+            23.2548
+          ]
+        ],
+        "progress_mm": 500,
+        "code": 0,
+        "moving_count": 193
+      },
+      {
+        "goal_xy_deg": [
+          0.791302851194287,
+          0.05300486229179787,
+          1.2285542147273376
+        ],
+        "plans": 10,
+        "scans": 139,
+        "status": 4,
+        "duration_s": 6.243,
+        "plan_gap_mm": 90.156,
+        "sim_gap_mm": 104.656,
+        "distance_mm": 567.267,
+        "world_xyyaw": [
+          0.7586544282015448,
+          0.05469646456985598,
+          0.03265925800007948
+        ],
+        "world": {
+          "mm": 32.6922,
+          "yaw_deg": 0.6427,
+          "within": false
+        },
+        "estimate_xyyaw": [
+          0.7631354847901063,
+          0.05332105503565484,
+          0.016049944811066447
+        ],
+        "estimate": {
+          "mm": 28.1691,
+          "yaw_deg": -0.309,
+          "within": true
+        },
+        "result_sample_age_ms": 17.0,
+        "estimate_at_result": {
+          "mm": 28.7525,
+          "yaw_deg": -0.3224,
+          "within": true
+        },
+        "world_at_result": {
+          "mm": 33.3121,
+          "yaw_deg": 0.6271,
+          "within": false
+        },
+        "at_distance_mm_time_s_gap_mm": [
+          [
+            0,
+            0.004,
+            0.0
+          ],
+          [
+            100,
+            1.092,
+            0.397
+          ],
+          [
+            200,
+            2.112,
+            4.022
+          ],
+          [
+            300,
+            3.098,
+            13.012
+          ],
+          [
+            400,
+            4.084,
+            11.641
+          ],
+          [
+            500,
+            5.138,
+            8.047
+          ]
+        ],
+        "position_difference_mm": 4.6874,
+        "stop": {
+          "zero_sim_s": 10.898,
+          "drift_mm": 0.0,
+          "stop_samples": 58,
+          "peak_mps": 0.1,
+          "peak_radps": 0.0705942
+        },
+        "approach": {
+          "zero_s": 10.898000000000001,
+          "still_s": 10.914,
+          "first_move_s": 4.694,
+          "last_mm_s": 32.422,
+          "zero_to_still_ms": 16.0,
+          "max_after_zero_mm": 0.1121,
+          "below40_ms": 93.0,
+          "one_second_before_mm_s": 84.597
+        },
+        "clocks": {
+          "final_count": 277,
+          "gazebo_count": 277,
+          "zero_observations": 89,
+          "close_to_gz_zero_host_ms": 0.305,
+          "close_to_ros_zero_host_ms": 0.961,
+          "close_to_send_host_ms": 0.059,
+          "last_smooth_to_close_sim_ms": 28.0,
+          "delayed_blocked": 0,
+          "post_raw_source_host_ms": [],
+          "post_smooth_source_host_ms": [],
+          "post_smooth_rx_sim_ms": [],
+          "post_final_nonzero": 0,
+          "post_gazebo_nonzero": 0
+        },
+        "common_50mm": true,
+        "xy_mm": 30,
+        "result_offsets_ms_estimate_mm_world_mm": [
+          [
+            -85.0,
+            31.227,
+            35.7813
+          ],
+          [
+            -51.0,
+            29.9343,
+            34.4907
+          ],
+          [
+            -17.0,
+            28.7525,
+            33.3121
+          ],
+          [
+            17.0,
+            28.1691,
+            32.6922
+          ],
+          [
+            51.0,
+            28.1691,
+            32.6922
+          ],
+          [
+            85.0,
+            28.1691,
+            32.6922
+          ],
+          [
+            119.0,
+            28.1691,
+            32.6922
+          ],
+          [
+            153.0,
+            28.1691,
+            32.6922
+          ],
+          [
+            187.0,
+            28.1691,
+            32.6922
+          ],
+          [
+            221.0,
+            28.1691,
+            32.6922
+          ]
+        ],
+        "progress_mm": 500,
+        "code": 0,
+        "moving_count": 188
+      },
+      {
+        "goal_xy_deg": [
+          0.791302851194287,
+          0.05300486229179787,
+          1.2285542147273376
+        ],
+        "plans": 10,
+        "scans": 137,
+        "status": 4,
+        "duration_s": 6.38,
+        "plan_gap_mm": 90.156,
+        "sim_gap_mm": 104.656,
+        "distance_mm": 574.918,
+        "world_xyyaw": [
+          0.7663148716275543,
+          0.05634598613395832,
+          0.04420057176241571
+        ],
+        "world": {
+          "mm": 25.2104,
+          "yaw_deg": 1.304,
+          "within": true
+        },
+        "estimate_xyyaw": [
+          0.7621593776500859,
+          0.05273857465155426,
+          0.025679169426407984
+        ],
+        "estimate": {
+          "mm": 29.1447,
+          "yaw_deg": 0.2428,
+          "within": true
+        },
+        "result_sample_age_ms": 2.0,
+        "estimate_at_result": {
+          "mm": 29.1447,
+          "yaw_deg": 0.2428,
+          "within": true
+        },
+        "world_at_result": {
+          "mm": 25.2117,
+          "yaw_deg": 1.304,
+          "within": true
+        },
+        "at_distance_mm_time_s_gap_mm": [
+          [
+            0,
+            0.02,
+            0.0
+          ],
+          [
+            100,
+            1.108,
+            0.322
+          ],
+          [
+            200,
+            2.094,
+            2.446
+          ],
+          [
+            300,
+            3.114,
+            9.902
+          ],
+          [
+            400,
+            4.1,
+            9.075
+          ],
+          [
+            500,
+            5.12,
+            3.268
+          ]
+        ],
+        "position_difference_mm": 5.5029,
+        "stop": {
+          "zero_sim_s": 10.696,
+          "drift_mm": 0.0,
+          "stop_samples": 59,
+          "peak_mps": 0.1,
+          "peak_radps": 0.0803744
+        },
+        "approach": {
+          "zero_s": 10.696000000000002,
+          "still_s": 10.71,
+          "first_move_s": 4.385000000000001,
+          "last_mm_s": 36.188,
+          "zero_to_still_ms": 14.0,
+          "max_after_zero_mm": 0.1147,
+          "below40_ms": 102.0,
+          "one_second_before_mm_s": 76.531
+        },
+        "clocks": {
+          "final_count": 278,
+          "gazebo_count": 278,
+          "zero_observations": 88,
+          "close_to_gz_zero_host_ms": 0.564,
+          "close_to_ros_zero_host_ms": 1.647,
+          "close_to_send_host_ms": 0.104,
+          "last_smooth_to_close_sim_ms": 16.0,
+          "delayed_blocked": 0,
+          "post_raw_source_host_ms": [],
+          "post_smooth_source_host_ms": [],
+          "post_smooth_rx_sim_ms": [],
+          "post_final_nonzero": 0,
+          "post_gazebo_nonzero": 0
+        },
+        "common_50mm": true,
+        "xy_mm": 30,
+        "result_offsets_ms_estimate_mm_world_mm": [
+          [
+            -70.0,
+            31.1249,
+            27.2139
+          ],
+          [
+            -36.0,
+            29.9045,
+            26.0105
+          ],
+          [
+            -2.0,
+            29.1447,
+            25.2117
+          ],
+          [
+            32.0,
+            29.1447,
+            25.2104
+          ],
+          [
+            66.0,
+            29.1447,
+            25.2104
+          ],
+          [
+            100.0,
+            29.1447,
+            25.2104
+          ],
+          [
+            134.0,
+            29.1447,
+            25.2104
+          ],
+          [
+            168.0,
+            29.1447,
+            25.2104
+          ],
+          [
+            202.0,
+            29.1447,
+            25.2104
+          ],
+          [
+            236.0,
+            29.1447,
+            25.2104
+          ]
+        ],
+        "progress_mm": 500,
+        "code": 0,
+        "moving_count": 189
+      }
+    ],
+    "stats": {
+      "success": 3,
+      "within_30mm": 2,
+      "within_50mm": 3,
+      "duration_s": 6.335,
+      "remaining_mm": 25.2104,
+      "last_mm_s": 32.422,
+      "below40_ms": 102.0,
+      "one_second_before_mm_s": 78.761,
+      "max_after_zero_mm": 0.1147
+    }
+  },
+  "progress500": {
+    "goal_xy_deg": [
+      0.791302851194287,
+      0.05300486229179787,
+      1.2285542147273376
+    ],
+    "plans": 14,
+    "scans": 171,
+    "status": 6,
+    "duration_s": 10.045,
+    "plan_gap_mm": 90.156,
+    "sim_gap_mm": 104.656,
+    "distance_mm": 429.128,
+    "world_xyyaw": [
+      0.620885238747935,
+      0.06653665928327299,
+      -0.02113818634346998
+    ],
+    "world": {
+      "mm": 170.954,
+      "yaw_deg": -2.4397,
+      "within": false
+    },
+    "estimate_xyyaw": [
+      0.6198271705926727,
+      0.06443777950678453,
+      -0.02584169384683392
+    ],
+    "estimate": {
+      "mm": 171.8564,
+      "yaw_deg": -2.7092,
+      "within": false
+    },
+    "result_sample_age_ms": 1.0,
+    "estimate_at_result": {
+      "mm": 171.5564,
+      "yaw_deg": -2.6589,
+      "within": false
+    },
+    "world_at_result": {
+      "mm": 171.0029,
+      "yaw_deg": -2.4394,
+      "within": false
+    },
+    "at_distance_mm_time_s_gap_mm": [
+      [
+        0,
+        0.014,
+        0.0
+      ],
+      [
+        100,
+        2.394,
+        1.397
+      ],
+      [
+        200,
+        4.74,
+        3.583
+      ],
+      [
+        300,
+        7.052,
+        4.998
+      ],
+      [
+        400,
+        9.364,
+        2.129
+      ]
+    ],
+    "position_difference_mm": 2.3505,
+    "stop": {
+      "zero_sim_s": 14.139,
+      "drift_mm": 0.0,
+      "stop_samples": 59,
+      "peak_mps": 0.0432564,
+      "peak_radps": 0.0103964
+    },
+    "approach": {
+      "zero_s": 14.139000000000001,
+      "still_s": 14.178,
+      "first_move_s": 4.1450000000000005,
+      "last_mm_s": 42.781,
+      "zero_to_still_ms": 39.0,
+      "max_after_zero_mm": 0.1714,
+      "below40_ms": 0.0,
+      "one_second_before_mm_s": 42.694
+    },
+    "clocks": {
+      "final_count": 375,
+      "gazebo_count": 375,
+      "zero_observations": 88,
+      "close_to_gz_zero_host_ms": 0.52,
+      "close_to_ros_zero_host_ms": 1.296,
+      "close_to_send_host_ms": 0.139,
+      "last_smooth_to_close_sim_ms": 6.0,
+      "delayed_blocked": 0,
+      "post_raw_source_host_ms": [],
+      "post_smooth_source_host_ms": [],
+      "post_smooth_rx_sim_ms": [],
+      "post_final_nonzero": 0,
+      "post_gazebo_nonzero": 0
+    },
+    "common_50mm": false,
+    "xy_mm": 30,
+    "result_offsets_ms_estimate_mm_world_mm": [
+      [
+        -69.0,
+        174.2858,
+        173.7182
+      ],
+      [
+        -35.0,
+        172.8388,
+        172.2724
+      ],
+      [
+        -1.0,
+        171.5564,
+        171.0029
+      ],
+      [
+        33.0,
+        171.5564,
+        170.954
+      ],
+      [
+        67.0,
+        171.5924,
+        170.954
+      ],
+      [
+        101.0,
+        171.6944,
+        170.954
+      ],
+      [
+        135.0,
+        171.7964,
+        170.954
+      ],
+      [
+        169.0,
+        171.8564,
+        170.954
+      ],
+      [
+        203.0,
+        171.8564,
+        170.954
+      ],
+      [
+        237.0,
+        171.8564,
+        170.954
+      ]
+    ],
+    "axis_peak_cps": [
+      500,
+      500
+    ],
+    "progress_mm": 500,
+    "code": 105,
+    "moving_count": 286
+  },
+  "dv1": {
+    "trials": [
+      {
+        "goal_xy_deg": [
+          0.791302851194287,
+          0.05300486229179787,
+          1.2285542147273376
+        ],
+        "plans": 20,
+        "scans": 213,
+        "status": 4,
+        "duration_s": 13.852,
+        "plan_gap_mm": 90.156,
+        "sim_gap_mm": 104.656,
+        "distance_mm": 585.962,
+        "world_xyyaw": [
+          0.7776875913650234,
+          0.06562640570159059,
+          0.029372446234664146
+        ],
+        "world": {
+          "mm": 18.5655,
+          "yaw_deg": 0.4544,
+          "within": true
+        },
+        "estimate_xyyaw": [
+          0.7646791503745272,
+          0.06339793987176365,
+          0.012026456254794276
+        ],
+        "estimate": {
+          "mm": 28.5804,
+          "yaw_deg": -0.5395,
+          "within": true
+        },
+        "result_sample_age_ms": 29.0,
+        "estimate_at_result": {
+          "mm": 29.5007,
+          "yaw_deg": -0.5503,
+          "within": true
+        },
+        "world_at_result": {
+          "mm": 19.3158,
+          "yaw_deg": 0.4423,
+          "within": true
+        },
+        "at_distance_mm_time_s_gap_mm": [
+          [
+            0,
+            0.019,
+            0.0
+          ],
+          [
+            100,
+            2.399,
+            1.198
+          ],
+          [
+            200,
+            4.745,
+            2.326
+          ],
+          [
+            300,
+            7.057,
+            4.716
+          ],
+          [
+            400,
+            9.403,
+            2.793
+          ],
+          [
+            500,
+            11.749,
+            4.412
+          ]
+        ],
+        "position_difference_mm": 13.1979,
+        "stop": {
+          "zero_sim_s": 18.288,
+          "drift_mm": 0.0,
+          "stop_samples": 59,
+          "peak_mps": 0.0432564,
+          "peak_radps": 0.0248771
+        },
+        "approach": {
+          "zero_s": 18.288,
+          "still_s": 18.326,
+          "first_move_s": 4.4910000000000005,
+          "last_mm_s": 33.005,
+          "zero_to_still_ms": 38.0,
+          "max_after_zero_mm": 0.1148,
+          "below40_ms": 277.0,
+          "one_second_before_mm_s": 41.223
+        },
+        "clocks": {
+          "final_count": 483,
+          "gazebo_count": 483,
+          "zero_observations": 88,
+          "close_to_gz_zero_host_ms": 0.496,
+          "close_to_ros_zero_host_ms": 1.408,
+          "close_to_send_host_ms": 0.145,
+          "last_smooth_to_close_sim_ms": 31.0,
+          "delayed_blocked": 0,
+          "post_raw_source_host_ms": [],
+          "post_smooth_source_host_ms": [],
+          "post_smooth_rx_sim_ms": [],
+          "post_final_nonzero": 0,
+          "post_gazebo_nonzero": 0
+        },
+        "common_50mm": true,
+        "xy_mm": 30,
+        "result_offsets_ms_estimate_mm_world_mm": [
+          [
+            -97.0,
+            31.788,
+            21.1829
+          ],
+          [
+            -63.0,
+            30.6106,
+            20.2083
+          ],
+          [
+            -29.0,
+            29.5007,
+            19.3158
+          ],
+          [
+            5.0,
+            28.5804,
+            18.6068
+          ],
+          [
+            39.0,
+            28.5804,
+            18.5655
+          ],
+          [
+            73.0,
+            28.5804,
+            18.5655
+          ],
+          [
+            107.0,
+            28.5804,
+            18.5655
+          ],
+          [
+            141.0,
+            28.5804,
+            18.5655
+          ],
+          [
+            175.0,
+            28.5804,
+            18.5655
+          ],
+          [
+            209.0,
+            28.5804,
+            18.5655
+          ],
+          [
+            243.0,
+            28.5804,
+            18.5655
+          ]
+        ],
+        "axis_peak_cps": [
+          500,
+          500
+        ],
+        "progress_mm": 200,
+        "code": 0,
+        "moving_count": 395
+      },
+      {
+        "goal_xy_deg": [
+          0.791302851194287,
+          0.05300486229179787,
+          1.2285542147273376
+        ],
+        "plans": 20,
+        "scans": 218,
+        "status": 4,
+        "duration_s": 13.729,
+        "plan_gap_mm": 90.156,
+        "sim_gap_mm": 104.656,
+        "distance_mm": 580.535,
+        "world_xyyaw": [
+          0.7722573425267358,
+          0.06677492786243412,
+          0.03918010799159359
+        ],
+        "world": {
+          "mm": 23.502,
+          "yaw_deg": 1.0163,
+          "within": true
+        },
+        "estimate_xyyaw": [
+          0.7648990293442193,
+          0.05936348709719687,
+          0.01581501310256985
+        ],
+        "estimate": {
+          "mm": 27.1587,
+          "yaw_deg": -0.3224,
+          "within": true
+        },
+        "result_sample_age_ms": 19.0,
+        "estimate_at_result": {
+          "mm": 27.837,
+          "yaw_deg": -0.3305,
+          "within": true
+        },
+        "world_at_result": {
+          "mm": 24.0945,
+          "yaw_deg": 1.0072,
+          "within": true
+        },
+        "at_distance_mm_time_s_gap_mm": [
+          [
+            0,
+            0.008,
+            0.0
+          ],
+          [
+            100,
+            2.388,
+            1.252
+          ],
+          [
+            200,
+            4.734,
+            3.614
+          ],
+          [
+            300,
+            7.046,
+            2.083
+          ],
+          [
+            400,
+            9.392,
+            4.991
+          ],
+          [
+            500,
+            11.772,
+            5.527
+          ]
+        ],
+        "position_difference_mm": 10.4439,
+        "stop": {
+          "zero_sim_s": 18.821,
+          "drift_mm": 0.0,
+          "stop_samples": 59,
+          "peak_mps": 0.0432564,
+          "peak_radps": 0.0248771
+        },
+        "approach": {
+          "zero_s": 18.821,
+          "still_s": 18.836,
+          "first_move_s": 5.140000000000001,
+          "last_mm_s": 34.994,
+          "zero_to_still_ms": 15.0,
+          "max_after_zero_mm": 0.1032,
+          "below40_ms": 175.0,
+          "one_second_before_mm_s": 41.31
+        },
+        "clocks": {
+          "final_count": 480,
+          "gazebo_count": 480,
+          "zero_observations": 87,
+          "close_to_gz_zero_host_ms": 0.461,
+          "close_to_ros_zero_host_ms": 1.291,
+          "close_to_send_host_ms": 0.155,
+          "last_smooth_to_close_sim_ms": 1.0,
+          "delayed_blocked": 0,
+          "post_raw_source_host_ms": [],
+          "post_smooth_source_host_ms": [],
+          "post_smooth_rx_sim_ms": [],
+          "post_final_nonzero": 0,
+          "post_gazebo_nonzero": 0
+        },
+        "common_50mm": true,
+        "xy_mm": 30,
+        "result_offsets_ms_estimate_mm_world_mm": [
+          [
+            -87.0,
+            30.2022,
+            26.0783
+          ],
+          [
+            -53.0,
+            29.0109,
+            25.0704
+          ],
+          [
+            -19.0,
+            27.837,
+            24.0945
+          ],
+          [
+            15.0,
+            27.1587,
+            23.5024
+          ],
+          [
+            49.0,
+            27.1587,
+            23.502
+          ],
+          [
+            83.0,
+            27.1587,
+            23.502
+          ],
+          [
+            117.0,
+            27.1587,
+            23.502
+          ],
+          [
+            151.0,
+            27.1587,
+            23.502
+          ],
+          [
+            185.0,
+            27.1587,
+            23.502
+          ],
+          [
+            219.0,
+            27.1587,
+            23.502
+          ]
+        ],
+        "axis_peak_cps": [
+          500,
+          500
+        ],
+        "progress_mm": 200,
+        "code": 0,
+        "moving_count": 392
+      },
+      {
+        "goal_xy_deg": [
+          0.791302851194287,
+          0.05300486229179787,
+          1.2285542147273376
+        ],
+        "plans": 20,
+        "scans": 215,
+        "status": 4,
+        "duration_s": 13.721,
+        "plan_gap_mm": 90.156,
+        "sim_gap_mm": 104.656,
+        "distance_mm": 580.231,
+        "world_xyyaw": [
+          0.7719613652331558,
+          0.06579641222154005,
+          0.027317756201743305
+        ],
+        "world": {
+          "mm": 23.1887,
+          "yaw_deg": 0.3366,
+          "within": true
+        },
+        "estimate_xyyaw": [
+          0.7651818860442383,
+          0.06496291115746052,
+          0.016025327991073746
+        ],
+        "estimate": {
+          "mm": 28.728,
+          "yaw_deg": -0.3104,
+          "within": true
+        },
+        "result_sample_age_ms": 26.0,
+        "estimate_at_result": {
+          "mm": 29.4232,
+          "yaw_deg": -0.3134,
+          "within": true
+        },
+        "world_at_result": {
+          "mm": 23.8532,
+          "yaw_deg": 0.3332,
+          "within": true
+        },
+        "at_distance_mm_time_s_gap_mm": [
+          [
+            0,
+            0.027,
+            0.0
+          ],
+          [
+            100,
+            2.407,
+            1.209
+          ],
+          [
+            200,
+            4.719,
+            2.729
+          ],
+          [
+            300,
+            7.065,
+            1.813
+          ],
+          [
+            400,
+            9.377,
+            1.893
+          ],
+          [
+            500,
+            11.757,
+            3.793
+          ]
+        ],
+        "position_difference_mm": 6.8305,
+        "stop": {
+          "zero_sim_s": 18.485,
+          "drift_mm": 0.0,
+          "stop_samples": 59,
+          "peak_mps": 0.0432564,
+          "peak_radps": 0.0219067
+        },
+        "approach": {
+          "zero_s": 18.485,
+          "still_s": 18.496,
+          "first_move_s": 4.814,
+          "last_mm_s": 32.01,
+          "zero_to_still_ms": 11.0,
+          "max_after_zero_mm": 0.1084,
+          "below40_ms": 174.0,
+          "one_second_before_mm_s": 41.742
+        },
+        "clocks": {
+          "final_count": 481,
+          "gazebo_count": 481,
+          "zero_observations": 88,
+          "close_to_gz_zero_host_ms": 0.361,
+          "close_to_ros_zero_host_ms": 0.907,
+          "close_to_send_host_ms": 0.097,
+          "last_smooth_to_close_sim_ms": 3.0,
+          "delayed_blocked": 0,
+          "post_raw_source_host_ms": [],
+          "post_smooth_source_host_ms": [],
+          "post_smooth_rx_sim_ms": [],
+          "post_final_nonzero": 0,
+          "post_gazebo_nonzero": 0
+        },
+        "common_50mm": true,
+        "xy_mm": 30,
+        "result_offsets_ms_estimate_mm_world_mm": [
+          [
+            -94.0,
+            31.4636,
+            25.7366
+          ],
+          [
+            -60.0,
+            30.435,
+            24.783
+          ],
+          [
+            -26.0,
+            29.4232,
+            23.8532
+          ],
+          [
+            8.0,
+            28.728,
+            23.1887
+          ],
+          [
+            42.0,
+            28.728,
+            23.1887
+          ],
+          [
+            76.0,
+            28.728,
+            23.1887
+          ],
+          [
+            110.0,
+            28.728,
+            23.1887
+          ],
+          [
+            144.0,
+            28.728,
+            23.1887
+          ],
+          [
+            178.0,
+            28.728,
+            23.1887
+          ],
+          [
+            212.0,
+            28.728,
+            23.1887
+          ],
+          [
+            246.0,
+            28.728,
+            23.1887
+          ]
+        ],
+        "axis_peak_cps": [
+          500,
+          500
+        ],
+        "progress_mm": 200,
+        "code": 0,
+        "moving_count": 392
+      }
+    ],
+    "stats": {
+      "success": 3,
+      "within_30mm": 3,
+      "within_50mm": 3,
+      "duration_s": 13.729,
+      "remaining_mm": 23.1887,
+      "last_mm_s": 33.005,
+      "below40_ms": 175.0,
+      "one_second_before_mm_s": 41.31,
+      "max_after_zero_mm": 0.1148
+    }
+  }
+}
