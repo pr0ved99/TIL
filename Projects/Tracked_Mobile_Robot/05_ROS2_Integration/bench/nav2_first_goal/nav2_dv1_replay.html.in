@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>60 cm 목표 주행 · Nav2와 DV1 속도 비교</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f8;color:#122b3d;font:16px/1.6 system-ui,sans-serif}
+main{max-width:1050px;margin:30px auto;padding:0 18px}
+header,.key{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:clamp(21px,3.1vw,32px);letter-spacing:-.04em;margin:4px 0}
+h2{font-size:17px;margin:0}
+small{font-weight:700;color:#14655f;letter-spacing:.06em}
+select{background:white;color:inherit;padding:.5em;border:1px solid #9cb3bf;border-radius:6px;font:inherit}
+article{background:white;border:1px solid #dce6eb;border-radius:12px;margin:14px 0;padding:16px 22px}
+p{margin:.35em 0;color:#435d6c;font-size:15px}
+svg{width:100%;display:block;overflow:visible;font:14px system-ui;fill:#405766}
+b{font-weight:650}.green{color:#007366}.blue{color:#2757b8}.orange{color:#b94700}
+@media(max-width:600px){article{padding:12px}.chart{overflow-x:auto}svg{min-width:640px}}
+</style>
+<main>
+<header>
+<div><small>ROOM-02　/　GAZEBO　/　PC 재생</small>
+<h1>60 cm 목표 주행에서 속도 명령이 바뀌는 지점</h1></div>
+<label>허용 반경과 기록　<select id="pick"></select></label>
+</header>
+<p>속도 단위는 초당 밀리미터와 초당 엔코더 카운트(CPS)야. 시간축은 첫 주행 명령부터 흐른 시뮬레이션 시간이야.</p>
+<article>
+<div class="key"><h2>차체 중심의 목표 속도 · mm/s</h2><span><b class="blue">━ Nav2 요청</b>　<b class="green">━ DV1 변환</b></span></div>
+<div class="chart"><svg viewBox="0 0 940 215" id="speed" role="img" aria-label="원래 요청 속도와 변환 후 목표 속도"></svg></div>
+<p id="summary"></p>
+<p id="distance"></p>
+</article>
+<article>
+<div class="key"><h2>STM32가 적용했다고 회신한 목표 · CPS</h2><span><b class="green">● 왼쪽</b>　<b class="orange">● 오른쪽</b></span></div>
+<div class="chart"><svg viewBox="0 0 940 194" id="axes" role="img" aria-label="첫 적용 회신 시각별 좌우 목표 속도"></svg></div>
+<p id="counts"></p><p id="stop"></p>
+</article>
+<p>위 그래프는 각 명령을 다음 명령까지 유지해 계산했어. 아래 점은 회신에서 적용 순번을 처음 관찰한 시각에 표시했어. 두 그래프 모두 목표값이야. 실제 속도와 주행 거리는 측정하지 않았어.</p>
+</main>
+<script>
+const cases=__CHARTS__;
+const el=id=>document.getElementById(id);
+const x=t=>52+t/7000*858;
+function draw(id,height,ticks,series,colors,points){
+  const y=n=>height-n/ticks.at(-1)*(height-16);
+  let svg="";
+  for(const v of ticks){
+    svg+='<path stroke="#dce5ea" d="M52 '+y(v)+'H910"/><text text-anchor="end" x="41" y="'+(y(v)+5)+'">'+v+'</text>';
+  }
+  for(let s=0;s<=7;s++)svg+='<text text-anchor="middle" x="'+x(1000*s)+'" y="'+(height+24)+'">'+s+'초</text>';
+  colors.forEach((color,i)=>{
+    if(points){
+      for(const p of series)svg+='<circle cx="'+x(p[0])+'" cy="'+y(p[i+2])+'" r="3.2" fill="'+color+'" fill-opacity=".85"><title>순번 '+p[1]+' · '+p[0]+' ms · 좌 '+p[2]+' / 우 '+p[3]+' CPS</title></circle>';
+    }else{
+      let line="M52 "+y(series[0][i+1]);
+      for(const p of series)line+="H"+x(p[0])+"V"+y(p[i+1]);
+      svg+='<path stroke="'+color+'" stroke-width="2.6" fill="none" d="'+line+'"/>';
+    }
+  });
+  el(id).innerHTML=svg;
+}
+function selectCase(){
+  const c=cases[el("pick").selectedIndex];
+  draw("speed",180,[0,25,50,75,100],c.samples,["#2757b8","#007366"],false);
+  draw("axes",157,[0,100,200,300,400,500],c.seen,["#007366","#b94700"],true);
+  el("summary").textContent="주행 명령 "+c.moving+"개 중 "+c.scaled+"개에서 좌우를 같은 비율로 줄였어. 최고 요청은 "+c.max_request_mm_s+" mm/s, 변환 후 최고 목표는 "+c.max_converted_mm_s+" mm/s야.";
+  el("distance").textContent="속도 명령을 시간에 따라 더한 거리 환산값은 "+c.request_mm.toFixed(1)+" mm에서 "+c.converted_mm.toFixed(1)+" mm로 줄었어.";
+  el("counts").textContent="PC가 SET "+c.sets+"개를 전송했어. 회신에서 서로 다른 적용 순번 "+c.applied_ids_seen+"개를 확인했어.";
+  el("stop").textContent="종료 요청 "+c.release_ms+" ms → 출력 차단 회신 "+c.off_ms+" ms → 정지 확인 "+c.stopped_ms+" ms → PC 반납 확인 "+c.link_ok_ms+" ms";
+}
+cases.forEach(c=>el("pick").add(new Option(c.radius_mm+" mm · "+c.run+"차")));
+el("pick").onchange=selectCase;
+selectCase();
+</script>
+</html>
