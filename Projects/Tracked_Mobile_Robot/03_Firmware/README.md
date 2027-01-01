@@ -1,6 +1,6 @@
 # 펌웨어 앱과 검사 안내
 
-**1/1 오후 · [TRK183 설치 확인](../assets/logs/sensor_design/2027-01-01_drive_refactor/README.md)**　사용자가 두 보드를 빌드하고 설치했다. 두 보드 재연결 후 약 75초간 준비 잠금과 좌우 0을 확인했다. 아래 12/31 주행 결과는 변경 전 버전의 기록이다.
+**1/1 오후 · [TRK183 설치 확인](../assets/logs/sensor_design/2027-01-01_drive_refactor/README.md)**　사용자가 두 보드를 빌드하고 설치했다. 두 보드 재연결 후 약 75초간 준비 잠금과 좌우 0을 확인했다. [이후 실물 10차](../assets/logs/sensor_design/2027-01-01_drive_refactor/ros2_turn_10/README.md)에서 2초 시간 종료와 정지를 확인했고 PC 반납은 미확인이다. 아래 12/31 주행 결과는 변경 전 버전의 기록이다.
 
 **현행 코드 한 줄씩 읽기**　[우회전 목표 −500 CPS에서 오른쪽 듀티 −155‰까지](tests/common_drive/drive_pi_walkthrough.md)에서 방향 부호를 다루는 이유와 적분이 출력에 더해지는 순서를 확인한다.
 

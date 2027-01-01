@@ -1,8 +1,12 @@
 # 다음 세션 시작 프롬프트
 
-## 1/1 오후 · 설치 후 다음 확인
+## 1/1 밤 · [10차 종료 회신 순서](../../assets/logs/sensor_design/2027-01-01_drive_refactor/ros2_turn_10/README.md)
 
-[두 보드 설치와 USB 대기 확인](../../assets/logs/sensor_design/2027-01-01_drive_refactor/README.md)은 끝났다. 새 설치판에서 구동한 기록은 없다. 실물 시험 범위를 새로 정하면 [기존 ROS 2 우회전 5차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_05/README.md)의 목표·출력 시간·정지·제어권 반납과 비교한다. 이후 통합 수동 조작기에서 방향별 목표와 키 해제 처리를 PC로 검증할 수 있다.
+실물 비교는 끝났다. 원본에 없는 PC의 LINK_OK와 독립 기록의 보드 정지를 구분한다. 추가 구동은 승인되지 않았다.
+
+## 1/1 오후 · 설치 당시 계획
+
+[두 보드 설치와 USB 대기 확인](../../assets/logs/sensor_design/2027-01-01_drive_refactor/README.md)은 끝났다. 이후 10차에서 구동했다. 실물 시험 범위를 새로 정하면 [기존 ROS 2 우회전 5차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_05/README.md)의 목표·출력 시간·정지·제어권 반납과 비교한다. 이후 통합 수동 조작기에서 방향별 목표와 키 해제 처리를 PC로 검증할 수 있다.
 
 ## 1/1 새벽 마감 · PI 계산 복습
 

@@ -1,5 +1,9 @@
 # Current Session Context
 
+## 1/1 밤 · [정리 후 ROS 2 우회전 10차](../../assets/logs/sensor_design/2027-01-01_drive_refactor/ros2_turn_10/README.md)
+
+기존 5차와 같은 2초 출력과 17회 갱신, 우회전 뒤 정지·재출발 없음을 확인했다. 보드가 시간 종료한 직후 마지막 SET이 거절됐다. PC는 거절을 LINK_STOP보다 먼저 받아 반납 확인을 마치지 못했다. 재시도는 없었다.
+
 ## 1/1 오후 · TRK183 두 보드 설치 후 USB 대기 확인
 
 [원본과 판독 결과](../../assets/logs/sensor_design/2027-01-01_drive_refactor/README.md) · [진행 기록](../progress/2027-01-01_progress.md) · [다음 세션](NEXT_SESSION_START_PROMPT.md)
