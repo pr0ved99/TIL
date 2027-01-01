@@ -1,6 +1,6 @@
 # ROOM-02에서 실물 로봇으로 첫 목표에 도착하기
 
-**1/2 · [통합 수동 조작기](ros2_manual.md)**　W·A·S·D, 방향키, 마우스로 전진·후진·제자리 좌우 회전을 선택한다. 기본 실행은 송신 없는 미리보기다. 네 방향 모두 PC에서 확인했고 카펫에서 [우회전](../../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_12/README.md)과 [좌회전](../../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_13/README.md)을 각각 한 번 확인했다.
+**1/2 · [통합 수동 조작기](ros2_manual.md)**　W·A·S·D, 방향키, 마우스로 전진·후진·제자리 좌우 회전을 선택한다. 기본 실행은 송신 없는 미리보기다. 네 방향 모두 PC에서 확인했고 카펫에서 [우회전](../../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_12/README.md), [좌회전](../../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_13/README.md), [전진](../../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_forward_14/README.md)을 각각 한 번 확인했다.
 
 **12/31 · Gazebo**　[Nav2 위치 허용 반경 50·30 mm 비교](../../../assets/logs/sensor_design/2026-12-31_drive_goal30/README.md) · [거리와 감속 그래프](../../../assets/logs/sensor_design/2026-12-31_drive_goal30/compare.html)　[실행기](goal60.py)에 `--xy-mm 30`을 주면 새 설정 파일을 만들고 서버의 응답을 확인한 뒤 목표를 전송한다. 기본값은 50 mm다. [판독기](compare_goal60.py)는 양쪽 모두 50 mm 기준으로 평가한다. 새 설정의 가상 차체 오차 중앙값은 25.21 mm였다.
 
