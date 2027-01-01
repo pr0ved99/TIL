@@ -1,6 +1,10 @@
 # 다음 세션 시작 프롬프트
 
-## 1/1 마감 · PI 계산부터 복습
+## 1/1 오후 · 설치 후 다음 확인
+
+[두 보드 설치와 USB 대기 확인](../../assets/logs/sensor_design/2027-01-01_drive_refactor/README.md)은 끝났다. 새 설치판에서 구동한 기록은 없다. 실물 시험 범위를 새로 정하면 [기존 ROS 2 우회전 5차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_05/README.md)의 목표·출력 시간·정지·제어권 반납과 비교한다. 이후 통합 수동 조작기에서 방향별 목표와 키 해제 처리를 PC로 검증할 수 있다.
+
+## 1/1 새벽 마감 · PI 계산 복습
 
 1. [한 줄 해설](../../03_Firmware/tests/common_drive/drive_pi_walkthrough.md)에서 오른쪽 목표 −500 CPS와 가상 입력 −460 CPS를 놓고 첫 두 출력이 왜 −155‰, −156‰인지 계산한다. [이름 대조표](../../03_Firmware/TRK183_Drive_Names_ko.md)에서 예전 함수 이름을 찾을 수 있다.
 2. `accepted_seq`가 갱신된 뒤 `applied_seq`가 바뀌는 지점을 확인한다. 두 순번이 같아도 실제 회전과 정지는 엔코더·정지 보고에서 따로 확인한다.

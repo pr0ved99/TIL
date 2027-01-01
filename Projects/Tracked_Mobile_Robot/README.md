@@ -1,6 +1,6 @@
 # Tracked Mobile Robot
 
-**1/1 · [마감 기록](docs/progress/2027-01-01_progress.md)**　현재 저장소에서는 과거 시험 코드를 분리하고 주행 함수 이름을 바꿨다. 12/31 실물 주행은 변경 전 설치판에서 확인했다. [Gazebo에서 비교한 30 mm](assets/logs/sensor_design/2026-12-31_drive_goal30/README.md)는 다음 PC 검토용 후보다.
+**1/1 · [진행 기록](docs/progress/2027-01-01_progress.md)**　시험 코드 분리와 이름 변경 후 [두 보드 설치와 USB 준비 잠금](assets/logs/sensor_design/2027-01-01_drive_refactor/README.md)을 확인했다. 12/31 실물 주행은 변경 전 설치판에서 확인했다. [Gazebo에서 비교한 30 mm](assets/logs/sensor_design/2026-12-31_drive_goal30/README.md)는 다음 PC 검토용 후보다.
 
 **주행 펌웨어 복습**　[현재 PI 계산 한 줄씩 읽기](03_Firmware/tests/common_drive/drive_pi_walkthrough.md) · [바뀐 파일과 함수 이름](03_Firmware/TRK183_Drive_Names_ko.md)
 

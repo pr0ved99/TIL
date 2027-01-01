@@ -1,10 +1,16 @@
 # Current Session Context
 
-## 1/1 마감 · 노트북에서 재개
+## 1/1 오후 · TRK183 두 보드 설치 후 USB 대기 확인
+
+[원본과 판독 결과](../../assets/logs/sensor_design/2027-01-01_drive_refactor/README.md) · [진행 기록](../progress/2027-01-01_progress.md) · [다음 세션](NEXT_SESSION_START_PROMPT.md)
+
+사용자가 두 보드 설치와 준비 잠금·정지를 확인했다. STM32 3444388417과 ESP32 2389512843으로 약 75초간 MATCH·비상정지·양쪽 저전압·좌우 0이었다. 새 설치판에서 주행하지 않았다. 다음 비교 대상은 12/31 ROS 2 우회전 5차다.
+
+## 1/1 새벽 마감 당시 · 노트북에서 재개
 
 [마감 기록](../progress/2027-01-01_progress.md) · [다음 세션](NEXT_SESSION_START_PROMPT.md)
 
-마지막 실물 시험은 [9차 제어 소켓 종료](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_09/README.md)다. 사용자가 정지·재출발 없음·전원 종료를 확인했다. 이후의 Gazebo 비교와 펌웨어 정리는 PC에서 진행했다. 현재 소스는 미설치 상태다.
+마지막 실물 시험은 [9차 제어 소켓 종료](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_09/README.md)다. 사용자가 정지·재출발 없음·전원 종료를 확인했다. 이후의 Gazebo 비교와 펌웨어 정리는 PC에서 진행했다. 새벽 마감 때까지는 정리한 소스를 설치하지 않았다.
 
 다음에는 오른쪽 목표 −500 CPS와 입력 −460 CPS가 어떻게 −155‰가 되는지 따라간다. 주행 관련 검사와 별개로 [기존 계약 검사](../../03_Firmware/tests/test_firmware_contract.py) 6건은 변경 전후 모두 실패했다. 원인과 수정 범위는 미확정이다.
 

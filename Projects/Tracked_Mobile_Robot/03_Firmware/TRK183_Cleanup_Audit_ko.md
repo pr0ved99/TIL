@@ -2,7 +2,7 @@
 
 2027-01-01 · TRK183 · [파일별 확인표](TRK183_File_Inventory_ko.md) · [실물 검증 71](../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md) · [펌웨어 안내](README.md)
 
-**[이름 대조표](TRK183_Drive_Names_ko.md)와 [현행 주행 흐름](#1-pi-우회전-한-번을-따라가는-순서)을 먼저 읽으면 된다.** STM32의 이전 듀티 시험 본문 901줄을 [duty_bench.inc](stm32_uart_mvp/Core/Src/duty_bench.inc)로 옮겼다. 이후 [UART 응답 오류 시험 13개](stm32_uart_mvp/Core/Src/uart_fault_test.inc)를 별도로 분리했다. UART 처리 파일은 2,832줄에서 1,932줄을 거쳐 1,680줄이 됐다. TRK183에서 이전 듀티 시험과 오류 응답 본문은 전처리 단계에서 빠진다. 실행 속도나 메모리 사용량이 개선됐다고 판단할 근거는 없다.
+**[이름 대조표](TRK183_Drive_Names_ko.md)와 [현행 주행 흐름](#1-pi-우회전-한-번을-따라가는-순서)을 먼저 읽으면 된다.** STM32의 이전 듀티 시험 본문 901줄을 [duty_bench.inc](stm32_uart_mvp/Core/Src/duty_bench.inc)로 옮겼다. 이후 [UART 응답 오류 시험 13개](stm32_uart_mvp/Core/Src/uart_fault_test.inc)를 별도로 분리했다. UART 처리 파일은 2,832줄에서 1,932줄을 거쳐 1,680줄이 됐다. TRK183에서 이전 듀티 시험과 오류 응답 본문은 전처리 단계에서 빠진다. [1월 1일 오후 빌드 대조](../assets/logs/sensor_design/2027-01-01_drive_refactor/README.md)에서 STM32의 text는 136바이트, bss는 16바이트 줄었다. 실행 속도는 측정하지 않았다.
 
 **분리 전 조사**　두 앱과 공용 코드의 파일 116개 중 7개는 양쪽 빌드에서 모두 빠졌고, STM32의 다른 두 구현 파일은 컴파일 목록에만 남거나 최종 링크에서 함수가 빠졌다. 이 9개 중 ESP32의 `ui/link44.inc`는 현행 PC 검사 준비에 필요하다. 나머지 8개는 이전 시험과 함께 분리할 후보다. STM32에서 두 파일, ESP32에서 한 파일을 분리해 전체가 119개로 늘었다. 6~8절에 듀티 시험, 브라우저 화면, UART 응답 오류 시험을 분리한 근거가 있다.
 
