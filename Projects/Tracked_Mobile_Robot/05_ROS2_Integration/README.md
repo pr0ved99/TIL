@@ -1,5 +1,7 @@
 # TMR ROS 2 시뮬레이션 인터페이스
 
+**1/2 마감 · [실물과 모의 주행](../docs/verification/72_DV1_Manual_and_Nav2_2027-01-02_ko.md)**　[수동 조작기](bench/nav2_first_goal/ros2_manual.md)의 네 방향과 조기 해제를 카펫에서 확인했다. [60 cm 모의 목표](../assets/logs/sensor_design/2027-01-02_nav2_travel/compare.html)는 두 번 성공했다. 새 STM32 Run 이후 실물 Nav2는 아직 연결하지 않았다.
+
 **12/31 · Gazebo**　[Nav2 위치 허용 반경 50·30 mm 비교](../assets/logs/sensor_design/2026-12-31_drive_goal30/README.md) · [거리와 감속 그래프](../assets/logs/sensor_design/2026-12-31_drive_goal30/compare.html)　세 번씩 주행해 같은 50 mm 기준으로 차체 정지 위치를 확인했다. 통과 횟수는 2 → 3회였다. [판독기](bench/nav2_first_goal/compare_goal60.py)는 저장본만 읽는다.
 
 **12/31 · Gazebo**　[60 cm 목표 주행](../assets/logs/sensor_design/2026-12-31_drive_goal60/README.md) · [회차별 비교](../assets/logs/sensor_design/2026-12-31_drive_goal60/compare.html)　Nav2가 5.778~5.941초에 도착을 보고했다. 정지 후 차체 중심에서 목표까지는 39.815~50.096 mm였다. [실행기](bench/nav2_first_goal/goal60.py)는 기존 ROOM-02 지도를 확인한 뒤 목표 자세만 바꾼다.

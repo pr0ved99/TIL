@@ -4,7 +4,7 @@
 
 `b89e224f`에서 STM32가 승인한 DV1 ROS 2 지면 세션에만 2,100카운트 시험 제한을 해제했다. Nav2와 ROS 2 수동 주행 모두 해당한다. 브라우저 시험은 기존 기준을 유지한다. [교체 코드와 적용 범위](../../03_Firmware/tests/common_drive/ros_ground_travel.md)에 설명했다. ESP32 변경은 없다.
 
-`214563dd`의 [수정 전후 비교](../../assets/logs/sensor_design/2027-01-02_nav2_travel/compare.html)에서 60 cm 모의 목표에 두 번 도착했다. 가상 차체 위치 오차 20.0 / 29.7 mm, RELEASE·정지·제어권 반납, 이후 속도 176건 모두 0이다. 실물은 17차까지의 이전 설치판이다. [다음 단계](NEXT_SESSION_START_PROMPT.md)는 사용자의 STM32 Debug 빌드와 결과 대조다.
+`214563dd`의 [수정 전후 비교](../../assets/logs/sensor_design/2027-01-02_nav2_travel/compare.html)에서 60 cm 모의 목표에 두 번 도착했다. 가상 차체 위치 오차 20.0 / 29.7 mm, RELEASE·정지·제어권 반납, 이후 속도 176건 모두 0이다. [검증 72](../verification/72_DV1_Manual_and_Nav2_2027-01-02_ko.md)에서 STM32 새 Debug ELF의 거리 분기와 설정을 확인했고 사용자가 Run을 완료했다. 17차까지의 실물 주행은 이전 설치판 기록이다. ESP32는 그대로다. [다음 단계](NEXT_SESSION_START_PROMPT.md)는 새로 설치한 STM32와 ESP32의 USB 단독 통신 확인이다.
 
 ## 1/2 · [Nav2 목표와 DV1 제어권 연결](../../assets/logs/sensor_design/2027-01-02_nav2_session/README.md)
 

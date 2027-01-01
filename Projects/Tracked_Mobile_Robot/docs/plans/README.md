@@ -1,5 +1,7 @@
 # 실행 계획
 
+**1/2 마감**　[1월 2일 실적](../progress/2027-01-02_progress.md) · [일자별 계획](2026-11-27_TMR_Daily_Plan_ko.md) · [간트](2026-11-27_TMR_Project_Gantt_ko.md)　예비일 실적을 추가했다. 후속 날짜는 유지했다.
+
 **1/1 · [마감 기록](../progress/2027-01-01_progress.md)**　[일자별 실적](2026-11-27_TMR_Daily_Plan_ko.md)과 [간트](2026-11-27_TMR_Project_Gantt_ko.md)에 Gazebo 비교와 펌웨어 정리를 반영했다. [마일스톤](2026-11-27_TMR_Milestone_Deadlines_ko.md)은 실물 확인 범위만 갱신하고 목표일을 유지했다.
 
 **12/31 · [범용 주행 4단계](../verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　[일자별 실적](2026-11-27_TMR_Daily_Plan_ko.md)과 [간트](2026-11-27_TMR_Project_Gantt_ko.md)에 두 보드 연결·실물 인계와 단독 우회전을 추가했다. 5차에서 PC의 정상 반납 확인까지 마쳤다. 6·7차는 기동 후 왼쪽 0 CPS로 멈췄다. 8차는 버튼 해제 후 정상 정지와 반납을 확인했다. 9차는 ROS 2 제어 소켓 종료 후 정지와 재출발 없음을 확인했다.

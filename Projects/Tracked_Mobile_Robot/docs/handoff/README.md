@@ -1,5 +1,7 @@
 # Handoff Notes
 
+**1/2 마감**　[재개 순서](NEXT_SESSION_START_PROMPT.md) · [빌드 근거](../verification/72_DV1_Manual_and_Nav2_2027-01-02_ko.md)　새 STM32와 기존 ESP32의 USB 단독 대조부터 시작한다.
+
 **1/1 · [노트북 복습부터 재개](NEXT_SESSION_START_PROMPT.md)**　[마감 기록](../progress/2027-01-01_progress.md)에서 실물 검증 범위와 저장소에만 반영된 변경을 구분한다.
 
 **12/31 · [DV1 실물 확인](../verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　[현재 상태](CURRENT_SESSION_CONTEXT.md) · [재개 순서](NEXT_SESSION_START_PROMPT.md) · [운용 범위](CURRENT_MVP_OPERATION_RUNBOOK_ko.md). 단독 5차에서 PC가 반납 응답을 받았다. 6·7차는 feedback 정지 후 추가 PWM이 없었다. 8차는 버튼 해제 후 정상 정지와 반납을 확인했다. 9차는 ROS 2 제어 소켓 종료 후 정지와 재출발 없음을 확인했다.

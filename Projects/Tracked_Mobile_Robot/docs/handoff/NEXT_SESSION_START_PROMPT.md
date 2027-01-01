@@ -1,10 +1,12 @@
 # 다음 세션 시작 프롬프트
 
-## 1/2 · [60 cm 목표 모의 주행 후](../../assets/logs/sensor_design/2027-01-02_nav2_travel/README.md)
+## 1/2 마감 · [STM32 Run 이후 통신 확인](../verification/72_DV1_Manual_and_Nav2_2027-01-02_ko.md)
 
-[변경 전](../../assets/logs/sensor_design/2027-01-02_nav2_session/README.md) 두 번 모두 왼쪽 2,101카운트에서 중단했다. 사용자 요청으로 [STM32 코드와 기록기](../../03_Firmware/tests/common_drive/ros_ground_travel.md)를 수정했고 같은 목표가 두 번 성공했다. 브라우저 시험의 거리 제한, 속도·시간·명령 만료·전압·비상정지 보호를 유지했다.
+`b89e224f`의 STM32 거리 판정과 `src=R`을 Debug ELF에서 대조했다. 사용자 Run 완료, ESP32 변경 없음. 재빌드나 재설치부터 반복할 필요는 없다. 실물 주행 허용은 17차까지였다. 17차는 기존 설치판에서 D 해제로 정지·반납했다.
 
-다음은 사용자가 CubeIDE에서 기존 `TMR_TRACK183_ENABLED=1`·`TMR_AIR48_ENABLED=0`으로 STM32만 Debug Build한 뒤 새 ELF를 대조하는 일이다. ESP32 빌드는 필요 없다. 이번에 보드 빌드·설치·구동은 하지 않았다. 실물 주행 허용은 DV1 17차로 끝났으며 실물 Nav2 송신과 제동 거리 검증은 남아 있다.
+다음 작업은 기존 USB 단독 전원과 모터 전원 분리 조건에서 두 보드의 새 기동 번호, `TRK183 · MATCH · ESTOP_ACTIVE`, 양쪽 저전압, 준비 잠금과 좌우 출력·속도 0을 읽기 전용으로 확인하는 것이다. 설치 후 구동과 실물 Nav2 송신은 아직 진행하지 않았다.
+
+[60 cm 모의 목표](../../assets/logs/sensor_design/2027-01-02_nav2_travel/README.md) 두 건은 30 mm 허용 반경 안에 도착했다. 실제 전후진 속도 초과, 실제 위치 추정과 제동 여유는 남은 항목이다.
 
 ## 1/2 · [Gazebo 500 CPS 폐루프 비교 완료](../../assets/logs/sensor_design/2027-01-02_nav2_dv1_loop/README.md)
 

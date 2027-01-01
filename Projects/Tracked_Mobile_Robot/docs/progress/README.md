@@ -1,5 +1,7 @@
 # 진행 기록
 
+**1/2 마감**　[1월 2일 전체 기록](2027-01-02_progress.md) · [검증 72](../verification/72_DV1_Manual_and_Nav2_2027-01-02_ko.md)　네 방향·D 해제, Nav2 60 cm 모의 목표 두 건, STM32 빌드·Run까지 구분했다.
+
 [1월 2일 ROS 2 우회전 11차](2027-01-02_progress.md)　2초 시간 종료 후 PC가 정지·반납 회신을 받았다. 10차의 마지막 요청 거절은 재현되지 않았다.
 
 [1월 1일 주행 코드 복습](2027-01-01_progress.md)　[현행 PI 계산 해설](../../03_Firmware/tests/common_drive/drive_pi_walkthrough.md)과 [이름 대조표](../../03_Firmware/TRK183_Drive_Names_ko.md)를 연결하고, 3단계 해설의 코드와 해당 버전의 원문을 대조했다.

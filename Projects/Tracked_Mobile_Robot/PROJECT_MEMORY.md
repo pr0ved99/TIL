@@ -1,8 +1,14 @@
 # Tracked Mobile Robot Project Memory
 
+## 1/2 마감 · [실물과 모의 주행의 기준](docs/verification/72_DV1_Manual_and_Nav2_2027-01-02_ko.md)
+
+기존 설치판에서 ROS 2 수동 네 방향을 확인했다. 기본 상한은 2초이고 D 전용에서 5초를 선택할 수 있다. 16차는 출발 전 만료, 17차는 1.071초 구동 후 D 해제로 정지·반납했다. 전후진 속도 초과는 추후 목표 주행에서 평가한다.
+
+[변경 코드](03_Firmware/tests/common_drive/ros_ground_travel.md) `b89e224f`는 ROS 2 지면 세션에서 2,100카운트 시험 제한을 해제한다. 브라우저 한도는 유지한다. 이후 [60 cm 모의 목표](assets/logs/sensor_design/2027-01-02_nav2_travel/README.md)에서 두 번 도착했다. 사용자는 STM32 Debug 빌드·Run 완료를 보고했다. ESP32는 1월 1일 설치판을 유지했다. 다음은 USB 단독 기동 대조다. 실물 목표 허용치와 제동 거리는 미확정이다.
+
 ## 1/2 · [통합 수동 조작기](05_ROS2_Integration/bench/nav2_first_goal/ros2_manual.md)
 
-[기존 창의 11차 우회전](assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_11/README.md) 실측과 구분한다. PC에서 방향을 고르고 DV1 시작과 SET의 부호를 대조한다. 미리보기는 연결 없이 반복할 수 있다. 실물 모드는 한 방향 1회, 목표 절댓값 500 CPS·PWM 상한 18%·최대 2초다. 두 보드 설치판을 유지하고 [12차 통합 창 우회전](assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_12/README.md)에서 2초 구동과 정지·반납을 확인했다. PC가 마지막 SET과 RELEASE 거절을 모두 받았고 같은 세션의 LINK_OK·STOPPED·TIME_LIMIT까지 확인했다. [13차 좌회전](assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_13/README.md)에서도 2초 뒤 정지와 반납을 확인했다. 좌회전 순변화는 좌 −867·우 +742카운트였다.
+[기존 창의 11차 우회전](assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_11/README.md) 실측과 구분한다. PC에서 방향을 고르고 DV1 시작과 SET의 부호를 대조한다. 미리보기는 연결 없이 반복할 수 있다. 실물 모드는 한 방향 1회, 목표 절댓값 500 CPS·PWM 상한 18%다. 12~15차에서 2초를 썼고 16차부터 D 전용 5초 선택을 추가했다. 두 보드 설치판을 유지하고 [12차 통합 창 우회전](assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_12/README.md)에서 2초 구동과 정지·반납을 확인했다. PC가 마지막 SET과 RELEASE 거절을 모두 받았고 같은 세션의 LINK_OK·STOPPED·TIME_LIMIT까지 확인했다. [13차 좌회전](assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_13/README.md)에서도 2초 뒤 정지와 반납을 확인했다. 좌회전 순변화는 좌 −867·우 +742카운트였다.
 
 [14차 W 전진](assets/logs/sensor_design/2027-01-02_common_drive/ros2_forward_14/README.md)에서도 양쪽 전진과 2초 종료·정지·반납을 확인했다. 마지막 1초 평균 속도는 좌 629.3·우 620.3 CPS로 목표 500 CPS보다 높았다. 후반 PWM 20개는 고정 FF 15%와 적분 보정 −1%p로 계산한 값과 일치했다. 적분 내부값과 실제 차체 거리는 미측정이다. 설정은 유지하고 속도 유지는 추후 목표 주행에서 평가한다.
 

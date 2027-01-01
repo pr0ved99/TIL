@@ -1,5 +1,7 @@
 # 펌웨어 앱과 검사 안내
 
+**1/2 마감 · [STM32 빌드와 Run](../docs/verification/72_DV1_Manual_and_Nav2_2027-01-02_ko.md)**　[ROS 2 지면의 거리 제한 변경](tests/common_drive/ros_ground_travel.md)을 새 Debug ELF에서 확인했다. 사용자가 STM32 Run을 완료했다. ESP32는 1월 1일 설치판이다. 10~17차는 모두 변경 전 주행이며 새 설치판의 통신·구동은 미검증이다.
+
 **1/1 오후 · [TRK183 설치 확인](../assets/logs/sensor_design/2027-01-01_drive_refactor/README.md)**　사용자가 두 보드를 빌드하고 설치했다. 두 보드 재연결 후 약 75초간 준비 잠금과 좌우 0을 확인했다. [이후 실물 10차](../assets/logs/sensor_design/2027-01-01_drive_refactor/ros2_turn_10/README.md)에서 2초 시간 종료와 정지를 확인했고 PC 반납은 미확인이다. 아래 12/31 주행 결과는 변경 전 버전의 기록이다.
 
 **현행 코드 한 줄씩 읽기**　[우회전 목표 −500 CPS에서 오른쪽 듀티 −155‰까지](tests/common_drive/drive_pi_walkthrough.md)에서 방향 부호를 다루는 이유와 적분이 출력에 더해지는 순서를 확인한다.
