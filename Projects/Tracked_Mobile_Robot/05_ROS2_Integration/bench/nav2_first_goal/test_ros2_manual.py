@@ -44,7 +44,7 @@ def pump(root, done):
     assert done()
 
 
-def live(root, folder, action=None, arm=True):
+def live(root, folder, action=None, arm=True, only=None):
     steps = []
 
     def run(folder, source, boots, held, display, *, motion):
@@ -60,7 +60,7 @@ def live(root, folder, action=None, arm=True):
         return "RELEASE"
 
     write_status(folder)
-    pad = manual.ManualPad(root, folder, Samples(), action=action or run)
+    pad = manual.ManualPad(root, folder, Samples(), action=action or run, only=only)
     focus(root)
     if arm:
         pad.arm.invoke()
@@ -262,3 +262,23 @@ def test_preview_modified_key_must_be_released_before_motion(root):
     root.update()
     root.event_generate("<KeyPress-w>")
     assert pad.motion is Motion.FORWARD
+
+
+@pytest.mark.parametrize("allowed", list(Motion))
+@pytest.mark.parametrize("requested", list(Motion))
+@pytest.mark.parametrize("keyboard", [True, False])
+def test_single_direction_session(root, tmp_path, allowed, requested, keyboard):
+    pad, steps = live(root, tmp_path, only=allowed)
+    assert [m for m, button in pad.buttons.items() if button["cursor"] == "hand2"] == [allowed]
+    key = manual.PAD[requested][1]
+    if keyboard:
+        root.event_generate(f"<KeyPress-{key}>")
+    else:
+        pad.buttons[requested].event_generate("<ButtonPress-1>")
+    if requested is not allowed:
+        assert not pad.worker and not steps and not pad.enabled and not pad.motion
+        return
+    pump(root, lambda: len(steps) > 0)
+    root.event_generate(f"<KeyRelease-{key}>" if keyboard else "<ButtonRelease-1>")
+    pump(root, lambda: pad.finished)
+    assert steps == [allowed, "up"]

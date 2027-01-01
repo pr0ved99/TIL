@@ -30,8 +30,10 @@ def caption(parent, text, size=14, color=INK, *, bold=False, **kw):
 class ManualPad:
     """All Tk calls stay on the main thread. Only a live press can start a worker."""
 
-    def __init__(self, root, folder=None, source=None, action=run):
+    def __init__(self, root, folder=None, source=None, action=run, *, only=None):
         self.root, self.folder, self.source, self.action = root, folder, source, action
+        require(only is None or isinstance(only, Motion), "unknown direction")
+        self.only = only
         self.live = folder is not None
         self.boots = None
         self.enabled = not self.live
@@ -65,7 +67,10 @@ class ManualPad:
         header.pack(fill="x", pady=(0, 14))
         caption(header, "궤도 수동 주행", 22, bold=True).pack(side="left")
         caption(header, "DV1   /   ROS 2", 13, MUTED).pack(side="left", padx=15)
-        badge = caption(header, "실물  ·  1회" if self.live else "미리보기  ·  송신 없음",
+        mode = "실물  ·  1회" if self.live else "미리보기  ·  송신 없음"
+        if self.only:
+            mode += f"  ·  {PAD[self.only][0]} 전용"
+        badge = caption(header, mode,
                         13, BG, bold=True, padx=11, pady=5)
         badge.configure(bg=AMBER if self.live else TEAL)
         badge.pack(side="right")
@@ -122,9 +127,10 @@ class ManualPad:
     def _paint(self):
         for motion, b in self.buttons.items():
             active = motion == self.motion
-            b.configure(bg=TEAL if active else KEY if self.enabled else SURFACE,
-                        fg=BG if active else INK if self.enabled else MUTED,
-                        cursor="hand2" if self.enabled else "arrow")
+            available = self.enabled and self.only in (None, motion)
+            b.configure(bg=TEAL if active else KEY if available else SURFACE,
+                        fg=BG if active else INK if available else MUTED,
+                        cursor="hand2" if available else "arrow")
         self.direction.configure(text=PAD[self.motion][0] if self.motion else
                                  "입력 대기" if self.enabled else "입력 잠금")
         goals = self.motion.goals if self.motion else (0, 0)
@@ -196,7 +202,7 @@ class ManualPad:
         if motion is not None and token in self.down:
             return
         self.down.add(token)
-        if motion is None or len(self.down) != 1:
+        if motion is None or len(self.down) != 1 or self.only not in (None, motion):
             self.cancel()
             return
         if not self.enabled or self.worker:
@@ -221,6 +227,7 @@ class ManualPad:
 
     def _drive(self, boots, motion):
         try:
+            require(self.only in (None, motion), "direction outside selected trial")
             result = self.action(self.folder, self.source, boots, self._held,
                                  lambda msg: self.messages.put((False, msg)), motion=motion)
             require(result in ("RELEASE", "TIME_LIMIT"), "missing stop confirmation")
@@ -295,7 +302,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--operator", type=Path, metavar="CAPTURE",
                         help="enable one real motion with a fresh active combined recording")
-    folder = parser.parse_args().operator
+    parser.add_argument("--only", choices=("w", "a", "s", "d"), type=str.lower,
+                        help="limit this session to the direction of one key")
+    args = parser.parse_args()
+    folder = args.operator
     local = None
     if folder is not None:
         require(recording_active(folder) and not (folder / "turn.jsonl").exists()
@@ -306,7 +316,7 @@ def main():
             time.sleep(0.4)
             local._exchange(0.0)
         root = tk.Tk()
-        ManualPad(root, folder, local)
+        ManualPad(root, folder, local, only=KEYS.get(args.only))
         root.mainloop()
     finally:
         if local:
