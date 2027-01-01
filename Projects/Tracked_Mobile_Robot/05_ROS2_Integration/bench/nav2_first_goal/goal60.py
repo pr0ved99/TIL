@@ -1,4 +1,4 @@
-"""Repeat one archived ROOM-02 Gazebo arrival with a goal 60 cm along run 89."""
+"""Run one isolated ROOM-02 Gazebo goal along the trajectory from run 89."""
 import argparse
 import csv
 import hashlib
@@ -20,14 +20,14 @@ STATIONS = LOG/"2026-12-31_drive_route/stations.csv"
 SEED = 2703
 
 
-def goal():
+def goal(cm=60):
     """Require the station and the original world trace to agree, including heading."""
     with STATIONS.open() as f:
-        row, = [r for r in csv.DictReader(f) if r["location"] == "world" and float(r["at_cm"]) == 60]
+        row, = [r for r in csv.DictReader(f) if r["location"] == "world" and float(r["at_cm"]) == cm]
     world = np.array(json.loads((BASELINE/"world.json").read_text()))
     s = np.r_[0., np.linalg.norm(np.diff(world[:, 1:3], axis=0), axis=1).cumsum()]
     pose = [float(row[k]) for k in ("x_m", "y_m", "yaw_rad")]
-    ref = [np.interp(.6, s, axis) for axis in (world[:, 1], world[:, 2], np.unwrap(world[:, 3]))]
+    ref = [np.interp(cm/100, s, axis) for axis in (world[:, 1], world[:, 2], np.unwrap(world[:, 3]))]
     if not np.allclose(pose, ref, rtol=0, atol=1e-9):
         raise ValueError("60 cm station differs from the recorded trajectory")
     return [pose[0], pose[1], math.degrees(pose[2])]
@@ -46,7 +46,7 @@ def variant(source, digest, changes):
     return compile(code, str(source), "exec")
 
 
-def params30(progress_mm=500):
+def params30(progress_mm=500, *, force_abort=False):
     """Use the archived 30 mm checker, with an optional simulation progress radius."""
     source = HARNESS.with_name("2026-12-14_sensor_link_27")/"inputs/precise.yaml"
     raw = source.read_bytes()
@@ -55,6 +55,12 @@ def params30(progress_mm=500):
             "c8682a2e717a10010b433f1521cc56c0bc6be75fc14d5f2b3eca8b7b0ea8815c" or raw.count(old) != 1):
         raise ValueError("Unexpected controller template")
     raw = raw.replace(old, b"      xy_goal_tolerance: 0.03\n")
+    if force_abort:
+        # A negative test that fails before the native 2100-count travel guard.
+        timeout = b"      movement_time_allowance: 10.0\n"
+        if progress_mm != 500 or raw.count(timeout) != 1:
+            raise ValueError("Unexpected failure test configuration")
+        raw = raw.replace(timeout, b"      movement_time_allowance: 2.0\n")
     if progress_mm == 500:
         return raw
     radius = b"      required_movement_radius: 0.5\n"
@@ -63,10 +69,10 @@ def params30(progress_mm=500):
     return raw.replace(radius, b"      required_movement_radius: 0.2\n")
 
 
-def write_params30(out, progress_mm=500):
+def write_params30(out, progress_mm=500, *, force_abort=False):
     target = out/"precise_30mm.yaml"
     with target.open("xb") as f:
-        f.write(params30(progress_mm))
+        f.write(params30(progress_mm, force_abort=force_abort))
     return target
 
 
@@ -84,13 +90,15 @@ def dv1_twist(values):
             (right-left)*MM_PER_COUNT/233)
 
 
-def runner30(dv1_progress_mm=None):
+def runner30(dv1_progress_mm=None, *, with_session=False, force_abort=False):
     # Preserve the 50 ms heartbeat, MPPI model, angular tolerance and graph checks.
     changes = {
         "xy_override_m=.05": "xy_override_m=.03",
         "params=BASE/'precise.yaml'": "params=write_params30(out)",
         "measured==[.05,.12]": "measured==[.03,.12]",
     }
+    if force_abort and (not with_session or dv1_progress_mm != 500):
+        raise ValueError("failure test requires a DV1 simulation session")
     if dv1_progress_mm is not None:
         if dv1_progress_mm not in (500, 200):
             raise ValueError("Unexpected progress radius")
@@ -98,19 +106,51 @@ def runner30(dv1_progress_mm=None):
         changes.update({
             "def send(values_,reason):":
                 "def send(values_,reason):\n        values_=dv1_twist(values_)",
-            "params=BASE/'precise.yaml'": f"params=write_params30(out,{dv1_progress_mm})",
-            "measured==[.05,.12]": f"measured==[.03,.12,{dv1_progress_mm/1000},10.0]",
+            "params=BASE/'precise.yaml'": f"params=write_params30(out,{dv1_progress_mm},force_abort={force_abort})",
+            "measured==[.05,.12]": f"measured==[.03,.12,{dv1_progress_mm/1000},{2.0 if force_abort else 10.0}]",
             "measured=[v.double_value":
                 "names+=['progress_checker.required_movement_radius',"
                 "'progress_checker.movement_time_allowance']\n        measured=[v.double_value",
             "run['tolerances']=measured":
                 "run['tolerances']=measured[:2]\n        run['dv1_progress']=measured[2:]",
         })
+    if with_session:
+        if dv1_progress_mm is None:
+            raise ValueError("session requires the DV1 simulation profile")
+        changes.update({
+            "def send(values_,reason):":
+                "def send(values_,reason):\n        values_=session.command(values_,reason)",
+            "gate=OutputGate(send)":
+                "gate=OutputGate(send)\n    session.attach(node,gate,out)",
+            "gate.accepted()":
+                "gate.accepted()\n            session.start(bytes(handle.goal_id.uuid).hex())",
+            "response=get(result,65)":
+                """wait(lambda:result.done() or session.abort_requested,65,'navigation result')
+            if session.abort_requested and not result.done():
+                event('cancel')
+                gate.stop('cancel')
+                log('cancel_rpc')
+                reply=get(handle.cancel_goal_async())
+                run['cancel_ack']=reply.return_code
+                run['cancel_matched']=any(bytes(c.goal_id.uuid)==bytes(handle.goal_id.uuid) for c in reply.goals_canceling)
+                event('ack')
+            response=get(result,65)""",
+            "gate.reason==args.mode.replace('arrive','result')":
+                "gate.reason==('cancel' if 'cancel' in events else 'result')",
+            "gate.stop('result')":
+                "session.result(response.status,response.result.error_code)\n            gate.stop('result')",
+            "save(out/'timeline.json',timeline)":
+                "session.save()\n        save(out/'timeline.json',timeline)",
+        })
     return variant(HARNESS/"run.py",
                    "6a0272816fcb9a2daf427259bbd9bb75994a4fdf467fa5f6076496f0f593efff", changes)
 
 
-def launch(directory, xy_mm=50, dv1_progress_mm=None):
+def launch(directory, xy_mm=50, dv1_progress_mm=None, *, session=None, cancel=False,
+           station_cm=60, force_abort=False):
+    if (station_cm not in (15, 60) or (session is not None and dv1_progress_mm is None)
+            or ((cancel or force_abort or station_cm != 60) and session is None)):
+        raise ValueError("unsupported DV1 simulation session")
     if dv1_progress_mm is not None and (xy_mm != 30 or dv1_progress_mm not in (500, 200)):
         raise ValueError("DV1 simulation requires 30 mm XY and 500 or 200 mm progress")
     if xy_mm not in (30, 50):
@@ -126,7 +166,7 @@ def launch(directory, xy_mm=50, dv1_progress_mm=None):
     sys.path.insert(0, str(HARNESS))
     import room02
 
-    target = goal()
+    target = goal(station_cm)
     validate = room02.validate_world
 
     def select_after_validation():
@@ -137,6 +177,9 @@ def launch(directory, xy_mm=50, dv1_progress_mm=None):
         room02.CENTER = dict(room02.CENTER, goal=target)
 
     args = [str(HARNESS/"run.py"), "arrive", str(SEED), str(directory)]
+    if cancel:
+        args[1] = "cancel"
+        args.append("--delayed-test")
     # Keep the original isolated-domain, checksum, topic, Gazebo and output gate checks.
     with patch.object(room02, "CENTER", room02.CENTER), \
             patch.object(room02, "validate_world", select_after_validation), \
@@ -144,9 +187,10 @@ def launch(directory, xy_mm=50, dv1_progress_mm=None):
         if xy_mm == 50:
             runpy.run_path(args[0], run_name="__main__")
         else:
-            exec(runner30(dv1_progress_mm), {"__file__": args[0], "__name__": "__main__",
-                              "dv1_twist": dv1_twist,
-                              "write_params30": write_params30})
+            exec(runner30(dv1_progress_mm, with_session=session is not None, force_abort=force_abort), {
+                "__file__": args[0], "__name__": "__main__", "session": session,
+                "dv1_twist": dv1_twist, "write_params30": write_params30,
+            })
 
 
 if __name__ == "__main__":
