@@ -1,5 +1,7 @@
 # ROOM-02에서 실물 로봇으로 첫 목표에 도착하기
 
+**1/2 · [Nav2 60 cm 명령을 DV1에 재생](../../../assets/logs/sensor_design/2027-01-02_nav2_dv1/README.md)**　[속도 비교 그래프](../../../assets/logs/sensor_design/2027-01-02_nav2_dv1/compare.html)에서 원본과 500 CPS 제한을 거친 목표를 비교한다. 여섯 기록을 두 시간축으로 재생해 STM32 적용 순번과 정지·반납을 확인했다. 다음은 달라진 속도를 Gazebo에 반영해 도착 오차와 소요 시간을 비교하는 작업이다.
+
 **1/2 · [통합 조작기 D키 해제](../../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_17/README.md)**　17차 카펫 우회전에서 5초 상한 전에 D를 놓아 출력을 종료했다. 정지와 PC 제어권 반납, 재출발 없음을 확인했다.
 
 **1/2 · [통합 수동 조작기](ros2_manual.md)**　W·A·S·D, 방향키, 마우스로 전진·후진·제자리 좌우 회전을 선택한다. 기본 실행은 송신 없는 미리보기다. 네 방향 모두 PC에서 확인했고 카펫에서 [우회전](../../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_12/README.md), [좌회전](../../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_13/README.md), [전진](../../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_forward_14/README.md), [후진](../../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_reverse_15/README.md)을 각각 한 번 확인했다.

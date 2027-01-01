@@ -1,0 +1,17 @@
+{
+  "sets": 120,
+  "zero_sets": 0,
+  "max_input_age_ms": 0,
+  "applied_ids_seen": 29,
+  "last_applied": 119,
+  "release_ms": 6000,
+  "off_ms": 6005,
+  "stopped_ms": 6250,
+  "link_ok_ms": 6300,
+  "first_stop_view": "OUTPUT_OFF",
+  "zero_intervals_ms": [
+    645,
+    645,
+    645
+  ]
+}
