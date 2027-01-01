@@ -1,8 +1,14 @@
 # 다음 세션 시작 프롬프트
 
+## 1/2 · [Gazebo 500 CPS 폐루프 비교 완료](../../assets/logs/sensor_design/2027-01-02_nav2_dv1_loop/README.md)
+
+다음 PC 작업은 Nav2 목표의 시작과 종료를 DV1 제어권에 연결하는 것이다. 현재 [Gazebo 실행기](../../05_ROS2_Integration/bench/nav2_first_goal/goal60.py)는 동일한 속도 변환만 사용한다. 기존 격리 환경에서 새 0으로 시작하고, 목표 완료·취소·진행 실패 때 추가 SET 없이 RELEASE와 정지·반납을 확인한다. 목표 도중의 속도 0과 세션 종료를 구분한다. 실물 송신은 별도다.
+
+비교 기준은 목표 60 cm, 허용 반경 30 mm, 500 CPS, 진행 판정 20 cm·10초다. 기존 50 cm·10초는 [진행 실패 재현](../../assets/logs/sensor_design/2027-01-02_nav2_dv1_loop/progress500/run.json)에 쓴다.
+
 ## 1/2 · [Nav2 60 cm 명령 재생을 마친 뒤](../../assets/logs/sensor_design/2027-01-02_nav2_dv1/README.md)
 
-다음 PC 작업은 ROOM-02의 허용 반경 30 mm 조건에서 DV1의 500 CPS 제한을 반영한 Gazebo 폐루프 비교다. 좌우 목표를 다시 차체 선속도와 각속도로 바꾸고 실제로 달라진 가상 위치를 Nav2에 돌려준다. 기존 기록과 도착 오차·소요 시간·마지막 감속을 비교한다. [재생 그래프](../../assets/logs/sensor_design/2027-01-02_nav2_dv1/compare.html)의 속도 적분을 실제 도착 거리로 쓰지 않는다.
+ROOM-02 허용 반경 30 mm 조건에서 속도 변환을 적용한 Gazebo 폐루프 비교를 마쳤다. [재생 그래프](../../assets/logs/sensor_design/2027-01-02_nav2_dv1/compare.html)의 속도 적분을 실제 도착 거리로 쓰지 않는다.
 
 실시간 연결 전에는 별도의 새 0을 확인하고 시작하며, 목표 종료·취소를 RELEASE에 연결해 반납까지 확인해야 한다. 속도 0만으로는 종료되지 않는다. 실물 주행 허용은 17차에서 종료됐다.
 

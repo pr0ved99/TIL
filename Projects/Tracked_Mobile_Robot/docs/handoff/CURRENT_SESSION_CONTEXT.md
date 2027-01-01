@@ -1,10 +1,16 @@
 # Current Session Context
 
+## 1/2 · [Gazebo 60 cm 목표 · 500 CPS 폐루프 비교](../../assets/logs/sensor_design/2027-01-02_nav2_dv1_loop/README.md)
+
+시뮬레이션 실행기 `aac3e3f5`, 원본과 검사 `a13f0ce0`. 기존 진행 조건 50 cm·10초에서 429.13 mm 이동 후 Nav2 진행 실패 105가 발생했다. 모의 진행 거리만 20 cm로 변경해 3/3회 도착했다. 목표 허용 반경 30 mm, 방향 0.12 rad, 진행 제한 10초 유지. 가상 차체 정지 오차 중앙값 23.19 mm, 시간 중앙값 13.729초. PC 검사 71건과 원본 116개 대조 통과.
+
+기존 호출은 그대로이며 `--xy-mm 30 --dv1-progress-mm 200`을 줄 때만 새 비교 조건을 쓴다. 실제 모터 PI·통신 지연·제어권 처리는 포함하지 않았다. [다음 작업](NEXT_SESSION_START_PROMPT.md)은 PC에서 목표 시작과 종료를 DV1 세션에 연결하는 것이다.
+
 ## 1/2 · [Nav2 60 cm 명령을 DV1에 PC 재생](../../assets/logs/sensor_design/2027-01-02_nav2_dv1/README.md)
 
 두 시간축으로 여섯 기록을 각각 재생했다. 12건 모두 가감속과 좌우 속도 보정, 종료와 반납을 확인했다. 방향 전환 세 번은 별도 모의 입력이다. PC 검사 226건 통과. 실물 연결과 펌웨어 변경은 없었다.
 
-ROS 2 변환 단계에서 이동 명령 1,077개 중 1,055개를 500 CPS에 맞춰 비례 축소했다. 직진 최고 목표는 약 43.26 mm/s다. 새 0으로 시작하고 목표 결과를 RELEASE로 잇는 동작은 재생기에서만 처리했다. 다음은 [Gazebo 폐루프 비교](NEXT_SESSION_START_PROMPT.md)다.
+ROS 2 변환 단계에서 이동 명령 1,077개 중 1,055개를 500 CPS에 맞춰 비례 축소했다. 직진 최고 목표는 약 43.26 mm/s다. 새 0으로 시작하고 목표 결과를 RELEASE로 잇는 동작은 재생기에서만 처리했다. 이후 Gazebo 폐루프 비교를 마쳤다.
 
 ## 1/2 · [DV1 17차 · 우회전 중 D키 해제 확인](../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_17/README.md)
 
