@@ -2,7 +2,7 @@
 
 ## 1/2 · [통합 수동 조작기](05_ROS2_Integration/bench/nav2_first_goal/ros2_manual.md)
 
-[기존 창의 11차 우회전](assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_11/README.md) 실측과 구분한다. PC에서 방향을 고르고 DV1 시작과 SET의 부호를 대조한다. 미리보기는 연결 없이 반복할 수 있다. 실물 모드는 한 방향 1회, 목표 절댓값 500 CPS·PWM 상한 18%·최대 2초다. 두 보드 설치판을 유지하고 [12차 통합 창 우회전](assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_12/README.md)에서 2초 구동과 정지·반납을 확인했다. PC가 마지막 SET과 RELEASE 거절을 모두 받았고 같은 세션의 LINK_OK·STOPPED·TIME_LIMIT까지 확인했다. 전진·후진·좌회전과 통합 창 조기 해제는 PC 검사 범위다.
+[기존 창의 11차 우회전](assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_11/README.md) 실측과 구분한다. PC에서 방향을 고르고 DV1 시작과 SET의 부호를 대조한다. 미리보기는 연결 없이 반복할 수 있다. 실물 모드는 한 방향 1회, 목표 절댓값 500 CPS·PWM 상한 18%·최대 2초다. 두 보드 설치판을 유지하고 [12차 통합 창 우회전](assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_12/README.md)에서 2초 구동과 정지·반납을 확인했다. PC가 마지막 SET과 RELEASE 거절을 모두 받았고 같은 세션의 LINK_OK·STOPPED·TIME_LIMIT까지 확인했다. [13차 좌회전](assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_13/README.md)에서도 2초 뒤 정지와 반납을 확인했다. 좌회전 순변화는 좌 −867·우 +742카운트였다. 전진·후진과 통합 창 조기 해제는 PC 검사 범위다.
 
 ## 1/1 · 주행 소스를 읽을 때의 기준
 

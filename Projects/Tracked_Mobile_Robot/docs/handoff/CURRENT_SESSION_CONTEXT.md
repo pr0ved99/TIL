@@ -1,5 +1,9 @@
 # Current Session Context
 
+## 1/2 · [통합 조작기 실물 좌회전 13차](../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_13/README.md)
+
+기존 펌웨어와 PC 조작기에서 `--only a`로 한 번 진행했다. 카펫에서 2초 출력 후 정지와 PC 제어권 반납을 확인했다. 사용자는 좌회전 완료와 전원 종료를 보고했다. 좌 −867·우 +742카운트, 출력 종료 이후 상태 940건 모두 PWM 0이었다. 마지막 100건은 비상정지·양쪽 저전압·좌우 0이었다. 기록 종료 시 두 USB는 인식됐고 기록기와 조작창은 닫았다. 이번 1회 허용은 끝났다. [다음 작업](NEXT_SESSION_START_PROMPT.md)
+
 ## 1/2 · [통합 조작기 실물 우회전 12차](../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_12/README.md)
 
 PC `eb95291e`의 우회전 전용 설정과 기존 보드로 2초 출력 후 정지·반납을 확인했다. 마지막 SET과 RELEASE 거절 후에도 PC가 같은 세션의 LINK_OK까지 받았다. 사용자는 우회전·양쪽 정지·재출발 없음·전원 종료를 확인했다. 두 USB는 기록 종료 시 인식됐고 PC 조작기와 기록기는 닫았다. 이번 허용은 종료했다. [다음 작업](NEXT_SESSION_START_PROMPT.md)
