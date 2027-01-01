@@ -1,5 +1,7 @@
 # ROOM-02에서 실물 로봇으로 첫 목표에 도착하기
 
+**1/2 · [Nav2 목표와 DV1 제어권](../../../assets/logs/sensor_design/2027-01-02_nav2_session/README.md)**　PC에서 STM32·ESP32 제어 코드를 연결했다. 15 cm 목표는 두 번 도착했다. 60 cm에서는 기존 2,100카운트 제한으로 약 18 cm에서 멈췄다. [비교 그래프](../../../assets/logs/sensor_design/2027-01-02_nav2_session/compare.html)에서 정상 도착·취소·진행 실패·거리 제한을 비교한다. 실물 송신과 펌웨어 변경은 없다.
+
 **1/2 · [Gazebo에서 DV1의 500 CPS 제한으로 60 cm 목표 주행](../../../assets/logs/sensor_design/2027-01-02_nav2_dv1_loop/README.md)**　기존 10초·50 cm 진행 조건은 429 mm를 주행한 뒤 오류 105로 종료됐다. 모의 진행 거리를 20 cm로 바꾸자 3/3회 도착했다. [거리와 마지막 속도 비교](../../../assets/logs/sensor_design/2027-01-02_nav2_dv1_loop/compare.html)에서 중단 회차와 기존 속도 조건도 볼 수 있다. 아직 실물 전송은 없다.
 
 **1/2 · [Nav2 60 cm 명령을 DV1에 재생](../../../assets/logs/sensor_design/2027-01-02_nav2_dv1/README.md)**　[속도 비교 그래프](../../../assets/logs/sensor_design/2027-01-02_nav2_dv1/compare.html)에서 원본과 500 CPS 제한을 거친 목표를 비교한다. 여섯 기록을 두 시간축으로 재생해 STM32 적용 순번과 정지·반납을 확인했다. 다음은 달라진 속도를 Gazebo에 반영해 도착 오차와 소요 시간을 비교하는 작업이다.

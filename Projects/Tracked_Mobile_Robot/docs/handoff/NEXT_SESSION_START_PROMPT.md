@@ -1,8 +1,14 @@
 # 다음 세션 시작 프롬프트
 
+## 1/2 · [Nav2 목표별 DV1 제어권 연결 완료](../../assets/logs/sensor_design/2027-01-02_nav2_session/README.md)
+
+다음은 60 cm 목표에서 확인한 거리 제한의 처리 방침을 정하는 일이다. [공용 한도와 거리 함수](../../03_Firmware/shared/air48.h#L42-L61), [STM32 기준점과 검사](../../03_Firmware/stm32_uart_mvp/Core/Src/drive_motion_monitor.inc#L109-L151), ESP32에서 사용하는 경로를 대조한다. 시험 프로필과 일반 목표 주행에 각각 어떤 한도를 둘지, 회전과 후진 때 기준점을 어떻게 다룰지 먼저 설명한다. 기존 거리 제한을 유지한 상태에서 PC로 검토한다.
+
+[재확인 기록](../../assets/logs/sensor_design/2027-01-02_nav2_session/recheck/summary.json)에서도 왼쪽 2,101카운트에서 출력 차단 후 목표를 취소했다. 실물 주행 허용은 17차까지였다. 새 펌웨어 반영이나 실물 시험은 포함하지 않았다.
+
 ## 1/2 · [Gazebo 500 CPS 폐루프 비교 완료](../../assets/logs/sensor_design/2027-01-02_nav2_dv1_loop/README.md)
 
-다음 PC 작업은 Nav2 목표의 시작과 종료를 DV1 제어권에 연결하는 것이다. 현재 [Gazebo 실행기](../../05_ROS2_Integration/bench/nav2_first_goal/goal60.py)는 동일한 속도 변환만 사용한다. 기존 격리 환경에서 새 0으로 시작하고, 목표 완료·취소·진행 실패 때 추가 SET 없이 RELEASE와 정지·반납을 확인한다. 목표 도중의 속도 0과 세션 종료를 구분한다. 실물 송신은 별도다.
+해당 비교에서는 속도 변환만 사용했다. 이후 PC에서 두 보드의 C 제어 코드를 포함해 세션 연결을 확인했다. 위 최신 결과를 참조한다.
 
 비교 기준은 목표 60 cm, 허용 반경 30 mm, 500 CPS, 진행 판정 20 cm·10초다. 기존 50 cm·10초는 [진행 실패 재현](../../assets/logs/sensor_design/2027-01-02_nav2_dv1_loop/progress500/run.json)에 쓴다.
 
