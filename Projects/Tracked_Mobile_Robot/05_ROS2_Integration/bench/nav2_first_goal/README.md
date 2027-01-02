@@ -1,6 +1,8 @@
 # ROOM-02에서 실물 로봇으로 첫 목표에 도착하기
 
-**1/2 · [C1을 비용 지도에 반영](../../../assets/logs/sensor_design/2027-01-02_room02_obstacles/README.md)**　PC에서 두 녹화 모두 출발 오른쪽의 근거리 반사점이 계획 반경 안에 들어왔다. 경로 거절 208, SET 0건. [그림](../../../assets/logs/sensor_design/2027-01-02_room02_obstacles/comparison.png)에서 해당 위치를 확인할 수 있다. 사용자가 USB선을 확인했다. 선을 옮긴 뒤의 정지 비교는 남아 있다.
+**1/2 · [USB선을 고정한 정지 비교](../../../assets/logs/sensor_design/2027-01-02_room02_cable/README.md)**　[전후 비용 지도](../../../assets/logs/sensor_design/2027-01-02_room02_cable/comparison.png)에서 오른쪽 장애물 칸이 사라졌다. C1을 그대로 반영하고 출발 비용 136·138, 경로점 24개, 속도 목표 10건 뒤 취소까지 확인했다. PC 재생이며 실물 구동은 없었다.
+
+**1/2 · [C1을 비용 지도에 반영](../../../assets/logs/sensor_design/2027-01-02_room02_obstacles/README.md)**　PC에서 두 녹화 모두 출발 오른쪽의 근거리 반사점이 계획 반경 안에 들어왔다. 경로 거절 208, SET 0건. [그림](../../../assets/logs/sensor_design/2027-01-02_room02_obstacles/comparison.png)에서 해당 위치를 확인할 수 있다. 사용자가 해당 위치의 USB선을 확인했다.
 
 **1/2 · [ROOM-02 실시간 정지 센서와 Nav2](../../../assets/logs/sensor_design/2027-01-02_room02_live/README.md)**　C1·휠·IMU·EKF를 받으면서 PC에서 경로점 22개, 좌우 목표 10건과 취소를 확인했다. 구동 송신은 없었다. 이 시점에는 정적 지도와 팽창만 사용했다.
 

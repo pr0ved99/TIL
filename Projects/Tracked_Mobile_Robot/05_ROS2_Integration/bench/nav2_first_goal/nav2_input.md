@@ -102,10 +102,11 @@ python3 -B room_preview_plot.py "$output"
 - 두 비용 지도의 발행자와 C1 구독을 확인한다. 각 지도의 최근 전체 표본 2개를 `costmaps.npz`로, 목표 요청 직전과 종료 직후 서비스 응답을 `before.npz`와 `after.npz`로 저장한다. 각 파일의 `global`, `local`은 0~255 원본 비용이다. 바뀐 셀 수와 새 장애물 셀 수는 서로 다르다.
 - 경로를 만들지 못하면 `aborted.json`에 액션 결과와 생성한 프레임을 남기고 실패로 종료한다. 이미 끝난 목표의 거절 원인을 취소 오류로 덮지 않는다. 정상 미리보기는 `preview.json`과 목표 취소 확인이 필요하다.
 
-아래는 ROS 2 Jazzy에서 이 폴더를 기준으로 녹화를 비교하는 예다. 새 폴더와 사용 중이지 않은 로컬 도메인을 사용한다. 20시 10분 원본은 센서 준비 구간 때문에 스캔 재생까지 약 40초가 걸린다. C1의 근거리 반사로 계획이 거절되면 마지막 명령은 실패 종료한다. 성공으로 바꾸려고 가까운 점을 제거하지 않는다.
+아래는 ROS 2 Jazzy에서 이 폴더를 기준으로 녹화를 비교하는 예다. 새 폴더와 사용 중이지 않은 로컬 도메인을 사용한다. [21시 55분 USB선 고정 후 기록](../../../assets/logs/sensor_design/2027-01-02_room02_cable/README.md)에서는 두 경우 모두 경로가 생성됐다. [20시 10분 원본](../../../assets/logs/sensor_design/2027-01-02_room02_live/bag)으로 바꾸면 C1의 근거리 반사로 계획이 거절돼 마지막 명령이 실패 종료한다. 가까운 점을 그대로 유지하고 두 결과를 구분한다.
 
 ```bash
-bag=../../../assets/logs/sensor_design/2027-01-02_room02_live/bag
+# USB선 고정 후 경로가 생긴 기록. 고정 전 거절 사례는 2027-01-02_room02_live/bag이다.
+bag=../../../assets/logs/sensor_design/2027-01-02_room02_cable/bag
 out=$(mktemp -d)
 ROS_DOMAIN_ID=192 python3 -B ../encoder_odom/local_dds.py python3 -B room_preview.py "$out/static" --bag "$bag" --costmaps static
 ROS_DOMAIN_ID=193 python3 -B ../encoder_odom/local_dds.py python3 -B room_preview.py "$out/c1" --bag "$bag" --costmaps c1
