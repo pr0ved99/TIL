@@ -34,6 +34,7 @@ class NativeSession:
         self.applied = 0
         self.pwm = (0, 0)
         self.fraction = [0, 0]
+        self.encoder = [0, 0]  # signed forward counts, before the right timer inversion
         self.log = dict(ws=[], uart=[], feedback=[], views=[], pwm=[], published=[])
 
     def attach(self, node, gate, out):
@@ -58,13 +59,16 @@ class NativeSession:
     def receive(self, view):
         return self.pc.receive(view, self.tick*MS)
 
-    def transmit(self, frame, source=None):
-        if frame is None:
-            return
+    def write_frame(self, frame, source):
         line, = self.esp(self.tick+550, "~2"+frame)
         ack = json.loads(line)
         self.log["ws"].append([self.tick-FIRST, frame, ack["q"], ack["accepted"], source])
-        if self.receive(ack) is not None:
+        return ack
+
+    def transmit(self, frame, source=None):
+        if frame is None:
+            return
+        if self.receive(self.write_frame(frame, source)) is not None:
             raise RuntimeError("unexpected reply to a synchronous host ACK")
 
     def applied_pair(self):
@@ -99,6 +103,7 @@ class NativeSession:
             self.fraction[i] += cps*5
             count = int(self.fraction[i]/1000)
             self.fraction[i] -= count*1000
+            self.encoder[i] += count
             steps.append(-count if i else count)
         self.replies = self.stm(t, ("#" if t % 100 == 0 else ".")+"%d,%d" % tuple(steps))
         for line in self.queued:

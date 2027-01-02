@@ -60,7 +60,7 @@ def system_config(original, out):
     return result
 
 
-def bringup(stack, out, *, system=False, costmaps=None):
+def bringup(stack, out, *, system=False, costmaps=None, controller=None):
     def config(path):
         if system:
             path = system_config(path, out)
@@ -74,7 +74,7 @@ def bringup(stack, out, *, system=False, costmaps=None):
         cmd = [str(program), "--ros-args", "-p", "use_sim_time:="+use_sim, *args]
         return stack.enter_context(background(cmd, out/(exe+".log")))
 
-    launch("nav2_controller", "controller_server", "--params-file", config(TRAVEL/"precise_30mm.yaml"),
+    launch("nav2_controller", "controller_server", "--params-file", config(controller or TRAVEL/"precise_30mm.yaml"),
            "-r", "cmd_vel:="+RAW)
     launch("nav2_velocity_smoother", "velocity_smoother", "--params-file", config(SMOOTHER),
            "-r", "cmd_vel:="+RAW, "-r", "cmd_vel_smoothed:="+SMOOTH)
