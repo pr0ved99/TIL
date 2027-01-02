@@ -24,6 +24,15 @@ sys.path.insert(0, str(HERE.parent/"encoder_odom"))
 from local_dds import check_local, UDP
 
 
+def validate_grid(grid, room):
+    origin = grid.info.origin
+    require(hashlib.sha256(np.asarray(grid.data, dtype="i1").tobytes()).hexdigest() == room.digest
+            and (grid.info.height, grid.info.width) == room.grid.shape
+            and np.allclose((origin.position.x, origin.position.y), room.origin, rtol=0, atol=1e-6)
+            and abs(yaw(origin.orientation)) < 1e-6
+            and abs(grid.info.resolution-room.step) < 1e-7, "wrong map served")
+
+
 def localize(node, room, config, bag, work, rate):
     maps, scans, poses, frames = [], [], [], []
 
@@ -48,12 +57,7 @@ def localize(node, room, config, bag, work, rate):
         spin(node, 20, ready)
         require(nav.poll() is None and ready(), "localization startup failed")
         grid = maps[-1]
-        origin = grid.info.origin
-        require(hashlib.sha256(np.asarray(grid.data, dtype="i1").tobytes()).hexdigest() == room.digest
-                and (grid.info.height, grid.info.width) == room.grid.shape
-                and np.allclose((origin.position.x, origin.position.y), room.origin, rtol=0, atol=1e-6)
-                and abs(yaw(origin.orientation)) < 1e-6
-                and abs(grid.info.resolution-room.step) < 1e-7, "wrong map served")
+        validate_grid(grid, room)
         topics = dict(node.get_topic_names_and_types())
         require("/pose" not in topics and not any("cmd_vel" in key for key in topics),
                 "unexpected ROS topic")
@@ -66,10 +70,7 @@ def localize(node, room, config, bag, work, rate):
     return scans, poses, frames
 
 
-def replay(case, out, work, rate):
-    room = Room()
-    bag = work/"isolated"
-    times, odom, clouds, _, _ = recording(case, bag)
+def seed_config(room, odom, clouds, work):
     seeds = initialize(room, odom[:SEED], clouds[:SEED])
     cfg = yaml.safe_load(CONFIG.read_text())
     params = cfg["amcl"]["ros__parameters"]
@@ -77,6 +78,14 @@ def replay(case, out, work, rate):
     params["initial_pose"] = dict(x=float(initial[0]), y=float(initial[1]), z=0., yaw=float(initial[2]))
     config = work/"amcl.yaml"
     config.write_text(yaml.safe_dump(cfg, sort_keys=False))
+    return config, params
+
+
+def replay(case, out, work, rate):
+    room = Room()
+    bag = work/"isolated"
+    times, odom, clouds, _, _ = recording(case, bag)
+    config, params = seed_config(room, odom, clouds, work)
     rclpy.init()
     node = rclpy.create_node("room02_replay_observer")
     try:

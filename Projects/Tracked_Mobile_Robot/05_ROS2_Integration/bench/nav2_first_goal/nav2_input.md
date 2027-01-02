@@ -33,6 +33,24 @@ ROS_DOMAIN_ID=187 TMR_LOCAL_NAV2_TEST=1 python3 -B ../encoder_odom/local_dds.py 
 (cd ../encoder_odom && python3 -B -m pytest -q test_dv1_reuse.py)
 ```
 
+## ROOM-02에서 Nav2와 연결하기
+
+[정지 기록 실행기](room_preview.py)는 [보정 지도](../../../assets/logs/sensor_design/2026-12-14_room_02/review/room.yaml)와 [12월 14일 정지 기록](../../../assets/logs/sensor_design/2026-12-14_sensor_link_24/README.md)을 기본 입력으로 쓴다. 아래 절차는 새 지도를 만들지 않는다. PC 전용 도메인에서 실제 Nav2 노드의 경로와 속도 출력을 확인한다.
+
+1. [센서 기록 필터](../room_localization/room_data.py)가 C1 스캔, 장착 좌표, EKF의 `odom → base_footprint` 변환과 `/odom`만 임시 MCAP에 쓴다. 저장된 명령과 기존 `map → odom`은 제외한다. 첫 스캔 12개는 시작 위치 추정에만 쓴다. 오도메트리상 변위 4 cm 이상 또는 방위 범위 0.05 rad 이상인 기록은 이 정지 전용 실행기에서 거부한다.
+2. 지도 서버의 격자 해시와 크기·원점·해상도를 확인한다. Nav2 노드가 기록 시계를 구독한 뒤 AMCL의 첫 위치와 0.5초 분량의 추가 스캔을 받아 계획과 제어를 활성화한다. 첫 스캔 전에는 지도 좌표를 사용할 수 없어 계획기가 시작하지 못할 수 있다.
+3. [과거 모의 경로의 60 cm 지점](goal60.py)을 고정된 지도 좌표로 요청한다. 현재 기록의 출발점과 이 좌표 사이의 거리는 별도로 계산한다. 비용 지도는 정적 지도와 장애물 팽창을 쓴다. 새 장애물 감지와 낙차 회피는 검증 범위 밖이다.
+4. 제어기는 `/tmr_preview/controller`, 속도 평활기는 `/tmr_preview/smoothed`로 발행한다. 기록 시각은 위치 추정에, PC의 DDS 발행 시각은 새 명령의 나이에 사용한다. 대기 상태·권한·ACK는 [기존 PC 모형](../../../assets/logs/sensor_design/2027-01-02_nav2_travel/travel/session.json)에서 가져오거나 메모리에서 생성한다. 구동 소켓을 열지 않는다.
+5. 0으로 시작해 SET 10건을 생성하고 RELEASE를 만든 뒤 목표를 취소한다. 취소 응답과 추가 SET 차단, 지도 경로 끝점과 요청 위치의 일치, 관찰 중 스캔과 오도메트리 갱신을 확인해야 결과가 저장된다. [그림 생성기](room_preview_plot.py)는 AMCL 위치와 같은 시각의 반사점만 지도에 겹친다.
+
+이 폴더에서 ROS 2 Jazzy와 비어 있는 전용 도메인을 사용한다. 결과 폴더는 새 경로여야 한다. 다른 정지 기록은 첫 명령에 `--bag MCAP폴더`를 추가한다.
+
+```bash
+output=$(mktemp -d)/room
+ROS_DOMAIN_ID=182 python3 -B ../encoder_odom/local_dds.py python3 -B room_preview.py "$output"
+python3 -B room_preview_plot.py "$output"
+```
+
 ## 남은 연결
 
-이 모듈은 프레임 문자열을 반환한다. 로봇 소켓 연결이나 목표 발행 기능은 없다. 기존 수동 조작기와 실물 송신 명령도 그대로다. 다음은 현 설치판에서 기존 C1·EKF·AMCL과 목표 처리를 동시에 실행해 위치와 명령을 송신 없이 대조하는 일이다. 실물 전송 전에는 실제 실행기의 시작 허가·센서 유실·취소·종료 처리를 기존 전송 경로와 연결하고 별도로 확인해야 한다.
+현 설치판의 새 스캔으로 현재 배치와 지도 정합을 확인해야 한다. 실물 전송 전에는 실제 실행기의 시작 허가·센서 유실·취소·종료 처리를 기존 전송 경로와 연결하고 별도로 확인해야 한다.

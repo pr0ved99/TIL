@@ -33,6 +33,26 @@ class RoomTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 data.sensor_only(topic, NS(transforms=[old]))
 
+    def test_stationary_nav2_bag(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source = data.LOG/"2026-12-14_sensor_link_24/run01/bag"
+            dest = Path(folder)/"isolated"
+            times, *_ = data.sensor_bag(source, dest, expected=982, include_odom=True)
+            reader = data.rosbag2_py.SequentialReader()
+            reader.open(data.rosbag2_py.StorageOptions(uri=str(dest), storage_id="mcap"),
+                        data.rosbag2_py.ConverterOptions("", ""))
+            self.assertEqual({i.name for i in reader.get_all_topics_and_types()},
+                             {"/tf", "/tf_static", "/odom", "/c1_map/scan"})
+            scans = []
+            while reader.has_next():
+                topic, raw, _ = reader.read_next()
+                if topic == "/c1_map/scan":
+                    scans.append(data.stamp(data.deserialize_message(raw, data.LaserScan)))
+                if topic in ("/tf", "/tf_static"):
+                    for tr in data.deserialize_message(raw, data.TFMessage).transforms:
+                        self.assertNotIn("map", (tr.header.frame_id, tr.child_frame_id))
+            np.testing.assert_array_equal(scans, times[data.SEED:])
+
     def test_no_current_scan_leak(self):
         poses = np.tile([1., 0, 0], (3, 1))
         transforms = np.array([[3., 4., np.pi/2], [0., 2., 0.], [100., 200., 0.]])

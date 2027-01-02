@@ -6,6 +6,7 @@ import sys
 
 import numpy as np
 from PIL import Image
+from nav_msgs.msg import Odometry
 import rosbag2_py
 from rclpy.serialization import deserialize_message, serialize_message
 from scipy.ndimage import distance_transform_edt
@@ -74,17 +75,26 @@ def recording(case, isolated=None):
     """Optionally write an allowlisted bag, excluding the 12 initial search scans."""
     run, total = CASES[case]
     bag = LOG/f"2026-12-14_sensor_link_{case}"/run/"bag"
+    return sensor_bag(bag, isolated, expected=total)
+
+
+def sensor_bag(bag, isolated=None, *, expected=None, include_odom=False):
+    """Keep only measured frames and scans. Never replay a map pose or a command."""
     reader = rosbag2_py.SequentialReader()
     conv = rosbag2_py.ConverterOptions("", "")
     reader.open(rosbag2_py.StorageOptions(uri=str(bag), storage_id="mcap"), conv)
-    topics = {"/tf", "/tf_static", "/c1_map/scan"}
+    topics = {"/tf": "tf2_msgs/msg/TFMessage", "/tf_static": "tf2_msgs/msg/TFMessage",
+              "/c1_map/scan": "sensor_msgs/msg/LaserScan"}
+    if include_odom:
+        topics["/odom"] = "nav_msgs/msg/Odometry"
+    metadata = [t for t in reader.get_all_topics_and_types() if t.name in topics]
+    require({t.name: t.type for t in metadata} == topics, "missing or incompatible sensor topic")
     reader.set_filter(rosbag2_py.StorageFilter(topics=sorted(topics)))
     if isolated:
         writer = rosbag2_py.SequentialWriter()
         writer.open(rosbag2_py.StorageOptions(uri=str(isolated), storage_id="mcap"), conv)
-        for info in reader.get_all_topics_and_types():
-            if info.name in topics:
-                writer.create_topic(info)
+        for info in metadata:
+            writer.create_topic(info)
     static, scans, times, poses = {}, [], [], []
     while reader.has_next():
         topic, raw, t = reader.read_next()
@@ -94,6 +104,10 @@ def recording(case, isolated=None):
             scans.append(scan)
             if len(scans) <= SEED:
                 continue
+        elif topic == "/odom":
+            msg = deserialize_message(raw, Odometry)
+            require((msg.header.frame_id, msg.child_frame_id) == ("odom", "base_footprint"),
+                    "unexpected odometry frames")
         else:
             packet = deserialize_message(raw, TFMessage)
             transforms = sensor_only(topic, packet)
@@ -111,7 +125,9 @@ def recording(case, isolated=None):
             writer.write(topic, raw, t)
     if isolated:
         del writer
-    require(len(scans) == total, "different archive")
+    require(len(scans) > SEED, "too few scans to localize")
+    if expected is not None:
+        require(len(scans) == expected, "different archive")
     stamps = np.array([stamp(s) for s in scans], dtype=np.int64)
     odom, gaps = interpolate(np.asarray(times), poses, stamps)
     laser = mount(static)
