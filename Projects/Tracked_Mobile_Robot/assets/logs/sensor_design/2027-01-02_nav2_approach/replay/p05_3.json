@@ -1,0 +1,96 @@
+{
+  "transitions": [
+    [
+      20035,
+      "ZERO"
+    ],
+    [
+      20280,
+      "REST"
+    ],
+    [
+      20485,
+      "ZERO"
+    ]
+  ],
+  "ms": {
+    "ZERO": 440,
+    "REST": 205
+  },
+  "off": 20680,
+  "restarts": 1,
+  "terminal": [
+    20930,
+    {
+      "kind": "pv_state",
+      "boot": 99,
+      "session": 2,
+      "tx1": true,
+      "dv1": true,
+      "drive": true,
+      "ticket": 0,
+      "k44": 0,
+      "owner": 2,
+      "sel": 1,
+      "phase": "LINK_OK",
+      "target": 0,
+      "fresh": true,
+      "left": 0,
+      "right": 0,
+      "lc": 0,
+      "rc": 0,
+      "tick": 21205,
+      "counts": [
+        "6646",
+        "6467"
+      ],
+      "stm": 11,
+      "control": 1,
+      "source": "ros2",
+      "accepted": 412,
+      "applied": 398,
+      "state": "STOPPED",
+      "reason": "TIME_LIMIT",
+      "edit": false,
+      "goal": [
+        14,
+        -37
+      ],
+      "still": [
+        21005,
+        21105
+      ]
+    }
+  ],
+  "observer": [
+    20980,
+    {
+      "kind": "pv_state",
+      "boot": 99,
+      "session": 1,
+      "owner": 0,
+      "sel": 0,
+      "ticket": 0,
+      "tx1": true,
+      "target": 0,
+      "phase": "WAIT",
+      "proposed": 0,
+      "index": 0,
+      "level": 0,
+      "miss": "0000000000000000",
+      "sides": 0,
+      "reason": "",
+      "fresh": true,
+      "left": 0,
+      "right": 0,
+      "lc": 0,
+      "rc": 0,
+      "dv1": true,
+      "stm": 11,
+      "k44": 0,
+      "echoes": 0,
+      "drive": true,
+      "wait44": true
+    }
+  ]
+}

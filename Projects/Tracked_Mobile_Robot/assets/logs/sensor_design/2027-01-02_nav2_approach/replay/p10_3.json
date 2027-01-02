@@ -1,0 +1,200 @@
+{
+  "transitions": [
+    [
+      16385,
+      "ZERO"
+    ],
+    [
+      16580,
+      "REST"
+    ],
+    [
+      16635,
+      "ZERO"
+    ],
+    [
+      16780,
+      "REST"
+    ],
+    [
+      16985,
+      "ZERO"
+    ],
+    [
+      17180,
+      "REST"
+    ],
+    [
+      17285,
+      "ZERO"
+    ],
+    [
+      17480,
+      "REST"
+    ],
+    [
+      17535,
+      "ZERO"
+    ],
+    [
+      17680,
+      "REST"
+    ],
+    [
+      17735,
+      "ZERO"
+    ],
+    [
+      17880,
+      "REST"
+    ],
+    [
+      18085,
+      "ZERO"
+    ],
+    [
+      18280,
+      "REST"
+    ],
+    [
+      18285,
+      "ZERO"
+    ],
+    [
+      18480,
+      "REST"
+    ],
+    [
+      18535,
+      "ZERO"
+    ],
+    [
+      18680,
+      "REST"
+    ],
+    [
+      18785,
+      "ZERO"
+    ],
+    [
+      18980,
+      "REST"
+    ],
+    [
+      19135,
+      "ZERO"
+    ],
+    [
+      19280,
+      "REST"
+    ],
+    [
+      19485,
+      "ZERO"
+    ],
+    [
+      19680,
+      "REST"
+    ],
+    [
+      19785,
+      "ZERO"
+    ],
+    [
+      19980,
+      "REST"
+    ],
+    [
+      20085,
+      "ZERO"
+    ],
+    [
+      20280,
+      "REST"
+    ],
+    [
+      20485,
+      "ZERO"
+    ]
+  ],
+  "ms": {
+    "ZERO": 2675,
+    "REST": 1620
+  },
+  "off": 20680,
+  "restarts": 14,
+  "terminal": [
+    20930,
+    {
+      "kind": "pv_state",
+      "boot": 99,
+      "session": 2,
+      "tx1": true,
+      "dv1": true,
+      "drive": true,
+      "ticket": 0,
+      "k44": 0,
+      "owner": 2,
+      "sel": 1,
+      "phase": "LINK_OK",
+      "target": 0,
+      "fresh": true,
+      "left": 0,
+      "right": 0,
+      "lc": 0,
+      "rc": 0,
+      "tick": 21205,
+      "counts": [
+        "6554",
+        "5947"
+      ],
+      "stm": 11,
+      "control": 1,
+      "source": "ros2",
+      "accepted": 412,
+      "applied": 326,
+      "state": "STOPPED",
+      "reason": "TIME_LIMIT",
+      "edit": false,
+      "goal": [
+        -1,
+        24
+      ],
+      "still": [
+        21005,
+        21105
+      ]
+    }
+  ],
+  "observer": [
+    20980,
+    {
+      "kind": "pv_state",
+      "boot": 99,
+      "session": 1,
+      "owner": 0,
+      "sel": 0,
+      "ticket": 0,
+      "tx1": true,
+      "target": 0,
+      "phase": "WAIT",
+      "proposed": 0,
+      "index": 0,
+      "level": 0,
+      "miss": "0000000000000000",
+      "sides": 0,
+      "reason": "",
+      "fresh": true,
+      "left": 0,
+      "right": 0,
+      "lc": 0,
+      "rc": 0,
+      "dv1": true,
+      "stm": 11,
+      "k44": 0,
+      "echoes": 0,
+      "drive": true,
+      "wait44": true
+    }
+  ]
+}
