@@ -1,0 +1,146 @@
+{
+  "1931": {
+    "scan_ns": 1798885899300009573,
+    "sensor": {
+      "scans": 61,
+      "with_near": 59,
+      "count": 64,
+      "median_xy_mm": [
+        40.4,
+        -157.2
+      ],
+      "min_xy_mm": [
+        38.7,
+        -160.5
+      ],
+      "max_xy_mm": [
+        60.1,
+        -134.3
+      ]
+    },
+    "static": {
+      "path": 25,
+      "start": {
+        "global": 136,
+        "local": 138
+      }
+    },
+    "c1": {
+      "global": {
+        "changed": 458,
+        "added": 27,
+        "beyond_10cm": 10,
+        "start": 253,
+        "nearest_added_mm": 154.1,
+        "added_in_23cm": 1
+      },
+      "local": {
+        "changed": 453,
+        "added": 25,
+        "beyond_10cm": 9,
+        "start": 253,
+        "nearest_added_mm": 154.1,
+        "added_in_23cm": 1
+      },
+      "path": 0,
+      "sets": 0,
+      "status": "ABORTED"
+    }
+  },
+  "2010": {
+    "scan_ns": 1798888236574867954,
+    "sensor": {
+      "scans": 60,
+      "with_near": 43,
+      "count": 49,
+      "median_xy_mm": [
+        43.6,
+        -162.9
+      ],
+      "min_xy_mm": [
+        41.9,
+        -167.6
+      ],
+      "max_xy_mm": [
+        69.3,
+        -134.1
+      ]
+    },
+    "static": {
+      "path": 22,
+      "start": {
+        "global": 136,
+        "local": 138
+      }
+    },
+    "c1": {
+      "global": {
+        "changed": 529,
+        "added": 38,
+        "beyond_10cm": 19,
+        "start": 253,
+        "nearest_added_mm": 152.3,
+        "added_in_23cm": 1
+      },
+      "local": {
+        "changed": 465,
+        "added": 39,
+        "beyond_10cm": 18,
+        "start": 253,
+        "nearest_added_mm": 152.3,
+        "added_in_23cm": 1
+      },
+      "path": 0,
+      "sets": 0,
+      "status": "ABORTED"
+    },
+    "diagnostic": {
+      "global": {
+        "changed": 429,
+        "added": 37,
+        "beyond_10cm": 18,
+        "start": 136,
+        "nearest_added_mm": 469.3,
+        "added_in_23cm": 0
+      },
+      "local": {
+        "changed": 359,
+        "added": 38,
+        "beyond_10cm": 17,
+        "start": 138,
+        "nearest_added_mm": 469.3,
+        "added_in_23cm": 0
+      },
+      "path": 25,
+      "sets": 10,
+      "status": "CANCELED"
+    }
+  },
+  "raw_right_side": {
+    "2026-12-14_sensor_link_19/run02": {
+      "scans": 2320,
+      "with_hits": 0,
+      "hits": 0
+    },
+    "2026-12-14_sensor_link_24/run01": {
+      "scans": 982,
+      "with_hits": 0,
+      "hits": 0
+    },
+    "2026-12-14_sensor_link_25/run01": {
+      "scans": 1348,
+      "with_hits": 0,
+      "hits": 0
+    },
+    "2027-01-02_room02_stationary": {
+      "scans": 120,
+      "with_hits": 110,
+      "hits": 125
+    },
+    "2027-01-02_room02_live": {
+      "scans": 126,
+      "with_hits": 65,
+      "hits": 73
+    }
+  }
+}

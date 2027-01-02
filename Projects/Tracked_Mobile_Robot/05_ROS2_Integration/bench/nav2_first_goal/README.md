@@ -1,6 +1,8 @@
 # ROOM-02에서 실물 로봇으로 첫 목표에 도착하기
 
-**1/2 · [ROOM-02 실시간 정지 센서와 Nav2](../../../assets/logs/sensor_design/2027-01-02_room02_live/README.md)**　C1·휠·IMU·EKF를 받으면서 PC에서 경로점 22개, 좌우 목표 10건과 취소를 확인했다. 구동 송신은 없었다. 다음은 기존 지도에 없는 반사점을 비용 지도에 반영하는 PC 검사다.
+**1/2 · [C1을 비용 지도에 반영](../../../assets/logs/sensor_design/2027-01-02_room02_obstacles/README.md)**　PC에서 두 녹화 모두 출발 오른쪽의 근거리 반사점이 계획 반경 안에 들어왔다. 경로 거절 208, SET 0건. [그림](../../../assets/logs/sensor_design/2027-01-02_room02_obstacles/comparison.png)에서 해당 위치를 확인할 수 있다.
+
+**1/2 · [ROOM-02 실시간 정지 센서와 Nav2](../../../assets/logs/sensor_design/2027-01-02_room02_live/README.md)**　C1·휠·IMU·EKF를 받으면서 PC에서 경로점 22개, 좌우 목표 10건과 취소를 확인했다. 구동 송신은 없었다. 이 시점에는 정적 지도와 팽창만 사용했다.
 
 **1/2 · [Nav2 센서 유실 처리](../../../assets/logs/sensor_design/2027-01-02_nav2_sensor_loss/README.md)**　PC에서 C1·EKF·휠·IMU 입력을 각각 끊었다. 새 속도가 들어와도 SET을 차단하고 RELEASE 생성과 목표 취소를 확인했다. 별도 보드 모형에서 정지와 제어권 반납을 대조했다. 실물 송신은 없었다.
 

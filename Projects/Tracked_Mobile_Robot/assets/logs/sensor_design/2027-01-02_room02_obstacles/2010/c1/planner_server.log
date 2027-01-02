@@ -1,0 +1,46 @@
+[INFO] [1798893462.531745665] [planner_server]: 
+	planner_server lifecycle node launched. 
+	Waiting on external lifecycle transitions to activate
+	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[INFO] [1798893462.532932364] [planner_server]: Creating
+[INFO] [1798893462.538954818] [global_costmap.global_costmap]: 
+	global_costmap lifecycle node launched. 
+	Waiting on external lifecycle transitions to activate
+	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[INFO] [1798893462.539302074] [global_costmap.global_costmap]: Creating Costmap
+[INFO] [1798893505.203798400] [planner_server]: Configuring
+[INFO] [1798893505.203834208] [global_costmap.global_costmap]: Configuring
+[INFO] [1798893505.210012314] [global_costmap.global_costmap]: Using plugin "static_layer"
+[INFO] [1798893505.213323070] [global_costmap.global_costmap]: Subscribing to the map topic (/map) with transient local durability
+[INFO] [1798893505.215257790] [global_costmap.global_costmap]: Initialized plugin "static_layer"
+[INFO] [1798893505.215299378] [global_costmap.global_costmap]: Using plugin "c1_obstacles"
+[INFO] [1798893505.216017283] [global_costmap.global_costmap]: Subscribed to Topics: c1
+[INFO] [1798893505.219937308] [global_costmap.global_costmap]: Initialized plugin "c1_obstacles"
+[INFO] [1798893505.219966584] [global_costmap.global_costmap]: Using plugin "inflation_layer"
+[INFO] [1798893505.220806608] [global_costmap.global_costmap]: Initialized plugin "inflation_layer"
+[INFO] [1798893505.239263119] [global_costmap.global_costmap]: StaticLayer: Resizing costmap to 115 X 116 at 0.050000 m/pix
+[INFO] [1798893505.239688943] [planner_server]: Created global planner plugin GridBased of type nav2_navfn_planner::NavfnPlanner
+[INFO] [1798893505.239723307] [planner_server]: Configuring plugin GridBased of type NavfnPlanner
+[INFO] [1798893505.240274688] [planner_server]: Planner Server has GridBased  planners available.
+[INFO] [1798893505.367103527] [planner_server]: Activating
+[INFO] [1798893505.367138162] [global_costmap.global_costmap]: Activating
+[INFO] [1798893505.367147119] [global_costmap.global_costmap]: Checking transform
+[INFO] [1798893505.367206080] [global_costmap.global_costmap]: Timed out waiting for transform from base_footprint to map to become available, tf error: Lookup would require extrapolation at time 1798888234.153566, but only time 1798888234.244109 is in the buffer, when looking up transform from frame [base_footprint] to frame [map]
+[INFO] [1798893505.867346962] [global_costmap.global_costmap]: start
+[INFO] [1798893506.118434080] [planner_server]: Activating plugin GridBased of type NavfnPlanner
+[INFO] [1798893506.119531481] [planner_server]: Creating bond (planner_server) to lifecycle manager.
+[WARN] [1798893507.864966106] [planner_server]: GridBased plugin failed to plan from (0.23, 0.12) to (0.79, 0.05): "Failed to create plan with tolerance of: 0.000000"
+[WARN] [1798893507.865000431] [planner_server]: [compute_path_to_pose] [ActionServer] Aborting handle.
+[INFO] [1798893508.438069922] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [1798893508.438138231] [planner_server]: Running Nav2 LifecycleNode rcl preshutdown (planner_server)
+[INFO] [1798893508.438181182] [planner_server]: Deactivating
+[INFO] [1798893508.438205748] [global_costmap.global_costmap]: Deactivating
+[INFO] [1798893508.467538758] [planner_server]: Deactivating plugin GridBased of type NavfnPlanner
+[INFO] [1798893508.467585065] [planner_server]: Destroying bond (planner_server) to lifecycle manager.
+[INFO] [1798893508.477714125] [planner_server]: Cleaning up
+[INFO] [1798893508.481577504] [global_costmap.global_costmap]: Cleaning up
+[INFO] [1798893508.483874006] [planner_server]: Cleaning up plugin GridBased of type NavfnPlanner
+[INFO] [1798893508.484026784] [planner_server]: Destroying plugin GridBased of type NavfnPlanner
+[INFO] [1798893508.489981118] [planner_server]: Destroying bond (planner_server) to lifecycle manager.
+[INFO] [1798893508.491998554] [global_costmap.global_costmap]: Destroying
+[INFO] [1798893508.496622237] [planner_server]: Destroying

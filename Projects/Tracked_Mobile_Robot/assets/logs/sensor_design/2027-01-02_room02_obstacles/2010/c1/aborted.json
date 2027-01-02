@@ -1,0 +1,74 @@
+{
+  "mode": "PC_ONLY",
+  "ack": "synthetic",
+  "bag": "local_mcap",
+  "map_sha256": "22fc87aad51d7b62278a4cb623a137dc1853fae8f420879e0ec186cc51bbca75",
+  "seed_scans": 12,
+  "recorded_scans": 126,
+  "drop_after_start": null,
+  "ignored_updates": 0,
+  "costmaps": {
+    "mode": "c1",
+    "snapshot_ns": 1798888236662617545,
+    "stamps": {
+      "global": [
+        1798888235472594614,
+        1798888236072583536
+      ],
+      "local": [
+        1798888235822574094,
+        1798888236422573874
+      ]
+    },
+    "before": {
+      "global": 1798888236662617545,
+      "local": 1798888236662617545
+    },
+    "after": {
+      "global": 1798888236702613332,
+      "local": 1798888236702613332
+    }
+  },
+  "pose_xy_yaw_deg": [
+    0.23145384271319375,
+    0.12251598550087849,
+    2.540260118475884
+  ],
+  "goal_xy_yaw_deg": [
+    0.791302851194287,
+    0.05300486229179787,
+    1.2285542147273376
+  ],
+  "distance_m": 0.5641477719064848,
+  "scan_ns": 1798888230654191742,
+  "run": "BV,DV1_RUN,b=99,s=2,q=1,k=2,v=WGIFF9Oj2MCZ89Oj2MCZ8F_F_3wK0500508D55",
+  "accepted_at": {
+    "playback_ns": 1798888236662617545,
+    "wheel_ns": 1798888236590780774,
+    "imu_ns": 1798888236572780774,
+    "odom_ns": 1798888236653567346,
+    "scan_ns": 1798888236574867954
+  },
+  "sets": [],
+  "release": "BV,RELEASE,b=99,s=2,q=2,sel=1",
+  "released_at": {
+    "playback_ns": 1798888236702613332,
+    "wheel_ns": 1798888236590780774,
+    "imu_ns": 1798888236572780774,
+    "odom_ns": 1798888236686956403,
+    "scan_ns": 1798888236654490045
+  },
+  "cause": "failed",
+  "last_velocity_age_ns": 30805909,
+  "status": "ABORTED",
+  "aborted_at": {
+    "playback_ns": 1798888236702613332,
+    "wheel_ns": 1798888236590780774,
+    "imu_ns": 1798888236572780774,
+    "odom_ns": 1798888236686956403,
+    "scan_ns": 1798888236654490045
+  },
+  "error_code": 208,
+  "error_msg": "",
+  "path_xy": []
+}
