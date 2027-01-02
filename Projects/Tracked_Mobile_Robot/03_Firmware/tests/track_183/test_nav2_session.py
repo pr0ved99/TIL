@@ -49,8 +49,14 @@ class NativeSession:
         self.esp(FIRST+549, "^")  # Select the ROS owner slot on the ESP32 host.
         view = old.snapshot(self.esp, FIRST+550, 2)
         self.log["idle"] = view
-        self.transmit(self.pc.start(goal, view, FIRST*MS))
+        self.transmit(self.begin(goal, view))
         self.step()
+
+    def begin(self, goal, view):
+        return self.pc.start(goal, view, FIRST*MS)
+
+    def receive(self, view):
+        return self.pc.receive(view, self.tick*MS)
 
     def transmit(self, frame, source=None):
         if frame is None:
@@ -58,7 +64,7 @@ class NativeSession:
         line, = self.esp(self.tick+550, "~2"+frame)
         ack = json.loads(line)
         self.log["ws"].append([self.tick-FIRST, frame, ack["q"], ack["accepted"], source])
-        if self.pc.receive(ack, self.tick*MS) is not None:
+        if self.receive(ack) is not None:
             raise RuntimeError("unexpected reply to a synchronous host ACK")
 
     def applied_pair(self):
@@ -75,7 +81,7 @@ class NativeSession:
             if not self.log["views"] or view["phase"] != self.log["views"][-1][1]["phase"]:
                 self.log["views"].append([elapsed, view])
             source = self.pc.pending
-            frame = self.pc.receive(view, t*MS)
+            frame = self.receive(view)
             self.transmit(frame, source)
             if self.pc.drive.finished:
                 outgoing.extend(self.esp(t+550, "!2"))
