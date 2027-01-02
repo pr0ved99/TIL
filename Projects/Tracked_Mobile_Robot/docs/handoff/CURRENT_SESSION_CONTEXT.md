@@ -1,5 +1,11 @@
 # Current Session Context
 
+## 1/3 · [복구 후 카펫 전진 1회 완료](../../assets/logs/sensor_design/2027-01-03_room02_forward/README.md)
+
+[준비와 기동 대조](../../assets/logs/sensor_design/2027-01-03_usb_link/README.md)를 거쳐 W 전진 1회에서 2초 출력·TIME_LIMIT·STOPPED·LINK_OK를 확인했다. USB와 Wi-Fi의 종료 보고와 전압·자이로 25개 표본이 일치했다. 마지막 1초 평균 좌 635.3·우 623.3 CPS로 목표 500 CPS를 넘었다. 궤도 평균 110.13 mm 중 출력 종료 2 ms 전부터 추가된 양은 1.60 mm다. 영상이 없어 차체 정지 거리와 쏠림은 미측정이다.
+
+마지막 확인은 비상정지·양쪽 저전압·좌우 출력과 속도 0, PC 조작창·기록기 종료, 허브와 두 USB 분리다. 이번 실물 허용은 끝났다. 아래는 이전 시점의 기록이다.
+
 ## 1/3 · [STM32 USB 재납땜 후 수신 확인](../../assets/logs/sensor_design/2027-01-03_usb_repair/README.md)
 
 사용자가 STM32 USB 단자를 재납땜하고 로봇에 장착했다. 정지 상태에서 ST-LINK K1 70건이 연속 수신됐고 Wi-Fi와 시각이 겹친 40건의 전압과 순번이 일치했다. 마지막 대조는 RESTART·ESTOP_ACTIVE·양쪽 저전압·좌우 0이었다. MATCH와 주행 중 접촉 안정성은 미확인이다. 아래는 복구 전 기록이다.
