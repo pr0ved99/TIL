@@ -4,7 +4,7 @@
 
 기존 설치판에서 ROS 2 수동 네 방향을 확인했다. 기본 상한은 2초이고 D 전용에서 5초를 선택할 수 있다. 16차는 출발 전 만료, 17차는 1.071초 구동 후 D 해제로 정지·반납했다. 전후진 속도 초과는 추후 목표 주행에서 평가한다.
 
-[변경 코드](03_Firmware/tests/common_drive/ros_ground_travel.md) `b89e224f`는 ROS 2 지면 세션에서 2,100카운트 시험 제한을 해제한다. 브라우저 한도는 유지한다. 이후 [60 cm 모의 목표](assets/logs/sensor_design/2027-01-02_nav2_travel/README.md)에서 두 번 도착했다. 사용자는 STM32 Debug 빌드·Run 완료를 보고했다. ESP32는 1월 1일 설치판을 유지했다. 다음은 USB 단독 기동 대조다. 실물 목표 허용치와 제동 거리는 미확정이다.
+[변경 코드](03_Firmware/tests/common_drive/ros_ground_travel.md) `b89e224f`는 ROS 2 지면 세션에서 2,100카운트 시험 제한을 해제한다. 브라우저 한도는 유지한다. 이후 [60 cm 모의 목표](assets/logs/sensor_design/2027-01-02_nav2_travel/README.md)에서 두 번 도착했다. 사용자는 STM32 Debug 빌드·Run 완료를 보고했다. ESP32는 1월 1일 설치판을 유지했다. 17시 51분 [USB 단독 기동](assets/logs/sensor_design/2027-01-02_dv1_ground_usb/README.md)에서 두 기동 번호가 바뀌고 MATCH·준비 잠금·정지를 확인했다. 변경 후 실물 주행은 아직 없다. 실물 목표 허용치와 제동 거리는 미확정이다.
 
 ## 1/2 · [통합 수동 조작기](05_ROS2_Integration/bench/nav2_first_goal/ros2_manual.md)
 

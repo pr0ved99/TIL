@@ -1,10 +1,12 @@
 # 다음 세션 시작 프롬프트
 
-## 1/2 마감 · [STM32 Run 이후 통신 확인](../verification/72_DV1_Manual_and_Nav2_2027-01-02_ko.md)
+## 1/2 오후 · [USB 단독 기동 확인 완료](../../assets/logs/sensor_design/2027-01-02_dv1_ground_usb/README.md)
 
 `b89e224f`의 STM32 거리 판정과 `src=R`을 Debug ELF에서 대조했다. 사용자 Run 완료, ESP32 변경 없음. 재빌드나 재설치부터 반복할 필요는 없다. 실물 주행 허용은 17차까지였다. 17차는 기존 설치판에서 D 해제로 정지·반납했다.
 
-다음 작업은 기존 USB 단독 전원과 모터 전원 분리 조건에서 두 보드의 새 기동 번호, `TRK183 · MATCH · ESTOP_ACTIVE`, 양쪽 저전압, 준비 잠금과 좌우 출력·속도 0을 읽기 전용으로 확인하는 것이다. 설치 후 구동과 실물 Nav2 송신은 아직 진행하지 않았다.
+17시 51분에 두 보드의 새 기동 번호와 `TRK183 · MATCH · ESTOP_ACTIVE`, 양쪽 저전압, 준비 잠금과 좌우 출력·속도 0을 확인했다. 변경 후 구동과 실물 Nav2 송신은 아직 진행하지 않았다.
+
+다음은 [14차 전진](../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_forward_14/README.md)과 [15차 후진](../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_reverse_15/README.md)에서 목표 대비 실제 속도와 PWM 종료 뒤 추가 카운트를 대조하는 작업이다. 엔코더 추정치와 차체의 실제 이동 거리를 구분하고 [검증 72](../verification/72_DV1_Manual_and_Nav2_2027-01-02_ko.md)의 모의 목표 허용 반경을 실물에 그대로 적용하지 않는다.
 
 [60 cm 모의 목표](../../assets/logs/sensor_design/2027-01-02_nav2_travel/README.md) 두 건은 30 mm 허용 반경 안에 도착했다. 실제 전후진 속도 초과, 실제 위치 추정과 제동 여유는 남은 항목이다.
 
