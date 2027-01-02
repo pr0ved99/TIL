@@ -1,5 +1,9 @@
 # 다음 세션 시작 프롬프트
 
+## 1/2 · [Wi-Fi 실시간 수신과 EKF](../../assets/logs/sensor_design/2027-01-02_room02_wifi_ekf/README.md)
+
+실시간 휠·IMU와 EKF 대조를 마쳤다. 이어서 실제 C1을 비용 지도에 넣은 실시간 계획과 DV1 송신 전환을 구분한다. 기존 정지 전용 미리보기는 10개 명령 후 취소하고 이동에도 중단되므로 그대로 실물 주행에 쓰지 않는다. 주행 허용은 별도로 확인한다.
+
 ## 1/2 · [USB선 고정 후 ROOM-02 경로 생성](../../assets/logs/sensor_design/2027-01-02_room02_cable/README.md)
 
 USB선을 스캔 평면 밖에 고정한 정지 비교를 마쳤다. [이전 계획 거절 208](../../assets/logs/sensor_design/2027-01-02_room02_obstacles/README.md)은 재현되지 않았다. 거리 하한과 차체 제외 영역을 유지한다. 같은 정지 측정을 반복하지 않는다.

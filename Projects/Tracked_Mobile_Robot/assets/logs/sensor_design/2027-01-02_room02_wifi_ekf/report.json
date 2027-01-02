@@ -1,0 +1,54 @@
+{
+  "status": 517,
+  "motion": {
+    "decisions": {
+      "wheel": {
+        "baseline": 1,
+        "publish": 310,
+        "repeat": 206
+      },
+      "gyro": {
+        "baseline": 1,
+        "publish": 310,
+        "repeat": 206
+      }
+    },
+    "hold_ms": 250,
+    "max_update_gap_ms": {
+      "wheel": 140.103,
+      "gyro": 140.103
+    },
+    "delta_counts": [
+      0,
+      0
+    ],
+    "centre_distance_m": 0.0
+  },
+  "topics": {
+    "/wheel/odom": {
+      "count": 308,
+      "hz": 10.017,
+      "max_stamp_gap_ms": 105.0
+    },
+    "/imu/data": {
+      "count": 308,
+      "hz": 10.008,
+      "max_stamp_gap_ms": 101.0
+    },
+    "/tmr_motion/estimate": {
+      "count": 922,
+      "hz": 30.0,
+      "max_stamp_gap_ms": 34.159
+    },
+    "/odom": {
+      "count": 922,
+      "hz": 30.0,
+      "max_stamp_gap_ms": 34.159
+    }
+  },
+  "odom_seconds": 30.7,
+  "tf_matched": 922,
+  "yaw_change_deg": 0.24118,
+  "max_displacement_m": 0.0,
+  "gyro_mean_rad_s": 0.0001429
+}
