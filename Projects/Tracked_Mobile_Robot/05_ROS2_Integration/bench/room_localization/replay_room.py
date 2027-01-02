@@ -18,7 +18,7 @@ from rclpy.qos import DurabilityPolicy, QoSProfile
 from sensor_msgs.msg import LaserScan
 from tf2_msgs.msg import TFMessage
 
-from room_data import CASES, CONFIG, HERE, SEED, Room, compose, initialize, recording, require, stamp, yaw
+from room_data import CASES, CONFIG, HERE, SEED, Room, compose, initialize, recording, require, sensor_bag, stamp, yaw
 from map_replay import background, spin
 sys.path.insert(0, str(HERE.parent/"encoder_odom"))
 from local_dds import check_local, UDP
@@ -84,7 +84,13 @@ def seed_config(room, odom, clouds, work):
 def replay(case, out, work, rate):
     room = Room()
     bag = work/"isolated"
-    times, odom, clouds, _, _ = recording(case, bag)
+    if isinstance(case, Path):
+        times, odom, clouds, _, _ = sensor_bag(case, bag)
+        target = out/"tf.csv"
+        require(not target.exists(), "use a new output folder")
+    else:
+        times, odom, clouds, _, _ = recording(case, bag)
+        target = out/f"tf{case}.csv"
     config, params = seed_config(room, odom, clouds, work)
     rclpy.init()
     node = rclpy.create_node("room02_replay_observer")
@@ -114,7 +120,7 @@ def replay(case, out, work, rate):
                     "direct estimate inconsistent with transform")
         rows.append([t, *[f"{v:.10f}" for v in transform], int(t in updates)])
     out.mkdir(exist_ok=True, parents=True)
-    with (out/f"tf{case}.csv").open("w", newline="") as f:
+    with target.open("w", newline="") as f:
         writer = csv.writer(f, lineterminator="\n")
         writer.writerow(["scan_ns", "map_odom_x_m", "map_odom_y_m", "map_odom_yaw_rad", "update"])
         writer.writerows(rows)
@@ -123,7 +129,7 @@ def replay(case, out, work, rate):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("case", type=int, choices=CASES)
+    cli.add_argument("case", help="archive number (19, 24, 25) or sensor MCAP folder")
     cli.add_argument("out", type=Path)
     cli.add_argument("--rate", type=float, choices=(3., 5.), default=5.)
     args = cli.parse_args()
@@ -131,8 +137,11 @@ def main():
     require(__debug__ and all(os.getenv(k) == v for k, v in UDP.items()), "use local_dds.py")
     require(not subprocess.check_output(["ros2", "node", "list", "--no-daemon"]).strip(),
             "use a separate empty domain")
+    case = int(args.case) if args.case in map(str, CASES) else Path(args.case)
+    if isinstance(case, Path) and not case.is_dir():
+        cli.error("expected an archive number or an existing MCAP folder")
     with tempfile.TemporaryDirectory() as temp:
-        replay(args.case, args.out, Path(temp), args.rate)
+        replay(case, args.out, Path(temp), args.rate)
 
 
 if __name__ == "__main__":
