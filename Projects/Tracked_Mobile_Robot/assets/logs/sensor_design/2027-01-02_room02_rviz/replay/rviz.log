@@ -1,0 +1,17 @@
+[INFO] [1798896872.654010444] [rviz2]: Stereo is NOT SUPPORTED
+[INFO] [1798896872.654092949] [rviz2]: OpenGl version: 4.6 (GLSL 4.6)
+[INFO] [1798896872.670832025] [rviz2]: Stereo is NOT SUPPORTED
+[INFO] [1798896876.585666136] [rviz]: Message Filter dropping message: frame 'odom' at time 1798896876.172 for reason 'discarding message because the queue is full'
+[INFO] [1798896877.225016483] [rviz]: Message Filter dropping message: frame 'c1_live_laser' at time 1798896876.333 for reason 'discarding message because the queue is full'
+[INFO] [1798896879.105151539] [rviz]: Message Filter dropping message: frame 'odom' at time 1798896878.538 for reason 'discarding message because the queue is full'
+[INFO] [1798896879.186536442] [rviz2]: Trying to create a map of size 115 x 116 using 1 swatches
+[ERROR] [1798896879.226676995] [rviz2]: rviz/glsl120/indexed_8bit_image.vert
+rviz/glsl120/indexed_8bit_image.frag
+ GLSL link result :
+active samplers with a different type refer to the same texture image unit
+[INFO] [1798896879.825926174] [rviz]: Message Filter dropping message: frame 'c1_live_laser' at time 1798896878.784 for reason 'discarding message because the queue is full'
+[WARN] [1798896879.826822210] [rviz2]: Negative eigenvalue found for position. Is the covariance matrix correct (positive semidefinite)?
+[INFO] [1798896881.546177077] [rviz2]: Trying to create a map of size 115 x 116 using 1 swatches
+[INFO] [1798896883.425667592] [rviz]: Message Filter dropping message: frame 'c1_live_laser' at time 1798896879.062 for reason 'discarding message because the queue is full'
+[INFO] [1798896883.505497989] [rviz]: Message Filter dropping message: frame 'odom' at time 1798896879.638 for reason 'discarding message because the queue is full'
+[INFO] [1798896884.256860427] [rclcpp]: signal_handler(SIGINT/SIGTERM)

@@ -1,0 +1,55 @@
+{
+  "source": "2027-01-02_room02_cable",
+  "shift_ns": 2329000844211,
+  "timing": {
+    "events": 13,
+    "streams": {
+      "scan": {
+        "messages": 153,
+        "max_event_age_ms": 134.023,
+        "max_gap_ms": 140.331
+      },
+      "wheel": {
+        "messages": 556,
+        "max_event_age_ms": 169.114,
+        "max_gap_ms": 105.0
+      },
+      "imu": {
+        "messages": 556,
+        "max_event_age_ms": 151.114,
+        "max_gap_ms": 101.0
+      },
+      "odom": {
+        "messages": 1664,
+        "max_event_age_ms": 26.542,
+        "max_gap_ms": 33.744
+      }
+    },
+    "to_cancel_ms": 521.292
+  },
+  "plan_points": 24,
+  "goal_distance_m": 0.5609,
+  "costmaps": {
+    "global": {
+      "changed": 411,
+      "added": 35,
+      "beyond_10cm": 19,
+      "start": 136,
+      "nearest_added_mm": 460.9,
+      "added_in_23cm": 0
+    },
+    "local": {
+      "changed": 418,
+      "added": 36,
+      "beyond_10cm": 20,
+      "start": 138,
+      "nearest_added_mm": 460.9,
+      "added_in_23cm": 0
+    }
+  },
+  "right_side": {
+    "scans": 153,
+    "with_hits": 0,
+    "hits": 0
+  }
+}
