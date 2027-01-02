@@ -10,6 +10,8 @@ import sys
 import tempfile
 import time
 
+import yaml
+
 from ament_index_python.packages import get_package_prefix
 from geometry_msgs.msg import PoseWithCovarianceStamped
 from nav2_msgs.action import NavigateToPose
@@ -37,18 +39,42 @@ RAW = "/tmr_preview/controller"
 SMOOTH = "/tmr_preview/smoothed"
 
 
-def bringup(stack, out):
+def system_config(original, out):
+    """Set both server and nested costmap clocks without changing saved YAML."""
+    data = yaml.safe_load(original.read_text())
+
+    def visit(obj):
+        if isinstance(obj, dict):
+            for key, value in obj.items():
+                if key == "use_sim_time":
+                    obj[key] = False
+                else:
+                    visit(value)
+        elif isinstance(obj, list):
+            for value in obj:
+                visit(value)
+    visit(data)
+    result = out/original.name
+    result.write_text(yaml.safe_dump(data, sort_keys=False))
+    return result
+
+
+def bringup(stack, out, *, system=False):
+    def config(path):
+        return str(system_config(path, out) if system else path)
+
     def launch(package, exe, *args):
         program = Path(get_package_prefix(package))/"lib"/package/exe
-        cmd = [str(program), "--ros-args", "-p", "use_sim_time:=true", *args]
+        use_sim = "false" if system else "true"
+        cmd = [str(program), "--ros-args", "-p", "use_sim_time:="+use_sim, *args]
         return stack.enter_context(background(cmd, out/(exe+".log")))
 
-    launch("nav2_controller", "controller_server", "--params-file", str(TRAVEL/"precise_30mm.yaml"),
+    launch("nav2_controller", "controller_server", "--params-file", config(TRAVEL/"precise_30mm.yaml"),
            "-r", "cmd_vel:="+RAW)
-    launch("nav2_velocity_smoother", "velocity_smoother", "--params-file", str(SMOOTHER),
+    launch("nav2_velocity_smoother", "velocity_smoother", "--params-file", config(SMOOTHER),
            "-r", "cmd_vel:="+RAW, "-r", "cmd_vel_smoothed:="+SMOOTH)
-    launch("nav2_planner", "planner_server", "--params-file", str(NAV/"planner.yaml"))
-    launch("nav2_bt_navigator", "bt_navigator", "--params-file", str(NAV/"navigator.yaml"),
+    launch("nav2_planner", "planner_server", "--params-file", config(NAV/"planner.yaml"))
+    launch("nav2_bt_navigator", "bt_navigator", "--params-file", config(NAV/"navigator.yaml"),
            "-p", "default_nav_to_pose_bt_xml:="+str(NAV/"tree.xml"))
     return launch
 
@@ -112,6 +138,38 @@ def collect(node, adapter, handle, fixture, output, observed):
     output["cause"] = adapter.pc.cause
     output["last_velocity_age_ns"] = adapter.now - adapter.latest
     require(output["release"] and output["release"].startswith("BV,RELEASE,"), "no cancel frame")
+
+
+def run_action(node, adapter, action, fixture, summary, observed, poses, plans):
+    """Use the isolated velocity topics and synthetic peer in both preview modes."""
+    check_graph(node)
+    pose = poses[-1].pose.pose
+    summary["pose_xy_yaw_deg"] = [pose.position.x, pose.position.y, math.degrees(yaw(pose.orientation))]
+    summary["goal_xy_yaw_deg"] = goal()
+    summary["distance_m"] = math.dist(summary["pose_xy_yaw_deg"][:2],
+                                      summary["goal_xy_yaw_deg"][:2])
+    summary["scan_ns"] = stamp(poses[-1])
+    sent = action.send_goal_async(request(summary["goal_xy_yaw_deg"]))
+    spin(node, 3., sent.done)
+    require(sent.done() and sent.result().accepted, "goal not accepted")
+    handle = sent.result()
+    try:
+        collect(node, adapter, handle, fixture, summary, observed)
+    finally:
+        if adapter.started and not adapter.pc.cause:
+            adapter.cancel()
+        cancel = handle.cancel_goal_async()
+        spin(node, 3., lambda: cancel.done() and adapter.result is not None and adapter.result.done())
+    require(cancel.done() and cancel.result().return_code == 0 and adapter.result.done()
+            and adapter.result.result().status == CANCELED, "action cancel not confirmed")
+    require(adapter.poll() is None and adapter.pc.pending is None, "velocity after cancel")
+    summary["canceled_at"] = observed()
+    check_graph(node)
+    require(plans and plans[0].header.frame_id == "map" and plans[0].poses, "missing map path")
+    summary["path_xy"] = [[p.pose.position.x, p.pose.position.y] for p in plans[0].poses]
+    require(math.dist(summary["path_xy"][-1], summary["goal_xy_yaw_deg"][:2]) < .001,
+            "unexpected path endpoint")
+    summary["status"] = "CANCELED"
 
 
 def preview(node, room, config, filtered, out, summary, drop):
@@ -191,39 +249,13 @@ def preview(node, room, config, filtered, out, summary, drop):
         spin(node, 15., ready)
         require(ready() and playback_ns and node.count_publishers("/clock") == 1,
                 "missing Nav2 or unique playback clock")
-        check_graph(node)
-        pose = poses[-1].pose.pose
-        summary["pose_xy_yaw_deg"] = [pose.position.x, pose.position.y, math.degrees(yaw(pose.orientation))]
-        summary["goal_xy_yaw_deg"] = goal()
-        summary["distance_m"] = math.dist(summary["pose_xy_yaw_deg"][:2],
-                                          summary["goal_xy_yaw_deg"][:2])
-        summary["scan_ns"] = stamp(poses[-1])
         first_scan, first_odom = scans[-1], odom[-1]
-        sent = action.send_goal_async(request(summary["goal_xy_yaw_deg"]))
-        spin(node, 3., sent.done)
-        require(sent.done() and sent.result().accepted, "goal not accepted")
-        handle = sent.result()
-        try:
-            collect(node, adapter, handle, fixture, summary, observed)
-        finally:
-            if adapter.started and not adapter.pc.cause:
-                adapter.cancel()
-            cancel = handle.cancel_goal_async()
-            spin(node, 3., lambda: cancel.done() and adapter.result is not None and adapter.result.done())
-        require(cancel.done() and cancel.result().return_code == 0 and adapter.result.done()
-                and adapter.result.result().status == CANCELED, "action cancel not confirmed")
-        require(adapter.poll() is None and adapter.pc.pending is None, "velocity after cancel")
-        summary["canceled_at"] = observed()
+        run_action(node, adapter, action, fixture, summary, observed, poses, plans)
         require(summary["released_at"]["playback_ns"] > summary["accepted_at"]["playback_ns"],
                 "playback clock did not advance")
         require(player.poll() is None and scans[-1] > first_scan and odom[-1] > first_odom,
                 "recording stopped during preview")
-        check_graph(node)
-        require(plans and plans[0].header.frame_id == "map" and plans[0].poses, "missing map path")
-        summary["path_xy"] = [[p.pose.position.x, p.pose.position.y] for p in plans[0].poses]
-        require(math.dist(summary["path_xy"][-1], summary["goal_xy_yaw_deg"][:2]) < .001,
-                "unexpected path endpoint")
-        summary.update(scans=len(scans), odometry=len(odom), amcl_updates=len(poses), status="CANCELED")
+        summary.update(scans=len(scans), odometry=len(odom), amcl_updates=len(poses))
 
 
 def main():

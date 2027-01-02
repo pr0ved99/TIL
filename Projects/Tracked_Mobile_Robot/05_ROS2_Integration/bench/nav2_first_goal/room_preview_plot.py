@@ -29,9 +29,11 @@ def plot(folder):
                          "axes.spines.top": False, "axes.spines.right": False,
                          "axes.edgecolor": "#b6c5d1", "xtick.color": ink, "ytick.color": ink})
     fig = plt.figure(figsize=(11.6, 6.1), facecolor="white")
-    fig.text(.048, .912, "ROOM-02   /   정지 기록으로 본 Nav2 경로와 좌우 속도 명령",
+    system = data.get("clock") == "system"
+    source = "정지 센서 입력  ·  PC 시계" if system else f'{data["bag"]}     ·     PC 재생'
+    fig.text(.048, .912, "ROOM-02   /   정지 상태에서 계산한 Nav2 경로와 좌우 목표 속도",
              fontsize=17, weight="bold")
-    fig.text(.048, .852, f'{data["bag"]}     ·     PC 재생     ·     로봇 송신 없음', color="#456079")
+    fig.text(.048, .852, f"{source}     ·     로봇 주행 명령 송신 없음", color="#456079")
     left = fig.add_axes([.044, .159, .392, .641])
     grid = np.select([room.grid == 0, room.grid == 254], [0, 2], default=1)
     left.imshow(grid, origin="lower", interpolation="nearest", extent=(x, x+width, y, y+height),
