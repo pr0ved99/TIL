@@ -1,5 +1,7 @@
 # ROOM-02에서 실물 로봇으로 첫 목표에 도착하기
 
+**1/2 · [Nav2 목표와 속도 입력 연결](nav2_input.md)**　로컬 ROS 2에서 목표 핸들과 Twist·TwistStamped를 DV1 세션에 연결했다. 저장한 모의 주행 10건의 SET 1,058건을 대조했다. 기존 송신기의 실물 명령 경로는 그대로다.
+
 **1/2 · [카펫 전후진과 출력 종료 비교](../../../assets/logs/sensor_design/2027-01-02_common_drive/straight_stop/README.md)**　[그래프](../../../assets/logs/sensor_design/2027-01-02_common_drive/straight_stop/compare.html)에서 앞뒤 방향을 바꿔 보면서 각 표본을 확인할 수 있다. 500 CPS 요청에서 마지막 1초 좌우 평균은 전진 624.8, 후진 633.9 CPS였다. 차체의 실제 정지 거리는 미측정이다.
 
 **1/2 · [ROS 2 지면 주행의 60 cm 목표 재확인](../../../assets/logs/sensor_design/2027-01-02_nav2_travel/README.md)**　[수정 전후 그래프](../../../assets/logs/sensor_design/2027-01-02_nav2_travel/compare.html)에서 STM32 시험 거리 제한으로 약 18 cm에 멈춘 두 기록과 변경 후 두 기록을 비교한다. 변경 후에는 두 번 모두 Nav2 도착과 제어권 반납을 확인했다. 목표 도착은 PC 모의 시험 결과다. 이후 STM32 Run과 [USB 기동](../../../assets/logs/sensor_design/2027-01-02_dv1_ground_usb/README.md)을 확인했다. 변경 후 실물 주행은 남아 있다. 새 기록은 `analyze_nav2_session.py --travel`로 검증한다.

@@ -1,5 +1,7 @@
 # ROS 2에서 DV1으로 속도 목표 보내기
 
+**1/2 · [Nav2 목표와 속도 입력 연결](nav2_input.md)**　로컬 ROS 2에서 목표 핸들과 Twist·TwistStamped를 DV1 세션에 연결했다. 저장한 모의 주행 10건의 SET 1,058건을 대조했다. 기존 송신기의 실물 명령 경로는 그대로다.
+
 [Nav2 목표별 제어권 처리](nav2_goal_session.py)는 목표 승인 뒤 새 0으로 시작한다. 주행 중 속도 0은 일시 정지로 처리한다. 목표 종료 시 RELEASE를 한 번 보내고, STM32가 먼저 보호 정지하면 Nav2 목표를 취소한다. [PC 모의 시험](../../../assets/logs/sensor_design/2027-01-02_nav2_session/README.md)에서 네 가지 종료 경로와 연결 종료 후 제어권 해제를 확인했다. 아래 실물 송신용 명령에는 Nav2 목표를 연결하지 않았다.
 
 [ROOM-02 목표 주행 PC 재생](../../../assets/logs/sensor_design/2027-01-02_nav2_dv1/README.md)은 이 어댑터에 저장한 가변 속도를 넣고 두 보드의 C 코드를 모의 환경에서 실행한다. 첫 0 입력과 목표 결과에 따른 종료 요청은 [재생 검사](../../../03_Firmware/tests/track_183/test_nav2_dv1.py)가 공급한다. 실시간 어댑터에는 Nav2 목표 상태 구독이 없다.

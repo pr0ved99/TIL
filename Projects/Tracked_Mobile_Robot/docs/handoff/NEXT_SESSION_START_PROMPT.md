@@ -1,5 +1,9 @@
 # 다음 세션 시작 프롬프트
 
+## 1/2 · [Nav2 PC 입력 처리 완료](../../05_ROS2_Integration/bench/nav2_first_goal/nav2_input.md)
+
+[수정한 일정](../plans/2027-01-02_TMR_Nav2_Replan_ko.md)에 따라 기존 C1·EKF·AMCL을 재사용한다. 다음은 현 설치판에서 위치 추정과 Nav2 입력을 동시에 실행할 구성이다. 실물 송신 없이 위치와 좌우 명령을 대조한다. 마지막 사용자 보고에서 C1은 JLIDAR에 연결돼 있고 전원은 꺼져 있었다. PC 검사는 로봇 기동이나 구동 승인을 포함하지 않는다.
+
 ## 1/2 오후 · [USB 단독 기동 확인 완료](../../assets/logs/sensor_design/2027-01-02_dv1_ground_usb/README.md)
 
 `b89e224f`의 STM32 거리 판정과 `src=R`을 Debug ELF에서 대조했다. 사용자 Run 완료, ESP32 변경 없음. 재빌드나 재설치부터 반복할 필요는 없다. 실물 주행 허용은 17차까지였다. 17차는 기존 설치판에서 D 해제로 정지·반납했다.
@@ -8,7 +12,7 @@
 
 [14·15차 카펫 전후진 대조](../../assets/logs/sensor_design/2027-01-02_common_drive/straight_stop/README.md)까지 완료했다. 출력 종료 약 0.1초 전에 이미 궤도 평균 102.7 / 100.7 mm로 500 CPS × 2초 기준 86.5 mm를 넘었다. [표본 비교](../../assets/logs/sensor_design/2027-01-02_common_drive/straight_stop/compare.html)에서 첫 PWM 0 보고 시각과 엔코더 시각을 구분했다.
 
-다음은 [기존 영상의 시간 오차](../../assets/logs/sensor_design/2026-12-29_straight_stop/README.md)를 참고해 STM32 출력 종료와 외부 위치 측정의 시각을 맞추는 방법을 정하는 일이다. 실제 정지 거리는 미측정이다. [검증 72](../verification/72_DV1_Manual_and_Nav2_2027-01-02_ko.md)의 모의 목표 허용 반경을 실물에 그대로 적용하지 않는다.
+실물 정지 여유를 측정할 때는 [기존 영상의 시간 오차](../../assets/logs/sensor_design/2026-12-29_straight_stop/README.md)를 참고해 STM32 출력 종료와 외부 위치 측정의 시각을 맞춘다. 실제 정지 거리는 미측정이다. [검증 72](../verification/72_DV1_Manual_and_Nav2_2027-01-02_ko.md)의 모의 목표 허용 반경을 실물에 그대로 적용하지 않는다.
 
 [60 cm 모의 목표](../../assets/logs/sensor_design/2027-01-02_nav2_travel/README.md) 두 건은 30 mm 허용 반경 안에 도착했다. 실제 전후진 속도 초과, 실제 위치 추정과 제동 여유는 남은 항목이다.
 

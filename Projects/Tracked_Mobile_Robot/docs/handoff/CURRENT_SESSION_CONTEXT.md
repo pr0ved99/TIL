@@ -1,12 +1,16 @@
 # Current Session Context
 
+## 1/2 · [Nav2 입력과 기존 센서 통합 재사용](../../05_ROS2_Integration/bench/nav2_first_goal/nav2_input.md)
+
+기존 EKF·AMCL의 실물 동시 사용은 [12월 14일](../../assets/logs/sensor_design/2026-12-14_sensor_link_25/README.md)에 확인했다. 이번 PC 작업은 Nav2 목표 승인과 속도 입력을 DV1 세션에 연결했다. 로컬 모의 액션과 저장 자료를 사용했다. 다음은 [현 설치판과 위치 추정 동시 사용 준비](NEXT_SESSION_START_PROMPT.md)다. 실제 명령은 보내지 않았다.
+
 ## 1/2 · [ROS 2 지면 주행의 거리 제한 조정](../../assets/logs/sensor_design/2027-01-02_nav2_travel/README.md)
 
 `b89e224f`에서 STM32가 승인한 DV1 ROS 2 지면 세션에만 2,100카운트 시험 제한을 해제했다. Nav2와 ROS 2 수동 주행 모두 해당한다. 브라우저 시험은 기존 기준을 유지한다. [교체 코드와 적용 범위](../../03_Firmware/tests/common_drive/ros_ground_travel.md)에 설명했다. ESP32 변경은 없다.
 
 `214563dd`의 [수정 전후 비교](../../assets/logs/sensor_design/2027-01-02_nav2_travel/compare.html)에서 60 cm 모의 목표에 두 번 도착했다. 가상 차체 위치 오차 20.0 / 29.7 mm, RELEASE·정지·제어권 반납, 이후 속도 176건 모두 0이다. [검증 72](../verification/72_DV1_Manual_and_Nav2_2027-01-02_ko.md)에서 STM32 새 Debug ELF의 거리 분기와 설정을 확인했고 사용자가 Run을 완료했다. 17차까지의 실물 주행은 이전 설치판 기록이다. ESP32는 그대로다.
 
-17시 51분 [USB 단독 기동](../../assets/logs/sensor_design/2027-01-02_dv1_ground_usb/README.md)에서 274건 모두 MATCH·ESTOP_ACTIVE·양쪽 저전압·좌우 0이었다. 사용자가 준비 잠금과 정지를 확인했다. [기존 전후진 대조](../../assets/logs/sensor_design/2027-01-02_common_drive/straight_stop/README.md)에서 마지막 1초 평균은 전진 624.8, 후진 633.9 CPS로 두 방향 모두 500 CPS를 넘었다. 출력 종료 요약과 최종 궤도 평균의 차이 1.51 / 1.30 mm는 엔코더 환산치다. [다음 단계](NEXT_SESSION_START_PROMPT.md)는 실제 정지 거리 측정에 쓸 시간 기준과 외부 위치 자료를 맞추는 일이다.
+17시 51분 [USB 단독 기동](../../assets/logs/sensor_design/2027-01-02_dv1_ground_usb/README.md)에서 274건 모두 MATCH·ESTOP_ACTIVE·양쪽 저전압·좌우 0이었다. 사용자가 준비 잠금과 정지를 확인했다. [기존 전후진 대조](../../assets/logs/sensor_design/2027-01-02_common_drive/straight_stop/README.md)에서 마지막 1초 평균은 전진 624.8, 후진 633.9 CPS로 두 방향 모두 500 CPS를 넘었다. 출력 종료 요약과 최종 궤도 평균의 차이 1.51 / 1.30 mm는 엔코더 환산치다. 실제 정지 거리 측정에는 시간 기준과 외부 위치 자료 대조가 남아 있다.
 
 ## 1/2 · [Nav2 목표와 DV1 제어권 연결](../../assets/logs/sensor_design/2027-01-02_nav2_session/README.md)
 
