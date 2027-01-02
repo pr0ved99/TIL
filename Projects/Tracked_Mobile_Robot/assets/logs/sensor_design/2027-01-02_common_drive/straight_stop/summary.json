@@ -1,0 +1,124 @@
+[
+  {
+    "folder": "ros2_forward_14",
+    "direction_sign": 1,
+    "on_ms": 23635,
+    "off_ms": 25635,
+    "late_mean_cps": [
+      629.3,
+      620.3
+    ],
+    "late_excess_pct": [
+      25.86,
+      24.06
+    ],
+    "late_min_cps": [
+      560,
+      570
+    ],
+    "ideal_mm": 86.5128,
+    "ideal_crossing_samples_ms": [
+      -500,
+      -400
+    ],
+    "last_active_enc_ms": -100,
+    "last_active_mm": 102.6907,
+    "final_counts": [
+      1299,
+      1230
+    ],
+    "final_mm": 109.3955,
+    "first_pwm_zero_tel_ms": 1,
+    "paired_enc_ms": -5,
+    "last_monitor_counts": [
+      1283,
+      1211
+    ],
+    "monitor_to_final": [
+      16,
+      19
+    ],
+    "monitor_to_final_mm": 1.514,
+    "first_after_ms": 11,
+    "first_after_source": "USB",
+    "first_after_to_final": [
+      7,
+      9
+    ],
+    "first_after_to_final_mm": 0.6921,
+    "sampled_peak_ms": 96,
+    "sampled_peak_counts": [
+      1299,
+      1231
+    ],
+    "sampled_peak_mm": 109.4387,
+    "final_plateau_sample_ms": 118,
+    "still_tel_ms": [
+      401,
+      501
+    ],
+    "stop_distance_mm": null,
+    "stop_delay_ms": null
+  },
+  {
+    "folder": "ros2_reverse_15",
+    "direction_sign": -1,
+    "on_ms": 23834,
+    "off_ms": 25834,
+    "late_mean_cps": [
+      636.9,
+      630.9
+    ],
+    "late_excess_pct": [
+      27.38,
+      26.18
+    ],
+    "late_min_cps": [
+      610,
+      600
+    ],
+    "ideal_mm": 86.5128,
+    "ideal_crossing_samples_ms": [
+      -369,
+      -296
+    ],
+    "last_active_enc_ms": -101,
+    "last_active_mm": 100.7009,
+    "final_counts": [
+      1264,
+      1222
+    ],
+    "final_mm": 107.5354,
+    "first_pwm_zero_tel_ms": 4,
+    "paired_enc_ms": 4,
+    "last_monitor_counts": [
+      1246,
+      1210
+    ],
+    "monitor_to_final": [
+      18,
+      12
+    ],
+    "monitor_to_final_mm": 1.2977,
+    "first_after_ms": 4,
+    "first_after_source": "TEL",
+    "first_after_to_final": [
+      15,
+      9
+    ],
+    "first_after_to_final_mm": 1.0382,
+    "sampled_peak_ms": 99,
+    "sampled_peak_counts": [
+      1264,
+      1222
+    ],
+    "sampled_peak_mm": 107.5354,
+    "final_plateau_sample_ms": 99,
+    "still_tel_ms": [
+      304,
+      404
+    ],
+    "stop_distance_mm": null,
+    "stop_delay_ms": null
+  }
+]

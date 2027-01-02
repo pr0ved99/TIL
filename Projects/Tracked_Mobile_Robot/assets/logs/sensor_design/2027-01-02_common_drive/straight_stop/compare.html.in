@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DV1 전후진 · 속도와 종료 구간</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.6 system-ui,sans-serif;color:#142e40;background:#f3f6f9;letter-spacing:-.02em;font-variant-numeric:tabular-nums;word-break:keep-all}
+body{max-width:1370px;margin:auto;padding:26px 3%}
+header,.bar,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav{font-size:13px;letter-spacing:.06em;color:#006c63;font-weight:700}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,2.5vw,34px);letter-spacing:-.04em}h2{font-size:19px}
+a{color:#166b83}header{margin:8px 0 14px}
+section,article{background:white;border:1px solid #d5dfe6;border-radius:14px}
+section{display:grid;grid-template-columns:repeat(4,1fr);padding:15px 0;margin:18px 0}
+section div{padding:0 18px;border-left:1px solid #dce4eb}section div:first-child{border:none}
+strong{display:block;font-size:clamp(21px,2vw,29px);letter-spacing:-.035em}
+section span,footer,p,small{color:#455e70}section span,small,footer{font-size:13px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+article{padding:18px;min-width:0}
+button{font:inherit;color:#234253;background:#fff;border:1px solid #bacece;border-radius:8px;padding:7px 15px;cursor:pointer}
+button[aria-pressed=true]{background:#133f53;color:#fff;border-color:#133f53}
+article button{font-size:13px;padding:5px 9px}
+.bar{min-height:34px;margin-bottom:6px}
+.legend{display:flex;gap:16px;font-size:13px;flex-wrap:wrap}
+svg{display:block;width:100%;height:auto;margin:6px 0;touch-action:pan-y}
+svg text{fill:#405a6c;font:13px system-ui,sans-serif}
+input{width:100%;accent-color:#087568;cursor:pointer}
+output{display:block;font-size:14px;font-weight:650;min-height:52px;background:#eef5f7;border-radius:9px;padding:9px 12px}
+article p{font-size:14px;margin-top:9px}
+aside{margin:18px 0;padding:11px 16px;border-left:4px solid #01796e;background:#e2f1f0}
+@media(max-width:990px){main{grid-template-columns:1fr}section{grid-template-columns:1fr 1fr;row-gap:14px}section div:nth-child(3){border:none}article{padding:13px}}
+@media(max-width:550px){section div{padding:0 9px}body{padding:12px 8px}svg text{font-size:16px}section span{font-size:12px}.legend{gap:8px}article p{font-size:13px}}
+</style>
+<nav><span>DV1　/　카펫 직진　·　2027. 01. 02</span><span>ROS 2 수동 조작　·　PI　·　500 CPS　·　2초</span></nav>
+<header>
+<h1>전후진 모두 출력이 꺼지기 전에 86.5&nbsp;mm를 넘었다</h1>
+<div><button id="forward" aria-pressed="true">14차 전진</button> <button id="reverse" aria-pressed="false">15차 후진</button></div>
+</header>
+<p>목표 속도를 2초 동안 유지하면 궤도 이동량은 86.5 mm다. 두 방향 모두 종료 약 0.1초 전 궤도 평균이 100 mm를 넘었다.</p>
+<section id="stats" aria-live="polite"></section>
+<main>
+<article>
+<div class="bar"><h2>출력 시작부터 정지 확인까지</h2><div><button id="distance" aria-pressed="true">이동량</button> <button id="speed" aria-pressed="false">속도</button></div></div>
+<div id="legend" class="legend"></div>
+<svg id="run" viewBox="0 0 560 296" role="img" aria-label="구동 시작 기준 궤도 이동량 또는 보고 속도"></svg>
+<input id="index" type="range" aria-label="주행 표본 선택" min="0">
+<output id="point" for="index"></output>
+<p id="overview"></p>
+</article>
+<article>
+<div class="bar"><h2>출력 종료 전후 확대</h2><small>좌우 평균 · mm</small></div>
+<div class="legend"><span style="color:#007368">● 무선 누계</span><span style="color:#95481f">■ USB 카운터</span><span>┄ 최종값</span></div>
+<svg id="zoom" viewBox="0 0 560 296" role="img" aria-label="출력 종료 기준 엔코더 표본마다 종료 요약과의 이동량 차이"></svg>
+<input id="sample" type="range" aria-label="종료 근처의 엔코더 표본 선택" min="0">
+<output id="read" for="sample"></output>
+<p id="detail"></p>
+</article>
+</main>
+<aside id="conclusion"></aside>
+<footer><span>궤도별 진행 방향을 양수로 표시했다. 각 방향 1회이며 실제 차체의 정지 거리는 미측정이다.</span><span><a href="samples.csv">표본 CSV</a>　<a href="summary.json">요약 JSON</a>　<a href="README.md">계산 근거</a></span></footer>
+<script>
+const runs=@RUNS@;
+const el=id=>document.getElementById(id);
+const green='#00796b',blue='#315fc3',orange='#ae5728',slate='#556b7c';
+let which=0,speed=false;
+const signed=v=>(v>0?'+':'')+v;
+const pair=v=>v.join(' / ');
+const mean=v=>(v[0]+v[1])/2;
+const mm=v=>mean(v)*1687/19500;
+const diff=(a,b)=>a.map((v,i)=>v-b[i]);
+const text=(x,y,v,anchor='middle')=>`<text x="${x}" y="${y}" text-anchor="${anchor}">${v}</text>`;
+const line=(x,y,a,b,col='#dfe7ec',dash='')=>`<path d="M${x} ${y} L${a} ${b}" fill="none" stroke="${col}" stroke-dasharray="${dash}"/>`;
+function chart(id,min,max,lo,hi,xt,yt,tick,unit,zero){
+ const x=t=>52+484*(t-min)/(max-min),y=v=>242-202*(v-lo)/(hi-lo);
+ let html=text(50,21,unit,'start')+text(536,21,'출력 종료 이후','end');
+ html+=`<rect x="${x(zero)}" y="40" width="${536-x(zero)}" height="202" fill="#eff3f6"/>`;
+ for(const v of yt)html+=line(52,y(v),536,y(v))+text(43,y(v)+4,v,'end');
+ for(const t of xt)html+=text(x(t),264,tick(t));
+ html+=line(x(zero),40,x(zero),242,slate,'4 4')+text(294,290,id==='run'?'출력 시작 기준 (초)':'출력 종료 기준 (ms)');
+ return {x,y,html};
+}
+function bind(id,range,plot,points,initial,description,report){
+ const svg=el(id),slider=el(range);
+ svg.innerHTML=plot.html+'<g id="'+id+'cursor"></g>';
+ slider.max=points.length-1;
+ function select(i){
+  slider.value=i;
+  const px=plot.x(points[i].t);
+  el(id+'cursor').innerHTML=line(px,39,px,242,'#22394d','2 3')+points[i].v.map(v=>
+    `<circle cx="${px}" cy="${plot.y(v)}" r="6.5" fill="none" stroke="#203545" stroke-width="1.5"/>`).join('');
+  el(description).textContent=report(i);
+  slider.setAttribute('aria-valuetext',report(i));
+ }
+ slider.oninput=()=>select(+slider.value);
+ svg.onpointermove=svg.onpointerdown=e=>{
+  const px=(e.clientX-svg.getBoundingClientRect().left)*560/svg.getBoundingClientRect().width;
+  select(points.reduce((best,p,i)=>Math.abs(plot.x(p.t)-px)<Math.abs(plot.x(points[best].t)-px)?i:best,0));
+ };
+ select(initial);
+}
+function draw(){
+ const [m,records,usb]=runs[which],rows=records.slice(1);
+ for(const [id,on] of Object.entries({forward:which===0,reverse:which===1,distance:!speed,speed}))el(id).setAttribute('aria-pressed',on);
+ const stats=[['마지막 1초 평균 · 좌 / 우',pair(m.late_mean_cps),'CPS'],['목표 초과율 · 좌 / 우',pair(m.late_excess_pct.map(v=>v.toFixed(1))),'%'],['종료 약 0.1초 전',m.last_active_mm.toFixed(1),'mm'],['정지 확인 때 궤도 평균',m.final_mm.toFixed(1),'mm']];
+ el('stats').innerHTML=stats.map(([title,v,u])=>`<div><span>${title}</span><strong>${v} <small>${u}</small></strong></div>`).join('');
+ const plot=chart('run',-15,2550,speed?-50:0,speed?900:120,[0,500,1000,1500,2000,2500],speed?[0,250,500,750,900]:[0,30,60,90,120],v=>(v/1000).toFixed(1),speed?'CPS':'mm',2000);
+ const {x,y}=plot,colors=speed?[green,blue]:[green];
+ const series=rows.map(p=>({t:2000+(speed?p.tel_ms:p.enc_ms),v:speed?p.cps:[mm(p.pos)]}));
+ el('legend').innerHTML=(speed?'<span style="color:#007368">● 왼쪽</span><span style="color:#315fc3">● 오른쪽</span>':'<span style="color:#007368">● 좌우 평균</span>')+'<span>┄ 목표 500 CPS 기준</span>';
+ plot.html+=line(x(0),y(speed?500:0),x(2000),y(speed?500:m.ideal_mm),slate,'6 4');
+ colors.forEach((color,j)=>{
+  plot.html+=`<polyline points="${series.map(p=>x(p.t)+','+y(p.v[j])).join(' ')}" stroke="${color}" stroke-width="2.4" fill="none"/>`;
+  for(const p of series)plot.html+=`<circle cx="${x(p.t)}" cy="${y(p.v[j])}" r="3" fill="${color}"/>`;
+ });
+ bind('run','index',plot,series,rows.findIndex(p=>p.enc_ms===m.last_active_enc_ms),'point',i=>{
+  const p=rows[i];
+  return speed?`보고 ${2000+p.tel_ms} ms　·　좌 / 우 ${pair(p.cps)} CPS　·　PWM ${pair(p.pwm.map(x=>x/10))}%`:
+   `표본 ${2000+p.enc_ms} ms　·　좌 / 우 ${pair(p.pos)} 카운트　·　평균 ${mm(p.pos).toFixed(2)} mm`;
+ });
+ el('overview').textContent=speed?'CPS는 직전 속도 계산 구간의 값이다. 보고 시각을 기준으로 표시하므로 PWM이 꺼진 직후에도 큰 값이 남을 수 있다.':'점을 이은 선은 엔코더 환산량이다. 점선은 처음부터 500 CPS를 유지한 경우다. 첫 86.5 mm 초과 표본은 종료 '+(-m.ideal_crossing_samples_ms[1])+' ms 전이다.';
+ const z=chart('zoom',-24,530,-.25,1.75,[0,100,200,300,400,500],[0,.5,1,1.5],v=>v,'종료 요약 대비 변화량',0);
+ z.html+=line(52,z.y(m.monitor_to_final_mm),536,z.y(m.monitor_to_final_mm),slate,'6 4');
+ const samples=rows.map(p=>[p.enc_ms,p.pos,'무선']).concat(usb.map(([t,pos])=>[t,pos,'USB'])).filter(([t])=>t>=-10 && t<=m.still_tel_ms[1]).sort((a,b)=>a[0]-b[0]);
+ const offsets=samples.map(([t,pos,src])=>({t,src,d:diff(pos,m.last_monitor_counts),v:[mm(diff(pos,m.last_monitor_counts))]}));
+ for(const p of offsets){
+  const a=z.x(p.t),b=z.y(p.v[0]);
+  z.html+=p.src==='USB'?`<rect x="${a-4}" y="${b-4}" width="8" height="8" fill="${orange}"/>`:`<circle cx="${a}" cy="${b}" r="4.5" fill="${green}"/>`;
+ }
+ bind('zoom','sample',z,offsets,offsets.findIndex(p=>p.t===m.sampled_peak_ms),'read',i=>{
+  const p=offsets[i];
+  return `${p.src} ${signed(p.t)} ms　·　좌 / 우 ${pair(p.d)} 카운트　·　평균 ${p.v[0].toFixed(2)} mm`;
+ });
+ el('detail').textContent=`STM32가 마지막으로 집계한 값이 기준이다. 이 값의 정확한 시각은 없다. 첫 PWM 0 보고는 +${m.first_pwm_zero_tel_ms} ms, 여기에 실린 누계의 표본 시각은 ${signed(m.paired_enc_ms)} ms다.`;
+ el('conclusion').textContent=`종료 요약부터 최종값까지 좌 / 우 ${pair(m.monitor_to_final)}카운트, 평균 ${m.monitor_to_final_mm.toFixed(2)} mm 차이다. 두 궤도 모두 +${m.final_plateau_sample_ms} ms부터 최종값을 유지했고 정지 확인용 두 보고는 +${m.still_tel_ms.join(' / +')} ms에 나왔다.`;
+}
+el('forward').onclick=()=>{which=0;draw()};
+el('reverse').onclick=()=>{which=1;draw()};
+el('distance').onclick=()=>{speed=false;draw()};
+el('speed').onclick=()=>{speed=true;draw()};
+draw();
+</script>
+</html>

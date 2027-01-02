@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DV1 전후진 · 속도와 종료 구간</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.6 system-ui,sans-serif;color:#142e40;background:#f3f6f9;letter-spacing:-.02em;font-variant-numeric:tabular-nums;word-break:keep-all}
+body{max-width:1370px;margin:auto;padding:26px 3%}
+header,.bar,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav{font-size:13px;letter-spacing:.06em;color:#006c63;font-weight:700}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,2.5vw,34px);letter-spacing:-.04em}h2{font-size:19px}
+a{color:#166b83}header{margin:8px 0 14px}
+section,article{background:white;border:1px solid #d5dfe6;border-radius:14px}
+section{display:grid;grid-template-columns:repeat(4,1fr);padding:15px 0;margin:18px 0}
+section div{padding:0 18px;border-left:1px solid #dce4eb}section div:first-child{border:none}
+strong{display:block;font-size:clamp(21px,2vw,29px);letter-spacing:-.035em}
+section span,footer,p,small{color:#455e70}section span,small,footer{font-size:13px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+article{padding:18px;min-width:0}
+button{font:inherit;color:#234253;background:#fff;border:1px solid #bacece;border-radius:8px;padding:7px 15px;cursor:pointer}
+button[aria-pressed=true]{background:#133f53;color:#fff;border-color:#133f53}
+article button{font-size:13px;padding:5px 9px}
+.bar{min-height:34px;margin-bottom:6px}
+.legend{display:flex;gap:16px;font-size:13px;flex-wrap:wrap}
+svg{display:block;width:100%;height:auto;margin:6px 0;touch-action:pan-y}
+svg text{fill:#405a6c;font:13px system-ui,sans-serif}
+input{width:100%;accent-color:#087568;cursor:pointer}
+output{display:block;font-size:14px;font-weight:650;min-height:52px;background:#eef5f7;border-radius:9px;padding:9px 12px}
+article p{font-size:14px;margin-top:9px}
+aside{margin:18px 0;padding:11px 16px;border-left:4px solid #01796e;background:#e2f1f0}
+@media(max-width:990px){main{grid-template-columns:1fr}section{grid-template-columns:1fr 1fr;row-gap:14px}section div:nth-child(3){border:none}article{padding:13px}}
+@media(max-width:550px){section div{padding:0 9px}body{padding:12px 8px}svg text{font-size:16px}section span{font-size:12px}.legend{gap:8px}article p{font-size:13px}}
+</style>
+<nav><span>DV1　/　카펫 직진　·　2027. 01. 02</span><span>ROS 2 수동 조작　·　PI　·　500 CPS　·　2초</span></nav>
+<header>
+<h1>전후진 모두 출력이 꺼지기 전에 86.5&nbsp;mm를 넘었다</h1>
+<div><button id="forward" aria-pressed="true">14차 전진</button> <button id="reverse" aria-pressed="false">15차 후진</button></div>
+</header>
+<p>목표 속도를 2초 동안 유지하면 궤도 이동량은 86.5 mm다. 두 방향 모두 종료 약 0.1초 전 궤도 평균이 100 mm를 넘었다.</p>
+<section id="stats" aria-live="polite"></section>
+<main>
+<article>
+<div class="bar"><h2>출력 시작부터 정지 확인까지</h2><div><button id="distance" aria-pressed="true">이동량</button> <button id="speed" aria-pressed="false">속도</button></div></div>
+<div id="legend" class="legend"></div>
+<svg id="run" viewBox="0 0 560 296" role="img" aria-label="구동 시작 기준 궤도 이동량 또는 보고 속도"></svg>
+<input id="index" type="range" aria-label="주행 표본 선택" min="0">
+<output id="point" for="index"></output>
+<p id="overview"></p>
+</article>
+<article>
+<div class="bar"><h2>출력 종료 전후 확대</h2><small>좌우 평균 · mm</small></div>
+<div class="legend"><span style="color:#007368">● 무선 누계</span><span style="color:#95481f">■ USB 카운터</span><span>┄ 최종값</span></div>
+<svg id="zoom" viewBox="0 0 560 296" role="img" aria-label="출력 종료 기준 엔코더 표본마다 종료 요약과의 이동량 차이"></svg>
+<input id="sample" type="range" aria-label="종료 근처의 엔코더 표본 선택" min="0">
+<output id="read" for="sample"></output>
+<p id="detail"></p>
+</article>
+</main>
+<aside id="conclusion"></aside>
+<footer><span>궤도별 진행 방향을 양수로 표시했다. 각 방향 1회이며 실제 차체의 정지 거리는 미측정이다.</span><span><a href="samples.csv">표본 CSV</a>　<a href="summary.json">요약 JSON</a>　<a href="README.md">계산 근거</a></span></footer>
+<script>
+const runs=[[{"folder":"ros2_forward_14","direction_sign":1,"on_ms":23635,"off_ms":25635,"late_mean_cps":[629.3,620.3],"late_excess_pct":[25.86,24.06],"late_min_cps":[560,570],"ideal_mm":86.5128,"ideal_crossing_samples_ms":[-500,-400],"last_active_enc_ms":-100,"last_active_mm":102.6907,"final_counts":[1299,1230],"final_mm":109.3955,"first_pwm_zero_tel_ms":1,"paired_enc_ms":-5,"last_monitor_counts":[1283,1211],"monitor_to_final":[16,19],"monitor_to_final_mm":1.514,"first_after_ms":11,"first_after_source":"USB","first_after_to_final":[7,9],"first_after_to_final_mm":0.6921,"sampled_peak_ms":96,"sampled_peak_counts":[1299,1231],"sampled_peak_mm":109.4387,"final_plateau_sample_ms":118,"still_tel_ms":[401,501],"stop_distance_mm":null,"stop_delay_ms":null},[{"tel_ms":-2100,"enc_ms":-2100,"pos":[0,0],"cps":[0,0],"pwm":[0,0]},{"tel_ms":-2000,"enc_ms":-2005,"pos":[0,0],"cps":[0,0],"pwm":[150,150]},{"tel_ms":-1900,"enc_ms":-1904,"pos":[50,35],"cps":[0,0],"pwm":[150,150]},{"tel_ms":-1800,"enc_ms":-1803,"pos":[124,87],"cps":[534,386],"pwm":[150,150]},{"tel_ms":-1700,"enc_ms":-1703,"pos":[206,158],"cps":[740,520],"pwm":[150,150]},{"tel_ms":-1600,"enc_ms":-1603,"pos":[277,222],"cps":[830,700],"pwm":[110,126]},{"tel_ms":-1500,"enc_ms":-1503,"pos":[336,278],"cps":[690,640],"pwm":[121,129]},{"tel_ms":-1400,"enc_ms":-1402,"pos":[401,339],"cps":[600,560],"pwm":[130,136]},{"tel_ms":-1300,"enc_ms":-1302,"pos":[470,401],"cps":[633,613],"pwm":[127,129]},{"tel_ms":-1200,"enc_ms":-1201,"pos":[533,468],"cps":[700,610],"pwm":[120,129]},{"tel_ms":-1100,"enc_ms":-1101,"pos":[599,525],"cps":[613,663],"pwm":[129,124]},{"tel_ms":-1000,"enc_ms":-1001,"pos":[657,591],"cps":[660,570],"pwm":[124,133]},{"tel_ms":-900,"enc_ms":-901,"pos":[724,652],"cps":[590,670],"pwm":[131,123]},{"tel_ms":-800,"enc_ms":-805,"pos":[783,711],"cps":[660,600],"pwm":[124,130]},{"tel_ms":-700,"enc_ms":-700,"pos":[849,776],"cps":[623,613],"pwm":[128,129]},{"tel_ms":-600,"enc_ms":-600,"pos":[912,838],"cps":[610,620],"pwm":[129,128]},{"tel_ms":-500,"enc_ms":-505,"pos":[969,899],"cps":[640,620],"pwm":[126,128]},{"tel_ms":-400,"enc_ms":-400,"pos":[1039,963],"cps":[600,650],"pwm":[130,125]},{"tel_ms":-300,"enc_ms":-300,"pos":[1096,1030],"cps":[680,600],"pwm":[122,130]},{"tel_ms":-200,"enc_ms":-205,"pos":[1160,1086],"cps":[560,670],"pwm":[134,123]},{"tel_ms":-100,"enc_ms":-100,"pos":[1220,1154],"cps":[670,590],"pwm":[123,131]},{"tel_ms":1,"enc_ms":-5,"pos":[1283,1211],"cps":[580,650],"pwm":[0,0]},{"tel_ms":101,"enc_ms":96,"pos":[1299,1231],"cps":[643,603],"pwm":[0,0]},{"tel_ms":201,"enc_ms":197,"pos":[1299,1230],"cps":[99,128],"pwm":[0,0]},{"tel_ms":301,"enc_ms":297,"pos":[1299,1230],"cps":[0,-10],"pwm":[0,0]},{"tel_ms":401,"enc_ms":397,"pos":[1299,1230],"cps":[0,0],"pwm":[0,0]},{"tel_ms":501,"enc_ms":497,"pos":[1299,1230],"cps":[0,0],"pwm":[0,0]}],[[-2100,[0,0]],[-2000,[0,0]],[-1900,[53,37]],[-1800,[127,89]],[-1700,[209,160]],[-1600,[279,224]],[-1500,[339,280]],[-1400,[402,341]],[-1300,[472,402]],[-1200,[534,468]],[-1100,[600,526]],[-1000,[658,592]],[-900,[725,653]],[-800,[787,715]],[-700,[849,776]],[-600,[912,838]],[-500,[972,903]],[-400,[1039,963]],[-300,[1096,1030]],[-200,[1163,1089]],[-100,[1220,1154]],[11,[1292,1221]],[118,[1299,1230]],[218,[1299,1230]],[318,[1299,1230]],[418,[1299,1230]],[518,[1299,1230]]]],[{"folder":"ros2_reverse_15","direction_sign":-1,"on_ms":23834,"off_ms":25834,"late_mean_cps":[636.9,630.9],"late_excess_pct":[27.38,26.18],"late_min_cps":[610,600],"ideal_mm":86.5128,"ideal_crossing_samples_ms":[-369,-296],"last_active_enc_ms":-101,"last_active_mm":100.7009,"final_counts":[1264,1222],"final_mm":107.5354,"first_pwm_zero_tel_ms":4,"paired_enc_ms":4,"last_monitor_counts":[1246,1210],"monitor_to_final":[18,12],"monitor_to_final_mm":1.2977,"first_after_ms":4,"first_after_source":"TEL","first_after_to_final":[15,9],"first_after_to_final_mm":1.0382,"sampled_peak_ms":99,"sampled_peak_counts":[1264,1222],"sampled_peak_mm":107.5354,"final_plateau_sample_ms":99,"still_tel_ms":[304,404],"stop_distance_mm":null,"stop_delay_ms":null},[{"tel_ms":-2096,"enc_ms":-2100,"pos":[0,0],"cps":[0,0],"pwm":[0,0]},{"tel_ms":-1996,"enc_ms":-2000,"pos":[0,0],"cps":[0,0],"pwm":[150,150]},{"tel_ms":-1896,"enc_ms":-1900,"pos":[45,36],"cps":[450,360],"pwm":[150,150]},{"tel_ms":-1796,"enc_ms":-1800,"pos":[107,98],"cps":[620,620],"pwm":[150,150]},{"tel_ms":-1696,"enc_ms":-1700,"pos":[177,163],"cps":[700,650],"pwm":[126,132]},{"tel_ms":-1596,"enc_ms":-1600,"pos":[241,227],"cps":[640,640],"pwm":[129,130]},{"tel_ms":-1496,"enc_ms":-1498,"pos":[300,281],"cps":[578,529],"pwm":[134,141]},{"tel_ms":-1396,"enc_ms":-1398,"pos":[363,346],"cps":[630,650],"pwm":[127,126]},{"tel_ms":-1296,"enc_ms":-1298,"pos":[424,402],"cps":[610,560],"pwm":[129,134]},{"tel_ms":-1196,"enc_ms":-1198,"pos":[486,466],"cps":[620,640],"pwm":[128,126]},{"tel_ms":-1096,"enc_ms":-1098,"pos":[548,524],"cps":[620,580],"pwm":[128,132]},{"tel_ms":-996,"enc_ms":-998,"pos":[609,587],"cps":[610,630],"pwm":[129,127]},{"tel_ms":-896,"enc_ms":-898,"pos":[672,647],"cps":[630,600],"pwm":[127,130]},{"tel_ms":-796,"enc_ms":-798,"pos":[734,708],"cps":[620,610],"pwm":[128,129]},{"tel_ms":-696,"enc_ms":-698,"pos":[800,771],"cps":[660,630],"pwm":[124,127]},{"tel_ms":-596,"enc_ms":-597,"pos":[864,833],"cps":[633,613],"pwm":[127,129]},{"tel_ms":-496,"enc_ms":-496,"pos":[930,900],"cps":[653,663],"pwm":[125,124]},{"tel_ms":-396,"enc_ms":-401,"pos":[991,956],"cps":[653,663],"pwm":[125,124]},{"tel_ms":-296,"enc_ms":-296,"pos":[1058,1025],"cps":[630,660],"pwm":[127,124]},{"tel_ms":-196,"enc_ms":-196,"pos":[1122,1087],"cps":[640,620],"pwm":[126,128]},{"tel_ms":-96,"enc_ms":-101,"pos":[1181,1147],"cps":[640,620],"pwm":[126,128]},{"tel_ms":4,"enc_ms":4,"pos":[1249,1213],"cps":[650,630],"pwm":[0,0]},{"tel_ms":104,"enc_ms":99,"pos":[1264,1222],"cps":[650,630],"pwm":[0,0]},{"tel_ms":204,"enc_ms":199,"pos":[1264,1222],"cps":[150,90],"pwm":[0,0]},{"tel_ms":304,"enc_ms":299,"pos":[1264,1222],"cps":[0,0],"pwm":[0,0]},{"tel_ms":404,"enc_ms":399,"pos":[1264,1222],"cps":[0,0],"pwm":[0,0]}],[[-2071,[0,0]],[-1971,[8,6]],[-1871,[62,51]],[-1771,[127,118]],[-1671,[196,181]],[-1571,[259,243]],[-1471,[317,297]],[-1371,[380,362]],[-1271,[441,419]],[-1171,[502,482]],[-1071,[565,542]],[-971,[625,603]],[-871,[690,665]],[-771,[752,723]],[-671,[818,789]],[-569,[882,850]],[-469,[948,915]],[-369,[1012,977]],[-269,[1075,1041]],[-169,[1140,1106]],[-69,[1201,1166]],[32,[1260,1223]],[132,[1264,1222]],[232,[1264,1222]],[332,[1264,1222]],[432,[1264,1222]]]]];
+const el=id=>document.getElementById(id);
+const green='#00796b',blue='#315fc3',orange='#ae5728',slate='#556b7c';
+let which=0,speed=false;
+const signed=v=>(v>0?'+':'')+v;
+const pair=v=>v.join(' / ');
+const mean=v=>(v[0]+v[1])/2;
+const mm=v=>mean(v)*1687/19500;
+const diff=(a,b)=>a.map((v,i)=>v-b[i]);
+const text=(x,y,v,anchor='middle')=>`<text x="${x}" y="${y}" text-anchor="${anchor}">${v}</text>`;
+const line=(x,y,a,b,col='#dfe7ec',dash='')=>`<path d="M${x} ${y} L${a} ${b}" fill="none" stroke="${col}" stroke-dasharray="${dash}"/>`;
+function chart(id,min,max,lo,hi,xt,yt,tick,unit,zero){
+ const x=t=>52+484*(t-min)/(max-min),y=v=>242-202*(v-lo)/(hi-lo);
+ let html=text(50,21,unit,'start')+text(536,21,'출력 종료 이후','end');
+ html+=`<rect x="${x(zero)}" y="40" width="${536-x(zero)}" height="202" fill="#eff3f6"/>`;
+ for(const v of yt)html+=line(52,y(v),536,y(v))+text(43,y(v)+4,v,'end');
+ for(const t of xt)html+=text(x(t),264,tick(t));
+ html+=line(x(zero),40,x(zero),242,slate,'4 4')+text(294,290,id==='run'?'출력 시작 기준 (초)':'출력 종료 기준 (ms)');
+ return {x,y,html};
+}
+function bind(id,range,plot,points,initial,description,report){
+ const svg=el(id),slider=el(range);
+ svg.innerHTML=plot.html+'<g id="'+id+'cursor"></g>';
+ slider.max=points.length-1;
+ function select(i){
+  slider.value=i;
+  const px=plot.x(points[i].t);
+  el(id+'cursor').innerHTML=line(px,39,px,242,'#22394d','2 3')+points[i].v.map(v=>
+    `<circle cx="${px}" cy="${plot.y(v)}" r="6.5" fill="none" stroke="#203545" stroke-width="1.5"/>`).join('');
+  el(description).textContent=report(i);
+  slider.setAttribute('aria-valuetext',report(i));
+ }
+ slider.oninput=()=>select(+slider.value);
+ svg.onpointermove=svg.onpointerdown=e=>{
+  const px=(e.clientX-svg.getBoundingClientRect().left)*560/svg.getBoundingClientRect().width;
+  select(points.reduce((best,p,i)=>Math.abs(plot.x(p.t)-px)<Math.abs(plot.x(points[best].t)-px)?i:best,0));
+ };
+ select(initial);
+}
+function draw(){
+ const [m,records,usb]=runs[which],rows=records.slice(1);
+ for(const [id,on] of Object.entries({forward:which===0,reverse:which===1,distance:!speed,speed}))el(id).setAttribute('aria-pressed',on);
+ const stats=[['마지막 1초 평균 · 좌 / 우',pair(m.late_mean_cps),'CPS'],['목표 초과율 · 좌 / 우',pair(m.late_excess_pct.map(v=>v.toFixed(1))),'%'],['종료 약 0.1초 전',m.last_active_mm.toFixed(1),'mm'],['정지 확인 때 궤도 평균',m.final_mm.toFixed(1),'mm']];
+ el('stats').innerHTML=stats.map(([title,v,u])=>`<div><span>${title}</span><strong>${v} <small>${u}</small></strong></div>`).join('');
+ const plot=chart('run',-15,2550,speed?-50:0,speed?900:120,[0,500,1000,1500,2000,2500],speed?[0,250,500,750,900]:[0,30,60,90,120],v=>(v/1000).toFixed(1),speed?'CPS':'mm',2000);
+ const {x,y}=plot,colors=speed?[green,blue]:[green];
+ const series=rows.map(p=>({t:2000+(speed?p.tel_ms:p.enc_ms),v:speed?p.cps:[mm(p.pos)]}));
+ el('legend').innerHTML=(speed?'<span style="color:#007368">● 왼쪽</span><span style="color:#315fc3">● 오른쪽</span>':'<span style="color:#007368">● 좌우 평균</span>')+'<span>┄ 목표 500 CPS 기준</span>';
+ plot.html+=line(x(0),y(speed?500:0),x(2000),y(speed?500:m.ideal_mm),slate,'6 4');
+ colors.forEach((color,j)=>{
+  plot.html+=`<polyline points="${series.map(p=>x(p.t)+','+y(p.v[j])).join(' ')}" stroke="${color}" stroke-width="2.4" fill="none"/>`;
+  for(const p of series)plot.html+=`<circle cx="${x(p.t)}" cy="${y(p.v[j])}" r="3" fill="${color}"/>`;
+ });
+ bind('run','index',plot,series,rows.findIndex(p=>p.enc_ms===m.last_active_enc_ms),'point',i=>{
+  const p=rows[i];
+  return speed?`보고 ${2000+p.tel_ms} ms　·　좌 / 우 ${pair(p.cps)} CPS　·　PWM ${pair(p.pwm.map(x=>x/10))}%`:
+   `표본 ${2000+p.enc_ms} ms　·　좌 / 우 ${pair(p.pos)} 카운트　·　평균 ${mm(p.pos).toFixed(2)} mm`;
+ });
+ el('overview').textContent=speed?'CPS는 직전 속도 계산 구간의 값이다. 보고 시각을 기준으로 표시하므로 PWM이 꺼진 직후에도 큰 값이 남을 수 있다.':'점을 이은 선은 엔코더 환산량이다. 점선은 처음부터 500 CPS를 유지한 경우다. 첫 86.5 mm 초과 표본은 종료 '+(-m.ideal_crossing_samples_ms[1])+' ms 전이다.';
+ const z=chart('zoom',-24,530,-.25,1.75,[0,100,200,300,400,500],[0,.5,1,1.5],v=>v,'종료 요약 대비 변화량',0);
+ z.html+=line(52,z.y(m.monitor_to_final_mm),536,z.y(m.monitor_to_final_mm),slate,'6 4');
+ const samples=rows.map(p=>[p.enc_ms,p.pos,'무선']).concat(usb.map(([t,pos])=>[t,pos,'USB'])).filter(([t])=>t>=-10 && t<=m.still_tel_ms[1]).sort((a,b)=>a[0]-b[0]);
+ const offsets=samples.map(([t,pos,src])=>({t,src,d:diff(pos,m.last_monitor_counts),v:[mm(diff(pos,m.last_monitor_counts))]}));
+ for(const p of offsets){
+  const a=z.x(p.t),b=z.y(p.v[0]);
+  z.html+=p.src==='USB'?`<rect x="${a-4}" y="${b-4}" width="8" height="8" fill="${orange}"/>`:`<circle cx="${a}" cy="${b}" r="4.5" fill="${green}"/>`;
+ }
+ bind('zoom','sample',z,offsets,offsets.findIndex(p=>p.t===m.sampled_peak_ms),'read',i=>{
+  const p=offsets[i];
+  return `${p.src} ${signed(p.t)} ms　·　좌 / 우 ${pair(p.d)} 카운트　·　평균 ${p.v[0].toFixed(2)} mm`;
+ });
+ el('detail').textContent=`STM32가 마지막으로 집계한 값이 기준이다. 이 값의 정확한 시각은 없다. 첫 PWM 0 보고는 +${m.first_pwm_zero_tel_ms} ms, 여기에 실린 누계의 표본 시각은 ${signed(m.paired_enc_ms)} ms다.`;
+ el('conclusion').textContent=`종료 요약부터 최종값까지 좌 / 우 ${pair(m.monitor_to_final)}카운트, 평균 ${m.monitor_to_final_mm.toFixed(2)} mm 차이다. 두 궤도 모두 +${m.final_plateau_sample_ms} ms부터 최종값을 유지했고 정지 확인용 두 보고는 +${m.still_tel_ms.join(' / +')} ms에 나왔다.`;
+}
+el('forward').onclick=()=>{which=0;draw()};
+el('reverse').onclick=()=>{which=1;draw()};
+el('distance').onclick=()=>{speed=false;draw()};
+el('speed').onclick=()=>{speed=true;draw()};
+draw();
+</script>
+</html>

@@ -6,7 +6,9 @@
 
 17시 51분에 두 보드의 새 기동 번호와 `TRK183 · MATCH · ESTOP_ACTIVE`, 양쪽 저전압, 준비 잠금과 좌우 출력·속도 0을 확인했다. 변경 후 구동과 실물 Nav2 송신은 아직 진행하지 않았다.
 
-다음은 [14차 전진](../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_forward_14/README.md)과 [15차 후진](../../assets/logs/sensor_design/2027-01-02_common_drive/ros2_reverse_15/README.md)에서 목표 대비 실제 속도와 PWM 종료 뒤 추가 카운트를 대조하는 작업이다. 엔코더 추정치와 차체의 실제 이동 거리를 구분하고 [검증 72](../verification/72_DV1_Manual_and_Nav2_2027-01-02_ko.md)의 모의 목표 허용 반경을 실물에 그대로 적용하지 않는다.
+[14·15차 카펫 전후진 대조](../../assets/logs/sensor_design/2027-01-02_common_drive/straight_stop/README.md)까지 완료했다. 출력 종료 약 0.1초 전에 이미 궤도 평균 102.7 / 100.7 mm로 500 CPS × 2초 기준 86.5 mm를 넘었다. [표본 비교](../../assets/logs/sensor_design/2027-01-02_common_drive/straight_stop/compare.html)에서 첫 PWM 0 보고 시각과 엔코더 시각을 구분했다.
+
+다음은 [기존 영상의 시간 오차](../../assets/logs/sensor_design/2026-12-29_straight_stop/README.md)를 참고해 STM32 출력 종료와 외부 위치 측정의 시각을 맞추는 방법을 정하는 일이다. 실제 정지 거리는 미측정이다. [검증 72](../verification/72_DV1_Manual_and_Nav2_2027-01-02_ko.md)의 모의 목표 허용 반경을 실물에 그대로 적용하지 않는다.
 
 [60 cm 모의 목표](../../assets/logs/sensor_design/2027-01-02_nav2_travel/README.md) 두 건은 30 mm 허용 반경 안에 도착했다. 실제 전후진 속도 초과, 실제 위치 추정과 제동 여유는 남은 항목이다.
 

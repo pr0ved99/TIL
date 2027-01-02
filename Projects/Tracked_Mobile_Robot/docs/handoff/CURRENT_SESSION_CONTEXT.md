@@ -6,7 +6,7 @@
 
 `214563dd`의 [수정 전후 비교](../../assets/logs/sensor_design/2027-01-02_nav2_travel/compare.html)에서 60 cm 모의 목표에 두 번 도착했다. 가상 차체 위치 오차 20.0 / 29.7 mm, RELEASE·정지·제어권 반납, 이후 속도 176건 모두 0이다. [검증 72](../verification/72_DV1_Manual_and_Nav2_2027-01-02_ko.md)에서 STM32 새 Debug ELF의 거리 분기와 설정을 확인했고 사용자가 Run을 완료했다. 17차까지의 실물 주행은 이전 설치판 기록이다. ESP32는 그대로다.
 
-17시 51분 [USB 단독 기동](../../assets/logs/sensor_design/2027-01-02_dv1_ground_usb/README.md)에서 274건 모두 MATCH·ESTOP_ACTIVE·양쪽 저전압·좌우 0이었다. 사용자가 준비 잠금과 정지를 확인했다. [다음 단계](NEXT_SESSION_START_PROMPT.md)는 기존 전후진 기록으로 속도와 정지 여유를 검토하는 일이다.
+17시 51분 [USB 단독 기동](../../assets/logs/sensor_design/2027-01-02_dv1_ground_usb/README.md)에서 274건 모두 MATCH·ESTOP_ACTIVE·양쪽 저전압·좌우 0이었다. 사용자가 준비 잠금과 정지를 확인했다. [기존 전후진 대조](../../assets/logs/sensor_design/2027-01-02_common_drive/straight_stop/README.md)에서 마지막 1초 평균은 전진 624.8, 후진 633.9 CPS로 두 방향 모두 500 CPS를 넘었다. 출력 종료 요약과 최종 궤도 평균의 차이 1.51 / 1.30 mm는 엔코더 환산치다. [다음 단계](NEXT_SESSION_START_PROMPT.md)는 실제 정지 거리 측정에 쓸 시간 기준과 외부 위치 자료를 맞추는 일이다.
 
 ## 1/2 · [Nav2 목표와 DV1 제어권 연결](../../assets/logs/sensor_design/2027-01-02_nav2_session/README.md)
 
