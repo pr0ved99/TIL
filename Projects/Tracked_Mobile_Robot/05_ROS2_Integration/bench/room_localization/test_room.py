@@ -42,7 +42,7 @@ class RoomTests(unittest.TestCase):
             reader.open(data.rosbag2_py.StorageOptions(uri=str(dest), storage_id="mcap"),
                         data.rosbag2_py.ConverterOptions("", ""))
             self.assertEqual({i.name for i in reader.get_all_topics_and_types()},
-                             {"/tf", "/tf_static", "/odom", "/c1_map/scan"})
+                             {"/tf", "/tf_static", "/odom", "/wheel/odom", "/imu/data", "/c1_map/scan"})
             scans = []
             while reader.has_next():
                 topic, raw, _ = reader.read_next()

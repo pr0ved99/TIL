@@ -19,10 +19,11 @@ import rclpy
 from rclpy.action import ActionClient
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from rosgraph_msgs.msg import Clock
-from sensor_msgs.msg import LaserScan
+from sensor_msgs.msg import Imu, LaserScan
 
 from goal60 import goal
 from nav2_input import CANCELED, Nav2Input
+from nav2_sensors import LIMIT_NS, Nav2Sensors
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"room_localization"))
 from room_data import LOG, SEED, Room, require, sensor_bag, stamp, transform, yaw
@@ -84,35 +85,55 @@ def collect(node, adapter, handle, fixture, output, observed):
     link = fixture["views"][0][1]
 
     def ack():
-        require(adapter.poll(dict(kind="pv_ack", boot=idle["boot"], session=idle["session"],
-                                  q=adapter.pc.drive.q, accepted=True)) is None,
-                "unexpected frame while acknowledging")
+        return adapter.poll(dict(kind="pv_ack", boot=idle["boot"], session=idle["session"],
+                                 q=adapter.pc.drive.q, accepted=True))
 
     output["run"] = adapter.accepted(handle, idle)
     output["accepted_at"] = observed()
-    ack()
+    release = ack()
     sets = output["sets"] = []
     end = time.monotonic()+2
-    while len(sets) < 10 and time.monotonic() < end:
+    while not release and len(sets) < 10 and time.monotonic() < end:
         rclpy.spin_once(node, timeout_sec=.005)
         sample = adapter.pc.pending
         wire = adapter.poll(dict(link, k44=link["k44"]+len(sets)))
         if not wire:
             continue
-        require(wire.startswith("BV,DV1_SET,") and sample, f"preview closed: {adapter.pc.cause}")
+        if wire.startswith("BV,RELEASE,"):
+            release = wire
+            break
+        require(wire.startswith("BV,DV1_SET,") and sample, f"unexpected frame: {wire}")
         ns, velocity = sample
         sets.append(dict(offset_ns=ns-adapter.started, v=velocity[0], w=velocity[5],
                          frame=wire, observed_at=observed()))
-        ack()
-    output["release"] = adapter.cancel()
+        release = ack()
+    output["release"] = release or adapter.cancel()
     output["released_at"] = observed()
+    output["cause"] = adapter.pc.cause
+    output["last_velocity_age_ns"] = adapter.now - adapter.latest
     require(output["release"] and output["release"].startswith("BV,RELEASE,"), "no cancel frame")
-    require(len(sets) == 10 and any(s["v"] or s["w"] for s in sets), "no usable velocity series")
 
 
-def preview(node, room, config, filtered, out, summary):
+def preview(node, room, config, filtered, out, summary, drop):
     maps, poses, scans, odom, plans = [], [], [], [], []
     playback_ns = 0
+    # Playback clock messages arrive at 100 Hz and can trail a sensor by one tick.
+    sensors = Nav2Sensors(lambda: playback_ns, replay_tick_ns=10_000_000)
+    summary["drop_after_start"] = drop
+    summary["ignored_updates"] = 0
+
+    def observe(key, msg):
+        value = stamp(msg)
+        if key == "scan":
+            scans.append(value)
+        elif key == "odom":
+            odom.append(value)
+        # Fault injection is local to this PC consumer. Nav2 and EKF playback
+        # still receive data so a fresh velocity alone cannot pass the test.
+        if sensors.active and key == drop:
+            summary["ignored_updates"] += 1
+        else:
+            sensors.observe(key, value)
 
     def clock(msg):
         nonlocal playback_ns
@@ -121,19 +142,21 @@ def preview(node, room, config, filtered, out, summary):
     def observed():
         # Latest callbacks at frame creation, not source stamps for the Twist.
         # The original DDS writer time remains the only velocity age input.
-        return dict(playback_ns=playback_ns, scan_ns=scans[-1], odom_ns=odom[-1])
+        return dict(playback_ns=playback_ns, **{k+"_ns": v for k, v in sensors.stamps.items()})
 
     node.create_subscription(Clock, "/clock", clock,
                              QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT))
     node.create_subscription(OccupancyGrid, "/map", maps.append,
                              QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
     node.create_subscription(PoseWithCovarianceStamped, "/amcl_pose", poses.append, 10)
-    node.create_subscription(LaserScan, "/c1_map/scan", lambda m: scans.append(stamp(m)), 32)
-    node.create_subscription(Odometry, "/odom", lambda m: odom.append(stamp(m)), 64)
+    node.create_subscription(LaserScan, "/c1_map/scan", lambda m: observe("scan", m), 32)
+    node.create_subscription(Odometry, "/odom", lambda m: observe("odom", m), 64)
+    node.create_subscription(Odometry, "/wheel/odom", lambda m: observe("wheel", m), 64)
+    node.create_subscription(Imu, "/imu/data", lambda m: observe("imu", m), 64)
     node.create_subscription(Route, "/plan", plans.append, 10)
     action = ActionClient(node, NavigateToPose, "/navigate_to_pose")
     fixture = json.loads((TRAVEL/"session.json").read_text())
-    adapter = Nav2Input(fixture["ws"][0][1].split(",v=")[1])
+    adapter = Nav2Input(fixture["ws"][0][1].split(",v=")[1], sensors=sensors)
     adapter.subscribe(node, SMOOTH, use_header=False)
     with ExitStack() as stack:
         local = ["ros2", "launch", "nav2_bringup", "localization_launch.py",
@@ -206,6 +229,8 @@ def preview(node, room, config, filtered, out, summary):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--drop-after-start", choices=tuple(LIMIT_NS),
+                        help="ignore one input at the PC adapter only, after DV1 start")
     parser.add_argument("--bag", type=Path, default=ARCHIVE)
     args = parser.parse_args()
     check_local(os.environ)
@@ -228,7 +253,7 @@ def main():
         rclpy.init(args=[])
         node = rclpy.create_node("tmr_room_preview")
         try:
-            preview(node, room, config, filtered, args.out, summary)
+            preview(node, room, config, filtered, args.out, summary, args.drop_after_start)
         finally:
             node.destroy_node()
             rclpy.shutdown()
@@ -237,7 +262,16 @@ def main():
     x, y, angle = summary["pose_xy_yaw_deg"]
     summary["scan_xy"] = transform(clouds[index], [x, y, math.radians(angle)]).round(4).tolist()
     (args.out/"preview.json").write_text(json.dumps(summary, allow_nan=False, indent=2)+"\n")
-    print(summary["pose_xy_yaw_deg"], len(summary["path_xy"]), summary["sets"][0], summary["status"])
+    sets, cause = summary["sets"], summary["cause"]
+    print(summary["pose_xy_yaw_deg"], len(summary["path_xy"]), len(sets), cause, summary["status"])
+    require(any(s["v"] or s["w"] for s in sets), "no usable velocity series")
+    if args.drop_after_start:
+        key = args.drop_after_start
+        require(cause == key + "_stale" and summary["ignored_updates"] > 0 and
+                summary["accepted_at"][key+"_ns"] == summary["released_at"][key+"_ns"],
+                "expected the selected input to expire")
+    else:
+        require(len(sets) == 10 and cause == "cancel", "preview ended early")
 
 
 if __name__ == "__main__":

@@ -15,6 +15,11 @@ PLAN = "WGIFF9Oj2MCZ89Oj2MCZ8F_F_3wK0500508D55"
 LOG = Path(__file__).resolve().parents[3] / "assets/logs/sensor_design"
 
 
+def healthy_sensors():
+    """Isolate action, writer and command timing tests from sensor timing."""
+    return Obj(start=lambda: None, check=lambda: None)
+
+
 def handle(goal="12345678123456781234567812345678"):
     future = Future()
     return Obj(accepted=True, status=2, goal_id=Obj(uuid=UUID(goal).bytes), get_result_async=lambda: future)
@@ -27,7 +32,7 @@ def twist(values=(.04, 0., 0., 0., 0., 0.)):
 
 def active():
     clock = [START]
-    x = Nav2Input(PLAN, clock=lambda: clock[0])
+    x = Nav2Input(PLAN, sensors=healthy_sensors(), clock=lambda: clock[0])
     x.velocity(twist(), {"source_timestamp": START-1})
     assert x.accepted(handle(), READY).startswith("BV,DV1_RUN,")
     assert x.poll(ACK) is None and x.poll(LIVE) is None
@@ -36,7 +41,7 @@ def active():
 
 
 def test_rejected_completed_and_repeat():
-    x = Nav2Input(PLAN)
+    x = Nav2Input(PLAN, sensors=healthy_sensors())
     h = handle()
     h.accepted = False
     with pytest.raises(ValueError):
@@ -135,7 +140,7 @@ def test_recorded_dv1(case, repeat):
     now = start = data["accepted_ns"]
     source = iter(e for e in timeline if e["kind"] == "smooth")
     sample = next(source)
-    x = Nav2Input(data["ws"][0][1].split(",v=")[1], clock=lambda: now)
+    x = Nav2Input(data["ws"][0][1].split(",v=")[1], sensors=healthy_sensors(), clock=lambda: now)
     wire = x.accepted(handle(data["goal"]), data["idle"])
     link = data["views"][0][1]
     for elapsed, expected, q, accepted, _ in data["ws"]:

@@ -23,6 +23,7 @@ def test_local_goal(header):
     from rclpy.action import ActionClient, ActionServer
     from rclpy.executors import SingleThreadedExecutor
     from nav2_input import Nav2Input
+    from nav2_sensors import LIMIT_NS, Nav2Sensors
     from test_nav2_input import PLAN
     from test_ros2_drive import ACK, LIVE, READY
 
@@ -49,7 +50,8 @@ def test_local_goal(header):
                           handle_accepted_callback=goals.append)
     client = ActionClient(node, NavigateToPose, "navigate_to_pose")
     try:
-        x = Nav2Input(PLAN)
+        sensors = Nav2Sensors()
+        x = Nav2Input(PLAN, sensors=sensors)
         x.subscribe(node, "smoothed", use_header=header)
         msg_type = TwistStamped if header else Twist
         pub = peer.create_publisher(msg_type, "smoothed", 1)
@@ -57,6 +59,8 @@ def test_local_goal(header):
               and x._single_writer() is not None)
         sent = client.send_goal_async(NavigateToPose.Goal())
         until(lambda: sent.done() and goals)
+        for key in LIMIT_NS:
+            sensors.observe(key, time.time_ns())
         assert x.accepted(sent.result(), READY).startswith("BV,DV1_RUN,")
         assert x.pc.goal == bytes(goals[0].goal_id.uuid).hex()
         assert x.poll(ACK) is None

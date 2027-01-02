@@ -4,6 +4,22 @@
 
 **PC에서 목표 승인부터 속도 변환과 종료 처리까지 연결했다.** 기존 [ROOM-02 모의 시험](../../../assets/logs/sensor_design/2026-12-14_sensor_link_30/run.py)은 평활화된 `Twist`를 사용한다. 기존 송신기의 입력은 `TwistStamped`다. 수신 시각을 그대로 넣으면 늦게 전달된 명령도 새 명령으로 보인다. 두 형식 모두 원래 시각을 보존해 [기존 200 ms 유효시간](drive_wire.md)에 반영한다.
 
+## 센서가 끊긴 경우
+
+목표마다 [Nav2Sensors](nav2_sensors.py)를 새로 만들고 `Nav2Input(plan, sensors=sensors)`에 전달한다. 같은 실행기에서 센서마다 `sensors.observe(이름, 헤더_나노초)`를 호출한다. 목표 승인 시 네 입력 중 하나라도 없거나 기한을 넘겼으면 DV1을 시작하지 않는다.
+
+| 이름 | ROS 2 입력 | 허용 간격 | 기존 기준 |
+|---|---|---:|---|
+| scan | `/c1_map/scan` | 300 ms | [C1 수집기](../rplidar_c1/room_mapper.py) |
+| odom | `/odom` | 250 ms | 같은 수집기의 EKF 검사 |
+| wheel | `/wheel/odom` | 250 ms | [엔코더·자이로 판독기](../encoder_odom/wifi_samples.py)의 HOLD_MS |
+| imu | `/imu/data` | 250 ms | 같은 판독기의 HOLD_MS |
+
+- 헤더 시각의 나이, 서로 다른 표본을 받은 뒤 흐른 단조 시계 시간, 연속으로 증가한 헤더 사이의 간격을 각각 확인한다. 중복·역순 표본은 유효시간을 늘리지 않는다. 기한과 같은 값은 허용하고 초과하면 해당 목표의 입력을 닫는다.
+- 실시간 입력은 시스템 시계를 쓴다. 녹화 재생에서만 센서 헤더를 `/clock`과 비교하고 100 Hz 시계가 한 주기 늦게 도착하는 경우에 한해 최대 10 ms 앞선 헤더를 허용한다. 단조 시계는 재생이 멈춰도 흐른다.
+- `velocity`와 `poll`이 센서 상태를 확인한다. 유실을 감지하면 다음 `poll`에서 대기 중인 속도를 버리고 RELEASE를 한 번 만든다. 호출자가 이를 소비하고 목표 취소를 요청한다. 센서가 돌아와도 이 목표에서 SET을 다시 만들지 않는다. 호출 주기와 전송 지연은 별도다.
+- 이번 검사는 표본의 시간과 도착 여부를 다룬다. 신선한 시각을 가진 잘못된 측정값, 위치 추정의 정확도, 모터의 실제 정지는 따로 확인해야 한다.
+
 ## 호출 순서
 
 | 단계 | PC에서 하는 일 |
@@ -28,7 +44,7 @@
 ROS 2 Jazzy 환경에서 이 문서가 있는 폴더를 사용한다. 로컬 검사는 사용 중이지 않은 전용 도메인에서 실행한다.
 
 ```bash
-python3 -B -m pytest -q test_nav2_input.py
+python3 -B -m pytest -q test_nav2_input.py test_nav2_sensors.py
 ROS_DOMAIN_ID=187 TMR_LOCAL_NAV2_TEST=1 python3 -B ../encoder_odom/local_dds.py python3 -B -m pytest -q test_nav2_input_ros.py
 (cd ../encoder_odom && python3 -B -m pytest -q test_dv1_reuse.py)
 ```
@@ -37,11 +53,11 @@ ROS_DOMAIN_ID=187 TMR_LOCAL_NAV2_TEST=1 python3 -B ../encoder_odom/local_dds.py 
 
 [정지 기록 실행기](room_preview.py)는 [보정 지도](../../../assets/logs/sensor_design/2026-12-14_room_02/review/room.yaml)와 [12월 14일 정지 기록](../../../assets/logs/sensor_design/2026-12-14_sensor_link_24/README.md)을 기본 입력으로 쓴다. 아래 절차는 새 지도를 만들지 않는다. PC 전용 도메인에서 실제 Nav2 노드의 경로와 속도 출력을 확인한다.
 
-1. [센서 기록 필터](../room_localization/room_data.py)가 C1 스캔, 장착 좌표, EKF의 `odom → base_footprint` 변환과 `/odom`만 임시 MCAP에 쓴다. 저장된 명령과 기존 `map → odom`은 제외한다. 첫 스캔 12개는 시작 위치 추정에만 쓴다. 오도메트리상 변위 4 cm 이상 또는 방위 범위 0.05 rad 이상인 기록은 이 정지 전용 실행기에서 거부한다.
+1. [센서 기록 필터](../room_localization/room_data.py)가 C1 스캔, 장착 좌표, EKF의 `odom → base_footprint` 변환, `/odom`, `/wheel/odom`, `/imu/data`를 임시 MCAP에 쓴다. 저장된 명령과 기존 `map → odom`은 제외한다. 첫 스캔 12개는 시작 위치 추정에만 쓴다. 오도메트리상 변위 4 cm 이상 또는 방위 범위 0.05 rad 이상인 기록은 이 정지 전용 실행기에서 거부한다.
 2. 지도 서버의 격자 해시와 크기·원점·해상도를 확인한다. Nav2 노드가 기록 시계를 구독한 뒤 AMCL의 첫 위치와 0.5초 분량의 추가 스캔을 받아 계획과 제어를 활성화한다. 첫 스캔 전에는 지도 좌표를 사용할 수 없어 계획기가 시작하지 못할 수 있다.
 3. [과거 모의 경로의 60 cm 지점](goal60.py)을 고정된 지도 좌표로 요청한다. 현재 기록의 출발점과 이 좌표 사이의 거리는 별도로 계산한다. 비용 지도는 정적 지도와 장애물 팽창을 쓴다. 새 장애물 감지와 낙차 회피는 검증 범위 밖이다.
 4. 제어기는 `/tmr_preview/controller`, 속도 평활기는 `/tmr_preview/smoothed`로 발행한다. 기록 시각은 위치 추정에, PC의 DDS 발행 시각은 새 명령의 나이에 사용한다. 대기 상태·권한·ACK는 [기존 PC 모형](../../../assets/logs/sensor_design/2027-01-02_nav2_travel/travel/session.json)에서 가져오거나 메모리에서 생성한다. 구동 소켓을 열지 않는다.
-5. 0으로 시작해 SET 10건을 생성하고 RELEASE를 만든 뒤 목표를 취소한다. 취소 응답과 추가 SET 차단, 지도 경로 끝점과 요청 위치의 일치, 관찰 중 스캔과 오도메트리 갱신을 확인해야 결과가 저장된다. [그림 생성기](room_preview_plot.py)는 AMCL 위치와 같은 시각의 반사점만 지도에 겹친다.
+5. 정상 재생은 0으로 시작해 SET 10건을 생성하고 RELEASE를 만든 뒤 목표를 취소한다. 취소 응답과 추가 SET 차단, 지도 경로 끝점과 요청 위치의 일치, 관찰 중 스캔과 오도메트리 갱신을 확인해야 결과가 저장된다. [그림 생성기](room_preview_plot.py)는 AMCL 위치와 같은 시각의 반사점만 지도에 겹친다.
 
 이 폴더에서 ROS 2 Jazzy와 비어 있는 전용 도메인을 사용한다. 결과 폴더는 새 경로여야 한다. 다른 정지 기록은 첫 명령에 `--bag MCAP폴더`를 추가한다.
 
@@ -54,5 +70,7 @@ python3 -B room_preview_plot.py "$output"
 ## 관측 시각과 남은 연결
 
 [1월 2일 정지 기록](../../../assets/logs/sensor_design/2027-01-02_room02_stationary/README.md)으로 현 설치판의 스캔과 지도를 비교했다. 실행기는 목표 승인, 각 SET 생성, RELEASE와 취소 확인 때 가장 최근에 받은 재생 시계 `playback_ns`, 스캔 헤더 `scan_ns`, 오도메트리 헤더 `odom_ns`를 함께 남긴다. 세 값은 MCAP을 재생한 시점의 관측이다. SET의 `offset_ns`는 PC 목표 승인부터 DDS 발행까지의 간격이고, DV1 명령 유효시간 계산에는 기존 PC 시계를 유지한다. 이 기록으로 각 명령의 원인이 된 센서 표본이나 실물 통신 지연을 확정할 수 없다.
+
+센서 유실 재생에서는 `--drop-after-start scan`처럼 한 입력을 지정한다. `scan`, `odom`, `wheel`, `imu` 중 하나만 승인 후 PC 명령 생성기에서 무시한다. `accepted_at`과 `released_at`에 네 입력의 마지막 헤더를 남기며 기존 기록에 없던 `wheel_ns`와 `imu_ns`도 포함한다.
 
 실제 위치와 방향의 절대 오차는 독립적인 기준점과 대조해야 한다. 실물 전송 전에는 실제 실행기의 시작 허가·센서 유실·취소·종료 처리를 기존 전송 경로와 연결하고 별도로 확인해야 한다.

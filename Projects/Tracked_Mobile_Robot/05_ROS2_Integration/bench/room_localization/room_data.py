@@ -12,7 +12,7 @@ from rclpy.serialization import deserialize_message, serialize_message
 from scipy.ndimage import distance_transform_edt
 from scipy.optimize import minimize
 from scipy.spatial import cKDTree
-from sensor_msgs.msg import LaserScan
+from sensor_msgs.msg import Imu, LaserScan
 from tf2_msgs.msg import TFMessage
 import yaml
 
@@ -86,7 +86,8 @@ def sensor_bag(bag, isolated=None, *, expected=None, include_odom=False):
     topics = {"/tf": "tf2_msgs/msg/TFMessage", "/tf_static": "tf2_msgs/msg/TFMessage",
               "/c1_map/scan": "sensor_msgs/msg/LaserScan"}
     if include_odom:
-        topics["/odom"] = "nav_msgs/msg/Odometry"
+        topics["/odom"] = topics["/wheel/odom"] = "nav_msgs/msg/Odometry"
+        topics["/imu/data"] = "sensor_msgs/msg/Imu"
     metadata = [t for t in reader.get_all_topics_and_types() if t.name in topics]
     require({t.name: t.type for t in metadata} == topics, "missing or incompatible sensor topic")
     reader.set_filter(rosbag2_py.StorageFilter(topics=sorted(topics)))
@@ -104,7 +105,9 @@ def sensor_bag(bag, isolated=None, *, expected=None, include_odom=False):
             scans.append(scan)
             if len(scans) <= SEED:
                 continue
-        elif topic == "/odom":
+        elif topic == "/imu/data":
+            require(deserialize_message(raw, Imu).header.frame_id == "imu_link", "unknown IMU frame")
+        elif topic in ("/odom", "/wheel/odom"):
             msg = deserialize_message(raw, Odometry)
             require((msg.header.frame_id, msg.child_frame_id) == ("odom", "base_footprint"),
                     "unexpected odometry frames")

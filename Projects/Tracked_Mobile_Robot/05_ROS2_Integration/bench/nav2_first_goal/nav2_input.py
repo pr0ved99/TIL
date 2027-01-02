@@ -29,7 +29,8 @@ def velocity_sample(message, info):
 
 
 class Nav2Input:
-    def __init__(self, plan, *, clock=time.time_ns):
+    def __init__(self, plan, *, sensors, clock=time.time_ns):
+        self.sensors = sensors
         self.pc = GoalSession(plan)
         self.clock = clock
         self.handle = self.result = self.reason = None
@@ -72,6 +73,7 @@ class Nav2Input:
         self.now = self.clock()
         if self.result.done() or self.result.cancelled() or type(self.now) is not int or self.now <= 0:
             raise ValueError("goal already ended or clock unavailable")
+        self.sensors.start()
         frame = self.pc.start(goal.hex, idle, self.now)
         self.started = self.latest = self.now
         return frame
@@ -107,6 +109,8 @@ class Nav2Input:
             self.reason = "input_expired"
         elif self.subscription is not None and self._single_writer() != self.writer:
             self.reason = "publisher_changed"
+        else:
+            self.reason = self.sensors.check()
 
     def velocity(self, message, info):
         self._check()
