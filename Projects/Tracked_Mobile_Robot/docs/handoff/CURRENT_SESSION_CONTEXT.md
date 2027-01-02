@@ -1,5 +1,9 @@
 # Current Session Context
 
+## 1/3 · [USB 커넥터 파손으로 시험 종료](../../assets/logs/sensor_design/2027-01-03_room02_carpet/README.md)
+
+**손상부 확인과 복구 전까지 재연결·통전·실물 주행 보류.** 카펫 W 전진 중 ST-LINK 기록이 끊겼고 Wi-Fi에서 RELEASE·STOPPED·LINK_OK를 확인했다. 사용자가 USB 커넥터 파손을 알리고 시험을 종료했다. PC 조작기와 기록기는 종료했다. 사후 양쪽 저전압과 USB 장치 분리를 확인했다. 영상과 STM32 최종 보고가 없어 실제 정지 거리는 미측정이다. 아래 계획은 파손 전 기록이다.
+
 ## 1/2 · [ROOM-02 목표 접근 PC 검증 완료](../../assets/logs/sensor_design/2027-01-02_nav2_approach/README.md)
 
 이전 +10° ②의 무출력 5.695초 동안 정지 확인으로 18회 돌아갔고 400 ms 대기는 최장 255 ms였다. 시간 제한 6건과 명령 만료 1건을 PC에서 재생해 정지·반납을 확인했다. [회차별 비교](../../assets/logs/sensor_design/2027-01-02_nav2_approach/compare.html) `e6f7a2ba`에서 RPP 전방 45 cm·내부 반경 15 mm 후보는 5개 방향 15회 모두 도착했다. 가상 차체 오차 5.97~15.30 mm, 최장 18.030초다. 카펫 속도 비율 5건, 취소·센서 유실 5종도 확인했다. 실물 전송은 계속 차단한다.

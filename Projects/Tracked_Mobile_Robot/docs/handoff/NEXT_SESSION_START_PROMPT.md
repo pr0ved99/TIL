@@ -1,5 +1,9 @@
 # 다음 세션 시작 프롬프트
 
+## 1/3 · [USB 커넥터 파손으로 시험 종료](../../assets/logs/sensor_design/2027-01-03_room02_carpet/README.md)
+
+**손상부 확인과 복구 전까지 재연결·통전·실물 주행 보류.** 실물 시험은 사용자가 종료했다. 이전의 USB 연결·주행 안내는 현재 적용하지 않는다. ST-LINK 장치 분리는 기록됐고 파손 위치와 범위는 미확인이다. 이번 W 전진 1회 허용은 끝났다. 기존 출발점은 전진 전 위치다. 아래 계획은 파손 전 기록이다.
+
 ## 1/2 · [다음은 실물 위치와 정지 거리 대조](../../assets/logs/sensor_design/2027-01-02_nav2_approach/README.md)
 
 사용자가 요청한 실물 시험 직전까지 PC 검증을 마쳤다. 실물 구동 허용은 아직 없다. [49회 결과](../../assets/logs/sensor_design/2027-01-02_nav2_approach/summary.json)와 [각도별 비교](../../assets/logs/sensor_design/2027-01-02_nav2_approach/compare.html)를 기준으로 한다. PC에서만 RPP 전방 45 cm·내부 반경 15 mm를 사용했다. 15회 모두 모형 30 mm와 0.12 rad 이내였다. 시간 제한·명령 만료 회신도 재생으로 확인했다. 두 보드 펌웨어, 실물 기본 설정, Nav2 전송 차단을 유지한다.
