@@ -1,0 +1,48 @@
+{
+  "timing": {
+    "events": 13,
+    "streams": {
+      "scan": {
+        "messages": 126,
+        "max_event_age_ms": 139.59,
+        "max_gap_ms": 129.926
+      },
+      "wheel": {
+        "messages": 527,
+        "max_event_age_ms": 151.165,
+        "max_gap_ms": 105.0
+      },
+      "imu": {
+        "messages": 526,
+        "max_event_age_ms": 134.752,
+        "max_gap_ms": 100.0
+      },
+      "odom": {
+        "messages": 1576,
+        "max_event_age_ms": 30.549,
+        "max_gap_ms": 33.389
+      }
+    },
+    "to_cancel_ms": 523.403
+  },
+  "alignment": {
+    "scans": 126,
+    "missing_sequence": [
+      9
+    ],
+    "max_gap_ms": 200.676,
+    "display_sequence": 29,
+    "held_out_scans": 114,
+    "within_10cm": 31552,
+    "points": 34917,
+    "outside_negative_y": 3344,
+    "median_mm": 20.77
+  },
+  "telemetry": {
+    "total": 881,
+    "j7_only": 360,
+    "real_gate_denials": 360,
+    "final_low": 126,
+    "peak_j8_uv": 17005
+  }
+}
