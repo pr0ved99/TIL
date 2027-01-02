@@ -1,0 +1,71 @@
+{
+  "source": "2027-01-02_room02_rviz",
+  "shift_ns": 0,
+  "timing": {
+    "events": 13,
+    "streams": {
+      "scan": {
+        "messages": 145,
+        "max_event_age_ms": 144.833,
+        "max_gap_ms": 140.169
+      },
+      "wheel": {
+        "messages": 435,
+        "max_event_age_ms": 168.627,
+        "max_gap_ms": 100.0
+      },
+      "imu": {
+        "messages": 435,
+        "max_event_age_ms": 130.414,
+        "max_gap_ms": 101.0
+      },
+      "odom": {
+        "messages": 1302,
+        "max_event_age_ms": 22.435,
+        "max_gap_ms": 33.36
+      }
+    },
+    "to_cancel_ms": 522.136
+  },
+  "plan_points": 22,
+  "goal_distance_m": 0.5658,
+  "costmaps": {
+    "global": {
+      "changed": 340,
+      "added": 31,
+      "beyond_10cm": 12,
+      "start": 153,
+      "nearest_added_mm": 463.0,
+      "added_in_23cm": 0
+    },
+    "local": {
+      "changed": 342,
+      "added": 32,
+      "beyond_10cm": 14,
+      "start": 155,
+      "nearest_added_mm": 463.0,
+      "added_in_23cm": 0
+    }
+  },
+  "right_side": {
+    "scans": 145,
+    "with_hits": 0,
+    "hits": 0
+  },
+  "status": {
+    "rows": 728,
+    "j7_only": 387,
+    "last_low": 126,
+    "max_j8_uv": 17828,
+    "settle_to_first_scan_ms": 6760.731,
+    "high_to_finish_s": 15.494
+  },
+  "scans": {
+    "total": 145,
+    "at_finish": 68,
+    "max_gap_ms": 140.169,
+    "first_near": 134,
+    "with_near": 12,
+    "near_after_finish_s": 6.566
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "scans": 145,
+  "forwarded": 145,
+  "skipped_start": 0,
+  "masked": 10460,
+  "poses": 1175,
+  "maps": 1,
+  "grid": {
+    "width": 115,
+    "height": 116,
+    "grid_sha256": "22fc87aad51d7b62278a4cb623a137dc1853fae8f420879e0ec186cc51bbca75",
+    "image": "room_28ea3fe131f2994f.pgm",
+    "occupied": 902,
+    "free": 3767
+  },
+  "front": "Front(+/-5deg):0.08m[#145]",
+  "halt": "C1 data stale",
+  "peak_scan_ms": 140.169,
+  "pc_ns": 1798897700851821397,
+  "pending": 0,
+  "odom_xy_yaw_deg": [
+    0.0001,
+    0.0,
+    0.47
+  ],
+  "mount": [
+    0.081378,
+    0.0,
+    -2.4492935982947064e-16
+  ]
+}

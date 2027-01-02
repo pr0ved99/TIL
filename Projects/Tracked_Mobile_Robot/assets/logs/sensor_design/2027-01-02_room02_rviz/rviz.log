@@ -1,0 +1,25 @@
+[INFO] [1798897652.164856698] [rviz2]: Stereo is NOT SUPPORTED
+[INFO] [1798897652.165008044] [rviz2]: OpenGl version: 4.6 (GLSL 4.6)
+[INFO] [1798897652.182615891] [rviz2]: Stereo is NOT SUPPORTED
+[INFO] [1798897657.464932408] [rviz]: Message Filter dropping message: frame 'odom' at time 1798897657.045 for reason 'discarding message because the queue is full'
+[INFO] [1798897659.985824981] [rviz]: Message Filter dropping message: frame 'odom' at time 1798897659.445 for reason 'discarding message because the queue is full'
+[INFO] [1798897662.505196875] [rviz]: Message Filter dropping message: frame 'odom' at time 1798897661.945 for reason 'discarding message because the queue is full'
+[INFO] [1798897665.025918904] [rviz]: Message Filter dropping message: frame 'odom' at time 1798897664.478 for reason 'discarding message because the queue is full'
+[INFO] [1798897667.545405602] [rviz]: Message Filter dropping message: frame 'odom' at time 1798897666.978 for reason 'discarding message because the queue is full'
+[INFO] [1798897670.065444200] [rviz]: Message Filter dropping message: frame 'odom' at time 1798897669.511 for reason 'discarding message because the queue is full'
+[INFO] [1798897672.586048251] [rviz]: Message Filter dropping message: frame 'odom' at time 1798897672.045 for reason 'discarding message because the queue is full'
+[INFO] [1798897675.106111013] [rviz]: Message Filter dropping message: frame 'odom' at time 1798897674.545 for reason 'discarding message because the queue is full'
+[INFO] [1798897677.625828733] [rviz]: Message Filter dropping message: frame 'odom' at time 1798897677.078 for reason 'discarding message because the queue is full'
+[INFO] [1798897680.145956895] [rviz]: Message Filter dropping message: frame 'odom' at time 1798897679.611 for reason 'discarding message because the queue is full'
+[INFO] [1798897682.465973093] [rviz]: Message Filter dropping message: frame 'c1_live_laser' at time 1798897681.558 for reason 'discarding message because the queue is full'
+[INFO] [1798897682.665557463] [rviz]: Message Filter dropping message: frame 'odom' at time 1798897682.111 for reason 'discarding message because the queue is full'
+[WARN] [1798897684.306869583] [rviz2]: Negative eigenvalue found for position. Is the covariance matrix correct (positive semidefinite)?
+[INFO] [1798897685.666571262] [rviz2]: Trying to create a map of size 115 x 116 using 1 swatches
+[ERROR] [1798897685.706221531] [rviz2]: rviz/glsl120/indexed_8bit_image.vert
+rviz/glsl120/indexed_8bit_image.frag
+ GLSL link result :
+active samplers with a different type refer to the same texture image unit
+[INFO] [1798897686.666331153] [rviz2]: Trying to create a map of size 115 x 116 using 1 swatches
+[INFO] [1798897688.585146811] [rviz]: Message Filter dropping message: frame 'c1_live_laser' at time 1798897683.659 for reason 'discarding message because the queue is full'
+[INFO] [1798897688.665945733] [rviz]: Message Filter dropping message: frame 'odom' at time 1798897684.111 for reason 'discarding message because the queue is full'
+[INFO] [1798897689.589279314] [rclcpp]: signal_handler(SIGINT/SIGTERM)

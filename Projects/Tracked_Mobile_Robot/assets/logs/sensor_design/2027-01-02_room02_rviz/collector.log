@@ -1,0 +1,4 @@
+READY 100 2027-01-02T13:47:42.877284+00:00 {'seq': 15027, 'ms': 1503058, 'age_ms': 73, 'valid': True, 'j7_uv': 19830, 'j8_uv': 13769, 'state': 'BOTH_LOW', 'reason': '-'}
+J7_ONLY 2027-01-02T13:47:52.697501+00:00
+C1 request
+preview complete 2027-01-02T13:48:08.157954+00:00
