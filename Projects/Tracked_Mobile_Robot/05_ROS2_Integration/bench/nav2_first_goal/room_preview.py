@@ -24,7 +24,8 @@ from rosgraph_msgs.msg import Clock
 from sensor_msgs.msg import Imu, LaserScan
 
 from goal60 import goal
-from nav2_input import CANCELED, Nav2Input
+from room_costmaps import Costmaps, layer_config
+from nav2_input import ABORTED, CANCELED, Nav2Input
 from nav2_sensors import LIMIT_NS, Nav2Sensors
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"room_localization"))
@@ -59,9 +60,13 @@ def system_config(original, out):
     return result
 
 
-def bringup(stack, out, *, system=False):
+def bringup(stack, out, *, system=False, costmaps=None):
     def config(path):
-        return str(system_config(path, out) if system else path)
+        if system:
+            path = system_config(path, out)
+        if costmaps == "c1" and path.name in ("planner.yaml", "precise_30mm.yaml"):
+            path = layer_config(path, out)
+        return str(path)
 
     def launch(package, exe, *args):
         program = Path(get_package_prefix(package))/"lib"/package/exe
@@ -140,7 +145,9 @@ def collect(node, adapter, handle, fixture, output, observed):
     require(output["release"] and output["release"].startswith("BV,RELEASE,"), "no cancel frame")
 
 
-def run_action(node, adapter, action, fixture, summary, observed, poses, plans):
+def run_action(node, adapter, action, fixture, summary, observed, poses, plans, watch=None):
+    if watch:
+        watch.sample("before", summary, spin)
     """Use the isolated velocity topics and synthetic peer in both preview modes."""
     check_graph(node)
     pose = poses[-1].pose.pose
@@ -158,13 +165,29 @@ def run_action(node, adapter, action, fixture, summary, observed, poses, plans):
     finally:
         if adapter.started and not adapter.pc.cause:
             adapter.cancel()
-        cancel = handle.cancel_goal_async()
-        spin(node, 3., lambda: cancel.done() and adapter.result is not None and adapter.result.done())
-    require(cancel.done() and cancel.result().return_code == 0 and adapter.result.done()
-            and adapter.result.result().status == CANCELED, "action cancel not confirmed")
-    require(adapter.poll() is None and adapter.pc.pending is None, "velocity after cancel")
-    summary["canceled_at"] = observed()
+        # A planner rejection may finish the goal before we can request a cancel.
+        terminal = handle.status == ABORTED or (adapter.result is not None and adapter.result.done())
+        cancel = None if terminal else handle.cancel_goal_async()
+        spin(node, 3., lambda: (cancel is None or cancel.done())
+             and adapter.result is not None and adapter.result.done())
+    require(adapter.result.done(), "missing action result")
+    reply = adapter.result.result()
+    require(adapter.poll() is None and adapter.pc.pending is None, "velocity after termination")
+    ended = observed()
     check_graph(node)
+    if watch:
+        watch.sample("after", summary, spin)
+    if reply.status == ABORTED:
+        summary.update(status="ABORTED", aborted_at=ended,
+                       error_code=reply.result.error_code, error_msg=reply.result.error_msg,
+                       path_xy=[[p.pose.position.x, p.pose.position.y] for p in plans[0].poses]
+                       if plans else [])
+        if watch:
+            (watch.out/"aborted.json").write_text(json.dumps(summary, allow_nan=False, indent=2)+"\n")
+        raise ValueError(f"Nav2 ABORTED: {reply.result.error_code} {reply.result.error_msg}")
+    require(cancel is not None and cancel.done() and cancel.result().return_code == 0
+            and reply.status == CANCELED, "action cancel not confirmed")
+    summary["canceled_at"] = ended
     require(plans and plans[0].header.frame_id == "map" and plans[0].poses, "missing map path")
     summary["path_xy"] = [[p.pose.position.x, p.pose.position.y] for p in plans[0].poses]
     require(math.dist(summary["path_xy"][-1], summary["goal_xy_yaw_deg"][:2]) < .001,
@@ -172,8 +195,9 @@ def run_action(node, adapter, action, fixture, summary, observed, poses, plans):
     summary["status"] = "CANCELED"
 
 
-def preview(node, room, config, filtered, out, summary, drop):
+def preview(node, room, config, filtered, out, summary, drop, costmaps=None):
     maps, poses, scans, odom, plans = [], [], [], [], []
+    watch = Costmaps(node, room, costmaps) if costmaps else None
     playback_ns = 0
     # Playback clock messages arrive at 100 Hz and can trail a sensor by one tick.
     sensors = Nav2Sensors(lambda: playback_ns, replay_tick_ns=10_000_000)
@@ -206,7 +230,8 @@ def preview(node, room, config, filtered, out, summary, drop):
                              QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT))
     node.create_subscription(OccupancyGrid, "/map", maps.append,
                              QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
-    node.create_subscription(PoseWithCovarianceStamped, "/amcl_pose", poses.append, 10)
+    node.create_subscription(PoseWithCovarianceStamped, "/amcl_pose", poses.append,
+                             QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
     node.create_subscription(LaserScan, "/c1_map/scan", lambda m: observe("scan", m), 32)
     node.create_subscription(Odometry, "/odom", lambda m: observe("odom", m), 64)
     node.create_subscription(Odometry, "/wheel/odom", lambda m: observe("wheel", m), 64)
@@ -229,11 +254,11 @@ def preview(node, room, config, filtered, out, summary, drop):
         spin(node, 20., localized)
         require(localized(), "missing map or AMCL")
         validate_grid(maps[-1], room)
-        launch = bringup(stack, out)
+        launch = bringup(stack, out, costmaps=costmaps)
         cmd = ["ros2", "bag", "play", str(filtered), "--disable-keyboard-controls",
                "--clock", "100", "--delay", "1"]
         player = stack.enter_context(background(cmd, out/"play.log"))
-        spin(node, 25., lambda: poses and odom and scans)
+        spin(node, 75., lambda: poses and odom and scans)
         require(poses and odom and scans, "missing localization, scan or odometry")
         # Keep the planners inactive across the bag clock jump. Wait for a
         # half second of scans after the first map-frame estimate.
@@ -249,8 +274,12 @@ def preview(node, room, config, filtered, out, summary, drop):
         spin(node, 15., ready)
         require(ready() and playback_ns and node.count_publishers("/clock") == 1,
                 "missing Nav2 or unique playback clock")
+        if watch:
+            # Compare equal replay windows, including warm-up after localization.
+            spin(node, 9., lambda: playback_ns >= scans[0]+6_000_000_000 and watch.ready(playback_ns))
+            watch.capture(out, playback_ns, summary)
         first_scan, first_odom = scans[-1], odom[-1]
-        run_action(node, adapter, action, fixture, summary, observed, poses, plans)
+        run_action(node, adapter, action, fixture, summary, observed, poses, plans, watch)
         require(summary["released_at"]["playback_ns"] > summary["accepted_at"]["playback_ns"],
                 "playback clock did not advance")
         require(player.poll() is None and scans[-1] > first_scan and odom[-1] > first_odom,
@@ -263,6 +292,7 @@ def main():
     parser.add_argument("out", type=Path)
     parser.add_argument("--drop-after-start", choices=tuple(LIMIT_NS),
                         help="ignore one input at the PC adapter only, after DV1 start")
+    parser.add_argument("--costmaps", choices=("static", "c1"))
     parser.add_argument("--bag", type=Path, default=ARCHIVE)
     args = parser.parse_args()
     check_local(os.environ)
@@ -285,7 +315,7 @@ def main():
         rclpy.init(args=[])
         node = rclpy.create_node("tmr_room_preview")
         try:
-            preview(node, room, config, filtered, args.out, summary, args.drop_after_start)
+            preview(node, room, config, filtered, args.out, summary, args.drop_after_start, args.costmaps)
         finally:
             node.destroy_node()
             rclpy.shutdown()

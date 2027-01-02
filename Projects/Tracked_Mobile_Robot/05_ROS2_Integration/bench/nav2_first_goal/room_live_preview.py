@@ -21,6 +21,7 @@ from tf2_msgs.msg import TFMessage
 
 from nav2_input import Nav2Input
 from nav2_sensors import Nav2Sensors
+from room_costmaps import Costmaps
 from room_preview import (SEED, SMOOTH, TRAVEL, UDP, Room, activate, background, bringup,
                           check_local, require, run_action, seed_config, spin, stamp,
                           transform, validate_grid, yaw)
@@ -91,13 +92,14 @@ class Stationary:
         require(not reason, reason)
 
 
-def run(node, out, tmp):
+def run(node, out, tmp, costmaps=None):
     room, live = Room(), Stationary()
+    watch = Costmaps(node, room, costmaps) if costmaps else None
     maps, poses, plans = [], [], []
     durable = QoSProfile(depth=32, durability=DurabilityPolicy.TRANSIENT_LOCAL)
     node.create_subscription(TFMessage, "/tf_static", live.mounting, durable)
     node.create_subscription(OccupancyGrid, "/map", maps.append, durable)
-    node.create_subscription(PoseWithCovarianceStamped, "/amcl_pose", poses.append, 10)
+    node.create_subscription(PoseWithCovarianceStamped, "/amcl_pose", poses.append, durable)
     node.create_subscription(Route, "/plan", plans.append, 10)
 
     def callback(key):
@@ -121,7 +123,7 @@ def run(node, out, tmp):
     summary["initial_pose"] = params["initial_pose"]
     print("ROOM-02 seed", summary["initial_pose"], flush=True)
     with ExitStack() as stack:
-        launch = bringup(stack, out, system=True)
+        launch = bringup(stack, out, system=True, costmaps=costmaps)
         log = out/"localization.log"
         local = ["ros2", "launch", "nav2_bringup", "localization_launch.py",
                  "autostart:=True", "use_sim_time:=False", "use_composition:=False",
@@ -138,9 +140,12 @@ def run(node, out, tmp):
 
         spin(node, 15., active)
         require(active(), "Nav2 activation failed")
+        if watch:
+            spin(node, 3., lambda: watch.ready(time.time_ns()))
+            watch.capture(out, time.time_ns(), summary)
         live.verify(node)
         before = live.counts.copy()
-        run_action(node, adapter, action, fixture, summary, live.snapshot, poses, plans)
+        run_action(node, adapter, action, fixture, summary, live.snapshot, poses, plans, watch)
         summary.update(amcl_updates=len(poses), inputs_before=before, inputs_after=live.counts)
         pose = summary["pose_xy_yaw_deg"]
         xy_yaw = [*pose[:2], math.radians(pose[2])]
@@ -164,6 +169,7 @@ def run(node, out, tmp):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--costmaps", choices=("static", "c1"))
     args = parser.parse_args()
     check_local(os.environ)
     require(__debug__ and all(os.getenv(k) == v for k, v in UDP.items()), "use local_dds.py")
@@ -174,7 +180,7 @@ def main():
     node = rclpy.create_node("tmr_live_room_preview")
     try:
         with tempfile.TemporaryDirectory() as tmp:
-            run(node, args.out, Path(tmp))
+            run(node, args.out, Path(tmp), args.costmaps)
     finally:
         node.destroy_node()
         rclpy.try_shutdown()

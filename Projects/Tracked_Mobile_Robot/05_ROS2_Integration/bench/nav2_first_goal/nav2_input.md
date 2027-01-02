@@ -91,3 +91,22 @@ output=$(mktemp -d)/room
 ROS_DOMAIN_ID=181 python3 -B ../encoder_odom/local_dds.py python3 -B room_live_preview.py "$output"
 python3 -B room_preview_plot.py "$output"
 ```
+
+## C1 장애물과 기존 지도 비교
+
+[비용 지도 설정](room_costmaps.py)은 정지 미리보기의 선택 기능이다. [재생](room_preview.py)과 [실시간 수신](room_live_preview.py) 양쪽에서 `--costmaps static`은 기존 지도, `--costmaps c1`은 차체 영역을 제외한 `/c1_map/scan`을 추가한 지도다. 옵션을 생략하면 기존 방식으로 실행한다. 어느 모드도 실물 주행기로 연결하지 않는다.
+
+- 전역 계획과 지역 제어 설정의 복사본에서 정적 지도와 팽창 사이에 [Nav2 ObstacleLayer](https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/core_servers/costmap_2d/costmap_plugins/obstacle/)를 넣는다. 결합 방식 2는 기존 지도에서 미확인인 칸을 유지한다. 8 m 이내의 유효한 빔으로 장애물 표시와 광선에 따른 제거를 수행한다. 무한대와 NaN은 빈 공간을 확인한 광선으로 쓰지 않는다.
+- [Jazzy 소스의 관측원별 높이 기본값](https://api.nav2.org/nav2-jazzy/html/obstacle__layer_8cpp_source.html)은 상한이 0 m다. C1 장착 높이 0.12215 m를 포함하도록 관측원에 0~2 m를 명시한다. 거리 하한을 추가하지 않으며 계획용 외곽 안쪽을 일괄 지우지 않는다. AMCL의 위치 추정용 거리 하한은 별도다.
+- [관측 버퍼](https://api.nav2.org/nav2-jazzy/html/observation__buffer_8cpp_source.html)에는 스캔 간격 0.3초를 사용한다. Nav2 입력 시각 검사도 그대로 유지한다. 정지 중 한 번만 발행될 수 있는 [AMCL 자세](https://api.nav2.org/nav2-jazzy/html/amcl__node_8cpp_source.html)는 마지막 발행값을 받을 수 있게 구독한다.
+- 두 비용 지도의 발행자와 C1 구독을 확인한다. 각 지도의 최근 전체 표본 2개를 `costmaps.npz`로, 목표 요청 직전과 종료 직후 서비스 응답을 `before.npz`와 `after.npz`로 저장한다. 각 파일의 `global`, `local`은 0~255 원본 비용이다. 바뀐 셀 수와 새 장애물 셀 수는 서로 다르다.
+- 경로를 만들지 못하면 `aborted.json`에 액션 결과와 생성한 프레임을 남기고 실패로 종료한다. 이미 끝난 목표의 거절 원인을 취소 오류로 덮지 않는다. 정상 미리보기는 `preview.json`과 목표 취소 확인이 필요하다.
+
+아래는 ROS 2 Jazzy에서 이 폴더를 기준으로 녹화를 비교하는 예다. 새 폴더와 사용 중이지 않은 로컬 도메인을 사용한다. 20시 10분 원본은 센서 준비 구간 때문에 스캔 재생까지 약 40초가 걸린다. C1의 근거리 반사로 계획이 거절되면 마지막 명령은 실패 종료한다. 성공으로 바꾸려고 가까운 점을 제거하지 않는다.
+
+```bash
+bag=../../../assets/logs/sensor_design/2027-01-02_room02_live/bag
+out=$(mktemp -d)
+ROS_DOMAIN_ID=192 python3 -B ../encoder_odom/local_dds.py python3 -B room_preview.py "$out/static" --bag "$bag" --costmaps static
+ROS_DOMAIN_ID=193 python3 -B ../encoder_odom/local_dds.py python3 -B room_preview.py "$out/c1" --bag "$bag" --costmaps c1
+```
