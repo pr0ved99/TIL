@@ -1,5 +1,9 @@
 # Current Session Context
 
+## 1/2 · [ROOM-02 이동 중 Nav2와 DV1 연결](../../assets/logs/sensor_design/2027-01-02_nav2_dv1_motion/README.md)
+
+`adcb5c03` 실행기와 `2bd5ff4a`의 PC 보드 모형에서 목표 하나당 시작·갱신·취소·정지 회신·반납을 확인했다. [8건 비교](../../assets/logs/sensor_design/2027-01-02_nav2_dv1_motion/compare.html) `67ed2d2d`에서 Nav2 도착 5건, 진행 부족 중단 1건, 의도한 취소 2건이다. 8건 모두 소유자 0을 확인했다. 22시 47분 출발 추정값과 기본 설정에서 오차 57.71 mm, 방향 보정 가중치 4 후보에서 28.35~29.61 mm다. 후보는 PC에만 있다. 취소 2건의 내부 FollowPath 결과 수신 오류와 실물 이동 성능은 미확인이다.
+
 ## 1/2 · [ROOM-02 정지 실시간 통합 완료](../../assets/logs/sensor_design/2027-01-02_room02_rviz/README.md)
 
 22시 47분에 C1·휠·IMU·EKF 입력과 AMCL, 전역·지역 C1 비용 지도, [RViz 경로](../../assets/logs/sensor_design/2027-01-02_room02_rviz/rviz.png)를 함께 확인했다. 실측 `e710d91d`에서 C1 145장, 출발 비용 153·155, 경로점 22개, 속도 목표 10건 후 PC 취소. S0 잠금·PWM 0·종료 후 양쪽 저전압을 확인했다. 실물 주행 송신은 없었다. 공분산 신뢰도와 실제 이동 성능은 미확인이다.

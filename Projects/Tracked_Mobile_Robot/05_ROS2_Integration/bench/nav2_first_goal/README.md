@@ -1,5 +1,7 @@
 # ROOM-02에서 실물 로봇으로 첫 목표에 도착하기
 
+**1/2 · [이동 중 Nav2와 DV1 연결](../../../assets/logs/sensor_design/2027-01-02_nav2_dv1_motion/README.md)**　[실행기](nav2_motion.py)와 두 보드 모형에서 정지 및 제어권 반납 8건을 확인했다. [경로와 오차 비교](../../../assets/logs/sensor_design/2027-01-02_nav2_dv1_motion/compare.html)에서 기본 설정의 진행 중단과 방향 보정 후보 3회를 비교할 수 있다. 실측 출발점에서 후보의 모형 오차는 28.35~29.61 mm였다. 실물 명령은 보내지 않았다.
+
 **1/2 · [실시간 C1 비용 지도와 RViz](../../../assets/logs/sensor_design/2027-01-02_room02_rviz/README.md)**　[화면](../../../assets/logs/sensor_design/2027-01-02_room02_rviz/rviz.png)과 [좌우 목표 속도](../../../assets/logs/sensor_design/2027-01-02_room02_rviz/preview.png)를 저장했다. 정지 실측에서 경로점 22개, 속도 목표 10건 후 PC 취소를 확인했다. 로봇에는 주행 명령을 보내지 않았다. [PC 재현](../../../assets/logs/sensor_design/2027-01-02_room02_rviz/replay/README.md)에는 21시 55분 자료를 쓴다.
 
 **1/2 · [USB선을 고정한 정지 비교](../../../assets/logs/sensor_design/2027-01-02_room02_cable/README.md)**　[전후 비용 지도](../../../assets/logs/sensor_design/2027-01-02_room02_cable/comparison.png)에서 오른쪽 장애물 칸이 사라졌다. C1을 그대로 반영하고 출발 비용 136·138, 경로점 24개, 속도 목표 10건 뒤 취소까지 확인했다. PC 재생이며 실물 구동은 없었다.
