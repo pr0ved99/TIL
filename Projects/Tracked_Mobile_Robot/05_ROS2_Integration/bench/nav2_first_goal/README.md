@@ -1,5 +1,7 @@
 # ROOM-02에서 실물 로봇으로 첫 목표에 도착하기
 
+**1/2 · [실시간 C1 비용 지도와 RViz](../../../assets/logs/sensor_design/2027-01-02_room02_rviz/README.md)**　[화면](../../../assets/logs/sensor_design/2027-01-02_room02_rviz/rviz.png)과 [좌우 목표 속도](../../../assets/logs/sensor_design/2027-01-02_room02_rviz/preview.png)를 저장했다. 정지 실측에서 경로점 22개, 속도 목표 10건 후 PC 취소를 확인했다. 로봇에는 주행 명령을 보내지 않았다. [PC 재현](../../../assets/logs/sensor_design/2027-01-02_room02_rviz/replay/README.md)에는 21시 55분 자료를 쓴다.
+
 **1/2 · [USB선을 고정한 정지 비교](../../../assets/logs/sensor_design/2027-01-02_room02_cable/README.md)**　[전후 비용 지도](../../../assets/logs/sensor_design/2027-01-02_room02_cable/comparison.png)에서 오른쪽 장애물 칸이 사라졌다. C1을 그대로 반영하고 출발 비용 136·138, 경로점 24개, 속도 목표 10건 뒤 취소까지 확인했다. PC 재생이며 실물 구동은 없었다.
 
 **1/2 · [C1을 비용 지도에 반영](../../../assets/logs/sensor_design/2027-01-02_room02_obstacles/README.md)**　PC에서 두 녹화 모두 출발 오른쪽의 근거리 반사점이 계획 반경 안에 들어왔다. 경로 거절 208, SET 0건. [그림](../../../assets/logs/sensor_design/2027-01-02_room02_obstacles/comparison.png)에서 해당 위치를 확인할 수 있다. 사용자가 해당 위치의 USB선을 확인했다.

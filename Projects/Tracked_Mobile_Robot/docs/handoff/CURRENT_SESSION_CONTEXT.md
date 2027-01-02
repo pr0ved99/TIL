@@ -1,5 +1,9 @@
 # Current Session Context
 
+## 1/2 · [ROOM-02 정지 실시간 통합 완료](../../assets/logs/sensor_design/2027-01-02_room02_rviz/README.md)
+
+22시 47분에 C1·휠·IMU·EKF 입력과 AMCL, 전역·지역 C1 비용 지도, [RViz 경로](../../assets/logs/sensor_design/2027-01-02_room02_rviz/rviz.png)를 함께 확인했다. 실측 `e710d91d`에서 C1 145장, 출발 비용 153·155, 경로점 22개, 속도 목표 10건 후 PC 취소. S0 잠금·PWM 0·종료 후 양쪽 저전압을 확인했다. 실물 주행 송신은 없었다. 공분산 신뢰도와 실제 이동 성능은 미확인이다.
+
 ## 1/2 · [Wi-Fi 실시간 수신과 EKF](../../assets/logs/sensor_design/2027-01-02_room02_wifi_ekf/README.md)
 
 엔코더와 IMU 약 10 Hz, /odom 30 Hz를 확인했다. EKF 추정값·/odom·차체 TF 922건이 일치했다. 정지 중 30.7초간 추정 방향 변화는 +0.241°였다. PC 수신과 기록을 종료했다. 이번에는 라이다 시작 요청과 주행 명령을 보내지 않았다.
