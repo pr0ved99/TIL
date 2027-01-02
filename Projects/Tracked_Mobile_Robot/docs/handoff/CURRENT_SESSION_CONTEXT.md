@@ -1,5 +1,9 @@
 # Current Session Context
 
+## 1/3 · [STM32 USB 재납땜 후 수신 확인](../../assets/logs/sensor_design/2027-01-03_usb_repair/README.md)
+
+사용자가 STM32 USB 단자를 재납땜하고 로봇에 장착했다. 정지 상태에서 ST-LINK K1 70건이 연속 수신됐고 Wi-Fi와 시각이 겹친 40건의 전압과 순번이 일치했다. 마지막 대조는 RESTART·ESTOP_ACTIVE·양쪽 저전압·좌우 0이었다. MATCH와 주행 중 접촉 안정성은 미확인이다. 아래는 복구 전 기록이다.
+
 ## 1/3 · [USB 커넥터 파손으로 시험 종료](../../assets/logs/sensor_design/2027-01-03_room02_carpet/README.md)
 
 **손상부 확인과 복구 전까지 재연결·통전·실물 주행 보류.** 카펫 W 전진 중 ST-LINK 기록이 끊겼고 Wi-Fi에서 RELEASE·STOPPED·LINK_OK를 확인했다. 사용자가 USB 커넥터 파손을 알리고 시험을 종료했다. PC 조작기와 기록기는 종료했다. 사후 양쪽 저전압과 USB 장치 분리를 확인했다. 영상과 STM32 최종 보고가 없어 실제 정지 거리는 미측정이다. 아래 계획은 파손 전 기록이다.
