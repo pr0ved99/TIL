@@ -1,0 +1,6 @@
+{
+  "date_kst": "2027-01-03",
+  "surface_ahead": "카펫",
+  "source_mm": {"A": 885, "B": 905, "C": 370, "D": 373},
+  "user_correction_mm": {"A": 585}
+}
