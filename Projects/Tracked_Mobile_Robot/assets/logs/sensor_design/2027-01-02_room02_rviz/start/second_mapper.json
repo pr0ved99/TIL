@@ -1,0 +1,19 @@
+{
+  "scans": 0,
+  "forwarded": 0,
+  "skipped_start": 0,
+  "masked": 0,
+  "poses": 4303,
+  "maps": 0,
+  "grid": null,
+  "front": null,
+  "halt": null,
+  "peak_scan_ms": 0.0,
+  "pc_ns": 1798897511833484835,
+  "pending": 0,
+  "odom_xy_yaw_deg": [
+    -0.0001,
+    -0.0,
+    2.31
+  ]
+}

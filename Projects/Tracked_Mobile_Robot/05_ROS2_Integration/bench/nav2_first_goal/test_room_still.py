@@ -42,6 +42,8 @@ def held():
     last = rows[-1]
     for i in range(1, 23):
         s = dict(last["status"], right_cps=0, k1=dict(last["status"]["k1"], state="J7_ONLY"))
+        s["encoder_t_ms"] += i * 100
+        s["k1"]["ms"] += i * 100
         rows.append(dict(last, monotonic_ns=last["monotonic_ns"] + i * 100_000_000, status=s))
     return rows
 
@@ -82,3 +84,47 @@ def test_rejections_before_or_after_settling(change):
     with pytest.raises(ValueError):
         for row in rows:
             gate.feed(row)
+
+
+def test_newer_encoder_is_not_paired_with_previous_voltage():
+    rows = list(capture("rviz/start/second.ndjson.gz"))
+    gate = StillWindow()
+    for row in rows:
+        assert not gate.feed(row)
+    # The trace ends with the first stable high sample. Only synthetic rows follow.
+    assert gate.since == rows[-1]["monotonic_ns"]
+    for i in range(1, 21):
+        t = gate.since + i * 100_000_000
+        s = dict(row["status"], encoder_t_ms=row["status"]["encoder_t_ms"] + i * 100,
+                 k1=dict(row["status"]["k1"], ms=row["status"]["k1"]["ms"] + i * 100))
+        assert gate.feed(dict(row, monotonic_ns=t, status=s)) == (i == 20)
+
+
+def test_leading_encoder_without_voltage_rise_is_rejected():
+    rows = list(capture("rviz/start/second.ndjson.gz"))
+    gate = StillWindow()
+    for row in rows[-7:-4]:
+        assert not gate.feed(row)
+    old = row["status"]
+    s = dict(old, k1=dict(old["k1"], ms=old["encoder_t_ms"]))
+    with pytest.raises(ValueError, match="without voltage"):
+        gate.feed(dict(row, monotonic_ns=row["monotonic_ns"]+60_000_000, status=s))
+
+
+@pytest.mark.parametrize("field,value", [("left_count", "-8"), ("left_cps", -21)])
+def test_excessive_switch_motion(field, value):
+    rows = list(capture("rviz/start/second.ndjson.gz"))
+    gate = StillWindow()
+    assert not gate.feed(rows[-6])
+    rows[-5]["status"][field] = value
+    with pytest.raises(ValueError, match="encoder activity"):
+        gate.feed(rows[-5])
+
+
+def test_repeated_data_is_not_two_seconds_of_stillness():
+    rows = held()
+    gate = StillWindow()
+    for row in rows[4:]:
+        row["status"]["encoder_t_ms"] = rows[4]["status"]["encoder_t_ms"]
+    for row in rows:
+        assert not gate.feed(row)

@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "encoder_odom"))
-from wifi_samples import count
+from wifi_samples import count, signed_ms
 
 
 class StillWindow:
@@ -13,7 +13,8 @@ class StillWindow:
         self.last_ns = self.rise_ns = self.since = None
         self.pos = self.boot = None
         self.high = self.ready = self.failed = False
-        self.steps = 0
+        self.transition = self.transition_ns = None
+        self.steps = (0, 0)
 
     def feed(self, row):
         if self.failed:
@@ -59,14 +60,33 @@ class StillWindow:
         speed = abs(s["left_cps"]) + abs(s["right_cps"])
         if self.pos is None:
             self.pos = pos
+        if self.transition is not None:
+            # A newer encoder packet may have arrived with the previous K1 observation.
+            waiting = signed_ms(k["ms"], self.transition) < 0
+            if now - self.transition_ns >= 250_000_000 or (low and not waiting):
+                raise ValueError("motion without voltage transition")
+            if not low:
+                self.transition = None
+
         if pos != self.pos or speed:
-            self.steps += sum(abs(a - b) for a, b in zip(pos, self.pos))
-            if (low or self.since is not None or now - self.rise_ns >= 300_000_000
-                    or speed > 10 or self.steps > 1):
+            if low and self.transition is None:
+                lead = signed_ms(s["encoder_t_ms"], k["ms"])
+                if not 0 < lead <= 100:
+                    raise ValueError("motion without voltage transition")
+                self.transition = s["encoder_t_ms"]
+                self.transition_ns = now
+            # Only the switch transition can contain a brief impulse. It contributes
+            # no time to the stationary window. Never re-arm after the first still sample.
+            self.steps = tuple(n + abs(a - b) for n, a, b in zip(self.steps, pos, self.pos))
+            if (self.since is not None or (not low and now - self.rise_ns >= 300_000_000)
+                    or max(abs(s["left_cps"]), abs(s["right_cps"])) > 20 or max(self.steps) > 2):
                 raise ValueError("unexpected encoder activity")
             self.pos = pos
             return False
         if stable and self.since is None:
             self.since = now
-        self.ready = self.since is not None and now - self.since >= 2_000_000_000
+            self.first_enc, self.first_k1 = s["encoder_t_ms"], k["ms"]
+        self.ready = (self.since is not None and now - self.since >= 2_000_000_000
+                      and signed_ms(s["encoder_t_ms"], self.first_enc) >= 2_000
+                      and signed_ms(k["ms"], self.first_k1) >= 2_000)
         return self.ready
