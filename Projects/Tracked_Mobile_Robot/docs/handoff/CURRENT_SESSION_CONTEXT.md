@@ -1,8 +1,12 @@
 # Current Session Context
 
+## 1/2 · [ROOM-02 정지 기록으로 Nav2 실행](../../assets/logs/sensor_design/2027-01-02_nav2_room_preview/README.md)
+
+기존 보정 지도에서 12월 14일 정지 기록을 사용했다. AMCL과 Nav2가 같은 센서 기록을 사용했고 경로와 SET 10건을 생성한 후 목표 취소를 확인했다. 현재 로봇에서는 별도로 정지 상태를 수신했다. 현 설치판 C1과 지도 정합은 남아 있다.
+
 ## 1/2 · [Nav2 입력과 기존 센서 통합 재사용](../../05_ROS2_Integration/bench/nav2_first_goal/nav2_input.md)
 
-기존 EKF·AMCL의 실물 동시 사용은 [12월 14일](../../assets/logs/sensor_design/2026-12-14_sensor_link_25/README.md)에 확인했다. 이번 PC 작업은 Nav2 목표 승인과 속도 입력을 DV1 세션에 연결했다. 로컬 모의 액션과 저장 자료를 사용했다. 다음은 [현 설치판과 위치 추정 동시 사용 준비](NEXT_SESSION_START_PROMPT.md)다. 실제 명령은 보내지 않았다.
+기존 EKF·AMCL의 실물 동시 사용은 [12월 14일](../../assets/logs/sensor_design/2026-12-14_sensor_link_25/README.md)에 확인했다. 이번 PC 작업은 Nav2 목표 승인과 속도 입력을 DV1 세션에 연결했다. 로컬 모의 액션과 저장 자료를 사용했다. 후속 [정지 스캔 확인](NEXT_SESSION_START_PROMPT.md)을 준비한다. 실제 명령은 보내지 않았다.
 
 ## 1/2 · [ROS 2 지면 주행의 거리 제한 조정](../../assets/logs/sensor_design/2027-01-02_nav2_travel/README.md)
 

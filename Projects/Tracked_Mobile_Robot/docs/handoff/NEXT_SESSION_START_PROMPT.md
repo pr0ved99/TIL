@@ -1,8 +1,8 @@
 # 다음 세션 시작 프롬프트
 
-## 1/2 · [Nav2 PC 입력 처리 완료](../../05_ROS2_Integration/bench/nav2_first_goal/nav2_input.md)
+## 1/2 · [기존 ROOM-02 지도에서 Nav2 경로와 명령 확인](../../assets/logs/sensor_design/2027-01-02_nav2_room_preview/README.md)
 
-[수정한 일정](../plans/2027-01-02_TMR_Nav2_Replan_ko.md)에 따라 기존 C1·EKF·AMCL을 재사용한다. 다음은 현 설치판에서 위치 추정과 Nav2 입력을 동시에 실행할 구성이다. 실물 송신 없이 위치와 좌우 명령을 대조한다. 마지막 사용자 보고에서 C1은 JLIDAR에 연결돼 있고 전원은 꺼져 있었다. PC 검사는 로봇 기동이나 구동 승인을 포함하지 않는다.
+[실행기](../../05_ROS2_Integration/bench/nav2_first_goal/nav2_input.md)는 12월 정지 기록으로 검증했다. 다음은 현 설치판의 C1·엔코더·자이로를 정지 상태에서 함께 받아 같은 지도와 대조하는 일이다. 새 지도 작성은 필요 없다. 전원 상태는 재확인하고 C1이 꺼져 있을 때 스캔 조회를 먼저 하지 않는다. 기존 기록의 목표 좌표는 PC 검사용이다. 실물 주행 허용은 없다.
 
 ## 1/2 오후 · [USB 단독 기동 확인 완료](../../assets/logs/sensor_design/2027-01-02_dv1_ground_usb/README.md)
 

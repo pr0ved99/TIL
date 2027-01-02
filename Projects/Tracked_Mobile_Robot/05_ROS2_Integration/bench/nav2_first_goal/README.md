@@ -1,5 +1,7 @@
 # ROOM-02에서 실물 로봇으로 첫 목표에 도착하기
 
+**1/2 · [기존 ROOM-02에서 명령 미리보기](../../../assets/logs/sensor_design/2027-01-02_nav2_room_preview/README.md)**　이전 정지 기록으로 경로점 28개와 좌우 목표 10건, 취소를 확인했다. 실제 로봇에는 보내지 않았다.
+
 **1/2 · [Nav2 목표와 속도 입력 연결](nav2_input.md)**　로컬 ROS 2에서 목표 핸들과 Twist·TwistStamped를 DV1 세션에 연결했다. 저장한 모의 주행 10건의 SET 1,058건을 대조했다. 기존 송신기의 실물 명령 경로는 그대로다.
 
 **1/2 · [카펫 전후진과 출력 종료 비교](../../../assets/logs/sensor_design/2027-01-02_common_drive/straight_stop/README.md)**　[그래프](../../../assets/logs/sensor_design/2027-01-02_common_drive/straight_stop/compare.html)에서 앞뒤 방향을 바꿔 보면서 각 표본을 확인할 수 있다. 500 CPS 요청에서 마지막 1초 좌우 평균은 전진 624.8, 후진 633.9 CPS였다. 차체의 실제 정지 거리는 미측정이다.
