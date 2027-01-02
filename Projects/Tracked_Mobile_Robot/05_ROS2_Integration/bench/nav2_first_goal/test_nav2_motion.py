@@ -214,3 +214,27 @@ def test_missing_limit_or_ack_is_not_a_stop_confirmation(off, ack):
     with pytest.raises(RuntimeError):
         r.poll(LIMIT_OFF if off else LIMIT_STOP)
     assert r.failed and not r.pc.limit_confirmed and not r.complete
+
+
+@pytest.mark.parametrize("status", [4, 5])
+def test_confirmed_controller_abort_drains_without_success(status):
+    r, h, _, events, canceled = ready()
+    r.poll(dict(ACK, q=2))
+    r.poll(dict(LIMIT_OFF, reason="TARGET_EXPIRED"))
+    r.poll(dict(LIMIT_STOP, phase="LINK_ABORTED", reason="TARGET_EXPIRED"))
+    assert r.pc.drive.finished and not r.complete and not r.pc.returned
+    assert r.pc.abort_reason == "TARGET_EXPIRED"
+    canceled.set_result(Obj(return_code=0, goals_canceling=[h]))
+    result(h, status)
+    r.poll()
+    assert r.complete and not r.arrived and r.outcome == "controller_abort"
+    assert events == ["DV1_RUN", "DV1_SET", "rpc"]
+
+
+def test_unverified_controller_abort_cannot_complete():
+    r, _, _, _, _ = ready()
+    r.poll(dict(ACK, q=2))
+    r.poll(dict(LIMIT_OFF, reason="TARGET_EXPIRED"))
+    with pytest.raises(ValueError, match="incomplete stop evidence"):
+        r.poll(dict(LIMIT_STOP, phase="LINK_ABORTED", reason="TARGET_EXPIRED", lc=5))
+    assert not r.complete and not r.pc.abort_reason and r.failed

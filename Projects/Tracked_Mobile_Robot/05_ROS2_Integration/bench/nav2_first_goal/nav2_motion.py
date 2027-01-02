@@ -96,8 +96,6 @@ class Motion:
             self._cancel_action()
         if now - self.closing >= 3_000_000_000:
             raise TimeoutError("missing DV1 stop or Nav2 result")
-        if pc.abort_reason:
-            raise RuntimeError("DV1 aborted: " + pc.abort_reason)
         if self.cancel_rpc is not None:
             if not self.cancel_rpc.done():
                 return
@@ -105,12 +103,15 @@ class Motion:
             if ack.return_code or not any(bytes(c.goal_id.uuid) == bytes(self.handle.goal_id.uuid)
                                           for c in ack.goals_canceling):
                 raise RuntimeError("unconfirmed action cancellation")
-        if not (pc.returned or pc.limit_confirmed) or not adapter.result.done():
+        # Drive only sets abort_reason after a verified LINK_ABORTED stop.
+        # Let the transport close the owner while the Nav2 result is draining.
+        aborted = pc.drive.finished and bool(pc.abort_reason)
+        if not (pc.returned or pc.limit_confirmed or aborted) or not adapter.result.done():
             return
         result = adapter.result.result()
         status, code = result.status, result.result.error_code
-        if pc.limit_confirmed and status in (CANCELED, ABORTED, SUCCEEDED):
-            self.outcome = "time_limit"
+        if (pc.limit_confirmed or aborted) and status in (CANCELED, ABORTED, SUCCEEDED):
+            self.outcome = "controller_abort" if aborted else "time_limit"
         elif (status, code) == (SUCCEEDED, 0) and pc.cause in ("succeeded", "terminal_status"):
             self.outcome = "arrived"
         elif (status, code) == (CANCELED, 0) and pc.cause not in ("succeeded", "terminal_status"):
@@ -122,7 +123,7 @@ class Motion:
 
     @property
     def complete(self):
-        """Settled action and verified RELEASE or TIME_LIMIT. The caller must close the owner slot."""
+        """Settled action and verified stop. Check arrived separately and observe slot closure."""
         return self.outcome is not None
 
     @property
