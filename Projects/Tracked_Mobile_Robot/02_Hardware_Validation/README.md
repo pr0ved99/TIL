@@ -1,5 +1,7 @@
 # Hardware Validation
 
+**1/3 마감**　[STM32 USB 복구와 전진 기록](../docs/verification/73_ROOM02_and_Wired_Forward_2027-01-03_ko.md)　사용자가 ST-LINK 단자를 재납땜했다. 복구 후 전진 1회 동안 연결이 유지됐다. 단자 내구성과 차체 정지 거리는 미검증이다.
+
 **12/31 · [카펫 실측](../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　ROS 2 우회전 4차에서 좌 +883·우 −821카운트와 정지 표본 두 건을 확인했다. 반납 확인과 주행 중 연결 유실 검증은 남아 있다.
 
 **12/30 · [카펫 실측](../docs/verification/70_TRK183_and_DV1_2026-12-30_ko.md)**　[우회전 두 건](../assets/logs/sensor_design/2026-12-29_sensor_link_183/pivot_video/README.md)과 [직진 한 건](../assets/logs/sensor_design/2026-12-29_sensor_link_183/straight_video/README.md)을 영상과 대조했다. 제동 여유는 미확정이다.

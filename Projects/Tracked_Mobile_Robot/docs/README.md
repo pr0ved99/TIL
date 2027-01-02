@@ -1,5 +1,7 @@
 # 분야별 문서 색인
 
+**1/3 마감**　[검증 73 · ROOM-02 센서 통합과 수동 전진](verification/73_ROOM02_and_Wired_Forward_2027-01-03_ko.md) · [진행 기록](progress/2027-01-03_progress.md) · [재개 순서](handoff/NEXT_SESSION_START_PROMPT.md)
+
 **1/2 마감**　[검증 72](verification/72_DV1_Manual_and_Nav2_2027-01-02_ko.md) · [진행 기록](progress/2027-01-02_progress.md) · [다음 작업](handoff/NEXT_SESSION_START_PROMPT.md)
 
 **1/1 · [펌웨어 복습](../03_Firmware/tests/common_drive/drive_pi_walkthrough.md)**　[현재 소스와 설치판](progress/2027-01-01_progress.md) · [이름 대조표](../03_Firmware/TRK183_Drive_Names_ko.md) · [재개 순서](handoff/NEXT_SESSION_START_PROMPT.md)

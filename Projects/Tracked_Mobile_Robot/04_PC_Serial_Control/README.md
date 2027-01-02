@@ -1,5 +1,7 @@
 # PC Serial Control
 
+**1/3 마감**　[수리 후 USB·Wi-Fi 대조](../docs/verification/73_ROOM02_and_Wired_Forward_2027-01-03_ko.md)　종료 보고와 센서 표본 25개가 일치했다. 보드 대조 표시 STALE과 TEL 이력 누락은 분리해서 판독한다.
+
 **1/2 · [TRK183 종료 기록](../03_Firmware/tests/common_drive/ros_ground_travel.md)**　[USB 판독기](tools/monitor_c46.py#L55-L76)와 Wi-Fi 재생은 ROS 2 지면의 `src=R` 표기가 있을 때 긴 변위를 읽는다. 표시가 없는 기존 기록의 절댓값 2,100 미만 조건은 유지한다.
 
 **12/31 · [USB·무선·조작창 대조](../docs/verification/71_DV1_ROS2_Turn_2026-12-31_ko.md)**　[4차 원본](../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_04/README.md)에서 USB와 무선의 2초 종료가 일치했다. PC 소켓은 반납 응답 전에 닫혀 [ROS 2 수신 처리](../05_ROS2_Integration/bench/nav2_first_goal/ros2_drive.md)를 보완했다. [5차](../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_05/README.md)에서 PC의 반납 회신과 두 정지 표본도 대조했다.

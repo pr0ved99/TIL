@@ -1,5 +1,7 @@
 # Handoff Notes
 
+**1/3 마감**　[검증 73](../verification/73_ROOM02_and_Wired_Forward_2027-01-03_ko.md) · [재개 순서](NEXT_SESSION_START_PROMPT.md)　실물 1회는 끝났다. USB 없이 명령을 시작할 수 있는지 PC에서 저장본을 먼저 대조한다.
+
 **1/2 마감**　[재개 순서](NEXT_SESSION_START_PROMPT.md) · [빌드 근거](../verification/72_DV1_Manual_and_Nav2_2027-01-02_ko.md)　새 STM32와 기존 ESP32의 USB 단독 대조부터 시작한다.
 
 **1/1 · [노트북 복습부터 재개](NEXT_SESSION_START_PROMPT.md)**　[마감 기록](../progress/2027-01-01_progress.md)에서 실물 검증 범위와 저장소에만 반영된 변경을 구분한다.

@@ -1,5 +1,7 @@
 # 실행 계획
 
+**1/3 마감**　[실적과 미결 사항](../verification/73_ROOM02_and_Wired_Forward_2027-01-03_ko.md) · [일자별 계획](2026-11-27_TMR_Daily_Plan_ko.md) · [간트 차트](2026-11-27_TMR_Project_Gantt_ko.md)　무선 기록 재생부터 진행한다. 실물 목표 주행 날짜는 변경하지 않았다.
+
 **1/2 마감**　[1월 2일 실적](../progress/2027-01-02_progress.md) · [일자별 계획](2026-11-27_TMR_Daily_Plan_ko.md) · [간트](2026-11-27_TMR_Project_Gantt_ko.md)　예비일 실적을 추가했다. 후속 날짜는 유지했다.
 
 **1/1 · [마감 기록](../progress/2027-01-01_progress.md)**　[일자별 실적](2026-11-27_TMR_Daily_Plan_ko.md)과 [간트](2026-11-27_TMR_Project_Gantt_ko.md)에 Gazebo 비교와 펌웨어 정리를 반영했다. [마일스톤](2026-11-27_TMR_Milestone_Deadlines_ko.md)은 실물 확인 범위만 갱신하고 목표일을 유지했다.

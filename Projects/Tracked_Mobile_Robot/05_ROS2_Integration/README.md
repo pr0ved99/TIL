@@ -1,5 +1,7 @@
 # TMR ROS 2 시뮬레이션 인터페이스
 
+**1/3 마감**　[ROOM-02 실시간 정지 측정과 수동 전진](../docs/verification/73_ROOM02_and_Wired_Forward_2027-01-03_ko.md)　정지 센서로 경로를 만들고 PC에서 취소했다. RPP 도착 15건은 모의 결과다. 다음은 무선 주행 준비 조건을 저장본으로 확인하는 작업이다.
+
 **1/2 마감 · [실물과 모의 주행](../docs/verification/72_DV1_Manual_and_Nav2_2027-01-02_ko.md)**　[수동 조작기](bench/nav2_first_goal/ros2_manual.md)의 네 방향과 조기 해제를 카펫에서 확인했다. [60 cm 모의 목표](../assets/logs/sensor_design/2027-01-02_nav2_travel/compare.html)는 두 번 성공했다. 새 STM32 Run 이후 실물 Nav2는 아직 연결하지 않았다.
 
 **12/31 · Gazebo**　[Nav2 위치 허용 반경 50·30 mm 비교](../assets/logs/sensor_design/2026-12-31_drive_goal30/README.md) · [거리와 감속 그래프](../assets/logs/sensor_design/2026-12-31_drive_goal30/compare.html)　세 번씩 주행해 같은 50 mm 기준으로 차체 정지 위치를 확인했다. 통과 횟수는 2 → 3회였다. [판독기](bench/nav2_first_goal/compare_goal60.py)는 저장본만 읽는다.

@@ -1,5 +1,7 @@
 # Verification Documentation
 
+**1/3 마감**　[검증 73 · ROOM-02 정지 센서 통합, PC 목표 접근 비교와 USB 수리 후 전진](73_ROOM02_and_Wired_Forward_2027-01-03_ko.md)　정지 회신과 제어권 반납을 확인했다. 독립 위치 기준으로 측정한 정지 거리는 없다.
+
 **1/2 마감**　[검증 72 · 수동 주행 10~17차와 Nav2 60 cm 모의 주행](72_DV1_Manual_and_Nav2_2027-01-02_ko.md)　마지막 STM32 변경은 Run까지 완료했고 변경 뒤 실물 구동은 미검증이다.
 
 **12/31 · [검증 71 · DV1 인계와 단독 우회전](71_DV1_ROS2_Turn_2026-12-31_ko.md)**　ROS 2 좌우 0 인계와 반납, 별도 단독 우회전과 정지를 확인했다. 4차의 PC 수신은 LINK_OK 전에 끝났다. 단독 5차에서는 PC가 시간 종료·정지·정상 반납을 확인했다. 마지막 SET이 거절된 경우의 반납은 모의 검증까지다. [6차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_06/README.md)와 [7차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_07/README.md)는 feedback·FAULT 정지였다. 7차는 해제 입력보다 먼저 출력이 꺼졌다. [8차](../../assets/logs/sensor_design/2026-12-31_common_drive/ros2_turn_08/README.md)는 버튼 해제 후 LINK_OK·STOPPED·RELEASE와 재출발 없음을 확인했다.

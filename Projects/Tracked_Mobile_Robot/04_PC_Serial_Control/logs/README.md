@@ -1,5 +1,7 @@
 # UART MVP Logs
 
+**1/3 마감**　[유선·무선 대조 결과](../../docs/verification/73_ROOM02_and_Wired_Forward_2027-01-03_ko.md) · [전진 원본과 판독기](../../assets/logs/sensor_design/2027-01-03_room02_forward/README.md)　수리 전 중단과 수리 후 완료는 서로 다른 회차다.
+
 This folder stores UART MVP validation logs generated from the PC-side tools or Web Serial dashboard.
 
 ## Captured Evidence

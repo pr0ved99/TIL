@@ -1,5 +1,7 @@
 # ROOM-02에서 실물 로봇으로 첫 목표에 도착하기
 
+**1/3 마감**　[측정 범위와 다음 확인](../../../docs/verification/73_ROOM02_and_Wired_Forward_2027-01-03_ko.md)　실제 전진 후 위치는 독립적으로 재지 못했다. 실물 목표 송신 전에 [조작기](ros2_turn.py#L69-L86)의 USB 의존성과 무선 데이터 단절 처리를 PC에서 검증한다.
+
 **1/2 · [ROOM-02 목표 접근 검증](../../../assets/logs/sensor_design/2027-01-02_nav2_approach/README.md)**　[50개 경로 비교](../../../assets/logs/sensor_design/2027-01-02_nav2_approach/compare.html)에서 이전 MPPI의 7/15와 RPP 전방 45 cm 후보의 15/15를 대조했다. 동일 판정은 Nav2 성공, 모형 30 mm와 0.12 rad 이내, 정지·반납이다. [PC 실행기](room_motion.py)의 `pursuit45`만 [RPP 설정](room_pursuit.yaml)을 전방 45 cm·내부 반경 15 mm로 적용하고 내부 취소 결과를 100 ms까지 기다린다. `RELEASE` 송신과 DV1 유효시간은 유지한다. 다음은 실제 위치·경계와 수동 정지 거리 확인이다. 실물 Nav2 송신은 잠겨 있다.
 
 **1/2 · [출발 방향 5종 비교](../../../assets/logs/sensor_design/2027-01-02_nav2_heading/README.md)**　[가중치 4의 경로와 정지점](../../../assets/logs/sensor_design/2027-01-02_nav2_heading/compare.html)을 회차별로 비교할 수 있다. 기준과 ±5°, ±10°에서 각 3회씩 PC에서 실행했다. 15회 중 Nav2 도착 9회, 모형 30 mm 이내 7회다. +5°와 +10°의 6회는 TIME_LIMIT으로 정지했으며 반납은 미확인이다. 기본값은 유지한다.

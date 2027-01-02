@@ -1,5 +1,7 @@
 # Current Session Context
 
+[1/3 마감 · 실물과 모의 결과, 원본 및 미검증 항목](../verification/73_ROOM02_and_Wired_Forward_2027-01-03_ko.md) · [진행 기록](../progress/2027-01-03_progress.md)
+
 ## 1/3 · [복구 후 카펫 전진 1회 완료](../../assets/logs/sensor_design/2027-01-03_room02_forward/README.md)
 
 [준비와 기동 대조](../../assets/logs/sensor_design/2027-01-03_usb_link/README.md)를 거쳐 W 전진 1회에서 2초 출력·TIME_LIMIT·STOPPED·LINK_OK를 확인했다. USB와 Wi-Fi의 종료 보고와 전압·자이로 25개 표본이 일치했다. 마지막 1초 평균 좌 635.3·우 623.3 CPS로 목표 500 CPS를 넘었다. 궤도 평균 110.13 mm 중 출력 종료 2 ms 전부터 추가된 양은 1.60 mm다. 영상이 없어 차체 정지 거리와 쏠림은 미측정이다.

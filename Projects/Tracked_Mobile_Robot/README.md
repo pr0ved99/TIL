@@ -1,5 +1,7 @@
 # Tracked Mobile Robot
 
+**1/3 마감 · [ROOM-02 센서 통합과 수리 후 전진](docs/verification/73_ROOM02_and_Wired_Forward_2027-01-03_ko.md)**　카펫에서 수동 전진 2초 후 정지·반납을 확인했다. 실제 정지 거리와 Nav2 목표 도착은 미검증이다. [다음 작업](docs/handoff/NEXT_SESSION_START_PROMPT.md)은 저장한 무선 기록으로 PC 조작기의 시작·정지 조건을 대조하는 일이다.
+
 **1/2 마감 · [수동 주행과 Nav2 검증](docs/verification/72_DV1_Manual_and_Nav2_2027-01-02_ko.md)**　카펫에서 네 방향과 D 해제 후 정지·반납을 확인했다. 이후 ROS 2 지면의 시험 거리 제한을 해제하자 [Gazebo 60 cm 목표](assets/logs/sensor_design/2027-01-02_nav2_travel/compare.html)에 두 번 도착했다. STM32 Run 후 [USB 단독 기동](assets/logs/sensor_design/2027-01-02_dv1_ground_usb/README.md)에서 준비 잠금과 정지를 확인했다. 변경 후 실물 주행은 남아 있다.
 
 **1/2 · [ROS 2 통합 수동 조작기](05_ROS2_Integration/bench/nav2_first_goal/ros2_manual.md)**　노트북에서 네 방향을 미리 볼 수 있다. 송신은 기본으로 꺼져 있다. [12차 카펫 우회전](assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_12/README.md), [13차 좌회전](assets/logs/sensor_design/2027-01-02_common_drive/ros2_turn_13/README.md), [14차 전진](assets/logs/sensor_design/2027-01-02_common_drive/ros2_forward_14/README.md), [15차 후진](assets/logs/sensor_design/2027-01-02_common_drive/ros2_reverse_15/README.md)에서 각각 2초 출력 후 정지와 제어권 반납을 확인했다. 전진과 후진 모두 마지막 1초 평균 속력이 양쪽에서 500 CPS를 넘었다.

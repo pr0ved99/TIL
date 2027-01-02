@@ -1,5 +1,7 @@
 # 다음 세션 시작 프롬프트
 
+[1/3 마감 · 실물과 모의 결과, 원본 및 미검증 항목](../verification/73_ROOM02_and_Wired_Forward_2027-01-03_ko.md) · [진행 기록](../progress/2027-01-03_progress.md)
+
 ## 1/3 · [복구 후 카펫 전진 1회 완료](../../assets/logs/sensor_design/2027-01-03_room02_forward/README.md)
 
 유선 W 전진 1회는 종료됐다. 수리한 ST-LINK가 구동 중 유지됐고 동일한 STM32 종료 보고를 무선 이력에서도 확인했다. 무선으로 이어갈 때는 먼저 PC에서 이번 기록을 재생해 구동 전 최신성·양쪽 기동 번호·기록 단절 시 정지 조건을 검토한다. 현행 [조작기](../../05_ROS2_Integration/bench/nav2_first_goal/ros2_turn.py#L69-L86)는 시작 전 USB 원본 갱신도 요구한다. 배터리 단독 구성으로 이번 주행을 검증한 것은 아니다.

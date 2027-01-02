@@ -2,7 +2,7 @@
 
 [차트를 원본 크기로 열기](../../assets/reports/progress/2026-11-27_project_gantt/tmr_gantt.svg) · [마일스톤별 예상·완료일](2026-11-27_TMR_Milestone_Deadlines_ko.md) · [일자별 작업 계획](2026-11-27_TMR_Daily_Plan_ko.md)
 
-![TMR 전체 간트 차트. 위는 2026년 5월 24일부터 2027년 1월 2일까지 확인한 실적, 아래는 2026년 12월 28일부터 2027년 2월 실물 Nav2 시연과 최종 인수까지의 계획이다. 상세 날짜와 근거는 아래 표에 있다.](../../assets/reports/progress/2026-11-27_project_gantt/tmr_gantt.svg)
+![TMR 전체 간트 차트. 위는 2026년 5월 24일부터 2027년 1월 3일까지 확인한 실적, 아래는 2026년 12월 28일부터 2027년 2월 실물 Nav2 시연과 최종 인수까지의 계획이다. 상세 날짜와 근거는 아래 표에 있다.](../../assets/reports/progress/2026-11-27_project_gantt/tmr_gantt.svg)
 
 **시작점은 프로젝트 이름으로 목표·범위와 부품 목록을 저장한 2026년 5월 24일**로 잡았다. 날짜별 진행일지는 6월 8일부터 있다. 실적 막대의 양 끝은 해당 작업을 확인한 대표 기록일이다. 중간의 휴식일과 다른 작업일도 포함하므로 막대 길이로 투입 시간이나 완료율을 계산할 수는 없다. [5월 24일 원본](https://github.com/pr0ved99/TIL/blob/1352a6ec3bd82b81481df188741cc65c13e073e6/Projects/Tracked_Mobile_Robot/00_Project_Charter/01_Goal_and_Scope.md) · [6월 8일 첫 진행일지](../progress/2026-06-08_progress.md)
 
@@ -59,6 +59,8 @@
 | 주행 코드 정리·PI 복습 | 2026-12-31 | 2027-01-01 | 실적 | 과거 시험을 분리하고 이름과 해설을 대조했다. PC에서 확인했다. [1월 1일 기록](../progress/2027-01-01_progress.md) |
 | ROS 2 수동 주행·키 해제 | 2027-01-01 | 2027-01-02 | 실적 | 네 방향과 D 해제 후 정지·반납 확인. [실물 기록](../progress/2027-01-02_progress.md) |
 | Nav2 60 cm 목표·모의 주행 | 2027-01-02 | 2027-01-02 | 실적 | 거리 제한 변경 후 두 번 도착. [변경 전후](../../assets/logs/sensor_design/2027-01-02_nav2_travel/README.md) |
+| ROOM-02 정지 센서 통합 | 2027-01-02 | 2027-01-02 | 실적 | 비용 지도와 경로 확인. [RViz 기록](../../assets/logs/sensor_design/2027-01-02_room02_rviz/README.md) |
+| USB 복구 후 수동 전진 | 2027-01-03 | 2027-01-03 | 실적 | 2초 후 정지·반납 확인. [검증 73](../verification/73_ROOM02_and_Wired_Forward_2027-01-03_ko.md) |
 
 ## 앞으로의 계획
 
