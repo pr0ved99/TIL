@@ -1,0 +1,152 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Global Options:
+    Background Color: 20; 33; 48
+    Fixed Frame: map
+    Frame Rate: 25
+  Displays:
+    - Class: rviz_default_plugins/Map
+      Name: ROOM-02  |  5 cm map
+      Enabled: true
+      Alpha: 0.82
+      Draw Behind: true
+      Color Scheme: map
+      Topic:
+        Value: /map
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        Depth: 1
+      Use Timestamp: false
+    - Class: rviz_default_plugins/Map
+      Name: Nav2  |  Global costmap
+      Enabled: true
+      Alpha: 0.44
+      Draw Behind: false
+      Color Scheme: costmap
+      Topic:
+        Value: /global_costmap/costmap
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        Depth: 1
+      Update Topic:
+        Value: /global_costmap/costmap_updates
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+        Depth: 5
+      Use Timestamp: false
+    - Class: rviz_default_plugins/Map
+      Name: Nav2  |  Local costmap
+      Enabled: false
+      Alpha: 0.42
+      Draw Behind: false
+      Color Scheme: costmap
+      Topic:
+        Value: /local_costmap/costmap
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        Depth: 1
+      Update Topic:
+        Value: /local_costmap/costmap_updates
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+        Depth: 5
+      Use Timestamp: false
+    - Class: rviz_default_plugins/Grid
+      Name: Scale  |  25 cm
+      Enabled: true
+      Cell Size: 0.25
+      Plane Cell Count: 32
+      Color: 80; 102; 132
+      Alpha: 0.18
+    - Class: rviz_default_plugins/LaserScan
+      Name: C1  |  Obstacles
+      Enabled: true
+      Topic:
+        Value: /c1_map/scan
+        Reliability Policy: Best Effort
+        Durability Policy: Volatile
+        Depth: 5
+      Style: Points
+      Size (Pixels): 5
+      Color Transformer: FlatColor
+      Color: 0; 224; 237
+      Position Transformer: XYZ
+      Decay Time: 0
+    - Class: rviz_default_plugins/RobotModel
+      Name: TMR  |  Chassis
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Value: /robot_description
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+      Visual Enabled: true
+      Collision Enabled: false
+    - Class: rviz_default_plugins/PoseWithCovariance
+      Name: AMCL  |  Map pose
+      Enabled: true
+      Topic:
+        Value: /amcl_pose
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        Depth: 1
+      Shape: Arrow
+      Color: 0; 87; 190
+      Shaft Length: 0.16
+      Shaft Radius: 0.008
+      Head Length: 0.055
+      Head Radius: 0.019
+      Covariance:
+        Value: false
+    - Class: rviz_default_plugins/Odometry
+      Name: EKF  |  Wheel + IMU
+      Enabled: true
+      Topic:
+        Value: /odom
+      Position Tolerance: 0.01
+      Angle Tolerance: 0.01
+      Keep: 1
+      Shape:
+        Value: Arrow
+        Color: 28; 145; 70
+        Shaft Length: 0.08
+        Shaft Radius: 0.009
+        Head Length: 0.035
+        Head Radius: 0.018
+      Covariance:
+        Value: false
+    - Class: rviz_default_plugins/Path
+      Name: Nav2  |  Planned path
+      Enabled: true
+      Topic:
+        Value: /plan
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+        Depth: 5
+      Line Style: Billboards
+      Line Width: 0.027
+      Pose Style: None
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0.25
+      Buffer Length: 1
+      Color: 241; 88; 12
+      Alpha: 1
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Measure
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Name: Current View
+      Target Frame: <Fixed Frame>
+      Scale: 230
+      Angle: 0
+      X: 0.55
+      Y: 0
+Window Geometry:
+  Width: 1370
+  Height: 865

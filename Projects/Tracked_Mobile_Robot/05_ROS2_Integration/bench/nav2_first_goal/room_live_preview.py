@@ -92,7 +92,7 @@ class Stationary:
         require(not reason, reason)
 
 
-def run(node, out, tmp, costmaps=None):
+def run(node, out, tmp, costmaps=None, *, viewer=None, sensor_wait_s=120):
     room, live = Room(), Stationary()
     watch = Costmaps(node, room, costmaps) if costmaps else None
     maps, poses, plans = [], [], []
@@ -116,7 +116,7 @@ def run(node, out, tmp, costmaps=None):
     summary = dict(mode="PC_ONLY", ack="synthetic", bag=None, clock="system",
                    map_sha256=room.digest, seed_scans=SEED)
     print("Waiting for local stationary sensors", flush=True)
-    spin(node, 120., live.ready)
+    spin(node, sensor_wait_s, live.ready)
     require(live.ready(), "missing initial sensors")
     live.verify(node)
     config, params = live.seed(room, tmp)
@@ -163,6 +163,8 @@ def run(node, out, tmp, costmaps=None):
         require(all(summary["released_at"][k+"_ns"] > summary["accepted_at"][k+"_ns"]
                     for k in INPUTS), "not all sensor headers advanced")
         live.verify(node)
+        if viewer is not None:
+            require(viewer.poll() is None, "RViz closed during preview")
         print("PC PREVIEW COMPLETE", flush=True)
 
 
@@ -170,6 +172,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
     parser.add_argument("--costmaps", choices=("static", "c1"))
+    parser.add_argument("--sensor-wait-s", type=int, choices=(120, 240), default=120,
+                        help="Initial stationary sensor wait only (default: 120 seconds)")
+    parser.add_argument("--rviz", action="store_true",
+                        help="Show the observation-only ROOM-02 view on the isolated live domain")
     args = parser.parse_args()
     check_local(os.environ)
     require(__debug__ and all(os.getenv(k) == v for k, v in UDP.items()), "use local_dds.py")
@@ -179,8 +185,15 @@ def main():
     rclpy.init(args=[])
     node = rclpy.create_node("tmr_live_room_preview")
     try:
-        with tempfile.TemporaryDirectory() as tmp:
-            run(node, args.out, Path(tmp), args.costmaps)
+        with tempfile.TemporaryDirectory() as tmp, ExitStack() as displays:
+            # Start the viewer after the empty-domain check and before the first sensor burst.
+            viewer = None
+            if args.rviz:
+                config = Path(__file__).with_name("room02_preview.rviz")
+                viewer = displays.enter_context(background(
+                    ["rviz2", "-d", str(config)], args.out/"rviz.log"))
+            run(node, args.out, Path(tmp), args.costmaps, viewer=viewer,
+                sensor_wait_s=args.sensor_wait_s)
     finally:
         node.destroy_node()
         rclpy.try_shutdown()

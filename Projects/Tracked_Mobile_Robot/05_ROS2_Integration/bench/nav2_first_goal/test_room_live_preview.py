@@ -1,4 +1,5 @@
 """No discovery or device I/O. Exercise the PC input boundary and clock configuration."""
+from pathlib import Path
 import time
 from types import SimpleNamespace
 
@@ -79,3 +80,20 @@ def test_system_clock_also_applies_to_nested_costmaps(path, tmp_path):
     assert path.read_bytes() == before
     assert str(result).count("'use_sim_time': False") == 2
     assert "'use_sim_time': True" not in str(result)
+
+
+def test_rviz_observes_preview_without_goal_tools():
+    config = Path(__file__).with_name("room02_preview.rviz")
+    view = yaml.safe_load(config.read_text())["Visualization Manager"]
+    assert view["Global Options"]["Fixed Frame"] == "map"
+    assert {t["Class"] for t in view["Tools"]} == {
+        "rviz_default_plugins/MoveCamera", "rviz_default_plugins/Measure"}
+    feeds = {topic["Value"]: d for d in view["Displays"]
+             for topic in [d.get("Topic") or d.get("Description Topic")] if topic}
+    assert {k for k, d in feeds.items() if d["Enabled"]} == {
+        "/map", "/global_costmap/costmap", "/robot_description",
+        "/c1_map/scan", "/amcl_pose", "/odom", "/plan"}
+    assert not feeds["/local_costmap/costmap"]["Enabled"]
+    for key in ("/map", "/amcl_pose", "/global_costmap/costmap", "/local_costmap/costmap"):
+        assert feeds[key]["Topic"]["Durability Policy"] == "Transient Local"
+    assert feeds["/c1_map/scan"]["Topic"]["Reliability Policy"] == "Best Effort"
