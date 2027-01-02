@@ -22,7 +22,7 @@ from tf2_ros import StaticTransformBroadcaster
 import yaml
 
 from room_live_preview import INPUTS
-from room_preview import (LOG, SMOOTH, TRAVEL, UDP, Costmaps, Room, activate, background, bringup,
+from room_preview import (LOG, NAV, SMOOTH, TRAVEL, UDP, Costmaps, Room, activate, background, bringup,
                           check_graph, check_local, goal, request, require, spin, stamp,
                           validate_grid)
 from room_data import CONFIG, compose, mount
@@ -127,6 +127,17 @@ def controller_config(case):
     return cfg
 
 
+def navigator_config(case, out):
+    """Only the PC 45 cm candidate waits two 20 Hz periods for the cancel result."""
+    if case != "pursuit45":
+        return None
+    params = yaml.safe_load((NAV/"navigator.yaml").read_text())
+    params["bt_navigator"]["ros__parameters"]["default_cancel_timeout"] = 100
+    path = out/"candidate"/"navigator.yaml"
+    path.write_text(yaml.safe_dump(params))
+    return path
+
+
 def initial_pose(ref, case, yaw_offset_deg):
     """Rotate the simulated chassis and AMCL seed together about the same point."""
     require(type(yaw_offset_deg) is int and -180 <= yaw_offset_deg <= 180
@@ -189,7 +200,8 @@ def execute(node, stack, host, case, out, yaw_offset_deg, interrupt):
         controller = out/"candidate"/"precise_30mm.yaml"
         controller.parent.mkdir()
         controller.write_text(yaml.safe_dump(controller_config(case)))
-    launch = bringup(stack, out, system=True, costmaps="c1", controller=controller)
+    launch = bringup(stack, out, system=True, costmaps="c1", controller=controller,
+                     navigator=navigator_config(case, out))
     ekf = yaml.safe_load(EKF.read_text())
     ekf["ekf_filter_node"]["ros__parameters"].update(
         use_sim_time=False, odom0="/wheel/odom", publish_tf=True, predict_to_current_time=True)

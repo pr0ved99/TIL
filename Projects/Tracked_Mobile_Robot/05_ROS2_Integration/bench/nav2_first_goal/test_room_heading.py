@@ -71,3 +71,15 @@ def test_interruption_scope():
     for case, what in (("reference", "cancel"), ("loss", "wheel"), ("pursuit15", "all")):
         with pytest.raises(ValueError):
             interruption(case, what)
+
+
+def test_only_pursuit45_waits_for_controller_cancel_result(tmp_path):
+    import yaml
+    from room_motion import NAV, navigator_config
+    for case in ("reference", "baseline", "weight", "loss", "cancel", "pursuit", "pursuit15"):
+        assert navigator_config(case, tmp_path) is None
+    (tmp_path/"candidate").mkdir()
+    actual = yaml.safe_load(navigator_config("pursuit45", tmp_path).read_text())
+    params = actual["bt_navigator"]["ros__parameters"]
+    assert params.pop("default_cancel_timeout") == 100
+    assert actual == yaml.safe_load((NAV/"navigator.yaml").read_text())

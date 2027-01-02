@@ -60,7 +60,7 @@ def system_config(original, out):
     return result
 
 
-def bringup(stack, out, *, system=False, costmaps=None, controller=None):
+def bringup(stack, out, *, system=False, costmaps=None, controller=None, navigator=None):
     def config(path):
         if system:
             path = system_config(path, out)
@@ -79,7 +79,7 @@ def bringup(stack, out, *, system=False, costmaps=None, controller=None):
     launch("nav2_velocity_smoother", "velocity_smoother", "--params-file", config(SMOOTHER),
            "-r", "cmd_vel:="+RAW, "-r", "cmd_vel_smoothed:="+SMOOTH)
     launch("nav2_planner", "planner_server", "--params-file", config(NAV/"planner.yaml"))
-    launch("nav2_bt_navigator", "bt_navigator", "--params-file", config(NAV/"navigator.yaml"),
+    launch("nav2_bt_navigator", "bt_navigator", "--params-file", config(navigator or NAV/"navigator.yaml"),
            "-p", "default_nav_to_pose_bt_xml:="+str(NAV/"tree.xml"))
     return launch
 
