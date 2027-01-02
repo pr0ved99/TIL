@@ -105,10 +105,32 @@ class Model:
         self.pubs["scan"].publish(self.scan)
 
 
+PURSUIT = ("pursuit", "pursuit15", "pursuit45")
+
+
+def controller_config(case):
+    cfg = yaml.safe_load((TRAVEL/"precise_30mm.yaml").read_text())
+    server = cfg["controller_server"]["ros__parameters"]
+    if case in PURSUIT:
+        server["FollowPath"] = yaml.safe_load(Path(__file__).with_name("room_pursuit.yaml").read_text())
+        if case in ("pursuit15", "pursuit45"):
+            server["general_goal_checker"]["xy_goal_tolerance"] = .015
+        if case == "pursuit45":
+            server["FollowPath"]["lookahead_dist"] = .45
+    elif case in ("angle", "weight"):
+        critic = server["FollowPath"]["PathAngleCritic"]
+        critic.update(threshold_to_consider=.05, max_angle_to_furthest=.1)
+        if case == "weight":
+            critic["cost_weight"] = 4.0
+    else:
+        raise ValueError("unknown controller candidate")
+    return cfg
+
+
 def initial_pose(ref, case, yaw_offset_deg):
     """Rotate the simulated chassis and AMCL seed together about the same point."""
     require(type(yaw_offset_deg) is int and -180 <= yaw_offset_deg <= 180
-            and (not yaw_offset_deg or case == "weight"), "invalid heading experiment")
+            and (not yaw_offset_deg or case in ("weight", *PURSUIT)), "invalid heading experiment")
     if case == "baseline":
         x, y, angle = goal(0)
         return dict(x=x, y=y, yaw=math.radians(angle), z=0.)
@@ -117,7 +139,15 @@ def initial_pose(ref, case, yaw_offset_deg):
     return start
 
 
-def execute(node, stack, host, case, out, yaw_offset_deg):
+def interruption(case, cut):
+    """Historical cases keep their controller. New comparisons can cut one input."""
+    if not cut:
+        return {"cancel": "cancel", "loss": "scan"}.get(case)
+    require(case in PURSUIT and cut in ("cancel", *INPUTS), "invalid interruption")
+    return cut
+
+
+def execute(node, stack, host, case, out, yaw_offset_deg, interrupt):
     room = Room()
     ref = json.loads((REFERENCE/"preview.json").read_text())
     require(room.digest == ref["map_sha256"] and goal() == ref["goal_xy_yaw_deg"],
@@ -132,7 +162,8 @@ def execute(node, stack, host, case, out, yaw_offset_deg):
     durable = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
     node.create_subscription(OccupancyGrid, "/map", maps.append, durable)
     node.create_subscription(Route, "/plan", plans.append, 10)
-    node.create_subscription(PoseWithCovarianceStamped, "/amcl_pose", poses.append, 10)
+    # Match Jazzy AMCL and the stationary preview. A stationary pose may be published only once.
+    node.create_subscription(PoseWithCovarianceStamped, "/amcl_pose", poses.append, durable)
     watch = Costmaps(node, room, "c1")
     history = {k: [] for k in INPUTS}
 
@@ -142,8 +173,8 @@ def execute(node, stack, host, case, out, yaw_offset_deg):
             if key in ("wheel", "odom"):
                 require(msg.child_frame_id == "base_footprint", "wrong odometry child")
             history[key].append(stamp(msg))
-            if key == "scan" and case == "loss" and cut:
-                return  # Only the executor loses scans. Nav2 keeps publishing.
+            if cut and key == interrupt:
+                return  # Only the executor loses this input. Nav2 still runs.
             host.adapter.sensors.observe(key, stamp(msg))
         return sensor
 
@@ -154,15 +185,10 @@ def execute(node, stack, host, case, out, yaw_offset_deg):
     action = ActionClient(node, NavigateToPose, "/navigate_to_pose")
     stack.callback(action.destroy)
     controller = None
-    if case in ("angle", "weight"):
+    if case in ("angle", "weight", *PURSUIT):
         controller = out/"candidate"/"precise_30mm.yaml"
         controller.parent.mkdir()
-        cfg = yaml.safe_load((TRAVEL/controller.name).read_text())
-        critic = cfg["controller_server"]["ros__parameters"]["FollowPath"]["PathAngleCritic"]
-        critic.update(threshold_to_consider=.05, max_angle_to_furthest=.1)
-        if case == "weight":
-            critic["cost_weight"] = 4.0
-        controller.write_text(yaml.safe_dump(cfg))
+        controller.write_text(yaml.safe_dump(controller_config(case)))
     launch = bringup(stack, out, system=True, costmaps="c1", controller=controller)
     ekf = yaml.safe_load(EKF.read_text())
     ekf["ekf_filter_node"]["ros__parameters"].update(
@@ -176,7 +202,8 @@ def execute(node, stack, host, case, out, yaw_offset_deg):
                                     "map:="+str(room.yaml), "params_file:="+str(params)],
                                    out/"localization.log"))
     spin(node, 15., lambda: maps and poses)
-    require(maps and poses, "map or AMCL unavailable")
+    require(maps, "map unavailable")
+    require(poses, "AMCL pose unavailable")
     validate_grid(maps[-1], room)
     activate(launch)
 
@@ -190,7 +217,7 @@ def execute(node, stack, host, case, out, yaw_offset_deg):
             "motion graph not ready")
     check_graph(node)
     host.log.update(case=case, map_sha256=room.digest, target=goal(), origin=origin,
-                    headers=history, model=model.trace, yaw_offset_deg=yaw_offset_deg)
+                    headers=history, model=model.trace, yaw_offset_deg=yaw_offset_deg, interrupt=interrupt)
     watch.capture(out, time.time_ns(), host.log)
     def feedback(msg):
         pose = msg.feedback.current_pose
@@ -207,10 +234,10 @@ def execute(node, stack, host, case, out, yaw_offset_deg):
     try:
         while time.monotonic() < deadline and not (host.motion.complete and "after_close" in host.log):
             rclpy.spin_once(node, timeout_sec=.003)
-            if not cut and case in ("cancel", "loss") and min(host.encoder) >= 700:
+            if interrupt and not cut and min(host.encoder) >= 700:
                 cut = True
                 host.log["cut_ns"] = time.time_ns()
-                host.poll(cancel=case == "cancel")
+                host.poll(cancel=interrupt == "cancel")
             else:
                 host.poll()
         require(host.motion.complete and "after_close" in host.log, "session incomplete")
@@ -233,8 +260,9 @@ def execute(node, stack, host, case, out, yaw_offset_deg):
             host.motion.poll(cancel=True)
 
 
-def run(host, case, out, *, yaw_offset_deg=0):
-    require(case in ("reference", "baseline", "angle", "weight", "cancel", "loss"), "unexpected scenario")
+def run(host, case, out, *, yaw_offset_deg=0, cut=None):
+    require(case in ("reference", "baseline", "angle", "weight", "cancel", "loss", *PURSUIT), "unexpected scenario")
+    interrupt = interruption(case, cut)
     check_local(os.environ)
     require(__debug__ and all(os.getenv(k) == v for k, v in UDP.items()), "use local_dds.py")
     require(not subprocess.check_output(["ros2", "node", "list", "--no-daemon"]).strip(),
@@ -245,7 +273,7 @@ def run(host, case, out, *, yaw_offset_deg=0):
     node = rclpy.create_node("tmr_motion_pc")
     try:
         with ExitStack() as stack:
-            execute(node, stack, host, case, out, yaw_offset_deg)
+            execute(node, stack, host, case, out, yaw_offset_deg, interrupt)
     finally:
         node.destroy_node()
         rclpy.try_shutdown()

@@ -36,3 +36,38 @@ def test_other_cases_keep_their_original_start(case):
         assert [pose["x"], pose["y"], math.degrees(pose["yaw"])] == pytest.approx(goal(0))
     else:
         assert pose == ref["initial_pose"]
+
+
+@pytest.mark.parametrize("case", ["pursuit", "pursuit15", "pursuit45"])
+def test_pursuit_scoped_to_one_controller(case):
+    import yaml
+    from room_motion import TRAVEL, controller_config
+    ref = json.loads((REFERENCE/"preview.json").read_text())
+    assert initial_pose(ref, case, 10) == initial_pose(ref, "weight", 10)
+    cfg = controller_config(case)
+    original = yaml.safe_load((TRAVEL/"precise_30mm.yaml").read_text())
+    params = cfg["controller_server"]["ros__parameters"]
+    expected = original["controller_server"]["ros__parameters"]
+    follow = params.pop("FollowPath")
+    expected.pop("FollowPath")
+    assert follow["plugin"].endswith("::RegulatedPurePursuitController")
+    assert follow["use_collision_detection"] and not follow["allow_reversing"]
+    assert follow["use_cost_regulated_linear_velocity_scaling"]
+    assert follow["lookahead_dist"] == (.45 if case == "pursuit45" else .28)
+    assert 0 < follow["desired_linear_vel"] <= .043
+    assert 0 < follow["rotate_to_heading_angular_vel"] <= .39
+    if case in ("pursuit15", "pursuit45"):
+        expected["general_goal_checker"]["xy_goal_tolerance"] = .015
+    assert cfg == original
+
+
+def test_interruption_scope():
+    from room_motion import interruption
+    assert interruption("cancel", None) == "cancel"
+    assert interruption("loss", None) == "scan"
+    assert interruption("pursuit15", None) is None
+    for kind in ("scan", "odom", "imu", "wheel", "cancel"):
+        assert interruption("pursuit15", kind) == kind
+    for case, what in (("reference", "cancel"), ("loss", "wheel"), ("pursuit15", "all")):
+        with pytest.raises(ValueError):
+            interruption(case, what)
