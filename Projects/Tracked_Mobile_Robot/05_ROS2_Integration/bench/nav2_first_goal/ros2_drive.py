@@ -43,6 +43,10 @@ class Drive:
         self._at_limit = False
         self._wait_until = None
 
+    @property
+    def timed(self):
+        return self._timed
+
     def frame(self, op, tail):
         self.q += 1
         self._last_op = op

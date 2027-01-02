@@ -105,11 +105,13 @@ class Motion:
             if ack.return_code or not any(bytes(c.goal_id.uuid) == bytes(self.handle.goal_id.uuid)
                                           for c in ack.goals_canceling):
                 raise RuntimeError("unconfirmed action cancellation")
-        if not pc.returned or not adapter.result.done():
+        if not (pc.returned or pc.limit_confirmed) or not adapter.result.done():
             return
         result = adapter.result.result()
         status, code = result.status, result.result.error_code
-        if (status, code) == (SUCCEEDED, 0) and pc.cause in ("succeeded", "terminal_status"):
+        if pc.limit_confirmed and status in (CANCELED, ABORTED, SUCCEEDED):
+            self.outcome = "time_limit"
+        elif (status, code) == (SUCCEEDED, 0) and pc.cause in ("succeeded", "terminal_status"):
             self.outcome = "arrived"
         elif (status, code) == (CANCELED, 0) and pc.cause not in ("succeeded", "terminal_status"):
             self.outcome = "canceled"
@@ -120,7 +122,7 @@ class Motion:
 
     @property
     def complete(self):
-        """Settled action and verified RELEASE. The caller must close the owner slot."""
+        """Settled action and verified RELEASE or TIME_LIMIT. The caller must close the owner slot."""
         return self.outcome is not None
 
     @property

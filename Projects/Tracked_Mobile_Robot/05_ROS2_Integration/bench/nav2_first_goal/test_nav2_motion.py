@@ -166,3 +166,51 @@ def test_bad_ack_stops_and_cancels_once():
     with pytest.raises(ValueError, match="acknowledgement"):
         r.poll(dict(ACK, q=10))
     assert events[-2:] == ["RELEASE", "rpc"] and r.failed and not r.complete
+
+
+LIMIT_OFF = dict(LIVE, phase="LINK_STOP", state="OUTPUT_OFF", reason="TIME_LIMIT",
+                 k44=0, tick=500, accepted=1, applied=1, counts=["5", "7"])
+LIMIT_STOP = dict(LIMIT_OFF, phase="LINK_OK", state="STOPPED", tick=700, still=[500, 600])
+
+
+@pytest.mark.parametrize("status", [4, 5])
+def test_autonomous_limit_drains_but_cannot_arrive(status):
+    r, h, now, events, canceled = ready()
+    r.poll(dict(ACK, q=2))
+    r.poll(LIMIT_OFF)
+    assert r.pc.cause == "controller_stop" and events == ["DV1_RUN", "DV1_SET", "rpc"]
+    r.adapter.velocity(twist(), {"source_timestamp": now[0]+1})
+    r.poll(dict(LIMIT_OFF, tick=600))
+    r.poll(LIMIT_STOP)
+    assert r.pc.limit_confirmed and not r.complete
+    canceled.set_result(Obj(return_code=0, goals_canceling=[h]))
+    result(h, status)
+    r.poll()
+    assert r.complete and r.outcome == "time_limit"
+    assert not r.arrived and not r.pc.returned and not r.pc.pending
+    assert events == ["DV1_RUN", "DV1_SET", "rpc"]
+
+
+@pytest.mark.parametrize("bad", [dict(tick=800), dict(accepted=2), dict(applied=0),
+                                  dict(counts=["5", "8"]), dict(counts=None),
+                                  dict(owner=1), dict(k44=1), dict(still=[200, 300]),
+                                  dict(lc=1), dict(tick=-1), dict(reason="RELEASE"), dict(control=3)])
+def test_mismatched_limit_evidence_fails_closed(bad):
+    r, _, _, events, _ = ready()
+    r.poll(dict(ACK, q=2))
+    r.poll(LIMIT_OFF)
+    r.poll(dict(LIMIT_OFF, tick=600))
+    with pytest.raises((ValueError, RuntimeError)):
+        r.poll(dict(LIMIT_STOP, **bad))
+    assert r.failed and not r.pc.limit_confirmed and not r.complete
+    assert events.count("rpc") == 1 and "RELEASE" not in events
+
+
+@pytest.mark.parametrize("off,ack", [(False, True), (True, False)])
+def test_missing_limit_or_ack_is_not_a_stop_confirmation(off, ack):
+    r, _, _, events, _ = ready()
+    if ack:
+        r.poll(dict(ACK, q=2))
+    with pytest.raises(RuntimeError):
+        r.poll(LIMIT_OFF if off else LIMIT_STOP)
+    assert r.failed and not r.pc.limit_confirmed and not r.complete

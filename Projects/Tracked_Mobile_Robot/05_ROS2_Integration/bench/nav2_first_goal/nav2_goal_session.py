@@ -15,6 +15,9 @@ class GoalSession:
         self.returned = False
         self.abort_reason = None
         self.release_q = None
+        self.limit_off = None
+        self.limit_tick = self.limit_sample = None
+        self.limit_confirmed = False
 
     def start(self, goal, view, now_ns):
         """Call once, after action acceptance. Never use a queued Twist to open."""
@@ -51,6 +54,37 @@ class GoalSession:
             self.release_q = self.drive.q
         return frame
 
+    def _time_limit(self, view):
+        # An autonomous stop has no RELEASE ACK. Keep it separate from normal
+        # completion and require both reports from the original timed session.
+        seq = view.get("accepted"), view.get("applied")
+        tick, counts = view.get("tick"), view.get("counts")
+        if (type(tick) is not int or not 0 <= tick < 2**32 or not isinstance(counts, list)
+                or len(counts) != 2 or not all(isinstance(n, str) and n.lstrip("-").isdigit() for n in counts)
+                or not self.drive.timed or self.release_q is not None
+                or self.drive.q != self.drive.last_ack or view.get("k44") != 0
+                or not all(type(v) is int for v in seq)
+                or not 0 < seq[1] <= seq[0] < self.drive.q
+                or (self.limit_off is not None and self.limit_off != seq)):
+            raise RuntimeError("unmatched time limit")
+        phase, state = view["phase"], view["state"]
+        if phase == "LINK_STOP" and state == "OUTPUT_OFF" and not any(
+                view[k] for k in ("left", "right")):
+            self.limit_off = seq
+            if self.limit_tick is None:
+                self.limit_tick = tick
+            # The last complete 100 ms window can precede the latest telemetry
+            # by one sample. Require that exact prior sample, with no count drift.
+            self.limit_sample = tick, tuple(counts)
+        elif (phase == "LINK_OK" and self.limit_off is not None and self.drive.finished
+              and (view["still"][0] - self.limit_tick) % 2**32 < 3000
+              and (tick == view["still"][1] or
+                   ((tick - view["still"][1]) % 2**32 == 100 and
+                    self.limit_sample == (view["still"][1], tuple(counts))))):
+            self.limit_confirmed = True
+        else:
+            raise RuntimeError("incomplete time limit")
+
     def receive(self, view, now_ns):
         """Feed both ACKs and snapshots. Only a verified terminal view proves return."""
         if self.goal is None or self.drive.finished:
@@ -71,6 +105,12 @@ class GoalSession:
             raise RuntimeError("unexpected command")
         if self.drive.closing or self.drive.finished:
             self.cause = self.cause or "controller_stop"
+        if view.get("kind") == "pv_state" and self.cause == "controller_stop":
+            if view.get("reason") == "TIME_LIMIT":
+                self._time_limit(view)
+                return None
+            if self.limit_off is not None:
+                raise RuntimeError("controller changed stop reason")
         if self.drive.finished:
             if view.get("phase") == "LINK_ABORTED":
                 self.abort_reason = view["reason"]
