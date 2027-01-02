@@ -1,0 +1,210 @@
+{
+  "baseline": {
+    "outcome": "arrived",
+    "result": [
+      4,
+      0
+    ],
+    "accepted": 288,
+    "applied": 286,
+    "counts": [
+      6726,
+      6822
+    ],
+    "off_ms": 14465,
+    "stopped_ms": 14680,
+    "terminal_ms": 14730,
+    "owner_free_ms": 14780,
+    "reason": "RELEASE",
+    "phase": "LINK_OK",
+    "release_ms": 14460,
+    "peak_age_ms": 34,
+    "scan_age_ms": 55.673,
+    "velocity_age_ms": 12.79,
+    "nav_feedback_mm": 27.68,
+    "model_mm": 18.84,
+    "within_30_mm": true
+  },
+  "reference": {
+    "outcome": "aborted",
+    "result": [
+      6,
+      105
+    ],
+    "accepted": 408,
+    "applied": 398,
+    "counts": [
+      6584,
+      6523
+    ],
+    "off_ms": 20455,
+    "stopped_ms": 20580,
+    "terminal_ms": 20630,
+    "owner_free_ms": 20680,
+    "reason": "RELEASE",
+    "phase": "LINK_OK",
+    "release_ms": 20450,
+    "peak_age_ms": 36,
+    "scan_age_ms": 48.606,
+    "velocity_age_ms": 3.173,
+    "nav_feedback_mm": 59.46,
+    "model_mm": 57.71,
+    "within_30_mm": false
+  },
+  "angle": {
+    "outcome": "arrived",
+    "result": [
+      4,
+      0
+    ],
+    "accepted": 282,
+    "applied": 280,
+    "counts": [
+      6373,
+      6298
+    ],
+    "off_ms": 14155,
+    "stopped_ms": 14380,
+    "terminal_ms": 14430,
+    "owner_free_ms": 14480,
+    "reason": "RELEASE",
+    "phase": "LINK_OK",
+    "release_ms": 14150,
+    "peak_age_ms": 34,
+    "scan_age_ms": 49.37,
+    "velocity_age_ms": 1.54,
+    "nav_feedback_mm": 29.35,
+    "model_mm": 34.97,
+    "within_30_mm": false
+  },
+  "weight": {
+    "outcome": "arrived",
+    "result": [
+      4,
+      0
+    ],
+    "accepted": 284,
+    "applied": 282,
+    "counts": [
+      6518,
+      6369
+    ],
+    "off_ms": 14255,
+    "stopped_ms": 14480,
+    "terminal_ms": 14530,
+    "owner_free_ms": 14580,
+    "reason": "RELEASE",
+    "phase": "LINK_OK",
+    "release_ms": 14250,
+    "peak_age_ms": 36,
+    "scan_age_ms": 88.071,
+    "velocity_age_ms": 3.942,
+    "nav_feedback_mm": 29.25,
+    "model_mm": 29.21,
+    "within_30_mm": true
+  },
+  "weight2": {
+    "outcome": "arrived",
+    "result": [
+      4,
+      0
+    ],
+    "accepted": 287,
+    "applied": 286,
+    "counts": [
+      6516,
+      6422
+    ],
+    "off_ms": 14415,
+    "stopped_ms": 14680,
+    "terminal_ms": 14730,
+    "owner_free_ms": 14780,
+    "reason": "RELEASE",
+    "phase": "LINK_OK",
+    "release_ms": 14410,
+    "peak_age_ms": 40,
+    "scan_age_ms": 27.619,
+    "velocity_age_ms": 17.631,
+    "nav_feedback_mm": 29.3,
+    "model_mm": 29.61,
+    "within_30_mm": true
+  },
+  "weight3": {
+    "outcome": "arrived",
+    "result": [
+      4,
+      0
+    ],
+    "accepted": 284,
+    "applied": 282,
+    "counts": [
+      6493,
+      6345
+    ],
+    "off_ms": 14260,
+    "stopped_ms": 14480,
+    "terminal_ms": 14530,
+    "owner_free_ms": 14580,
+    "reason": "RELEASE",
+    "phase": "LINK_OK",
+    "release_ms": 14255,
+    "peak_age_ms": 37,
+    "scan_age_ms": 54.875,
+    "velocity_age_ms": 4.428,
+    "nav_feedback_mm": 29.85,
+    "model_mm": 28.35,
+    "within_30_mm": true
+  },
+  "cancel": {
+    "outcome": "canceled",
+    "result": [
+      5,
+      0
+    ],
+    "accepted": 43,
+    "applied": 42,
+    "counts": [
+      705,
+      757
+    ],
+    "off_ms": 2195,
+    "stopped_ms": 2480,
+    "terminal_ms": 2530,
+    "owner_free_ms": 2580,
+    "reason": "RELEASE",
+    "phase": "LINK_OK",
+    "release_ms": 2190,
+    "peak_age_ms": 34,
+    "scan_age_ms": 85.125,
+    "velocity_age_ms": 40.201,
+    "nav_feedback_mm": 507.83,
+    "model_mm": 503.11,
+    "within_30_mm": false
+  },
+  "loss": {
+    "outcome": "canceled",
+    "result": [
+      5,
+      0
+    ],
+    "accepted": 48,
+    "applied": 46,
+    "counts": [
+      836,
+      895
+    ],
+    "off_ms": 2470,
+    "stopped_ms": 2680,
+    "terminal_ms": 2730,
+    "owner_free_ms": 2780,
+    "reason": "RELEASE",
+    "phase": "LINK_OK",
+    "release_ms": 2465,
+    "peak_age_ms": 33,
+    "scan_age_ms": 305.718,
+    "velocity_age_ms": 24.06,
+    "nav_feedback_mm": 495.89,
+    "model_mm": 491.61,
+    "within_30_mm": false
+  }
+}

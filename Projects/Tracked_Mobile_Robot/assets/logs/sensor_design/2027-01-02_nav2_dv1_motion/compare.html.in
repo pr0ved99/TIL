@@ -1,0 +1,63 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROOM-02 · 목표까지 남은 거리</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1090px;padding:3.5vh 3vw;background:#f2f5f7;color:#152e41;font:16px/1.55 "Noto Sans CJK KR",sans-serif;word-break:keep-all}
+header{color:#00766d;font-weight:750;letter-spacing:.07em}h1{margin:5px 0;font-size:clamp(23px,3vw,34px)}p{margin:6px 0 14px}main{border-radius:14px;padding:18px 24px;background:white;border:1px solid #d4dfe7}
+svg{width:100%;display:block;font-size:14px;min-width:580px}svg text{fill:#40596c}
+div{overflow:auto}table{width:100%;min-width:740px;font-size:14px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:6px;border-bottom:1px solid #e0e7eb}td:first-child,th:first-child{text-align:left}
+th{font-weight:550;color:#455f6f}button{border:0;border-radius:5px;cursor:pointer;font:inherit;font-weight:650;color:inherit;background:transparent;text-align:left;padding:3px 9px;width:100%}
+button:focus-visible{outline:2px solid #00566c}tbody tr:hover{background:#edf5f7}tr[aria-selected=true]{background:#dcf3ee;color:#004e48}small{display:block;margin-top:13px;color:#455f6f}
+#detail{background:#f0f6f8;padding:10px 14px;border-radius:8px;font-variant-numeric:tabular-nums}b{font-weight:750}
+</style>
+<header>ROOM-02　/　PC 모의 주행　·　2027. 01. 02.</header>
+<h1>같은 목표에서 방향 보정에 따라 달라진 정지 위치</h1>
+<p>표에서 시험을 선택하면 실제 크기 비율로 그린 모형 경로와 정지 과정을 볼 수 있다.</p>
+<main><div><svg viewBox="0 0 960 252" role="img" aria-label="가상 차체의 이동 궤적과 목표 반경 30밀리미터">
+<text x="16" y="22">이동 궤적　·　100 mm 눈금</text><text x="730" y="22">목표 확대　·　반경 30 mm</text>
+<defs><clipPath id="crop"><rect x="724" y="31" width="222" height="216"/></clipPath></defs>
+<g id="scene"></g></svg></div>
+<p id="detail" aria-live="polite"></p><div><table><thead><tr>
+<th>시험 선택</th><th>Nav2</th><th>추정 오차 mm</th><th>모형 오차 mm</th><th>접수 / 적용 순번</th><th>해제 요청 s</th><th>반납 확인 s</th>
+</tr></thead><tbody></tbody></table></div>
+<small>추정 오차는 Nav2의 마지막 위치 피드백으로 계산했다. 모형 오차는 정지 후 가상 차체 중심에서 목표까지의 거리다. 회색 선은 다른 시험, 녹색 원은 위치 허용 범위다. 취소와 스캔 유실은 도착 전에 의도적으로 종료했다. 시간은 PC 보드 모형의 시계 기준이다.</small>
+</main>
+<script>
+const rows=/*RECORDS*/,goal=/*TARGET*/;
+const tbody=document.querySelector('tbody'),result={arrived:'도착',aborted:'진행 중단',canceled:'취소'};
+for(const [i,r] of rows.entries()){
+ const tr=tbody.insertRow(),btn=document.createElement('button');
+ btn.textContent=r.label;btn.onclick=()=>show(i);tr.insertCell().append(btn);
+ for(const item of [result[r.outcome],r.nav_feedback_mm.toFixed(2),r.model_mm.toFixed(2),r.accepted+' / '+r.applied,(r.release_ms/1000).toFixed(3),(r.owner_free_ms/1000).toFixed(3)])tr.insertCell().textContent=item;
+}
+function show(i){
+ const a=rows[i],color=a.outcome==='aborted'?'#b1411d':a.within_30_mm?'#00796f':'#27529a';
+ for(const [n,tr] of Array.from(tbody.rows).entries())tr.setAttribute('aria-selected',i===n);
+ const scene=document.querySelector('#scene');scene.replaceChildren();
+ function draw(root,name,attrs){
+  const el=document.createElementNS('http://www.w3.org/2000/svg',name);
+  for(const [key,val] of Object.entries(attrs))el.setAttribute(key,val);
+  root.append(el);return el;
+ }
+ function view(x,y,z,zoom){
+  const layer=draw(scene,'g',zoom?{'clip-path':'url(#crop)'}:{});
+  const map=([u,v])=>[x+(u-goal[0])*z,y-(v-goal[1])*z];
+  const start=zoom?724:14,end=zoom?946:705;
+  draw(layer,'rect',{x:start,y:31,width:end-start,height:213,rx:6,fill:'#f6f8fa'});
+  if(!zoom)for(let k=0;k<=6;k++)draw(layer,'path',{d:'M'+(x-k*100)+' 32v212',stroke:'#d8e1e6'});
+  draw(layer,'path',{d:'M'+start+' '+y+'H'+end,stroke:'#a4b8c4','stroke-dasharray':'4 4'});
+  draw(layer,'circle',{cx:x,cy:y,r:30*z,stroke:'#169789',fill:'#dcf3ea'});
+  draw(layer,'path',{d:'M'+(x-5)+' '+y+'h10m-5 -5v10',stroke:'#0d463b','stroke-width':2});
+  for(const r of [...rows.filter(r=>r!==a),a]){
+   const c=r===a?color:'#a1afb9',xy=r.line.map(map),[u,v]=xy.at(-1);
+   draw(layer,'polyline',{points:xy.join(' '),fill:'none',stroke:c,'stroke-width':r===a?3:1.5});
+   draw(layer,'circle',{cx:u,cy:v,r:r===a?5:3,fill:c,stroke:'white'});
+  }
+  if(zoom && a.outcome==='canceled')draw(layer,'text',{x:747,y:55}).textContent='목표 구간 진입 전 종료';
+ }
+ view(645,169,1,false);view(839,164,2,true);
+ document.querySelector('#detail').textContent=a.label+'　해제 요청 후　출력 0까지 '+(a.off_ms-a.release_ms)+' ms　·　정지 회신까지 '+(a.stopped_ms-a.release_ms)+' ms　·　반납 확인까지 '+(a.owner_free_ms-a.release_ms)+' ms';
+}
+show(location.hash==='#reference'?1:3);
+</script></html>
