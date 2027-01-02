@@ -17,7 +17,8 @@ from nav_msgs.msg import OccupancyGrid, Odometry, Path as Route
 import numpy as np
 import rclpy
 from rclpy.action import ActionClient
-from rclpy.qos import DurabilityPolicy, QoSProfile
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+from rosgraph_msgs.msg import Clock
 from sensor_msgs.msg import LaserScan
 
 from goal60 import goal
@@ -77,7 +78,7 @@ def check_graph(node):
     require(not node.count_publishers("/cmd_vel"), "shared velocity output")
 
 
-def collect(node, adapter, handle, fixture, output):
+def collect(node, adapter, handle, fixture, output, observed):
     """Only the Nav2 action and Twist are live. Model immediate PC acknowledgments."""
     idle = fixture["idle"]
     link = fixture["views"][0][1]
@@ -88,6 +89,7 @@ def collect(node, adapter, handle, fixture, output):
                 "unexpected frame while acknowledging")
 
     output["run"] = adapter.accepted(handle, idle)
+    output["accepted_at"] = observed()
     ack()
     sets = output["sets"] = []
     end = time.monotonic()+2
@@ -99,15 +101,30 @@ def collect(node, adapter, handle, fixture, output):
             continue
         require(wire.startswith("BV,DV1_SET,") and sample, f"preview closed: {adapter.pc.cause}")
         ns, velocity = sample
-        sets.append(dict(offset_ns=ns-adapter.started, v=velocity[0], w=velocity[5], frame=wire))
+        sets.append(dict(offset_ns=ns-adapter.started, v=velocity[0], w=velocity[5],
+                         frame=wire, observed_at=observed()))
         ack()
     output["release"] = adapter.cancel()
+    output["released_at"] = observed()
     require(output["release"] and output["release"].startswith("BV,RELEASE,"), "no cancel frame")
     require(len(sets) == 10 and any(s["v"] or s["w"] for s in sets), "no usable velocity series")
 
 
 def preview(node, room, config, filtered, out, summary):
     maps, poses, scans, odom, plans = [], [], [], [], []
+    playback_ns = 0
+
+    def clock(msg):
+        nonlocal playback_ns
+        playback_ns = msg.clock.sec*1_000_000_000 + msg.clock.nanosec
+
+    def observed():
+        # Latest callbacks at frame creation, not source stamps for the Twist.
+        # The original DDS writer time remains the only velocity age input.
+        return dict(playback_ns=playback_ns, scan_ns=scans[-1], odom_ns=odom[-1])
+
+    node.create_subscription(Clock, "/clock", clock,
+                             QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT))
     node.create_subscription(OccupancyGrid, "/map", maps.append,
                              QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
     node.create_subscription(PoseWithCovarianceStamped, "/amcl_pose", poses.append, 10)
@@ -149,7 +166,8 @@ def preview(node, room, config, filtered, out, summary):
                     "Managed nodes are active" in (out/"lifecycle_manager.log").read_text())
 
         spin(node, 15., ready)
-        require(ready(), "Nav2 startup failed")
+        require(ready() and playback_ns and node.count_publishers("/clock") == 1,
+                "missing Nav2 or unique playback clock")
         check_graph(node)
         pose = poses[-1].pose.pose
         summary["pose_xy_yaw_deg"] = [pose.position.x, pose.position.y, math.degrees(yaw(pose.orientation))]
@@ -163,7 +181,7 @@ def preview(node, room, config, filtered, out, summary):
         require(sent.done() and sent.result().accepted, "goal not accepted")
         handle = sent.result()
         try:
-            collect(node, adapter, handle, fixture, summary)
+            collect(node, adapter, handle, fixture, summary, observed)
         finally:
             if adapter.started and not adapter.pc.cause:
                 adapter.cancel()
@@ -172,6 +190,9 @@ def preview(node, room, config, filtered, out, summary):
         require(cancel.done() and cancel.result().return_code == 0 and adapter.result.done()
                 and adapter.result.result().status == CANCELED, "action cancel not confirmed")
         require(adapter.poll() is None and adapter.pc.pending is None, "velocity after cancel")
+        summary["canceled_at"] = observed()
+        require(summary["released_at"]["playback_ns"] > summary["accepted_at"]["playback_ns"],
+                "playback clock did not advance")
         require(player.poll() is None and scans[-1] > first_scan and odom[-1] > first_odom,
                 "recording stopped during preview")
         check_graph(node)
