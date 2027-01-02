@@ -1,5 +1,9 @@
 # Current Session Context
 
+## 1/2 · [ROOM-02 출발 방향 비교](../../assets/logs/sensor_design/2027-01-02_nav2_heading/README.md)
+
+`b6a52c72`의 PC 시험에서 출발점과 목표를 고정하고 모형과 AMCL의 방향을 함께 바꿨다. `2de9d37e` [15회 비교](../../assets/logs/sensor_design/2027-01-02_nav2_heading/compare.html)에서 Nav2는 9회 도착했고 모형은 7회 30 mm 이내였다. −10° ③과 −5° ①은 마지막 피드백 때 이미 모형이 반경 밖이었다. +5°와 +10°는 모두 TIME_LIMIT으로 STOPPED까지 확인했고 PC 반납 확인은 누락됐다. 기본값과 실물 송신 경로는 유지했다. 다음은 +10° ②의 방향 전환 조건과 5.695초 동안 PWM 0이 이어진 이유를 PC에서 분리하는 일이다.
+
 ## 1/2 · [ROOM-02 이동 중 Nav2와 DV1 연결](../../assets/logs/sensor_design/2027-01-02_nav2_dv1_motion/README.md)
 
 `adcb5c03` 실행기와 `2bd5ff4a`의 PC 보드 모형에서 목표 하나당 시작·갱신·취소·정지 회신·반납을 확인했다. [8건 비교](../../assets/logs/sensor_design/2027-01-02_nav2_dv1_motion/compare.html) `67ed2d2d`에서 Nav2 도착 5건, 진행 부족 중단 1건, 의도한 취소 2건이다. 8건 모두 소유자 0을 확인했다. 22시 47분 출발 추정값과 기본 설정에서 오차 57.71 mm, 방향 보정 가중치 4 후보에서 28.35~29.61 mm다. 후보는 PC에만 있다. 취소 2건의 내부 FollowPath 결과 수신 오류와 실물 이동 성능은 미확인이다.

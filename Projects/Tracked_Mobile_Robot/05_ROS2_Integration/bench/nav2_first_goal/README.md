@@ -1,5 +1,7 @@
 # ROOM-02에서 실물 로봇으로 첫 목표에 도착하기
 
+**1/2 · [출발 방향 5종 비교](../../../assets/logs/sensor_design/2027-01-02_nav2_heading/README.md)**　[가중치 4의 경로와 정지점](../../../assets/logs/sensor_design/2027-01-02_nav2_heading/compare.html)을 회차별로 비교할 수 있다. 기준과 ±5°, ±10°에서 각 3회씩 PC에서 실행했다. 15회 중 Nav2 도착 9회, 모형 30 mm 이내 7회다. +5°와 +10°의 6회는 TIME_LIMIT으로 정지했으며 반납은 미확인이다. 기본값은 유지한다.
+
 **1/2 · [이동 중 Nav2와 DV1 연결](../../../assets/logs/sensor_design/2027-01-02_nav2_dv1_motion/README.md)**　[실행기](nav2_motion.py)와 두 보드 모형에서 정지 및 제어권 반납 8건을 확인했다. [경로와 오차 비교](../../../assets/logs/sensor_design/2027-01-02_nav2_dv1_motion/compare.html)에서 기본 설정의 진행 중단과 방향 보정 후보 3회를 비교할 수 있다. 실측 출발점에서 후보의 모형 오차는 28.35~29.61 mm였다. 실물 명령은 보내지 않았다.
 
 **1/2 · [실시간 C1 비용 지도와 RViz](../../../assets/logs/sensor_design/2027-01-02_room02_rviz/README.md)**　[화면](../../../assets/logs/sensor_design/2027-01-02_room02_rviz/rviz.png)과 [좌우 목표 속도](../../../assets/logs/sensor_design/2027-01-02_room02_rviz/preview.png)를 저장했다. 정지 실측에서 경로점 22개, 속도 목표 10건 후 PC 취소를 확인했다. 로봇에는 주행 명령을 보내지 않았다. [PC 재현](../../../assets/logs/sensor_design/2027-01-02_room02_rviz/replay/README.md)에는 21시 55분 자료를 쓴다.
