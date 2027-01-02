@@ -1,0 +1,7 @@
+READY 100 2027-01-02T13:36:42.129401+00:00 {'seq': 8413, 'ms': 841658, 'age_ms': 37, 'valid': True, 'j7_uv': 34422, 'j8_uv': 13239, 'state': 'BOTH_LOW', 'reason': '-'}
+Traceback (most recent call last):
+  File "integrated.py", line 94, in <module>
+    settled.feed(row)
+  File "window.py", line 25, in feed
+    raise ValueError("unexpected encoder activity")
+ValueError: unexpected encoder activity
