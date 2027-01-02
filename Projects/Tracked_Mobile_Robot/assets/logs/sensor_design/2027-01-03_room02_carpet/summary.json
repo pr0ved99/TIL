@@ -1,0 +1,62 @@
+{
+  "boots": [
+    3132350987,
+    579290365
+  ],
+  "pressed": "2027-01-03T00:11:47.776314+09:00",
+  "held_gate_replay": true,
+  "pc_ms": {
+    "last_usb_line": 2188.7,
+    "last_set": 2382,
+    "recorder_closed": 2398.7,
+    "release": 2401,
+    "output_off_received": 2466,
+    "stopped_received": 2810,
+    "link_ok_received": 2930,
+    "kernel_log": 3055.4
+  },
+  "telemetry_count": 30,
+  "compared_with_history": 24,
+  "max_tel_age_ms": 97,
+  "pair_states": {
+    "CHECK": 7,
+    "MATCH": 8,
+    "STALE": 33
+  },
+  "last_ten_active_mean_cps": [
+    584,
+    562
+  ],
+  "total": {
+    "net_counts": [
+      918,
+      866
+    ],
+    "track_mean_mm": 77.1694
+  },
+  "last_powered_sample_to_stop": {
+    "net_counts": [
+      58,
+      49
+    ],
+    "track_mean_mm": 4.6284
+  },
+  "first_zero_sample_to_stop": {
+    "net_counts": [
+      1,
+      0
+    ],
+    "track_mean_mm": 0.0433
+  },
+  "after_stop_gap_counts": [
+    0,
+    -2
+  ],
+  "final_volts": [
+    0.02995,
+    0.014122
+  ],
+  "chassis_mm": null,
+  "physical_coast_mm": null,
+  "pwm_off_tick": null
+}
