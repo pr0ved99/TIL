@@ -105,16 +105,25 @@ class Model:
         self.pubs["scan"].publish(self.scan)
 
 
-def execute(node, stack, host, case, out):
+def initial_pose(ref, case, yaw_offset_deg):
+    """Rotate the simulated chassis and AMCL seed together about the same point."""
+    require(type(yaw_offset_deg) is int and -180 <= yaw_offset_deg <= 180
+            and (not yaw_offset_deg or case == "weight"), "invalid heading experiment")
+    if case == "baseline":
+        x, y, angle = goal(0)
+        return dict(x=x, y=y, yaw=math.radians(angle), z=0.)
+    start = ref["initial_pose"].copy()
+    start["yaw"] += math.radians(yaw_offset_deg)
+    return start
+
+
+def execute(node, stack, host, case, out, yaw_offset_deg):
     room = Room()
     ref = json.loads((REFERENCE/"preview.json").read_text())
     require(room.digest == ref["map_sha256"] and goal() == ref["goal_xy_yaw_deg"],
             "reference map or goal changed")
     config = yaml.safe_load(CONFIG.read_text())
-    origin = ref["initial_pose"]
-    if case == "baseline":
-        x, y, angle = goal(0)
-        origin = dict(x=x, y=y, yaw=math.radians(angle), z=0.)
+    origin = initial_pose(ref, case, yaw_offset_deg)
     config["amcl"]["ros__parameters"]["initial_pose"] = origin
     params = out/"amcl.yaml"
     params.write_text(yaml.safe_dump(config))
@@ -181,7 +190,7 @@ def execute(node, stack, host, case, out):
             "motion graph not ready")
     check_graph(node)
     host.log.update(case=case, map_sha256=room.digest, target=goal(), origin=origin,
-                    headers=history, model=model.trace)
+                    headers=history, model=model.trace, yaw_offset_deg=yaw_offset_deg)
     watch.capture(out, time.time_ns(), host.log)
     def feedback(msg):
         pose = msg.feedback.current_pose
@@ -224,7 +233,7 @@ def execute(node, stack, host, case, out):
             host.motion.poll(cancel=True)
 
 
-def run(host, case, out):
+def run(host, case, out, *, yaw_offset_deg=0):
     require(case in ("reference", "baseline", "angle", "weight", "cancel", "loss"), "unexpected scenario")
     check_local(os.environ)
     require(__debug__ and all(os.getenv(k) == v for k, v in UDP.items()), "use local_dds.py")
@@ -236,7 +245,7 @@ def run(host, case, out):
     node = rclpy.create_node("tmr_motion_pc")
     try:
         with ExitStack() as stack:
-            execute(node, stack, host, case, out)
+            execute(node, stack, host, case, out, yaw_offset_deg)
     finally:
         node.destroy_node()
         rclpy.try_shutdown()

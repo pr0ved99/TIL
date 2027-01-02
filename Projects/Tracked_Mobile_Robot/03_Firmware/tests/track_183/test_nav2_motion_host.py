@@ -62,7 +62,8 @@ def test_motion_room02(boards):
     case = os.environ["TMR_ROOM_MOTION_CASE"]
     out = Path(os.environ["TMR_ROOM_MOTION_DIR"]).resolve()/case
     host = MotionHost(boards)
-    run(host, case, out)
+    offset = int(os.getenv("TMR_ROOM_YAW_OFFSET_DEG", "0"))
+    run(host, case, out, yaw_offset_deg=offset)
     assert host.motion.complete and host.pc.returned
     if case in ("cancel", "loss"):
         assert host.motion.outcome == "canceled" and host.motion.cancel_rpc is not None
