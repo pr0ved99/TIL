@@ -1,0 +1,24 @@
+{
+  "scans": 120,
+  "forwarded": 120,
+  "skipped_start": 0,
+  "masked": 8432,
+  "poses": 629,
+  "maps": 0,
+  "grid": null,
+  "front": "Front(+/-5deg):2.01m[#120]",
+  "halt": "C1 data stale",
+  "peak_scan_ms": 130.123,
+  "pc_ns": 1798885904663181761,
+  "pending": 0,
+  "odom_xy_yaw_deg": [
+    0.0,
+    0.0,
+    0.14
+  ],
+  "mount": [
+    0.081378,
+    0.0,
+    -2.4492935982947064e-16
+  ]
+}

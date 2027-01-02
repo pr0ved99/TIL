@@ -1,0 +1,24 @@
+{
+  "decisions": {
+    "wheel": {
+      "baseline": 1,
+      "publish": 213,
+      "repeat": 141
+    },
+    "gyro": {
+      "baseline": 1,
+      "repeat": 141,
+      "publish": 213
+    }
+  },
+  "hold_ms": 250,
+  "max_update_gap_ms": {
+    "wheel": 132.211,
+    "gyro": 130.431
+  },
+  "delta_counts": [
+    0,
+    0
+  ],
+  "centre_distance_m": 0.0
+}

@@ -1,8 +1,8 @@
 # 다음 세션 시작 프롬프트
 
-## 1/2 · [기존 ROOM-02 지도에서 Nav2 경로와 명령 확인](../../assets/logs/sensor_design/2027-01-02_nav2_room_preview/README.md)
+## 1/2 · [현 설치판의 정지 스캔과 기존 지도 대조 완료](../../assets/logs/sensor_design/2027-01-02_room02_stationary/README.md)
 
-[실행기](../../05_ROS2_Integration/bench/nav2_first_goal/nav2_input.md)는 12월 정지 기록으로 검증했다. 다음은 현 설치판의 C1·엔코더·자이로를 정지 상태에서 함께 받아 같은 지도와 대조하는 일이다. 새 지도 작성은 필요 없다. 전원 상태는 재확인하고 C1이 꺼져 있을 때 스캔 조회를 먼저 하지 않는다. 기존 기록의 목표 좌표는 PC 검사용이다. 실물 주행 허용은 없다.
+현재 정지 MCAP에 C1·엔코더·IMU·EKF가 있다. 무구동 PC 재생에서 AMCL 위치와 Nav2 경로, 명령과 취소를 확인했다. 확인한 위치에서 재매핑이나 같은 정지 시험 반복은 필요 없다. 지도 정합률과 별도로 차체의 실제 출발 위치·방향 오차를 알려진 기준점으로 대조하고, 실물 송신 전에는 센서 유실 시 중단을 확인한다. 주행 승인이나 전원 분리는 추정하지 않는다.
 
 ## 1/2 오후 · [USB 단독 기동 확인 완료](../../assets/logs/sensor_design/2027-01-02_dv1_ground_usb/README.md)
 

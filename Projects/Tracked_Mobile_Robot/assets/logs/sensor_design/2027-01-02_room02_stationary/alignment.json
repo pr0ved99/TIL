@@ -1,0 +1,94 @@
+{
+  "telemetry": {
+    "rows": 355,
+    "j7_uv": [
+      12569550,
+      12601534
+    ],
+    "j8_uv": [
+      1942,
+      11711
+    ]
+  },
+  "streams": {
+    "/wheel/odom": {
+      "total": 211,
+      "during_c1": 117,
+      "max_gap_ms": 105.0
+    },
+    "/joint_states": {
+      "total": 211,
+      "during_c1": 117,
+      "max_gap_ms": 105.0
+    },
+    "/tmr_motion/estimate": {
+      "total": 631,
+      "during_c1": 351,
+      "max_gap_ms": 33.433235
+    },
+    "/imu/data": {
+      "total": 210,
+      "during_c1": 118,
+      "max_gap_ms": 101.0
+    },
+    "/odom": {
+      "total": 629,
+      "during_c1": 351,
+      "max_gap_ms": 33.433235
+    },
+    "/c1_live/scan": {
+      "total": 120,
+      "during_c1": 120,
+      "max_gap_ms": 130.122721
+    },
+    "/c1_live/front_range": {
+      "total": 120,
+      "during_c1": 120,
+      "max_gap_ms": 130.122721
+    },
+    "/c1_map/scan": {
+      "total": 120,
+      "during_c1": 120,
+      "max_gap_ms": 130.122721
+    }
+  },
+  "span_s": 11.709376916,
+  "max_tf_gap_ms": 33.433235,
+  "initialization_scans": 12,
+  "scored_scans": 108,
+  "updates": 1,
+  "selected_pose_xy_yaw_deg": [
+    0.2056415576135572,
+    0.11630061831867221,
+    1.547666417297427
+  ],
+  "seed_scores": [
+    0.9375630408497329,
+    0.7142806283081317,
+    0.6601111801420333,
+    0.5970760661399569,
+    0.5956405807999999,
+    0.5953525138476148,
+    0.5324432057643781
+  ],
+  "near": 33082,
+  "far": 942,
+  "agreement": {
+    "n": 34024,
+    "pct": 97.231,
+    "median_cm": 2.148,
+    "p90_cm": 3.196
+  },
+  "first_half": {
+    "n": 16999,
+    "pct": 97.247,
+    "median_cm": 2.149,
+    "p90_cm": 3.194
+  },
+  "second_half": {
+    "n": 17025,
+    "pct": 97.216,
+    "median_cm": 2.148,
+    "p90_cm": 3.198
+  }
+}
