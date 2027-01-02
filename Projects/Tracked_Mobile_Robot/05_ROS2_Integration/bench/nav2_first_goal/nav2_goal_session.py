@@ -1,5 +1,6 @@
 """One accepted navigation goal owns one DV1 session. No device or ROS I/O."""
 from math import isfinite
+import re
 
 from ros2_drive import Drive
 
@@ -60,7 +61,8 @@ class GoalSession:
         seq = view.get("accepted"), view.get("applied")
         tick, counts = view.get("tick"), view.get("counts")
         if (type(tick) is not int or not 0 <= tick < 2**32 or not isinstance(counts, list)
-                or len(counts) != 2 or not all(isinstance(n, str) and n.lstrip("-").isdigit() for n in counts)
+                or len(counts) != 2 or not all(isinstance(n, str) and re.fullmatch(r"-?[0-9]{1,19}", n)
+                                              and -(2**63) <= int(n) < 2**63 for n in counts)
                 or not self.drive.timed or self.release_q is not None
                 or self.drive.q != self.drive.last_ack or view.get("k44") != 0
                 or not all(type(v) is int for v in seq)
@@ -77,6 +79,8 @@ class GoalSession:
             # by one sample. Require that exact prior sample, with no count drift.
             self.limit_sample = tick, tuple(counts)
         elif (phase == "LINK_OK" and self.limit_off is not None and self.drive.finished
+              and isinstance(view["still"], list) and len(view["still"]) == 2
+              and all(type(t) is int and 0 <= t < 2**32 for t in view["still"])
               and (view["still"][0] - self.limit_tick) % 2**32 < 3000
               and (tick == view["still"][1] or
                    ((tick - view["still"][1]) % 2**32 == 100 and

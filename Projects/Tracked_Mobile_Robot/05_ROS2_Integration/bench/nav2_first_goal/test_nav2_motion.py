@@ -193,6 +193,11 @@ def test_autonomous_limit_drains_but_cannot_arrive(status):
 
 @pytest.mark.parametrize("bad", [dict(tick=800), dict(accepted=2), dict(applied=0),
                                   dict(counts=["5", "8"]), dict(counts=None),
+                                  dict(tick=600, counts=["--5", "7"]),
+                                  dict(tick=600, counts=["５", "7"]),
+                                  dict(tick=600, counts=["5", str(2**63)]),
+                                  dict(still=[500., 600.]), dict(still=[500, 600, 700]),
+                                  dict(still=[2**32+500, 2**32+600]),
                                   dict(owner=1), dict(k44=1), dict(still=[200, 300]),
                                   dict(lc=1), dict(tick=-1), dict(reason="RELEASE"), dict(control=3)])
 def test_mismatched_limit_evidence_fails_closed(bad):
